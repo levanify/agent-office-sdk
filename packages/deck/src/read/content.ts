@@ -1,4 +1,5 @@
 import { morphInfo, type MorphTarget } from '../model/morph.ts'
+import type { PathDetail } from '../model/motion-path.ts'
 import { buildInfo, type BuildTiming, type Motion } from '../model/builds.ts'
 import { navigationFor, type Navigation } from '../model/navigation.ts'
 import { refuse, isRefusal, type CellReply, type Refusal, type Role } from '@office/core'
@@ -22,6 +23,7 @@ export interface TextEntry {
   readonly morph?: MorphTarget
   readonly builds?: readonly BuildTiming[]
   readonly motion?: Motion
+  readonly motionPath?: PathDetail
   readonly navigation?: Navigation
   readonly hyperlinks?: readonly Hyperlink[]
 }
@@ -108,7 +110,7 @@ export function contentOf(
       ...(original ? {} : hyperlinkTargets(deck, shape)),
       ...(original ? {} : navigationFor(deck, shape.element)),
       ...(original ? {} : morphInfo(deck, slide, shape)),
-      ...(original ? {} : buildInfo(deck.tree(slide.path), shape.id, shape.groups, atMs)),
+      ...(original ? {} : buildInfo(deck, slide, shape.id, shape.groups, atMs)),
     },
     ...inside,
   ]

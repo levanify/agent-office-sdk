@@ -1,6 +1,10 @@
 import { at, child, element, elementsOf, mapElements, withAttributes, writeXml, type Element } from '@office/ooxml'
 import { idOfShape, numberOfShape } from './shape-tree.ts'
 import { shapesOn } from './shapes.ts'
+import { interactive, offsetAt, pathFrom, type MotionPath, type Point, type PathDetail } from './motion-path.ts'
+import { shapeAddress } from './address.ts'
+import type { DeckReader } from './deck.ts'
+import type { SlideEntry } from './slides.ts'
 import { timingOf } from './timing.ts'
 
 export type BuildPhase = 'entrance' | 'emphasis' | 'exit'
@@ -22,6 +26,7 @@ export interface Build extends BuildTiming {
   readonly number: string
 }
 export interface Motion {
+  readonly offset?: Point
   readonly atMs: number
   readonly opacity: number
   readonly scale: number
@@ -53,15 +58,18 @@ function activity(step: Target, index: number): Element {
   )
   return element('p:par', {}, [group])
 }
-export function buildTree(steps: readonly Target[]): Element | undefined {
-  if (steps.length === 0) return undefined
+export function buildTree(steps: readonly Target[], paths: readonly MotionPath[]): Element | undefined {
+  if (steps.length === 0 && paths.length === 0) return undefined
   const sequence = element('p:seq', { concurrent: 0, nextAc: 'seek' }, [
     element('p:cTn', { id: 2, dur: 'indefinite', nodeType: 'mainSeq' }, [
       element('p:childTnLst', {}, steps.map(activity)),
     ]),
   ])
   const root = element('p:cTn', { id: 1, dur: 'indefinite', restart: 'never', nodeType: 'tmRoot' }, [
-    element('p:childTnLst', {}, [sequence]),
+    element('p:childTnLst', {}, [
+      ...(steps.length === 0 ? [] : [sequence]),
+      ...paths.map((p, i) => interactive(p, 3 + 2 * (steps.length + i))),
+    ]),
   ])
   return element('p:timing', {}, [element('p:tnLst', {}, [element('p:par', {}, [root])])])
 }
@@ -71,15 +79,28 @@ const signature = (tree: Element): string =>
     false,
   )
 
-export function buildsOn(tree: Element | undefined): readonly Build[] | undefined {
+export const buildsOn = (tree: Element | undefined) => timelineOn(tree)?.steps
+export function timelineOn(
+  tree: Element | undefined,
+): { readonly steps: readonly Build[]; readonly paths: readonly MotionPath[] } | undefined {
   const timing = tree === undefined ? undefined : timingOf(tree)
-  if (timing === undefined) return []
-  const list = at(timing, 'p:tnLst', 'p:par', 'p:cTn', 'p:childTnLst', 'p:seq', 'p:cTn', 'p:childTnLst')
-  if (list === undefined) return undefined
+  if (timing === undefined) return { steps: [], paths: [] }
+  const root = at(timing, 'p:tnLst', 'p:par', 'p:cTn', 'p:childTnLst')
+  if (root === undefined) return undefined
+  const sequences = elementsOf(root)
+  const main = sequences.find((s) => child(s, 'p:cTn')?.attributes['nodeType'] === 'mainSeq')
+  const list = at(main, 'p:cTn', 'p:childTnLst')
   const targets = new Map(shapesOn(tree).map((shape) => [numberOfShape(shape.element), shape.id]))
+  const paths: MotionPath[] = []
+  for (const sequence of sequences) {
+    if (sequence === main) continue
+    const path = pathFrom(sequence, targets)
+    if (path === undefined || paths.length >= 256 || paths.some((p) => p.id === path.id)) return undefined
+    paths.push(path)
+  }
   const steps: Build[] = []
   let time = 0
-  for (const run of elementsOf(list)) {
+  for (const run of list === undefined ? [] : elementsOf(list)) {
     const group = child(run, 'p:cTn'),
       condition = at(group, 'p:stCondLst', 'p:cond'),
       children = child(group, 'p:childTnLst')
@@ -105,8 +126,8 @@ export function buildsOn(tree: Element | undefined): readonly Build[] | undefine
     steps.push({ id, number, phase, delayMs, durationMs, startMs: time + delayMs, order: steps.length + 1 })
     time += delayMs + durationMs
   }
-  const expected = buildTree(steps)
-  return expected !== undefined && signature(timing) === signature(expected) ? steps : undefined
+  const expected = buildTree(steps, paths)
+  return expected !== undefined && signature(timing) === signature(expected) ? { steps, paths } : undefined
 }
 export function motionAt(steps: readonly Build[], targets: readonly string[], atMs: number): Motion {
   let opacity = 1,
@@ -125,19 +146,36 @@ export function motionAt(steps: readonly Build[], targets: readonly string[], at
   return { atMs, opacity, scale }
 }
 export function buildInfo(
-  tree: Element | undefined,
+  deck: DeckReader,
+  slide: SlideEntry,
   id: string,
   groups: readonly Element[],
   atMs: number | undefined,
-): { readonly builds?: readonly BuildTiming[]; readonly motion?: Motion } {
-  const all = buildsOn(tree)
-  if (all === undefined) return {}
+): { readonly builds?: readonly BuildTiming[]; readonly motion?: Motion; readonly motionPath?: PathDetail } {
+  const tree = deck.tree(slide.path),
+    timeline = timelineOn(tree)
+  if (timeline === undefined) return {}
+  const all = timeline.steps
+  const path = timeline.paths.find((p) => p.id === id)
+  const trigger = path === undefined ? undefined : shapesOn(tree).find((s) => s.id === path.trigger)
   const builds = all
     .filter((s) => s.id === id)
     .map(({ order, phase, startMs, durationMs, delayMs }) => ({ order, phase, startMs, durationMs, delayMs }))
   const ids = [id, ...groups.flatMap((g) => idOfShape(g) ?? [])]
   return {
     ...(builds.length === 0 ? {} : { builds }),
-    ...(atMs === undefined ? {} : { motion: motionAt(all, ids, atMs) }),
+    ...(path === undefined || trigger === undefined
+      ? {}
+      : {
+          motionPath: { trigger: shapeAddress(deck, slide, trigger), durationMs: path.durationMs, points: path.points },
+        }),
+    ...(atMs === undefined
+      ? {}
+      : {
+          motion: {
+            ...motionAt(all, ids, atMs),
+            ...(path === undefined ? {} : { offset: offsetAt(path, atMs, deck.size) }),
+          },
+        }),
   }
 }
