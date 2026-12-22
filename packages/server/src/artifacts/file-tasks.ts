@@ -10,7 +10,7 @@ import type {
   StoredEdit,
   Unsettled,
 } from '@office/core'
-import type { Cut, Pages, SeenPart } from '@office/draw'
+import type { FontBook, Cut, Pages, SeenPart } from '@office/draw'
 import type { Fault } from '@office/ooxml'
 import type { BoundEditor } from './bound-editor.ts'
 import type { Placed } from './placed-marks.ts'
@@ -170,6 +170,7 @@ export interface Workshop {
   readonly close: () => Promise<void>
 }
 export interface Painter {
+  readonly fonts?: FontBook
   readonly still?: (
     pages: Pages,
     index: number,

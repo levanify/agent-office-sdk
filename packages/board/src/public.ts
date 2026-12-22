@@ -139,6 +139,9 @@ export const boards = Object.freeze({
     return isRefusal(parsed) ? parsed : new LocalSession<BoardReader, Board, BoardEdit>(board, bytes, host)
   },
 })
+export { faceBounds } from './model/face.ts'
+export { boardPowerPoint, slideSelection, clippedFace } from './layout/powerpoint.ts'
+export { plain as plainFrame } from './layout/pages.ts'
 export { interact } from './layout/interaction.ts'
 export { routes } from './layout/routes.ts'
 

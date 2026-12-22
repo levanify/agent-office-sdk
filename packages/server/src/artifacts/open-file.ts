@@ -30,6 +30,7 @@ import {
 import type { Pages, PictureCutter, SeenPart } from '@office/draw'
 import type {
   FormulaListing,
+  OfficeSelection,
   CitedFile,
   CopyOf,
   Difference,
@@ -67,6 +68,7 @@ export interface OpenFile {
   readonly settle: (context: SettleContext) => Settled
   readonly settledWith: (unsettled: Unsettled, context: SettleContext) => Settled
   readonly save: () => Uint8Array
+  readonly exportSelection?: (selection: OfficeSelection) => Promise<Written | Refusal>
   readonly writeOffice: (how: {
     readonly copy: Copy
     readonly format: 'office' | 'csv'
@@ -161,6 +163,9 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
     throw new TypeError(`The ${name} Office provider needs endings, readOffice and writeOffice`)
   if (links && (typeof type.links !== 'function' || typeof type.linksShown !== 'function'))
     throw new TypeError(`The ${name} link provider needs links and linksShown`)
+  const { exportSelection } = type
+  if (exportSelection !== undefined && (office || typeof exportSelection !== 'function'))
+    throw new TypeError('A selection exporter needs a write-only provider')
   const noOffice = (): Refusal => refuse('unsupported', `A ${name} has no Office file provider`)
   const capabilities = Object.freeze({
     office,
@@ -197,6 +202,9 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
       settle: (context) => file.settle(context),
       settledWith: (unsettled, context) => file.settledWith(unsettled, context),
       save: () => file.save(),
+      ...(exportSelection === undefined
+        ? {}
+        : { exportSelection: (selection: OfficeSelection) => exportSelection(file.reader, selection) }),
       writeOffice: (how) => type.writeOffice?.(file.reader, how) ?? noOffice(),
       read: (ask) => type.read(file.reader, ask),
       searchEntries: () => type.searchEntries(file.reader),

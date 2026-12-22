@@ -110,7 +110,17 @@ export class Workbench {
     entries: ({ of }) => printed(this.#shown(of).searchEntries()),
     marks: ({ of, places }) => placedIn(this.#opened(of), places),
     write: async ({ of, how }) => {
-      const made = await this.#withCuts((cut) => this.#shown(of).writeOffice({ ...how, cut, title: of.title }))
+      const file = this.#shown(of),
+        painter = this.#painter
+      const made =
+        how.format === 'office' && how.place !== undefined && file.exportSelection !== undefined
+          ? await file.exportSelection({
+              copy: how.copy,
+              title: of.title,
+              place: how.place,
+              ...(painter?.fonts === undefined ? {} : { renderer: { fonts: painter.fonts, picture: painter.picture } }),
+            })
+          : await this.#withCuts((cut) => file.writeOffice({ ...how, cut, title: of.title }))
       if (isRefusal(made) || how.format !== 'office')
         return isRefusal(made) ? made : { ...made, links: this.#opened(of).linksShown('viewer', how.place), faults: [] }
       const bytes = withoutSignature(made.bytes)

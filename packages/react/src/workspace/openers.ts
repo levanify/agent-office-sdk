@@ -6,6 +6,7 @@ import { oldPage } from '../connection/failure.ts'
 import type { Wire } from '../connection/wire.ts'
 import { deckFaces, documentFaces, sheetFaces } from './first-faces.ts'
 import { SlideSheet } from './slide-sheet.tsx'
+import { BoardDownload } from '../review/board-download.tsx'
 import { openerOf } from './opening.ts'
 
 const partOf = <T>(part: Promise<T>): Promise<T> =>
@@ -60,12 +61,19 @@ function editors<E extends Extension>(wire: Wire) {
     return openerOf(doc, DocumentEditor, loaded, documentFaces)
   }
   const board = async (): Promise<OpenerOf<E>> => {
-    const [{ presentationFrameEngine }, { BoardEditor }, loaded] = await Promise.all([
+    const [{ presentationFrameEngine, boardPowerPoint }, { BoardEditor }, loaded] = await Promise.all([
       partOf(import('@office/board')),
       partOf(import('@office/board/editor')),
       fonts(),
     ])
-    return openerOf(presentationFrameEngine, BoardEditor, loaded, () => [])
+    function Connected({ host }: ComponentProps<typeof BoardEditor>) {
+      return createElement(BoardEditor, {
+        host,
+        download: (roots, current, revision) =>
+          createElement(BoardDownload, { roots, current, revision, id: host.view().id, address: boardPowerPoint }),
+      })
+    }
+    return openerOf(presentationFrameEngine, Connected, loaded, () => [])
   }
   const records = async (): Promise<OpenerOf<E>> => {
     const [{ scalarEngine }, { ContactEditor, offersScalars }, loaded] = await Promise.all([
