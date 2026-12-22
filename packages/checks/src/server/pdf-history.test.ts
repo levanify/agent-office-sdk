@@ -47,12 +47,28 @@ function compare() {
         record(name, reason, isRefusal(value) ? value.refused : 'accepted')
       const before = await current(editor)
       record('history original', [0, original, original, [], true], await capture(editor))
-      const change = good(
+      const prior = await download(editor, 'pdf')
+      refused(
+        'reject mixed request',
+        'invalid',
         await editor.act('edit', {
           id,
           baseRevision: before.revision,
           request: before.request,
           seen: [before.seen],
+          changeId: next(),
+          edits: [insert, { ...insert, rotation: 45 }],
+        }),
+      )
+      expect((await download(editor, 'pdf')).equals(prior)).toBe(true)
+      const basis = await current(editor)
+      record('unchanged refusal revision', 0, basis.revision)
+      const change = good(
+        await editor.act('edit', {
+          id,
+          baseRevision: basis.revision,
+          request: basis.request,
+          seen: [basis.seen],
           changeId: next(),
           edits: [story, insert],
         }),
