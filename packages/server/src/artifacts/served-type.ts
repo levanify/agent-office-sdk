@@ -46,6 +46,7 @@ export interface Comment {
   readonly replyTo?: string
 }
 export interface ReadPart {
+  readonly notes?: readonly string[]
   readonly objects?: readonly {
     readonly place: string
     readonly id: string

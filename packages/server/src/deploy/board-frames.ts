@@ -1,5 +1,14 @@
-import { frameEngine, frameInWorld, scene, type BoardReader } from '@office/board'
-import { atLeast, placeFrom, refuse, type Place, type Refusal } from '@office/core'
+import {
+  frameEngine,
+  frameInWorld,
+  scene,
+  spatialIndex,
+  viewport,
+  viewportAt,
+  type BoardReader,
+  type Viewport,
+} from '@office/board'
+import { atLeast, isRefusal, placeFrom, refuse, type Place, type Refusal } from '@office/core'
 import { printOfContent } from '../store/together/transaction.ts'
 import { serve, type Served } from '../artifacts/open-file.ts'
 import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
@@ -29,13 +38,49 @@ function frameSnapshot(state: BoardReader, title = state.title) {
 function indexed(board: BoardReader) {
   return new Map<string, FrameObject>(objects(board).map((item) => [item.id, item]))
 }
+function inView(board: BoardReader, view: Viewport): FrameObject[] | Refusal {
+  const frames = scene(board)
+  const index = spatialIndex(
+    frames.flatMap(({ id, paint }) =>
+      paint === null
+        ? []
+        : [
+            {
+              id,
+              x: paint.left,
+              y: paint.top,
+              width: paint.right - paint.left,
+              height: paint.bottom - paint.top,
+            },
+          ],
+    ),
+  )
+  if (isRefusal(index)) return index
+  const visible = new Set(index.visible(view).map((item) => item.id))
+  return frames.filter((frame) => visible.has(frame.id)).map(objectOf)
+}
+
+function viewportNote(): string {
+  const example = viewport({ center: { x: 0, y: 0 }, width: 800, height: 600, zoom: 1 })
+  if (isRefusal(example)) throw new Error(example.message)
+  return (
+    'Viewers can fetch a private Board region. Use a world center, width and height in pixels and zoom in pixels per world unit. Add the file ID to ' +
+    JSON.stringify(example.request)
+  )
+}
+
 function read(board: BoardReader, ask: ReadAsk): ReadPart | Refusal {
   if (ask.split !== undefined || ask.duplicates !== undefined || ask.filterView !== undefined || ask.find !== undefined)
     return refuse('invalid', 'Use spreadsheet filters on a spreadsheet')
   if (ask.what === 'comments' || ask.what === 'trace')
     return refuse('unsupported', 'Read frame objects, labels or the outline')
-  const selected = objects(board, ask.place)
-  if (ask.place !== undefined && selected.length === 0) return refuse('deleted', 'Choose a frame ID from the outline')
+  const view = viewportAt(ask.place)
+  if (isRefusal(view)) return view
+  if (view !== undefined && ask.what !== 'object') return refuse('invalid', 'Use an object read for a Board viewport')
+  const selected = view === undefined ? objects(board, ask.place) : inView(board, view)
+  if (isRefusal(selected)) return selected
+  if (view === undefined && ask.place !== undefined && selected.length === 0)
+    return refuse('deleted', 'Choose a frame ID from the outline')
   const from = Number(ask.after ?? 0)
   if (!Number.isSafeInteger(from) || from < 0 || from > selected.length)
     return refuse('invalid', 'Use the previous page continuation')
@@ -48,6 +93,7 @@ function read(board: BoardReader, ask: ReadAsk): ReadPart | Refusal {
   if (ask.what === 'outline')
     return {
       ...more,
+      notes: [viewportNote()],
       outline: page.map(({ id, place, text, frame: { parent } }) => ({
         id,
         place,
