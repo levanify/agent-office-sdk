@@ -90,6 +90,7 @@ export * from './messages/live.ts'
 export * from './maths/round.ts'
 export { power } from './maths/power.ts'
 export { exponent, logarithm, logarithm10 } from './maths/exponent.ts'
+export { privateNotes, boardScreen } from './define/board-session.ts'
 export type { BoardAt, BoardMove, BoardUpdate } from './define/board-at.ts'
 export type { EdgeReply } from './define/board-media.ts'
 export {

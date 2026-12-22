@@ -1,3 +1,4 @@
+import type { BoardSessions } from './board-sessions.ts'
 import {
   actions,
   isRefusal,
@@ -125,7 +126,7 @@ async function alsoChanged(work: Work, call: Call, all: ReliedOn, narrow: Relied
   )
   return [...found.values()].slice(0, shownAtMost)
 }
-export const edit = (): Carried =>
+export const edit = (boards: BoardSessions): Carried =>
   carry(actions.edit, {
     wants: (input: Input) =>
       input.id.startsWith('a_')
@@ -138,6 +139,14 @@ export const edit = (): Carried =>
           ]
         : [],
     run: async (work, call, input) => {
+      if (
+        input.boardReveal !== undefined &&
+        (input.exactRevision !== true ||
+          input.draft !== undefined ||
+          input.boardAt !== undefined ||
+          !input.id.startsWith('a_'))
+      )
+        return refuse('invalid', 'Reveal only to the current main Board revision')
       if (
         input.boardAt !== undefined &&
         (input.exactRevision !== true || input.draft !== undefined || !input.id.startsWith('a_'))
@@ -175,6 +184,10 @@ export const edit = (): Carried =>
       if (input.exactRevision && renames) return refuse('unsupported', 'File names are outside the file revision')
       if (input.exactRevision && input.baseRevision !== held.revision)
         return refuse('changed_since', 'Read the current file before applying this edit')
+      if (input.boardReveal !== undefined) {
+        const issue = await boards.reveal(work, call, opened, input.boardReveal, input.edits)
+        if (issue !== undefined) return issue
+      }
       if (input.boardAt !== undefined) {
         const issue = verifyBoardUpdate(work, opened, input.boardAt, input.edits)
         if (issue !== undefined) return issue
@@ -217,7 +230,10 @@ export const edit = (): Carried =>
       const old = new OldNumbers(input.edits, (id) => work.opened(id)?.row.title)
       const change = await save(work, opened, {
         author: authorOf(call),
-        says: () => `${editsInWords(input.edits)}${old.saidBy(call.who.person)}`,
+        says: () =>
+          input.boardReveal !== undefined
+            ? 'Revealed private notes to everyone who can read this Board'
+            : `${editsInWords(input.edits)}${old.saidBy(call.who.person)}`,
         principal: guard.principal,
         makesAgain: old.isAsked || manages,
         ...(opened.draft === undefined ? {} : { relied: [...relied].map(([file, places]) => [file, [...places]]) }),

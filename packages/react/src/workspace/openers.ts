@@ -1,3 +1,4 @@
+import { BoardBrainstorm } from '../review/board-brainstorm.tsx'
 import { createElement, useState, type ComponentProps } from 'react'
 import type { Extension } from '../connection/library.ts'
 import type { FontBook } from '@office/draw'
@@ -72,6 +73,8 @@ function editors<E extends Extension>(wire: Wire) {
       return createElement(BoardEditor, {
         host,
         fonts,
+        brainstorm: (center, revision) =>
+          createElement(BoardBrainstorm, { center, revision, id: host.view().id, calls: wire.calls }),
         records: (options) =>
           createElement(BoardRecords, {
             key: options.frame + '/' + options.revision,

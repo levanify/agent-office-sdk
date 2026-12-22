@@ -58,7 +58,14 @@ export function publishedAction(
     return { does: action.does, input: inputOf(actions.search.input.extend({ type: z.enum(choices).optional() })) }
   const paired = installed.has('board') && installed.has('records')
   if (name === 'edit' && !paired)
-    return { does: action.does, input: inputOf(actions.edit.input.omit({ boardAt: true })) }
+    return {
+      does: action.does,
+      input: inputOf(
+        installed.has('board')
+          ? actions.edit.input.omit({ boardAt: true })
+          : actions.edit.input.omit({ boardAt: true, boardReveal: true }),
+      ),
+    }
   if (name === 'fetch') {
     const hint = kinds.length === 0 ? '' : ' For capabilities before creation use ' + kinds.join(' or ')
     const id = actions.fetch.input.shape.id.describe(
