@@ -247,6 +247,7 @@ export const everyEdit: readonly EditCase[] = [
       { at: title, to: 'https://example.com/?a=1&b=2', whole: true },
     ],
   },
+  { edit: 'moveParagraphs', proves: 'D07', inputs: [{ at: words, paragraphs: [2], to: 1 }] },
   {
     edit: 'setParagraphStyle',
     proves: 'D07',
