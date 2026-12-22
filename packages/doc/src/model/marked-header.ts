@@ -1,11 +1,19 @@
 import { isRefusal, refuse } from '@office/core'
-import { element, elementsOf, everyElement, mapElements, withChildren, type Element } from '@office/ooxml'
+import {
+  element,
+  elementsOf,
+  everyElement,
+  mapElements,
+  withAttributes,
+  withChildren,
+  type Element,
+} from '@office/ooxml'
 import type { DocReader } from './doc.ts'
 import type { Section } from './flow.ts'
 import type { Making } from './making.ts'
 import { pageShape, type PageShape } from './measures.ts'
 import { newEdge } from './new-edge.ts'
-import { declared } from './parts.ts'
+import { declared, relationTypes } from './parts.ts'
 import { edgePath, edgeRelation, evenPages, hasEdge, sectionStep, withEdge, type EdgePages } from './section-changes.ts'
 import { putting, type Invalid } from './targets.ts'
 import { idOf, switchOf, withId } from './tree.ts'
@@ -31,25 +39,73 @@ export function markTitle(doc: DocReader, s: Section) {
   return labels.size === 0 ? '' : '. ' + [...labels].join(', ')
 }
 
-function copyHeader(making: Making, before: Element | undefined, shape: PageShape, mark: Mark): string | Invalid {
+function copyBlocks(making: Making, source: string | undefined, content: readonly Element[]): Element[] | Invalid {
+  const copies = new Map<Element, Element>()
+  let cells = 0
+  for (const block of content) {
+    if (block.name !== 'w:p' && block.name !== 'w:tbl')
+      return refuse('invalid', 'The header contains a block that cannot be copied')
+    for (const e of everyElement(block)) {
+      if (e.name === 'w:tc') cells++
+      if (e.name === 'w:drawing') {
+        const nodes = [...everyElement(e)]
+        const blips = nodes.filter((n) => n.name === 'a:blip')
+        const image = blips[0]
+        const link = source === undefined ? undefined : making.doc.relation(source, image?.attributes['r:embed'])
+        if (
+          !image ||
+          blips.length !== 1 ||
+          nodes.filter((n) => n.name === 'pic:pic').length !== 1 ||
+          !link ||
+          link.external ||
+          link.type !== relationTypes.image
+        )
+          return refuse('invalid', 'The header drawing must be an embedded picture')
+        const part = making.doc.part(link.target)
+        if (part?.content.kind !== 'bytes' || !part.type.startsWith('image/'))
+          return refuse('invalid', 'The header picture is missing or not an image')
+        const number = making.number()
+        for (const n of nodes)
+          if (n.name === 'wp:docPr' || n.name === 'pic:cNvPr') copies.set(n, withAttributes(n, { id: number }))
+        copies.set(image, withAttributes(image, { 'r:embed': making.relate(link.type, link.target, false) }))
+      }
+      if (
+        [
+          'w:pict',
+          'w:object',
+          'w:bookmarkStart',
+          'w:bookmarkEnd',
+          'w:sdt',
+          'w:ins',
+          'w:del',
+          'w:moveFrom',
+          'w:moveTo',
+        ].includes(e.name) ||
+        Object.keys(e.attributes).some(
+          (key) => key.startsWith('r:') && !(key === 'r:embed' && e.name === 'a:blip' && copies.has(e)),
+        )
+      )
+        return refuse('invalid', 'This header contains unsupported references or tracked content. Keep it intact')
+    }
+  }
+  return (
+    making.cells(cells) ??
+    content.map((p) => mapElements(p, (e) => copies.get(e) ?? (idOf(e) === undefined ? e : withId(e, making.block()))))
+  )
+}
+function copyHeader(
+  making: Making,
+  source: string | undefined,
+  before: Element | undefined,
+  shape: PageShape,
+  mark: Mark,
+): string | Invalid {
   const content = (before === undefined ? [] : elementsOf(before)).map((p) =>
     withChildren(
       p,
       p.children.filter((c) => typeof c === 'string' || !managedMark(c)),
     ),
   )
-  for (const block of content) {
-    if (block.name !== 'w:p') return refuse('invalid', 'Change the watermark in a paragraph header without tables')
-    for (const e of everyElement(block)) {
-      if (
-        ['w:drawing', 'w:pict', 'w:object', 'w:bookmarkStart', 'w:bookmarkEnd', 'w:sdt', 'w:ins', 'w:del'].includes(
-          e.name,
-        ) ||
-        Object.keys(e.attributes).some((key) => key.startsWith('r:'))
-      )
-        return refuse('invalid', 'This header contains other drawings, references or tracked content. Keep it intact')
-    }
-  }
   const inside = making.block()
   const path = making.part('header', () =>
     withId(
@@ -61,16 +117,18 @@ function copyHeader(making: Making, before: Element | undefined, shape: PageShap
       inside,
     ),
   )
-  const blocks = content.map((p) => mapElements(p, (e) => (idOf(e) === undefined ? e : withId(e, making.block()))))
-  const first = blocks[0] ?? withId(element('w:p'), making.block())
-  if (mark !== null) {
-    const main = making.path
-    making.enter(path)
-    const run = watermarkRun(making, mark, shape)
-    making.enter(main)
-    if (isRefusal(run)) return run
-    blocks[0] = withChildren(first, [...first.children, run])
-  } else if (blocks.length === 0) blocks.push(first)
+  const main = making.path
+  making.enter(path)
+  const blocks = copyBlocks(making, source, content)
+  const run = isRefusal(blocks) || mark === null ? undefined : watermarkRun(making, mark, shape)
+  making.enter(main)
+  if (isRefusal(blocks)) return blocks
+  if (isRefusal(run)) return run
+  if (run !== undefined) {
+    const index = blocks.findIndex((p) => p.name === 'w:p')
+    const first = blocks[index] ?? withId(element('w:p'), making.block())
+    blocks[index < 0 ? blocks.length : index] = withChildren(first, [...first.children, run])
+  }
   making.later(putting({ inside, after: null }, blocks))
   return making.relationTo('header', path)
 }
@@ -90,7 +148,7 @@ export function markHeaders(making: Making, one: Section | undefined, mark: Mark
       if (mark === null && (before === undefined || !elementsOf(before).some((p) => elementsOf(p).some(managedMark))))
         continue
       const key = JSON.stringify([path, shape.width, shape.height])
-      const relation = copies.get(key) ?? copyHeader(making, before, shape, mark)
+      const relation = copies.get(key) ?? copyHeader(making, path, before, shape, mark)
       if (isRefusal(relation)) return relation
       copies.set(key, relation)
       assign(s, type, relation)
