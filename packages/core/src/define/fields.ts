@@ -3,6 +3,7 @@ import { recordHighlight } from './record-highlight.ts'
 import { tableFieldOf } from './table-field.ts'
 import { pdfReply, pdfLayerReply } from './pdf-reply.ts'
 export type { PdfReply, PdfLayerReply } from './pdf-reply.ts'
+import { iteration } from './cycle-report.ts'
 import { fixedArray } from './fixed-array.ts'
 import { hyperlinks, navigation } from './hyperlink-fields.ts'
 import { z } from 'zod'
@@ -117,7 +118,7 @@ const cellForms = (...extra: string[]) =>
     {
       empty: [],
       typed: ['value/error', 'runs?'],
-      calculated: ['value/error', 'spillBlocker?'],
+      calculated: ['value/error', 'spillBlocker?', 'iteration?'],
       saved: ['value/error', 'spillBlocker?'],
       may_be_old: ['lastKnown'],
       out_of_date: ['lastKnown'],
@@ -128,6 +129,7 @@ const cellForms = (...extra: string[]) =>
 export const cell = giving({
   spillBlocker,
   fixedArray,
+  iteration,
   structure: giving({ allowed: z.array(z.string()), managed: z.boolean() }).optional(),
   protection: giving({ allowed: z.array(z.string()), locked: z.boolean() }).optional(),
   sparkline: giving({

@@ -1,0 +1,11 @@
+{
+  "id": "SH-61",
+  "kind": "red",
+  "build": "e28def5d8a49cb292cfe7a98f4b96047862494ed",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/cycle-trial-red.xml ./packages/checks/src/engines/cycle-trial.test.ts",
+  "fixture": "packages/checks/src/engines/cycle-trial.test.ts",
+  "expected": "-         \"rounds\": 5",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    [\n      {\n        \"state\": \"typed\",\n        \"value\": 2,\n      },\n      {\n        \"formula\": \"=B1/2+A1\",\n        \"iteration\": {\n-         \"residual\": 0.125,\n-         \"rounds\": 5,\n+         \"residual\": 0.0625,\n+         \"rounds\": 1,\n          \"state\": \"converged\",\n        },\n        \"state\": \"calculated\",\n        \"value\": 3.875,\n      },\n    ],\n  ]\n\n- Expected  - 2\n+ Received  + 2\n\n      at packages/checks/src/engines/cycle-trial.test.ts:45:34",
+  "file": "packages/checks/src/engines/cycle-trial.test.ts",
+  "title": "N10 N12 keeps the accepted iteration report when a bounded seek only tries temporary inputs [cap:SH-45] [cap:SH-61]"
+}

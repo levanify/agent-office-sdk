@@ -25,6 +25,7 @@ const oneCellIn = (text: string): boolean => {
   const box = readSpot(text.trim().replaceAll('$', ''))?.box
   return box !== undefined && box.fromRow === box.toRow && box.fromColumn === box.toColumn
 }
+const optionalNumber = (text: string): number | undefined => (text.trim() === '' ? undefined : Number(text))
 export function GoalDialog({ view }: Open): ReactNode {
   const edit = useEditAsOpened(view)
   const [result, setResult] = useState(() => {
@@ -33,12 +34,35 @@ export function GoalDialog({ view }: Open): ReactNode {
     }),
     [wanted, setWanted] = useState(''),
     [input, setInput] = useState(''),
+    [minimum, low] = useState(''),
+    [maximum, high] = useState(''),
+    [difference, tolerance] = useState(''),
+    [attempts, budget] = useState(''),
     number = Number(wanted.replaceAll(',', '').replace(/%$/, '')) / (wanted.trim().endsWith('%') ? 100 : 1),
-    ready = oneCellIn(result) && oneCellIn(input) && wanted.trim() !== '' && Number.isFinite(number)
+    from = optionalNumber(minimum),
+    to = optionalNumber(maximum),
+    margin = optionalNumber(difference),
+    tries = optionalNumber(attempts),
+    ready =
+      oneCellIn(result) &&
+      oneCellIn(input) &&
+      wanted.trim() !== '' &&
+      Number.isFinite(number) &&
+      (from === undefined || Number.isFinite(from)) &&
+      (to === undefined || Number.isFinite(to)) &&
+      (from === undefined || to === undefined || from <= to) &&
+      (margin === undefined || (Number.isFinite(margin) && margin > 0)) &&
+      (tries === undefined || (Number.isInteger(tries) && tries >= 1 && tries <= 1000))
   const go = (): void => {
+    const limits = {
+      ...(from === undefined ? {} : { from }),
+      ...(to === undefined ? {} : { to }),
+      ...(margin === undefined ? {} : { close: margin }),
+      ...(tries === undefined ? {} : { tries }),
+    }
     close(view)
     edit(
-      [goalSeek(withSheet(view, result), number, withSheet(view, input))],
+      [goalSeek(withSheet(view, result), number, withSheet(view, input), limits)],
       `Find ${input.toUpperCase()} for ${result.toUpperCase()}`,
     )
   }
@@ -59,6 +83,17 @@ export function GoalDialog({ view }: Open): ReactNode {
         <Entry says="Make the result in" value={result} onChange={setResult} />
         <Entry says="Equal to" value={wanted} hint="1,000" onChange={setWanted} />
         <Entry says="By changing the number in" value={input} hint="B3" onChange={setInput} />
+        <div className="ao-pair">
+          <Entry says="Lowest input" value={minimum} onChange={low} hint="No minimum" />
+          <Entry says="Highest input" value={maximum} onChange={high} hint="No maximum" />
+        </div>
+        <div className="ao-pair">
+          <Entry says="Allowed difference" value={difference} onChange={tolerance} hint="Automatic" />
+          <Entry says="Maximum attempts" value={attempts} onChange={budget} hint="200" />
+        </div>
+        <p className="ao-quiet">
+          Leave limits blank to use defaults. The allowed difference must be positive. Choose 1 to 1,000 attempts.
+        </p>
         <p className="ao-quiet">
           The search starts from the number that is there now. It may take a moment. If no number fits, we say so, and
           nothing changes

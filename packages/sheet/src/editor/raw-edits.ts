@@ -151,12 +151,12 @@ export const resolveComment = (comment: string, open: boolean): RawEdit => ({ ed
 export const deleteComment = (comment: string): RawEdit => ({ edit: 'deleteComment', comment })
 type To = StyleChange
 export const editComment = (comment: string, text: string): RawEdit => ({ edit: 'editComment', comment, text })
-export const goalSeek = (result: string, wanted: number, input: string): RawEdit => ({
-  edit: 'goalSeek',
-  result,
-  wanted,
-  input,
-})
+export const goalSeek = (
+  result: string,
+  wanted: number,
+  input: string,
+  limits: { readonly from?: number; readonly to?: number; readonly close?: number; readonly tries?: number } = {},
+): RawEdit => ({ edit: 'goalSeek', result, wanted, input, ...limits })
 export const setConditionalFormats = (to: To): RawEdit => ({ edit: 'setConditionalFormats', ...to })
 export const setInputRule = (to: To): RawEdit => ({ edit: 'setInputRule', ...to })
 export const setArrayFormula = (to: To): RawEdit => ({ edit: 'setArrayFormula', ...to })
