@@ -1,0 +1,11 @@
+{
+  "id": "BO-07-EXT",
+  "kind": "red",
+  "build": "5d32c4fff713c34d6adda6506cb1e44040800b69",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T11:50:17.908Z",
+  "fixture": "packages/board/src/file/private-templates.test.ts",
+  "file": "packages/board/src/file/private-templates.test.ts",
+  "title": "A02 A07 detaches live tables, calendars and sheet ranges before duplicating or publishing a Board [cap:BO-07] [cap:BO-07-EXT]",
+  "expected": "Expected to not contain: \"a_private\"",
+  "actual": "AssertionError: expect(received).not.toContain(expected)\n\nExpected to not contain: \"a_private\"\nReceived: \"{\\\"version\\\":1,\\\"title\\\":\\\"Public\\\",\\\"frames\\\":[{\\\"id\\\":\\\"b_21\\\",\\\"parent\\\":null,\\\"x\\\":10,\\\"y\\\":20,\\\"width\\\":300,\\\"height\\\":200,\\\"label\\\":\\\"Roadmap\\\",\\\"clip\\\":true,\\\"locked\\\":true,\\\"binding\\\":{\\\"source\\\":\\\"a_private\\\",\\\"table\\\":\\\"t_1\\\",\\\"group\\\":\\\"f_1\\\",\\\"order\\\":\\\"f_2\\\",\\\"measure\\\":null,\\\"fields\\\":[\\\"f_1\\\"]}},{\\\"id\\\":\\\"b_22\\\",\\\"parent\\\":null,\\\"x\\\":10,\\\"y\\\":20,\\\"width\\\":300,\\\"height\\\":200,\\\"label\\\":\\\"Roadmap\\\",\\\"clip\\\":true,\\\"locked\\\":false,\\\"sheet\\\":{\\\"source\\\":\\\"a_private\\\",\\\"range\\\":\\\"totals\\\"}},{\\\"id\\\":\\\"b_23\\\",\\\"parent\\\":null,\\\"x\\\":10,\\\"y\\\":20,\\\"width\\\":300,\\\"height\\\":200,\\\"label\\\":\\\"Roadmap\\\",\\\"clip\\\":true,\\\"locked\\\":false,\\\"calendar\\\":{\\\"kind\\\":\\\"records\\\",\\\"source\\\":\\\"a_private\\\",\\\"table\\\":\\\"t_1\\\",\\\"start\\\":\\\"f_1\\\",\\\"end\\\":\\\"f_2\\\"}},{\\\"id\\\":\\\"b_24\\\",\\\"parent\\\":null,\\\"x\\\":10,\\\"y\\\":20,\\\"width\\\":300,\\\"height\\\":200,\\\"label\\\":\\\"Roadmap\\\",\\\"clip\\\":true,\\\"locked\\\":false,\\\"calendar\\\":{\\\"kind\\\":\\\"standalone\\\",\\\"tasks\\\":[{\\\"id\\\":\\\"r_1\\\",\\\"start\\\":\\\"2026-07-01\\\",\\\"end\\\":\\\"2026-07-02\\\",\\\"label\\\":\\\"Local task\\\",\\\"lane\\\":0}],\\\"links\\\":[]}}]}\"\n\n      at packages/board/src/file/private-templates.test.ts:75:49\n"
+}

@@ -11,3 +11,9 @@ Use each template file's persistent artifact ID as its lookup key. Keep its tags
 ## Local library
 
 Validate each detached publication before retaining it. Keep retries idempotent by key, reject incompatible reuse and isolate search results from caller mutation. Every clone gets independent IDs. Match names and tags case-insensitively. Verify the editor, installed action client, HTTP and MCP on isolated fixtures and check saved artifacts after restart. No native Office or performance claim accompanies these checks.
+
+## Focused verification
+
+At 5d32c4ff a duplicate retained the source artifact IDs in linked content. At bfe40619 copying two frames yielded two distinct IDs across both files instead of four, and create rejected template metadata. The first editor case used an ambiguous label across open tabs. The corrected case at ae243fa3 required a visible frame selector and a reload. It found no Save template command before implementation.
+
+The implementation at c62a16c7 and client checks at 8f97a484 passed 195 tests in 54 files. All [78 client comparisons](evidence/bo-07-8f97a484-integration.json) matched, including revocation, rejection of a read-only destination, retries, immutable publication and independent editing. HTTP and MCP listings advertise the option only with Boards installed. The browser saved, reloaded and instantiated a template, then edited the new Board. Native and performance evidence remains open, along with verification of the combined contracts on the integrated revision.
