@@ -1,3 +1,4 @@
+export { TableSource, linkedTable, sourceCheck, sourceDimensions } from './changing/table-source.ts'
 export { cellsIn } from './charts/table-place.ts'
 export { timeline, Timeline } from './charts/timeline.ts'
 export { distributionOf, validBins, type Distribution, type SampleOptions } from './charts/distribution.ts'
