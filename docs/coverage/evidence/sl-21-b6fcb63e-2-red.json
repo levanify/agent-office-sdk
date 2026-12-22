@@ -1,0 +1,11 @@
+{
+  "id": "SL-21",
+  "kind": "red",
+  "build": "b6fcb63edc19f7cbd5fed1f3ae6971bf6b3d5369",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/appearance-red.xml ./packages/checks/src/engines/picture-appearance.test.ts",
+  "fixture": "packages/checks/src/engines/picture-appearance.test.ts",
+  "expected": "-       \"effects\": {",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  [\n    {\n+     \"id\": \"p_local1/s_local2\",\n+     \"kind\": \"picture\",\n      \"picture\": {\n-       \"effects\": {\n-         \"border\": {\n-           \"width\": 4,\n-         },\n-         \"bounds\": {\n-           \"height\": 64,\n-           \"width\": 140,\n-           \"x\": 98,\n-           \"y\": 68,\n-         },\n-         \"shadow\": {\n-           \"distance\": 16,\n-         },\n+       \"crop\": {\n+         \"bottom\": 0,\n+         \"left\": 0,\n+         \"right\": 0,\n+         \"top\": 0,\n        },\n+       \"frame\": {\n+         \"flipH\": false,\n+         \"flipV\": false,\n+         \"height\": 60,\n+         \"rotation\": 0,\n+         \"width\": 120,\n+         \"x\": 100,\n+         \"y\": 70,\n+       },\n+       \"rendition\": \"bitmap\",\n      },\n+     \"place\": \"Slide 1/Mark\",\n+     \"text\": \"Our logo\",\n    },\n  ]\n\n- Expected  - 13\n+ Received  + 19\n\n      at packages/checks/src/engines/picture-appearance.test.ts:219:27",
+  "file": "packages/checks/src/engines/picture-appearance.test.ts",
+  "title": "D10 rejects mixed targets and out of range picture effects without changing the original slide [cap:SL-21] [cap:SL-21-EXT] [cap:CMD-DECK-SET-SHAPE-STYLE]"
+}

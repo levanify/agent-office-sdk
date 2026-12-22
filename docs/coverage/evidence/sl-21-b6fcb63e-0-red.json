@@ -1,0 +1,11 @@
+{
+  "id": "SL-21",
+  "kind": "red",
+  "build": "b6fcb63edc19f7cbd5fed1f3ae6971bf6b3d5369",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/appearance-red.xml ./packages/checks/src/engines/picture-appearance.test.ts",
+  "fixture": "packages/checks/src/engines/picture-appearance.test.ts",
+  "expected": "Received value: \"invalid\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n\n      at packages/checks/src/engines/picture-appearance.test.ts:102:46",
+  "file": "packages/checks/src/engines/picture-appearance.test.ts",
+  "title": "D10 composes four picture treatments and inspects transformed painted bounds through PPTX and history [cap:SL-21] [cap:SL-21-EXT] [cap:CMD-DECK-SET-SHAPE-STYLE]"
+}

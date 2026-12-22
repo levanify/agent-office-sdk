@@ -33,3 +33,33 @@ undo, retries, conflicts and editor controls. Bound the painter to
 fixed sampling steps. Native PowerPoint appearance, unsupported
 application-specific effects and coordinated release checks remain
 separate evidence.
+
+## Focused evidence
+
+`0a500599` recorded three runtime failures against the original
+commands. The strict SDK also required explicit rotation and flip
+defaults on the comparison rectangle. After setting the product patch
+aside, `b6fcb63e` supplied those three defaults in the renamed
+picture-appearance case and reproduced all three failures with
+identical assertions. The receipts bind to that typed replay. No
+protected reference, prior claim or assertion changed. `134690f1`
+implemented the treatments, conservative bounds, typed reply and
+drawing. The 70 focused engine and return-path cases passed. Snapshots,
+PPTX reopening, raw XML and transformed instructions were checked.
+
+`1714a61d` found no picture filter in the Format panel. A first pass
+nested the options inside the field label. The browser saw all four
+choices as part of the label. A separate label now identifies the
+control. The integrated editor case checks agent discovery, role and
+tenant restrictions, concurrent replay, changes through both
+transports, stale edit refusal, undo, redo and an imported copy.
+
+`33b7d7f1` passed the two isolated Chromium scenarios with database
+cleanup. Engine, server and browser types, focused lint and formatting
+passed. The painter approximates glow with eight outline passes and
+reflection with 24 clipped bands. The supported Office subset is
+DrawingML outer shadow, border, solid glow, unblurred downward fading
+reflection, grayscale, fixed threshold and sepia duotone. Other
+artistic layers and arbitrary reflection transforms are outside the
+verified subset. Native appearance, performance and integrated release
+evidence remain open.
