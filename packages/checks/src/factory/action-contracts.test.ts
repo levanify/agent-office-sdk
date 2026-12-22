@@ -148,7 +148,20 @@ it('C02 M04 retains original Office contracts separately from the additive Board
     'viewer request under schema 356dcf75c3f1d2f9306a3385861fcbe922dd9bf3a531d18b30110303f5aa3ba3',
   )
   expect(tableText[0]?.purpose).toBe(legacy.purpose)
-  expect(current).toEqual(tableText[0])
+  const binaryBook = z
+    .array(
+      z.strictObject({ id: z.string(), field: z.enum(['inputs', 'outputs']), prior: z.string(), current: z.string() }),
+    )
+    .parse(JSON.parse(await original(ourRepository, 'binary-book-action-revisions.json')))
+  expect(binaryBook.map(({ id, field }) => [id, field])).toEqual([['ACTION-DOWNLOAD', 'inputs']])
+  const book = evolve(tableText, binaryBook, [], await original(ourRepository, 'binary-book-wording-revisions.json'))
+  expect(book[0]?.inputs).toBe(
+    'viewer request under schema 37a4754f02b3cdb6149e0d2c6a884e6d828489871108474ef6fb6ecad76ae2f9',
+  )
+  expect(book[0]?.purpose).toBe(
+    'Get a link to the Office file, a PDF, a picture, a CSV, a TSV, an ODS workbook or an Excel XLS or XLSB copy',
+  )
+  expect(current).toEqual(book[0])
   expect(current?.outputs).toEqual(extended?.outputs)
 })
 
