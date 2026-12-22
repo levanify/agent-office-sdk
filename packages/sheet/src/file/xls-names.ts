@@ -77,7 +77,7 @@ export function absoluteName(entry: DefinedName, sheets: readonly SheetReader[],
     return undefined
   const target = sheets.find((sheet) => sheet.id === ref.sheet)
   if (target === undefined) return undefined
-  return xlsPoint(ref, target, sheets, true, version === 12)
+  return xlsPoint(ref, target, sheets, 'reference', version === 12)
 }
 export function xlsNameTable(entries: readonly DefinedName[], sheets: readonly SheetReader[]) {
   const names: Uint8Array[] = [],
