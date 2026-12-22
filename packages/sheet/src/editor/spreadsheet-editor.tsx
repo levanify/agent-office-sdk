@@ -1,3 +1,5 @@
+import { FormatRecorder } from './format-recorder.ts'
+import { RecordingStatus } from './recorder-panel.tsx'
 import { useId, useState, type ReactNode } from 'react'
 import type { FileHost } from '@office/core'
 import type { FontBook } from '@office/draw'
@@ -38,7 +40,8 @@ function openView({ host, fonts, place }: SpreadsheetEditorInput): SheetView {
   )
 }
 function Opened(input: SpreadsheetEditorInput): ReactNode {
-  const [view] = useState(() => openView(input)),
+  const [recorder] = useState(() => new FormatRecorder()),
+    [view] = useState(() => openView({ ...input, host: recorder.observe(input.host) })),
     id = useId(),
     [root] = useState(() => (element: HTMLDivElement) => {
       const close = view.root(element)
@@ -57,10 +60,11 @@ function Opened(input: SpreadsheetEditorInput): ReactNode {
       <FormulaBar view={view} />
       <div className="ao-sheet-middle">
         <GridArea view={view} id={id} />
-        <Panels view={view} />
+        <Panels view={view} recorder={recorder} />
       </div>
       <div className="ao-sheet-foot">
         <SheetTabs view={view} />
+        <RecordingStatus view={view} recorder={recorder} />
         <StatusLine view={view} />
       </div>
       <Field view={view} id={id} />
