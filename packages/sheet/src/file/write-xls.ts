@@ -1,63 +1,15 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import type { Where } from '../calculator/formula-text.ts'
 import { shownValue, type Cell, type Scalar } from '../model/cell.ts'
-import { pivotsOn } from '../model/pivot-status.ts'
+import { binarySelection } from './binary-selection.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { builtInFormats } from './number-formats.data.ts'
 import type { Left } from './office-file.ts'
-import { whatLeaves, type Copy } from './what-leaves.ts'
+import type { Copy } from './what-leaves.ts'
 import { compoundFile, joinXls, long, numberBytes, record, stringRecords, unicode, words } from './xls-binary.ts'
 import { xlsNameTable, nameRecord } from './xls-names.ts'
 import { errorByte, formulaBytes } from './xls-tokens.ts'
 
-interface Positioned {
-  readonly row: number
-  readonly column: number
-  readonly cell: Cell
-}
-function preflight(book: WorkbookReader, sheets: readonly SheetReader[]) {
-  if (sheets.length === 0 || sheets.length > 256)
-    return refuse('too_large', 'An XLS file takes between 1 and 256 worksheets')
-  if (
-    book.structure !== undefined ||
-    book.sheets.some(
-      (sheet) =>
-        sheet.parts.protection !== null ||
-        (sheet.parts.rangePolicies?.length ?? 0) > 0 ||
-        sheet.visibility !== 'visible' ||
-        [...sheet.rowSizes.values(), ...sheet.columnSizes.values()].some((size) => size.hidden),
-    )
-  )
-    return refuse('unsupported', 'XLS conversion cannot preserve hidden data or access protections')
-  const styles = new Set<number>()
-  const tabs: Positioned[][] = []
-  let left = 200000,
-    characters = 12000000
-  for (const sheet of sheets) {
-    const cells: Positioned[] = []
-    for (const [rk, rowCells] of sheet.filledRows) {
-      const row = sheet.rows.positionOf(rk)
-      if (row === undefined) continue
-      if (row > 65536) return refuse('too_large', 'XLS supports at most 65,536 rows')
-      for (const [ck, cell] of rowCells) {
-        const column = sheet.columns.positionOf(ck)
-        if (column === undefined) continue
-        if (column > 256) return refuse('too_large', 'XLS supports at most 256 columns')
-        styles.add(cell.style)
-        if (styles.size > 4000) return refuse('too_large', 'XLS supports at most 4,000 used cell styles')
-        const value = shownValue(cell)
-        if (typeof value === 'string') {
-          if (value.length > 32767) return refuse('too_large', 'XLS supports at most 32,767 characters per cell')
-          characters -= value.length
-        }
-        if (--left < 0 || characters < 0) return refuse('too_large', 'The workbook exceeds the XLS conversion limit')
-        cells.push({ row, column, cell })
-      }
-    }
-    tabs.push(cells.sort((a, b) => (a.row === b.row ? a.column - b.column : a.row - b.row)))
-  }
-  return { tabs }
-}
 const opening = (kind: number) => record(0x809, words(0x600, kind, 0xdbb, 1997, 0x41, 0, 6, 0))
 const sheetLabel = (offset: number, name: string) =>
   record(0x85, long(offset), words(0), Uint8Array.of(name.length, 1), unicode(name))
@@ -113,19 +65,9 @@ function globalRecords(
   ]
 }
 export function leaveAsXls(book: WorkbookReader, copy: Copy, place?: string): Left | Refusal {
-  if (copy === 'refresh') return refuse('invalid', 'An XLS file cannot be a copy to refresh')
-  const selected = place === undefined ? undefined : book.sheetNamed(place)
-  if (place !== undefined && selected === undefined)
-    return refuse('invalid', 'Choose a worksheet by name or omit place for the whole XLS file')
-  const sheets = selected === undefined ? book.sheets : [selected]
-  const checked = preflight(book, sheets)
+  const checked = binarySelection(book, copy, place, 'XLS')
   if (isRefusal(checked)) return checked
-  const leaving = whatLeaves(book, copy)
-  if (
-    leaving.notCurrent.length > 0 ||
-    book.sheets.some((sheet) => pivotsOn(book, sheet).some((p) => p.state !== 'current'))
-  )
-    return refuse('unconfirmed', 'Refresh out-of-date values before exporting XLS')
+  const { sheets, leaving } = checked
   const notes = new Set([
     'XLS conversion keeps values, number formats and supported formulas. Other formatting, layout and objects are omitted.',
   ])

@@ -14,11 +14,13 @@ const functions: ReadonlyMap<string, readonly [number, number | undefined]> = ne
 const errors: ReadonlyMap<ErrorCode, number> = new Map([...xlsErrors].map(([id, name]) => [name, id]))
 export const errorByte = (error: ErrorCode) => errors.get(error)
 const token = (...values: readonly number[]) => Uint8Array.of(...values)
-function literal(value: Scalar) {
+function literal(value: Scalar, binary: boolean) {
   if (value === null) return undefined
   if (typeof value === 'boolean') return token(29, Number(value))
   if (typeof value === 'string')
-    return value.length > 255 ? undefined : joinXls([token(23, value.length, 1), unicode(value)])
+    return value.length > 255
+      ? undefined
+      : joinXls([binary ? token(23, value.length, 0) : token(23, value.length, 1), unicode(value)])
   if (typeof value === 'number') {
     if (!Number.isFinite(value)) return undefined
     return Number.isInteger(value) && value >= 0 && value <= 65535
@@ -28,25 +30,29 @@ function literal(value: Scalar) {
   const error = errorByte(value.error)
   return error === undefined ? undefined : token(28, error)
 }
-export function xlsPoint(reference: Reference, own: SheetReader, sheets: readonly SheetReader[], byReference: boolean) {
+export function xlsPoint(
+  reference: Reference,
+  own: SheetReader,
+  sheets: readonly SheetReader[],
+  byReference: boolean,
+  binary = false,
+) {
   if (reference.lastSheet !== undefined || reference.shape === 'columns' || reference.shape === 'rows') return undefined
   const target = reference.sheet === undefined ? own : sheets.find((s) => s.id === reference.sheet)
   if (target === undefined) return undefined
   const index = sheets.indexOf(target),
     box = boxOfReference(target, reference)
-  if (box === undefined || box.toColumn > 256 || box.toRow > 65536) return undefined
+  if (box === undefined || (!binary && (box.toColumn > 256 || box.toRow > 65536))) return undefined
   const code =
     (byReference ? 0x20 : 0x40) + (reference.sheet === undefined ? 4 : 26) + (reference.shape === 'cell' ? 0 : 1)
   const prefix = reference.sheet === undefined ? token(code) : joinXls([token(code), words(index)])
   const column = (position: number, c: boolean, r: boolean) => position - 1 + (c ? 0 : 16384) + (r ? 0 : 32768)
   const fixed = reference.fixed,
     from = column(box.fromColumn, fixed.fromColumn, fixed.fromRow)
-  return joinXls([
-    prefix,
-    reference.shape === 'cell'
-      ? words(box.fromRow - 1, from)
-      : words(box.fromRow - 1, box.toRow - 1, from, column(box.toColumn, fixed.toColumn, fixed.toRow)),
-  ])
+  const row = binary ? long : words
+  const first = row(box.fromRow - 1)
+  if (reference.shape === 'cell') return joinXls([prefix, first, words(from)])
+  return joinXls([prefix, first, row(box.toRow - 1), words(from, column(box.toColumn, fixed.toColumn, fixed.toRow))])
 }
 function referenceInput(name: string, index: number): boolean {
   if (
@@ -102,6 +108,7 @@ export function formulaBytes(
   where: Where,
   sheets: readonly SheetReader[],
   field: (name: string) => number | undefined,
+  version: 8 | 12 = 8,
 ): Uint8Array | undefined {
   if (formula.kind !== 'plain' || writeFormula(formula, where).length > 1024) return undefined
   let tree: Tree
@@ -114,14 +121,14 @@ export function formulaBytes(
   const references = formula.parts.filter((p) => typeof p !== 'string')
   function emit(t: Tree, depth: number, byReference = false): Uint8Array | undefined {
     if (t.kind === 'omitted') return token(22)
-    if (t.kind === 'value') return literal(t.value)
+    if (t.kind === 'value') return literal(t.value, version === 12)
     if (t.kind === 'name' && t.sheet === undefined && whyBadName(t.name) === undefined) {
       const index = field(t.name)
       return index === undefined ? undefined : joinXls([token(byReference ? 0x23 : 0x43), long(index)])
     }
     if (t.kind === 'reference') {
       const reference = references[t.at]
-      return reference === undefined ? undefined : xlsPoint(reference, where.sheet, sheets, byReference)
+      return reference === undefined ? undefined : xlsPoint(reference, where.sheet, sheets, byReference, version === 12)
     }
     if (t.kind === 'operation') {
       const first = emit(t.first, depth)
