@@ -1,3 +1,4 @@
+import { iterationAt } from '../calculator/iteration-at.ts'
 import { columnLetters, writeBox } from '../model/address.ts'
 import { fixedArrayBox } from '../model/fixed-array.ts'
 import { spillBlocker } from '../calculator/spill-blocker.ts'
@@ -83,6 +84,7 @@ function valueOfCell(book: WorkbookReader, spot: Spot, cell: Cell | undefined): 
     value = shownValue(cell),
     shown = typeof value === 'number' ? shownText(book, cell) : undefined,
     plain = typeof value === 'number' ? String(value) : undefined
+  const iteration = formula === undefined ? undefined : iterationAt(book, spot.sheet, spot)
   const fixed = fixedArrayBox(spot.sheet, cell)
   const blocked = reply.error === '#SPILL!' && formula !== undefined ? spillBlocker(book, spot.sheet, spot) : undefined
   return {
@@ -90,6 +92,7 @@ function valueOfCell(book: WorkbookReader, spot: Spot, cell: Cell | undefined): 
     ...(fixed === undefined
       ? {}
       : { fixedArray: { range: writeBox(fixed), origin: columnLetters(fixed.fromColumn) + fixed.fromRow } }),
+    ...(iteration === undefined ? {} : { iteration }),
     ...(blocked === undefined ? {} : { spillBlocker: blocked }),
     ...(cell.rich === undefined ? {} : { runs: [...cell.rich] }),
     ...(shown === undefined || shown === plain || reply.state === 'missing' ? {} : { shown }),

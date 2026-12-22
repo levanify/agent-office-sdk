@@ -1,3 +1,4 @@
+import { iteration } from './cycle-report.ts'
 import { fixedArray } from './fixed-array.ts'
 import { z } from 'zod'
 import { spillBlocker } from './spill-address.ts'
@@ -102,6 +103,7 @@ export const plain = z.union([z.string(), z.number(), z.boolean(), z.null()])
 export const cell = giving({
   spillBlocker,
   fixedArray,
+  iteration,
   structure: giving({ allowed: z.array(z.string()), managed: z.boolean() }).optional(),
   protection: giving({ allowed: z.array(z.string()), locked: z.boolean() }).optional(),
   sparkline: giving({
@@ -143,7 +145,7 @@ export const cell = giving({
     {
       empty: [],
       typed: ['value/error', 'runs?'],
-      calculated: ['value/error', 'spillBlocker?'],
+      calculated: ['value/error', 'spillBlocker?', 'iteration?'],
       saved: ['value/error', 'spillBlocker?'],
       may_be_old: ['lastKnown'],
       out_of_date: ['lastKnown'],
