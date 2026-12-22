@@ -1,0 +1,5 @@
+# SH-02 · Worksheet axis movement and source identities
+
+Assign permanent row and column keys before moving any values. A move may swap two contiguous bands of the same worksheet when all affected references remain valid. Preserve complete merged areas, validation rules, formula dependencies and named ranges through movement, insertion, deletion, inverse, redo and reopening. Never turn a contiguous data source into a different set of cells by silently keeping just its endpoints.
+
+Check a chart series, sparkline and range-based pivot whose data sit on a different worksheet. Reject any move which would leave the original source discontiguous, even when the move is the last operation of a batch. Keep the original values and revision. Move the whole source instead and verify its new location in the model or exported Office package. Undo restores the original reference. Include a real column move across a named range, row insertion and deletion with undo, client permissions, stale and repeated requests and editor movement.
