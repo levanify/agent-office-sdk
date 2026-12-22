@@ -9,3 +9,7 @@ The [original P10 cases](../capabilities.md) exercise the registered ACTION-SHAR
 * For a conflicting draft, the reviewer cannot see the new number while permission is pending. Approving review lets the editor inspect the draft. Reject it with merge close and verify main retained its own text and revision. A draft with newly restricted speaker notes requires the original owner's decision before review or merge.
 
 Use local server calls for people and the HTTP and MCP clients for agents. Only synthetic data belongs in these checks. Original review, measured performance, native Office and release decisions remain independent.
+
+## WORK-R4 · Review across files
+
+For a spreadsheet and a deck in one private draft, read the review token while the reviewer may see all copied notes. Grant a source viewer editor rights on the destination deck before saving. File revisions are unchanged. Revalidate the effective audience when saving the reviewed set. Refuse a non-owner's merge and keep both the spreadsheet and deck unchanged, even when the spreadsheet would save first. Restore the matching source role and merge successfully under a fresh change ID.
