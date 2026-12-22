@@ -1,0 +1,14 @@
+{
+  "id": "SH-77",
+  "kind": "integration",
+  "build": "d07544c5aa10febddeffa82e9d372b7ff89d814b",
+  "run": "2026-12-22T14:25:25Z",
+  "fixture": "Edited workbook with a four-byte inert project, a formula, an authorized editor, a viewer and a different organization.",
+  "scope": "Inspect internal project binding, byte fidelity, formulas, notices, automatic role-based copy selection, retry and earlier revision refusal.",
+  "client": "Installed @office/core, HTTP and MCP",
+  "provider": "Bun 1.5.0 Office server with a disposable local database",
+  "expected": "39 matched",
+  "actual": "39 matched",
+  "path": "docs/coverage/evidence/sh-77-d07544c5-observations.json",
+  "digest": "a26096f57ad9dada0c745d9ddee40792c7c15e1b9183a7bc03c965a06e279f0f"
+}
