@@ -1,0 +1,19 @@
+{
+  "id": "CMD-DOCUMENT-SET-SUBJECT-INDEX",
+  "operation": "document.edit.setSubjectIndex",
+  "family": "Command",
+  "purpose": "Mark a body paragraph at its start with one to three subject levels. Add remove to unmark it. Omit both at and levels to refresh the index or remove it with all marks.",
+  "inputs": "editor v1 {\"at\":\"paragraph 1\",\"levels\":[\"Revenue\",\"Sales\"]} under schema 8177166a82ae78a317b49277d1222250ddde13d914121ea0eb603cfb78ffa1bb",
+  "outputs": "Change only resolved document targets. Compare the stored revision and undo. Check refusals deleted, changed_since",
+  "route": "edit",
+  "acceptance": "Exercise setSubjectIndex on an independent document fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "DO-50"
+  ],
+  "lines": [
+    1535,
+    2135,
+    2189
+  ]
+}
