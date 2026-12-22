@@ -90,6 +90,7 @@ export function toolList(doors: Doors, who: Entered): readonly Tool[] {
         : []),
       ...(select
         ? [
+            'For spreadsheet.filterView inspect personal filters, then save a table or range and view, remove by name, undo or redo using session, sequence and revision. Read with fetch object, place and filterView.',
             'Join with a named selection and baseRevision. Observe the latest participants, then select or leave using the current session and sequence.',
           ]
         : []),

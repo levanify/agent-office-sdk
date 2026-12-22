@@ -80,7 +80,23 @@ export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
             )
       return textSheet(book, format, place)
     },
-    read: (book, ask) => readSheet(book, { ...ask, includeNotes: true }),
+    read: (book, ask) => {
+      const result = readSheet(book, { ...ask, includeNotes: true })
+      if (
+        isRefusal(result) ||
+        ask.what !== 'outline' ||
+        ask.place !== undefined ||
+        ask.after !== undefined ||
+        (ask.role !== 'owner' && ask.role !== 'editor')
+      )
+        return result
+      return {
+        ...result,
+        notes: [
+          'Use session with spreadsheet.filterView to inspect, save or remove personal filters. Fetch object with place and filterView to read matching rows.',
+        ],
+      }
+    },
     searchEntries,
     pages: (book, place, title) => pagesAt(book, place, fonts, title),
     seen: (book, place) => seenSheet(book, place, fonts, whyNotTyped(book)),

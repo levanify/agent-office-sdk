@@ -1,3 +1,4 @@
+import { filterCommand, filterScreen } from '../define/filter-session.ts'
 import { boardCommand, boardView } from '../define/board-session.ts'
 import { foldCommand, foldScreen } from '../define/fold-session.ts'
 import { z } from 'zod'
@@ -69,19 +70,19 @@ const selectionCommand = z.discriminatedUnion('action', [
 ])
 export const session = writes({
   role: 'editor',
-  does: 'Control a shared deck presentation, navigate a PDF with pdf.navigate or fold headings in a private document.collapse session, share a live spreadsheet selection, prepare notes with board.brainstorm or join rooms with board.breakout',
+  does: 'Control a shared deck presentation, navigate a PDF with pdf.navigate or fold headings in a private document.collapse session, share a live spreadsheet selection or save private views with spreadsheet.filterView, prepare notes with board.brainstorm or join rooms with board.breakout',
   input: taking({
     id,
     changeId: callId,
     ...basis,
-    command: z.union([presentationCommand, pdfCommand, foldCommand, selectionCommand, boardCommand]),
+    command: z.union([presentationCommand, pdfCommand, foldCommand, selectionCommand, boardCommand, filterCommand]),
   }),
   reply: giving({
     id,
     ...presentation,
     ...answer,
     status: word(['active', 'waiting', 'closed', 'rejected', 'selecting', 'left']),
-    screen: z.union([presentation.screen, pdfScreen, foldScreen, boardView]).optional(),
+    screen: z.union([presentation.screen, pdfScreen, foldScreen, boardView, filterScreen]).optional(),
     revision: version.optional(),
     selection: z.string().optional(),
     people: z.array(participant).optional(),
@@ -105,28 +106,40 @@ export const session = writes({
     .meta(forms('status', statuses, sessionFields)),
 })
 
+const selectionReply = giving({
+  id,
+  session: id,
+  sequence,
+  expires: z.string(),
+  status: z.enum(['selecting', 'left']),
+  revision: version,
+  selection: z.string().optional(),
+  people: z.array(participant).optional(),
+  ...answer,
+})
+  .refine(
+    (result) =>
+      result.status === 'left'
+        ? result.people === undefined && result.selection === undefined
+        : result.people !== undefined,
+    'Missing fields for this session status',
+  )
+  .meta(forms('status', selectionStates, sessionFields))
 const spreadsheetSession = Object.freeze({
-  does: 'Share a live spreadsheet selection',
-  input: taking({ id, changeId: callId, ...basis, command: selectionCommand }),
-  reply: giving({
-    id,
-    session: id,
-    sequence,
-    expires: z.string(),
-    status: z.enum(['selecting', 'left']),
-    revision: version,
-    selection: z.string().optional(),
-    people: z.array(participant).optional(),
-    ...answer,
-  })
-    .refine(
-      (result) =>
-        result.status === 'left'
-          ? result.people === undefined && result.selection === undefined
-          : result.people !== undefined,
-      'Missing fields for this session status',
-    )
-    .meta(forms('status', selectionStates, sessionFields)),
+  does: 'Share a live spreadsheet selection or save private views with spreadsheet.filterView',
+  input: taking({ id, changeId: callId, ...basis, command: z.union([selectionCommand, filterCommand]) }),
+  reply: z.union([
+    selectionReply,
+    giving({
+      id,
+      session: id,
+      sequence,
+      expires: z.string(),
+      status: z.literal('active'),
+      screen: filterScreen,
+      ...answer,
+    }),
+  ]),
 })
 const privateBoard = Object.freeze({
   does: 'Prepare private notes with board.brainstorm and explicitly reveal them with edit and boardReveal or manage rooms with board.breakout',
