@@ -8,3 +8,9 @@ W05 and CMD-DOCUMENT-SET-HEADER-FOOTER cover the command. A writer or an authori
 - Surface the mark in section inspection. Do not expose upload bytes or local paths. Refuse malformed or oversized input, missing assets, footers, first-only and even-only watermark requests. Apply standard file authorization, atomic revision checks, retry identity, undo and redo to the whole edit. A refusal leaves the previous document and revision intact.
 
 Check page-relative centred anchors, behind-text placement without wrapping, opacity and media bindings both in exported DOCX and after reopening. Check repeated preview painting behind the body, replacement and removal, history, service parity, denied access and the editor. Work per distinct section header, never one copy per physical page. Measure large document costs separately. Native Word appearance, interoperability and release qualification require independent evidence.
+
+## Focused evidence at dd80a7fcd
+
+The section and header cases at e391f09af stopped on the old array-only contract. Those errors are diagnostic history. The isolated assertion failures at 1adfeb218 cover missing discovery fields and the missing editor control. The revised product passed 17 focused cases including four files of layout regressions, the existing header and edit checks, two client cases and a browser case. The two claims share 39 measured results. The image was a synthetic PNG.
+
+Headers with tables, other drawings, tracked content or references outside the managed mark return a refusal. This preserves the original header. Rich header composition, independent inspection of the written package, picture selection through the browser, native Word rendering and performance qualification remain open.
