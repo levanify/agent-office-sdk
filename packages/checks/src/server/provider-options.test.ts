@@ -26,7 +26,10 @@ it('V02 rejects non-boolean Board and Records provider switches before startup [
             await started.office.close()
             return 'started'
           },
-          (error: unknown) => (error instanceof TypeError ? error.message : 'unexpected error'),
+          (error: unknown) => {
+            if (error instanceof TypeError) return error.message
+            throw error
+          },
         )
         expect(outcome).toBe(option + ' must be a boolean')
       }
