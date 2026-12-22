@@ -9,9 +9,9 @@ import { asFile, changedFile, TryDeck } from './try-deck.ts'
 function hidden(deck: DeckReader) {
   const result = read(deck, { what: 'outline', place: undefined, limit: 10, after: undefined, role: 'viewer' })
   if (isRefusal(result)) throw Error(result.message)
-  return result.outline?.map((item) => item.title.includes('hidden'))
+  return result.outline?.filter((item) => item.place !== 'Deck').map((item) => item.title.includes('hidden'))
 }
-it('D06 D12 skips the same imported visibility flags in print and the outline while keeping direct navigation [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]', async () => {
+it('D06 D12 matches the slide-only outline to default printing without hiding direct navigation [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]', async () => {
   const folder = new URL('../../../draw/fonts/', import.meta.url)
   const fonts = await loadFonts((file) => readFile(new URL(file, folder)))
   const source = new TryDeck()
