@@ -1,0 +1,597 @@
+{
+  "id": "PD-24",
+  "kind": "integration",
+  "build": "0326b40437ff4b98ac4d9060f683c7b51681bdc1",
+  "run": "Bun 1.5.0 isolated pdf-files 0326b40437ff",
+  "fixture": "Two cropped PDF pages with rotated image placements",
+  "rows": [
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 builds independent PDF outputs and checks source revisions through the installed SDK [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "split lineage",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 builds independent PDF outputs and checks source revisions through the installed SDK [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "split filenames",
+      "surface": "sdk",
+      "expected": [
+        "Last.pdf",
+        "First.pdf"
+      ],
+      "actual": [
+        "Last.pdf",
+        "First.pdf"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 builds independent PDF outputs and checks source revisions through the installed SDK [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "split orientation",
+      "surface": "sdk",
+      "expected": [
+        [
+          0
+        ],
+        [
+          90
+        ]
+      ],
+      "actual": [
+        [
+          0
+        ],
+        [
+          90
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 builds independent PDF outputs and checks source revisions through the installed SDK [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "independent output",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 builds independent PDF outputs and checks source revisions through the installed SDK [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "requires editor",
+      "surface": "sdk",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 builds independent PDF outputs and checks source revisions through the installed SDK [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "tenant",
+      "surface": "sdk",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 builds independent PDF outputs and checks source revisions through the installed SDK [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "one PDF",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 builds independent PDF outputs and checks source revisions through the installed SDK [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "distinct names",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 builds independent PDF outputs and checks source revisions through the installed SDK [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "no overlap",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 builds independent PDF outputs and checks source revisions through the installed SDK [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "mixed format",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 builds independent PDF outputs and checks source revisions through the installed SDK [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "no partial output",
+      "surface": "sdk",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 builds independent PDF outputs and checks source revisions through the installed SDK [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "distinct sources",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 builds independent PDF outputs and checks source revisions through the installed SDK [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "combined lineage",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 builds independent PDF outputs and checks source revisions through the installed SDK [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "combined orientation",
+      "surface": "sdk",
+      "expected": [
+        0,
+        90,
+        90
+      ],
+      "actual": [
+        0,
+        90,
+        90
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 builds independent PDF outputs and checks source revisions through the installed SDK [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "repeatable",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 builds independent PDF outputs and checks source revisions through the installed SDK [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "one consumption",
+      "surface": "sdk",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 builds independent PDF outputs and checks source revisions through the installed SDK [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "changed secondary",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 builds independent PDF outputs and checks source revisions through the installed SDK [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "invalidated secondary",
+      "surface": "sdk",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 builds independent PDF outputs and checks source revisions through the installed SDK [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "input untouched",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 builds independent PDF outputs and checks source revisions through the installed SDK [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "across restart",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 builds independent PDF outputs and checks source revisions through the installed SDK [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "no source revision",
+      "surface": "sdk",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "split lineage",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "split filenames",
+      "surface": "http",
+      "expected": [
+        "Last.pdf",
+        "First.pdf"
+      ],
+      "actual": [
+        "Last.pdf",
+        "First.pdf"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "split orientation",
+      "surface": "http",
+      "expected": [
+        [
+          0
+        ],
+        [
+          90
+        ]
+      ],
+      "actual": [
+        [
+          0
+        ],
+        [
+          90
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "independent output",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "requires editor",
+      "surface": "http",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "tenant",
+      "surface": "http",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "one PDF",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "distinct names",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "no overlap",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "mixed format",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "no partial output",
+      "surface": "http",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "distinct sources",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "combined lineage",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "combined orientation",
+      "surface": "http",
+      "expected": [
+        0,
+        90,
+        90
+      ],
+      "actual": [
+        0,
+        90,
+        90
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "repeatable",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "one consumption",
+      "surface": "http",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "changed secondary",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "invalidated secondary",
+      "surface": "http",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "input untouched",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "across restart",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "no source revision",
+      "surface": "http",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "split lineage",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "split filenames",
+      "surface": "mcp",
+      "expected": [
+        "Last.pdf",
+        "First.pdf"
+      ],
+      "actual": [
+        "Last.pdf",
+        "First.pdf"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "split orientation",
+      "surface": "mcp",
+      "expected": [
+        [
+          0
+        ],
+        [
+          90
+        ]
+      ],
+      "actual": [
+        [
+          0
+        ],
+        [
+          90
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "independent output",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "requires editor",
+      "surface": "mcp",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "tenant",
+      "surface": "mcp",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "one PDF",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "distinct names",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "no overlap",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "mixed format",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "no partial output",
+      "surface": "mcp",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "distinct sources",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "combined lineage",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "combined orientation",
+      "surface": "mcp",
+      "expected": [
+        0,
+        90,
+        90
+      ],
+      "actual": [
+        0,
+        90,
+        90
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "repeatable",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "one consumption",
+      "surface": "mcp",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "changed secondary",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "invalidated secondary",
+      "surface": "mcp",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "input untouched",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "across restart",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-files.test.ts",
+      "title": "L09 matches PDF file jobs, refusals and atomic delivery on HTTP and MCP [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]",
+      "operation": "no source revision",
+      "surface": "mcp",
+      "expected": 0,
+      "actual": 0
+    }
+  ]
+}

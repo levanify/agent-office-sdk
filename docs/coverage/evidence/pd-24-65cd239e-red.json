@@ -1,0 +1,11 @@
+{
+  "id": "PD-24",
+  "kind": "red",
+  "build": "65cd239e1390a4bc64d7f2957014c7b6286e3e5a",
+  "run": "Bun 1.5.0 isolated PDF combination and splitting browser test",
+  "fixture": "packages/checks/src/beside-chat/pdf-files.test.ts",
+  "expected": "Expected: 1\nReceived: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "file": "packages/checks/src/beside-chat/pdf-files.test.ts",
+  "title": "L09 previews PDF page selections and downloads combined and split files without changing the source [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]"
+}
