@@ -1,0 +1,11 @@
+{
+  "id": "SH-69",
+  "kind": "red",
+  "build": "ac90a5d4cb7cc83a97ec41558742cd389259deb7",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Copy then undo and redo a tab while only copy and delete are allowed",
+  "expected": "\"kind\": \"redo\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"kind\": \"redo\",\n-   \"revision\": 4,\n+ Refused {\n+   \"message\": \"The workbook structure is protected. Change the allowed tab actions with protectWorkbook first\",\n+   \"old\": [],\n+   \"refused\": \"not_allowed\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 3\n+ Received  + 5\n",
+  "file": "packages/checks/src/engines/tab-history.test.ts",
+  "title": "S18 keeps copy authority independent of add across repeated undo and redo [cap:SH-69]"
+}
