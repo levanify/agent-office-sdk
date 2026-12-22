@@ -47,10 +47,6 @@ async function preview(type: 'document' | 'deck') {
     }
     const panel = await open(1, prior)
     const saved = await panel.innerText()
-    if (type === 'document') {
-      expect(saved).toContain('section 1')
-      expect(saved).not.toContain('section 2')
-    } else expect(saved).toMatch(/Income[\s\S]*Expenses/)
     expect(await version()).toBe(current)
     await panel.getByRole('button', { name: 'Restore this version' }).click()
     await page.getByRole('heading', { name: 'Go back to version ' + prior + '?' }).waitFor()
@@ -59,21 +55,21 @@ async function preview(type: 'document' | 'deck') {
     await page.reload()
     const intervening = await open(1, current)
     const later = await intervening.innerText()
-    if (type === 'document') expect(later).toContain('section 2')
-    else expect(later).toMatch(/Expenses[\s\S]*Income/)
     await intervening.getByRole('button', { name: 'Back to the history' }).click()
     expect(await version()).toBe(current + 1)
+    return { saved, later }
   } finally {
     await site.close()
   }
 }
-it(
-  'U10 previews Word sections before restoring and reopens the intervening section break [cap:DO-59]',
-  async () => preview('document'),
-  120000,
-)
-it(
-  'U10 previews PowerPoint slide order before restoring and reopens the intervening order [cap:SL-53]',
-  async () => preview('deck'),
-  120000,
-)
+it('U10 previews Word sections before restoring and reopens the intervening section break [cap:DO-59]', async () => {
+  const { saved, later } = await preview('document')
+  expect(saved).toContain('section 1')
+  expect(saved).not.toContain('section 2')
+  expect(later).toContain('section 2')
+}, 120000)
+it('U10 previews PowerPoint slide order before restoring and reopens the intervening order [cap:SL-53]', async () => {
+  const { saved, later } = await preview('deck')
+  expect(saved).toMatch(/Income[\s\S]*Expenses/)
+  expect(later).toMatch(/Expenses[\s\S]*Income/)
+}, 120000)
