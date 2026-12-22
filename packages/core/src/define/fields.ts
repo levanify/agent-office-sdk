@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { spillBlocker } from './spill-address.ts'
 import { frozen } from './refusal.ts'
 import { shapeInspection } from './shape-inspection.ts'
 import { picturePlacement } from './picture-placement.ts'
@@ -98,6 +99,7 @@ export const answered = giving({
 
 export const plain = z.union([z.string(), z.number(), z.boolean(), z.null()])
 export const cell = giving({
+  spillBlocker,
   structure: giving({ allowed: z.array(z.string()), managed: z.boolean() }).optional(),
   protection: giving({ allowed: z.array(z.string()), locked: z.boolean() }).optional(),
   sparkline: giving({
@@ -139,8 +141,8 @@ export const cell = giving({
     {
       empty: [],
       typed: ['value/error', 'runs?'],
-      calculated: ['value/error'],
-      saved: ['value/error'],
+      calculated: ['value/error', 'spillBlocker?'],
+      saved: ['value/error', 'spillBlocker?'],
       may_be_old: ['lastKnown'],
       out_of_date: ['lastKnown'],
       missing: [],
