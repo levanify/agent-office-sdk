@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { mediaPlayer, usePart } from '@office/draw/editor'
 import type { Frame } from '@office/draw'
-import { audioTrack, type Clip } from '../model/media.ts'
+import { mediaTrack, type Clip } from '../model/media.ts'
 import type { MediaTiming } from '../model/media-timing.ts'
 import { shapesOn } from '../model/shapes.ts'
 import type { SlideEntry } from '../model/slides.ts'
@@ -101,8 +101,8 @@ export function SlideMedia({
   for (const shape of shapesOn(view.deck.tree(entry.path))) {
     const frame = page.spots.find((s) => s.id === shape.id)?.position
     if (shape.hidden || frame === undefined) continue
-    const track = audioTrack(view.deck, shape.element, tracks)
-    if (track === undefined) continue
+    const track = mediaTrack(view.deck, shape.element, tracks)
+    if (track === undefined || track.clip.kind !== 'audio') continue
     const index = controls.length
     controls.push(
       <TrackPlayer

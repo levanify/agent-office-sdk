@@ -1,4 +1,4 @@
-import { audioTrack, type Clip } from './media.ts'
+import { mediaTrack, type Clip } from './media.ts'
 import { mediaNode, timingFromMedia, type MediaTiming } from './media-timing.ts'
 import { at, child, element, elementsOf, mapElements, withAttributes, writeXml, type Element } from '@office/ooxml'
 import { idOfShape, numberOfShape } from './shape-tree.ts'
@@ -104,7 +104,7 @@ export function timelineOn(
     media: MediaTiming[] = []
   for (const sequence of sequences) {
     if (sequence === main) continue
-    if (sequence.name === 'p:audio') {
+    if (sequence.name === 'p:audio' || sequence.name === 'p:video') {
       const track = timingFromMedia(sequence)
       if (track === undefined || !targets.has(track.number) || media.some((t) => t.number === track.number))
         return undefined
@@ -178,7 +178,7 @@ export function buildInfo(
     timeline = timelineOn(tree)
   if (timeline === undefined) return {}
   const { id, groups } = shape,
-    media = includeMedia ? audioTrack(deck, shape.element, timeline.media)?.clip : undefined
+    media = includeMedia ? mediaTrack(deck, shape.element, timeline.media)?.clip : undefined
   const all = timeline.steps
   const path = timeline.paths.find((p) => p.id === id)
   const trigger = path === undefined ? undefined : shapesOn(tree).find((s) => s.id === path.trigger)

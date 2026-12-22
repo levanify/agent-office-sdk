@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Chosen, Entry, Part, Press, usePart } from '@office/draw/editor'
 import { timelineOn } from '../model/builds.ts'
-import { audioTrack, validClip, type Clip } from '../model/media.ts'
+import { mediaTrack, validClip, type Clip } from '../model/media.ts'
 import { shapesOn } from '../model/shapes.ts'
 import { waveDuration } from '../model/wave.ts'
 import type { Open } from './panel-fields.tsx'
@@ -40,8 +40,10 @@ export function MediaPanel({ view }: Open): ReactNode {
     timeline = timelineOn(tree)
   if (timeline === undefined) return null
   const tracks = shapesOn(tree).flatMap((shape) => {
-    const track = shape.hidden ? undefined : audioTrack(view.deck, shape.element, timeline.media)
-    return track === undefined ? [] : [{ value: String(shape.id), says: shape.name, clip: track.clip }]
+    const track = shape.hidden ? undefined : mediaTrack(view.deck, shape.element, timeline.media)
+    return track === undefined || track.clip.kind !== 'audio'
+      ? []
+      : [{ value: String(shape.id), says: shape.name, clip: track.clip }]
   })
   const current =
     tracks.find((t) => t.value === selection) ?? tracks.find((t) => t.value === look.shapes[0]?.id) ?? tracks[0]

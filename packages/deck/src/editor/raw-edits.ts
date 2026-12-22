@@ -214,6 +214,7 @@ export const setMedia = (
   at: string,
   options: Partial<Omit<Clip, 'kind' | 'format' | 'durationMs'>> & {
     readonly upload?: string
+    readonly poster?: string
     readonly name?: string
     readonly position?: Box
   },
