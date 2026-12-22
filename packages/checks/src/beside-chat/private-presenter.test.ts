@@ -48,7 +48,7 @@ async function present(site: Site) {
   await until(notes, ['Private opening'], 5)
   return { page, audience, panel, shown, button, notes, selected, privateOnly, before, revision, team, id }
 }
-it('D12 navigates a fullscreen audience across hidden slides and returns to the original editor selection [cap:SL-46]', async () => {
+it('D12 returns from a fullscreen audience on Escape keydown to the original selection after skipping a hidden slide [cap:SL-46]', async () => {
   const site = await Site.open({ announced })
   try {
     const { audience, panel, shown, button, selected, before, revision } = await present(site)
@@ -62,7 +62,7 @@ it('D12 navigates a fullscreen audience across hidden slides and returns to the 
     await audience.keyboard.press('b')
     await shown(3)
     const closed = audience.waitForEvent('close', { timeout: 6000 })
-    await audience.keyboard.press('Escape')
+    await audience.keyboard.down('Escape')
     await closed
     await panel.waitFor({ state: 'detached', timeout: 5000 })
     expect(await revision()).toBe(before)
@@ -72,13 +72,14 @@ it('D12 navigates a fullscreen audience across hidden slides and returns to the 
   }
 }, 90000)
 
-it('D12 skips hidden destinations in private previews and direct jumps while the timer pauses and resumes [cap:SL-46] [cap:SL-48]', async () => {
+it('D12 limits jumps and next previews to visible slides and keeps timer pause private across changes [cap:SL-46] [cap:SL-48]', async () => {
   const site = await Site.open({ announced })
   try {
     const { audience, panel, shown, button, notes, privateOnly, selected, before, revision } = await present(site)
     await privateOnly()
     expect(await panel.getByRole('heading', { name: 'Next · Slide 3', exact: true }).count()).toBe(1)
     const jump = panel.getByRole('combobox', { name: 'Jump to slide', exact: true })
+    expect(await audience.locator('output').count()).toBe(0)
     expect(await jump.locator('option').allTextContents()).toEqual(['Slide 1', 'Slide 3', 'Slide 4'])
     await button('Pause timer').click()
     const time = () => panel.getByLabel('Elapsed time').textContent()
@@ -109,7 +110,7 @@ it('D12 skips hidden destinations in private previews and direct jumps while the
   }
 }, 90000)
 
-it('D11 D12 updates edited notes in the private view without sending them to the audience or changing slides [cap:SL-47] [cap:SL-48]', async () => {
+it('D11 D12 propagates coedited notes privately without exposing them to the audience or a viewer [cap:SL-47] [cap:SL-48]', async () => {
   const site = await Site.open({ announced })
   try {
     const { team, id, page, panel, notes, shown, audience, privateOnly } = await present(site)
@@ -120,6 +121,11 @@ it('D11 D12 updates edited notes in the private view without sending them to the
     expect(notesOf(deck, deck.slides[0]?.path ?? '')).toBe('Private update')
     await privateOnly()
     await shown(1)
+    const viewer = await joins(site.office, team, 'reader', 'viewer')
+    expect(JSON.stringify(await viewer.read(id, { place: 'Slide 1/Notes' }))).not.toContain('Private')
+    const { page: limited } = await site.as(viewer, '/files/' + id)
+    await limited.getByRole('button', { name: 'Present', exact: true }).waitFor({ timeout: 8000 })
+    expect(await limited.getByRole('button', { name: 'Presenter view', exact: true }).count()).toBe(0)
     expect(await notes()).toEqual(['Private update'])
     await audience.close()
     await panel.waitFor({ state: 'detached', timeout: 5000 })
