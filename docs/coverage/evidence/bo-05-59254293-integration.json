@@ -1,0 +1,14 @@
+{
+  "id": "BO-05",
+  "kind": "integration",
+  "build": "59254293d457b2889c49dd7f7157513c87d6be76",
+  "run": "Bun 1.5.0 focused tests 5996506cfea83276",
+  "fixture": "A layered Board with a nested child and a production worker restart under explicitly permitted commands",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Check discovery, rights, sibling order, group membership, saved visibility, stale edits, retries, restart and both reversals.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "60 matched",
+  "actual": "60 matched",
+  "path": "docs/coverage/evidence/bo-05-59254293-observations.json",
+  "digest": "c5412642b4a115e172339ca2716a9195dc96df50e6e038b57b2808f1c54ee33b"
+}
