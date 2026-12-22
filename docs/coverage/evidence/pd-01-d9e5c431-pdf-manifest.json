@@ -1,0 +1,11 @@
+{
+  "id": "PD-01",
+  "kind": "red",
+  "build": "d9e5c431b0de1e22c551a26dc6b93aefa0f2bd80",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/pdf/src/model/page-manifest.test.ts",
+  "fixture": "packages/pdf/src/model/page-manifest.test.ts",
+  "expected": "Received function did not throw",
+  "actual": "AssertionError: expect(received).toThrow()\n\nReceived function did not throw\nReceived value: {\n  count: 2,\n  margin: Margin {\n    putComment: [Function: putComment],\n    putLink: [Function: putLink],\n    putSource: [Function: putSource],\n    comments: [Getter],\n    links: [Getter],\n    sources: [Getter],\n    stored: [Getter],\n  },\n  anchorFor: [Function: anchorFor],\n  addressOf: [Function: anchorFor],\n}\n\n      at packages/pdf/src/model/page-manifest.test.ts:28:46",
+  "file": "packages/pdf/src/model/page-manifest.test.ts",
+  "title": "L09 rejects ambiguous or invalid page counts before opening a PDF selection [cap:PD-01]"
+}
