@@ -50,14 +50,15 @@ export function LinkedSheet({
   const source = mappedRange(view, shape.id, at)
   if (source === undefined) return null
   const { artifact, range } = source
-  const refresh = (revision: number): void => {
-    view.edit([updateLinks([at], [{ artifact, revision }])], 'Update slide table')
+  const refresh = (revision: number): boolean => {
+    return view.edit([updateLinks([at], [{ artifact, revision }])], 'Update slide table')
   }
   return (
     <Sheet
       key={JSON.stringify([at, artifact, range])}
       parent={view.host.view().id}
       artifact={artifact}
+      at={at}
       range={range}
       refresh={canEdit && view.can('updateLinks') ? refresh : undefined}
       returnFocus={view.takeKeys}

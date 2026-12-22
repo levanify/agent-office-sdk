@@ -5,6 +5,7 @@ import { report } from '../connection/failure.ts'
 import { Office } from '../connection/office.ts'
 import { isSaved } from '../connection/standing.ts'
 import { useConnection, useOffice, useOfficeView } from '../hooks/use-office.ts'
+import { followTable } from '../hooks/follow-table.ts'
 import { useStore } from '../hooks/use-store.ts'
 
 const back = (leave: () => void, off = false): ReactNode => <Press says="Return to slide" onPress={leave} off={off} />
@@ -18,29 +19,84 @@ interface Frame extends SheetFrameInput {
   readonly leave: () => void
 }
 
-function Workbook({ opened, frame }: { readonly opened: Opened; readonly frame: Frame }): ReactNode {
+interface Pair {
+  readonly opened: Opened
+  readonly parent: Opened
+  readonly frame: Frame
+}
+function Updates({ opened, parent, frame }: Pair): ReactNode {
+  const source = useStore(opened.host),
+    target = useStore(parent.host)
+  const [watch, follow] = useState<{ readonly begin: () => () => void }>()
+  const [message, say] = useState('')
+  const { refresh } = frame
+  if (refresh === undefined) return null
+  const ready =
+    source.connected &&
+    target.connected &&
+    isSaved(source) &&
+    isSaved(target) &&
+    source.lost.length === 0 &&
+    target.lost.length === 0
+  const enable = (): void => {
+    say('Automatic updates stop when you leave the live sheet.')
+    follow({
+      begin: () =>
+        followTable({
+          model: opened.host,
+          deck: parent.host,
+          at: frame.at,
+          refresh,
+          checked: (revision) => {
+            say('Checked spreadsheet revision ' + revision)
+          },
+          paused: () => {
+            follow(undefined)
+            say('Automatic updates paused. Review and update the table before enabling again.')
+          },
+        }),
+    })
+  }
+  return (
+    <div className="ao-row" ref={watch?.begin}>
+      {watch === undefined ? (
+        <>
+          <Press
+            says="Update slide table"
+            look="main"
+            off={!ready}
+            onPress={() => {
+              refresh(source.revision)
+            }}
+          />
+          <Press says="Auto-update while open" off={!ready} onPress={enable} />
+        </>
+      ) : (
+        <Press
+          says="Pause automatic updates"
+          onPress={() => {
+            follow(undefined)
+            say('Automatic updates paused.')
+          }}
+        />
+      )}
+      {message === '' ? null : <span role="status">{message}</span>}
+    </div>
+  )
+}
+function Workbook({ opened, parent, frame }: Pair): ReactNode {
   const current = useStore(opened.host)
   if (current.kind !== 'spreadsheet' || current.ended !== undefined) return unavailable(frame.leave)
   const saved = isSaved(current)
-  const { refresh } = frame
   return (
     <>
       <div className="ao-row">
         <strong>{current.title}</strong>
         <span>{frame.range}</span>
         <span role="status">{saved ? 'Revision ' + current.revision : 'Saving spreadsheet…'}</span>
-        {refresh === undefined ? null : (
-          <Press
-            says="Update slide table"
-            look="main"
-            off={!current.connected || !saved || current.lost.length > 0}
-            onPress={() => {
-              refresh(current.revision)
-            }}
-          />
-        )}
         {back(frame.leave, !saved)}
       </div>
+      <Updates opened={opened} parent={parent} frame={frame} />
       {current.notices.map(({ id, message }) => (
         <span role="alert" key={id}>
           {message}
@@ -53,7 +109,8 @@ function Workbook({ opened, frame }: { readonly opened: Opened; readonly frame: 
 function Model(frame: Frame): ReactNode {
   const connection = useConnection()
   const file = useStore(connection.file(frame.artifact))
-  if (file.state === 'failed') return unavailable(frame.leave)
+  const parent = useStore(connection.file(frame.parent))
+  if (parent.state !== 'open' || file.state === 'failed') return unavailable(frame.leave)
   if (file.state === 'opening')
     return (
       <div className="ao-row">
@@ -61,7 +118,7 @@ function Model(frame: Frame): ReactNode {
         {back(frame.leave)}
       </div>
     )
-  return <Workbook opened={file.opened} frame={frame} />
+  return <Workbook opened={file.opened} parent={parent.opened} frame={frame} />
 }
 export function SlideSheet(frame: SheetFrameInput): ReactNode {
   const office = useOffice(),
