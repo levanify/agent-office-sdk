@@ -47,7 +47,7 @@ export function readNotes(tree: Element, theme: Theme, threads: Element | undefi
     )
       return []
     const text = said === undefined ? '' : readText(said, theme).text
-    if (threads === undefined && threadAuthor.test(by) && text.startsWith(fallbackHeader)) return []
+    if (threadAuthor.test(by) && text.startsWith(fallbackHeader)) return []
     return [
       Note.parse({ row: area.fromRow, column: area.fromColumn, text, by, ...(by === ourName ? { ours: true } : {}) }),
     ]
