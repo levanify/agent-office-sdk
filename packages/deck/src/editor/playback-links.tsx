@@ -1,6 +1,8 @@
+import { navigationFor, type Navigation, type NavigationAction } from '../model/navigation.ts'
+import { everyShape } from '../model/shape-tree.ts'
 import { useId, type ReactNode } from 'react'
 import { matrixOf, mayOpen, type Frame, type Instruction } from '@office/draw'
-import { usePart } from '@office/draw/editor'
+import { Lifetime, usePart } from '@office/draw/editor'
 import type { PlacedShape } from '../layout/placed-shape.ts'
 import type { DeckView } from './deck-view.ts'
 
@@ -61,20 +63,79 @@ function active(list: readonly Instruction[], prefix: string, follow: Activate):
   }
   return links
 }
-function hitAreas(shape: PlacedShape, prefix: string, follow: Activate): ReactNode[] {
+type Follow = (action: NavigationAction) => void
+
+function title(action: NavigationAction): string {
+  if ('return' in action) return 'Return to previous slide'
+  if ('sequence' in action) return 'Play slides ' + action.sequence.map((s) => s.slice(6)).join(', ')
+  return 'Go to slide ' + action.slide.slice(6)
+}
+function hitAreas(shape: PlacedShape, prefix: string, follow: Follow, actions?: Navigation): ReactNode[] {
   const { instructions, position } = shape,
     whole = instructions.at(-1)
-  if (whole?.kind !== 'link') return active(instructions, prefix, follow)
+  const link = whole?.kind === 'link' ? whole : undefined
+  const go = (number: number) => follow({ slide: 'Slide ' + number })
+  const inside = active(link === undefined ? instructions : instructions.slice(0, -1), prefix, go)
+  const click = actions?.click,
+    hover = actions?.hover
+  if (link === undefined && click === undefined && hover === undefined) return inside
   const { width, height } = position
+  const action = click ?? hover
+  const area =
+    link !== undefined && click === undefined ? (
+      target(prefix, { x: 0, y: 0, width, height }, link.to, go)
+    ) : action === undefined ? null : (
+      <g
+        role="link"
+        tabIndex={0}
+        aria-label={title(action) + (click === undefined ? ' on hover' : '')}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault()
+            event.stopPropagation()
+            follow(action)
+          }
+        }}
+        onClick={(event) => {
+          event.stopPropagation()
+          if (click !== undefined) follow(click)
+        }}
+      >
+        <rect width={width} height={height} fill="transparent" pointerEvents="all" cursor="pointer" />
+      </g>
+    )
+  const wait = new Lifetime()
+  let leave: (() => void) | undefined
+  const cancel = (): void => {
+    leave?.()
+    leave = undefined
+  }
   return [
-    <g key={prefix} transform={`matrix(${matrixOf(position).join(' ')})`}>
-      {target(prefix, { x: 0, y: 0, width, height }, whole.to, follow)}
+    <g
+      key={prefix}
+      ref={() => wait.close}
+      onPointerMove={(event) => {
+        if (hover !== undefined && event.pointerType === 'mouse' && event.buttons === 0 && leave === undefined)
+          leave = wait.after(180, () => follow(hover))
+      }}
+      onPointerDown={cancel}
+      onPointerLeave={cancel}
+    >
+      <g transform={`matrix(${matrixOf(position).join(' ')})`}>{area}</g>
+      {inside}
     </g>,
-    ...active(instructions.slice(0, -1), prefix, follow),
   ]
 }
 
-export function PlaybackLinks({ view, slide }: { readonly view: DeckView; readonly slide: string }): ReactNode {
+export function PlaybackLinks({
+  view,
+  slide,
+  follow,
+}: {
+  readonly view: DeckView
+  readonly slide: string
+  readonly follow: Follow
+}): ReactNode {
   const prefix = useId()
   const page = usePart(view.followers, 'frame', () => {
     const entry = view.deck.slides.find((s) => s.id === slide)
@@ -82,14 +143,28 @@ export function PlaybackLinks({ view, slide }: { readonly view: DeckView; readon
   })
   const bounds = usePart(view.followers, 'frame', () => `0 0 ${view.deck.size.width} ${view.deck.size.height}`)
   if (page === undefined) return null
-  const follow = (number: number): void => {
-    const current = view.deck.slides.find((s) => s.id === slide),
-      next = view.deck.slides[number - 1]
-    if (current !== undefined && view.shown.page(current) === page && next !== undefined) view.present(next.id)
+  const entry = view.deck.slides.find((s) => s.id === slide)
+  if (entry === undefined) return null
+  const run: Follow = (action) => {
+    if (view.presenting === slide && view.shown.page(entry) === page) follow(action)
   }
-  const links = [...page.drawn.behind, ...page.drawn.shapes].flatMap((shape, i) =>
-    hitAreas(shape, prefix + '-' + i, follow),
+  const actions = new Map(
+    everyShape(view.deck.tree(entry.path)).map(({ id, element, groups }) => {
+      const found =
+        navigationFor(view.deck, element).navigation ??
+        groups
+          .toReversed()
+          .map((group) => navigationFor(view.deck, group).navigation)
+          .find((n) => n !== undefined)
+      return [id, found] as const
+    }),
   )
+  const links = [
+    ...page.drawn.behind.flatMap((shape, i) => hitAreas(shape, prefix + '-background-' + i, run)),
+    ...page.drawn.shapes.flatMap((shape, i) =>
+      hitAreas(shape, prefix + '-' + i, run, shape.id === undefined ? undefined : actions.get(shape.id)),
+    ),
+  ]
   return links.length === 0 ? null : (
     <svg
       role="group"

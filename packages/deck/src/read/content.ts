@@ -2,6 +2,7 @@ import { tableGrid, tableCell } from './table-grid.ts'
 import { modelView } from '../model/model-view.ts'
 import { shapePath, type ShapePath } from '../model/shape-path.ts'
 import { diagramParts } from '../model/diagram-parts.ts'
+import { navigationFor, type Navigation } from '../model/navigation.ts'
 import { isRefusal, type CellReply, type Refusal, type Role } from '@office/core'
 import { connectionSites, endpoints } from '../model/connector-ports.ts'
 import { bodyIn } from '../model/shape-body.ts'
@@ -44,6 +45,7 @@ export interface TextEntry {
     readonly rendition: Rendition
     readonly effects: PictureAppearance
   }
+  readonly navigation?: Navigation
   readonly hyperlinks?: readonly Hyperlink[]
 }
 export interface Content {
@@ -68,6 +70,7 @@ function shapeEntry(
     kind: kindInWords(shape),
     text: wordsOf(deck, slide, shape, original),
     ...(!original && inspect ? hyperlinkTargets(deck, shape) : {}),
+    ...(!original && inspect ? navigationFor(deck, shape.element) : {}),
   }
   if (original) return entry
   if (!inspect && shape.kind !== 'picture') return entry

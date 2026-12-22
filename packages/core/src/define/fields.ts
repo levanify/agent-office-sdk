@@ -3,8 +3,8 @@ import { recordHighlight } from './record-highlight.ts'
 import { tableFieldOf } from './table-field.ts'
 import { pdfReply, pdfLayerReply } from './pdf-reply.ts'
 export type { PdfReply, PdfLayerReply } from './pdf-reply.ts'
-import { hyperlinks } from './hyperlink-fields.ts'
 import { fixedArray } from './fixed-array.ts'
+import { hyperlinks, navigation } from './hyperlink-fields.ts'
 import { z } from 'zod'
 import { shownDetail } from './record-detail.ts'
 import { subtotal } from './record-group.ts'
@@ -223,6 +223,7 @@ export const contentEntries = z
       picture: picturePlacement,
       ...shapeInspection,
       hyperlinks,
+      navigation,
     }),
   )
   .optional()

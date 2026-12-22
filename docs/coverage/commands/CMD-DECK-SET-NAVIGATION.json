@@ -1,0 +1,18 @@
+{
+  "id": "CMD-DECK-SET-NAVIGATION",
+  "operation": "deck.edit.setNavigation",
+  "family": "Command",
+  "purpose": "On click or hover, go to a slide, return to the last slide viewed or play a sequence then come back. null clears the trigger",
+  "inputs": "editor v1 {\"at\":\"Slide 1/Title 1\",\"trigger\":\"click\",\"action\":{\"slide\":\"Slide 2\"}} under schema 3a3f265b1016fb27a2c18667e2fb7a2caff51603be57ae35bf8f008b3a489550",
+  "outputs": "Change only resolved deck targets. Compare the stored revision and undo. Check refusals deleted",
+  "route": "edit",
+  "acceptance": "Exercise setNavigation on an independent deck fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "SL-37"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}

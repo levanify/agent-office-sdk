@@ -295,6 +295,15 @@ export const everyEdit: readonly EditCase[] = [
     ],
   },
   {
+    edit: 'setNavigation',
+    proves: 'D07',
+    inputs: [
+      { at: title, trigger: 'click', action: { slide: 'Slide 2' } },
+      { at: title, trigger: 'hover', action: { sequence: ['Slide 3', 'Slide 2'] } },
+      { at: title, trigger: 'click', action: { return: true } },
+    ],
+  },
+  {
     edit: 'setHyperlink',
     proves: 'D07',
     inputs: [
