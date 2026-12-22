@@ -21,7 +21,7 @@ export const setPosition = defineEdit<DeckReader, Deck>()({
   ...asChanges,
   name: 'setPosition',
   role: 'editor',
-  refuses: ['deleted', 'invalid', 'not_allowed', 'unsupported'],
+  refuses: ['deleted', 'not_allowed', 'unsupported', 'invalid'],
   says: 'Moves, resizes, turns or flips shapes. Lines that are connected to them follow. Use connectorPorts alone to reconnect a line. A picture keeps its proportions when only one size is given',
   input: z.strictObject({
     connectorPorts: ConnectorPorts.optional(),
