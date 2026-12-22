@@ -1,0 +1,993 @@
+{
+  "id": "DO-14",
+  "kind": "integration",
+  "build": "99b03884ed6f4074292516986e274fe96f096353",
+  "run": "Bun 1.5.0 isolated clients 99b03884ed6f",
+  "fixture": "Two Sales headings with nested North, Details and South headings",
+  "rows": [
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 T13 controls a private document outline through the installed client [cap:DO-14]",
+      "surface": "sdk",
+      "operation": "discover private outline",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 T13 controls a private document outline through the installed client [cap:DO-14]",
+      "surface": "sdk",
+      "operation": "start view",
+      "expected": {
+        "sequence": 1,
+        "revision": 1,
+        "visible": [
+          "left",
+          "north",
+          "details",
+          "right",
+          "south"
+        ],
+        "folded": []
+      },
+      "actual": {
+        "sequence": 1,
+        "revision": 1,
+        "visible": [
+          "left",
+          "north",
+          "details",
+          "right",
+          "south"
+        ],
+        "folded": []
+      }
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 T13 controls a private document outline through the installed client [cap:DO-14]",
+      "surface": "sdk",
+      "operation": "fold nested heading",
+      "expected": {
+        "sequence": 2,
+        "revision": 1,
+        "visible": [
+          "left",
+          "north",
+          "right",
+          "south"
+        ],
+        "folded": [
+          "north"
+        ]
+      },
+      "actual": {
+        "sequence": 2,
+        "revision": 1,
+        "visible": [
+          "left",
+          "north",
+          "right",
+          "south"
+        ],
+        "folded": [
+          "north"
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 T13 controls a private document outline through the installed client [cap:DO-14]",
+      "surface": "sdk",
+      "operation": "same request twice",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 T13 controls a private document outline through the installed client [cap:DO-14]",
+      "surface": "sdk",
+      "operation": "stale sequence",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 T13 controls a private document outline through the installed client [cap:DO-14]",
+      "surface": "sdk",
+      "operation": "not a heading",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 T13 controls a private document outline through the installed client [cap:DO-14]",
+      "surface": "sdk",
+      "operation": "parallel folds",
+      "expected": [
+        "3",
+        "changed_since"
+      ],
+      "actual": [
+        "3",
+        "changed_since"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 T13 controls a private document outline through the installed client [cap:DO-14]",
+      "surface": "sdk",
+      "operation": "parent hides descendants",
+      "expected": {
+        "sequence": 3,
+        "revision": 1,
+        "visible": [
+          "left",
+          "right",
+          "south"
+        ],
+        "folded": [
+          "left",
+          "north"
+        ]
+      },
+      "actual": {
+        "sequence": 3,
+        "revision": 1,
+        "visible": [
+          "left",
+          "right",
+          "south"
+        ],
+        "folded": [
+          "left",
+          "north"
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 T13 controls a private document outline through the installed client [cap:DO-14]",
+      "surface": "sdk",
+      "operation": "deny another viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 T13 controls a private document outline through the installed client [cap:DO-14]",
+      "surface": "sdk",
+      "operation": "deny remote control",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 T13 controls a private document outline through the installed client [cap:DO-14]",
+      "surface": "sdk",
+      "operation": "deny other tenant",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 T13 controls a private document outline through the installed client [cap:DO-14]",
+      "surface": "sdk",
+      "operation": "follow moved heading",
+      "expected": {
+        "sequence": 3,
+        "revision": 2,
+        "visible": [
+          "right",
+          "south",
+          "left"
+        ],
+        "folded": [
+          "left",
+          "north"
+        ]
+      },
+      "actual": {
+        "sequence": 3,
+        "revision": 2,
+        "visible": [
+          "right",
+          "south",
+          "left"
+        ],
+        "folded": [
+          "left",
+          "north"
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 T13 controls a private document outline through the installed client [cap:DO-14]",
+      "surface": "sdk",
+      "operation": "stale revision",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 T13 controls a private document outline through the installed client [cap:DO-14]",
+      "surface": "sdk",
+      "operation": "reveal nested fold",
+      "expected": {
+        "sequence": 4,
+        "revision": 2,
+        "visible": [
+          "right",
+          "south",
+          "left",
+          "north"
+        ],
+        "folded": [
+          "north"
+        ]
+      },
+      "actual": {
+        "sequence": 4,
+        "revision": 2,
+        "visible": [
+          "right",
+          "south",
+          "left",
+          "north"
+        ],
+        "folded": [
+          "north"
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 T13 controls a private document outline through the installed client [cap:DO-14]",
+      "surface": "sdk",
+      "operation": "undo view change",
+      "expected": {
+        "sequence": 5,
+        "revision": 2,
+        "visible": [
+          "right",
+          "south",
+          "left"
+        ],
+        "folded": [
+          "left",
+          "north"
+        ]
+      },
+      "actual": {
+        "sequence": 5,
+        "revision": 2,
+        "visible": [
+          "right",
+          "south",
+          "left"
+        ],
+        "folded": [
+          "left",
+          "north"
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 T13 controls a private document outline through the installed client [cap:DO-14]",
+      "surface": "sdk",
+      "operation": "redo view change",
+      "expected": {
+        "sequence": 6,
+        "revision": 2,
+        "visible": [
+          "right",
+          "south",
+          "left",
+          "north"
+        ],
+        "folded": [
+          "north"
+        ]
+      },
+      "actual": {
+        "sequence": 6,
+        "revision": 2,
+        "visible": [
+          "right",
+          "south",
+          "left",
+          "north"
+        ],
+        "folded": [
+          "north"
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 T13 controls a private document outline through the installed client [cap:DO-14]",
+      "surface": "sdk",
+      "operation": "close private view",
+      "expected": [
+        "closed",
+        2
+      ],
+      "actual": [
+        "closed",
+        2
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 T13 controls a private document outline through the installed client [cap:DO-14]",
+      "surface": "sdk",
+      "operation": "closed session",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "http",
+      "operation": "discover private outline",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "http",
+      "operation": "start view",
+      "expected": {
+        "sequence": 1,
+        "revision": 1,
+        "visible": [
+          "left",
+          "north",
+          "details",
+          "right",
+          "south"
+        ],
+        "folded": []
+      },
+      "actual": {
+        "sequence": 1,
+        "revision": 1,
+        "visible": [
+          "left",
+          "north",
+          "details",
+          "right",
+          "south"
+        ],
+        "folded": []
+      }
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "http",
+      "operation": "fold nested heading",
+      "expected": {
+        "sequence": 2,
+        "revision": 1,
+        "visible": [
+          "left",
+          "north",
+          "right",
+          "south"
+        ],
+        "folded": [
+          "north"
+        ]
+      },
+      "actual": {
+        "sequence": 2,
+        "revision": 1,
+        "visible": [
+          "left",
+          "north",
+          "right",
+          "south"
+        ],
+        "folded": [
+          "north"
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "http",
+      "operation": "same request twice",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "http",
+      "operation": "stale sequence",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "http",
+      "operation": "not a heading",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "http",
+      "operation": "parallel folds",
+      "expected": [
+        "3",
+        "changed_since"
+      ],
+      "actual": [
+        "3",
+        "changed_since"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "http",
+      "operation": "parent hides descendants",
+      "expected": {
+        "sequence": 3,
+        "revision": 1,
+        "visible": [
+          "left",
+          "right",
+          "south"
+        ],
+        "folded": [
+          "left",
+          "north"
+        ]
+      },
+      "actual": {
+        "sequence": 3,
+        "revision": 1,
+        "visible": [
+          "left",
+          "right",
+          "south"
+        ],
+        "folded": [
+          "left",
+          "north"
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "http",
+      "operation": "deny another viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "http",
+      "operation": "deny remote control",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "http",
+      "operation": "deny other tenant",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "http",
+      "operation": "follow moved heading",
+      "expected": {
+        "sequence": 3,
+        "revision": 2,
+        "visible": [
+          "right",
+          "south",
+          "left"
+        ],
+        "folded": [
+          "left",
+          "north"
+        ]
+      },
+      "actual": {
+        "sequence": 3,
+        "revision": 2,
+        "visible": [
+          "right",
+          "south",
+          "left"
+        ],
+        "folded": [
+          "left",
+          "north"
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "http",
+      "operation": "stale revision",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "http",
+      "operation": "reveal nested fold",
+      "expected": {
+        "sequence": 4,
+        "revision": 2,
+        "visible": [
+          "right",
+          "south",
+          "left",
+          "north"
+        ],
+        "folded": [
+          "north"
+        ]
+      },
+      "actual": {
+        "sequence": 4,
+        "revision": 2,
+        "visible": [
+          "right",
+          "south",
+          "left",
+          "north"
+        ],
+        "folded": [
+          "north"
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "http",
+      "operation": "undo view change",
+      "expected": {
+        "sequence": 5,
+        "revision": 2,
+        "visible": [
+          "right",
+          "south",
+          "left"
+        ],
+        "folded": [
+          "left",
+          "north"
+        ]
+      },
+      "actual": {
+        "sequence": 5,
+        "revision": 2,
+        "visible": [
+          "right",
+          "south",
+          "left"
+        ],
+        "folded": [
+          "left",
+          "north"
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "http",
+      "operation": "redo view change",
+      "expected": {
+        "sequence": 6,
+        "revision": 2,
+        "visible": [
+          "right",
+          "south",
+          "left",
+          "north"
+        ],
+        "folded": [
+          "north"
+        ]
+      },
+      "actual": {
+        "sequence": 6,
+        "revision": 2,
+        "visible": [
+          "right",
+          "south",
+          "left",
+          "north"
+        ],
+        "folded": [
+          "north"
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "http",
+      "operation": "close private view",
+      "expected": [
+        "closed",
+        2
+      ],
+      "actual": [
+        "closed",
+        2
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "http",
+      "operation": "closed session",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "mcp",
+      "operation": "discover private outline",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "mcp",
+      "operation": "start view",
+      "expected": {
+        "sequence": 1,
+        "revision": 1,
+        "visible": [
+          "left",
+          "north",
+          "details",
+          "right",
+          "south"
+        ],
+        "folded": []
+      },
+      "actual": {
+        "sequence": 1,
+        "revision": 1,
+        "visible": [
+          "left",
+          "north",
+          "details",
+          "right",
+          "south"
+        ],
+        "folded": []
+      }
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "mcp",
+      "operation": "fold nested heading",
+      "expected": {
+        "sequence": 2,
+        "revision": 1,
+        "visible": [
+          "left",
+          "north",
+          "right",
+          "south"
+        ],
+        "folded": [
+          "north"
+        ]
+      },
+      "actual": {
+        "sequence": 2,
+        "revision": 1,
+        "visible": [
+          "left",
+          "north",
+          "right",
+          "south"
+        ],
+        "folded": [
+          "north"
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "mcp",
+      "operation": "same request twice",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "mcp",
+      "operation": "stale sequence",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "mcp",
+      "operation": "not a heading",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "mcp",
+      "operation": "parallel folds",
+      "expected": [
+        "3",
+        "changed_since"
+      ],
+      "actual": [
+        "3",
+        "changed_since"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "mcp",
+      "operation": "parent hides descendants",
+      "expected": {
+        "sequence": 3,
+        "revision": 1,
+        "visible": [
+          "left",
+          "right",
+          "south"
+        ],
+        "folded": [
+          "left",
+          "north"
+        ]
+      },
+      "actual": {
+        "sequence": 3,
+        "revision": 1,
+        "visible": [
+          "left",
+          "right",
+          "south"
+        ],
+        "folded": [
+          "left",
+          "north"
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "mcp",
+      "operation": "deny another viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "mcp",
+      "operation": "deny remote control",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "mcp",
+      "operation": "deny other tenant",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "mcp",
+      "operation": "follow moved heading",
+      "expected": {
+        "sequence": 3,
+        "revision": 2,
+        "visible": [
+          "right",
+          "south",
+          "left"
+        ],
+        "folded": [
+          "left",
+          "north"
+        ]
+      },
+      "actual": {
+        "sequence": 3,
+        "revision": 2,
+        "visible": [
+          "right",
+          "south",
+          "left"
+        ],
+        "folded": [
+          "left",
+          "north"
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "mcp",
+      "operation": "stale revision",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "mcp",
+      "operation": "reveal nested fold",
+      "expected": {
+        "sequence": 4,
+        "revision": 2,
+        "visible": [
+          "right",
+          "south",
+          "left",
+          "north"
+        ],
+        "folded": [
+          "north"
+        ]
+      },
+      "actual": {
+        "sequence": 4,
+        "revision": 2,
+        "visible": [
+          "right",
+          "south",
+          "left",
+          "north"
+        ],
+        "folded": [
+          "north"
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "mcp",
+      "operation": "undo view change",
+      "expected": {
+        "sequence": 5,
+        "revision": 2,
+        "visible": [
+          "right",
+          "south",
+          "left"
+        ],
+        "folded": [
+          "left",
+          "north"
+        ]
+      },
+      "actual": {
+        "sequence": 5,
+        "revision": 2,
+        "visible": [
+          "right",
+          "south",
+          "left"
+        ],
+        "folded": [
+          "left",
+          "north"
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "mcp",
+      "operation": "redo view change",
+      "expected": {
+        "sequence": 6,
+        "revision": 2,
+        "visible": [
+          "right",
+          "south",
+          "left",
+          "north"
+        ],
+        "folded": [
+          "north"
+        ]
+      },
+      "actual": {
+        "sequence": 6,
+        "revision": 2,
+        "visible": [
+          "right",
+          "south",
+          "left",
+          "north"
+        ],
+        "folded": [
+          "north"
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "mcp",
+      "operation": "close private view",
+      "expected": [
+        "closed",
+        2
+      ],
+      "actual": [
+        "closed",
+        2
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fold-clients.test.ts",
+      "title": "W08 folds a duplicate heading and follows its identity on HTTP and MCP [cap:DO-14]",
+      "surface": "mcp",
+      "operation": "closed session",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    }
+  ]
+}
