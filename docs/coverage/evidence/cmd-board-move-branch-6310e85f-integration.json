@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-MOVE-BRANCH",
+  "kind": "integration",
+  "build": "6310e85f8e2405edc36b09aade26406bcfa02cc2",
+  "run": "Bun 1.5.0 focused tests 2cf33006f2090ae2",
+  "fixture": "An ordered Board map with a child inserted under the first branch and the entire subtree moved to the second branch",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Compare discovery, guarded edits, concurrent changes, retries and undo across three clients. Include only the listed operations from the restart and export scenario.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/cmd-board-move-branch-6310e85f-observations.json",
+  "digest": "67303ea6fc62cafa3b1f1fc479e2fd596777c2abdde221d3a2169098eef3495c"
+}

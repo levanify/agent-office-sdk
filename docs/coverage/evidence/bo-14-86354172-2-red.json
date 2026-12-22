@@ -1,0 +1,11 @@
+{
+  "id": "BO-14",
+  "kind": "red",
+  "build": "863541723c1358613687f0019f407e8b6f715f59",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T14:35:46.375Z",
+  "fixture": "packages/checks/src/served/board-mind-map.test.ts",
+  "file": "packages/checks/src/served/board-mind-map.test.ts",
+  "title": "A02 remaps branch identifiers and parent references within each detached mind map [cap:BO-14]",
+  "expected": "\"n_22\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    [\n-     \"n_22\",\n+     \"n_a\",\n      null,\n      \"Review\",\n    ],\n    [\n-     \"n_23\",\n-     \"n_22\",\n+     \"n_b\",\n+     \"n_a\",\n      \"Totals & tax\",\n    ],\n    [\n-     \"n_24\",\n+     \"n_c\",\n      null,\n      \"Approve\",\n    ],\n  ]\n\n- Expected  - 4\n+ Received  + 4\n\n      at packages/checks/src/served/board-mind-map.test.ts:100:62\n"
+}
