@@ -1,0 +1,14 @@
+{
+  "id": "BO-01",
+  "kind": "performance",
+  "build": "8e937be64ef3856d45dc425c1b9e4e47a5490dd5",
+  "run": "2026-12-22T04:12:00.914Z",
+  "fixture": "32 frames, two regions at opposite trillion-unit coordinates, 60 zoom, pan and region change cycles after a saved move",
+  "client": "Chrome 159.0.8154.113",
+  "scope": "After a saved move, alternate zoom and pan with selection between opposite trillion-unit coordinates. Check geometry on all 302 frames and zero drops on 300 consecutive intervals after startup.",
+  "provider": "Bun 1.5.0 on Apple M4 at 1440 by 900",
+  "expected": "1 matched",
+  "actual": "1 matched",
+  "path": "docs/coverage/evidence/bo-01-8e937be6-frames.json",
+  "digest": "97deaabff6928dae02e0a1cc91d9748790004b99016c484b260eda86b8d83ebe"
+}
