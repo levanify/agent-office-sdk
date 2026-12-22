@@ -360,7 +360,12 @@ export const undo = (): Carried =>
         })
       }
       if (done.length === 0) return nothingToTakeBack()
-      return doneWith(work, moving, { status: 'done', change: done.length === 1 ? (done[0] ?? inRequest) : inRequest })
+      const revision = byFile.size === 1 && all.folders.length === 0 ? moving[0]?.opened.held.revision : undefined
+      return doneWith(work, moving, {
+        status: 'done',
+        change: done.length === 1 ? (done[0] ?? inRequest) : inRequest,
+        ...(revision === undefined ? {} : { revision }),
+      })
     },
     asDraft: reviewed,
   })

@@ -1,0 +1,11 @@
+{
+  "id": "PD-04",
+  "kind": "red",
+  "build": "740033049c8d79a84168cac0225892d476cbafca",
+  "run": "Bun 1.5.0 isolated JUnit PDF undo",
+  "fixture": "L09 waits for a PDF annotation undo reply before taking the next search by keyboard [cap:PD-04] [cap:PD-29] [cap:CMD-PDF-HIGHLIGHT]",
+  "expected": "Expected: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false\n",
+  "file": "packages/checks/src/beside-chat/pdf-markup-ready.test.ts",
+  "title": "L09 waits for a PDF annotation undo reply before taking the next search by keyboard [cap:PD-04] [cap:PD-29] [cap:CMD-PDF-HIGHLIGHT]"
+}

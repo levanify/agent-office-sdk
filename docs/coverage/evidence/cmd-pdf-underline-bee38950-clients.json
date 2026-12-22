@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-UNDERLINE",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF service with local painter and isolated PostgreSQL",
+  "fixture": "A rotated page with two adjacent text runs and a second cropped page",
+  "scope": "Compare three glyph marks, saved appearances, discovery, permissions, atomic rollback, revision conflicts, retries, restart, undo and redo.",
+  "build": "bee38950f1c4429d391bf7bee09202baa56de103",
+  "run": "Bun 1.5.0 isolated PDF comparisons 7c119d9ffa5155d7",
+  "expected": "129 matched",
+  "actual": "129 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-underline-bee38950-observations.json",
+  "digest": "087d659a98b5929fccbaa9164c70a45ad9332a85a583352c80f82ddc81bd044c"
+}

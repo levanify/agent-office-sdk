@@ -69,7 +69,11 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
       (snapshot, saved, later) => this.#reload(snapshot, saved, later),
     )
     this.steps = new OwnSteps({
-      undo: (change) => this.#wire.calls.act('undo', { of: [change] }, this.#lastConnection),
+      undo: async (change) => {
+        const reply = await this.#wire.calls.act('undo', { of: [change] }, this.#lastConnection)
+        if (reply.status === 'done') this.#acknowledged = Math.max(this.#acknowledged, reply.revision ?? 0)
+        return reply
+      },
       tell: activity.tell,
       toReview: parts.toReview,
       toApprove: parts.toApprove,
@@ -122,8 +126,7 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
       connection: () => this.#lastConnection,
       online: () => this.#state === 'connected',
       done: (changeId, reply) => {
-        if (reply.status === 'done' && reply.revision !== undefined)
-          this.#acknowledged = Math.max(this.#acknowledged, reply.revision)
+        if (reply.status === 'done') this.#acknowledged = Math.max(this.#acknowledged, reply.revision ?? 0)
         if (reply.status === 'done' && reply.change !== undefined) this.steps.saved(changeId, reply.change)
         else
           parts.toApprove(reply.approvalUrl, () => {

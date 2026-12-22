@@ -1,4 +1,5 @@
 import { labels, letterWidth } from '../model/page-furniture.ts'
+import { markHeight, type Marks } from '../model/markup.ts'
 import { imageClip, imageMatrix, displayed, imageAt, type ImagePosition } from '../model/image-geometry.ts'
 import type { Picture, ImageReader } from '../model/placed-image.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
@@ -114,7 +115,7 @@ export function renderPage(
   pages: readonly Sheet[],
   resolve: Resolve,
   request: PageRequest,
-  source: ImageReader,
+  source: ImageReader & { readonly marks?: Marks },
   face?: FontFace,
   bold?: FontFace,
 ): Rendition | Refusal {
@@ -179,6 +180,26 @@ export function renderPage(
     }
     layers.push({ kind: 'group', matrix: [scale, 0, 0, scale, -area.x * scale, -area.y * scale], inside: rows })
   }
+  const annotations: Instruction[] = []
+  for (const { mark, glyphs } of source.marks?.values() ?? []) {
+    if (mark.target !== target) continue
+    const colour = mark.color
+    if (mark.kind === 'highlight')
+      annotations.push({
+        kind: 'path',
+        fill: { kind: 'solid', colour, opacity: 0.35 },
+        path: glyphs.map((g) => rectangle(g.left, g.bottom, g.right - g.left, g.top - g.bottom)).join(' '),
+      })
+    else
+      annotations.push({
+        kind: 'path',
+        stroke: { colour, width: (mark.thickness ?? 1) / sheet.unit },
+        path: glyphs
+          .map((g) => 'M' + g.left + ' ' + markHeight(mark, g) + ' L' + g.right + ' ' + markHeight(mark, g))
+          .join(' '),
+      })
+  }
+  if (annotations.length > 0) layers.push({ kind: 'group', matrix, inside: annotations })
   const images = pictures.map((picture) => displayed(sheet, picture, matrix))
   return {
     images,

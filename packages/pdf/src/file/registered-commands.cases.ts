@@ -8,6 +8,7 @@ export function initialCommands() {
     JSON.stringify([
       'deletePages',
       'editText',
+      'highlight',
       'imageCrop',
       'imageOrder',
       'insertImage',
@@ -23,6 +24,8 @@ export function initialCommands() {
       'setTextBounds',
       'setTextBox',
       'setTextStyle',
+      'strike',
+      'underline',
     ])
   )
     throw Error('Unexpected PDF commands ' + JSON.stringify(extra))

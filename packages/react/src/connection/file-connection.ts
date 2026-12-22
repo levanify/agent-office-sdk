@@ -348,7 +348,7 @@ export class FileConnection<
           (this.#session.journal?.writing ?? 0) +
           this.#session.copy.waiting.length +
           this.#session.work.waiting.length +
-          Number(this.#session.awaitingRevision) +
+          Number(this.#session.awaitingRevision || this.#session.catchUp.running) +
           this.#session.steps.running +
           this.#sending
         : 0,

@@ -139,6 +139,9 @@ export function PageControls({ host, place }: { readonly host: Host; readonly pl
     !insert &&
     !host.canDo?.('insertImage') &&
     !host.canDo?.('setImageBounds') &&
+    !host.canDo?.('highlight') &&
+    !host.canDo?.('underline') &&
+    !host.canDo?.('strike') &&
     !host.canDo?.('imageCrop') &&
     !host.canDo?.('imageOrder') &&
     !host.canDo?.('imageRotation') &&

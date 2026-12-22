@@ -1,3 +1,4 @@
+import type { MarkupState } from './markup.ts'
 import type { PlacementState } from './placed-image.ts'
 import type { RunState } from './imported-run.ts'
 import type { StoryState } from './text-box.ts'
@@ -27,6 +28,7 @@ export interface PdfDocument
     FurnitureState,
     PlacementState,
     HasMargin,
+    MarkupState,
     RotationState,
     PageState,
     OutlineState,

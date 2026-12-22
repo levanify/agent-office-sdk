@@ -1,4 +1,5 @@
 import type { PageEntry } from '../model/page-arrangement.ts'
+import type { PdfMarkup } from '../model/markup.ts'
 import type { PdfLink } from '../model/link-regions.ts'
 import type { Context, Role, Refusal } from '@office/core'
 import type { PlacedImage } from '../model/placed-image.ts'
@@ -17,6 +18,7 @@ export interface IndexedPdfReader extends PdfReader {
   readonly pageIndex: (include?: { readonly media: boolean }) => readonly PageEntry[] | Refusal
 }
 export interface PdfReader {
+  readonly markup: () => readonly PdfMarkup[]
   readonly editableText: () => readonly ImportedRun[] | Refusal
   readonly previewReplace: (query: ReplaceQuery) => ReplacePlan['hits'] | Refusal
   readonly images: () => readonly PlacedImage[]

@@ -12,6 +12,7 @@ import type { SetTextStyle } from '../model/text-style.ts'
 import type { Layer, SetLayer } from '../model/layers.ts'
 import type { PageLink, SetLinkTarget } from '../model/links.ts'
 import type { Bookmark, SetBookmarks } from '../model/outline.ts'
+import type { Highlight, LineMark } from '../model/markup.ts'
 import type { PageFurniture } from '../model/page-furniture.ts'
 import type { PageBoxes, RotatePages, MovePages, DeletePages } from '../model/page-arrangement.ts'
 export interface PdfDraft {
@@ -20,6 +21,9 @@ export interface PdfDraft {
   readonly rotatePages: (input: RotatePages) => number | Refusal
   readonly movePages: (input: MovePages) => number | Refusal
   readonly deletePages: (input: DeletePages) => number | Refusal
+  readonly highlight: (input: Highlight) => number | Refusal
+  readonly underline: (input: LineMark) => number | Refusal
+  readonly strike: (input: LineMark) => number | Refusal
   readonly setPdfLink: (input: SetPdfLink) => number | Refusal
   readonly pdfLinks: () => readonly PdfLink[]
   readonly editAt: (revision: number, edits: readonly PdfEdit[]) => number | Refusal
