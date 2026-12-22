@@ -18,7 +18,6 @@ import { PersonPages } from './person-pages.ts'
 import { EditContext } from './edit-context.ts'
 import { standing, type Finished } from './standing.ts'
 import type { Wire } from './wire.ts'
-import { EditJournal, type Batch } from './edit-journal.ts'
 import { FileSession } from './file-session.ts'
 import type { CitedPage, FileParts, WorkHost, WorkView } from './work-host.ts'
 export type { CitedPage, Ended, FileParts, WorkHost, WorkView } from './work-host.ts'
@@ -71,11 +70,9 @@ export class FileConnection<
   #view: WorkView<Reader, K>
 
   #greeted = false
-  readonly #journal: EditJournal | undefined
   readonly #session: FileSession<Reader, Writer>
   constructor(parts: FileParts<Reader, Writer, K>) {
     this.#parts = parts
-    this.#journal = parts.recovery === undefined ? undefined : new EditJournal(parts.recovery, parts)
     this.#wire = parts.wire
     this.#context = new EditContext(parts.me.id, parts.me.name)
 
@@ -262,6 +259,8 @@ export class FileConnection<
     otherwise?: (changeId: string) => void,
     scope?: string,
   ): string | Attempt {
+    if (this.#session.journal?.pending === true)
+      return { index: 0, refusal: refuse('changed_since', 'Wait for the pending changes to finish before editing') }
     if (!this.#session.isOpen) return { index: 0, refusal: refuse('not_allowed', 'This file is closed') }
     if (this.#session.isSigned)
       return {
@@ -296,40 +295,10 @@ export class FileConnection<
     this.#notices = [...this.#notices, { id: `notice-${++this.#noticed}`, message }]
     this.#changed()
   }
-  #reopen(items: readonly Batch[]): void {
-    const session = this.#session
-    for (const [i, item] of items.entries()) {
-      const { changeId, base, says, edits, review } = item
-      if (review !== undefined) {
-        session.restoreReview({ turn: -1 - i, changeId, says, edits, ...review })
-        continue
-      }
-      const made = session.copy.again(edits, changeId, says, base)
-      if ('refusal' in made) {
-        session.restoreReview({
-          turn: -1 - i,
-          changeId,
-          says,
-          edits,
-          reason: made.refusal.refused,
-          message: made.refusal.message,
-        })
-        continue
-      }
-      session.steps.sent(changeId)
-      session.send(made)
-    }
-  }
   #changed(): void {
     const session = this.#session
     if (session.isOpen) {
-      const warning = this.#journal?.update(
-        this.#greeted && session.state === 'connected' && !session.catchUp.running,
-        this.#wire.calls.generation,
-        session.may,
-        (items) => this.#reopen(items),
-        () => ({ version: session.copy.version, waiting: session.copy.waiting, lost: session.lost }),
-      )
+      const warning = session.journal?.update(session, this.#greeted, this.#wire.calls.generation)
       if (warning !== undefined)
         this.#notices = [...this.#notices, { id: `notice-${++this.#noticed}`, message: warning }]
     }
@@ -359,7 +328,8 @@ export class FileConnection<
       people: isOpen ? this.#session.people.filter((p) => p.connection !== this.#session.connection) : [],
       held: this.#session.holds.others,
       waiting: isLive
-        ? this.#session.copy.waiting.length +
+        ? (this.#session.journal?.count ?? 0) +
+          this.#session.copy.waiting.length +
           this.#session.work.waiting.length +
           this.#session.steps.running +
           this.#sending
