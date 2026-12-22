@@ -1,0 +1,7 @@
+# C04, C09 and GATE-527 · historical document and deck displays
+
+Replay the protected 2026-12-19 histories with the current engines. The SDK reader must allow an explicit `historyDisplay: '2026-12-19'` on a document or deck read. Select it by the date of the stored history, never by inspecting a digest, edit name or file contents. Use the same file, role filtering, pagination, marks, chart data, calculations, text, comments and undo path as ordinary reads. No new wire version, history conversion, change to Office bytes or owner decision follows from this option.
+
+For the dated display, render heading addresses, IDs and titles without the later hierarchy fields. Use the revision's own text for a tracked formatting change. Show the original bridge mismatch including label, supplied value and computed total. Leave out the later cluster gap and overlap note. Generate chart prose before shortening an outline or composing content. Keep all four enrichments on ordinary reads. User text that resembles generated prose stays literal.
+
+Compare every opening, replay and undo with the original fingerprints. A changed starting result, edited result or unreadable record must still fail. In parallel verify that ordinary reads keep the new details and return to their initial state on undo. Current histories must continue using the full current display. This case covers a dated SDK history comparison only. Keep other gate requirements and all human review items open.
