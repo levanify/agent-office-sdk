@@ -9,3 +9,7 @@ ACTION-DOWNLOAD adds the records format. A server advertises that format only wi
 The attached .records file is a version 1 UTF-8 JSON base. Preserve the field order, labels and kinds, required flags, table and row identity, Unicode, punctuation and display strings. The typed reader must reopen those bytes. Uploading the same bytes and creating a records file produces an independent base at revision zero with its own title. Reconstruct the same normalized values. Reject corrupted or unsupported snapshots before storing a new artifact. Do not accept Office import or advertise Office support on this provider.
 
 Compare synthetic expected values and refusal codes against the installed typed client, HTTP and MCP. Record the observations separately. A successful internal round trip leaves browser, editor, native interoperability and performance obligations open.
+
+## Original attachment
+
+RT-01 also requires an editor to retrieve the original .records upload byte for byte under its uploaded name. This includes noncanonical JSON spacing and the original embedded title. A viewer must be refused. A current export reflects the new artifact title. An empty base with no upload has no original. The production worker must preserve these distinctions. HTTP description and MCP tools must expose records downloads only while the provider is installed.
