@@ -13,6 +13,18 @@ interface ReviewedRun {
 }
 export const reviewedRuns: readonly ReviewedRun[] = [
   {
+    id: 'SL-60',
+    file: 'packages/checks/src/decks/inactive-controls.test.ts',
+    prior: '3221813cb4c779fbefe9e60b75cfb1fe94c5b53e3182f099b10fe51a77d57ce9',
+    current: 'c9d3d3c4e28a7dc9decc37c137b4bb2b89500ec1514147168a953141d428aba9',
+    first: 'c6608a4b9db012ef4d8dec9bbe39f375e97f5646',
+    repeat: 'f00ad1b42170e90b660eb5b8f7af92eb7934d66d',
+    reports: [
+      '538578b43231d58cddd72c2c3f7e6957898c7fac0cd0520b1561a49d9eb8351c',
+      '163d33e393134b5eb4a3554fe83ee75daa8bb244865fcc674216165262c7fd2a',
+    ],
+  },
+  {
     id: 'WORK-G1',
     file: 'packages/checks/src/factory/download-wording.test.ts',
     prior: '90b6b5027b679e9236968061afbc152480881e1cd72d27e35cffe444b6441ba9',
