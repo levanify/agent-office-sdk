@@ -86,3 +86,23 @@ Check the actual binary output with the independent test reader,
 then reopen and edit the file through the workbook API. Exercise
 long text, unsupported expressions and limits independently.
 Native Excel verification remains a separate release condition.
+
+## SH-75 initial binary checks
+
+The five cases in f020ae32d failed after specification 9a6844afb
+because the session exposed no XLS export. At 8c015eb8a these five
+and all nine focused reader and ODS regressions passed with lint,
+formatting and strict engine and server types. These include long
+Unicode text across BIFF continuations, the final legacy cell, each
+dimension overflow, a 4,001-style import and a selected worksheet.
+
+Across the six retained workbooks, immediate XLS export produced
+1,094 live formula records. The independent oldWorkbook reader found
+1,094 exact matches to saved answers. All 1,670 original answers
+matched on reopen, including 576 frozen as values. Forced recalculation
+exposed an additional three failures in DGet.xls. Rows 47–49 column B
+changed to #VALUE! because the exported criteria lost their unresolved
+field names. DGet.xls fell from 163 exact live answers on the XLSX
+route to 157 exact out of 160 live on the XLS route. The three static
+criteria still read #NAME? by themselves. This is a conversion defect
+even though all immediate values matched.
