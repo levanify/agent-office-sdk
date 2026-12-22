@@ -1,0 +1,11 @@
+{
+  "id": "WORK-G1",
+  "kind": "red",
+  "build": "8a716fe77906935a52c08b1a51e8444c27c5cc45",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/factory/roadmap-binding.test.ts",
+  "fixture": "packages/checks/src/factory/roadmap-binding.test.ts",
+  "expected": "WORK-G1 invalid product path packages/checks/factory/expanded/v1.ts",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- []\n+ [\n+   \"WORK-G1 invalid product path packages/checks/factory/expanded/v1.ts\",\n+ ]\n\n- Expected  - 1\n+ Received  + 3\n\n      at packages/checks/src/factory/roadmap-binding.test.ts:21:38",
+  "file": "packages/checks/src/factory/roadmap-binding.test.ts",
+  "title": "M04 requires precise roadmap evidence without accepting unrelated factory files [cap:WORK-G1]"
+}
