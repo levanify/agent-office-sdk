@@ -1,0 +1,30 @@
+.ao-records { display:flex; flex:1; flex-direction:column; min-width:0; min-height:0; color:var(--ink); background:var(--paper); }
+.ao-record-bar, .ao-record-actions, .ao-record-field { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.ao-record-bar { padding:12px 16px; border-bottom:1px solid var(--line); }
+.ao-record-bar select { width:min(240px,45%); }
+.ao-records small { display:block; color:var(--ink-2); font-size:12px; font-weight:400; }
+.ao-record-space { display:flex; position:relative; flex:1; min-height:0; }
+.ao-record-empty { flex:1; padding:48px 20px; text-align:center; color:var(--ink-2); }
+.ao-record-grid { flex:1; overflow:auto; }
+.ao-record-grid table { width:100%; border-spacing:0; text-align:left; font-size:14px; }
+.ao-record-grid th, .ao-record-grid td { min-width:156px; max-width:320px; padding:12px 16px; border-bottom:1px solid var(--line); text-align:left; overflow-wrap:anywhere; white-space:pre-wrap; }
+.ao-record-grid th { position:sticky; top:0; background:var(--desk); z-index:1; }
+.ao-record-grid tr>*:first-child { min-width:88px; }
+.ao-record-grid tr[data-selected=true], .ao-record-grid tbody tr:hover { background:var(--desk); }
+.ao-record-grid button,.ao-record-field button,.ao-record-value button { background:transparent; color:var(--accent); cursor:pointer; padding:4px 8px; border:1px solid var(--line); border-radius:6px; }
+.ao-record-form { width:min(430px,54%); overflow:auto; padding:20px; border-left:1px solid var(--line); background:var(--paper); }
+.ao-record-form h2 { margin:0 0 16px; font-size:19px; }
+.ao-record-form h3 { margin:20px 0 8px; font-size:14px; }
+.ao-record-form label { display:block; font-size:13px; font-weight:500; }
+.ao-record-form .ao-input { display:block; width:100%; margin-top:5px; }
+.ao-record-form textarea { min-height:38px; resize:vertical; }
+.ao-record-form [role=alert] { padding:10px; margin-block:10px; border-left:3px solid currentColor; background:var(--desk); }
+.ao-record-field { margin-bottom:8px; gap:6px; }
+.ao-record-field input.ao-input { flex:1 1 100px; }
+.ao-record-field select.ao-input { width:82px; }
+.ao-record-value { margin-bottom:14px; }
+.ao-record-value button { margin-top:4px; font-size:12px; }
+.ao-record-actions { margin-top:16px; justify-content:flex-end; }
+@container (max-width: 710px) {
+ .ao-record-form { position:absolute; inset:0; width:100%; z-index:2; }
+}

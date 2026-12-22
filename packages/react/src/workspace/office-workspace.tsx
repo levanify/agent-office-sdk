@@ -8,9 +8,10 @@ export interface OfficeWorkspaceProps {
   readonly files?: boolean
   readonly ownApp?: boolean
   readonly boardFrames?: boolean
+  readonly contactTables?: boolean
 }
 const Inside = lazy(() => import('./entry.tsx').catch((error: unknown) => report(error, () => ({ default: OldPage }))))
-export function OfficeWorkspace({ files, ownApp, boardFrames }: OfficeWorkspaceProps): ReactNode {
+export function OfficeWorkspace({ files, ownApp, boardFrames, contactTables }: OfficeWorkspaceProps): ReactNode {
   const office = useOffice()
   useStaysOpen(office)
   useAddress(office, ownApp === true)
@@ -25,7 +26,12 @@ export function OfficeWorkspace({ files, ownApp, boardFrames }: OfficeWorkspaceP
           </div>
         }
       >
-        <Inside boardFrames={boardFrames === true} files={files !== false} ownApp={ownApp === true} />
+        <Inside
+          contactTables={contactTables === true}
+          boardFrames={boardFrames === true}
+          files={files !== false}
+          ownApp={ownApp === true}
+        />
       </Suspense>
     </div>
   )
