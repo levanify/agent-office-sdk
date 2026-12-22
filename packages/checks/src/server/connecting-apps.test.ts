@@ -107,13 +107,16 @@ describe('agents that connect over MCP', () => {
 
   it('T11 restricts chat searches to current consent and its intended service [cap:ACTION-SEARCH]', async () => {
     const client = z.object({ client_id: z.string() }).parse((await register([comesBackTo])).json).client_id
-    const pending = await web.get(ask(client, pair().challenge))
+    const person = new Browser(origin)
+    const signIn = await person.get(ask(client, pair().challenge))
+    const inside = await person.submit(signIn, 'Sign in', { email, password })
+    const pending = await person.get(inside.headers.get('location') ?? '')
     await place.database.ask("update arrival set ends_at = now() - interval '1 second' where used_at is null")
-    const expired = await web.submit(pending, 'Let it only read')
+    const expired = await person.submit(pending, 'Let it only read')
     expect(expired.status).toBe(400)
     expect(expired.headers.get('location')).toBeNull()
     const authorized = async () => {
-      const app = await connect('Let it only read')
+      const app = await connect('Let it only read', person)
       const tokens = Tokens.parse((await app.tokens()).json)
       expect((await tool(tokens.access_token, 'search', {})).structuredContent).toMatchObject({
         results: expect.any(Array),
