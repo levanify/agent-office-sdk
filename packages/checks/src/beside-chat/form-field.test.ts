@@ -42,7 +42,7 @@ it('L09 authors two PDF controls and tabs through them in the chosen order [cap:
     async function start(name: string, kind: string, coordinates: readonly number[]) {
       await button('Add field').press('Enter')
       await page.getByLabel('Field name', { exact: true }).fill(name)
-      await page.getByLabel('Field kind', { exact: true }).selectOption(kind)
+      await page.getByRole('combobox', { name: 'Field kind', exact: true }).selectOption(kind)
       for (const [i, side] of ['Left', 'Bottom', 'Right', 'Top'].entries())
         await page.getByLabel('Widget 1 ' + side, { exact: true }).fill(String(coordinates[i]))
     }
@@ -52,7 +52,7 @@ it('L09 authors two PDF controls and tabs through them in the chosen order [cap:
     await until(read, 1)
     await until(async () => (await first.getAttribute('src')) !== src, true)
     await start('Consent', 'checkbox', [20, 24, 40, 44])
-    await page.getByLabel('Insert before', { exact: true }).selectOption({ label: 'Name' })
+    await page.getByRole('combobox', { name: 'Insert before', exact: true }).selectOption({ label: 'Name' })
     await button('Create field').press('Enter')
     await until(read, 2)
     await button('Form fields').press('Enter')
