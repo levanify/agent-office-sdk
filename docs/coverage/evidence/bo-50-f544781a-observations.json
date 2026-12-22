@@ -1,0 +1,735 @@
+{
+  "id": "BO-50",
+  "kind": "integration",
+  "build": "f544781a0033ac54ee6d8309b46c3594534296fc",
+  "run": "Bun 1.5.0 focused tests 252046df8aa14976",
+  "fixture": "A rotated PDF page, a PDF with text and a two-slide PPTX with private speaker notes",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T13 A02 imports real PDF and PPTX pages as Board pictures and text with the installed client [cap:BO-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T13 A02 imports real PDF and PPTX pages as Board pictures and text with the installed client [cap:BO-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "first file required",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T13 A02 imports real PDF and PPTX pages as Board pictures and text with the installed client [cap:BO-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unknown slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T13 A02 imports real PDF and PPTX pages as Board pictures and text with the installed client [cap:BO-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no editable image",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T13 A02 imports real PDF and PPTX pages as Board pictures and text with the installed client [cap:BO-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "hidden PDF text",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T13 A02 imports real PDF and PPTX pages as Board pictures and text with the installed client [cap:BO-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "save once",
+      "expected": [
+        0,
+        true
+      ],
+      "actual": [
+        0,
+        true
+      ],
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T13 A02 imports real PDF and PPTX pages as Board pictures and text with the installed client [cap:BO-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "warnings",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T13 A02 imports real PDF and PPTX pages as Board pictures and text with the installed client [cap:BO-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "omit private content",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T13 A02 imports real PDF and PPTX pages as Board pictures and text with the installed client [cap:BO-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "visible objects",
+      "expected": 6,
+      "actual": 6,
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T13 A02 imports real PDF and PPTX pages as Board pictures and text with the installed client [cap:BO-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "rotated PDF",
+      "expected": [
+        "PDF page 1",
+        -10,
+        40,
+        70,
+        180,
+        true,
+        "image/png"
+      ],
+      "actual": [
+        "PDF page 1",
+        -10,
+        40,
+        70,
+        180,
+        true,
+        "image/png"
+      ],
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T13 A02 imports real PDF and PPTX pages as Board pictures and text with the installed client [cap:BO-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "slide text",
+      "expected": [
+        "Plan",
+        115,
+        62.5,
+        60,
+        30,
+        false,
+        true
+      ],
+      "actual": [
+        "Plan",
+        115,
+        62.5,
+        60,
+        30,
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T13 A02 imports real PDF and PPTX pages as Board pictures and text with the installed client [cap:BO-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "PDF text",
+      "expected": [
+        "AB BA",
+        30,
+        400,
+        false,
+        true
+      ],
+      "actual": [
+        "AB BA",
+        30,
+        400,
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T13 A02 imports real PDF and PPTX pages as Board pictures and text with the installed client [cap:BO-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "slide image",
+      "expected": [
+        "PowerPoint slide 1",
+        100,
+        550,
+        true,
+        "image/png"
+      ],
+      "actual": [
+        "PowerPoint slide 1",
+        100,
+        550,
+        true,
+        "image/png"
+      ],
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T13 A02 imports real PDF and PPTX pages as Board pictures and text with the installed client [cap:BO-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no source files",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T13 A02 imports real PDF and PPTX pages as Board pictures and text with the installed client [cap:BO-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "locked",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T13 A02 imports real PDF and PPTX pages as Board pictures and text with the installed client [cap:BO-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T13 A02 imports real PDF and PPTX pages as Board pictures and text with the installed client [cap:BO-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "editable",
+      "expected": [
+        "Updated",
+        "AB BA"
+      ],
+      "actual": [
+        "Updated",
+        "AB BA"
+      ],
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T13 A02 imports real PDF and PPTX pages as Board pictures and text with the installed client [cap:BO-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reopen",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T13 A02 imports real PDF and PPTX pages as Board pictures and text with the installed client [cap:BO-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo",
+      "expected": "Plan",
+      "actual": "Plan",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T13 A02 imports real PDF and PPTX pages as Board pictures and text with the installed client [cap:BO-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo",
+      "expected": 3,
+      "actual": 3,
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T13 A02 imports real PDF and PPTX pages as Board pictures and text with the installed client [cap:BO-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "first file required",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "unknown slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "no editable image",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "hidden PDF text",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "save once",
+      "expected": [
+        0,
+        true
+      ],
+      "actual": [
+        0,
+        true
+      ],
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "warnings",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "omit private content",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "visible objects",
+      "expected": 6,
+      "actual": 6,
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "rotated PDF",
+      "expected": [
+        "PDF page 1",
+        -10,
+        40,
+        70,
+        180,
+        true,
+        "image/png"
+      ],
+      "actual": [
+        "PDF page 1",
+        -10,
+        40,
+        70,
+        180,
+        true,
+        "image/png"
+      ],
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "slide text",
+      "expected": [
+        "Plan",
+        115,
+        62.5,
+        60,
+        30,
+        false,
+        true
+      ],
+      "actual": [
+        "Plan",
+        115,
+        62.5,
+        60,
+        30,
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "PDF text",
+      "expected": [
+        "AB BA",
+        30,
+        400,
+        false,
+        true
+      ],
+      "actual": [
+        "AB BA",
+        30,
+        400,
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "slide image",
+      "expected": [
+        "PowerPoint slide 1",
+        100,
+        550,
+        true,
+        "image/png"
+      ],
+      "actual": [
+        "PowerPoint slide 1",
+        100,
+        550,
+        true,
+        "image/png"
+      ],
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "no source files",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "locked",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "editable",
+      "expected": [
+        "Updated",
+        "AB BA"
+      ],
+      "actual": [
+        "Updated",
+        "AB BA"
+      ],
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "reopen",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo",
+      "expected": "Plan",
+      "actual": "Plan",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo",
+      "expected": 3,
+      "actual": 3,
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "first file required",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unknown slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no editable image",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "hidden PDF text",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "save once",
+      "expected": [
+        0,
+        true
+      ],
+      "actual": [
+        0,
+        true
+      ],
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "warnings",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "omit private content",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "visible objects",
+      "expected": 6,
+      "actual": 6,
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "rotated PDF",
+      "expected": [
+        "PDF page 1",
+        -10,
+        40,
+        70,
+        180,
+        true,
+        "image/png"
+      ],
+      "actual": [
+        "PDF page 1",
+        -10,
+        40,
+        70,
+        180,
+        true,
+        "image/png"
+      ],
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "slide text",
+      "expected": [
+        "Plan",
+        115,
+        62.5,
+        60,
+        30,
+        false,
+        true
+      ],
+      "actual": [
+        "Plan",
+        115,
+        62.5,
+        60,
+        30,
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "PDF text",
+      "expected": [
+        "AB BA",
+        30,
+        400,
+        false,
+        true
+      ],
+      "actual": [
+        "AB BA",
+        30,
+        400,
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "slide image",
+      "expected": [
+        "PowerPoint slide 1",
+        100,
+        550,
+        true,
+        "image/png"
+      ],
+      "actual": [
+        "PowerPoint slide 1",
+        100,
+        550,
+        true,
+        "image/png"
+      ],
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no source files",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "locked",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "editable",
+      "expected": [
+        "Updated",
+        "AB BA"
+      ],
+      "actual": [
+        "Updated",
+        "AB BA"
+      ],
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reopen",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo",
+      "expected": "Plan",
+      "actual": "Plan",
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo",
+      "expected": 3,
+      "actual": 3,
+      "file": "packages/checks/src/server/board-import-pages.test.ts",
+      "title": "T16 A02 checks the same Board page import over HTTP and MCP through worker restart and undo [cap:BO-50]"
+    }
+  ]
+}

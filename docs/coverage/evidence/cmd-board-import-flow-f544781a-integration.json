@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-IMPORT-FLOW",
+  "kind": "integration",
+  "build": "f544781a0033ac54ee6d8309b46c3594534296fc",
+  "run": "Bun 1.5.0 focused tests 252046df8aa14976",
+  "fixture": "A decision flow followed by related ER and UML imports and ordered two-way messages in a sequence diagram",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Compare discovery, guarded edits, concurrent changes, retries and undo across three clients. Include only the listed operations from the restart and export scenario.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/cmd-board-import-flow-f544781a-observations.json",
+  "digest": "686207896db9a3c95451b2f4f6851b8f39087f900b74f708ea6bd38196e628d6"
+}

@@ -12,3 +12,13 @@ Offer the workflow from the Board editor with ordered input, explicit modes, pos
 ## Independent imports
 
 A retry returns the original Board and its existing frame IDs. Two separate create requests from the same uploads must allocate disjoint frame identities and preserve their child relationships. Undo of a creation uses ordinary approval and affects only its own file. Confirm both identities across worker reopen. A session that cannot use all required Board commands can neither start a new import nor recover an import through a retry.
+
+## Focused verification
+
+Build `f544781a` after `550e90b8` passed engine, server and browser strict types, lint and formatting. All 282 cases passed across 106 files with 4,582 assertions. The [63 observations](evidence/bo-50-f544781a-observations.json) cover 21 operations each on the installed SDK, HTTP and MCP. The mounted editor created a Board and displayed conversion notes.
+
+- `0de8ab04` showed missing discovery, access checks and editor controls. `2150569e` added the conversion worker and `a391a894` added the editor workflow. `506010a1` compared clients.
+- The independent import case needed corrections for persisted host capabilities and owner reads of a binned file. At `9dc9b020` it observed two unique frame IDs instead of four. The service had restarted its ID counter on every job. `f544781a` gives each new frame an independent server ID. The same case then passed. This is ordinary regression evidence. Its earlier fixture revisions preclude a first-failure receipt for that case.
+- The focused run verified 50 histories across 85 checked Board and host records. Nineteen unchanged inherited bindings remain for integration.
+
+BO-50 remains partial pending combined registration and release checks. Editable conversion supports simple visible text with representable geometry. It does not preserve slide styling or produce editable complex graphics. Backdrops use the built-in page painters. Native Office and performance qualification remain open.

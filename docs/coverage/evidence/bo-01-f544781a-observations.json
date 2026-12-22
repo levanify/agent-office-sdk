@@ -1,0 +1,1215 @@
+{
+  "id": "BO-01",
+  "kind": "integration",
+  "build": "f544781a0033ac54ee6d8309b46c3594534296fc",
+  "run": "Bun 1.5.0 focused tests 252046df8aa14976",
+  "fixture": "Opposite trillion-unit origins, clipped child, camera changes, parent move, grant withdrawal and session expiry",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "withdrawn before",
+      "expected": [
+        [
+          "Left",
+          -120,
+          10
+        ],
+        [
+          "Right",
+          100,
+          10
+        ]
+      ],
+      "actual": [
+        [
+          "Left",
+          -120,
+          10
+        ],
+        [
+          "Right",
+          100,
+          10
+        ]
+      ],
+      "file": "packages/checks/src/server/board-access.test.ts",
+      "title": "P03 T06 stops private Board reads on viewer withdrawal and session expiry in the installed SDK [cap:BO-01]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "withdrawn fresh",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-access.test.ts",
+      "title": "P03 T06 stops private Board reads on viewer withdrawal and session expiry in the installed SDK [cap:BO-01]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "withdrawn continuation",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-access.test.ts",
+      "title": "P03 T06 stops private Board reads on viewer withdrawal and session expiry in the installed SDK [cap:BO-01]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "expired before",
+      "expected": [
+        [
+          "Left",
+          -120,
+          10
+        ],
+        [
+          "Right",
+          100,
+          10
+        ]
+      ],
+      "actual": [
+        [
+          "Left",
+          -120,
+          10
+        ],
+        [
+          "Right",
+          100,
+          10
+        ]
+      ],
+      "file": "packages/checks/src/server/board-access.test.ts",
+      "title": "P03 T06 stops private Board reads on viewer withdrawal and session expiry in the installed SDK [cap:BO-01]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "expired fresh",
+      "expected": "no_session",
+      "actual": "no_session",
+      "file": "packages/checks/src/server/board-access.test.ts",
+      "title": "P03 T06 stops private Board reads on viewer withdrawal and session expiry in the installed SDK [cap:BO-01]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "expired continuation",
+      "expected": "no_session",
+      "actual": "no_session",
+      "file": "packages/checks/src/server/board-access.test.ts",
+      "title": "P03 T06 stops private Board reads on viewer withdrawal and session expiry in the installed SDK [cap:BO-01]"
+    },
+    {
+      "surface": "http",
+      "operation": "withdrawn before",
+      "expected": [
+        [
+          "Left",
+          -120,
+          10
+        ],
+        [
+          "Right",
+          100,
+          10
+        ]
+      ],
+      "actual": [
+        [
+          "Left",
+          -120,
+          10
+        ],
+        [
+          "Right",
+          100,
+          10
+        ]
+      ],
+      "file": "packages/checks/src/server/board-access.test.ts",
+      "title": "P03 T06 stops private Board reads on viewer withdrawal and session expiry over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "http",
+      "operation": "withdrawn fresh",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-access.test.ts",
+      "title": "P03 T06 stops private Board reads on viewer withdrawal and session expiry over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "http",
+      "operation": "withdrawn continuation",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-access.test.ts",
+      "title": "P03 T06 stops private Board reads on viewer withdrawal and session expiry over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "http",
+      "operation": "expired before",
+      "expected": [
+        [
+          "Left",
+          -120,
+          10
+        ],
+        [
+          "Right",
+          100,
+          10
+        ]
+      ],
+      "actual": [
+        [
+          "Left",
+          -120,
+          10
+        ],
+        [
+          "Right",
+          100,
+          10
+        ]
+      ],
+      "file": "packages/checks/src/server/board-access.test.ts",
+      "title": "P03 T06 stops private Board reads on viewer withdrawal and session expiry over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "http",
+      "operation": "expired fresh",
+      "expected": "no_session",
+      "actual": "no_session",
+      "file": "packages/checks/src/server/board-access.test.ts",
+      "title": "P03 T06 stops private Board reads on viewer withdrawal and session expiry over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "http",
+      "operation": "expired continuation",
+      "expected": "no_session",
+      "actual": "no_session",
+      "file": "packages/checks/src/server/board-access.test.ts",
+      "title": "P03 T06 stops private Board reads on viewer withdrawal and session expiry over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "withdrawn before",
+      "expected": [
+        [
+          "Left",
+          -120,
+          10
+        ],
+        [
+          "Right",
+          100,
+          10
+        ]
+      ],
+      "actual": [
+        [
+          "Left",
+          -120,
+          10
+        ],
+        [
+          "Right",
+          100,
+          10
+        ]
+      ],
+      "file": "packages/checks/src/server/board-access.test.ts",
+      "title": "P03 T06 stops private Board reads on viewer withdrawal and session expiry over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "withdrawn fresh",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-access.test.ts",
+      "title": "P03 T06 stops private Board reads on viewer withdrawal and session expiry over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "withdrawn continuation",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-access.test.ts",
+      "title": "P03 T06 stops private Board reads on viewer withdrawal and session expiry over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "expired before",
+      "expected": [
+        [
+          "Left",
+          -120,
+          10
+        ],
+        [
+          "Right",
+          100,
+          10
+        ]
+      ],
+      "actual": [
+        [
+          "Left",
+          -120,
+          10
+        ],
+        [
+          "Right",
+          100,
+          10
+        ]
+      ],
+      "file": "packages/checks/src/server/board-access.test.ts",
+      "title": "P03 T06 stops private Board reads on viewer withdrawal and session expiry over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "expired fresh",
+      "expected": "no_session",
+      "actual": "no_session",
+      "file": "packages/checks/src/server/board-access.test.ts",
+      "title": "P03 T06 stops private Board reads on viewer withdrawal and session expiry over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "expired continuation",
+      "expected": "no_session",
+      "actual": "no_session",
+      "file": "packages/checks/src/server/board-access.test.ts",
+      "title": "P03 T06 stops private Board reads on viewer withdrawal and session expiry over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "find board",
+      "expected": {
+        "type": "board",
+        "title": "Regions"
+      },
+      "actual": {
+        "type": "board",
+        "title": "Regions"
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T13 discovers and reads private Board regions through an installed typed viewer [cap:BO-01]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "discover viewer read",
+      "expected": {
+        "what": "object",
+        "prefix": "board.viewport:"
+      },
+      "actual": {
+        "what": "object",
+        "prefix": "board.viewport:"
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T13 discovers and reads private Board regions through an installed typed viewer [cap:BO-01]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "empty board",
+      "expected": {
+        "revision": 0,
+        "objects": []
+      },
+      "actual": {
+        "revision": 0,
+        "objects": []
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T13 discovers and reads private Board regions through an installed typed viewer [cap:BO-01]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "east",
+      "expected": {
+        "revision": 2,
+        "entries": [
+          [
+            "East",
+            null,
+            1000000000000,
+            -1000000000000,
+            200,
+            100
+          ],
+          [
+            "Detail",
+            "East",
+            1000000000160,
+            -999999999980,
+            80,
+            30
+          ]
+        ]
+      },
+      "actual": {
+        "revision": 2,
+        "entries": [
+          [
+            "East",
+            null,
+            1000000000000,
+            -1000000000000,
+            200,
+            100
+          ],
+          [
+            "Detail",
+            "East",
+            1000000000160,
+            -999999999980,
+            80,
+            30
+          ]
+        ]
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T13 discovers and reads private Board regions through an installed typed viewer [cap:BO-01]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "repeat east",
+      "expected": {
+        "revision": 2,
+        "entries": [
+          [
+            "East",
+            null,
+            1000000000000,
+            -1000000000000,
+            200,
+            100
+          ],
+          [
+            "Detail",
+            "East",
+            1000000000160,
+            -999999999980,
+            80,
+            30
+          ]
+        ]
+      },
+      "actual": {
+        "revision": 2,
+        "entries": [
+          [
+            "East",
+            null,
+            1000000000000,
+            -1000000000000,
+            200,
+            100
+          ],
+          [
+            "Detail",
+            "East",
+            1000000000160,
+            -999999999980,
+            80,
+            30
+          ]
+        ]
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T13 discovers and reads private Board regions through an installed typed viewer [cap:BO-01]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "zoom in",
+      "expected": {
+        "revision": 2,
+        "entries": [
+          [
+            "East",
+            null,
+            1000000000000,
+            -1000000000000,
+            200,
+            100
+          ]
+        ]
+      },
+      "actual": {
+        "revision": 2,
+        "entries": [
+          [
+            "East",
+            null,
+            1000000000000,
+            -1000000000000,
+            200,
+            100
+          ]
+        ]
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T13 discovers and reads private Board regions through an installed typed viewer [cap:BO-01]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "pan west",
+      "expected": {
+        "revision": 2,
+        "entries": [
+          [
+            "West",
+            null,
+            -1000000000000,
+            1000000000000,
+            200,
+            100
+          ]
+        ]
+      },
+      "actual": {
+        "revision": 2,
+        "entries": [
+          [
+            "West",
+            null,
+            -1000000000000,
+            1000000000000,
+            200,
+            100
+          ]
+        ]
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T13 discovers and reads private Board regions through an installed typed viewer [cap:BO-01]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "outside clip",
+      "expected": {
+        "revision": 2,
+        "entries": []
+      },
+      "actual": {
+        "revision": 2,
+        "entries": []
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T13 discovers and reads private Board regions through an installed typed viewer [cap:BO-01]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "continue east",
+      "expected": [
+        "East",
+        "Detail"
+      ],
+      "actual": [
+        "East",
+        "Detail"
+      ],
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T13 discovers and reads private Board regions through an installed typed viewer [cap:BO-01]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "changed camera",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T13 discovers and reads private Board regions through an installed typed viewer [cap:BO-01]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "invalid scale",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T13 discovers and reads private Board regions through an installed typed viewer [cap:BO-01]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "other tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T13 discovers and reads private Board regions through an installed typed viewer [cap:BO-01]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "changed revision",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T13 discovers and reads private Board regions through an installed typed viewer [cap:BO-01]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after move",
+      "expected": {
+        "revision": 3,
+        "entries": [
+          [
+            "East",
+            null,
+            1000000000020,
+            -999999999990,
+            200,
+            100
+          ],
+          [
+            "Detail",
+            "East",
+            1000000000180,
+            -999999999970,
+            80,
+            30
+          ]
+        ]
+      },
+      "actual": {
+        "revision": 3,
+        "entries": [
+          [
+            "East",
+            null,
+            1000000000020,
+            -999999999990,
+            200,
+            100
+          ],
+          [
+            "Detail",
+            "East",
+            1000000000180,
+            -999999999970,
+            80,
+            30
+          ]
+        ]
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T13 discovers and reads private Board regions through an installed typed viewer [cap:BO-01]"
+    },
+    {
+      "surface": "http",
+      "operation": "find board",
+      "expected": {
+        "type": "board",
+        "title": "Regions"
+      },
+      "actual": {
+        "type": "board",
+        "title": "Regions"
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover viewer read",
+      "expected": {
+        "what": "object",
+        "prefix": "board.viewport:"
+      },
+      "actual": {
+        "what": "object",
+        "prefix": "board.viewport:"
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "http",
+      "operation": "empty board",
+      "expected": {
+        "revision": 0,
+        "objects": []
+      },
+      "actual": {
+        "revision": 0,
+        "objects": []
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "http",
+      "operation": "east",
+      "expected": {
+        "revision": 2,
+        "entries": [
+          [
+            "East",
+            null,
+            1000000000000,
+            -1000000000000,
+            200,
+            100
+          ],
+          [
+            "Detail",
+            "East",
+            1000000000160,
+            -999999999980,
+            80,
+            30
+          ]
+        ]
+      },
+      "actual": {
+        "revision": 2,
+        "entries": [
+          [
+            "East",
+            null,
+            1000000000000,
+            -1000000000000,
+            200,
+            100
+          ],
+          [
+            "Detail",
+            "East",
+            1000000000160,
+            -999999999980,
+            80,
+            30
+          ]
+        ]
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "http",
+      "operation": "repeat east",
+      "expected": {
+        "revision": 2,
+        "entries": [
+          [
+            "East",
+            null,
+            1000000000000,
+            -1000000000000,
+            200,
+            100
+          ],
+          [
+            "Detail",
+            "East",
+            1000000000160,
+            -999999999980,
+            80,
+            30
+          ]
+        ]
+      },
+      "actual": {
+        "revision": 2,
+        "entries": [
+          [
+            "East",
+            null,
+            1000000000000,
+            -1000000000000,
+            200,
+            100
+          ],
+          [
+            "Detail",
+            "East",
+            1000000000160,
+            -999999999980,
+            80,
+            30
+          ]
+        ]
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "http",
+      "operation": "zoom in",
+      "expected": {
+        "revision": 2,
+        "entries": [
+          [
+            "East",
+            null,
+            1000000000000,
+            -1000000000000,
+            200,
+            100
+          ]
+        ]
+      },
+      "actual": {
+        "revision": 2,
+        "entries": [
+          [
+            "East",
+            null,
+            1000000000000,
+            -1000000000000,
+            200,
+            100
+          ]
+        ]
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "http",
+      "operation": "pan west",
+      "expected": {
+        "revision": 2,
+        "entries": [
+          [
+            "West",
+            null,
+            -1000000000000,
+            1000000000000,
+            200,
+            100
+          ]
+        ]
+      },
+      "actual": {
+        "revision": 2,
+        "entries": [
+          [
+            "West",
+            null,
+            -1000000000000,
+            1000000000000,
+            200,
+            100
+          ]
+        ]
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "http",
+      "operation": "outside clip",
+      "expected": {
+        "revision": 2,
+        "entries": []
+      },
+      "actual": {
+        "revision": 2,
+        "entries": []
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "http",
+      "operation": "continue east",
+      "expected": [
+        "East",
+        "Detail"
+      ],
+      "actual": [
+        "East",
+        "Detail"
+      ],
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "http",
+      "operation": "changed camera",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "http",
+      "operation": "invalid scale",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "http",
+      "operation": "other tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "http",
+      "operation": "changed revision",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "http",
+      "operation": "after move",
+      "expected": {
+        "revision": 3,
+        "entries": [
+          [
+            "East",
+            null,
+            1000000000020,
+            -999999999990,
+            200,
+            100
+          ],
+          [
+            "Detail",
+            "East",
+            1000000000180,
+            -999999999970,
+            80,
+            30
+          ]
+        ]
+      },
+      "actual": {
+        "revision": 3,
+        "entries": [
+          [
+            "East",
+            null,
+            1000000000020,
+            -999999999990,
+            200,
+            100
+          ],
+          [
+            "Detail",
+            "East",
+            1000000000180,
+            -999999999970,
+            80,
+            30
+          ]
+        ]
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "find board",
+      "expected": {
+        "type": "board",
+        "title": "Regions"
+      },
+      "actual": {
+        "type": "board",
+        "title": "Regions"
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover viewer read",
+      "expected": {
+        "what": "object",
+        "prefix": "board.viewport:"
+      },
+      "actual": {
+        "what": "object",
+        "prefix": "board.viewport:"
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "empty board",
+      "expected": {
+        "revision": 0,
+        "objects": []
+      },
+      "actual": {
+        "revision": 0,
+        "objects": []
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "east",
+      "expected": {
+        "revision": 2,
+        "entries": [
+          [
+            "East",
+            null,
+            1000000000000,
+            -1000000000000,
+            200,
+            100
+          ],
+          [
+            "Detail",
+            "East",
+            1000000000160,
+            -999999999980,
+            80,
+            30
+          ]
+        ]
+      },
+      "actual": {
+        "revision": 2,
+        "entries": [
+          [
+            "East",
+            null,
+            1000000000000,
+            -1000000000000,
+            200,
+            100
+          ],
+          [
+            "Detail",
+            "East",
+            1000000000160,
+            -999999999980,
+            80,
+            30
+          ]
+        ]
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "repeat east",
+      "expected": {
+        "revision": 2,
+        "entries": [
+          [
+            "East",
+            null,
+            1000000000000,
+            -1000000000000,
+            200,
+            100
+          ],
+          [
+            "Detail",
+            "East",
+            1000000000160,
+            -999999999980,
+            80,
+            30
+          ]
+        ]
+      },
+      "actual": {
+        "revision": 2,
+        "entries": [
+          [
+            "East",
+            null,
+            1000000000000,
+            -1000000000000,
+            200,
+            100
+          ],
+          [
+            "Detail",
+            "East",
+            1000000000160,
+            -999999999980,
+            80,
+            30
+          ]
+        ]
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "zoom in",
+      "expected": {
+        "revision": 2,
+        "entries": [
+          [
+            "East",
+            null,
+            1000000000000,
+            -1000000000000,
+            200,
+            100
+          ]
+        ]
+      },
+      "actual": {
+        "revision": 2,
+        "entries": [
+          [
+            "East",
+            null,
+            1000000000000,
+            -1000000000000,
+            200,
+            100
+          ]
+        ]
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "pan west",
+      "expected": {
+        "revision": 2,
+        "entries": [
+          [
+            "West",
+            null,
+            -1000000000000,
+            1000000000000,
+            200,
+            100
+          ]
+        ]
+      },
+      "actual": {
+        "revision": 2,
+        "entries": [
+          [
+            "West",
+            null,
+            -1000000000000,
+            1000000000000,
+            200,
+            100
+          ]
+        ]
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "outside clip",
+      "expected": {
+        "revision": 2,
+        "entries": []
+      },
+      "actual": {
+        "revision": 2,
+        "entries": []
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "continue east",
+      "expected": [
+        "East",
+        "Detail"
+      ],
+      "actual": [
+        "East",
+        "Detail"
+      ],
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "changed camera",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "invalid scale",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "other tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "changed revision",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after move",
+      "expected": {
+        "revision": 3,
+        "entries": [
+          [
+            "East",
+            null,
+            1000000000020,
+            -999999999990,
+            200,
+            100
+          ],
+          [
+            "Detail",
+            "East",
+            1000000000180,
+            -999999999970,
+            80,
+            30
+          ]
+        ]
+      },
+      "actual": {
+        "revision": 3,
+        "entries": [
+          [
+            "East",
+            null,
+            1000000000020,
+            -999999999990,
+            200,
+            100
+          ],
+          [
+            "Detail",
+            "East",
+            1000000000180,
+            -999999999970,
+            80,
+            30
+          ]
+        ]
+      },
+      "file": "packages/checks/src/server/board-clients.test.ts",
+      "title": "T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]"
+    }
+  ]
+}
