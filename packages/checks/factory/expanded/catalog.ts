@@ -9,6 +9,7 @@ import { surface } from './assess.ts'
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(
   Object.entries({
+    'numbers-links-action-revisions.json': '99aa42aa6e8321a2a78549a249bfe4a0d12de796f1b8a639cc5a41a5c437f1d8',
     'grids-edit-revisions.json': 'fc3e73b2bedbc64d349b963ba67d09ecde5220593d7aad138f70a5ca625e06cf',
     'grids-action-revisions.json': 'efed20cdac3966a30c72ca63c3bff466f8316425765d65b06aa695639a9119ae',
     'quartiles-edit-revisions.json': '7f5eb4f9702ebb28263e4337cb3811b3332fbb5bb7e2d78b0a65c837b8d32e6a',
@@ -118,10 +119,12 @@ export const commandPins: ReadonlyMap<string, string> = new Map<string, string>(
   ['CMD-DECK-SET-MODEL-VIEW', 'cb017190607dfeb367a4a926a6f5e3b2867bc7af893e4f328b5b29069b14d800'],
   ['CMD-DECK-SET-SECTION', '0d9b8d4d4de081a2a523cade03f401c2a78c9b9ab4b23003e433a41d821ad100'],
   ['CMD-DECK-SET-SHAPE-PATH', 'ac04044f258a205fe894a0e397659ef6eaa21209462d01c803dffb7d7b5b7fed'],
+  ['CMD-DECK-SET-SLIDE-NUMBERS', '8241582a4b46d0865ca401f90dcc0f477926e9baf9a7bbb25eacd1957175ce9d'],
   ['CMD-DECK-SET-SLIDE-SIZE', '23c856e9bc6d4526c0762e2a7128183db8df927ecc49eb028d58d59d0d30456b'],
   ['CMD-DECK-SET-THEME', 'f05ef735d707422419c5d020ff344dc9bdc94afff4441c580b56c47248c43823'],
   ['CMD-PDF-IMAGE-ROTATION', '2ded10f492ed10fd31b97d4eea4bda610a10972f39975699e4a66a6ee1111e32'],
   ['CMD-PDF-INSERT-PAGE', 'dfa586cf46f497200760f777d4a86e3a21766dc1dbe6a7eb8ab145774eb53d57'],
+  ['CMD-PDF-SET-PDF-LINK', '301a85c4e534ea739b8cdca87f005141ad5858c9513866532b4a8d61af20facb'],
   ['CMD-SPREADSHEET-RANGE-POLICY', '589a80b0ec4afeae53c9f455ad6ac5140a394f7d077f4bd06a80ae389b2e9aa5'],
 ])
 
@@ -210,6 +213,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'sections-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'model-views-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'grids-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'numbers-links-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
