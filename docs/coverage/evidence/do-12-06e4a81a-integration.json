@@ -1,0 +1,14 @@
+{
+  "id": "DO-12",
+  "build": "06e4a81a38ca883021487c6e4ef1183828dff9e7",
+  "kind": "integration",
+  "fixture": "Two numbered items, an aside and a pair of paragraphs on the next page",
+  "run": "Bun 1.5.0 isolated DO-12 ed95c2689d7c8178",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Change a level, resume the parent sequence across prose and a page break, retry, reject a conflicting template, restart at seven, undo and refuse unauthorized access.",
+  "expected": "27 matched",
+  "actual": "27 matched",
+  "path": "docs/coverage/evidence/do-12-06e4a81a-observations.json",
+  "digest": "59732135fdf1380236dd676593397e153c7631f1645d225d14020949cbff1af1"
+}
