@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-FETCH",
+  "kind": "red",
+  "build": "e7c20ccefc7c53cb4d75e7db23e8f4e11a421d9a",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "A commenter asks about a missing tab in a workbook with three discussions",
+  "expected": "Expected: \"invalid\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"invalid\"\nReceived: 3\n",
+  "file": "packages/checks/src/server/discussion-scope.test.ts",
+  "title": "P05 S26 refuses an invalid or ambiguous cell instead of returning unrelated workbook discussions [cap:SH-64] [cap:ACTION-FETCH]"
+}
