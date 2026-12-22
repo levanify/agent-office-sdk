@@ -310,3 +310,27 @@ formulas in FormulaEvalTestData_Copy.xlsx. No reference, precision
 rule or native release qualification changed. UK and US currency
 formatting apply to SDK DOLLAR only. Native recalculation can use
 the local Excel region.
+
+## SH-74, SH-75, FN-DOLLAR and FN-VALUE · currency input
+
+In FormulaEvalTestData.xls the current country is 44. At L436 the
+DOLLAR call takes J434:J437 as a value. The intersecting J436 is
+pound-denominated text, identical to the saved result. The argument
+of VALUE at E1484 is a dollar-denominated literal. Its independent
+saved result is #VALUE!. Forced calculation at 1381b4ac8 returns
+#VALUE! at L436 and a number at E1484.
+
+Recognize pound-denominated numbers for DOLLAR and VALUE when the
+workbook uses GB. Reject a foreign currency symbol instead of silently
+changing units. US and unspecified workbooks retain the existing dollar
+interpretation. Keep the existing number grammar for grouping, signs,
+parentheses and surrounding whitespace. Reject doubled or mixed marks.
+Ordinary numbers, noncurrency text, date parsing and unrelated numeric
+functions retain their previous behavior.
+
+Apply the region from the imported current country until explicitly
+overridden by setCalculation. Both functions must invalidate their
+cached results when the region changes. Preserve that change through
+undo, redo, XLS export, XLSX conversion and subsequent edits. Check
+scalar and spilled arguments without changing function discovery or
+the contracts for editing workbook settings.
