@@ -25,7 +25,7 @@ it('W09 labels a Word table, inserts a linked list and refreshes it after the ed
         captions: rows
           .parse(reply)
           .text.filter((x) => x.text.startsWith('Table 1: Margin'))
-          .map((x) => (x.text.includes('\\t') ? 'linked' : 'caption'))
+          .map((x) => (x.text.includes('\t') ? 'linked' : 'caption'))
           .sort(),
       }
     }
