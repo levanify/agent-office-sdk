@@ -5,20 +5,8 @@ import { builtPage } from './built-pages.ts'
 import { cellsOf, saved, toCell, until } from './hands.ts'
 import { Site } from './site.ts'
 
-const guest = `
-import {OfficeProvider,OfficeWorkspace} from '@office/react'
+import { guest } from './recovery-guest.ts'
 
-const consent=async(scope)=>{
-  document.documentElement.dataset.consent=scope.kind
-  const mode=localStorage.getItem('fixture')
-  if(mode==='decline')return undefined
-  const data=new Uint8Array(32).fill(mode==='other'?89:67)
-  return crypto.subtle.importKey('raw',data,'AES-GCM',false,['encrypt','decrypt'])
-}
-export function OurApp({server}){
-  return <OfficeProvider server={server} recoverEdits={consent}><OfficeWorkspace boardFrames ownApp /></OfficeProvider>
-}
-`
 it('E05 recovers an encrypted pending workbook value only after host consent and authentication [cap:SH-67]', async () => {
   const site = await Site.open({ appFolder: await builtPage('app', guest) })
   try {
@@ -33,7 +21,7 @@ it('E05 recovers an encrypted pending workbook value only after host consent and
     await toCell(page, 'A1')
     await page.keyboard.type('Local wording')
     await page.keyboard.press('Enter')
-    await page.getByText('Offline', { exact: true }).first().waitFor()
+    await page.getByText('Offline. 1 change is waiting to be saved', { exact: true }).first().waitFor()
     await page.getByText('Pending changes saved on this device', { exact: true }).waitFor()
     await page.evaluate(() => localStorage.setItem('fixture', 'other'))
     await page.close()
@@ -52,6 +40,11 @@ it('E05 recovers an encrypted pending workbook value only after host consent and
     await other.evaluate(() => localStorage.removeItem('fixture'))
     await other.reload()
     await other.getByRole('grid').waitFor()
+    const review = other.getByRole('alert', { name: 'This was not saved' })
+    await review.waitFor()
+    expect(await review.innerText()).toContain('Sheet1!A1:XFD1')
+    expect(await cellsOf(boss, id, 'Sheet1!A1:B1')).toEqual([[10, 88]])
+    await review.getByRole('button', { name: 'Type it again' }).click()
     await until(() => cellsOf(boss, id, 'Sheet1!A1:B1'), [['Local wording', 88]])
     await saved(other)
     expect(await other.getByText('Pending changes saved on this device').count()).toBe(0)
@@ -83,7 +76,7 @@ it('E05 restores document typing after another paragraph changed during an outag
     await context.setOffline(true)
     await page.keyboard.type('Pending ')
     await page.keyboard.press('ArrowRight')
-    await page.getByText('Offline', { exact: true }).first().waitFor()
+    await page.getByText('Offline. 1 change is waiting to be saved', { exact: true }).first().waitFor()
     await page.getByText('Pending changes saved on this device', { exact: true }).waitFor()
     await page.close()
     await context.setOffline(false)
