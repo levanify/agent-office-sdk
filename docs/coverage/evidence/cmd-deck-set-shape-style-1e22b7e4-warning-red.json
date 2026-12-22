@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-SHAPE-STYLE",
+  "kind": "red",
+  "build": "1e22b7e43e67dd05d4da68c77b74c1da105b20a3",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/decks/sl17-floor-red.xml ./packages/checks/src/decks/fit-floor.test.ts",
+  "fixture": "Inspect both overflowing runs without shrink before deciding how to resize the box.",
+  "expected": "\"refused\": \"invalid\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- [\n-   {\n-     \"overflow\": [\n-       \"height\",\n-     ],\n-     \"rendered\": 32,\n-     \"text\": \"Forecast\",\n-   },\n-   {\n-     \"overflow\": [\n-       \"height\",\n-     ],\n-     \"rendered\": 16,\n-     \"text\": \"2026\",\n-   },\n- ]\n+ Refused {\n+   \"message\": \"There is nothing at \"Text fit of Slide 1/Forecast\". This deck has 1 slides. Name one, such as \"Slide 1\", or a shape on it, such as \"Slide 1/Title 1\"\",\n+   \"old\": [],\n+   \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,\n+ }\n\n- Expected  - 16\n+ Received  + 6\n",
+  "file": "packages/checks/src/decks/fit-floor.test.ts",
+  "title": "D08 reports both overflowing sizes in a warning-only box before shrinking [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE]"
+}

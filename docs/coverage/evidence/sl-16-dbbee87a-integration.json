@@ -1,0 +1,14 @@
+{
+  "id": "SL-16",
+  "kind": "integration",
+  "build": "dbbee87a389d4de433d8acf9834f78374238cd7d",
+  "run": "Bun 1.5.0 isolated writing comparison 8369f88689ba44c4",
+  "fixture": "A rotated rectangle with Latin and Hebrew text, two editors, a viewer, a commenter and another organization.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Create and restyle mixed-direction writing across two independent edits, comparing discovery, roles, rollback, restart, retries, stale requests and conflicting peer updates.",
+  "expected": "111 matched",
+  "actual": "111 matched",
+  "path": "docs/coverage/evidence/sl-16-dbbee87a-observations.json",
+  "digest": "3f032c6dd37469409f89f53e5b13e18e01f97c46c69157f3cde36cb1f54815ef"
+}
