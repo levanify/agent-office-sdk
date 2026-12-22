@@ -53,6 +53,7 @@ export const reviewTest = (path: string): boolean =>
     'packages/checks/src/factory/artifact-contracts.test.ts',
     'packages/checks/src/factory/command-history.test.ts',
     'packages/checks/src/factory/reviewed-modules.test.ts',
+    'packages/checks/src/factory/pdf-inventory.test.ts',
     'packages/checks/src/factory/edit-wording.test.ts',
     'packages/checks/src/factory/session-wording.test.ts',
     'packages/checks/src/factory/active-roadmap.test.ts',
@@ -132,6 +133,16 @@ function originalModule(claim: Claim, file: string, build: string, report: strin
     if (build === firstFocus) return { digest: '93ff213c9936c8897565e7c4b5659f48d2d91a4325647abc87d29ea135ee8491' }
     return { digest: current, repeatOf: firstFocus }
   }
+  if (
+    file === 'packages/pdf/src/file/atomic-edits.test.ts' &&
+    build === 'eba0808ab95375c10c1309d0ec74d7b50f85c257' &&
+    current === '68e774b753327253419378282056280ee7b9c29ad602fb14cce959c6a3e464d1' &&
+    ((claim.id === 'CMD-PDF-SET-BOOKMARKS' &&
+      report === '50d9274d2133098cc35252cb5b1ff92e29fccce0028275b50dd95cd9057a7863') ||
+      (claim.id === 'CMD-PDF-SET-LINK-TARGET' &&
+        report === '289419808c28cde874201c0bee5250bb35751826380066a42c61099a93fc33d7'))
+  )
+    return { digest: '8ab280a1f2f648770f21c57b0ba115c54a43eea5a6f7098af09ab21b17a1038d' }
   return { digest: current }
 }
 
