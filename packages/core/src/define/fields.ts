@@ -1,3 +1,4 @@
+import { documentNote } from './document-note.ts'
 import { equations } from './document-equation.ts'
 import { rowOutline } from './record-outline.ts'
 import { recordHighlight } from './record-highlight.ts'
@@ -266,6 +267,7 @@ export const inspectedObjects = z
       documentCell: documentCell.optional(),
       documentPicture: documentPicture.optional(),
       equations: equations.optional(),
+      documentNote: documentNote.optional(),
       documentDrawing: documentDrawing.optional(),
       cell: inspectedCell.optional(),
       numberFormat: z.string().optional(),

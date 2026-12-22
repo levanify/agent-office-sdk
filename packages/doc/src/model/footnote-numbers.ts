@@ -88,3 +88,19 @@ export function footnoteLabels(doc: DocReader): ReadonlyMap<Element, string> | u
   }
   return labels
 }
+
+export function footnoteDetails(doc: DocReader, note: Element) {
+  const entry = footnoteMarks(doc).get(note.attributes['w:id'] ?? '')
+  if (!entry) return
+  const { section, reference, offset, format, start, restart, label } = entry
+  return {
+    kind: 'footnote' as const,
+    section,
+    reference,
+    offset,
+    format,
+    start,
+    restart,
+    ...(restart === 'continuous' || restart === 'eachSect' ? { label } : {}),
+  }
+}
