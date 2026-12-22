@@ -1,0 +1,11 @@
+{
+  "id": "SH-71",
+  "kind": "red",
+  "build": "0075ae686a76f6ca34b4704a3e06741a9ea68af1",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Apply an addition followed by a write restricted in the updated file",
+  "expected": "\"not_allowed\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- [\n-   1,\n-   \"not_allowed\",\n- ]\n+ \"applied\"\n\n- Expected  - 4\n+ Received  + 1\n",
+  "file": "packages/sheet/src/changing/principal-gate.test.ts",
+  "title": "S18 P10 consults the current workbook and bound principal before each operation in a batch [cap:SH-71]"
+}
