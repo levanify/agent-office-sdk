@@ -1,3 +1,4 @@
+import { nativeMode, writingModes } from './writing-mode.ts'
 import { z } from 'zod'
 import { child, element, withAttributes, withChild, without, withChildren, type Element } from '@office/ooxml'
 import { ShapeFill, withShapeFill } from './shape-gradient.ts'
@@ -17,6 +18,7 @@ export const ShadowInput = z.union([
   }),
 ])
 export const TextFitInput = z.strictObject({
+  writingMode: z.enum(writingModes).optional(),
   fit: z
     .enum(['none', 'shrink', 'grow'])
     .optional()
@@ -59,6 +61,7 @@ export function withTextFit(body: Element, input: z.infer<typeof TextFitInput>):
       value === undefined ? now : String(toUnits(value))
   const { attributes } = before
   const changed = withAttributes(before, {
+    ...(input.writingMode === undefined ? {} : { vert: nativeMode[input.writingMode] }),
     ...(input.wrap === undefined ? {} : { wrap: input.wrap ? 'square' : 'none' }),
     ...(input.anchor === undefined ? {} : { anchor: anchors[input.anchor] }),
     ...(input.columns === undefined ? {} : { numCol: input.columns }),

@@ -1,0 +1,14 @@
+{
+  "id": "SL-11",
+  "kind": "integration",
+  "build": "a2c26bceeef77088bb7f9cabb690afd01e693fff",
+  "run": "Bun 1.5.0 isolated list comparison 98ca315b71eaad56",
+  "fixture": "A four-item list, two editors, a viewer, a commenter and another organization.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Change indentation and line spacing on a block and move it in a shared list. Compare marker labels and positions, roles, invalid and stale requests, undo and peer changes.",
+  "expected": "102 matched",
+  "actual": "102 matched",
+  "path": "docs/coverage/evidence/sl-11-a2c26bce-observations.json",
+  "digest": "6e6d1cf948f8ecf5fbd4041b492d0f5683fe0e0857644d16bb04bc88a89a26d6"
+}

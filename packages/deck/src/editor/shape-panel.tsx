@@ -1,3 +1,4 @@
+import { writingMode } from '../model/writing-mode.ts'
 import { FormatPanel } from './format-panel.tsx'
 import { Looks, PicturePart } from './appearance-panel.tsx'
 import { ParagraphPanel } from './paragraph-panel.tsx'
@@ -5,7 +6,7 @@ import type { ReactNode } from 'react'
 import { Amount, Chosen, IconPress, Part, Press, Tick, usePart, WritingBox } from '@office/draw/editor'
 import { restyle, reparagraph } from './command-edits.ts'
 import { command, mayRun, run, type CommandName } from './commands.ts'
-import type { ChosenShape } from './look.ts'
+import { firstText, type ChosenShape } from './look.ts'
 import { fontNames } from './font-names.data.ts'
 import { useLength } from './lengths.ts'
 import type { Open } from './panel-fields.tsx'
@@ -175,7 +176,13 @@ const spacings = [
   { value: '1.5', says: '1.5' },
   { value: '2', says: 'Double' },
 ] as const
+const directions = [
+  { value: 'horizontal', says: 'Horizontal' },
+  { value: 'vertical', says: 'Rotate 90° clockwise' },
+  { value: 'vertical270', says: 'Rotate 90° counterclockwise' },
+] as const
 export function TextPart({ view }: Open): ReactNode {
+  const mode = usePart(view.followers, 'state', () => writingMode(firstText(view.chosen, undefined)?.settings))
   const { text, body, shapes, cells, canEdit } = usePart(view.followers, 'state', () => view.look),
     off = !canEdit,
     { sign, points } = useLength()
@@ -300,6 +307,17 @@ export function TextPart({ view }: Open): ReactNode {
               }}
             />
           </div>
+          <Chosen
+            says="Writing mode"
+            value={mode}
+            options={
+              mode === 'stacked' ? [{ value: 'stacked', says: 'Upright stack (imported)' }, ...directions] : directions
+            }
+            off={off}
+            onChoose={(value) => {
+              if (value !== 'stacked') box({ writingMode: value }, 'Writing mode')
+            }}
+          />
           <Tick
             says="Wrap text at the side"
             on={body.wrap}

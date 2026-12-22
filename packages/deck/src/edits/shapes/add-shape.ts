@@ -91,6 +91,7 @@ export const addShape = defineEdit<DeckReader, Deck>()({
     if (input.timeline !== undefined) return refuse('invalid', 'Use kind timeline for a schedule')
     const id = newShapeId(context),
       isLine = lines.includes(input.kind)
+    if (isLine && input.look?.textBox !== undefined) return refuse('invalid', 'A connector has no text box')
     const start = {
       id,
       number: numberFor(id, tree),
