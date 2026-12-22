@@ -35,8 +35,8 @@ function contact(table: TableReader, row: Row, grid?: RecordGrid) {
   return record(table.definition.id, { id: row.id, cells }, grid)
 }
 function record(tableKey: string, { id, cells: all, groups }: ProjectedRow, grid?: RecordGrid) {
-  const cells =
-    grid === undefined ? all : grid.columns.flatMap((field) => all.find((cell) => cell.field === field) ?? [])
+  const columns = grid?.detail?.sections.flatMap((section) => section.fields) ?? grid?.columns
+  const cells = columns === undefined ? all : columns.flatMap((field) => all.find((cell) => cell.field === field) ?? [])
   return {
     id,
     place: placeFrom(tableKey + '/' + id),
@@ -45,7 +45,8 @@ function record(tableKey: string, { id, cells: all, groups }: ProjectedRow, grid
     record: {
       table: tableKey,
       ...(groups === undefined ? {} : { groups }),
-      ...(grid === undefined ? {} : { frozen: grid.frozen }),
+      ...(grid?.detail === undefined ? {} : { detail: grid.detail }),
+      ...(grid === undefined || grid.detail !== undefined ? {} : { frozen: grid.frozen }),
       cells: cells.map(({ field, kind, display, value }) => ({ field, kind, display, value })),
     },
   }
@@ -55,7 +56,7 @@ function tableAt(base: BaseReader, key: string | undefined) {
   const table = tableId.safeParse(key)
   return table.success ? base.tables.get(table.data) : undefined
 }
-function itemAt(base: BaseReader, place: string) {
+function itemAt(base: BaseReader, place: string, grid?: RecordGrid) {
   const [key, id, field] = place.split('/')
   const table = tableAt(base, key)
   if (table === undefined) return undefined
@@ -63,7 +64,7 @@ function itemAt(base: BaseReader, place: string) {
   if (field !== undefined && base.anchorFor(place) === undefined) return undefined
   const parsed = recordId.safeParse(id)
   const row = parsed.success ? table.rows.get(parsed.data) : undefined
-  return row === undefined ? undefined : contact(table, row)
+  return row === undefined ? undefined : contact(table, row, grid)
 }
 function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
   if (ask.split !== undefined || ask.duplicates !== undefined || ask.filterView !== undefined || ask.find !== undefined)
@@ -76,16 +77,22 @@ function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
   const table = tableAt(base, ask.place)
   const grid = ask.recordGrid
   if (grid !== undefined) {
+    const path = ask.place?.split('/')
+    const owner = table ?? (path?.length === 2 ? tableAt(base, path[0]) : undefined)
     if (
       ask.what !== 'object' ||
-      table === undefined ||
+      owner === undefined ||
+      (table !== undefined && grid.detail !== undefined) ||
       !recordGrid.safeParse(grid).success ||
       grid.frozen > grid.columns.length ||
       new Set(grid.columns).size !== grid.columns.length
     )
       return refuse('invalid', 'Choose distinct grid columns and freeze only visible columns')
-    const visible = new Set<string>(table.definition.fields.map((field) => field.id))
-    if (grid.columns.some((field) => !visible.has(field)))
+    const visible = new Set<string>(owner.definition.fields.map((field) => field.id))
+    if (
+      grid.columns.some((field) => !visible.has(field)) ||
+      grid.detail?.sections.some((section) => section.fields.some((field) => !visible.has(field))) === true
+    )
       return refuse('invalid', 'Choose columns from the requested table')
   }
   if (ask.recordOrder !== undefined || ask.recordFilter !== undefined || ask.recordGroup !== undefined) {
@@ -104,7 +111,7 @@ function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
       .slice(start, start + ask.limit)
       .map((row) => contact(table, row, grid))
   } else {
-    const item = itemAt(base, ask.place)
+    const item = itemAt(base, ask.place, grid)
     if (item === undefined) return refuse('deleted', 'Choose an existing table or record')
     size = 1
     page = [item].slice(start, start + ask.limit)

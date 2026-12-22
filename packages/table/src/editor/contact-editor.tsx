@@ -139,6 +139,19 @@ function Records({
             editable={can('setField') || can('deleteRecord')}
             active={panel?.kind === 'record' ? panel.row?.id : undefined}
             choose={showContact}
+            detailsFor={(layout) =>
+              panel?.kind === 'record' && panel.table === table.definition.id ? (
+                <ContactForm
+                  layout={layout}
+                  key={panel.row?.id ?? 'new'}
+                  table={table}
+                  initialRow={panel.row}
+                  close={close}
+                  can={can}
+                  send={(edits, says) => host.edit(edits, says, view.revision)?.refusal.message}
+                />
+              ) : null
+            }
             busy={panel !== undefined}
           />
         )}
@@ -164,16 +177,6 @@ function Records({
             initial={panel.field}
             close={close}
             save={(edits) => host.edit(edits, 'Rename options', view.revision)?.refusal.message}
-          />
-        ) : null}
-        {panel?.kind === 'record' && table !== undefined && panel.table === table.definition.id ? (
-          <ContactForm
-            key={panel.row?.id ?? 'new'}
-            table={table}
-            initialRow={panel.row}
-            close={close}
-            can={can}
-            send={(edits, says) => host.edit(edits, says, view.revision)?.refusal.message}
           />
         ) : null}
       </div>

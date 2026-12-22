@@ -1,5 +1,5 @@
-import { useState, type CSSProperties } from 'react'
-import { isRefusal } from '@office/core'
+import { useState, type CSSProperties, type ReactNode } from 'react'
+import { isRefusal, type RecordGrid } from '@office/core'
 import { scrolledTo, watchSize } from '@office/draw/editor'
 import { Subtotals } from './group-records.tsx'
 import { elapsed, privateRows } from '../read/private-rows.ts'
@@ -23,7 +23,6 @@ function Spacer({ size, columns }: { readonly size: number; readonly columns: nu
   )
 }
 interface GridProps {
-  readonly scope: string | undefined
   readonly table: TableReader
   readonly rename: ((field: Choice) => void) | undefined
   readonly editable: boolean
@@ -31,9 +30,33 @@ interface GridProps {
   readonly active: string | undefined
   readonly choose: (row: Row) => void
 }
-export function Grid({ scope, table, editable, busy, active, choose, rename }: GridProps) {
+export function Grid({
+  scope,
+  detailsFor,
+  ...props
+}: GridProps & {
+  readonly scope: string | undefined
+  readonly detailsFor: (layout: RecordGrid) => ReactNode
+}) {
+  const settings = usePrivateColumns(scope, props.table.definition.fields)
+  return (
+    <>
+      <Rows {...props} settings={settings} />
+      {detailsFor(settings.layout)}
+    </>
+  )
+}
+
+function Rows({
+  settings,
+  table,
+  editable,
+  busy,
+  active,
+  choose,
+  rename,
+}: GridProps & { readonly settings: ReturnType<typeof usePrivateColumns> }) {
   const { label, fields: all } = table.definition
-  const settings = usePrivateColumns(scope, all)
   const {
     layout: { columns, frozen, order, group, unit = 'hours' },
     sort,

@@ -1,5 +1,6 @@
 import { pdfReply } from './pdf-reply.ts'
 import { z } from 'zod'
+import { shownDetail } from './record-detail.ts'
 import { subtotal } from './record-group.ts'
 import { documentCell } from './document-cell.ts'
 import { frozen } from './refusal.ts'
@@ -224,6 +225,7 @@ const tableField = giving({
     .optional(),
 })
 const contactRecord = giving({
+  detail: shownDetail.optional(),
   groups: z.array(subtotal).readonly().optional(),
   frozen: z.int().nonnegative().optional(),
   table: id,

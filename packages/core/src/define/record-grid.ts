@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { taking } from './action.ts'
+import { recordDetail } from './record-detail.ts'
 import { recordGroup } from './record-group.ts'
 import { id } from './fields.ts'
 export const recordOrder = z
@@ -9,6 +10,11 @@ export const recordOrder = z
 export type RecordOrder = Readonly<z.infer<typeof recordOrder>>
 
 export const recordGrid = taking({
+  detail: recordDetail
+    .optional()
+    .describe(
+      'For a single record address only. Use version 1 and distinct labeled sections with unique field IDs. Return only these fields in section order.',
+    ),
   columns: z.array(id).min(1).max(256).readonly(),
   frozen: z.int().nonnegative().max(256),
 })
@@ -46,6 +52,6 @@ export const recordReads = Object.freeze({
   recordGrid: recordGrid
     .optional()
     .describe(
-      'Private records object read. Use a table ID as place, unique columns in display order and the number to freeze on the left. Repeat this view for each page.',
+      'Private records object read. Use a table ID or record address as place, unique columns in display order and the number to freeze on the left. Repeat this view for each page.',
     ),
 })

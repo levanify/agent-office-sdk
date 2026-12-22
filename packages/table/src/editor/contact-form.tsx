@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { isRefusal, type EditCommand } from '@office/core'
+import { isRefusal, type EditCommand, type RecordGrid } from '@office/core'
 import { ScalarInput, details } from './scalar-input.tsx'
 import { Press } from '@office/draw/editor'
 import type { Row, TableReader } from '../model/records.ts'
@@ -9,6 +9,7 @@ import type { deleteRecord } from '../edits/records/delete-record.ts'
 
 type Edit = EditCommand<typeof addRecord | typeof setField | typeof deleteRecord>
 interface Form {
+  readonly layout: RecordGrid
   readonly table: TableReader
   readonly initialRow: Row | undefined
   readonly can: (edit: string) => boolean
@@ -19,7 +20,7 @@ interface Draft {
   readonly before: string | null
   readonly display: string | null
 }
-export function ContactForm({ table, initialRow, can, send, close }: Form): ReactNode {
+export function ContactForm({ layout, table, initialRow, can, send, close }: Form): ReactNode {
   const { fields, id } = table.definition
   const [drafts, setDrafts] = useState<ReadonlyMap<string, Draft>>(() => new Map())
   const [issue, setIssue] = useState<string>()
@@ -74,41 +75,55 @@ export function ContactForm({ table, initialRow, can, send, close }: Form): Reac
     confirm(undefined)
     setIssue(undefined)
   }
+  const sections =
+    initialRow === undefined
+      ? [{ label: '', fields: fields.map((field) => field.id) }]
+      : (layout.detail?.sections ?? [{ label: '', fields: layout.columns }])
+  const indexed = new Map<string, number>(fields.map((field, i) => [field.id, i]))
   return (
     <aside aria-label="Contact details" className="ao-record-form">
       <h2>{initialRow === undefined ? 'New contact' : 'Contact details'}</h2>
-      {fields.map((field, i) => {
-        const value = entries[i]?.display ?? null
-        const normalized = isRefusal(checked) ? undefined : checked[i]?.value
-        const change = (value: string | null) => {
-          const next = new Map(drafts)
-          const before = saved.get(field.id) ?? null
-          if (value === before) next.delete(field.id)
-          else next.set(field.id, { before, display: value })
-          setDrafts(next)
-          setIssue(undefined)
-        }
-        return (
-          <div key={field.id} className="ao-record-value">
-            <label>
-              {field.label}
-              <small>
-                {details(field)}
-                {field.required ? ' · required' : ''}
-              </small>
-              <ScalarInput field={field} disabled={!write || stale} value={value} change={change} />
-            </label>
-            {normalized === undefined || normalized === null || normalized === value ? null : (
-              <small>{String(normalized)}</small>
-            )}
-            {!field.required && write && !stale && value !== null ? (
-              <button type="button" aria-label={'Clear ' + field.label} onClick={() => change(null)}>
-                Clear
-              </button>
-            ) : null}
-          </div>
-        )
-      })}
+      {sections.map((section) => (
+        <div key={section.label}>
+          {section.label === '' ? null : <h3>{section.label}</h3>}
+          {section.fields.map((id) => {
+            const i = indexed.get(id)
+            if (i === undefined) return null
+            const field = fields[i]
+            if (field === undefined) return null
+            const value = entries[i]?.display ?? null
+            const normalized = isRefusal(checked) ? undefined : checked[i]?.value
+            const change = (value: string | null) => {
+              const next = new Map(drafts)
+              const before = saved.get(field.id) ?? null
+              if (value === before) next.delete(field.id)
+              else next.set(field.id, { before, display: value })
+              setDrafts(next)
+              setIssue(undefined)
+            }
+            return (
+              <div key={field.id} className="ao-record-value">
+                <label>
+                  {field.label}
+                  <small>
+                    {details(field)}
+                    {field.required ? ' · required' : ''}
+                  </small>
+                  <ScalarInput field={field} disabled={!write || stale} value={value} change={change} />
+                </label>
+                {normalized === undefined || normalized === null || normalized === value ? null : (
+                  <small>{String(normalized)}</small>
+                )}
+                {!field.required && write && !stale && value !== null ? (
+                  <button type="button" aria-label={'Clear ' + field.label} onClick={() => change(null)}>
+                    Clear
+                  </button>
+                ) : null}
+              </div>
+            )
+          })}
+        </div>
+      ))}
       {stale ? (
         <div role="alert">
           {current === undefined ? (
