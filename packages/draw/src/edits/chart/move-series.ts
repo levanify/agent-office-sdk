@@ -13,7 +13,7 @@ export const moveSeries = defineEdit<HasCharts, WritesCharts>()({
   ...asStep,
   name: 'moveSeries',
   refuses: chartReasons,
-  says: 'Puts a series at another position. In a chart of columns and lines, among those of its own kind. A pie shows the first',
+  says: 'Reorder series within its type. Pie uses the first.',
   input: z.strictObject({
     chart: ChartAt,
     series: SeriesRef,

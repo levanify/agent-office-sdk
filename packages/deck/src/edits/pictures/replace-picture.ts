@@ -17,7 +17,7 @@ export const replacePicture = defineEdit<DeckReader, Deck>()({
   name: 'replacePicture',
   role: 'editor',
   refuses: ['deleted', 'unsupported'],
-  says: 'Replace a picture, preserving crop and effects. Fit the crop inside the frame without distortion.',
+  says: 'Replace picture. Keep crop and effects, fitting proportionally inside the frame.',
   input: z.strictObject({
     picture: At,
     ...pictureUploads.shape,

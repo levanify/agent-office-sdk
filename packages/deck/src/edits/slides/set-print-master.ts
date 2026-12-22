@@ -17,7 +17,7 @@ export const setPrintMaster = defineEdit<DeckReader, Deck>()({
   name: 'setPrintMaster',
   role: 'editor',
   refuses: ['invalid', 'deleted'],
-  says: 'Repeat header/footer or set handout grid. Inspect Notes Master or Handout Master. Empty text clears.',
+  says: 'Repeat header/footer or set handout grid. See Notes Master or Handout Master. Blank clears.',
   input: z.strictObject({
     kind: z.enum(['notes', 'handout']),
     header: line,

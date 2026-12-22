@@ -27,7 +27,7 @@ export const setNavigation = defineEdit<DeckReader, Deck>()({
   name: 'setNavigation',
   role: 'editor',
   refuses: ['deleted'],
-  says: 'On click or hover, go to a slide, return to the last slide viewed or play a sequence then come back. null clears the trigger',
+  says: 'On click or hover, jump, return to last slide or play a sequence and return. null clears.',
   input: z.strictObject({ at: At, trigger: z.enum(['click', 'hover']), action: navigation.nullable() }),
   resolve: (deck, input) => {
     const place = shapeAtAddress(deck, input.at)

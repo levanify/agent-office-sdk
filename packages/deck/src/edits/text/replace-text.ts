@@ -14,7 +14,7 @@ export const replaceText = defineEdit<DeckReader, Deck>()({
   name: 'replaceText',
   role: 'editor',
   refuses: ['deleted', 'invalid'],
-  says: 'Replace text in shapes and cells, preserving styles. Speaker notes require includeNotes.',
+  says: 'Replace styled shape and cell text. Use includeNotes for speaker notes.',
   input: WordsToReplace,
   resolve: (deck, input, context) => {
     const slides = input.in === undefined ? deck.slides : slidesAt(deck, input.in)
