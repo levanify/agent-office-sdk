@@ -29,9 +29,7 @@ export const copyFormat = defineEdit<DeckReader, Deck>()({
       .array(z.enum(formatGroups))
       .min(1)
       .max(5)
-      .describe(
-        'Select only the formats to apply. Text uses the first source run. Paragraph uses the first source paragraph.',
-      ),
+      .describe('Copy selected formats only. Use the first source text run or paragraph.'),
   }),
   stored: record({ sample: UserText, visual: z.boolean(), words: z.boolean(), next: DeckChanges }),
   resolve: (deck, { source, targets, attributes }) => {

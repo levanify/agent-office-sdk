@@ -44,7 +44,7 @@ export const addTable = defineEdit<DeckReader, Deck>()({
       .min(1)
       .max(200)
       .optional()
-      .describe('Left out, the style that this deck sets for tables, or thin lines under a dark heading'),
+      .describe('Defaults to deck table style or dark header with thin lines.'),
     headingRow: z.boolean().default(true),
     bandedRows: z.boolean().default(true),
     totalRow: z.boolean().default(false).describe('The last row is a total and gets a line above it'),

@@ -41,19 +41,14 @@ export const setChartStyle = defineEdit<HasCharts, WritesCharts>()({
       .enum(['office', 'gap', 'interpolate'])
       .optional()
       .describe(
-        'Stacked areas only. Leave a whole-stack gap or interpolate interior blanks before normalization. Office may display blanks as zero.',
+        'Stacked areas only. Gap the stack or interpolate inner blanks before normalizing. Office may show zero.',
       ),
     slicePin: z
       .strictObject({ series: SeriesRef, point: PointRef, endAt: z.literal(quadrants) })
       .nullable()
       .optional()
-      .describe('Keep the clockwise end of a slice at 0, 90, 180 or 270 degrees from the top. Use null to release it.'),
-    hole: z
-      .int()
-      .min(0)
-      .max(90)
-      .optional()
-      .describe('Doughnut hole as a percentage of the radius. Zero closes the centre. Office shows a 1% hole'),
+      .describe('Lock clockwise slice end at 0, 90, 180 or 270 degrees from top. null releases.'),
+    hole: z.int().min(0).max(90).optional().describe('Hole as % of radius. Zero closes it. Office shows a 1% hole.'),
     turned: z.int().min(0).max(360).optional().describe('Where the first slice of a pie begins, in degrees'),
     blanks: z.enum(['gap', 'zero', 'joined']).optional().describe('What an empty cell becomes'),
   }),

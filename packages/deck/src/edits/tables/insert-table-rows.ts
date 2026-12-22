@@ -15,10 +15,7 @@ export const insertTableRows = defineEdit<DeckReader, Deck>()({
   says: 'Insert rows styled like the row above.',
   input: z.strictObject({
     table: At,
-    before: z
-      .int()
-      .min(1)
-      .describe('The number of the row that comes after them. One more than the last row adds at the end'),
+    before: z.int().min(1).describe('Next row number. Use last + 1 to append.'),
     count: z.int().min(1).max(500).optional(),
     content: Texts.optional(),
   }),

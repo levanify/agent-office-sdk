@@ -18,10 +18,7 @@ export const insertTableColumns = defineEdit<DeckReader, Deck>()({
   says: 'Insert columns styled like the previous one. Shrink all if needed to fit.',
   input: z.strictObject({
     table: At,
-    before: z
-      .int()
-      .min(1)
-      .describe('The number of the column that comes after them. One more than the last adds at the end'),
+    before: z.int().min(1).describe('Next column number. Use last + 1 to append.'),
     count: z.int().min(1).max(75).optional(),
     content: Texts.optional(),
   }),

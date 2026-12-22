@@ -25,7 +25,7 @@ const stop = z.strictObject({ at, colour: ColourInput })
 const gradient = z.strictObject({ angle, stops: z.array(stop).min(2).max(maxGradientStops) })
 export const ShapeFill = z
   .union([FillInput, gradient])
-  .describe('Use a solid colour or linear gradient with an angle in degrees and stops at fractions from zero to one')
+  .describe('Solid colour or linear gradient. Angle in degrees, stops from 0 to 1.')
 export const GradientEdit = z
   .discriminatedUnion('action', [
     z.strictObject({ action: z.literal('add'), ...stop.shape }),
