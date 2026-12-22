@@ -15,6 +15,7 @@ interface Failure {
   readonly paths: readonly string[]
   readonly report: string
   readonly repeatOf?: string
+  readonly correctedFixture?: boolean
 }
 interface Snapshot {
   readonly build: string
@@ -155,7 +156,7 @@ export class ProofHistory {
         catalogue = requireId(before + specs)
       const required = requested.get(catalogue) ?? new Set<string>()
       requested.set(catalogue, required)
-      for (const { id, digest, title, file, paths: sources, report, repeatOf } of failures) {
+      for (const { id, digest, title, file, paths: sources, report, repeatOf, correctedFixture } of failures) {
         const pin = this.#pins.get(id)
         if (pin === undefined) required.add(id)
         else {
@@ -170,13 +171,17 @@ export class ProofHistory {
         })
         const old = ids.get(before + file)
         if (repeatOf !== undefined) {
-          if (
-            parents.get(build) !== repeatOf ||
-            old === undefined ||
-            !this.#failures
-              .get(repeatOf)
-              ?.some((first) => first.id === id && first.file === file && first.title === title)
-          )
+          const initial = this.#failures.get(repeatOf)?.filter((first) => first.id === id && first.file === file)
+          const introduced = parents.get(repeatOf)
+          const supported =
+            correctedFixture === true
+              ? introduced !== undefined &&
+                !ids.has(introduced + ':' + file) &&
+                initial !== undefined &&
+                initial.length > 0 &&
+                initial.every((first) => first.title !== title)
+              : initial?.some((first) => first.title === title) === true
+          if (parents.get(build) !== repeatOf || old === undefined || !supported)
             throw Error(report + ' requires its immediately preceding first failure')
           expectBlob(old, (text) => {
             if (!text.includes(title)) throw Error(report + ' original case missing')
