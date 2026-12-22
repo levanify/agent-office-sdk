@@ -1,3 +1,4 @@
+import { videoPoster } from './video-poster.ts'
 import { Lifetime, type Stop } from './lifetime.ts'
 
 export type Recording =
@@ -31,6 +32,7 @@ async function speech(parts: readonly Blob[]): Promise<File> {
   }
   return new File([bytes], 'Narration.wav', { type: 'audio/wav' })
 }
+const cameraFormat = 'video/mp4;codecs=avc1.42001E,mp4a.40.2'
 const release = (stream: MediaStream): void => {
   for (const track of stream.getTracks()) track.stop()
 }
@@ -53,7 +55,7 @@ export function narration(update: (state: Recording) => void) {
     active.until(close)
     return active.close
   }
-  const start = () => {
+  const start = (camera: boolean) => {
     if (current !== undefined) return
     const life = new Lifetime()
     current = life
@@ -65,16 +67,21 @@ export function narration(update: (state: Recording) => void) {
     const open = async () => {
       if (typeof MediaRecorder === 'undefined' || typeof OfflineAudioContext === 'undefined')
         throw new Error('Recording not supported')
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false })
+      if (camera && !MediaRecorder.isTypeSupported(cameraFormat)) throw new Error('No MP4 recorder')
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: camera })
       if (!life.open) {
         release(stream)
         return
       }
       const free = life.until(() => release(stream))
-      const recorder = new MediaRecorder(stream)
+      const recorder = new MediaRecorder(
+        stream,
+        camera ? { mimeType: cameraFormat, videoBitsPerSecond: 900000, audioBitsPerSecond: 96000 } : {},
+      )
       const chunks: Blob[] = []
       const review = async () => {
-        const file = await speech(chunks)
+        const file = camera ? new File(chunks, 'Narration.mp4', { type: 'video/mp4' }) : await speech(chunks)
+        if (file.size === 0 || file.size > 50 * 1024 * 1024) throw new Error('Recording does not fit')
         if (!life.open) return
         const url = URL.createObjectURL(file)
         life.until(() => URL.revokeObjectURL(url))
@@ -111,12 +118,24 @@ export function narration(update: (state: Recording) => void) {
     update({ step: 'requesting' })
     open().catch(report)
   }
-  const attach = async (file: File, send: (file: File) => Promise<string>, apply: (upload: string) => void) => {
+  const attach = async (
+    file: File,
+    send: (file: File) => Promise<string>,
+    apply: (upload: string, poster: string | undefined) => void,
+  ) => {
     const life = current
     if (life === undefined) return
+    const isCurrent = () => life === current
+    const frame = file.type === 'video/mp4' ? await videoPoster(file) : undefined
+    if (!isCurrent()) return
+    const poster =
+      frame === undefined
+        ? undefined
+        : await send(new File([new Uint8Array(frame)], 'Frame.png', { type: 'image/png' }))
+    if (!isCurrent()) return
     const upload = await send(file)
-    if (life.open) {
-      apply(upload)
+    if (isCurrent()) {
+      apply(upload, poster)
       discard()
     }
   }

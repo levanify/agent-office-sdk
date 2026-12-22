@@ -32,12 +32,39 @@ export function movieInfo(bytes: Uint8Array): Movie | undefined {
       [first] = matches
     return matches.length === 1 && first !== undefined && first.start + min <= first.end ? first : undefined
   }
+  const fragment = (movie: Box, payload: Box, tracks: ReadonlySet<number>): boolean => {
+    const sections = boxes(movie).filter((b) => b.name === 'traf')
+    if (sections.length === 0 || sections.length > tracks.size) return false
+    const used = new Set<number>()
+    let at = payload.start
+    for (const section of sections) {
+      const children = boxes(section),
+        header = one(children, 'tfhd', 12),
+        run = one(children, 'trun', 12)
+      if (header === undefined || run === undefined || one(children, 'tfdt', 8) === undefined) return false
+      const id = uint(header.start + 4)
+      if (!tracks.has(id) || used.has(id) || uint(header.start) !== 0x020020) return false
+      used.add(id)
+      const flags = uint(run.start) & 0xffffff,
+        count = uint(run.start + 4)
+      if ((flags !== 0x301 && flags !== 0x305) || count < 1) return false
+      const first = run.start + (flags === 0x305 ? 16 : 12)
+      if (first + 8 * count !== run.end || movie.start - 8 + view.getInt32(run.start + 8) !== at) return false
+      for (let sample = first; sample < run.end; sample += 8) {
+        const size = uint(sample + 4)
+        if (size === 0 || at + size > payload.end) return false
+        at += size
+      }
+    }
+    return at === payload.end
+  }
   const all = boxes({ name: 'file', start: 0, end: bytes.length })
   const file = one(all, 'ftyp', 8),
-    data = one(all, 'mdat', 1)
+    data = one(all, 'mdat', 1),
+    fragmented = all.some((b) => b.name === 'moof')
   if (
     file === undefined ||
-    data === undefined ||
+    (!fragmented && data === undefined) ||
     !['isom', 'iso2', 'mp41', 'mp42', 'avc1', 'M4V '].includes(tag(file.start))
   )
     return undefined
@@ -52,9 +79,18 @@ export function movieInfo(bytes: Uint8Array): Movie | undefined {
     ticks = version === 1 ? Number(view.getBigUint64(time + 4)) : uint(time + 4)
   const durationMs = Math.floor((ticks * 1000) / timescale)
   if (!Number.isSafeInteger(durationMs) || durationMs < 1 || durationMs > 86400000) return undefined
+  const tracks = new Set<number>()
   let found: Movie | undefined
   for (const track of movie.filter((b) => b.name === 'trak')) {
-    const media = boxes(one(boxes(track), 'mdia'))
+    const sections = boxes(track)
+    const media = boxes(one(sections, 'mdia'))
+    if (fragmented) {
+      const head = one(sections, 'tkhd', 24)
+      if (head === undefined) return undefined
+      const id = uint(head.start + (bytes[head.start] === 1 ? 20 : 12))
+      if (id === 0 || tracks.has(id)) return undefined
+      tracks.add(id)
+    }
     const handler = one(media, 'hdlr', 12),
       info = boxes(one(media, 'minf'))
     const sources = one(boxes(one(info, 'dinf')), 'dref', 8),
@@ -65,18 +101,18 @@ export function movieInfo(bytes: Uint8Array): Movie | undefined {
       uint(sources.start + 4) !== 1 ||
       url === undefined ||
       uint(url.start) !== 1 ||
-      url.start + 4 !== url.end
+      (url.start + 4 !== url.end && !(url.start + 5 === url.end && bytes[url.start + 4] === 0))
     )
       return undefined
     const table = boxes(one(info, 'stbl')),
       descriptions = one(table, 'stsd', 8),
-      offsets = one(table, 'stco', 12)
+      offsets = one(table, 'stco', 8)
     if (descriptions === undefined || uint(descriptions.start + 4) !== 1 || offsets === undefined) return undefined
     const count = uint(offsets.start + 4)
-    if (count < 1 || offsets.start + 8 + 4 * count !== offsets.end) return undefined
+    if ((fragmented ? count !== 0 : count < 1) || offsets.start + 8 + 4 * count !== offsets.end) return undefined
     for (let i = 0; i < count; i++) {
       const offset = uint(offsets.start + 8 + 4 * i)
-      if (offset < data.start || offset >= data.end) return undefined
+      if (data === undefined || offset < data.start || offset >= data.end) return undefined
     }
     const samples = boxes(descriptions, 8)
     if (tag(handler.start + 8) === 'soun') {
@@ -93,6 +129,15 @@ export function movieInfo(bytes: Uint8Array): Movie | undefined {
       height = word(avc.start + 26)
     if (width === 0 || height === 0 || width > 8192 || height > 8192) return undefined
     found = { width, height, durationMs }
+  }
+  if (fragmented) {
+    if (one(movie, 'mvex') === undefined) return undefined
+    for (const [i, box] of all.entries()) {
+      if (box.name === 'mdat' && all[i - 1]?.name !== 'moof') return undefined
+      if (box.name !== 'moof') continue
+      const payload = all[i + 1]
+      if (payload?.name !== 'mdat' || !fragment(box, payload, tracks)) return undefined
+    }
   }
   return found
 }

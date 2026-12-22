@@ -6,6 +6,7 @@ import { setMedia } from './raw-edits.ts'
 export function NarrationPanel({ view, slide }: Open & { readonly slide: string }): ReactNode {
   const [take, show] = useState<Recording>({ step: 'idle' })
   const [consent, allow] = useState(false)
+  const [camera, pickCamera] = useState(false)
   const [session] = useState(() => narration(show))
   const save = (file: File): void => {
     show({ step: 'attaching' })
@@ -15,11 +16,14 @@ export function NarrationPanel({ view, slide }: Open & { readonly slide: string 
         size: source.size,
         bytes: async () => new Uint8Array(await source.arrayBuffer()),
       })
-    const apply = (upload: string): void => {
+    const apply = (upload: string, poster: string | undefined): void => {
       const entry = view.entry
       if (entry?.id !== slide || !view.canEdit || !view.can('setMedia')) return
       const name = freeName(view.deck.tree(entry.path), 'Narration')
-      view.editNew([setMedia(slide, { upload, name, playback: 'automatic' })], 'Attach narration')
+      view.editNew(
+        [setMedia(slide, { upload, name, playback: 'automatic', ...(poster === undefined ? {} : { poster }) })],
+        'Attach narration',
+      )
     }
     const report = () => {
       view.say('Could not upload the narration. Try again.')
@@ -37,7 +41,7 @@ export function NarrationPanel({ view, slide }: Open & { readonly slide: string 
             ) : null}
             <p>
               Record up to five minutes for this slide. Review before attaching. Leaving this slide discards unsaved
-              audio.
+              recordings.
             </p>
             <label>
               <input
@@ -49,6 +53,16 @@ export function NarrationPanel({ view, slide }: Open & { readonly slide: string 
               />
               Allow microphone for this recording
             </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={camera}
+                onChange={(event) => {
+                  if (event.isTrusted) pickCamera(event.currentTarget.checked)
+                }}
+              />
+              Include camera for this recording
+            </label>
             <button
               type="button"
               className="ao-press"
@@ -57,7 +71,8 @@ export function NarrationPanel({ view, slide }: Open & { readonly slide: string 
                 if (!event.isTrusted || !consent || !view.canEdit || !view.can('setMedia') || view.entry?.id !== slide)
                   return
                 allow(false)
-                session.start()
+                pickCamera(false)
+                session.start(camera)
               }}
             >
               Start recording
@@ -65,7 +80,7 @@ export function NarrationPanel({ view, slide }: Open & { readonly slide: string 
           </>
         ) : (
           <>
-            {take.step === 'requesting' ? <p>Waiting for microphone access</p> : null}
+            {take.step === 'requesting' ? <p>Waiting for device access</p> : null}
             {take.step === 'recording' ? (
               <>
                 <p role="status">
@@ -77,7 +92,11 @@ export function NarrationPanel({ view, slide }: Open & { readonly slide: string 
             {take.step === 'preparing' ? <p>Preparing the local preview</p> : null}
             {take.step === 'review' ? (
               <>
-                <audio controls src={take.url} aria-label="Narration preview" style={{ width: '100%' }} />
+                {take.file.type === 'video/mp4' ? (
+                  <video controls playsInline src={take.url} aria-label="Camera preview" style={{ width: '100%' }} />
+                ) : (
+                  <audio controls src={take.url} aria-label="Narration preview" style={{ width: '100%' }} />
+                )}
                 <p>Attaching uploads this recording to the deck. It will play on slide entry.</p>
                 <Press says="Attach narration" onPress={() => save(take.file)} />
               </>
