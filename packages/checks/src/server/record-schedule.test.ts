@@ -84,7 +84,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
     const second = good(await client.act('fetch', { ...request, limit: 2, after }))
     const page = (reply: typeof first) =>
       reply.recordSchedule?.entries.map(({ id: row, lane, offset, days, start, end }, i) => [
-        reply.objects?.[i]?.id === row ? reply.objects[i]?.record?.cells[0]?.display : null,
+        reply.objects?.[i]?.id === row ? reply.objects[i].record?.cells[0]?.display : null,
         lane,
         offset,
         days,
@@ -258,6 +258,8 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
     )
     await writer.act('undo', { of: [idIn(undo, 'change')], changeId: boss.changeId() })
     record('redo', moved, page(good(await client.act('fetch', request))))
+    await boss.edit(id, [add('Incomplete', '2024-03-02', null)])
+    refusal('incomplete dates', 'invalid', await client.act('fetch', request))
     process.stdout.write('SCHEDULE_OBSERVATIONS ' + JSON.stringify(observations) + '\n')
     return observations.map((item) => item.actual)
   } finally {
