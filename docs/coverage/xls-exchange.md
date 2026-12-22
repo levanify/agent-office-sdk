@@ -261,3 +261,52 @@ formula in named-cell-in-formula-test now stayed live and exact, raising
 the total to 1,255 live with 1,243 exact after recalculation on both
 output routes. Scope-specific names, relative names, expression names
 and 511 frozen formulas remain unresolved.
+
+## SH-74, SH-75 and FN-DOLLAR · workbook currency settings
+
+A retained BIFF8 file has COUNTRY default 1 and current 44. Six
+DOLLAR results use a leading pound sign, including a minus sign
+before the pound sign on the negative result. Read the current
+country only. Preserve US (1) and GB (44) currency display through
+snapshots, binary copies and the workbook extension list in XLSX.
+Existing workbooks without the setting retain US formatting.
+Disclose other regions when imported and keep their existing
+fallback. Do not infer a region from a cached answer or sheet title.
+Read and write a supported calculation engine ID separately. Keep
+the existing rules for recognized generations 12 and 15 only.
+
+CMD-SPREADSHEET-SET-CALCULATION remains version 1. Add optional
+currencyRegion taking US or GB to setCalculation, expose it through
+How this file calculates, and keep editor permissions, invalid input
+refusals, undo, redo and recalculation of dependent cells. This choice
+affects DOLLAR text in the SDK. Excel uses its own regional settings
+when recalculating. Preserve unrelated workbook extensions. Verify
+both signs, grouping, decimals, unchanged defaults and override.
+
+### Currency comparison and remaining recalculation holds
+
+At 21fbf051a the three engine cases failed. The current country
+was ignored, changing it was refused and an unsupported country had
+no warning. At 9f20ef61e the server refused the same edit. With
+f1504fa75 the 41 focused engine checks, 5 browser checks across
+4 files and 1,084 original formula and edit checks passed. Focused
+engine, server and browser type checks, lint and format passed.
+
+All 13 retained XLS hashes above were identical after the trial.
+Import and converted XLSX reopening reproduced 1,766 of 1,766
+cached results. Forced recalculation now matched 1,249 of 1,255
+live results, up from 1,243. The six additional matches were
+British DOLLAR results. The 12 files eligible for XLS export
+reproduced both counts on binary reopening. TwoSheetsOneHidden
+was still refused. The 511 frozen results are cache evidence only.
+
+Six live differences remain. FormulaEvalTestData.xls has two
+empty AVEDEV results, one SUMPRODUCT coercion, one VALUE parsing
+difference and one FV difference of 0.0001220703125. testRVA.xls
+has one scalar VLOOKUP error difference. The BIFF8 recalculation
+generation for the AVEDEV cases falls outside the two recognized
+generations. Do not infer the newer identity from the matching
+formulas in FormulaEvalTestData_Copy.xlsx. No reference, precision
+rule or native release qualification changed. UK and US currency
+formatting apply to SDK DOLLAR only. Native recalculation can use
+the local Excel region.

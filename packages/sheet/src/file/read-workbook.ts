@@ -114,7 +114,12 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
         }
       : undefined
   const calcPr = treesNamed(workbook, 'calcPr')[0],
-    calculation = readCalculation(calcPr, treesNamed(workbook, 'workbookPr')[0], options.zone)
+    calculation = readCalculation(
+      calcPr,
+      treesNamed(workbook, 'workbookPr')[0],
+      options.zone,
+      treesNamed(workbook, 'extLst')[0],
+    )
   const places = file.parts.relations(file.workbook),
     entries = childrenOf(treesNamed(workbook, 'sheets')[0], 'sheet'),
     used = new Set<string>()
