@@ -336,3 +336,25 @@ The 16 prior differences remain. One additional TAN differs by
 1.2363443602225743e-12 and one DOLLAR call reads a pound-denominated
 text input but returns #VALUE! instead of a formatted amount. Keep
 the original results and investigate regional input handling.
+
+## SH-74 and SH-78 · arithmetic in workbook constants
+
+Import visible, unambiguous workbook constants from XLS and XLSB.
+Retain them on a full XLSB copy and after conversion to XLSX. Support
+numeric, logical and text literals including mixed-width BIFF8 strings
+and escaped quotes. Support signs, grouping, percentages, arithmetic,
+comparison and concatenation of these literals. Retain raw operators,
+not just current results. Verify edits by name, case-insensitive lookup,
+undo and the effect on dependent cells.
+
+Exclude constants from single-sheet and numbers-only binary copies.
+Hidden, function-based, externally bound, ambiguous and local names
+remain excluded. Omission must never shift another name's index. In
+the retained FormulaEvalTestData.xls all twelve unresolved indexed
+uses point to a hidden name. Keep those results cached.
+
+SH-75 remains on the established default writer contract. The separate
+review revision 628eef11e preserves the experiment, the failure of an
+existing cache expectation in legacy-criteria.test.ts and both outcomes.
+The source names are unambiguous. A change to that contract requires
+owner review. There is no separate live-constants option for XLS export.
