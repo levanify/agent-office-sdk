@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-SET-SLIDE-SIZE",
+  "kind": "integration",
+  "build": "ed60429d5a8646ac6b641842778286255dbe2838",
+  "run": "Bun 1.5.0 isolated size comparison e9d0c8c5c582f360",
+  "fixture": "A blank landscape slide containing one 180 by 120 rectangle at 90, 60.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Exercise portrait fit and crop with exact geometry, retry, restart, undo, redo, failed batches and stale requests. Inspect the persisted page and object dimensions as an editor, viewer and commenter.",
+  "expected": "78 matched",
+  "actual": "78 matched",
+  "path": "docs/coverage/evidence/cmd-deck-set-slide-size-ed60429d-observations.json",
+  "digest": "dd3d8836b8653f9baf28e998b7d92ada68ecdf5dc51f3102f1f4906d09d95ebd"
+}

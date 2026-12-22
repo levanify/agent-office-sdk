@@ -1,0 +1,1185 @@
+{
+  "id": "CMD-DECK-SET-SLIDE-SIZE",
+  "kind": "integration",
+  "build": "ed60429d5a8646ac6b641842778286255dbe2838",
+  "run": "Bun 1.5.0 isolated size comparison e9d0c8c5c582f360",
+  "fixture": "A blank landscape slide containing one 180 by 120 rectangle at 90, 60.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover setSlideSize",
+      "expected": [
+        "deck.setSlideSize",
+        "editor",
+        "allowed",
+        [
+          "height",
+          "orientation",
+          "resizePolicy",
+          "width"
+        ]
+      ],
+      "actual": [
+        "deck.setSlideSize",
+        "editor",
+        "allowed",
+        [
+          "height",
+          "orientation",
+          "resizePolicy",
+          "width"
+        ]
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "inspect original canvas and box",
+      "expected": [
+        960,
+        540,
+        90,
+        60,
+        180,
+        120
+      ],
+      "actual": [
+        960,
+        540,
+        90,
+        60,
+        180,
+        120
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "resize once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "fit portrait",
+      "expected": [
+        480,
+        720,
+        45,
+        255,
+        90,
+        60
+      ],
+      "actual": [
+        480,
+        720,
+        45,
+        255,
+        90,
+        60
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "restart with fitted anchor",
+      "expected": [
+        480,
+        720,
+        45,
+        255,
+        90,
+        60
+      ],
+      "actual": [
+        480,
+        720,
+        45,
+        255,
+        90,
+        60
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "another organization cannot inspect",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "mismatched orientation",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "zero width",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "oversized",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "roll back earlier resize",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "invalid requests leave canvas intact",
+      "expected": [
+        480,
+        720,
+        45,
+        255,
+        90,
+        60
+      ],
+      "actual": [
+        480,
+        720,
+        45,
+        255,
+        90,
+        60
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale resize",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo size without displacing notes or requiring a draft",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "restore original after note change",
+      "expected": [
+        960,
+        540,
+        90,
+        60,
+        180,
+        120
+      ],
+      "actual": [
+        960,
+        540,
+        90,
+        60,
+        180,
+        120
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo fit",
+      "expected": [
+        480,
+        720,
+        45,
+        255,
+        90,
+        60
+      ],
+      "actual": [
+        480,
+        720,
+        45,
+        255,
+        90,
+        60
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "crop back to landscape",
+      "expected": [
+        960,
+        540,
+        90,
+        60,
+        180,
+        120
+      ],
+      "actual": [
+        960,
+        540,
+        90,
+        60,
+        180,
+        120
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "landscape follows redo by exactly four revisions",
+      "expected": [
+        2,
+        6
+      ],
+      "actual": [
+        2,
+        6
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "crop portrait",
+      "expected": [
+        480,
+        720,
+        -280,
+        80,
+        240,
+        160
+      ],
+      "actual": [
+        480,
+        720,
+        -280,
+        80,
+        240,
+        160
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "preserve notes",
+      "expected": [
+        "Keep"
+      ],
+      "actual": [
+        "Keep"
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer sees page dimensions without the off-slide object",
+      "expected": [
+        true,
+        [
+          "Slide 1"
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          "Slide 1"
+        ]
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer discovery setSlideSize",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer refusal setSlideSize",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter sees page dimensions without the off-slide object",
+      "expected": [
+        true,
+        [
+          "Slide 1"
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          "Slide 1"
+        ]
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter discovery setSlideSize",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter refusal setSlideSize",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "denied requests preserve the canvas",
+      "expected": [
+        480,
+        720,
+        -280,
+        80,
+        240,
+        160
+      ],
+      "actual": [
+        480,
+        720,
+        -280,
+        80,
+        240,
+        160
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover setSlideSize",
+      "expected": [
+        "deck.setSlideSize",
+        "editor",
+        "allowed",
+        [
+          "height",
+          "orientation",
+          "resizePolicy",
+          "width"
+        ]
+      ],
+      "actual": [
+        "deck.setSlideSize",
+        "editor",
+        "allowed",
+        [
+          "height",
+          "orientation",
+          "resizePolicy",
+          "width"
+        ]
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "inspect original canvas and box",
+      "expected": [
+        960,
+        540,
+        90,
+        60,
+        180,
+        120
+      ],
+      "actual": [
+        960,
+        540,
+        90,
+        60,
+        180,
+        120
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "resize once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "fit portrait",
+      "expected": [
+        480,
+        720,
+        45,
+        255,
+        90,
+        60
+      ],
+      "actual": [
+        480,
+        720,
+        45,
+        255,
+        90,
+        60
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "restart with fitted anchor",
+      "expected": [
+        480,
+        720,
+        45,
+        255,
+        90,
+        60
+      ],
+      "actual": [
+        480,
+        720,
+        45,
+        255,
+        90,
+        60
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "another organization cannot inspect",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "mismatched orientation",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "zero width",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "oversized",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "roll back earlier resize",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "invalid requests leave canvas intact",
+      "expected": [
+        480,
+        720,
+        45,
+        255,
+        90,
+        60
+      ],
+      "actual": [
+        480,
+        720,
+        45,
+        255,
+        90,
+        60
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale resize",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo size without displacing notes or requiring a draft",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "restore original after note change",
+      "expected": [
+        960,
+        540,
+        90,
+        60,
+        180,
+        120
+      ],
+      "actual": [
+        960,
+        540,
+        90,
+        60,
+        180,
+        120
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo fit",
+      "expected": [
+        480,
+        720,
+        45,
+        255,
+        90,
+        60
+      ],
+      "actual": [
+        480,
+        720,
+        45,
+        255,
+        90,
+        60
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "crop back to landscape",
+      "expected": [
+        960,
+        540,
+        90,
+        60,
+        180,
+        120
+      ],
+      "actual": [
+        960,
+        540,
+        90,
+        60,
+        180,
+        120
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "landscape follows redo by exactly four revisions",
+      "expected": [
+        2,
+        6
+      ],
+      "actual": [
+        2,
+        6
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "crop portrait",
+      "expected": [
+        480,
+        720,
+        -280,
+        80,
+        240,
+        160
+      ],
+      "actual": [
+        480,
+        720,
+        -280,
+        80,
+        240,
+        160
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "preserve notes",
+      "expected": [
+        "Keep"
+      ],
+      "actual": [
+        "Keep"
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer sees page dimensions without the off-slide object",
+      "expected": [
+        true,
+        [
+          "Slide 1"
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          "Slide 1"
+        ]
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer discovery setSlideSize",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer refusal setSlideSize",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter sees page dimensions without the off-slide object",
+      "expected": [
+        true,
+        [
+          "Slide 1"
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          "Slide 1"
+        ]
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter discovery setSlideSize",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter refusal setSlideSize",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "http",
+      "operation": "denied requests preserve the canvas",
+      "expected": [
+        480,
+        720,
+        -280,
+        80,
+        240,
+        160
+      ],
+      "actual": [
+        480,
+        720,
+        -280,
+        80,
+        240,
+        160
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover setSlideSize",
+      "expected": [
+        "deck.setSlideSize",
+        "editor",
+        "allowed",
+        [
+          "height",
+          "orientation",
+          "resizePolicy",
+          "width"
+        ]
+      ],
+      "actual": [
+        "deck.setSlideSize",
+        "editor",
+        "allowed",
+        [
+          "height",
+          "orientation",
+          "resizePolicy",
+          "width"
+        ]
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "inspect original canvas and box",
+      "expected": [
+        960,
+        540,
+        90,
+        60,
+        180,
+        120
+      ],
+      "actual": [
+        960,
+        540,
+        90,
+        60,
+        180,
+        120
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "resize once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "fit portrait",
+      "expected": [
+        480,
+        720,
+        45,
+        255,
+        90,
+        60
+      ],
+      "actual": [
+        480,
+        720,
+        45,
+        255,
+        90,
+        60
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "restart with fitted anchor",
+      "expected": [
+        480,
+        720,
+        45,
+        255,
+        90,
+        60
+      ],
+      "actual": [
+        480,
+        720,
+        45,
+        255,
+        90,
+        60
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "another organization cannot inspect",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "mismatched orientation",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "zero width",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "oversized",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "roll back earlier resize",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "invalid requests leave canvas intact",
+      "expected": [
+        480,
+        720,
+        45,
+        255,
+        90,
+        60
+      ],
+      "actual": [
+        480,
+        720,
+        45,
+        255,
+        90,
+        60
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale resize",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo size without displacing notes or requiring a draft",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "restore original after note change",
+      "expected": [
+        960,
+        540,
+        90,
+        60,
+        180,
+        120
+      ],
+      "actual": [
+        960,
+        540,
+        90,
+        60,
+        180,
+        120
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo fit",
+      "expected": [
+        480,
+        720,
+        45,
+        255,
+        90,
+        60
+      ],
+      "actual": [
+        480,
+        720,
+        45,
+        255,
+        90,
+        60
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "crop back to landscape",
+      "expected": [
+        960,
+        540,
+        90,
+        60,
+        180,
+        120
+      ],
+      "actual": [
+        960,
+        540,
+        90,
+        60,
+        180,
+        120
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "landscape follows redo by exactly four revisions",
+      "expected": [
+        2,
+        6
+      ],
+      "actual": [
+        2,
+        6
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "crop portrait",
+      "expected": [
+        480,
+        720,
+        -280,
+        80,
+        240,
+        160
+      ],
+      "actual": [
+        480,
+        720,
+        -280,
+        80,
+        240,
+        160
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "preserve notes",
+      "expected": [
+        "Keep"
+      ],
+      "actual": [
+        "Keep"
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer sees page dimensions without the off-slide object",
+      "expected": [
+        true,
+        [
+          "Slide 1"
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          "Slide 1"
+        ]
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer discovery setSlideSize",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer refusal setSlideSize",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter sees page dimensions without the off-slide object",
+      "expected": [
+        true,
+        [
+          "Slide 1"
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          "Slide 1"
+        ]
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter discovery setSlideSize",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter refusal setSlideSize",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "denied requests preserve the canvas",
+      "expected": [
+        480,
+        720,
+        -280,
+        80,
+        240,
+        160
+      ],
+      "actual": [
+        480,
+        720,
+        -280,
+        80,
+        240,
+        160
+      ],
+      "file": "packages/checks/src/server/size-clients.test.ts",
+      "title": "D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+    }
+  ]
+}
