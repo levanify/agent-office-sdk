@@ -17,3 +17,7 @@ Strict server and browser projects, 362 engine files, changed-file lint and form
 ## Outdenting a middle section
 
 PD-05 and CMD-PDF-SET-BOOKMARKS must let an editor promote any child section by one level in a single action. Move that entire section directly after its original parent’s remaining subtree. Keep later siblings with their original parent and keep descendants of the promoted entry beneath it. Removing the original section must leave the promoted entry and its children intact. Save, inspect and undo this change through the shared editor.
+
+At `572902e9` the outdent control was disabled on a middle section. The direct browser assertion recorded expected true and received false. At `b6353348` both browser cases and both service cases passed with 108 assertions, including the same 78 client observations. The narrow editor now promotes Margin and its child Forecast together, keeps Regional with the previous parent, removes just that previous section, and restores the imported outline on undo. Strict browser and server checks, lint and formatting passed.
+
+All 23 PDF and session rows have matching source and test digests. All 18 mapped roadmap histories and ACTION-SESSION verified. The branch checker still needs the coordinator’s joint handling of direct browser imports of server fixtures, historical command cases in atomic-edits.test.ts, and separate command specifications for image rotation and insertion. The current first failure for section promotion is retained alongside the earlier receipts for both affected IDs.
