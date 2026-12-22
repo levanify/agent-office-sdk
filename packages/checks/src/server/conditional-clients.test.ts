@@ -258,12 +258,12 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     await place.drop()
   }
 }
-it('S11 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]', async () => {
+it('S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]', async () => {
   await withInstalledClient(async (connect) => {
     expect(await compare('sdk', () => connect)).toHaveLength(31)
   })
 }, 120_000)
-it('S11 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]', async () => {
+it('S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]', async () => {
   const http = await compare(
     'http',
     (origin) => (who) => actionClient((name, body) => overHttp(who, origin).caller.send(name, body)),

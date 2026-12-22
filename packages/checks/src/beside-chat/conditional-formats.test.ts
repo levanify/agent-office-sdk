@@ -65,7 +65,7 @@ it('S14 changes a formula, priority, stopping and number visibility in the condi
         .parse(JSON.parse(objects[0]?.text ?? '{}'))
       return [seen.valueHidden, seen.bar.axis]
     }
-    const panel = page.getByRole('region', { name: 'Conditional formats' })
+    const panel = page.getByRole('complementary', { name: 'Conditional formats' })
     const open = async () => {
       await page.getByRole('grid').waitFor()
       await saved(page)
