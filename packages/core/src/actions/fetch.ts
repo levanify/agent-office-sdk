@@ -1,3 +1,4 @@
+import { registeredFunction } from '../define/registered-function.ts'
 import { namedFunction } from '../define/named-function.ts'
 import { z } from 'zod'
 import { presentation, presentationStates, showFields } from '../define/presentation.ts'
@@ -137,6 +138,7 @@ export const fetch = reads({
           id: z.string().optional(),
           depth: z.int().min(1).max(9).optional(),
           namedFunction,
+          registeredFunction,
           parent: id.optional(),
         }),
       )

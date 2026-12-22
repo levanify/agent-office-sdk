@@ -1,3 +1,4 @@
+import { inspectRegistration } from '../calculator/registered-expression.ts'
 import { calledIn } from '../calculator/error-flow.ts'
 import { movingReads } from '../file/excel-functions.data.ts'
 import { refuse } from '@office/core'
@@ -27,6 +28,11 @@ export interface PortableFunction {
   readonly parameters: readonly string[]
   readonly sheet?: string | undefined
   readonly parts: readonly (string | { readonly sheet: string; readonly address: string })[]
+}
+export function registrationOf(entry: DefinedName) {
+  if (entry.hidden || entry.sheet !== undefined || !versionedFunction(entry.name)) return undefined
+  const parts = loadFormula(entry.means).parts
+  return parts.length === 1 && typeof parts[0] === 'string' ? inspectRegistration(entry.name, parts[0]) : undefined
 }
 export function portableFunction(book: WorkbookReader, entry: DefinedName): PortableFunction | null | undefined {
   if (entry.hidden || versionedFunction(entry.name)) return null
