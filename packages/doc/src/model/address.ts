@@ -231,17 +231,23 @@ export function controlled(doc: DocReader, link: string, near?: BlockId): Contro
     }
   return undefined
 }
-function betweenMarks(doc: DocReader, paragraph: Element, number: string): string {
+export function betweenMarks(
+  doc: DocReader,
+  paragraph: Element,
+  number: string,
+): { readonly from: number; readonly to: number } | undefined {
   const all = [...everyElement(paragraph)],
     at = (name: string): number => all.findIndex((x) => x.name === name && x.attributes['w:id'] === number),
     from = at('w:commentRangeStart'),
     to = at('w:commentRangeEnd')
-  if (from < 0 || to < from) return ''
+  if (from < 0 || to < from) return undefined
   const runs = new Set(all.slice(from, to))
-  return doc
+  const pieces = doc
     .inline(paragraph)
-    .pieces.flatMap((x) => (x.deleted === undefined && x.run !== undefined && runs.has(x.run) ? [x.text] : []))
-    .join('')
+    .pieces.filter((x) => x.deleted === undefined && x.run !== undefined && runs.has(x.run))
+  const first = pieces[0],
+    last = pieces.at(-1)
+  return first === undefined || last === undefined ? undefined : { from: first.from, to: last.to }
 }
 const withWords = (where: string, has: string, said: string): string =>
   said === '' || has.indexOf(said) !== has.lastIndexOf(said) ? where : `${where} "${said}"`
@@ -268,8 +274,9 @@ export function addressOf(doc: DocReader, anchor: UserText, original = false): s
   if (spot.inside?.startsWith('l_') === true) return `${where}/link ${linksIn(e).indexOf(spot.inside) + 1}`
   const comment = /^c(-?\d+)$/.exec(spot.inside ?? '')?.[1]
   if (comment !== undefined) {
-    const said = e.name === 'w:p' ? betweenMarks(doc, e, comment) : '',
-      all = doc.inline(e).text
+    const range = e.name === 'w:p' ? betweenMarks(doc, e, comment) : undefined,
+      all = doc.inline(e).text,
+      said = range === undefined ? '' : all.slice(range.from, range.to)
     return said === all ? where : withWords(where, all, said)
   }
   if (spot.inside !== undefined)
