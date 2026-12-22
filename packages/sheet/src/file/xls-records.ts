@@ -119,3 +119,10 @@ export function strings(chunks: readonly Biff[], shared: boolean): readonly stri
   }
   return values
 }
+
+export function compact(value: number) {
+  const buffer = new Uint8Array(8)
+  new DataView(buffer.buffer).setUint32(4, value & ~3, true)
+  const n = (value & 2) !== 0 ? value >> 2 : new Biff(buffer).number(0)
+  return (value & 1) === 0 ? n : n / 100
+}
