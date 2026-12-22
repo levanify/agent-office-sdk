@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-RANGE-POLICY",
+  "kind": "red",
+  "build": "fd207eb48e195af2c51e93118051c8351d6e89e7",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Restrict the stable B1:C2 block in Plan to one current editor as the workbook owner",
+  "expected": "Expected: \"restricted\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"restricted\"\nReceived: \"invalid\"\n",
+  "file": "packages/sheet/src/changing/range-policy.test.ts",
+  "title": "S18 P10 permits only a current human owner to manage grants or undo a policy [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY]"
+}
