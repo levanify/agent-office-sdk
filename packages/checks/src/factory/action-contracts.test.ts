@@ -19,8 +19,24 @@ it('C02 M04 retains original Office contracts separately from the additive Board
     'ACTION-MERGE',
     'ACTION-RESTORE',
     'ACTION-SEARCH',
+    'ACTION-SESSION',
     'ACTION-UNDO',
   ])
+  const priorSession = old.find((row) => row.id === 'ACTION-SESSION')
+  if (priorSession === undefined) throw Error('Missing base session')
+  const paired = z
+    .array(z.object({ id: z.string() }).passthrough())
+    .parse(JSON.parse(await original(ourRepository, 'navigation-action-revisions.json')))
+    .filter((row) => row.id === 'ACTION-SESSION')
+  expect(paired).toHaveLength(2)
+  const wording = await original(ourRepository, 'navigation-wording-revisions.json')
+  const registered = evolve([priorSession], paired, [], wording)
+  expect(
+    drift(
+      actual.filter((row) => row.id === 'ACTION-SESSION'),
+      registered,
+    ),
+  ).toEqual([])
   const revisions = await original(ourRepository, 'action-revisions.json')
   expect(revisions).toContain('ACTION-FETCH')
   const contacts = evolve(old, await original(ourRepository, 'contact-revisions.json'))
