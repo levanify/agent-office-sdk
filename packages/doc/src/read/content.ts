@@ -1,4 +1,5 @@
-import { isRefusal, type CellReply, type Refusal } from '@office/core'
+import { publicationInfo } from '../model/publication.ts'
+import { isRefusal, type PublicationEntry, type CellReply, type Refusal } from '@office/core'
 import { elementsOf, type Element } from '@office/ooxml'
 import { describe, footnotesIn, picturesIn, picturesOf, type Picture } from '../model/address.ts'
 import type { DocReader } from '../model/doc.ts'
@@ -14,6 +15,8 @@ import type { PageNumbers } from './outline.ts'
 import { reachOf } from './reach.ts'
 
 export interface TextEntry {
+  readonly publications?: readonly PublicationEntry[]
+  readonly citations?: readonly string[]
   readonly place: string
   readonly text: string
   readonly id: string
@@ -54,6 +57,7 @@ const entry = (doc: DocReader, place: string, id: BlockId, e: Element, live?: Li
   id,
   kind: kindOfBlock(doc, id, e),
   text: textOfBlock(doc, e, live),
+  ...(e.name === 'w:p' ? publicationInfo(e) : {}),
 })
 function* ofBlocks(
   doc: DocReader,
