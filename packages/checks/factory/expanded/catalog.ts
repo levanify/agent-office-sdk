@@ -9,6 +9,9 @@ import { surface } from './assess.ts'
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(
   Object.entries({
+    'page-fit-wording-revisions.json': 'ae09f9eb114b2294ff0fb4e7aa7e034b27151c75980d4f9d54429e93d7c43276',
+    'page-fit-edit-revisions.json': '18a1737ea0969f5ab43aa727b261da3cc64629d6c2f824e29c2fd0b8ded0b32e',
+    'page-fit-action-revisions.json': '72d21ca739f1e55e8467adfa02a5fb3418661d9a8f95aeac3a1c32f7f0257047',
     'morph-pair-edit-revisions.json': '7063e012e0f23d9735c92d6aa7e31e9068755a882a3e28969bb8de46dc7932e2',
     'morph-pair-action-revisions.json': 'c5853ce24d7ef177bd0c462ef2c5371b6a8257effbd00d70b92dc59ea24ea67e',
     'cell-steps-action-revisions.json': '115f67b21d9ac50a12ac6b9fab7479eef932a5681a55659a4a5c793569908c7b',
@@ -267,6 +270,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'slide-reading-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'cell-steps-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'morph-pair-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'page-fit-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
@@ -287,6 +291,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'text-stories-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'slide-reading-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'morph-pair-edit-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'page-fit-edit-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'joint-inspection-wording-revisions.json'))),
@@ -300,6 +305,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'catalog-copy-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'text-stories-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'word-diagrams-wording-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'page-fit-wording-revisions.json'))),
     ],
   )
   const errors = drift(

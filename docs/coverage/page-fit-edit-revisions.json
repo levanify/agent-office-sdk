@@ -1,0 +1,20 @@
+[
+  {
+    "id": "CMD-DOCUMENT-SET-SECTION",
+    "field": "inputs",
+    "prior": "35c665ced8b87824da41285289755e6c5d093333dd1c0d736acd36549d0171a1",
+    "current": "bf882a08c8cfe84d59c777019aa4e8b793f0c649683955b3d6a03d15ac67d902"
+  },
+  {
+    "id": "CMD-DECK-ADD-SHAPE",
+    "field": "inputs",
+    "prior": "42bf15da41409e9d2d3c7c2387921cddf04f433a8db616192c869c5f2c0d8a97",
+    "current": "dec66f0634450b027ef7ae51ce6c51f365b92d78496ac9e0248b3cf47c650d80"
+  },
+  {
+    "id": "CMD-DECK-SET-SHAPE-STYLE",
+    "field": "inputs",
+    "prior": "4dc53e0eaa162370aeda615ea52c444e9d95395050a05d199abca1de9280546a",
+    "current": "e5ff75e37930c228d4a3156345d8999cdf02300ad91449c56de66bf9df72b57a"
+  }
+]
