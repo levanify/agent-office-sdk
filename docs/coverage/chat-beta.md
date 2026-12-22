@@ -33,3 +33,9 @@ At [e0125b3d](evidence/work-k1-e0125b3d-1-red.json) the viewer offered zero copy
 Starting from b0078251, revision 63915b671467e768c5509490ecba921307f28d09 passed all nine browser cases with 55 assertions on macOS ARM64, Chrome 159.0.8154.113 and Bun 1.5.0. Run each of the three suites linked above separately with `bun run test --workers=1` and the suite path against the isolated local test service. All six changed TypeScript files passed the repository lint rules, Bun lint and Oxlint. The formatting check passed. The expanded audit reported zero structural errors and 1,492 open specifications.
 
 These cases check U02 and T09 with a local MCP Apps host. They do not qualify GATE-532, a third-party chat service, direct offline writes without a connected host, the SDK and HTTP variants of ACTION-OPEN, or a customer release. Full development verification belongs to the combined integration.
+
+## U09 · Startup cost of file registration
+
+WORK-K2 and RT-01 must let the chat name all supported file cards without loading the editor controls before the workspace opens. Preserve the current labels and make the presentation of a Board independent of whether the service has enabled contact tables. Contact tables have no registered editor card.
+
+Measure the production chat entry and every script it preloads as separate gzip responses. Deduplicate shared URLs. Require a real entry and keep the combined size strictly below 110,000 bytes. Exercise the installed web page as well as the built files. Keep the existing delayed-network check, the 185,000-byte chat allowance, zero initial font requests, spreadsheet and deck loads, and zero layout shift. This is a delivery check. No permission or file content may change.
