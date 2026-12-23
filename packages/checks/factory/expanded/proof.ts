@@ -65,6 +65,7 @@ export const reviewTest = (path: string): boolean =>
     'packages/checks/src/factory/exempt-proof.test.ts',
     'packages/checks/src/factory/corrected-failures.test.ts',
     'packages/checks/src/factory/missing-rows.test.ts',
+    'packages/checks/src/factory/recorded-moves.test.ts',
     'packages/checks/src/factory/unchanged-rules.test.ts',
     'packages/checks/src/factory/roadmap-binding.test.ts',
     'packages/checks/src/factory/original-review.test.ts',

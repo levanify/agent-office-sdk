@@ -1,0 +1,11 @@
+{
+  "id": "DO-70",
+  "kind": "red",
+  "build": "3e429b1f47722e35235eaf0796c1eecfde8080f9",
+  "run": "bun run test --workers=1 packages/checks/src/engines/hostile-open-document.test.ts",
+  "fixture": "packages/checks/src/engines/hostile-open-document.test.ts",
+  "expected": "Received: 19.674972",
+  "actual": "AssertionError: expect(received).toBeLessThan(expected)\n\nExpected: < 8\nReceived: 19.674972\n\n      at <anonymous> (packages/checks/src/engines/hostile-open-document.test.ts:140:33)",
+  "file": "packages/checks/src/engines/hostile-open-document.test.ts",
+  "title": "F03 P05 lists the words of 20,000 footnotes for the search in under 8 seconds of processor time [cap:DO-70]"
+}
