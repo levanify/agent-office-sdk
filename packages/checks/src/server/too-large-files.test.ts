@@ -93,7 +93,7 @@ describe('a file that is too large for this server', () => {
     })
     expect(isRefusal(await boss.send('fetch', { id: theirs, what: 'content', place: 'Sheet1!A1' }))).toBe(false)
   }, 120_000)
-  it('T14 T09 brings a copy back after a question when new readers came, as nobody can look into it', async () => {
+  it('T14 T09 brings a copy back after a question when new readers came, as nobody can look into it [cap:WORK-H1]', async () => {
     const space = good(await small.settings.addWorkspace(boss.key, 'Copies', 'UTC')).id,
       copy = idIn(await acme.boss.do('create', { type: 'spreadsheet', title: 'Copy', from: id, in: space }))
     good(await acme.boss.approve(await acme.boss.do('share', { id: copy, change: { kind: 'restrict', on: false } })))
