@@ -110,16 +110,11 @@ export function audienceInk(page: Document, life: Lifetime, aspect: number): Ove
       const marks: Stroke[] = []
       let count = 0
       for (const line of layer.querySelectorAll('polyline')) {
-        const length = line.points.numberOfItems
-        if (length < 2) continue
-        count += length
+        const places = Array.from(line.points, (p) => ({ x: Math.min(1, p.x / width), y: Math.min(1, p.y / 1000) }))
+        if (!places.some((p) => p.x !== places[0]?.x || p.y !== places[0].y)) continue
+        count += places.length
         if (count > limit) return undefined
-        marks.push(
-          Array.from({ length }, (_, index) => {
-            const p = line.points.getItem(index)
-            return { x: Math.min(1, p.x / width), y: Math.min(1, p.y / 1000) }
-          }),
-        )
+        marks.push(places)
       }
       return marks
     },

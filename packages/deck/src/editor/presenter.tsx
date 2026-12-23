@@ -168,16 +168,17 @@ export function Presenter({
   }
   const canSaveInk = usePartOfFile(view.host, () => view.canEdit && view.can('addInk'))
   const saveInk = (): void => {
-    if (!view.canEdit || !view.can('addInk') || state.black) return
-    const strokes = audience.strokes(maxInkPoints)
-    if (strokes === undefined || strokes.length === 0) {
-      sayInk({
-        revision: state.revision,
-        text: strokes === undefined ? 'Too many points. Erase and draw fewer strokes.' : 'Draw a stroke before saving.',
-      })
-      return
+    if (!canSaveInk || state.black) return
+    const strokes = audience.strokes(maxInkPoints),
+      say = (text: string): void => {
+        sayInk({ revision: state.revision, text })
+      }
+    if (strokes === undefined) say('Too many points. Erase and draw fewer strokes.')
+    else if (strokes.length === 0) say('Draw a stroke before saving.')
+    else if (view.edit([addInk(state.slide, strokes)], 'Save ink')) {
+      audience.mark({ action: 'erase' })
+      say('Ink added to this slide. New marks clear when you leave it.')
     }
-    if (view.edit([addInk(state.slide, strokes)], 'Save ink')) move('erase')
   }
   const timed = current === undefined ? undefined : timingOf(view.deck.tree(current.path)).advanceMs
   const playing = state.playback === 'looping' || state.playback === 'playing'
