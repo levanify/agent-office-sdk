@@ -56,6 +56,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
   #offered: readonly OfferedResult[] = []
   #changedHere: boolean
   #calculator: object | undefined
+  #closeCalculated: () => void = () => undefined
   readonly #layouts = new Map<SheetId, KeptLayout>()
   readonly freshCharts = new FreshCharts()
   #reach: KeptReach | undefined
@@ -108,7 +109,11 @@ export class Workbook implements WorkbookReader, WritesMargin {
   get changedHere(): boolean {
     return this.#changedHere
   }
+  readonly closesWith = (close: () => void): void => {
+    this.#closeCalculated = close
+  }
   readonly close = (): void => {
+    this.#closeCalculated()
     for (const sheet of this.#sheets) sheet.close()
     this.#sheets = []
     this.#kept.clear()

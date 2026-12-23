@@ -48,6 +48,9 @@ export class Desktop implements Workplace {
     this.#programs = new Programs(cells, this, this.#patterns)
     this.#names = new Names(book, cells, this.#programs)
   }
+  readonly leave = (): void => {
+    this.#cells.close()
+  }
   readonly sitWith = (cells: Cells): Programs => {
     this.#cells = cells
     this.#programs = new Programs(cells, this, this.#patterns)

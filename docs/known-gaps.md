@@ -170,8 +170,14 @@ Excel for Mac 16.118 loses digits in these calculations. We keep the mathematica
 | Confidence with an extremely small probability (CONFIDENCE, CONFIDENCE.NORM) | `CONFIDENCE.NORM(1E-20,2,4.5)` | #NUM! | 9.33604484923406 |
 | Inverse distributions with a probability next to 1 (F.INV, T.INV, BETA.INV) | `T.INV(0.999999999999999,1)` | 318564507734592 | 318309886183790 |
 | A fractional power of a negative number in a power series | `SERIESSUM(-4,0.5,2,2)` | 0 | #NUM! |
+| Rate of return when the first payment is 0 (XIRR) | `XIRR({0,-100,110},{40000,40100,40465})` | 0.0000000030 | 0.1 |
+| A trend whose exact result is 0 (TREND) | `INDEX(TREND({1;4;9;16;25;36;49;64;81;100},{1;2;3;4;5;6;7;8;9;10}),2)` | -0.000000000000018 | 0 |
 
-Two characters depend on the computer: `CODE("€")` is 219 and `CHAR(128)` is Ä in Excel for Mac. Ours are 128 and €, the character set of Windows. Excel for Windows was not checked.
+A text that would be longer than 32,767 characters is an error in both, with another word: `CONCAT(REPT("a",32767),"b")` gives `#CALC!` in Excel and `#VALUE!` here.
+
+On 23 December 2026, `packages/checks/run/functions.mjs` compared 16,601 calls of 287 functions with Excel for Mac 16.118, both with the Mac character set. 16,598 agree; the three above are the others. "Agree" means 12 digits, and a little less for functions that search for an answer or work out loans. 214 more functions have no call in this comparison.
+
+Characters from 128 up depend on the computer. `CODE("€")` is 219 and `CHAR(128)` is Ä in Excel for Mac. Ours are 128 and €, the character set of Windows. In the comparison above, 57 calls of CHAR and 2 of CODE differ for this reason when we use our normal setting. Excel for Windows was not checked.
 
 ## Word files after one small edit
 
@@ -211,11 +217,13 @@ What stays open:
 - When a checked paste is refused, the message lists every cell that fails. For 4,000 cells it has about 55,000 characters.
 - A Word file with a damaged chart opens, but there is no clean copy of it. The message names the damaged part. The full copy and the file as it was uploaded can still be downloaded.
 - OpenDocument files have limits, so that a small file cannot make a huge one. An ODT is refused when it holds more than 30,000 lists, or when its repeated table rows and cells hold more than 200,000 items together. An ODS is refused when more than 2 million rows and columns have their own size or are hidden, or when its merged cells cover more than 4 million columns together.
-- A small file can still hold a million tabs or marks, because repeated text shrinks well in a ZIP file. This is so for DOCX and ODT. The server stops the worker that reads it when it reaches its memory limit, refuses the file and goes on, which took 3 to 10 seconds.
+- A small file can still hold a million tabs or marks, because repeated text shrinks well in a ZIP file. This is so for DOCX and ODT. The server stops the worker that reads it when it reaches its memory limit, refuses the file and goes on, which took 3 to 10 seconds. One person gets one of the two workers at a time, so other people go on working. Two people of one organisation who do this together can hold both workers: everybody else then waits for their turn, up to 16 seconds in one measurement, and when more than 20 files of the organisation are waiting, its people are asked to try again in a minute.
 - A table keeps the width it was made with. In a narrower column, such as in a section with two columns, it runs over the edge and its last columns can be cut off on the page. Word may do the same, not checked.
 - A table of contents is put below the paragraph with the caret, also when the caret stands in front of the first letter.
 - Decks and Sheets show that typed text was not saved only after the person has left the text box or the cell. Decks has no buttons to type the words again or to copy them; the person has to select them in the question.
 - When a connector in a deck is attached in a way that is not possible, `setPosition` answers with the refusal `invalid`. The published list of its refusals does not name `invalid` yet, so an agent that knows only the list does not expect it. Nothing is changed in the deck.
+- After a document, workbook or deck is renamed, a full copy still has the title property that the uploaded file had. Word, Excel and PowerPoint show it under the properties of the file. Clean copies have the current title.
+- Each letter of a mail merge has the current title of its template in its properties. Give the template a title that the people who get the letters may read.
 
 ## Typing that meets another change
 
