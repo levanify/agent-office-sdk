@@ -91,10 +91,9 @@ describe('a new formula', () => {
       const file = plan(),
         before = file.save(),
         tried = file.request([edit], contextOf(), atNine)
-      expect('refusal' in tried ? tried.refusal : tried, JSON.stringify(edit)).toMatchObject({
-        refused: 'invalid',
-        message: expect.stringContaining('ROUND takes 2 arguments, this has 1'),
-      })
+      const refusal = 'refusal' in tried ? tried.refusal : undefined
+      expect(refusal?.refused, JSON.stringify(edit)).toBe('invalid')
+      expect(refusal?.message, JSON.stringify(edit)).toContain('ROUND takes 2 arguments, this has 1')
       expect(file.save()).toEqual(before)
     }
     const old = made({ Plan: { A1: 1, B1: '=ROUND(A1)' } })
