@@ -15,6 +15,7 @@ interface FormulaRow {
   readonly updated: readonly number[]
   readonly end: string
   readonly prefixed?: RegExp
+  readonly beside?: { readonly at: string; readonly values: readonly (readonly (string | number)[])[] }
 }
 
 function accepted<T>(result: T | Refusal): T {
@@ -22,8 +23,10 @@ function accepted<T>(result: T | Refusal): T {
   return result
 }
 
-export function checkNumericReopen({ formulas, original, updated, end, prefixed }: FormulaRow) {
-  const host = { context: shelfContext }, source = workbooks.create('Calculations', host)
+export function checkNumericReopen({ formulas, original, updated, end, prefixed, beside }: FormulaRow) {
+  const host = { context: shelfContext },
+    source = workbooks.create('Calculations', host)
+  if (beside !== undefined) accepted(accepted(source.range(beside.at)).set(beside.values.map((row) => [...row])))
   accepted(accepted(source.range('Sheet1!A1:' + end)).set([[0.5, ...formulas]]))
   const bytes = accepted(source.exportOffice()).bytes
   const sheet = OfficePackage.open(bytes).text('xl/worksheets/sheet1.xml')
@@ -46,10 +49,12 @@ export function checkNumericReopen({ formulas, original, updated, end, prefixed 
   return redone
 }
 
-export async function checkNumericRetry({ names, formulas, original, updated, end }: FormulaRow) {
+export async function checkNumericRetry({ names, formulas, original, updated, end, beside }: FormulaRow) {
   const { close, boss, acme, origin } = await openFiles()
   try {
-    const agent = await agentOf(boss), http = overHttp(agent, origin).caller, mcp = overMcp(agent, origin)
+    const agent = await agentOf(boss),
+      http = overHttp(agent, origin).caller,
+      mcp = overMcp(agent, origin)
     const id = await sheetWith(boss, 'Calculations', [[0.5]], acme.shared)
     const reader = overHttp(await agentOf(boss, true), origin).caller
     for (const name of names) {
@@ -57,10 +62,21 @@ export async function checkNumericRetry({ names, formulas, original, updated, en
       expect(await reader.do('fetch', detail)).toMatchObject({ operations: [{ permission: 'denied' }] })
       expect(await mcp.do('fetch', detail)).toMatchObject({ operations: [{ permission: 'allowed' }] })
     }
+    if (beside !== undefined)
+      await http.edit(id, [
+        { edit: 'setCells', at: beside.at.replace(/:.*$/, ''), values: beside.values.map((row) => [...row]) },
+      ])
     await http.edit(id, [{ edit: 'setCells', at: 'Sheet1!B1', values: [[...formulas]] }])
     const copy = await importCopy(boss, id, 'xlsx', await given(boss, id), acme.shared)
     const look = await mcp.do('fetch', { id: copy, what: 'outline' })
-    const input = { id: copy, baseRevision: look['revision'], changeId: mcp.changeId(), request: idIn(look, 'request'), seen: [idIn(look, 'seen')], edits: [{ edit: 'setCells', at: 'Sheet1!A1', values: [[0.25]] }] }
+    const input = {
+      id: copy,
+      baseRevision: look['revision'],
+      changeId: mcp.changeId(),
+      request: idIn(look, 'request'),
+      seen: [idIn(look, 'seen')],
+      edits: [{ edit: 'setCells', at: 'Sheet1!A1', values: [[0.25]] }],
+    }
     const [first, retry] = await Promise.all([mcp.do('edit', input), http.do('edit', input)])
     const change = idIn(first, 'change')
     expect(retry).toMatchObject({ change, revision: first['revision'] })
@@ -68,5 +84,7 @@ export async function checkNumericRetry({ names, formulas, original, updated, en
     expect(await cellsIn(mcp, id, 'Sheet1!B1:' + end)).toEqual([original])
     await http.do('undo', { of: [change] })
     return await cellsIn(mcp, copy, 'Sheet1!B1:' + end)
-  } finally { await close() }
+  } finally {
+    await close()
+  }
 }
