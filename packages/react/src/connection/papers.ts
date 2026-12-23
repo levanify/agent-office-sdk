@@ -77,7 +77,9 @@ export interface DownloadReady {
   readonly notExact: readonly string[]
   readonly notes: readonly string[]
 }
-export type DownloadFormat = 'office' | 'pdf' | 'png' | 'csv' | 'tsv' | 'ods' | 'xls' | 'xlsb' | 'original'
+export type DocumentCopy = 'doc' | 'odt' | 'rtf' | 'html'
+export type DownloadFormat =
+  'office' | 'pdf' | 'png' | 'csv' | 'tsv' | 'ods' | 'xls' | 'xlsb' | DocumentCopy | 'original'
 export interface Merged extends Outcome {
   readonly status: string
   readonly notes: readonly string[]

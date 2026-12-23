@@ -8,12 +8,14 @@ export interface StoryText {
   readonly kind: 'text'
   readonly text: string
   readonly look: RunFormat
+  readonly style: string | undefined
   readonly link: string | undefined
 }
 export interface StoryField {
   readonly kind: 'page' | 'pages'
   readonly text: string
   readonly look: RunFormat
+  readonly style: string | undefined
 }
 export interface StoryPicture {
   readonly kind: 'picture'
@@ -74,9 +76,14 @@ export interface StoryPage {
   readonly header: number
   readonly footer: number
 }
+export interface StoryEdge {
+  readonly usual: readonly StoryBlock[]
+  readonly first: readonly StoryBlock[] | undefined
+  readonly even: readonly StoryBlock[] | undefined
+}
 export interface WrittenStory {
   readonly page: StoryPage
   readonly blocks: readonly StoryBlock[]
-  readonly header: readonly StoryBlock[]
-  readonly footer: readonly StoryBlock[]
+  readonly header: StoryEdge
+  readonly footer: StoryEdge
 }

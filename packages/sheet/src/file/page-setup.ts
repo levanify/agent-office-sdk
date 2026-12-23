@@ -1,4 +1,4 @@
-import { attribute, child, childrenOf, element, flagAt, numberAt, textOf, withAttributes, withChild, withChildren, type Element } from '@office/ooxml'
+import { attribute, child, childrenOf, element, flagAt, numberAt, readXml, textOf, withAttributes, withChild, withChildren, type Element } from '@office/ooxml'
 import type { Area } from '../model/cell.ts'
 import { columnKey, rowKey } from '../model/ids.ts'
 import { Page, type SheetParts } from '../model/sheet-parts.ts'
@@ -59,11 +59,11 @@ export function readProtection(source: SheetSource, names: readonly string[], ke
   return { allowed: names.filter((name) => !(flagAt(e, name) ?? !openUnlessSaid.has(name))), kept: keep(e) }
 }
 const openUnlessSaid: ReadonlySet<string> = new Set(['objects', 'scenarios', 'selectLockedCells', 'selectUnlockedCells'])
-export function writeProtection(protection: SheetParts['protection'], names: readonly string[], old: Old): readonly Element[] {
+export function writeProtection(protection: SheetParts['protection'], names: readonly string[]): readonly Element[] {
   if (protection === null) return []
   const allowed = new Set<string>(protection.allowed)
   const flags = Object.fromEntries(names.map((name) => { const open = allowed.has(name), usual = openUnlessSaid.has(name); return [name, open === usual ? undefined : !open] }))
-  return [withAttributes(old ?? element('sheetProtection'), { sheet: true, ...flags })]
+  return [withAttributes(protection.kept === undefined ? element('sheetProtection') : readXml(protection.kept), { sheet: true, ...flags })]
 }
 
 export const pageMeaning = (view: View): Readonly<Record<string, unknown>> => {

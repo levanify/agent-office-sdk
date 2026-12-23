@@ -14,6 +14,7 @@ const beside: Beside = {
   fitsBeside: new Set(['addSlide', 'duplicateSlide', 'addComment', 'replyToComment']),
   fitsBesideTyping: new Set([
     'copyShapes',
+    'setDiagram',
     'setShow',
     'setDiagram',
     'addSlide',
@@ -30,7 +31,10 @@ const beside: Beside = {
   hasNothingToTypeIn: new Set([
     'rename',
     'addPicture',
+    'setMedia',
     'addShape',
+    'setShapePath',
+    'copyFormat',
     'addMekko',
     'addInk',
     'setMedia',

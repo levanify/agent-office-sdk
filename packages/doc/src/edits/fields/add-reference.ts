@@ -91,7 +91,7 @@ function aimAt(doc: DocReader, to: string, show: z.infer<typeof shows> | undefin
 export const addReference = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'addReference',
-  says: 'Writes a reference into the text, such as "Figure 3", the number of a section or a page. It follows when the target moves',
+  says: 'Writes a reference into the text, such as "Figure 3", or the number of a section or page. It follows its target',
   input: z.strictObject({
     at: At,
     behind: Behind.optional(),

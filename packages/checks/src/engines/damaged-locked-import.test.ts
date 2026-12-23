@@ -1,5 +1,6 @@
 import { isRefusal, type Refusal } from '@office/core'
 import { decks } from '@office/deck'
+import { documents } from '@office/doc'
 import { OfficePackage } from '@office/ooxml'
 import { passwordEncryption, workbooks } from '@office/sheet'
 import { expect, it } from 'vitest'
@@ -59,3 +60,18 @@ it('F04 refuses a protected deck that is damaged inside as an answer and never a
   expect(answer).toHaveProperty('refused', 'invalid')
   expect(answer).toHaveProperty('message', expect.stringMatching(/could not read this file/))
 }, 60_000)
+it('F04 refuses a protected document that is damaged inside as an answer and never as an exception [cap:DO-67]', async () => {
+  const session = documents.create('Plan', host())
+  done(
+    session.edit([
+      { edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Cost' }] },
+      { edit: 'addComment', at: 'paragraph 1', text: 'Check' },
+    ]),
+  )
+  const plain = damaged(done(session.exportOffice()).bytes, 'word/comments.xml', /w:id="\d+"/, 'w:id="1:2"'),
+    file = flatCompound(lockedParts(plain, password)),
+    provider = passwordEncryption({ crypto: globalThis.crypto, password: () => Promise.resolve(password) }),
+    answer = await documents.openProtected(file, host(), { name: 'Plan.docx', key: 'vault/plan', provider })
+  expect(answer).toHaveProperty('refused', 'invalid')
+  expect(answer).toHaveProperty('message', expect.stringMatching(/could not read this file/))
+})

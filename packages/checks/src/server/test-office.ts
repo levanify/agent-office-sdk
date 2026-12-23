@@ -17,7 +17,7 @@ export async function makePlace(): Promise<Place> {
   const { owner, password } = await testDatabase(), database = await scratchDatabase(owner, password, () => undefined), folder = await mkdtemp(join(tmpdir(), 'office-'))
   return { database, folder, drop: async () => { await database.drop(); await rm(folder, { recursive: true, force: true }) } }
 }
-const toldOf = (error: unknown): string => (error instanceof Error ? `${error.stack ?? error.message}\n${error.cause === undefined ? '' : toldOf(error.cause)}` : JSON.stringify(error))
+export const toldOf = (error: unknown): string => (error instanceof Error ? `${error.stack ?? error.message}\n${error.cause === undefined ? '' : toldOf(error.cause)}` : JSON.stringify(error))
 export const openOffice = (place: Place, wishes: Partial<ServerOptions> = {}): Office =>
   createServer({ database: { owner: place.database.owner, password: place.database.password }, files: place.folder, origin: 'http://localhost:4100', types: [notes], report: (error) => { process.stderr.write(`${toldOf(error)}\n`) }, ...wishes })
 

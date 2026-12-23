@@ -12,6 +12,7 @@ export interface BlockHost extends InlineHost {
   readonly name: string
   readonly numbering: OdtLists
   readonly room: number
+  readonly master: string | undefined
   readonly block: () => void
 }
 interface Listed {
@@ -96,16 +97,22 @@ export class OdtBlocks {
     }
   }
   #paragraph(e: Element, listed: Listed | undefined, room: number): readonly Element[] {
-    const { scope, numbering, block, note } = this.#host
+    const { scope, numbering, block, note, master } = this.#host
     block()
     const look = scope.paragraph(e.attributes['text:style-name']),
       level = e.name === 'text:h' ? Number(e.attributes['text:outline-level'] ?? '1') : undefined
     if (level !== undefined && (!Number.isInteger(level) || level < 1 || level > 10)) badOdt('Invalid heading level')
     const outline = level === undefined ? undefined : Math.min(8, level - 1),
       isNewPage = look.master !== undefined && this.#began
-    if (isNewPage && look.master !== this.#master) note('Later page styles use the first page layout.')
+    if (isNewPage && look.master !== this.#master && look.master !== master)
+      note('Later page styles use the first page layout.')
     if (look.master !== undefined) this.#master = look.master
-    const inline = new OdtInline(this.#host).read(e, { named: undefined, look: look.text, size: look.size })
+    const inline = new OdtInline(this.#host).read(e, {
+      named: undefined,
+      look: look.text,
+      size: look.size,
+      under: look.under,
+    })
     const heading =
       listed === undefined && outline !== undefined && e.attributes['text:is-list-header'] !== 'true'
         ? numbering.heading(outline)

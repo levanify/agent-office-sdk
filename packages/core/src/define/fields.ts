@@ -44,14 +44,14 @@ export const fileFormats = frozen({
     icon: 'deck',
     office: 'PowerPoint file',
     csv: false,
-    endings: ['pptx', 'potx', 'ppsx', 'pptm', 'potm', 'ppsm'],
+    endings: ['pptx', 'potx', 'ppsx', 'pptm', 'potm', 'ppsm', 'ppt'],
   },
   document: {
     title: 'Document',
     icon: 'doc',
     office: 'Word file',
     csv: false,
-    endings: ['docx', 'docm', 'dotx', 'dotm'],
+    endings: ['docx', 'docm', 'dotx', 'dotm', 'doc'],
   },
 } as const satisfies Record<
   FileKind,

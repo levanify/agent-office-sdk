@@ -3,7 +3,7 @@ import type { DocReader } from '../model/doc.ts'
 import { HtmlBlocks } from './html-blocks.ts'
 import { pt } from './html-looks.ts'
 import { writtenHtml } from './html-text.ts'
-import type { WrittenStory } from './story-parts.ts'
+import type { StoryBlock, StoryEdge, WrittenStory } from './story-parts.ts'
 
 const policy = "default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
 const usual = (): string =>
@@ -14,6 +14,8 @@ const usual = (): string =>
     'th{font-weight:inherit;text-align:inherit}',
     'img{max-width:100%}',
   ].join('\n')
+const shownOnce = ({ usual, first }: StoryEdge, isTop: boolean): readonly StoryBlock[] =>
+  isTop && first !== undefined && first.length > 0 ? first : usual
 export function writeHtml(
   doc: DocReader,
   { page, blocks, header, footer }: WrittenStory,
@@ -28,16 +30,26 @@ export function writeHtml(
       return left >= 0
     },
   })
-  if (header.length > 0 || footer.length > 0) note('Page headers and footers were left out of the HTML page.')
-  const content = writer.write(blocks),
+  const top = shownOnce(header, true),
+    end = shownOnce(footer, false),
+    region = (name: 'header' | 'footer', content: readonly StoryBlock[]): readonly Element[] =>
+      content.length === 0 ? [] : [element(name, {}, writer.write(content))]
+  if (top.length + end.length > 0)
+    note('The page header and footer appear once, at the top and bottom of the HTML page.')
+  if ([header, footer].some(({ first, even }) => first !== undefined || even !== undefined))
+    note('Other page headers and footers were left out of the HTML page.')
+  const above = region('header', top),
+    content = writer.write(blocks),
     { notes } = writer
   const width = Math.max(36, page.width - page.left - page.right)
   const body: readonly Element[] = [
     element('main', { style: `max-width:${pt(width)};margin:0 auto;padding:24pt` }, [
+      ...above,
       ...content,
       ...(notes.length === 0
         ? []
         : [element('section', { role: 'doc-endnotes' }, [element('hr'), element('ol', {}, notes)])]),
+      ...region('footer', end),
     ]),
   ]
   const html = element('html', {}, [

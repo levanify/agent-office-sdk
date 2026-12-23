@@ -13,7 +13,16 @@ import {
 } from './odt-written-styles.ts'
 import { seatsOf } from './story-grid.ts'
 import { groupedLists } from './story-lists.ts'
-import type { StoryBlock, StoryCell, StoryParagraph, StoryPicture, StoryPiece, StoryTable } from './story-parts.ts'
+import type {
+  StoryBlock,
+  StoryCell,
+  StoryField,
+  StoryParagraph,
+  StoryPicture,
+  StoryPiece,
+  StoryTable,
+  StoryText,
+} from './story-parts.ts'
 
 export interface OdtBlockHost {
   readonly formatting: Formatting
@@ -102,7 +111,7 @@ export class OdtBlockWriter {
       if (piece.kind === 'text') {
         const { nodes, endsSpaced } = spaced(piece.text, isSpaced, piece === pieces.at(-1))
         isSpaced = endsSpaced
-        made = this.#span(piece.look, base, nodes)
+        made = this.#span(piece, base, nodes)
       } else {
         isSpaced = false
         made = this.#single(piece, base)
@@ -113,9 +122,11 @@ export class OdtBlockWriter {
     close()
     return out
   }
-  #span(format: RunFormat, base: OdtLook, nodes: readonly Node[]): readonly Node[] {
-    const changes = changedLook(this.#look(format), base),
-      name = this.#host.automatic.use('text', undefined, look('style:text-properties', changes))
+  #span(piece: StoryText | StoryField, base: OdtLook, nodes: readonly Node[]): readonly Node[] {
+    const { named, automatic } = this.#host,
+      style = piece.style === undefined ? undefined : named.text(piece.style),
+      changes = changedLook(this.#look(piece.look), style === undefined ? base : { ...base, ...style.look }),
+      name = automatic.use('text', style?.name, look('style:text-properties', changes))
     return name === undefined ? nodes : [element('text:span', { 'text:style-name': name }, nodes)]
   }
   #single(piece: Exclude<StoryPiece, { readonly kind: 'text' }>, base: OdtLook): readonly Node[] {
@@ -128,7 +139,7 @@ export class OdtBlockWriter {
           piece.kind === 'page'
             ? element('text:page-number', { 'text:select-page': 'current' }, [piece.text])
             : element('text:page-count', {}, [piece.text])
-        return this.#span(piece.look, base, [field])
+        return this.#span(piece, base, [field])
       }
       case 'footnote':
       case 'endnote': {

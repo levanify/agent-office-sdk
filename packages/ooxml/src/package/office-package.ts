@@ -12,8 +12,8 @@ export interface Relation {
 export class NotAnOfficeFile extends Error {}
 
 const limits = { unpacked: 500_000_000, files: 20_000 } as const
-const partName = (name: string): string => name.replaceAll('\\', '/').replace(/^\/+/, '')
-const leadsOut = (path: string): boolean =>
+export const partName = (name: string): string => name.replaceAll('\\', '/').replace(/^\/+/, '')
+export const leadsOut = (path: string): boolean =>
   path.split('/').includes('..') || path === '__proto__' || path.includes('\u0000')
 const folderOf = (path: string): string => path.slice(0, path.lastIndexOf('/') + 1)
 export const relationsPath = (path: string): string =>

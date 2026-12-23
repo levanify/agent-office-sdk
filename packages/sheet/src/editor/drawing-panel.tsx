@@ -29,9 +29,9 @@ export function PictureFile({
   view,
   off,
   replace,
-  inCell = false,
+  inCell,
 }: Open & { readonly off: boolean; readonly replace?: string; readonly inCell?: boolean }): ReactNode {
-  const label = inCell ? 'Add picture in cell' : replace === undefined ? 'Add picture' : 'Replace picture'
+  const label = inCell === true ? 'Add picture in cell' : replace === undefined ? 'Add picture' : 'Replace picture'
   return (
     <label className="ao-press ao-choose-file" data-look="plain" data-off={off ? 'yes' : undefined}>
       {label}
@@ -43,7 +43,10 @@ export function PictureFile({
           const [file] = event.currentTarget.files ?? []
           event.currentTarget.value = ''
           if (file !== undefined)
-            uploadPicture({ view }, file, label, { inCell, ...(replace === undefined ? {} : { replace }) })
+            uploadPicture({ view }, file, label, {
+              inCell: inCell === true,
+              ...(replace === undefined ? {} : { replace }),
+            })
         }}
       />
     </label>

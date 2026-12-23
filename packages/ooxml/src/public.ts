@@ -47,6 +47,8 @@ export { AllowedNames, type NameDecisions, type TextRule } from './allowed/allow
 export { chartDecisions, diagramDecisions, drawingDecisions, newChartDecisions } from './allowed/drawing-names.ts'
 export { nameForAll, textForAll } from './allowed/names-for-all.ts'
 export { withoutUnseenTitles } from './allowed/unseen-titles.ts'
+export { isCompound, readCompound } from './protection/compound-file.ts'
+export { writeCompound } from './protection/compound-writer.ts'
 export { webCipher, type FileCipher, type WebCryptography } from './protection/file-cipher.ts'
 export { LockedFile } from './protection/password-key.ts'
 export { lockFile, openLocked } from './protection/locked-file.ts'

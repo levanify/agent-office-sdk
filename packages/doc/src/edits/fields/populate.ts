@@ -83,7 +83,7 @@ function whyNot(doc: DocReader, template: Template, { values, requireAll }: Give
 export const populate = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'populate',
-  says: 'Fill {{name}}, {{total:number}}, {{due:date}} and optional {{note?}} slots, and repeat {{#items}} to {{/items}}, from values. Run again to update. Inspect @slots.',
+  says: 'Fill {{name}}, {{total:number}}, {{due:date}}, optional {{note?}} slots and {{#items}} to {{/items}} rows from values. Run again to update. Inspect @slots.',
   input: z.strictObject({
     values: z.record(z.string(), z.union([scalar, z.array(z.record(z.string(), scalar)).max(500)])),
     dataRevision: z.int().min(0).optional(),
