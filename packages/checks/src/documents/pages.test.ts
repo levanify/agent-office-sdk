@@ -64,7 +64,7 @@ describe('a document in pages', () => {
     const file = edited({ edit: 'insertBlocks', where: 'start', blocks: [{ paragraph: 'Front' }, { paragraph: 'Body' }, { paragraph: 'More' }] }, { edit: 'insertBreak', where: { before: 'paragraph 2' }, kind: 'section' }, { edit: 'insertBreak', where: { before: 'paragraph 3' }, kind: 'page' }, { edit: 'setSection', section: 'section 2', direction: 'landscape' },
       { edit: 'setPageNumbers', section: 'section 1', look: 'i', start: 3 }, { edit: 'setPageNumbers', section: 'section 2', start: 1 }, { edit: 'setHeaderFooter', kind: 'header', content: [{ paragraph: [{ text: 'Odd ' }, { field: 'page' }] }] }, { edit: 'setHeaderFooter', kind: 'header', pages: 'even', content: [{ paragraph: [{ text: 'Even ' }, { field: 'page' }] }] })
     const all = documentPages(file.reader, fonts), said = lines(all).map((t) => t.replace(/\s+/g, ' ')), wide = Array.from({ length: all.count }, (_, i) => (all.page(i)?.width ?? 0) > (all.page(i)?.height ?? 0))
-    expect([said.map((t) => /(Odd|Even) \w+/.exec(t)?.[0]), wide]).toEqual([['Odd iii', 'Odd 1', 'Even 2'], [false, true, true]])
+    expect([said.map((t) => /(Odd|Even) \w+/.exec(t)?.[0]), wide]).toEqual([['Odd iii', undefined, 'Odd 1', 'Even 2'], [false, true, true, true]])
   })
   it('H12 draws a chart with the numbers saved in it, and says so when it cannot draw a kind', () => {
     const space = 'xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"', points = (values: readonly string[]): string => `<c:ptCount val="${values.length}"/>${values.map((v, i) => `<c:pt idx="${i}"><c:v>${v}</c:v></c:pt>`).join('')}`
