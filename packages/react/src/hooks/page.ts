@@ -57,9 +57,6 @@ export const forgetArrivalWords = (): void => {
     window.history.replaceState(null, '', window.location.pathname + window.location.search)
 }
 export const hereAfterSignIn = (): string => window.location.pathname + window.location.search
-export const loadPageAgain = (): void => {
-  window.location.reload()
-}
 export const originOf = (server: string): string => new URL(server, window.location.href).origin
 export const chooseAll = (field: HTMLInputElement | null): void => {
   field?.focus()
