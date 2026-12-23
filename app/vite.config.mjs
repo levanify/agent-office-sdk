@@ -44,6 +44,6 @@ const page = process.env['OFFICE_PAGE'] === 'chat' ? { input: here('./chat.html'
 export default defineConfig(({ mode }) => ({
   root: fileURLToPath(new URL('.', import.meta.url)),
   plugins: [...compiled(mode === 'check'), withFonts(), ...page.more.map((make) => make(mode === 'check'))],
-  build: { outDir: mode === 'check' ? 'dist-check' : page.folder, rolldownOptions: { input: page.input }, emptyOutDir: true, target, write: mode !== 'check', chunkSizeWarningLimit: 2_000 },
+  build: { outDir: mode === 'check' ? 'dist-check' : page.folder, rolldownOptions: { input: page.input, output: { codeSplitting: { includeDependenciesRecursively: false, groups: [{ name: 'start', tags: ['$initial'] }] } } }, emptyOutDir: true, target, write: mode !== 'check', chunkSizeWarningLimit: 2_000 },
   server: { port: 5173, proxy: Object.fromEntries(['/v1', '/live', '/sign-in', '/sign-out', '/mcp'].map((path) => [path, { target: server, ws: path === '/live' }])) },
 }))

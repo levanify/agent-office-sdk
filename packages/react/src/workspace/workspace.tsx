@@ -15,10 +15,10 @@ import { LeavingQuestion } from './leaving-question.tsx'
 import { Rail, SearchBox } from './rail.tsx'
 import { TabStrip } from './tab-strip.tsx'
 
-const FileScreen = lazy(() => later(() => import('./file-screen.tsx').then((its) => its.FileScreen)))
-const SettingsScreen = lazy(() => later(() => import('./settings.tsx').then((its) => its.SettingsScreen)))
-const DraftScreen = lazy(() => later(() => import('../review/draft-screen.tsx').then((its) => its.DraftScreen)))
-const ChooseOrganisation = lazy(() => later(() => import('./sign-in.tsx').then((its) => its.ChooseOrganisation)))
+const FileScreen = lazy(() => later(() => import('./when-a-file-opens.ts').then((its) => its.FileScreen)))
+const SettingsScreen = lazy(() => later(() => import('./other-screens.ts').then((its) => its.SettingsScreen)))
+const DraftScreen = lazy(() => later(() => import('./other-screens.ts').then((its) => its.DraftScreen)))
+const ChooseOrganisation = lazy(() => later(() => import('./other-screens.ts').then((its) => its.ChooseOrganisation)))
 
 export interface WorkspaceProps {
   readonly files: boolean

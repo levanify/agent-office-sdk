@@ -12,9 +12,7 @@ import { previewInWords, previewTag } from '../controls/preview.tsx'
 import { filesChosen } from '../hooks/page.ts'
 import { useConnection, useOffice } from '../hooks/use-office.ts'
 
-const WorksheetText = lazy(() =>
-  laterQuestion(() => import('../controls/worksheet-text.tsx').then((its) => its.WorksheetText)),
-)
+const WorksheetText = lazy(() => laterQuestion(() => import('./other-questions.ts').then((its) => its.WorksheetText)))
 type Making = EditorKind | 'folder'
 
 export function NewMenu({

@@ -5,6 +5,7 @@ import { isFile, kindOfName, type Entry, type Outcome } from '../connection/libr
 import { AskPassword } from '../controls/ask-password.tsx'
 import { AskName } from '../controls/ask-name.tsx'
 import { Loads, Nothing, Wrong } from '../controls/loads.tsx'
+import { MoveTo } from './move-to.tsx'
 import { Rows } from '../controls/rows.tsx'
 import { carriesItems, carryItems, itemsCarried } from '../hooks/carrying.ts'
 import { moveToRow, takesFiles } from '../hooks/page.ts'
@@ -20,8 +21,7 @@ import { NewestFirst } from './last-changed.tsx'
 import { NewMenu } from './new-menu.tsx'
 import { useMoving, useUploads } from './use-files.ts'
 
-const Sharing = lazy(() => laterQuestion(() => import('../controls/sharing.tsx').then((its) => its.Sharing)))
-const MoveTo = lazy(() => laterQuestion(() => import('./move-to.tsx').then((its) => its.MoveTo)))
+const Sharing = lazy(() => laterQuestion(() => import('./other-questions.ts').then((its) => its.Sharing)))
 
 type Asking =
   | { readonly kind: 'rename'; readonly entry: Entry }

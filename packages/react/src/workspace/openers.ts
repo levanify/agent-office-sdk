@@ -16,28 +16,23 @@ function editors<E extends Extension>(wire: Wire) {
       })
     return book
   }
-  const opening = () => partOf(import('./opening.ts')),
-    faces = () => partOf(import('./first-faces.ts'))
+  const parts = () => partOf(import('./when-a-file-opens.ts'))
   const spreadsheet = async (): Promise<OpenerOf<E>> => {
-    const [{ sheet }, { SpreadsheetEditor }, loaded, { openerOf }, { sheetFaces }] = await Promise.all([
+    const [{ sheet }, { SpreadsheetEditor }, loaded, { openerOf, sheetFaces }] = await Promise.all([
       partOf(import('@office/sheet')),
       partOf(import('@office/sheet/editor')),
       fonts(),
-      opening(),
-      faces(),
+      parts(),
     ])
     return openerOf(sheet, SpreadsheetEditor, loaded, sheetFaces)
   }
   const deck = async (): Promise<OpenerOf<E>> => {
-    const [its, { DeckEditor, PresentationSession }, { LiveSheet }, loaded, { openerOf }, { deckFaces }] =
-      await Promise.all([
-        partOf(import('@office/deck')),
-        partOf(import('@office/deck/editor')),
-        partOf(import('./slide-sheet.tsx')),
-        fonts(),
-        opening(),
-        faces(),
-      ])
+    const [its, { DeckEditor, PresentationSession }, loaded, { LiveSheet, openerOf, deckFaces }] = await Promise.all([
+      partOf(import('@office/deck')),
+      partOf(import('@office/deck/editor')),
+      fonts(),
+      parts(),
+    ])
     function Connected(input: ComponentProps<typeof DeckEditor>) {
       const [presentation] = useState(() => {
         const id = input.host.view().id
@@ -52,13 +47,11 @@ function editors<E extends Extension>(wire: Wire) {
     return openerOf(its.deck, Connected, loaded, deckFaces)
   }
   const writing = async (): Promise<OpenerOf<E>> => {
-    const [{ doc }, { DocumentEditor }, { LiveSheet }, loaded, { openerOf }, { documentFaces }] = await Promise.all([
+    const [{ doc }, { DocumentEditor }, loaded, { LiveSheet, openerOf, documentFaces }] = await Promise.all([
       partOf(import('@office/doc')),
       partOf(import('@office/doc/editor')),
-      partOf(import('./slide-sheet.tsx')),
       fonts(),
-      opening(),
-      faces(),
+      parts(),
     ])
     function Connected(input: ComponentProps<typeof DocumentEditor>) {
       return createElement(DocumentEditor, { ...input, sheet: LiveSheet })
