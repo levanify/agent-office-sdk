@@ -46,8 +46,31 @@ listed choices or carries protection that cannot be managed here.
 
 ## Editor
 
-Insert, Protected form is available to an owner on an unprotected file
-with a dropdown, and to every editor once a form is protected. The owner
+Insert, Protected form is available to an owner on an unprotected file,
+and to every editor once a form is protected. Without a dropdown it says
+to add one first. The owner
 ticks the fields to open, names their bindings and can stop protection.
 An editor sees one selector per binding with the displayed labels, and
 no control that changes the form. Disable saving after another change.
+
+## Checked on 79e4c22d6da900e793005595813c8458af5fe553
+
+Types, lint and formatting passed for the engine, service and browser.
+The focused run passed 295 tests in 13 files with 768 assertions. It
+includes the form dialog with an owner and a second editor, and 54
+matching installed client, HTTP and MCP comparisons. Six engine cases
+failed before their implementation. The browser case also failed because
+the menu item was missing, but its test needed a later menu correction,
+so it has no first-failure receipt.
+
+The document catalog is again below its unchanged limit of 40,000
+characters. The deck catalog fails its own limit on this branch with
+39,791 characters against 38,000.
+
+Open: native Word. Word may let a reader change unbound dropdowns under
+forms protection, because they carry no lock of their own. Comments,
+renaming and copies are refused while a file is protected. A file with
+protection that cannot be managed here cannot be edited or unlocked,
+even by its owner. A form returned as an update of the original file
+was not tested. Performance, central command registration, the editor
+action map and combined regressions also remain open.
