@@ -99,7 +99,8 @@ it('F04 gives a locked Word copy on the page behind an agent link until access e
     const second = await address(mia),
       denied = { kind: 'remove', from: `mia@${acme.id.toLowerCase()}.test` }
     good(await boss.approve(await boss.send('share', { id: acme.shared, change: denied, changeId: boss.changeId() })))
-    expect((await visitor.post(second, form(password))).text).toContain('Ask for a new one')
+    const late = await visitor.post(second, form(password))
+    expect([late.status, late.text]).toEqual([404, saying('you may not open it')])
     expect(its.noted).toEqual([])
   } finally {
     await its.close()
