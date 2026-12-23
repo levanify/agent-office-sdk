@@ -29,7 +29,7 @@ it('T14 S12 prints the day and time in a worksheet header and footer, in the tim
   try {
     const { boss } = await company(its.office, 'acme')
     for (const zone of ['UTC', 'Asia/Singapore', 'America/New_York']) {
-      const place = good(await its.office.settings.addWorkspace(boss.key, zone, zone)).id,
+      const place = good(await its.office.settings.addWorkspace(boss.key, zone.replace('/', ' '), zone)).id,
         id = idIn(await boss.do('create', { type: 'spreadsheet', title: 'Model', in: place }))
       await boss.edit(id, [
         { edit: 'setCells', at: 'Sheet1!A1', values: [['Total', 12]] },
