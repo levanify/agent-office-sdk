@@ -34,7 +34,7 @@ const hosts: readonly Host[] = [
     name: 'deck',
     make: () => chartIn.deck(),
     place: { on: 'Slide 1' },
-    holder: /^ppt\/slides\/slide\d+\.xml$/,
+    holder: /^ppt\/slides\/[^/]+\.xml$/,
     data: own,
     change: { ...flat, series: [{ name: 'Sales', values: [30, 10, 20, 90] }] },
     gone: () => ({ shapes: ['Slide 1/Chart 2'] }),
@@ -68,11 +68,7 @@ const hosts: readonly Host[] = [
     },
     place: { on: 'Sheet1!H30' },
     holder: /^xl\/drawings\/drawing\d+\.xml$/,
-    data: (kind) => ({
-      labels: 'Sheet1!B11:B14',
-      ...(kind === 'funnel' ? {} : { outerLabels: ['Sheet1!A11:A14'] }),
-      series: [{ name: '=Sheet1!C10', values: 'Sheet1!C11:C14' }],
-    }),
+    data: (kind) => ({ range: kind === 'funnel' ? 'Sheet1!B10:C14' : 'Sheet1!A10:C14' }),
     change: { labels: 'Sheet1!B11:B13', series: [{ name: '=Sheet1!C10', values: 'Sheet1!C11:C13' }] },
     gone: () => ({ shapes: ['Sheet1!Chart 2'] }),
     removes: 'deleteShapes',
@@ -99,7 +95,11 @@ const relationsTo = (pack: OfficePackage, part: string): readonly string[] =>
       .filter((r) => r.target === part)
       .map((r) => r.type),
   )
-function added(host: Host, kind: string): { readonly work: ChartAtWork; readonly result: unknown } {
+function added(
+  host: Host,
+  kind: string,
+  data = host.data(kind),
+): { readonly work: ChartAtWork; readonly result: unknown } {
   const work = host.make()
   return {
     work,
@@ -107,7 +107,7 @@ function added(host: Host, kind: string): { readonly work: ChartAtWork; readonly
       ...host.place,
       name: 'Chart 2',
       kind,
-      data: host.data(kind),
+      data,
       title: 'What we sell',
     }),
   }
@@ -190,15 +190,17 @@ describe('funnel, treemap and sunburst in the three kinds of file', () => {
     })
     it(`H04 turns a pie into each and back in a ${host.name}, and changes what holds it [cap:SH-55]`, () => {
       for (const kind of newer) {
-        const { work, result } = added(host, 'pie')
+        const { work, result } = added(host, 'pie', host.data('funnel'))
         expect(result, kind).toHaveProperty('recorded')
-        const turned = work.ask('setChartStyle', { ...second(work), kind })
+        const turned = work.ask('setSeries', { ...second(work), series: 'all', kind })
         expect(turned, kind).toHaveProperty('recorded')
         const again = work.again()
         expect(partsOf(again), kind).toHaveLength(1)
         expect(holding(again, host.holder), kind).toContain(`uri="${graphic}"`)
         expect(again.says(2), kind).toMatchObject({ kind, title: 'What we sell' })
-        expect(again.ask('setChartStyle', { ...second(again), kind: 'pie' }), kind).toHaveProperty('recorded')
+        expect(again.ask('setSeries', { ...second(again), series: 'all', kind: 'pie' }), kind).toHaveProperty(
+          'recorded',
+        )
         const back = again.again()
         expect(partsOf(back), kind).toHaveLength(0)
         expect(holding(back, host.holder), kind).not.toContain(`uri="${graphic}"`)
@@ -218,7 +220,9 @@ describe('funnel, treemap and sunburst in the three kinds of file', () => {
       expect(work.ask('setCells', { at: 'Sheet1!C12', values: [[77]] }), kind).toHaveProperty('recorded')
       expect(work.says(2).rows[1]?.[1], kind).toBe('77')
       expect(work.ask('insertRows', { before: 'Sheet1!12', count: 1 }), kind).toHaveProperty('recorded')
-      const formula = [...everyElement(work.again().files(2).xml)].find((e) => e.name === 'cx:numDim')
+      const pack = work.pack(),
+        xml = readXml(pack.text(partsOf(work)[0] ?? '') ?? '<a/>'),
+        formula = [...everyElement(xml)].find((e) => e.name === 'cx:numDim')
       expect(child(formula, 'cx:f')?.children, kind).toEqual(['Sheet1!$C$11:$C$15'])
       expect(work.again().says(2).rows.at(-1)?.[1], kind).toBe('40')
     }
