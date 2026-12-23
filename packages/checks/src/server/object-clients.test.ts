@@ -118,3 +118,32 @@ it('P05 F04 embeds, reads, replaces and undoes the same object over HTTP and MCP
   const mcp = await compare('mcp', (who, origin) => actionClient((name, body) => overMcp(who, origin).send(name, body)))
   expect(mcp).toEqual(http)
 }, 120000)
+it('F04 F06 downloads a slide with several embedded files, each byte for byte, as an editor and as a viewer [cap:SL-35]', async () => {
+  const files = await openFiles()
+  try {
+    const { boss, office, acme } = files,
+      id = idIn(await boss.do('create', { type: 'deck', title: 'Annexes', in: acme.shared })),
+      annexes = [fileToEmbed('xlsx', 'Budget'), fileToEmbed('docx', 'Dear reader'), fileToEmbed('pptx', 'Kickoff')]
+    await boss.edit(id, [{ edit: 'addSlide', layout: 'Blank', where: 'end' }])
+    const preview = await sent(boss, 'Look.png', moviePoster)
+    for (const [i, bytes] of annexes.entries()) {
+      const upload = await sent(boss, `Annex ${i + 1}.bin`, bytes)
+      await boss.edit(id, [{ edit: 'setObject', at: 'Slide 1', upload, ...(i === 1 ? { preview } : {}) }])
+    }
+    const viewer = await joins(office, acme, 'vera', 'viewer')
+    const embedded = async (who: Caller) => {
+      const { url } = z.object({ url: z.string() }).parse(await who.do('download', { id, format: 'office' })),
+        file = OfficePackage.open(new Uint8Array(await (await fetch(url)).arrayBuffer()))
+      return file.paths
+        .filter((path) => path.includes('embeddings/'))
+        .toSorted((a, b) => (a < b ? -1 : 1))
+        .map((path) => file.bytes(path))
+    }
+    const given = await embedded(boss)
+    expect(given).toHaveLength(3)
+    for (const bytes of annexes) expect(given).toContainEqual(bytes)
+    expect(await embedded(viewer)).toEqual([])
+  } finally {
+    await files.close()
+  }
+}, 120000)

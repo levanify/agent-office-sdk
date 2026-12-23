@@ -28,7 +28,8 @@ async function goesBackAndLeaves(page: Page) {
   await page.keyboard.press('ArrowRight')
   await end.waitFor({ timeout: 3000 })
   await page.keyboard.press('Escape')
-  await until(() => page.locator('.ao-present').count(), 0, 5)
+  await page.locator('.ao-present').waitFor({ state: 'detached', timeout: 5000 })
+  return page.getByRole('button', { name: 'Present', exact: true }).isVisible()
 }
 for (const [way, finish] of [
   ['a key', (page: Page) => page.keyboard.press('ArrowRight')],
@@ -42,7 +43,7 @@ for (const [way, finish] of [
       await page.keyboard.press('ArrowRight')
       await screen(page, 'Slide 2').waitFor({ timeout: 5000 })
       await finish(page)
-      await goesBackAndLeaves(page)
+      expect(await goesBackAndLeaves(page)).toBe(true)
     } finally {
       await site.close()
     }
@@ -53,7 +54,7 @@ it('D12 goes back from the end of the slides and leaves with Escape after a slid
     const { page } = await twoSlides(site, 1500)
     await presented(page)
     await page.keyboard.press('ArrowRight')
-    await goesBackAndLeaves(page)
+    expect(await goesBackAndLeaves(page)).toBe(true)
   } finally {
     await site.close()
   }

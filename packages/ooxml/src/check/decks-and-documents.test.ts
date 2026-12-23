@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { bytesOfText } from '../xml/encoding.ts'
 import { OfficePackage } from '../package/office-package.ts'
+import { readXml } from '../xml/read.ts'
 import { checkPackage } from './check-package.ts'
+import { checkShapeIds } from './drawing-rules.ts'
 
 const office = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', kinds = 'application/vnd.openxmlformats-officedocument.'
 const rel = (id: string, kind: string, target: string): string => `<Relationship Id="${id}" Type="${office}/${kind}" Target="${target}"/>`, rels = (items: string): string => `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${items}</Relationships>`
@@ -42,5 +44,12 @@ describe('our check of decks and documents', () => {
     ['w:val="Body"', 'w:val="Gone"', 'number out of range'], ['<w:commentReference w:id="0"/>', '<w:commentReference w:id="4"/>', 'number out of range'], ['<w:bookmarkEnd w:id="1"/>', '', 'missing element'], ['<w:tc><w:p/></w:tc>', '<w:tc/>', 'missing element'],
     ['<w:tblPr/><w:tblGrid/>', '<w:tblGrid/><w:tblPr/>', 'wrong order'], ['<w:ins w:id="5" w:author="A"/>', '<w:ins w:id="5" w:author="A"/><w:ins w:id="5" w:author="A"/>', 'same id'],
   ])('F09 finds what is wrong in a document: %s', (from, to, kind) => { expect(broken(document, 'word/document.xml', from, to)).toContain(kind) })
+  it('F09 lets the previews of embedded files share an ID as PowerPoint writes them, and still finds two shapes with one', () => {
+    const preview = '<p:oleObj><p:embed/><p:pic><p:nvPicPr><p:cNvPr id="0" name=""/></p:nvPicPr></p:pic></p:oleObj>',
+      frame = (id: number) => `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="Object"/></p:nvGraphicFramePr>${preview}</p:graphicFrame>`,
+      ids = (...frames: readonly number[]) => checkShapeIds(readXml(`<p:spTree>${frames.map(frame).join('')}</p:spTree>`)).map((f) => f.kind)
+    expect(ids(2, 3, 4)).toEqual([])
+    expect(ids(2, 2)).toEqual(['same id'])
+  })
   it('F03 says that a file is broken when it is nested without end', () => { expect(broken(document, 'word/document.xml', '<w:sectPr/>', `${'<w:p>'.repeat(5_000)}${'</w:p>'.repeat(5_000)}`)).toContain('broken xml') })
 })
