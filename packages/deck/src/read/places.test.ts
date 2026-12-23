@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { emptyDeck } from '../file/empty-deck.ts'
 import { shownAt } from './places.ts'
 
-it('A05 names the slide size, the slide numbers, a 3D model and the design when another person holds them', () => {
+it('A05 names the slide size, the slide numbers, a 3D model and the design when another person holds them [cap:SL-51]', () => {
   const deck = emptyDeck('Plan')
   const at = (place: string) => shownAt(deck, Place.parse(place))
   expect([

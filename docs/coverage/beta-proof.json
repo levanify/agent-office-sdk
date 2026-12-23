@@ -682,7 +682,7 @@
       "cases": [
         {
           "file": "packages/checks/src/speed/word-editor.test.ts",
-          "title": "W08 keeps up with typing and scrolling in a document of about 190 pages"
+          "title": "W08 keeps up with typing and scrolling in a document of about 190 pages [cap:DO-06] [cap:DO-16]"
         }
       ]
     },
@@ -695,7 +695,7 @@
       "cases": [
         {
           "file": "packages/checks/src/speed/deck-editor.test.ts",
-          "title": "E05 keeps up with typing, dragging and scrolling in a deck of 150 slides"
+          "title": "E05 keeps up with typing, dragging and scrolling in a deck of 150 slides [cap:SL-01] [cap:SL-10]"
         }
       ]
     }
