@@ -129,7 +129,7 @@ export const selections: Readonly<Record<Kind, Fields>> = {
       'setTableCells',
     ],
     where: ['addPicture', 'insertBreak', 'insertContents', 'insertBlocks', 'addTable', 'addChart'],
-    whole: ['rename'],
+    whole: ['rename', 'populate'],
   },
   deck: {
     ...shared,

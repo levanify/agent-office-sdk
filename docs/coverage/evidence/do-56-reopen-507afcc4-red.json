@@ -1,0 +1,11 @@
+{
+  "id": "DO-56",
+  "kind": "red",
+  "build": "507afcc4f44ea10bda80aefdf1a0aaef1cf94bf0",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Reopen a filled DOCX, change other text and row counts and send newer and older data revisions.",
+  "expected": "A document has no edit called popu",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refusal\"\n\nReceived value: Refused {\n  refused: \"invalid\",\n  message: \"A document has no edit called populate\",\n  tryAgainIn: undefined,\n  old: [],\n}\n",
+  "file": "packages/checks/src/documents/document-templates.test.ts",
+  "title": "W01 rewrites filled slots and row counts after reopening and leaves other text alone [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+}
