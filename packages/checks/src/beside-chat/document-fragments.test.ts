@@ -27,11 +27,8 @@ it('W01 saves a paragraph as a fragment, inserts copies with parameters after re
     const first = await openFragments(page)
     expect(await first.button('Save fragment').isDisabled()).toBe(true)
     await first.field('New name').fill('Greeting')
-    const revision = async () => (await boss.do('fetch', { id, what: 'outline' }))['revision'],
-      before = await revision()
     await first.button('Save fragment').click()
     await first.dialog.waitFor({ state: 'hidden' })
-    await until(async () => (await revision()) === before, false)
     await page.reload()
     const insert = async (client: string) => {
       const open = await openFragments(page)

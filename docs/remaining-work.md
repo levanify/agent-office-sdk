@@ -5,6 +5,8 @@ Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [releas
 ## First
 
 - Do a full test run on the last commit of the next release, so that `bun run ready beta` can say "beta: ready". For this beta it was on `0cfaf8717`.
+- Repair the test W01 in `document-fragments.test.ts`. It reloads the page after "Save fragment" before the change is surely on the server, so the fragment can be missing on a busy computer. Read the revision before the click, and wait until the server has another one before the page loads again. Do it when the first failures of DO-53 and CMD-DOCUMENT-BUILDING-BLOCK are recorded again, because they are tied to the content of this file.
+- Look into the test D11 D12 in `audio-track.test.ts`, line 140. On GitHub it once read 1757 ms where the clip ends at 1750. The cause is not known. The player pauses and goes to the exact end in one step (`packages/draw/src/editor/hooks/media-player.ts`), so the test cannot have read the time between the two. Find out whether the browser reports the end late or the player stays 7 ms behind it. The file holds the recorded first failures of SL-42, SL-44 and CMD-DECK-SET-MEDIA.
 - Correct the note in a downloaded workbook for a formula that Excel cannot load. It gives the wrong reason: "it could hide the missing number".
 - Correct the answer to an agent that sends somebody else's `request` with an edit. It says to leave the request out, but an edit needs one.
 - CI: name the Compose project in the last step, so that it removes only its own containers.
