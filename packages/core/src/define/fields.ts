@@ -44,7 +44,7 @@ export const fileFormats = frozen({
     icon: 'deck',
     office: 'PowerPoint file',
     csv: false,
-    endings: ['pptx', 'potx', 'ppsx', 'pptm', 'potm', 'ppsm'],
+    endings: ['pptx', 'potx', 'ppsx', 'pptm', 'potm', 'ppsm', 'ppt'],
   },
   document: {
     title: 'Document',
