@@ -31,6 +31,8 @@ export class SmallServer {
   #busy = false
   #says: Answered | 'nothing' | undefined
   #down: 'away' | 'maintenance' | undefined
+  #hides = 0
+  #timesAsked = 0
   #role: Role = 'editor'
   #signed = false
   readonly #wait: () => number
@@ -59,6 +61,8 @@ export class SmallServer {
   goAway(how: 'away' | 'maintenance'): void { this.#up = false; this.#down = how; this.cut() }
   answerOnly(says: 'nothing' | readonly [number, string] | undefined): void { this.#says = says === undefined || says === 'nothing' ? says : answer(says[0], JSON.stringify({ error: { refused: says[1], message: `It says ${says[1]}` } })) }
   comeBack(): void { this.#up = true }
+  savesButSaysAgain(times: number): void { this.#hides = times }
+  get timesAsked(): number { return this.#timesAsked }
   closeAll(why: 'no_access' | 'deleted' | 'maintenance' | 'moved' | 'restored', more: { readonly tooLarge?: boolean } = {}): void { for (const c of this.#callers) this.#say(c, { kind: 'closed', why, ...more }) }
   become(role: Role): void { this.#role = role }
   filesChanged(workspace: string): void { for (const c of this.#callers) if (this.#watchers.has(c.number)) this.#say(c, { kind: 'files', workspaces: [workspace] }) }
@@ -66,7 +70,7 @@ export class SmallServer {
 
   doorFor(id: string, name: string): Door {
     return {
-      ask: async (asked) => { await pause(this.#wait()); if (this.#says === 'nothing') throw offline(); if (this.#says !== undefined) return this.#says; if (!this.#up) { if (this.#down === 'away') throw offline(); return answer(503, '{"refused":"maintenance","message":"Back soon"}') } const made = this.#answer(asked, id, name); await pause(this.#wait() * 3); return made },
+      ask: async (asked) => { await pause(this.#wait()); if (this.#says === 'nothing') throw offline(); if (this.#says !== undefined) return this.#says; if (!this.#up) { if (this.#down === 'away') throw offline(); return answer(503, '{"refused":"maintenance","message":"Back soon"}') } const made = this.#answer(asked, id, name); if (asked.path === '/v1/edit') { this.#timesAsked++; if (this.#timesAsked <= this.#hides) { return answer(503, '{"error":{"refused":"again","message":"Try again in a minute"}}') } } await pause(this.#wait() * 3); return made },
       dial: (_path, heard) => {
         const number = ++this.#numbers
         let open = true
