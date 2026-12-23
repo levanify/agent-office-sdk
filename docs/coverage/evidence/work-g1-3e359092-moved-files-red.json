@@ -1,0 +1,11 @@
+{
+  "id": "WORK-G1",
+  "kind": "red",
+  "build": "3e359092da13e638779d677bec52f442f52dc24f",
+  "run": "bun run test --workers=1 packages/checks/src/factory/moved-files.test.ts",
+  "fixture": "Commits and claims that the test builds in a temporary repository.",
+  "expected": "Received: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false\n\n      at <anonymous> (packages/checks/src/factory/moved-files.test.ts:38:43)",
+  "file": "packages/checks/src/factory/moved-files.test.ts",
+  "title": "M04 accepts a product file that moved only while its replacement is claimed and first failed [cap:WORK-G1]"
+}
