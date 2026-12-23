@@ -79,7 +79,7 @@ it('W01 saves a publication after a colleague changed another paragraph, and ref
     await first.field('Publication title').fill('Final report')
     await rewriteFarAway(page, boss, id)
     await first.button('Save citation').click({ timeout: 8_000 })
-    const final = ['Sales. (K. Lee, 2026)', long, 'References', 'K. Lee (2026). Final report.']
+    const final = ['Sales. (K. Lee, 2026)', long, 'References', 'K. Lee (2026). Final report']
     await until(() => textsOf(boss, id), final, 12)
     const second = await opened(page, 'Publication citation')
     await second.saved.selectOption('report')
@@ -130,6 +130,7 @@ it('P10 saves an answer in a form after a colleague filled in another field, and
     await decision.selectOption({ label: 'Waiting' })
     await answer(1, 'new')
     await until(() => button('Save answers').isDisabled(), true, 12)
+    expect(await decision.inputValue()).toBe('new')
   } finally {
     await site.close()
   }

@@ -1,4 +1,4 @@
-import { behindParagraph, behindText, insertHere } from './caret-behind.ts'
+import { behindParagraph, behindText, caretParagraph, insertHere, isStillThere } from './caret-behind.ts'
 import { publication, type PublicationEntry } from '@office/core'
 import type { DocReader } from '../model/doc.ts'
 import { paragraphsIn } from '../model/flow.ts'
@@ -6,6 +6,7 @@ import { publicationInfo } from '../model/publication.ts'
 import { useState, type ReactNode } from 'react'
 import { Press, Question, useRead } from '@office/draw/editor'
 import { close, cancel } from './dialog-buttons.tsx'
+import { same, useCanEdit, useDocumentNow } from './answers-to-fields.ts'
 import { Chosen, Entry, type Open } from './panel-fields.tsx'
 import { addCaption, addReference, setBibliographySource } from './raw-edits.ts'
 import { captionNear, captionTargets, referenceTargets, shownKinds } from './reference-targets.ts'
@@ -67,12 +68,10 @@ function publicationList(doc: DocReader) {
   }))
 }
 export function PublicationDialog({ view }: Open): ReactNode {
-  const revision = useRead(view.host, (file) => file.revision)
-  const [snapshot] = useState(() => ({
-    revision,
-    records: publicationList(view.host.view().reader),
-    at: view.over.to.block,
-  }))
+  const [at] = useState(() => caretParagraph(view)),
+    canEdit = useCanEdit(view),
+    now = useDocumentNow(view, (doc) => ({ records: publicationList(doc), here: isStillThere(view, at) })),
+    [seen, setSeen] = useState(now.records)
   const [choice, setChoice] = useState(''),
     [confirm, setConfirm] = useState(false)
   const [key, setKey] = useState(''),
@@ -83,8 +82,9 @@ export function PublicationDialog({ view }: Open): ReactNode {
   const [style, setStyle] = useState<'author-year' | 'key'>('author-year'),
     [action, setAction] = useState<'cite' | 'update'>('cite')
   const select = (value: string): void => {
-    const item = snapshot.records.find((r) => r.entry.key === value)?.entry
+    const item = now.records.find((r) => r.entry.key === value)?.entry
     const record = item !== undefined && !('legacy' in item) ? item : undefined
+    setSeen(now.records)
     setChoice(value)
     setKey(value)
     setAuthor(record?.author ?? '')
@@ -94,9 +94,14 @@ export function PublicationDialog({ view }: Open): ReactNode {
     setStyle(record?.style === 'key' ? 'key' : 'author-year')
     setAction(item === undefined ? 'cite' : 'update')
   }
-  const selected = snapshot.records.find((r) => r.entry.key === choice)
+  const recordIn = (records: typeof seen, of: string) => records.find((r) => r.entry.key === of),
+    selected = recordIn(now.records, choice) ?? recordIn(seen, choice),
+    entryIn = (records: typeof seen) => {
+      const record = recordIn(records, key.trim())
+      return [record?.entry, record?.duplicate]
+    }
   const warning =
-    revision !== snapshot.revision
+    !canEdit || !same(entryIn(seen), entryIn(now.records)) || (action === 'cite' && !now.here)
       ? 'The document changed. Reopen this dialog to review the current sources.'
       : selected?.duplicate === true
         ? 'This key has duplicate entries. Resolve them before changing the source.'
@@ -110,20 +115,14 @@ export function PublicationDialog({ view }: Open): ReactNode {
     ...(url.trim() === '' ? {} : { url: url.trim() }),
   })
   const go = (): void => {
-    if (!source.success || view.host.view().revision !== snapshot.revision) return
+    if (!source.success || warning !== undefined) return
     close(view)
     const says = 'Update references'
     if (action === 'update') view.edit([setBibliographySource(source.data)], says)
-    else
-      insertHere(
-        view,
-        [setBibliographySource({ ...source.data, citeAt: [snapshot.at] })],
-        says,
-        behindParagraph(view, snapshot.at),
-      )
+    else insertHere(view, [setBibliographySource({ ...source.data, citeAt: [at] })], says, behindParagraph(view, at))
   }
   const remove = (): void => {
-    if (selected === undefined || view.host.view().revision !== snapshot.revision) return
+    if (selected === undefined || warning !== undefined) return
     close(view)
     view.edit([setBibliographySource({ key: selected.entry.key, remove: true })], 'Remove publication and citations')
   }
@@ -182,10 +181,12 @@ export function PublicationDialog({ view }: Open): ReactNode {
           value={choice}
           options={[
             { value: '', says: 'New source' },
-            ...snapshot.records.map(({ entry }) => ({
-              value: entry.key,
-              says: entry.key + ' · ' + ('legacy' in entry ? 'Enter details' : entry.title),
-            })),
+            ...[...now.records, ...(selected === undefined || now.records.includes(selected) ? [] : [selected])].map(
+              ({ entry }) => ({
+                value: entry.key,
+                says: entry.key + ' · ' + ('legacy' in entry ? 'Enter details' : entry.title),
+              }),
+            ),
           ]}
           onChoose={select}
         />

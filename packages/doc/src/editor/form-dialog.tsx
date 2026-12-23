@@ -1,52 +1,41 @@
 import { useState, type ReactNode } from 'react'
-import { Press, Question, usePart, useRead } from '@office/draw/editor'
+import { Press, Question, useRead } from '@office/draw/editor'
 import type { DocReader } from '../model/doc.ts'
+import { useAnswers, useCanEdit, useDocumentNow } from './answers-to-fields.ts'
 import { choiceOf, type WordChoice } from '../model/word-choices.ts'
 import { Binding, restrictedForm } from '../model/word-forms.ts'
 import { Chosen, Entry, Tick, type Open } from './panel-fields.tsx'
 import { control, form } from './raw-edits.ts'
 
-interface Dropdown {
+interface Field {
   readonly at: string
-  readonly text: string
-}
-interface Answer {
-  readonly at: string
-  readonly binding: string
   readonly choice: WordChoice
   readonly mixed: boolean
 }
-const dropdownsOf = (doc: DocReader): readonly Dropdown[] =>
-  doc.blocks.flatMap((b) =>
-    b.kind === 'paragraph' && choiceOf(b.element) !== undefined
-      ? [{ at: b.id, text: doc.inline(b.element).text.trim() }]
-      : [],
+const dropdownsOf = (doc: DocReader): ReadonlyMap<string, string> =>
+  new Map(
+    doc.blocks.flatMap((b) =>
+      b.kind === 'paragraph' && choiceOf(b.element) !== undefined
+        ? [[b.id, doc.inline(b.element).text.trim()] as const]
+        : [],
+    ),
   )
-function answersOf(doc: DocReader): readonly Answer[] {
+function fieldsOf(doc: DocReader): ReadonlyMap<string, Field> {
   const fields = restrictedForm(doc)?.fields ?? []
-  return [...Map.groupBy(fields, (f) => f.binding)].flatMap(([binding, [first, ...others]]) =>
-    first === undefined
-      ? []
-      : [
-          {
-            at: first.block,
-            binding,
-            choice: first.choice,
-            mixed: others.some((f) => f.choice.selected !== first.choice.selected),
-          },
-        ],
+  return new Map(
+    [...Map.groupBy(fields, (f) => f.binding)].flatMap(([binding, [first, ...others]]) => {
+      if (first === undefined) return []
+      const mixed = others.some((f) => f.choice.selected !== first.choice.selected)
+      return [[binding, { at: first.block, choice: first.choice, mixed }] as const]
+    }),
   )
 }
 type Dialog = Open & { readonly close: () => void }
-function useStart<T>({ view }: Open, read: (doc: DocReader) => T) {
-  const [start] = useState(() => ({ version: view.doc.version, found: read(view.doc) }))
-  const changed = usePart(view.followers, 'state', () => view.doc.version !== start.version || !view.canEdit)
-  return { found: start.found, changed }
-}
 const Changed = (): ReactNode => <p role="alert">The document changed. Reopen the form to continue.</p>
 function MakeForm({ view, close }: Dialog): ReactNode {
-  const { found, changed } = useStart({ view }, dropdownsOf)
-  const [bindings, bind] = useState<ReadonlyMap<string, string>>(new Map())
+  const dropdowns = useAnswers<string, string>(useDocumentNow(view, dropdownsOf)),
+    bindings = dropdowns.answers,
+    changed = !useCanEdit(view) || dropdowns.changed
   const fields = [...bindings].map(([at, binding]) => ({ at, binding }))
   const valid = fields.length > 0 && fields.length <= 100 && fields.every((f) => Binding.safeParse(f.binding).success)
   const save = (): void => {
@@ -69,23 +58,24 @@ function MakeForm({ view, close }: Dialog): ReactNode {
           with the same binding always change together.
         </p>
         {changed ? <Changed /> : null}
-        {found.length === 0 ? <p>Add a choice or status to a paragraph first.</p> : null}
-        {found.map(({ at, text }, i) => {
+        {dropdowns.fields.size === 0 ? <p>Add a choice or status to a paragraph first.</p> : null}
+        {[...dropdowns.fields].map(([at, text], i) => {
           const binding = bindings.get(at)
           return (
             <div className="ao-bar-part" key={at}>
               <Tick
                 says={text}
                 on={binding !== undefined}
-                onTurn={(on) =>
-                  bind(new Map(on ? [...bindings, [at, 'field' + (i + 1)]] : [...bindings].filter(([of]) => of !== at)))
-                }
+                onTurn={(on) => {
+                  if (on) dropdowns.give(at, text, 'field' + (i + 1))
+                  else dropdowns.takeBack(at)
+                }}
               />
               {binding === undefined ? null : (
                 <Entry
                   says={'Binding ' + (i + 1)}
                   value={binding}
-                  onChange={(name) => bind(new Map([...bindings, [at, name]]))}
+                  onChange={(name) => dropdowns.give(at, text, name)}
                 />
               )}
             </div>
@@ -99,10 +89,16 @@ function MakeForm({ view, close }: Dialog): ReactNode {
   )
 }
 function FillForm({ view, close }: Dialog): ReactNode {
-  const { found, changed } = useStart({ view }, answersOf)
+  const {
+      fields,
+      answers: picked,
+      changed: overtaken,
+      give,
+    } = useAnswers<Field, string>(useDocumentNow(view, fieldsOf)),
+    canEdit = useCanEdit(view),
+    changed = !canEdit || overtaken
   const owns = useRead(view.host, () => view.host.memberDirectory !== undefined)
-  const [picked, pick] = useState<ReadonlyMap<string, string>>(new Map())
-  const answers = found.flatMap(({ at, binding, choice, mixed }) => {
+  const answers = [...fields].flatMap(([binding, { at, choice, mixed }]) => {
     const value = picked.get(binding)
     return value === undefined || (value === choice.selected && !mixed) ? [] : [control(at, value)]
   })
@@ -110,7 +106,7 @@ function FillForm({ view, close }: Dialog): ReactNode {
     if (!changed && answers.length > 0 && view.edit(answers, 'Fill in form')) close()
   }
   const stop = (): void => {
-    if (!changed && view.edit([form()], 'Stop form protection')) close()
+    if (canEdit && view.edit([form()], 'Stop form protection')) close()
   }
   return (
     <Question
@@ -119,8 +115,8 @@ function FillForm({ view, close }: Dialog): ReactNode {
       buttons={
         <>
           <Press says="Cancel" look="plain" onPress={close} />
-          {owns && found.length > 0 ? (
-            <Press says="Stop protection" look="danger" off={changed} onPress={stop} />
+          {owns && fields.size > 0 ? (
+            <Press says="Stop protection" look="danger" off={!canEdit} onPress={stop} />
           ) : null}
           <Press says="Save answers" look="main" off={changed || answers.length === 0} onPress={save} />
         </>
@@ -128,18 +124,18 @@ function FillForm({ view, close }: Dialog): ReactNode {
     >
       <div className="ao-stack">
         {changed ? <Changed /> : null}
-        {found.length === 0 ? (
+        {fields.size === 0 ? (
           <p>This file has Word protection that cannot be managed here, so its content stays as it is.</p>
         ) : null}
-        {found.map(({ binding, choice, mixed }) => (
+        {[...fields].map(([binding, field]) => (
           <div key={binding}>
             <Chosen
               says={binding}
-              value={picked.get(binding) ?? choice.selected}
-              options={choice.options.map(({ value, label }) => ({ value, says: label }))}
-              onChoose={(value) => pick(new Map([...picked, [binding, value]]))}
+              value={picked.get(binding) ?? field.choice.selected}
+              options={field.choice.options.map(({ value, label }) => ({ value, says: label }))}
+              onChoose={(value) => give(binding, field, value)}
             />
-            {mixed ? (
+            {field.mixed ? (
               <p className="ao-quiet">These fields hold different answers. Choosing one sets them all.</p>
             ) : null}
           </div>

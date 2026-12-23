@@ -11,6 +11,8 @@ const paragraphOf = ({ doc }: DocView, block: string) => {
   const id = readBlockId(block)
   return id === undefined ? undefined : doc.find(id)
 }
+export const caretParagraph = (view: DocView): string => view.over.to.block
+export const isStillThere = (view: DocView, block: string): boolean => paragraphOf(view, block) !== undefined
 export function behindText(view: DocView, { block, at }: Spot): Landing {
   const was = textIn(view.doc, block)
   return () => {
