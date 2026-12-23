@@ -104,7 +104,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
       (await listed()).flatMap((c) => (c.text === 'Net?' ? [] : [c.place])),
     )
     const viewer = await agentOf(await joins(office, acme, 'reader', 'viewer'))
-    record('viewer reads', [], await comments(undefined, connect(viewer, origin)))
+    record('viewer reads', 'not_allowed', await comments(undefined, connect(viewer, origin)))
     const outsider = await agentOf((await company(office, 'outside')).boss)
     record('other tenant', 'not_found', await comments(undefined, connect(outsider, origin)))
     process.stdout.write('SLIDE_DISCUSSION_RESULTS ' + JSON.stringify(rows) + '\n')
