@@ -41,7 +41,7 @@ it('S24 finds the other bracket, offers names, and closes what is open', () => {
   expect(closedBrackets('=A1&"x')).toBe('=A1&"x"')
 })
 
-it('S06 gives a typed formula a date format only when its whole result is a day or a time', () => {
+it('S06 gives a typed formula a date format only when its whole result is a day or a time [cap:SH-32]', () => {
   const formats = (dayFirst: boolean, ...formulas: string[]) =>
     formulas.map((one) => formatOfFormula(one, { format: 'General', date1904: false, dayFirst, year: 2026 }))
   expect(formats(true, '=TODAY()', '=date(YEAR(A1),1,1)+7', '=NOW()', '=TIME(9,0,0)')).toEqual(['d/m/yyyy', 'd/m/yyyy', 'd/m/yyyy h:mm', 'h:mm AM/PM'])
