@@ -45,7 +45,6 @@ const forTheAddIn =
   'This copy keeps all formulas. Refresh it in Excel with the add-in. On a computer without the add-in, a number in it can be wrong without looking wrong'
 const mostNotes = 200,
   mostWarnings = 100_000
-const mostNotes = 200
 const documentCopies: ReadonlySet<Input['format']> = new Set(['doc', 'odt', 'rtf', 'html'])
 function whyNotToRefresh(
   { who }: Call,
