@@ -66,6 +66,9 @@ export const calculationWorkbooks: readonly Specimen[] = [
       ['IMSUM("1+2i","3-5i")', '4-3i', 'SH-43'],
       ['IMABS("3+4i")', 5, 'SH-43'],
       ['CONVERT(1,"m","g")', '#N/A', 'SH-43'],
+      ['IMDIV(IMPRODUCT("3+4j","j"),"j")', '3+4j', 'SH-43'],
+      ['IMPRODUCT("5-12i","j")', '#VALUE!', 'SH-43'],
+      ['IMDIV(IMPRODUCT("5-12i","j"),"j")', '#VALUE!', 'SH-43'],
     ],
   }),
   {

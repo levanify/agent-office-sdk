@@ -59,7 +59,8 @@ export function replacedNotes(
       )
   const lost = placed('lost link'),
     refused = placed('not loaded'),
-    cause = 'because a function has the wrong number of arguments or a number is too large'
+    cause =
+      'because a function has the wrong number of arguments or a calculation where it needs cells, or a number is too large'
   return [
     ...(lost === ''
       ? []
