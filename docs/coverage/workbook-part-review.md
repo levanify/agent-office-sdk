@@ -11,3 +11,7 @@ Prove this with inert binary sentinels, a nonstandard project location, a linked
 ## SH-73 · An untouched workbook leaves as it came
 
 A workbook that nobody changed here downloads as the exact bytes that were uploaded, also after it was stored and opened again. A frozen pane that starts at a hidden row or column, and columns under a closed outline group, are ordinary content and no reason to write the sheet again. A signature on such a workbook stays, because nothing under it changed. Hiding, showing, inserting or removing rows and columns, and changing the panes, still moves the pane to the first visible cell.
+
+## SH-73 · A missing sheet is never an empty sheet
+
+A workbook that names a sheet whose part, or whose link to that part, is missing is refused before a file is created. Opening it with an empty sheet would lose the cells without a word, and the next download would make that loss permanent. The message says that the cells of a sheet are missing and how to repair the file.
