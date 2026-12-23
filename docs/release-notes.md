@@ -22,6 +22,10 @@ A beta means: use it for real trials, keep the original of every file you upload
 
 Boards, Contact tables and PDF editing are previews and are off at first. They can change without notice, and important files do not belong there. The container cannot turn them on yet.
 
+### Security
+
+A file that came back from the bin could show people who had been given access in the meantime a value from another file that they may not open. The person who brought it back was not asked first, as they are when they share a file. This can concern everybody who runs the source that was public before this release, if several people use the same server. Nobody outside the organisation could see anything through this. Update to this release: the server now asks before such a file comes back, and shows nothing until the answer. The update does not look for files that came back earlier. If that matters to you, check who can open files that were in the bin and that take values from another file.
+
 ### Known limits
 
 - Office has not confirmed most results. Check important numbers and pages in Excel, Word or PowerPoint.

@@ -5,7 +5,7 @@ import { sharing } from '../store/together/sharing.ts'
 import { newReadersSee } from './confirm.ts'
 import type { Call } from './handler.ts'
 
-export async function askForNewReaders(
+export async function askWhoMaySee(
   work: Work,
   call: Call,
   workspace: string,
@@ -16,6 +16,7 @@ export async function askForNewReaders(
   for (const { id, title } of files) {
     const opened = work.file(id, 'main', 'source'),
       people = (await work.tx.all(sharing.readers, { artifact: id })).map((r) => r.id)
+    if (people.every((person) => person === work.asking.who?.person_id) && isRefusal(opened)) continue
     const unknown: Crossing = {
       name: title,
       detail:
@@ -31,7 +32,7 @@ export async function askForNewReaders(
     if (isRefusal(seen)) return seen
     if (seen.length > 0)
       call.confirmations.ask({
-        says: `Bring "${title}" back from the bin. Access to it was changed while it was there`,
+        says: `Bring "${title}" back from the bin. Not everybody who can open it may see everything in it`,
         items: seen,
         belongsTo: id,
         rests: [{ id, role: 'editor' }],

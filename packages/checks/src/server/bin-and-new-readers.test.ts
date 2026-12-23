@@ -2,7 +2,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { isRefusal } from '@office/core'
 import type { Office, Reply } from '@office/server'
+import { openFiles, textsOf, type Files } from './changed-in-office.ts'
 import {
+  agentOf,
   company,
   good,
   idIn,
@@ -83,4 +85,95 @@ describe('a file that was in the bin while its workspace got new readers', () =>
     expect(await comesBack(way, open, gone)).toMatchObject({ status: 'done' })
     expect(await boss.lines(open)).toEqual(['Revenue', '42'])
   })
+  it('L03 T09 asks when somebody joined a team that could open the workspace before', async () => {
+    const { space, ben, open } = await both('Team')
+    const team = good(await office.settings.addTeam(boss.key, 'Readers')).id
+    good(await boss.approve(await boss.do('share', { id: space, change: { kind: 'give', to: team, role: 'viewer' } })))
+    const gone = await toBin(open)
+    good(await office.settings.putInTeam(boss.key, team, good(await office.settings.me(ben.key)).person.id, true))
+    expect(await comesBack('restore', open, gone)).toMatchObject({ status: 'waiting_for_approval' })
+    expect(isRefusal(await ben.send('fetch', { id: open, what: 'content' }))).toBe(true)
+  })
+  it('L03 T09 asks when somebody joined an organisation whose members can all open the workspace', async () => {
+    const { space, open } = await both('Everyone')
+    good(
+      await boss.approve(
+        await boss.do('share', { id: space, change: { kind: 'give', to: 'everyone', role: 'viewer' } }),
+      ),
+    )
+    const gone = await toBin(open)
+    const zoe = await joins(office, acme, 'zoe')
+    expect(await comesBack('restore', open, gone)).toMatchObject({ status: 'waiting_for_approval' })
+    expect(isRefusal(await zoe.send('fetch', { id: open, what: 'content' }))).toBe(true)
+  })
+  it('L03 T09 treats an agent as it treats a person, and brings the file back once with one answer', async () => {
+    const { ben, open, gives } = await both('Agents'),
+      mine = await agentOf(boss),
+      his = await agentOf(ben)
+    await toBin(open)
+    good(await boss.approve(await boss.do('share', gives)))
+    const back = await mine.send('restore', { id: open, baseRevision: 2, changeId: mine.changeId() })
+    expect(back).toMatchObject({ status: 'waiting_for_approval' })
+    expect(await mine.approve(back)).toMatchObject({ refused: 'not_allowed' })
+    for (const reader of [ben, his]) {
+      expect(isRefusal(await reader.send('fetch', { id: open, what: 'content' }))).toBe(true)
+      expect(isRefusal(await reader.send('download', { id: open, format: 'office' }))).toBe(true)
+    }
+    expect(good(await boss.approve(back))).toMatchObject({ status: 'done' })
+    expect(await boss.approve(back)).toMatchObject({ refused: 'invalid' })
+    expect(await his.lines(open)).toEqual(['Revenue', '42'])
+  })
+})
+
+describe('what comes back with a file after the question', () => {
+  let files: Files
+  beforeAll(async () => {
+    files = await openFiles()
+  }, 90_000)
+  afterAll(async () => {
+    await files.close()
+  }, 60_000)
+
+  it('L03 T09 brings back its folder, comments, links and history', async () => {
+    const { boss, office, acme } = files,
+      space = good(await office.settings.addWorkspace(boss.key, 'Whole', 'UTC')).id,
+      ben = await joins(office, acme, 'whole'),
+      model = idIn(await boss.do('create', { type: 'spreadsheet', title: 'Private model' })),
+      deck = idIn(await boss.do('create', { type: 'deck', title: 'Results', in: space }))
+    await boss.edit(model, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['Revenue', 4242]] }])
+    await boss.edit(deck, [
+      { edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Revenue REV' },
+      { edit: 'linkTo', at: 'Slide 1/Title 1', part: { find: 'REV' }, artifact: model, address: 'Sheet1!B1' },
+      { edit: 'addComment', at: 'Slide 1/Title 1', text: 'Checked' },
+    ])
+    const folder = listIn(
+      await boss.edit(space, [{ edit: 'addFolder', name: 'Inside' }]),
+      'made',
+      z.looseObject({ id: z.string() }),
+    )[0]?.id
+    await boss.edit(space, [{ edit: 'moveItems', ids: [deck], in: folder }])
+    const parts = async () => ({
+      listed: listIn(
+        await boss.do('fetch', { id: folder, what: 'items' }),
+        'items',
+        z.looseObject({ id: z.string() }),
+      ).map((item) => item.id),
+      comments: (await boss.do('fetch', { id: deck, what: 'comments' }))['comments'],
+      changes: (await boss.do('fetch', { id: deck, what: 'history' }))['changes'],
+      text: await textsOf(boss, deck),
+      links: listIn(await boss.do('fetch', { id: deck, what: 'trace', only: 'linked' }), 'sources', z.unknown()),
+    })
+    const before = await parts()
+    expect(before.listed).toEqual([deck])
+    expect(before.comments).toHaveLength(1)
+    good(await boss.approve(await boss.do('delete', { id: deck })))
+    const to = `whole@${acme.id.toLowerCase()}.test`
+    good(await boss.approve(await boss.do('share', { id: space, change: { kind: 'give', to, role: 'viewer' } })))
+    const back = await boss.do('restore', { id: deck, baseRevision: numberIn(await boss.do('fetch', { id: model })) })
+    expect(back).toMatchObject({ status: 'waiting_for_approval' })
+    expect(isRefusal(await ben.send('fetch', { id: deck, what: 'content' }))).toBe(true)
+    good(await boss.approve(back))
+    expect(await parts()).toEqual(before)
+    expect((await textsOf(ben, deck)).join(' ')).toContain('4242')
+  }, 120_000)
 })
