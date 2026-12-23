@@ -109,7 +109,7 @@ describe('the drafts of one file', () => {
     drafts.heldBy('a', locked)
     expect([told, drafts.unfinished, drafts.kept]).toEqual([1, 0, []])
   })
-  it('E04 tells a sent draft once that it was saved, or once that it was refused', () => {
+  it('E04 tells a sent draft once that it was saved, or once that it was refused [cap:SH-83]', () => {
     let told: readonly string[] = []
     const { drafts } = watched(),
       begin = (place: string) =>

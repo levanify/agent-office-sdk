@@ -1,10 +1,12 @@
-# Draft release notes: the first beta
+# Release notes: the first beta
 
-**This is a draft. Nothing has been published.** Replace `VERSION`, `COMMIT` and the date on the day of the release. The full lists are in [release-1.md](release-1.md).
+The full lists are in [release-1.md](release-1.md).
 
 ---
 
-## Agent Office SDK VERSION (beta)
+## Agent Office SDK 0.1.0-beta.1
+
+24 December 2026, tag `v0.1.0-beta.1`
 
 Spreadsheets, documents and slide decks that people and agents edit together. You run the server on your own computer. It opens and saves Office files.
 
@@ -21,6 +23,10 @@ A beta means: use it for real trials, keep the original of every file you upload
 ### Preview
 
 Boards, Contact tables and PDF editing are previews and are off at first. They can change without notice, and important files do not belong there. The container cannot turn them on yet.
+
+### Security
+
+A file that came back from the bin could show people who had been given access in the meantime a value from another file that they may not open. The person who brought it back was not asked first, as they are when they share a file. This can concern everybody who runs the source that was public before this release, if several people use the same server. Nobody outside the organisation could see anything through this. Update to this release: the server now asks before such a file comes back, and shows nothing until the answer. The update does not look for files that came back earlier. If that matters to you, check who can open files that were in the bin and that take values from another file.
 
 ### Known limits
 
@@ -46,7 +52,11 @@ We recommend 4 GB for the server and 2 GB for each of the two processes that rea
 
 ### Install
 
-Download `office-VERSION-arm64.tar.gz` and `SHA256SUMS`, compare the checksum, and follow [Start it](guide/run-it.md#start-it). The packages are not on npm. [Put it in your app](guide/put-it-in-your-app.md) shows how to install the archives.
+The packages, the archives and the images of this beta carry the version `0.1.0`. Only the tag and the name of the release say beta.
+
+Download `office-0.1.0-arm64.tar.gz` and `SHA256SUMS`, compare the checksum, and follow [Start it](guide/run-it.md#start-it). The packages are not on npm. [Put it in your app](guide/put-it-in-your-app.md) shows how to install the archives.
+
+The tag is not signed, and there is no proof of where the files were built. `SHA256SUMS` shows whether a file arrived whole.
 
 ### Update and go back
 

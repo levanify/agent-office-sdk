@@ -1,0 +1,11 @@
+{
+  "id": "SH-83",
+  "kind": "red",
+  "build": "b61aebfdb3d3a91ae1da30e4ee81ad5adbd6d697",
+  "run": "bun run test --workers=1 packages/checks/src/beside-chat/report-dialog.test.ts",
+  "fixture": "packages/checks/src/beside-chat/report-dialog.test.ts, packages/checks/src/beside-chat/report-form.ts",
+  "expected": "- ExpectArrayContaining {}",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- ExpectArrayContaining {}\n+ [\n+   \n+ \"Sum\n+ ⌥=\"\n+ ,\n+   \n+ \"Functions\n+ ⇧F3\"\n+ ,\n+   \n+ \"Names\n+ ⌘F3\"\n+ ,\n+   \"Trace this cell\",\n+   \"Check the sheet\",\n+   \"Find an input for a result\",\n+   \"Sensitivity table\",\n+   \"How this file calculates\",\n+   \"Fix the references with $\",\n+   \"Let the references move\",\n+   \n+ \"Calculate again\n+ F9\"\n+ ,\n+ ]\n\n- Expected  - 1\n+ Received  + 25\n\n      at until (packages/checks/src/beside-chat/hands.ts:7:174)\n      at openReport (packages/checks/src/beside-chat/report-form.ts:58:9)\n      at async <anonymous> (packages/checks/src/beside-chat/report-dialog.test.ts:11:51)\n\nThe comparison was repeated until its time was over and gave this result to the end: Matcher did not succeed in time.",
+  "file": "packages/checks/src/beside-chat/report-dialog.test.ts",
+  "title": "T12 checks a report from named cells without a change, then runs it once with one undo and redo [cap:SH-83]"
+}

@@ -79,9 +79,10 @@ export function documents(fonts: FontBook): Served<'document'> {
     readOffice,
     writeOffice: (file, ask) =>
       writeOffice(file, { ...ask, copy: ask.copy === 'refresh' ? 'full' : ask.copy, ...counted(file) }),
-    convert: (file, format, { copy, cut }) =>
+    convert: (file, format, { copy, cut, title }) =>
       convertDocument(file, format, {
         ...(cut === undefined ? {} : { cut }),
+        ...(title === undefined ? {} : { title }),
         copy: copy === 'full' || copy === 'refresh' ? 'full' : 'clean',
         ...counted(file),
       }),

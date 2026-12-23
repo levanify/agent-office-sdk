@@ -26,6 +26,7 @@ import { draftFile } from '../store/draft-file.ts'
 import { request } from '../store/request.ts'
 import type { Rest } from '../store/sent.ts'
 import { folders } from '../store/together/folders.ts'
+import { askWhoMaySee } from './back-from-bin.ts'
 import { freshId } from '../store/together/transaction.ts'
 import { addressToReview } from './address.ts'
 import { confirmNumbers, endsSignature, placedLinks } from './confirm.ts'
@@ -356,6 +357,8 @@ export const undo = (): Carried =>
             work.tx.one(folders.undo, { workspace, which: its.map((f) => f.revision), change, request: inRequest }),
           )
         if (isRefusal(moved)) return moved
+        const no = await askWhoMaySee(work, call, workspace, change)
+        if (no !== undefined) return no
         done.push(change)
         work.later(() => {
           call.desk.folderChanged(call.who.organisation_id, workspace)
