@@ -1,20 +1,17 @@
 import { at, child, element, elementsOf, type Element } from '@office/ooxml'
+import { aimedAt, holding, waiting, type Turn } from './timing-parts.ts'
+
 export interface MediaTiming {
   readonly kind: 'audio' | 'video'
   readonly number: string
   readonly playback: 'click' | 'automatic'
   readonly durationMs: number
 }
-const aimed = (number: string): Element => element('p:tgtEl', {}, [element('p:spTgt', { spid: number })])
-export const playedBy = (first: boolean) => ({
-  presetID: 1,
-  presetClass: 'mediacall',
-  presetSubtype: 0,
-  nodeType: first ? 'afterEffect' : 'withEffect',
-})
-export const playCommand = ({ number, durationMs }: MediaTiming): Element =>
-  element('p:cmd', { type: 'call', cmd: 'playFrom(0.0)' }, [
-    element('p:cBhvr', {}, [element('p:cTn', { dur: durationMs, fill: 'hold' }), aimed(number)]),
+export const playEffect = ({ number, durationMs }: MediaTiming, nodeType: Turn): Element =>
+  holding({ presetID: 1, presetClass: 'mediacall', presetSubtype: 0, nodeType }, waiting(0), [
+    element('p:cmd', { type: 'call', cmd: 'playFrom(0.0)' }, [
+      element('p:cBhvr', {}, [element('p:cTn', { dur: durationMs, fill: 'hold' }), aimedAt(number)]),
+    ]),
   ])
 export const effectsIn = (starts: Element | undefined): readonly Element[] =>
   starts === undefined
@@ -35,15 +32,15 @@ const untilStopped = (): Element =>
   element('p:endCondLst', {}, [
     element('p:cond', { evt: 'onStopAudio', delay: 0 }, [element('p:tgtEl', {}, [element('p:sldTgt')])]),
   ])
-export function mediaNode({ kind, number, playback, durationMs }: MediaTiming, id: number): Element {
-  const target = aimed(number),
+export function mediaNode({ kind, number, playback, durationMs }: MediaTiming): Element {
+  const target = aimedAt(number),
     clock =
       playback === 'click'
-        ? element('p:cTn', { id, dur: durationMs, fill: 'hold' }, [
+        ? element('p:cTn', { dur: durationMs, fill: 'hold' }, [
             element('p:stCondLst', {}, [element('p:cond', { evt: 'onClick', delay: 0 }, [target])]),
           ])
-        : element('p:cTn', { id, fill: 'hold', display: 0 }, [
-            element('p:stCondLst', {}, [element('p:cond', { delay: 'indefinite' })]),
+        : element('p:cTn', { fill: 'hold', display: 0 }, [
+            waiting('indefinite'),
             ...(kind === 'audio' ? [untilStopped()] : []),
           ])
   return element(kind === 'audio' ? 'p:audio' : 'p:video', {}, [element('p:cMediaNode', {}, [clock, target])])

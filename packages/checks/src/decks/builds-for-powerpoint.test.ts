@@ -4,11 +4,14 @@ import { expect, it } from 'vitest'
 import { asFile, changedFile, filled, reopened, TryDeck } from './try-deck.ts'
 
 const names = ['Title 1', 'Oval 2'].map((name) => 'Slide 3/' + name)
+function sequencesOf(book: TryDeck, nodeType: 'mainSeq' | 'interactiveSeq'): readonly Element[] {
+  const tree = book.deck.tree(book.deck.slides[2]?.path ?? '')
+  return (tree === undefined ? [] : [...everyElement(tree)]).filter(
+    (one) => one.name === 'p:seq' && attribute(child(one, 'p:cTn'), 'nodeType') === nodeType,
+  )
+}
 function mainSequence(book: TryDeck): Element {
-  const tree = book.deck.tree(book.deck.slides[2]?.path ?? ''),
-    main = (tree === undefined ? [] : [...everyElement(tree)]).find(
-      (one) => one.name === 'p:seq' && attribute(child(one, 'p:cTn'), 'nodeType') === 'mainSeq',
-    )
+  const [main] = sequencesOf(book, 'mainSeq')
   if (main === undefined) throw new Error('Missing the main sequence')
   return main
 }
@@ -87,4 +90,20 @@ it('D11 F04 changes the builds of a deck again after PowerPoint has saved it wit
   const back = new TryDeck(saveSnapshot(readDeck(turned).deck))
   back.does({ edit: 'setBuilds', slide: 'Slide 3', builds: [{ at: title, phase: 'exit', durationMs: 300 }] })
   expect(inside(inside(mainSequence(back))[0])).toHaveLength(1)
+})
+it('D11 F04 writes a click path as an effect of its own sequence, because PowerPoint finds no effect at another depth [cap:SL-41]', () => {
+  const book = filled(),
+    [moving = '', trigger = ''] = names,
+    route = { at: moving, trigger, durationMs: 1000, points: [{ x: 0.2, y: 0.1 }] },
+    edit = { edit: 'setBuilds', slide: 'Slide 3', paths: [route] }
+  book.does(edit)
+  const [sequence, ...others] = sequencesOf(book, 'interactiveSeq'),
+    effects = inside(sequence).flatMap(inside).flatMap(inside)
+  expect(others).toEqual([])
+  expect(effects).toHaveLength(1)
+  const clock = child(effects[0], 'p:cTn')
+  expect([attribute(clock, 'presetClass'), attribute(clock, 'nodeType')]).toEqual(['path', 'clickEffect'])
+  expect(actsOf(effects[0]).map((one) => attribute(one, 'path'))).toEqual(['M 0 0 L 0.2 0.1 E'])
+  const starts = [at(sequence, 'p:cTn', 'p:stCondLst', 'p:cond'), at(sequence, 'p:nextCondLst', 'p:cond')]
+  expect(starts.map((one) => attribute(one, 'evt'))).toEqual(['onClick', 'onClick'])
 })
