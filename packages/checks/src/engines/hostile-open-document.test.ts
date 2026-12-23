@@ -1,6 +1,6 @@
 import { cpuUsage } from 'node:process'
 import { isRefusal } from '@office/core'
-import { readOffice } from '@office/doc'
+import { doc, readOffice, searchEntries } from '@office/doc'
 import { bytesOfText, OfficePackage, packFiles } from '@office/ooxml'
 import { fileWorkers, type Workshop } from '@office/server'
 import { afterAll, beforeAll, expect, it } from 'vitest'
@@ -127,6 +127,16 @@ it('F03 P05 reads 10,000 headings beside a list of 60,000 heading levels in unde
     read = readOffice(file, 'Plan.odt'),
     { user, system } = cpuUsage(before)
   expect(isRefusal(read)).toBe(false)
+  expect((user + system) / 1e6).toBeLessThan(8)
+}, 400_000)
+it('F03 P05 lists the words of 20,000 footnotes for the search in under 8 seconds of processor time [cap:DO-70]', () => {
+  const read = readOffice(odtFixture({ body: paragraph(note, 20_000) }), 'Plan.odt')
+  if (isRefusal(read)) throw new Error(read.message)
+  const reader = doc.open(read.snapshot),
+    before = cpuUsage(),
+    found = searchEntries(reader).length,
+    { user, system } = cpuUsage(before)
+  expect(found).toBeGreaterThanOrEqual(20_000)
   expect((user + system) / 1e6).toBeLessThan(8)
 }, 400_000)
 it('F01 opens an ODT with long repeated rows, empty or plain [cap:DO-70]', () => {
