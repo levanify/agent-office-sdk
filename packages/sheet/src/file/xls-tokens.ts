@@ -1,14 +1,22 @@
-import { takeAt, takesOne } from '../calculator/call.ts'
 import { boxOfReference } from '../calculator/formula-reference.ts'
 import { givesBlock } from '../calculator/formula-shape.ts'
 import { writeFormula, type Where } from '../calculator/formula-text.ts'
 import { Unreadable } from '../calculator/formula-tokens.ts'
 import { tokensOf, treeFrom, type Tree } from '../calculator/formula-tree.ts'
-import { functionNamed } from '../calculator/function-list.ts'
 import type { ErrorCode, Formula, Reference, Scalar } from '../model/cell.ts'
 import type { SheetReader } from '../model/workbook.ts'
 import { whyBadName } from '../model/defined-name.ts'
 import { joinXls, long, numberBytes, unicode, words } from './xls-binary.ts'
+import {
+  givesReference,
+  inputOf,
+  isDirect,
+  onlyReferences,
+  sumsLists,
+  takesLists,
+  type Input,
+  type Operand,
+} from './xls-inputs.ts'
 import { xlsErrors, xlsFunctions, xlsOperators } from './xls-formulas.data.ts'
 
 const functions: ReadonlyMap<string, readonly [number, number | undefined]> = new Map(
@@ -34,7 +42,6 @@ function literal(value: Scalar, binary: boolean) {
   return error === undefined ? undefined : token(28, error)
 }
 const operandClass = { reference: 0x20, value: 0x40, array: 0x60 } as const
-type Operand = keyof typeof operandClass
 export function xlsPoint(
   reference: Reference,
   own: SheetReader,
@@ -58,80 +65,12 @@ export function xlsPoint(
   if (reference.shape === 'cell') return joinXls([prefix, first, words(from)])
   return joinXls([prefix, first, row(box.toRow - 1), words(from, column(box.toColumn, fixed.toColumn, fixed.toRow))])
 }
-function referenceInput(name: string, index: number): boolean {
-  if (
-    [
-      'COUNT',
-      'SUM',
-      'AVERAGE',
-      'MIN',
-      'MAX',
-      'STDEV',
-      'VAR',
-      'AND',
-      'OR',
-      'COUNTA',
-      'PRODUCT',
-      'STDEVP',
-      'VARP',
-      'MEDIAN',
-      'AVEDEV',
-      'SUMSQ',
-      'MODE',
-      'ROW',
-      'COLUMN',
-      'ROWS',
-      'COLUMNS',
-      'COUNTBLANK',
-      'ISREF',
-      'AVERAGEA',
-      'MAXA',
-      'MINA',
-      'DEVSQ',
-    ].includes(name)
-  )
-    return true
-  if (
-    [
-      'DGET',
-      'DCOUNT',
-      'DSUM',
-      'DAVERAGE',
-      'DMIN',
-      'DMAX',
-      'DSTDEV',
-      'DVAR',
-      'DPRODUCT',
-      'DSTDEVP',
-      'DVARP',
-      'DCOUNTA',
-      'SUMIF',
-    ].includes(name)
-  )
-    return index !== 1
-  if (['VLOOKUP', 'HLOOKUP', 'MATCH', 'RANK'].includes(name)) return index === 1
-  return index === 0 && ['COUNTIF', 'INDEX', 'IRR', 'MIRR', 'PERCENTILE'].includes(name)
+interface Place {
+  readonly as: Operand
+  readonly lists: boolean
 }
-function inputClass(name: string, index: number): Operand {
-  if (['SUMXMY2', 'SUMX2MY2', 'SUMX2PY2', 'INTERCEPT', 'SLOPE'].includes(name)) return 'array'
-  return referenceInput(name, index) ? 'reference' : 'value'
-}
-const isDirect = (t: Tree): boolean =>
-  t.kind === 'reference' || t.kind === 'name' || (t.kind === 'group' && isDirect(t.of))
-function givesReference(t: Tree): boolean {
-  if (t.kind === 'group' || t.kind === 'plus') return givesReference(t.of)
-  if (t.kind !== 'call') return isDirect(t)
-  const f = functionNamed(t.name)
-  return (
-    f?.gives === 'range' &&
-    (!f.takes.some(isLater) || t.inputs.some((input, i) => isLater(takeAt(f, i)) && givesReference(input)))
-  )
-}
-const isLater = (take: string): boolean => take.startsWith('later')
-function takesWhole(name: string, index: number): boolean {
-  const f = functionNamed(name)
-  return f === undefined || !(takesOne(f, index) || isLater(takeAt(f, index)))
-}
+const cell = { as: 'value', lists: false } as const,
+  list = { as: 'array', lists: true } as const
 export function formulaBytes(
   formula: Formula,
   where: Where,
@@ -148,34 +87,56 @@ export function formulaBytes(
     throw error
   }
   const references = formula.parts.filter((p) => typeof p !== 'string')
-  const keepsWhole = (input: Tree, operand: Operand): boolean =>
-    isDirect(input)
-      ? operand !== 'value'
-      : !givesReference(input) && !givesBlock(input, where.book, where.sheet, references)
-  function emit(t: Tree, depth: number, operand: Operand = 'value'): Uint8Array | undefined {
+  const isMany = (t: Tree) => givesBlock(t, where.book, where.sheet, references)
+  function placeOf(name: string, input: Tree, kind: Input, outer: Place): Place | undefined {
+    const inner = outer.lists ? list : cell,
+      direct = isDirect(input),
+      range: Place = { as: 'reference', lists: outer.lists }
+    switch (kind) {
+      case 'value':
+        return outer.lists && !takesLists.has(name) && isMany(input) ? undefined : inner
+      case 'single':
+        return outer.as !== 'value' && isMany(input) ? undefined : cell
+      case 'array':
+        return name === 'MODE' && !direct && isMany(input) ? undefined : list
+      case 'listed':
+        return direct ? range : givesReference(input) ? undefined : list
+      case 'answer':
+        if (direct) return range
+        if (givesReference(input)) return outer.lists || input.kind === 'plus' ? undefined : range
+        return isMany(input) && (outer.lists || outer.as !== 'value') ? undefined : cell
+      case 'reference':
+        if (direct) return range
+        if (givesReference(input)) return outer.lists || input.kind === 'plus' ? undefined : range
+        if (onlyReferences.has(name)) return undefined
+        return isMany(input) && !(outer.lists && sumsLists.has(name)) ? undefined : inner
+    }
+  }
+  function emit(t: Tree, depth: number, place: Place): Uint8Array | undefined {
     if (t.kind === 'omitted') return token(22)
     if (t.kind === 'value') return literal(t.value, version === 12)
     if (t.kind === 'name' && t.sheet === undefined && whyBadName(t.name) === undefined) {
       const index = field(t.name)
-      return index === undefined ? undefined : joinXls([token(operandClass[operand] + 3), long(index)])
+      return index === undefined ? undefined : joinXls([token(operandClass[place.as] + 3), long(index)])
     }
     if (t.kind === 'reference') {
       const reference = references[t.at]
-      return reference === undefined ? undefined : xlsPoint(reference, where.sheet, sheets, operand, version === 12)
+      return reference === undefined ? undefined : xlsPoint(reference, where.sheet, sheets, place.as, version === 12)
     }
     if (t.kind === 'operation') {
-      const first = emit(t.first, depth)
+      const inner = place.lists ? list : cell,
+        first = emit(t.first, depth, inner)
       if (first === undefined) return undefined
       const parts = [first]
       for (const operand of t.rest) {
-        const right = emit(operand.right, depth)
+        const right = emit(operand.right, depth, inner)
         if (right === undefined) return undefined
         parts.push(right, token(3 + xlsOperators.indexOf(operand.by)))
       }
       return joinXls(parts)
     }
     if (t.kind === 'group' || t.kind === 'plus' || t.kind === 'minus' || t.kind === 'percent') {
-      const argument = emit(t.of, depth, operand)
+      const argument = emit(t.of, depth, t.kind === 'group' ? place : place.lists ? list : cell)
       return argument === undefined
         ? undefined
         : joinXls([argument, token({ plus: 18, minus: 19, percent: 20, group: 21 }[t.kind])])
@@ -186,13 +147,13 @@ export function formulaBytes(
     if (fn === undefined || (fn[1] !== undefined && t.inputs.length !== fn[1])) return undefined
     const parts: Uint8Array[] = []
     for (const [index, input] of t.inputs.entries()) {
-      const operand = inputClass(name, index)
-      if (takesWhole(name, index) && !keepsWhole(input, operand)) return undefined
-      const bytes = emit(input, depth + 1, operand)
+      const inner = placeOf(name, input, inputOf(name, index), place),
+        bytes = inner === undefined ? undefined : emit(input, depth + 1, inner)
       if (bytes === undefined) return undefined
       parts.push(bytes)
     }
-    const call = joinXls([fn[1] === undefined ? token(0x42, t.inputs.length) : token(0x41), words(fn[0])])
+    const code = operandClass[place.as],
+      call = joinXls([fn[1] === undefined ? token(code + 2, t.inputs.length) : token(code + 1), words(fn[0])])
     if (name === 'IF') {
       const [test, yes, no] = parts
       if (test === undefined || yes === undefined || parts.length > 3) return undefined
@@ -208,6 +169,6 @@ export function formulaBytes(
     }
     return joinXls([...parts, call])
   }
-  const result = emit(tree, 0)
+  const result = emit(tree, 0, cell)
   return result !== undefined && result.length <= 1800 ? result : undefined
 }
