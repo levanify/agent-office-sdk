@@ -117,9 +117,7 @@ it('M04 writes a receipt only when Office and our reader both show the expected 
       ['Sheet1!B3 value · reopened by us', 215],
       ['Sheet1!B3 shown · on screen in Office', 215],
     ])
-    const { files } = receiptsFor(build, [one], [
-      { capture: { ...capture, saved: fingerprint('another file') }, rows },
-    ])
+    const { files } = receiptsFor(build, [one], [{ capture: { ...capture, saved: fingerprint('another file') }, rows }])
     const path = 'docs/coverage/evidence/native/s01-excel-aaaaaaaa'
     expect([...files.keys()]).toEqual([path + '-cases.json', path + '.json'])
     expect(references({ id: 'S01', build, expected: '3 matched' }, files.get(path + '-cases.json') ?? '')).toHaveLength(
@@ -170,7 +168,11 @@ it('M04 writes no receipt for a feature while Office refused or never opened one
       files: s02,
       withheld: ['S01 Excel/second was not compared'],
     })
-    expect(receipts(all.map(judged)).files).toEqual(['s01-excel-aaaaaaaa-cases.json', 's01-excel-aaaaaaaa.json', ...s02])
+    expect(receipts(all.map(judged)).files).toEqual([
+      's01-excel-aaaaaaaa-cases.json',
+      's01-excel-aaaaaaaa.json',
+      ...s02,
+    ])
     expect(receipts(all.map(judged)).withheld).toEqual([])
   })
 })
