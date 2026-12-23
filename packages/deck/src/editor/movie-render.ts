@@ -63,8 +63,10 @@ export async function renderMovie(
       framesPerSecond: choice.framesPerSecond,
     },
     heard = parts.flatMap((part) => part.clips.filter((clip) => clip.heard).map((clip) => ({ part, ...clip })))
-  if (!(await writesMovies(size, heard.length > 0)))
+  if (!(await writesMovies(size, false)))
     return { why: 'This browser cannot write movies. Use a current version of Chrome, Edge or Safari' }
+  if (heard.length > 0 && !(await writesMovies(size, true)))
+    return { why: 'This browser cannot write sound into a movie. Use Chrome on a Mac or on Windows' }
   const pages = new Map<string, SlidePage>()
   for (const entry of deck.slides) {
     if (!parts.some((p) => p.slide === entry.id || p.morphFrom === entry.id)) continue
