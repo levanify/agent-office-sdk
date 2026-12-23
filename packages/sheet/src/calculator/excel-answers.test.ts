@@ -80,12 +80,33 @@ const lastDigit = [
   ['1-i', 10, 9.79717439317884e-15, -32],
   ['0.1+0.2i', 2.5, -0.0220115537204322, 0.00863183046563553],
 ] as const
+const edges: Answers = [
+  ['SIN(134217728)', '#NUM!'],
+  ['COS(134217728)', '#NUM!'],
+  ['TAN(134217728)', '#NUM!'],
+  ['COS(-134217728)', '#NUM!'],
+  ['SIN(1E+100)', '#NUM!'],
+  ['SUMPRODUCT(SIN(1E+9))', '#NUM!'],
+  ['ROUND(SIN(134217727),12)', -0.955993328773],
+  ['ROUND(SIN(134217727.9),12)', -0.824074010867],
+  ['SERIESSUM(0,-1,1,1)', '#NUM!'],
+  ['LET(a,1)', 1],
+  ['LET(a,1,b,2)', 2],
+  ['LET(a,1,b,2,a)', 1],
+  ['LAMBDA(1)()', 1],
+  ['LAMBDA(x,x)()', '#VALUE!'],
+  ['IMPRODUCT("1E200+1E200i","1E200","j")', '#VALUE!'],
+  ['IMPRODUCT("3+4i","3-4i","j")', '#VALUE!'],
+]
 const worked = (list: Answers) => list.map(([formula]) => [formula, resultOfFormula(formula)])
 it('N05 ends February 1900 on day 59 when months are added, as Excel for Mac 16.118 does [cap:SH-43] [cap:FN-EOMONTH] [cap:FN-EDATE]', () => {
   expect(worked(monthEnds)).toEqual(monthEnds)
 })
 it('N05 gives the error of Excel for Mac 16.118 when i and j meet in one calculation [cap:SH-43] [cap:FN-IMSUM] [cap:FN-IMPRODUCT]', () => {
   expect(worked(mixedUnits)).toEqual(mixedUnits)
+})
+it('N05 stops angles, powers of zero, LET and LAMBDA where Excel for Mac 16.118 does [cap:SH-43] [cap:FN-SIN] [cap:FN-COS] [cap:FN-TAN] [cap:FN-SERIESSUM]', () => {
+  expect(worked(edges)).toEqual(edges)
 })
 it('N05 keeps the remainder of Excel for Mac 16.118 in powers and roots of complex numbers [cap:SH-43] [cap:FN-IMPOWER] [cap:FN-IMSQRT]', () => {
   expect(worked(complexNumbers)).toEqual(complexNumbers)

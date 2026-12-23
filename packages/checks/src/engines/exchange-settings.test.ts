@@ -93,7 +93,7 @@ it('F01 N10 keeps a circular model working through ODS, with its limits [cap:SH-
   const book = circle(),
     file = accepted(book.exportOds()).bytes
   expect(contentOf(file)).toMatch(
-    /<office:spreadsheet><table:calculation-settings><table:iteration table:status="enable" table:steps="40" table:maximum-difference="0.0001"\/><\/table:calculation-settings><table:table /,
+    /<office:spreadsheet><table:calculation-settings table:use-regular-expressions="false"><table:iteration table:status="enable" table:steps="40" table:maximum-difference="0.0001"\/><\/table:calculation-settings><table:table /,
   )
   const copy = open(file, 'Loan.ods')
   expect(settings(copy)).toEqual([undefined, '1', '40', '0.0001', undefined])

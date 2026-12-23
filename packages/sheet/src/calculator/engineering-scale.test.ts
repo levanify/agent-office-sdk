@@ -74,12 +74,12 @@ it('N05 cancels reciprocal factors in complex products across both scale limits 
       '1E+200+1E+200i',
       '#NUM!',
       '0',
-      '#NUM!',
+      '#VALUE!',
     ])
     book.type({ A1: '1E-200-1E-200i', A2: '1E-200', A3: 1e200 })
-    expect(book.values('B1', 'B2', 'B3', 'B4', 'B5')).toEqual(['1E-200-1E-200i', '1E-200-1E-200i', '0', '0', '#NUM!'])
+    expect(book.values('B1', 'B2', 'B3', 'B4', 'B5')).toEqual(['1E-200-1E-200i', '1E-200-1E-200i', '0', '0', '#VALUE!'])
     book.type({ A1: '3+4i', A2: '3-4i', A3: 2 })
-    expect(book.values('B1', 'B2', 'B3', 'B4', 'B5')).toEqual(['50', '50', '25', '0', '#NUM!'])
+    expect(book.values('B1', 'B2', 'B3', 'B4', 'B5')).toEqual(['50', '50', '25', '0', '#VALUE!'])
   }
 })
 
