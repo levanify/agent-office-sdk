@@ -217,6 +217,8 @@ export const setSection = defineEdit<DocReader, Doc>()({
       const failure = planHyphenation(doc, making, input.hyphenation)
       if (failure !== undefined) return failure
     }
+    if (input.endnoteNumbers?.placement === 'section' && doc.related('settings') === undefined)
+      making.slot('settings', element('w:endnotePr', {}, [setting('w:pos', 'sectEnd')]))
     if (input.mirror !== undefined) {
       if (one !== undefined)
         return refuse('invalid', 'Mirrored margins apply to the entire document. Use section "all"')
