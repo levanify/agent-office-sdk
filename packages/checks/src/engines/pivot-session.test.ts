@@ -9,25 +9,80 @@ function value<T>(result: T | Refusal): T {
 }
 const budget = () => {
   let count = 0
-  const host = { context: () => ({ now: '2026-12-19T00:00:00.000Z', author: 'owner', ids: { next: () => 'row' + ++count }, linked: () => undefined, upload: () => undefined }) }
+  const host = {
+    context: () => ({
+      now: '2026-12-19T00:00:00.000Z',
+      author: 'owner',
+      ids: { next: () => 'row' + ++count },
+      linked: () => undefined,
+      upload: () => undefined,
+    }),
+  }
   const book = workbooks.create('Budget', host)
-  value(book.edit([{ edit: 'setCells', at: 'Sheet1!A1', values: [['Region', 'Quarter', 'Sales'], ['West', 'Q2', 5], ['East', 'Q1', 7], ['East', 'Q1', 9], [null, 'Q2', 8]] }]))
-  value(book.edit([{ edit: 'setTable', name: 'Data', range: 'Sheet1!A1:C5' }, { edit: 'addSheet', name: 'Summary' }]))
+  value(
+    book.edit([
+      {
+        edit: 'setCells',
+        at: 'Sheet1!A1',
+        values: [
+          ['Region', 'Quarter', 'Sales'],
+          ['West', 'Q2', 5],
+          ['East', 'Q1', 7],
+          ['East', 'Q1', 9],
+          [null, 'Q2', 8],
+        ],
+      },
+    ]),
+  )
+  value(
+    book.edit([
+      { edit: 'setTable', name: 'Data', range: 'Sheet1!A1:C5' },
+      { edit: 'addSheet', name: 'Summary' },
+    ]),
+  )
   return { book, host }
 }
-const pivot = { edit: 'setPivot', at: 'Summary!B2', source: 'Data', rows: 'Region', columns: 'Quarter', values: 'Sales', aggregate: 'sum' } as const
+const pivot = {
+  edit: 'setPivot',
+  at: 'Summary!B2',
+  source: 'Data',
+  rows: 'Region',
+  columns: 'Quarter',
+  values: 'Sales',
+  aggregate: 'sum',
+} as const
 it('S11 S02 groups duplicate and blank keys, refreshes across row insertion and heading rename, then undoes and reopens', () => {
   const { book, host } = budget()
   value(book.edit([pivot]))
   const target = value(book.range('Summary!B2:E7'))
-  const amounts = () => value(target.read()).cells.map((row) => row.map((cell) => cell.state === 'empty' ? null : cell.value))
-  const first = [['sum of Sales', 'Quarter', null, null], ['Region', 'Q1', 'Q2', 'Grand Total'], ['East', 16, null, 16], ['West', null, 5, 5], ['(blank)', null, 8, 8], ['Grand Total', 16, 13, 29]]
+  const amounts = () =>
+    value(target.read()).cells.map((row) => row.map((cell) => (cell.state === 'empty' ? null : cell.value)))
+  const first = [
+    ['sum of Sales', 'Quarter', null, null],
+    ['Region', 'Q1', 'Q2', 'Grand Total'],
+    ['East', 16, null, 16],
+    ['West', null, 5, 5],
+    ['(blank)', null, 8, 8],
+    ['Grand Total', 16, 13, 29],
+  ]
   expect(amounts()).toEqual(first)
   expect(book.edit([{ edit: 'setCells', at: 'Summary!C3', values: [[77]] }])).toMatchObject({ refused: 'pivot' })
   value(book.edit([{ edit: 'insertRows', before: 'Sheet1!3', values: [['West', 'Q1', 11]] }]))
-  value(book.edit([{ edit: 'setCells', at: 'Sheet1!A1', values: [['Area']] }, { edit: 'setCells', at: 'Sheet1!C2', values: [[12]] }]))
+  value(
+    book.edit([
+      { edit: 'setCells', at: 'Sheet1!A1', values: [['Area']] },
+      { edit: 'setCells', at: 'Sheet1!C2', values: [[12]] },
+    ]),
+  )
   value(book.edit([{ edit: 'setPivot', at: pivot.at }]))
-  expect(amounts()).toEqual([['sum of Sales', 'Quarter', null, null], ['Area', 'Q1', 'Q2', 'Grand Total'], ['East', 16, null, 16], ['West', 11, 12, 23], ['(blank)', null, 8, 8], ['Grand Total', 27, 20, 47]])
+  expect(amounts()).toEqual([
+    ['sum of Sales', 'Quarter', null, null],
+    ['Area', 'Q1', 'Q2', 'Grand Total'],
+    ['East', 16, null, 16],
+    ['West', 11, 12, 23],
+    ['(blank)', null, 8, 8],
+    ['Grand Total', 27, 20, 47],
+  ])
   const again = workbooks.open(value(book.save()), host)
   value(book.undo())
   expect(amounts()).toEqual(first)
@@ -44,7 +99,12 @@ it('S11 S05 preserves adjacent user content on creation and growing refresh', ()
   expect(book.edit([pivot])).toMatchObject({ refused: 'in_the_way' })
   value(book.undo())
   value(book.edit([pivot]))
-  value(book.edit([{ edit: 'setCells', at: 'Summary!C8', values: [[99]] }, { edit: 'setCells', at: 'Sheet1!A6', values: [['North', 'Q2', 4]] }]))
+  value(
+    book.edit([
+      { edit: 'setCells', at: 'Summary!C8', values: [[99]] },
+      { edit: 'setCells', at: 'Sheet1!A6', values: [['North', 'Q2', 4]] },
+    ]),
+  )
   expect(book.edit([{ edit: 'setPivot', at: pivot.at }])).toMatchObject({ refused: 'in_the_way' })
   expect(value(value(book.range('Summary!C8')).read()).cells[0]?.[0]?.value).toBe(99)
   book.dispose()
@@ -52,8 +112,10 @@ it('S11 S05 preserves adjacent user content on creation and growing refresh', ()
 it('S11 F02 exports shared native pivot caches, preserves both reports on return and omits caches from a values-only copy', () => {
   const { book, host } = budget()
   value(book.edit([pivot, { ...pivot, at: 'Summary!H2', aggregate: 'count' }]))
-  const bytes = value(book.exportOffice()).bytes, pack = OfficePackage.open(bytes)
-  const count = (file: OfficePackage, kind: string) => file.paths.filter((p) => p.startsWith('xl/' + kind) && p.endsWith('.xml')).length
+  const bytes = value(book.exportOffice()).bytes,
+    pack = OfficePackage.open(bytes)
+  const count = (file: OfficePackage, kind: string) =>
+    file.paths.filter((p) => p.startsWith('xl/' + kind) && p.endsWith('.xml')).length
   expect(count(pack, 'pivotCache/pivotCacheDefinition')).toBe(1)
   expect(count(pack, 'pivotCache/pivotCacheRecords')).toBe(1)
   expect(count(pack, 'pivotTables/pivotTable')).toBe(2)
@@ -78,14 +140,28 @@ it('S11 F02 marks changed amounts and dimensions stale, prevents inconsistent na
   value(book.edit([{ edit: 'setCells', at: 'Sheet1!C2', values: [[12]] }]))
   expect(book.exportOffice()).toMatchObject({ refused: 'unconfirmed' })
   const next = workbooks.open(value(book.save()), host)
-  expect(value(next.pivots())).toEqual([{ at: 'Summary!B2', source: 'Data', rows: 'Region', columns: 'Quarter', values: 'Sales', aggregate: 'sum', state: 'stale' }])
+  expect(value(next.pivots())).toEqual([
+    {
+      at: 'Summary!B2',
+      source: 'Data',
+      rows: 'Region',
+      columns: 'Quarter',
+      values: 'Sales',
+      aggregate: 'sum',
+      state: 'stale',
+    },
+  ])
   expect(next.exportOffice('refresh')).toMatchObject({ refused: 'unconfirmed' })
-  expect(OfficePackage.open(value(next.exportOffice('numbers')).bytes).paths.some((p) => p.startsWith('xl/pivot'))).toBe(false)
+  expect(
+    OfficePackage.open(value(next.exportOffice('numbers')).bytes).paths.some((p) => p.startsWith('xl/pivot')),
+  ).toBe(false)
   value(book.undo())
   expect(value(book.pivots())[0]?.state).toBe('current')
   value(next.edit([{ edit: 'setPivot', at: pivot.at }]))
   expect(value(next.pivots())[0]?.state).toBe('current')
-  expect(OfficePackage.open(value(next.exportOffice()).bytes).text('xl/pivotCache/pivotCacheRecords1.xml')).toContain('count="4"')
+  expect(OfficePackage.open(value(next.exportOffice()).bytes).text('xl/pivotCache/pivotCacheRecords1.xml')).toContain(
+    'count="4"',
+  )
   value(next.edit([{ edit: 'setCells', at: 'Sheet1!A3', values: [['North']] }]))
   expect(next.exportOffice()).toMatchObject({ refused: 'unconfirmed' })
   next.dispose()
@@ -117,11 +193,29 @@ it('L05 S11 traces a grand total to its members without marking the derived numb
   const { book } = budget()
   value(book.edit([pivot]))
   const reader = openSnapshot(value(book.save()))
-  const trace = (after?: string) => value(readSheet(reader, { what: 'trace', place: 'Summary!E7', after, limit: 2, role: 'owner' }))
-  const start = trace(), middle = trace(start.next), end = trace(middle.next)
-  expect([start, middle, end].flatMap((p) => p.sources?.map((step) => step.place) ?? [])).toEqual(['Summary!E7', 'Sheet1!C2', 'Sheet1!C3', 'Sheet1!C4', 'Sheet1!C5'])
+  const trace = (after?: string) =>
+    value(readSheet(reader, { what: 'trace', place: 'Summary!E7', after, limit: 2, role: 'owner' }))
+  const start = trace(),
+    middle = trace(start.next),
+    end = trace(middle.next)
+  expect([start, middle, end].flatMap((p) => p.sources?.map((step) => step.place) ?? [])).toEqual([
+    'Summary!E7',
+    'Sheet1!C2',
+    'Sheet1!C3',
+    'Sheet1!C4',
+    'Sheet1!C5',
+  ])
   expect(end.complete).toBe(true)
-  const untraced = value(readSheet(reader, { what: 'trace', only: 'no_source', place: 'Summary', after: undefined, limit: 50, role: 'owner' }))
+  const untraced = value(
+    readSheet(reader, {
+      what: 'trace',
+      only: 'no_source',
+      place: 'Summary',
+      after: undefined,
+      limit: 50,
+      role: 'owner',
+    }),
+  )
   expect(untraced.sources).toEqual([])
   book.dispose()
 })
@@ -130,7 +224,12 @@ it('S11 F02 refuses a native export when blank and literal blank labels cannot s
   value(book.edit([{ edit: 'setCells', at: 'Sheet1!A3', values: [['(blank)']] }, pivot]))
   expect(book.exportOffice()).toMatchObject({ refused: 'unsupported' })
   expect(value(book.pivots())[0]?.nativeProblem).toContain('blank')
-  value(book.edit([{ edit: 'setCells', at: 'Sheet1!A3', values: [['East']] }, { edit: 'setPivot', at: pivot.at }]))
+  value(
+    book.edit([
+      { edit: 'setCells', at: 'Sheet1!A3', values: [['East']] },
+      { edit: 'setPivot', at: pivot.at },
+    ]),
+  )
   expect(value(book.exportOffice()).bytes.length).toBeGreaterThan(0)
   book.dispose()
 })
@@ -140,16 +239,31 @@ it('S11 F02 reopens an editable pair, refreshes both, then removes each native d
   const bytes = value(book.exportOffice()).bytes
   const returned = value(workbooks.importOffice(bytes, 'Two.xlsx', host))
   expect(value(returned.pivots())).toHaveLength(2)
-  value(returned.edit([{ edit: 'setCells', at: 'Sheet1!C2', values: [[20]] }, { edit: 'setPivot', at: pivot.at }, { edit: 'setPivot', at: 'Summary!H2' }]))
+  value(
+    returned.edit([
+      { edit: 'setCells', at: 'Sheet1!C2', values: [[20]] },
+      { edit: 'setPivot', at: pivot.at },
+      { edit: 'setPivot', at: 'Summary!H2' },
+    ]),
+  )
   const second = value(workbooks.importOffice(value(returned.exportOffice()).bytes, 'Refreshed.xlsx', host))
   expect(value(second.pivots())).toHaveLength(2)
   expect(value(value(second.range('Summary!E7')).read()).cells[0]?.[0]?.value).toBe(44)
-  value(second.edit([{ edit: 'setPivot', at: pivot.at, remove: true }, { edit: 'setPivot', at: 'Summary!H2', remove: true }]))
+  value(
+    second.edit([
+      { edit: 'setPivot', at: pivot.at, remove: true },
+      { edit: 'setPivot', at: 'Summary!H2', remove: true },
+    ]),
+  )
   const none = OfficePackage.open(value(second.exportOffice()).bytes)
   expect(none.paths.filter((p) => p.startsWith('xl/pivot'))).toEqual([])
   expect(none.text('xl/workbook.xml')).not.toContain('pivotCaches')
-  const foreign = OfficePackage.open(bytes), path = 'xl/pivotTables/pivotTable1.xml'
-  foreign.setBytes(path, new TextEncoder().encode(foreign.text(path)?.replace('<location ', '<location custom="unowned" ')))
+  const foreign = OfficePackage.open(bytes),
+    path = 'xl/pivotTables/pivotTable1.xml'
+  foreign.setBytes(
+    path,
+    new TextEncoder().encode(foreign.text(path)?.replace('<location ', '<location custom="unowned" ')),
+  )
   const preserved = value(workbooks.importOffice(foreign.save(1), 'Foreign.xlsx', host))
   expect(value(preserved.pivots())).toEqual([])
   expect(preserved.edit([{ edit: 'setCells', at: 'Summary!C4', values: [[4]] }])).toMatchObject({ refused: 'pivot' })
@@ -160,13 +274,19 @@ it('S11 groups dates by year and quarter, orders by subtotal and keeps drill-thr
   const { book, host } = budget()
   value(book.edit([{ edit: 'setCells', at: 'Sheet1!B2', values: [[45292], [45383], [45412], [45658]] }]))
   value(book.edit([{ ...pivot, columnDates: 'quarter', rowOrder: 'largest' }]))
-  const amounts = () => value(value(book.range('Summary!B3:F7')).read()).cells.map((line) => line.map((cell) => cell.state === 'empty' ? null : cell.value))
+  const amounts = () =>
+    value(value(book.range('Summary!B3:F7')).read()).cells.map((line) =>
+      line.map((cell) => (cell.state === 'empty' ? null : cell.value)),
+    )
   expect(amounts()).toEqual([
     ['Region', '2024 Q1', '2024 Q2', '2025 Q1', 'Grand Total'],
-    ['East', null, 16, null, 16], ['(blank)', null, null, 8, 8], ['West', 5, null, null, 5], ['Grand Total', 5, 16, 8, 29],
+    ['East', null, 16, null, 16],
+    ['(blank)', null, null, 8, 8],
+    ['West', 5, null, null, 5],
+    ['Grand Total', 5, 16, 8, 29],
   ])
   expect(value(book.pivotRows('Summary!D4')).rows.map((row) => row.place)).toEqual(['Sheet1!C3', 'Sheet1!C4'])
-  expect(book.exportOffice()).toMatchObject({ refused: 'unsupported' })
+  expect(value(book.exportOffice())).toMatchObject({ ending: 'xlsx' })
   const restored = workbooks.open(value(book.save()), host)
   expect(value(restored.pivots())[0]).toMatchObject({ columnDates: 'quarter', rowOrder: 'largest', state: 'current' })
   value(book.edit([{ edit: 'setCells', at: 'Sheet1!C2', values: [[19]] }]))
@@ -182,14 +302,40 @@ it('S11 groups dates by year and quarter, orders by subtotal and keeps drill-thr
 })
 it('S11 L05 computes shares, cumulative sums and tied ranks after filtering and traces the operands of each result', () => {
   const { book, host } = budget()
-  value(book.edit([{ edit: 'setCells', at: 'Sheet1!A2', values: [['West', 'Q2', 16], ['East', 'Q1', 7], ['East', 'Q2', 9], ['North', 'Q1', 8]] }]))
-  const read = () => value(value(book.range('Summary!C4:E7')).read()).cells.map((line) => line.map((cell) => cell.state === 'empty' ? null : cell.value))
+  value(
+    book.edit([
+      {
+        edit: 'setCells',
+        at: 'Sheet1!A2',
+        values: [
+          ['West', 'Q2', 16],
+          ['East', 'Q1', 7],
+          ['East', 'Q2', 9],
+          ['North', 'Q1', 8],
+        ],
+      },
+    ]),
+  )
+  const read = () =>
+    value(value(book.range('Summary!C4:E7')).read()).cells.map((line) =>
+      line.map((cell) => (cell.state === 'empty' ? null : cell.value)),
+    )
   value(book.edit([{ ...pivot, showAs: 'rank' }]))
-  expect(read()).toEqual([[2, 2, 1], [1, null, 3], [null, 1, 1], [null, null, null]])
+  expect(read()).toEqual([
+    [2, 2, 1],
+    [1, null, 3],
+    [null, 1, 1],
+    [null, null, null],
+  ])
   expect(value(book.pivotRows('Summary!E4')).total).toBe(4)
   const change = { edit: 'setPivot', at: pivot.at } as const
   value(book.edit([{ ...change, showAs: 'runningTotal' }]))
-  expect(read()).toEqual([[7, 16, 16], [8, 8, 8], [null, 16, 16], [15, 40, 40]])
+  expect(read()).toEqual([
+    [7, 16, 16],
+    [8, 8, 8],
+    [null, 16, 16],
+    [15, 40, 40],
+  ])
   expect(value(book.pivotRows('Summary!D4')).rows.map((r) => r.place)).toEqual(['Sheet1!C3', 'Sheet1!C4'])
   value(book.edit([{ ...change, showAs: 'shareOfRow' }]))
   expect(read()[0]).toEqual([7 / 16, 9 / 16, 1])
@@ -200,10 +346,17 @@ it('S11 L05 computes shares, cumulative sums and tied ranks after filtering and 
   expect(read()[0]).toEqual([7 / 32, 9 / 32, 0.5])
   expect(value(book.pivotRows('Summary!C4')).total).toBe(3)
   const restored = workbooks.open(value(book.save()), host)
-  expect(value(restored.pivots())[0]).toMatchObject({ showAs: 'shareOfTotal', filter: { field: 'Region', members: ['East', 'WEST'] }, state: 'current' })
+  expect(value(restored.pivots())[0]).toMatchObject({
+    showAs: 'shareOfTotal',
+    filter: { field: 'Region', members: ['East', 'WEST'] },
+    state: 'current',
+  })
   expect(restored.exportOffice()).toMatchObject({ refused: 'unsupported' })
   value(book.edit([{ ...change, showAs: 'rank' }]))
-  expect(read().slice(0, 2)).toEqual([[1, 2, 1], [null, 1, 1]])
+  expect(read().slice(0, 2)).toEqual([
+    [1, 2, 1],
+    [null, 1, 1],
+  ])
   value(book.edit([{ ...change, showAs: 'value', filter: null }]))
   expect(read()[3]).toEqual([15, 25, 40])
   value(book.undo())
@@ -213,7 +366,20 @@ it('S11 L05 computes shares, cumulative sums and tied ranks after filtering and 
 })
 it('S11 compares typed members without converting text and handles zero denominators', () => {
   const { book } = budget()
-  value(book.edit([{ edit: 'setCells', at: 'Sheet1!A2', values: [[1, 'Q1', 5], ['1', 'Q1', 8], [1, 'Q2', -5], [null, 'Q1', 18]] }]))
+  value(
+    book.edit([
+      {
+        edit: 'setCells',
+        at: 'Sheet1!A2',
+        values: [
+          [1, 'Q1', 5],
+          ['1', 'Q1', 8],
+          [1, 'Q2', -5],
+          [null, 'Q1', 18],
+        ],
+      },
+    ]),
+  )
   value(book.edit([{ ...pivot, showAs: 'shareOfRow', filter: { field: 'Region', members: [1] } }]))
   expect(value(book.pivotRows('Summary!C4')).total).toBe(2)
   expect(value(value(book.range('Summary!C4')).read()).cells[0]?.[0]?.error).toBe('#DIV/0!')
@@ -226,10 +392,17 @@ it('S11 L05 narrows a date interval across a year boundary, includes the final a
   value(book.edit([{ ...pivot, columnDates: 'quarter', dateWindow: window }]))
   expect(value(book.pivotRows('Summary!E5')).rows.map((row) => row.place)).toEqual(['Sheet1!C3', 'Sheet1!C4'])
   expect(value(value(book.range('Summary!E5')).read()).cells[0]?.[0]?.value).toBe(16)
-  value(book.edit([{ edit: 'setCells', at: 'Sheet1!B1', values: [['Date']] }, { edit: 'setPivot', at: pivot.at }]))
+  value(
+    book.edit([
+      { edit: 'setCells', at: 'Sheet1!B1', values: [['Date']] },
+      { edit: 'setPivot', at: pivot.at },
+    ]),
+  )
   const again = workbooks.open(value(book.save()), host)
   expect(value(again.pivots())[0]?.dateWindow).toEqual({ ...window, field: 'Date' })
-  expect(again.edit([{ edit: 'setPivot', at: pivot.at, dateWindow: { ...window, field: 'Date', from: '2025-01-02' } }])).toMatchObject({ refused: 'invalid' })
+  expect(
+    again.edit([{ edit: 'setPivot', at: pivot.at, dateWindow: { ...window, field: 'Date', from: '2025-01-02' } }]),
+  ).toMatchObject({ refused: 'invalid' })
   value(again.edit([{ edit: 'setPivot', at: pivot.at, dateWindow: null }]))
   expect(value(again.pivotRows('Summary!E7')).total).toBe(4)
   value(again.undo())
@@ -240,12 +413,30 @@ it('S11 L05 narrows a date interval across a year boundary, includes the final a
 it('S11 S13 shares a selection across sheets and a range chart through refresh, undo, reopen and clear', () => {
   const { book, host } = budget()
   const at = 'Sheet1!F1'
-  value(book.edit([{ edit: 'setCells', at: 'Sheet1!A2', values: [['West', 'Q2', 5], ['East', 'Q1', 7], ['East', 'Q2', 9], ['West', 'Q1', 8]] }]))
+  value(
+    book.edit([
+      {
+        edit: 'setCells',
+        at: 'Sheet1!A2',
+        values: [
+          ['West', 'Q2', 5],
+          ['East', 'Q1', 7],
+          ['East', 'Q2', 9],
+          ['West', 'Q1', 8],
+        ],
+      },
+    ]),
+  )
   value(book.edit([pivot, { ...pivot, at, aggregate: 'count', filtersFrom: pivot.at }]))
-  value(book.edit([{ edit: 'addChart', on: 'Summary!B10', kind: 'column', title: 'Sales', data: { range: 'Summary!B3:D5' } }]))
+  value(
+    book.edit([
+      { edit: 'addChart', on: 'Summary!B10', kind: 'column', title: 'Sales', data: { range: 'Summary!B3:D5' } },
+    ]),
+  )
   const chart = () => {
     const reader = openSnapshot(value(book.save()))
-    const entries = (place?: string) => value(readSheet(reader, { what: 'outline', place, role: 'owner', limit: 50, after: undefined })).outline
+    const entries = (place?: string) =>
+      value(readSheet(reader, { what: 'outline', place, role: 'owner', limit: 50, after: undefined })).outline
     return entries(entries()?.find((item) => item.title.startsWith('Chart '))?.id)?.[0]?.title
   }
   const total = () => value(value(book.range('Sheet1!I4')).read()).cells[0]?.[0]?.value
@@ -257,7 +448,11 @@ it('S11 S13 shares a selection across sheets and a range chart through refresh, 
   expect(total()).toBe(2)
   expect(value(book.pivotRows('Sheet1!I4')).rows.map((row) => row.place)).toEqual(['Sheet1!C2', 'Sheet1!C5'])
   const again = workbooks.open(value(book.save()), host)
-  expect(value(again.pivots()).find((item) => item.at === at)).toMatchObject({ filtersFrom: pivot.at, filter: change.filter, state: 'current' })
+  expect(value(again.pivots()).find((item) => item.at === at)).toMatchObject({
+    filtersFrom: pivot.at,
+    filter: change.filter,
+    state: 'current',
+  })
   expect(again.edit([{ edit: 'setPivot', at: pivot.at, remove: true }])).toMatchObject({ refused: 'in_the_way' })
   expect(again.edit([{ edit: 'setPivot', at: pivot.at, filtersFrom: at }])).toMatchObject({ refused: 'invalid' })
   expect(again.edit([{ edit: 'setPivot', at, filter: null }])).toMatchObject({ refused: 'invalid' })
@@ -282,12 +477,36 @@ it('S11 L05 calculates per row or independently over each subtotal and traces bo
   const expression = { name: 'Margin', scope: 'group' as const, formula: '([Sales]-[Cost])/[Sales]' }
   const update = { edit: 'setPivot' as const, at: pivot.at }
   value(book.edit([{ ...pivot, expression }]))
-  const amounts = () => value(value(book.range('Summary!C4:E7')).read()).cells.map((line) => line.map((cell) => cell.value ?? null))
-  expect(amounts()).toEqual([[7 / 16, null, 7 / 16], [null, 2 / 5, 2 / 5], [null, 4 / 8, 4 / 8], [7 / 16, 6 / 13, 13 / 29]])
-  const trace = value(readSheet(openSnapshot(value(book.save())), { what: 'trace', place: 'Summary!C4', after: undefined, limit: 20, role: 'owner' }))
-  expect(trace.sources?.map((item) => item.place)).toEqual(['Summary!C4', 'Sheet1!C3', 'Sheet1!D3', 'Sheet1!C4', 'Sheet1!D4'])
-  expect(book.edit([{ ...update, expression: { ...expression, formula: '[Margin]*2' } }])).toMatchObject({ refused: 'invalid' })
-  expect(book.edit([{ ...update, expression: { ...expression, formula: 'SUM(A1:A4)' } }])).toMatchObject({ refused: 'invalid' })
+  const amounts = () =>
+    value(value(book.range('Summary!C4:E7')).read()).cells.map((line) => line.map((cell) => cell.value ?? null))
+  expect(amounts()).toEqual([
+    [7 / 16, null, 7 / 16],
+    [null, 2 / 5, 2 / 5],
+    [null, 4 / 8, 4 / 8],
+    [7 / 16, 6 / 13, 13 / 29],
+  ])
+  const trace = value(
+    readSheet(openSnapshot(value(book.save())), {
+      what: 'trace',
+      place: 'Summary!C4',
+      after: undefined,
+      limit: 20,
+      role: 'owner',
+    }),
+  )
+  expect(trace.sources?.map((item) => item.place)).toEqual([
+    'Summary!C4',
+    'Sheet1!C3',
+    'Sheet1!D3',
+    'Sheet1!C4',
+    'Sheet1!D4',
+  ])
+  expect(book.edit([{ ...update, expression: { ...expression, formula: '[Margin]*2' } }])).toMatchObject({
+    refused: 'invalid',
+  })
+  expect(book.edit([{ ...update, expression: { ...expression, formula: 'SUM(A1:A4)' } }])).toMatchObject({
+    refused: 'invalid',
+  })
   value(book.edit([{ ...update, expression: { ...expression, scope: 'row' } }]))
   expect(amounts()[0]?.[0]).toBeCloseTo(5 / 7 + 2 / 9)
   expect(amounts()[3]?.[2]).toBeCloseTo(5 / 7 + 2 / 9 + 2 / 5 + 4 / 8)
@@ -307,12 +526,35 @@ it('S11 L05 calculates per row or independently over each subtotal and traces bo
 })
 it('S11 S13 resizes a chart across changing pivot series and categories without plotting totals', () => {
   const { book, host } = budget()
-  value(book.edit([pivot, { edit: 'addChart', name: 'Trend', on: 'Summary!H1', kind: 'column', title: 'Sales', data: { range: 'Summary!B3:D6' } }]))
+  value(
+    book.edit([
+      pivot,
+      {
+        edit: 'addChart',
+        name: 'Trend',
+        on: 'Summary!H1',
+        kind: 'column',
+        title: 'Sales',
+        data: { range: 'Summary!B3:D6' },
+      },
+    ]),
+  )
   const refresh = { edit: 'setPivot' as const, at: pivot.at }
   value(book.edit([{ ...refresh, chart: 'Summary!Trend' }]))
-  const title = (current: typeof book) => value(readSheet(openSnapshot(value(current.save())), { what: 'outline', place: 'Summary!Trend', role: 'owner', limit: 10, after: undefined })).outline?.[0]?.title
+  const title = (current: typeof book) =>
+    value(
+      readSheet(openSnapshot(value(current.save())), {
+        what: 'outline',
+        place: 'Summary!Trend',
+        role: 'owner',
+        limit: 10,
+        after: undefined,
+      }),
+    ).outline?.[0]?.title
   expect(book.edit([{ edit: 'deleteShapes', shapes: ['Summary!Trend'] }])).toMatchObject({ refused: 'not_allowed' })
-  expect(book.edit([{ edit: 'setChartData', chart: 'Summary!Trend', data: { range: 'Summary!B3:C4' } }])).toMatchObject({ refused: 'invalid' })
+  expect(book.edit([{ edit: 'setChartData', chart: 'Summary!Trend', data: { range: 'Summary!B3:C4' } }])).toMatchObject(
+    { refused: 'invalid' },
+  )
   expect(book.edit([{ ...pivot, at: 'Summary!B11', chart: 'Summary!Trend' }])).toMatchObject({ refused: 'invalid' })
   const before = title(book)
   expect(before).toContain('West |')
@@ -329,7 +571,12 @@ it('S11 S13 resizes a chart across changing pivot series and categories without 
   for (const absent of ['West', 'Q2', 'Grand Total', '(blank)']) expect(narrowed).not.toContain(absent)
   const again = workbooks.open(value(book.save()), host)
   expect(value(again.pivots())[0]?.chart).toBe('Summary!Trend')
-  value(again.edit([{ edit: 'setCells', at: 'Sheet1!A6', values: [['North', 'Q3', 23]] }, { ...refresh, filter: null }]))
+  value(
+    again.edit([
+      { edit: 'setCells', at: 'Sheet1!A6', values: [['North', 'Q3', 23]] },
+      { ...refresh, filter: null },
+    ]),
+  )
   const after = title(again)
   expect(after).toContain('North |')
   expect(after).toContain('Q3')
@@ -349,10 +596,12 @@ it('S11 S13 resizes a chart across changing pivot series and categories without 
 
 it('S18 S11 refuses all linked outputs when a second sheet disallows pivot changes', () => {
   const { book } = budget()
-  const at = 'Sheet1!F1', change = { edit: 'setPivot' as const, at: pivot.at, filter: { field: 'Region', members: ['West'] } }
+  const at = 'Sheet1!F1',
+    change = { edit: 'setPivot' as const, at: pivot.at, filter: { field: 'Region', members: ['West'] } }
   value(book.edit([pivot, { ...pivot, at, aggregate: 'count', filtersFrom: pivot.at }]))
   value(book.edit([{ edit: 'protectSheet', sheet: 'Sheet1', on: true, editable: 'Sheet1!F1:M12' }]))
-  const before = value(book.pivots()), revision = book.revision
+  const before = value(book.pivots()),
+    revision = book.revision
   expect(book.edit([change])).toHaveProperty('refused', 'not_allowed')
   expect(value(book.pivots())).toEqual(before)
   expect(book.revision).toBe(revision)
@@ -362,7 +611,8 @@ it('S18 S11 refuses all linked outputs when a second sheet disallows pivot chang
 })
 
 it('S11 moves overlapping and cross-sheet reports with their filter consumers and rolls back collisions', () => {
-  const { book, host } = budget(), at = 'Sheet1!F1'
+  const { book, host } = budget(),
+    at = 'Sheet1!F1'
   value(book.edit([pivot, { ...pivot, at, aggregate: 'count', filtersFrom: pivot.at }]))
   const move = { edit: 'setPivot' as const, at: pivot.at, moveTo: 'Summary!C3' }
   value(book.edit([move]))
@@ -370,7 +620,8 @@ it('S11 moves overlapping and cross-sheet reports with their filter consumers an
   expect(cell('Summary!B2')).toEqual({ state: 'empty' })
   expect(cell('Summary!F8')?.value).toBe(29)
   expect(value(book.pivots()).find((p) => p.at === at)?.filtersFrom).toBe(move.moveTo)
-  const change = { ...move, at: move.moveTo, moveTo: 'Sheet1!A2' }, before = book.revision
+  const change = { ...move, at: move.moveTo, moveTo: 'Sheet1!A2' },
+    before = book.revision
   expect(book.edit([change])).toHaveProperty('refused')
   expect(book.revision).toBe(before)
   expect(cell('Summary!F8')?.value).toBe(29)

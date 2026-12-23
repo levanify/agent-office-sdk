@@ -1,1 +1,1 @@
-export const editCounts = { spreadsheet: 80, deck: 71, document: 69 } as const
+export const editCounts = { spreadsheet: 80, deck: 72, document: 69 } as const

@@ -1,6 +1,7 @@
+import { faultsInWords, faultsOfFile } from '@office/ooxml'
 import { capture, closeOwn, type Desk, mayGoOn, type Outcome, says, type Window } from './drive.ts'
 import { programs, type Program } from './programs.data.ts'
-import { shownIn, type Specimen } from './specimen.ts'
+import { shownIn, type Specimen, unlocked } from './specimen.ts'
 import { sha } from './digest.ts'
 import type { Capture, Store } from './store.ts'
 
@@ -36,42 +37,79 @@ export const inOrder = (all: readonly Specimen[]): readonly (readonly [Program, 
     ),
   )
 
+async function structureFaults(specimen: Specimen, bytes: Uint8Array): Promise<string> {
+  if (specimen.trap === 'damaged file' || specimen.ending !== undefined) return ''
+  return faultsInWords(faultsOfFile(await unlocked(specimen, bytes)))
+}
+
+interface Captured {
+  readonly captures: ReadonlyMap<string, Capture>
+  readonly stopped: readonly Stopped[]
+}
 export async function captureAll(
   desk: Desk,
   store: Store,
   all: readonly Specimen[],
-  { each, patience }: Limits,
-  { say }: Told,
-): Promise<{ readonly captures: ReadonlyMap<string, Capture>; readonly stopped: readonly Stopped[] }> {
+  limits: Limits,
+  told: Told,
+): Promise<Captured> {
   const captures = new Map<string, Capture>(),
     stopped: Stopped[] = []
   for (const [program, own] of inOrder(all)) {
-    for (const specimen of own) {
-      const bytes = specimen.make(),
-        input = sha(bytes),
-        done = store.current(specimen, input),
-        place = program + '/' + specimen.name
-      if (done !== undefined) {
-        captures.set(place, done)
-        continue
-      }
-      const blocked = blockedBy(desk, program)
-      if (blocked !== undefined) {
-        stopped.push(blocked)
-        say(blocked.why)
-        break
-      }
-      const papers = store.papers(program)
-      closeOwn(desk, program, papers)
-      store.lay(program, papers, bytes)
-      const outcome = await capture(desk, { program, papers, asked: shownIn(specimen), limit: each, patience })
-      const kept = store.keep(specimen, input, papers, outcome)
-      captures.set(place, kept)
-      say(place + ': ' + says(program, kept.outcome))
-      if (!mayGoOn(outcome)) {
-        stopped.push({ program, why: says(program, outcome) })
-        break
-      }
+    if (own.length === 0) continue
+    const one = await store.alone(program, () => captureEach(desk, store, [program, own], limits, told))
+    for (const [place, capture] of one.captures) captures.set(place, capture)
+    stopped.push(...one.stopped)
+  }
+  return { captures, stopped }
+}
+async function captureEach(
+  desk: Desk,
+  store: Store,
+  [program, own]: readonly [Program, readonly Specimen[]],
+  { each, patience }: Limits,
+  { say }: Told,
+): Promise<Captured> {
+  const captures = new Map<string, Capture>(),
+    stopped: Stopped[] = []
+  for (const specimen of own) {
+    const bytes = specimen.make(),
+      input = sha(bytes),
+      done = store.current(specimen, input),
+      place = program + '/' + specimen.name
+    if (done !== undefined) {
+      captures.set(place, done)
+      continue
+    }
+    const blocked = blockedBy(desk, program)
+    if (blocked !== undefined) {
+      stopped.push(blocked)
+      say(blocked.why)
+      break
+    }
+    const faults = await structureFaults(specimen, bytes)
+    if (faults !== '') {
+      const why = place + ' was not opened: ' + faults
+      stopped.push({ program, why })
+      say(why)
+      continue
+    }
+    const papers = store.papers(program, specimen.ending)
+    closeOwn(desk, program, papers)
+    store.lay(program, papers, bytes)
+    const outcome = await capture(desk, {
+      program,
+      papers,
+      asked: { key: specimen.password ?? '', shown: shownIn(specimen) },
+      limit: each,
+      patience,
+    })
+    const kept = store.keep(specimen, input, papers, outcome)
+    captures.set(place, kept)
+    say(place + ': ' + says(program, kept.outcome))
+    if (!mayGoOn(outcome)) {
+      stopped.push({ program, why: says(program, outcome) })
+      break
     }
   }
   return { captures, stopped }
@@ -83,15 +121,15 @@ export interface Asked extends Limits {
 export async function askForAccess(
   desk: Desk,
   store: Store,
-  program: Program,
-  bytes: Uint8Array,
+  { program, ending, make }: Pick<Specimen, 'program' | 'ending' | 'make'>,
   { each, patience, person }: Asked,
   { say }: Told,
 ): Promise<'ready' | 'nobody answered' | Outcome> {
-  const papers = store.papers(program)
+  const papers = store.papers(program, ending),
+    bytes = make()
   closeOwn(desk, program, papers)
   store.lay(program, papers, bytes)
-  const running = desk.start(program, papers, []),
+  const running = desk.start(program, papers, { key: '', shown: [] }),
     began = desk.now()
   let shown = ''
   for (;;) {
@@ -110,6 +148,6 @@ export async function askForAccess(
     await desk.pause(500)
   }
   store.lay(program, papers, bytes)
-  const again = await capture(desk, { program, papers, asked: [], limit: each, patience })
+  const again = await capture(desk, { program, papers, asked: { key: '', shown: [] }, limit: each, patience })
   return again.kind === 'saved' ? 'ready' : again
 }

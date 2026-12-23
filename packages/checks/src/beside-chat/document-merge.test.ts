@@ -35,7 +35,7 @@ it('W01 merges pasted recipients in the document editor, names the refused rows 
       'Cleo\t7\t\tBook',
     ]
     await paste.fill(lines.join('\n'))
-    await dialog.getByLabel('File names from', { exact: true }).selectOption('client')
+    await dialog.getByLabel('File names from').selectOption('client')
     expect(await dialog.innerText()).toContain('3 recipients')
     await button('Make files').click()
     const ready = dialog.getByRole('link', { name: 'Download 2 files', exact: true })

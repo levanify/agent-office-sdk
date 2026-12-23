@@ -1,7 +1,7 @@
 import type { Sheet } from '../model/workbook.ts'
 import { badXls } from './xls-container.ts'
 import { LegacyLines } from './xls-dimensions.ts'
-import { records, type Biff } from './xls-records.ts'
+import { formulaRecords, records, type Biff } from './xls-records.ts'
 
 interface Group {
   readonly firstRow: number
@@ -49,7 +49,7 @@ export function worksheetLayout(
         badXls('Invalid shared formula definition.')
       groups.set(key, group)
     } else lines.take(type, body)
-    anchor = type === 6 ? body : undefined
+    anchor = formulaRecords.has(type) ? body : undefined
   }
   lines.finish()
   return (body: Biff, row: number, column: number): Uint8Array | undefined => {

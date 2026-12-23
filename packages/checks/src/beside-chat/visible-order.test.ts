@@ -64,7 +64,9 @@ it('S12 S13 S08 sorts and filters by the displayed style while retaining a manua
     const menu = page.getByRole('dialog', { name: 'Filter' })
     const open = async () => {
       await toCell(page, 'A1')
-      await page.keyboard.press('Alt+ArrowDown')
+      const sheet = await page.locator('.ao-grid-scroll').boundingBox()
+      if (sheet === null) throw new Error('No sheet on the page')
+      await page.mouse.click(sheet.x + 88, sheet.y + 32, { delay: 300 })
       await menu.waitFor({ timeout: 8000 })
     }
     await open()

@@ -11,6 +11,10 @@ export interface Papers {
   readonly saved: string
   readonly printed: string
 }
+export interface Asking {
+  readonly key: string
+  readonly shown: readonly string[]
+}
 export interface Ended {
   readonly code: number
   readonly out: string
@@ -23,7 +27,7 @@ export interface Running {
 export interface Desk {
   readonly windows: (program: Program) => readonly Window[]
   readonly openNames: (program: Program) => readonly string[]
-  readonly start: (program: Program, papers: Papers, asked: readonly string[]) => Running
+  readonly start: (program: Program, papers: Papers, asked: Asking) => Running
   readonly close: (program: Program, name: string) => void
   readonly now: () => number
   readonly pause: (milliseconds: number) => Promise<void>
@@ -54,7 +58,7 @@ export function readRecords(out: string): Readonly<Record<string, string>> {
 export interface Ask {
   readonly program: Program
   readonly papers: Papers
-  readonly asked: readonly string[]
+  readonly asked: Asking
   readonly limit: number
   readonly patience: number
 }

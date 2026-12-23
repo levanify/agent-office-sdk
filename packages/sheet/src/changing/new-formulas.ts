@@ -1,10 +1,11 @@
 import { refuse, type RawEdit, type Refusal } from '@office/core'
 import { calledIn, type NotKnown } from '../calculator/error-flow.ts'
+import { whyExcelCannotLoad } from '../calculator/excel-loads.ts'
 import type { Formula } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 
-export type RefusesFormula = (formula: Formula, home: SheetId) => Refusal<'unsupported'> | undefined
+export type RefusesFormula = (formula: Formula, home: SheetId) => Refusal<'invalid' | 'unsupported'> | undefined
 function comingIn(later: readonly RawEdit[] | undefined): ReadonlySet<string> {
   return new Set(
     (later ?? []).flatMap((edit) =>
@@ -30,6 +31,8 @@ function whyNot(book: WorkbookReader, { kind, name }: NotKnown): string {
 export function refusingFormulas(book: WorkbookReader, later?: readonly RawEdit[], defining?: string): RefusesFormula {
   const coming = comingIn(later)
   return (formula, home) => {
+    const slip = whyExcelCannotLoad(formula)
+    if (slip !== undefined) return refuse('invalid', slip)
     const no = calledIn(formula, book, home, defining).flatMap((called) =>
       called.kind === 'function' || (called.kind !== 'other workbook' && coming.has(called.name.toLowerCase()))
         ? []
