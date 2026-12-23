@@ -198,6 +198,7 @@ export const places = [
     'layout',
     'pictures',
   ]),
+  place('packages/draw/src/movie/*', 'writing a movie file from its pictures and sound', 'anywhere', []),
   place('packages/draw/src/paint/*', 'putting drawing instructions and pictures on a canvas', 'anywhere', [
     'model',
     'fonts',
@@ -260,7 +261,7 @@ export const places = [
     'packages/draw/src/editor/hooks/*',
     'the only code that touches the page itself',
     'browser',
-    ['model', 'layout', 'fonts', 'pictures', 'paint'],
+    ['model', 'layout', 'fonts', 'movie', 'pictures', 'paint'],
     { page: true },
   ),
   place(

@@ -99,7 +99,7 @@ export class BuildPlayback {
   readonly seek = (at: number): void => {
     this.#stop?.()
     this.#stop = undefined
-    this.#at = Math.max(0, Math.min(this.length, Math.round(at)))
+    this.#at = Math.max(-(this.#arrival?.duration ?? 0), Math.min(this.length, Math.round(at)))
     this.#changed()
   }
   readonly play = (): void => {

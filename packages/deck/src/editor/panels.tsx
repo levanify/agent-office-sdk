@@ -4,6 +4,7 @@ import { TableStylePanel } from './table-style-panel.tsx'
 import { TableGridPanel } from './table-grid-panel.tsx'
 import { InsertModelView, ModelViewPanel } from './model-view-panel.tsx'
 import { MediaPanel } from './media-panel.tsx'
+import { MoviePanel } from './movie-panel.tsx'
 import { ObjectPanel } from './object-panel.tsx'
 import { BuildPanel } from './build-panel.tsx'
 import { NavigationPanel } from './navigation-panel.tsx'
@@ -49,6 +50,7 @@ function Format({ view }: Open): ReactNode {
         <MediaPanel view={view} />
         <ObjectPanel view={view} />
         <BuildPanel view={view} />
+        <MoviePanel view={view} />
       </>
     )
   if (shapes.length > 1)
