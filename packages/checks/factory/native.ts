@@ -160,9 +160,12 @@ async function run(): Promise<number> {
 }
 function receipts(): number {
   if (git('status', '--porcelain') !== '') throw new Error('Commit first. A receipt names the exact build')
+  if (values.program !== undefined || values.only !== undefined)
+    throw new Error('Receipts need every file of a feature. Leave out --program and --only')
   const { proven } = compare(),
-    files = receiptsFor(git('rev-parse', 'HEAD'), proven)
+    { files, withheld } = receiptsFor(git('rev-parse', 'HEAD'), specimens, proven)
   writeReceipts(root, files)
+  for (const why of withheld) say('NO RECEIPT ' + why)
   say(files.size / 2 + ' receipts written')
   return 0
 }
