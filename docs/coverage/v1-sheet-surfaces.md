@@ -1,10 +1,14 @@
-# SH-08, SH-11, SH-13, SH-14, SH-26, SH-28 and SH-30 · Behaviour completed for version 1
+# SH-08, SH-10, SH-11, SH-13, SH-14, SH-26, SH-28 and SH-30 · Behaviour completed for version 1
 
 The [audit](v1-sheet-audit.md) says what was missing. Each part below names the rule that the first failing test states.
 
 ## SH-08 · Direction of a series
 
 A series that goes on from a single cell counts away from it in the direction of the fill. Down and right add one. Up and left take one away, for numbers, dates, months, weekdays, quarters and numbered names. Two or more seeds keep their own step in either direction. A date crosses a month end by the calendar.
+
+## SH-10 · Whole characters
+
+`setTextStyle` begins and ends between two characters as a reader sees them. A letter with a combining accent, a family of joined emoji, an emoji with a skin tone and a flag are each one character. A range that begins or ends inside one is refused as `invalid`, and the cell stays as it was.
 
 ## SH-11 and SH-13 · Alignment and text direction in the cell inspection
 
