@@ -1,4 +1,4 @@
-import { isRefusal } from '@office/core'
+import { Address, Amount, ArtifactId, isRefusal, type LinkedRange } from '@office/core'
 import { attribute, child, childrenOf, element, elementsOf, textOf, writeXml, type Element } from '@office/ooxml'
 import { readFile } from 'node:fs/promises'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -121,6 +121,16 @@ function drawn(xml: Element) {
     }),
   }
 }
+const linkedColumn = (address: string, values: readonly number[]): LinkedRange => ({
+  artifact: ArtifactId.parse('a_1'),
+  address: Address.parse(address),
+  revision: 1,
+  mark: 'one',
+  format: undefined,
+  rows: values.map((value) => [{ kind: 'number', number: Amount.parse(value) }]),
+  shown: values.map((value) => [String(value)]),
+  old: false,
+})
 const names = (group: Element | undefined): readonly string[] =>
   childrenOf(group, 'c:ser').map((s) => textOf(child(child(child(s, 'c:tx'), 'c:strRef'), 'c:strCache')).trim())
 
@@ -303,7 +313,7 @@ describe('stock charts', () => {
             : [e],
         ),
       }))
-    expect(openChart({ xml: volume })).toMatchObject({ kind: 'kept', why: expect.stringContaining('volume') })
+    expect(saysOf(volume).kind).toContain('volume')
   })
   it('H01 opens a stock chart whose cells hold an impossible day, and says which day [cap:SH-55]', () => {
     const xml = within(xmlOf(made('candlestick')), 'c:v', (v) => (textOf(v) === '109' ? { ...v, children: ['90'] } : v))
@@ -323,5 +333,46 @@ describe('stock charts', () => {
     const back = isRefusal(done) ? done : putChartBack.confirm(shelf, done.recorded)
     if (!isRefusal(back)) back.run(shelf)
     expect(writeXml(xmlOf(shelf), false)).toBe(before)
+  })
+  it('H15 follows new dates without losing a day, and keeps an axis of words that leaves weekends out [cap:SH-55]', () => {
+    const dated = (labels: readonly number[]): object => ({ ...four, labels, labelFormat: 'd mmm yyyy' }),
+      shelf = made('candlestick', dated([46_023, 46_054, 46_082]))
+    expect(run(shelf, setChartData, { data: dated([46_027, 46_028, 46_029]) })).toBeUndefined()
+    expect(new Set(drawn(xmlOf(shelf)).wicks.map((w) => Math.round(w.x))).size).toBe(3)
+    const words = made('candlestick')
+    expect(run(words, setChartData, { data: dated([46_024, 46_027, 46_028]) })).toBeUndefined()
+    const [a = 0, b = 0, c = 0] = drawn(xmlOf(words)).wicks.map((w) => w.x)
+    expect(b - a).toBeCloseTo(c - b, 3)
+  })
+  it('H12 ties each linked column to the price that it holds, whatever order they come in [cap:SH-55]', () => {
+    const shelf = made('candlestick', {
+        labels: days,
+        series: four.series.map((s, i) => ({ ...s, name: `Price ${i + 1}` })),
+      }),
+      columns = new Map(four.series.map((s) => [`Prices!${s.name}`, s.values])),
+      ready = setChartData.prepare(
+        shelf,
+        {
+          chart: shelf.names[0] ?? '',
+          data: {
+            artifact: 'a_1',
+            labels: days,
+            series: [close, low, open, high].map(({ name }) => ({ name, values: `Prices!${name}` })),
+          },
+        },
+        shelfContext((_, address) => linkedColumn(address, columns.get(address) ?? [])),
+      )
+    if (!isRefusal(ready)) ready.run(shelf)
+    expect(isRefusal(ready) ? ready.message : '').toBe('')
+    expect(saysOf(xmlOf(shelf)).rows[0]).toEqual(['Mon', '100', '110', '98', '108'])
+    const fed = shelf.margin.links.map((link) => [link.address, link.feeds?.series[0]])
+    expect(new Map(fed.map(([address, number]) => [address, number]))).toEqual(
+      new Map([
+        ['Prices!Open', 0],
+        ['Prices!High', 1],
+        ['Prices!Low', 2],
+        ['Prices!Close', 3],
+      ]),
+    )
   })
 })
