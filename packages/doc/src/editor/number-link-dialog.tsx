@@ -34,6 +34,7 @@ export function NumberLinkDialog({ view }: Open): ReactNode {
     <Question
       title="Put in a number from a spreadsheet"
       onLeave={leave}
+      stays={waits}
       buttons={
         <>
           <Press says="Cancel" look="plain" off={waits} onPress={leave} />

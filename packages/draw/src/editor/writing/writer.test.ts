@@ -9,9 +9,11 @@ class Page implements WritingHost {
   readonly #lines = new Map([['a', 'The margin fell'], ['b', 'and rose'], ['c', 'again in May']])
   readonly #told: string[] = []
   #refuses = false
+  #kept: readonly { readonly words: string | undefined; readonly over: string }[] = []
   readonly writer: Writer = new Writer(this, at('a', 0))
   get told(): readonly string[] { return this.#told }
   get lines(): ReadonlyMap<string, string> { return this.#lines }
+  get kept() { return this.#kept }
   readonly refuse = (): void => { this.#refuses = true }
   readonly text = (): WrittenText => {
     const ids = [...this.#lines.keys()]
@@ -30,8 +32,9 @@ class Page implements WritingHost {
   readonly ends = (): void => { this.#told.push('ends') }
   readonly waits = (): boolean => false
   readonly fitted = (): void => { this.#told.push('fitted') }
-  readonly write = ({ from, to }: Stretch, text: string): Spot | undefined => {
+  readonly write = ({ from, to }: Stretch, text: string, typed?: { readonly over: Stretch; readonly text: string }): Spot | undefined => {
     this.#told.push(`writes "${text}"`)
+    this.#kept = [...this.#kept, { words: typed?.text, over: typed === undefined ? '' : (this.#lines.get(typed.over.from.block) ?? '').slice(typed.over.from.at, typed.over.to.at) }]
     if (this.#refuses) return undefined
     const start = (this.#lines.get(from.block) ?? '').slice(0, from.at), end = (this.#lines.get(to.block) ?? '').slice(to.at), ids = [...this.#lines.keys()]
     this.set(from.block, start + text + end)
@@ -53,7 +56,7 @@ class Page implements WritingHost {
   readonly changed = (): void => undefined
   readonly set = (block: string, text: string): void => { this.#lines.set(block, text) }
   readonly others = (block: string, text: string | undefined): void => { if (text === undefined) this.#lines.delete(block); else this.set(block, text); this.writer.fileChanged() }
-  readonly type = (text: string): void => { const { head } = this.writer.state; this.writer.send({ kind: 'type', typed: { block: head.block, from: head.at, to: head.at, shown: this.writer.text.textOf(head.block) ?? '', text, caret: head.at + text.length, composing: undefined } }) }
+  readonly type = (text: string): void => { const { from, to } = this.writer.over; this.writer.send({ kind: 'type', typed: { block: from.block, from: from.at, to: to.at, shown: this.writer.text.textOf(from.block) ?? '', text, caret: from.at + text.length, composing: undefined } }) }
 }
 
 describe('what is being typed', () => {
@@ -93,6 +96,42 @@ describe('what is being typed', () => {
     writer.composeBegan()
     expect(page.told).toEqual([])
     expect(writer.words).toBe('margin fell\nand rose\nagain')
+  })
+})
+describe('what is kept of typed words that may be refused', () => {
+  const smile = '\u{1F600}', wink = '\u{1F609}', knight = '\u{1FA00}', acute = '\u0301'
+  it.each([
+    ['letters shared at the end', 'one', 'mine', 'mi'],
+    ['letters shared at the start', 'one', 'only', 'ly'],
+    ['letters shared at both ends', 'margin', 'maiden', 'ide'],
+    ['a shorter word that only takes letters away', 'one', 'on', ''],
+    ['a character whose first half is shared', `a${smile}b`, `a${wink}b`, wink],
+    ['a character whose second half is shared', `a${smile}b`, `a${knight}b`, knight],
+    ['an accent that is shared', `e${acute}`, `a${acute}`, `a${acute}`],
+    ['a letter that only gets an accent', 'e', `e${acute}`, `e${acute}`],
+  ])('W08 L05 changes only whole letters that differ, and passes on every letter typed: %s [cap:DO-01]', (_, old, typed, changed) => {
+    const page = new Page(), { writer } = page
+    page.set('a', old)
+    writer.choose(at('a', 0), at('a', old.length))
+    page.type(typed)
+    writer.settle()
+    expect(page.told).toEqual(['begins a', `writes "${changed}"`, 'ends'])
+    expect(page.lines.get('a')).toBe(typed)
+    expect(page.kept).toEqual([{ words: typed, over: old }])
+  })
+  it('W08 changes nothing when the same word is typed again [cap:DO-01]', () => {
+    const page = new Page(), { writer } = page
+    writer.choose(at('a', 4), at('a', 10))
+    page.type('margin')
+    writer.settle()
+    expect(page.told).toEqual(['begins a', 'ends'])
+    expect(page.lines.get('a')).toBe('The margin fell')
+  })
+  it('W08 L05 passes on words that are pasted or typed over several paragraphs as they are [cap:DO-01]', () => {
+    const page = new Page(), { writer } = page
+    writer.choose(at('b', 4), at('b', 8))
+    writer.write('rise')
+    expect(page.kept).toEqual([{ words: 'rise', over: 'rose' }])
   })
 })
 describe('the clipboard answers later', () => {

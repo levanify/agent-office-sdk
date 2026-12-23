@@ -2,6 +2,7 @@ import { child, type Element } from '@office/ooxml'
 import type { Section } from '../model/flow.ts'
 import { mirroredMargins, pageShape, type PageShape } from '../model/measures.ts'
 import { numberText } from '../model/number-text.ts'
+import { evenPages } from '../model/section-changes.ts'
 import { valueOf, wholeOf } from '../model/tree.ts'
 import type { DocReader } from '../model/doc.ts'
 import { fillColumn, hasText, isEmpty, type Column, type Filled, type Queue } from './fill-column.ts'
@@ -134,7 +135,8 @@ function fillPage(queue: Queue, { shape, room, fresh, gap, later, balanced }: Pa
 export function* paginate({ doc, memory, stripsFor, edges, notes }: Plan): Generator<LaidPage, undefined> {
   const lines = new BodyLines(doc, memory.cache)
   const { sections } = doc,
-    mirror = mirroredMargins(doc)
+    mirror = mirroredMargins(doc),
+    inPairs = mirror || evenPages(doc)
   let open: Open | undefined,
     last = 0,
     physical = 0,
@@ -172,11 +174,12 @@ export function* paginate({ doc, memory, stripsFor, edges, notes }: Plan): Gener
     if (joins && open !== undefined) page = open
     else {
       const wanted = start ?? last + 1,
-        odd = kind === 'oddPage' || kind === 'evenPage',
-        right = !odd || (wanted % 2 === 1) === (kind === 'oddPage')
+        sided = kind === 'oddPage' || kind === 'evenPage',
+        number = sided && (wanted % 2 === 1) !== (kind === 'oddPage') ? wanted + 1 : wanted,
+        passes = inPairs ? number % 2 === last % 2 : start === undefined && number !== wanted
       if (open !== undefined) yield closed(open)
-      if (!right && i > 0) yield closed(begin(section, shape, limits, wanted, false))
-      page = begin(section, shape, limits, right ? wanted : wanted + 1, true)
+      if (passes && i > 0) yield closed(begin(section, shape, limits, last + 1, false))
+      page = begin(section, shape, limits, number, true)
     }
     const after = sections[i + 1],
       balanced = shape.columns.length > 1 && after !== undefined && startOf(after.properties) === 'continuous',

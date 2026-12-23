@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { roles, type Role } from '@office/core'
 import { Calls } from './calls.ts'
 import type { Door } from './door.ts'
-import { unreadable } from './failure.ts'
+import { failureFrom, unreadable } from './failure.ts'
 
 export interface Snapshot {
   readonly bytes: Uint8Array
@@ -22,6 +22,12 @@ export interface Chosen {
   readonly name: string
   readonly size: number
   readonly bytes: () => Promise<Uint8Array>
+}
+
+export type AskToOpen = (open: (password: string) => Promise<void>) => Promise<boolean>
+export interface LockedCopy {
+  readonly name: string
+  readonly file: Blob
 }
 
 const Headers = z.object({ revision: z.string(), generation: z.string(), title: z.string(), role: z.enum(roles) })
@@ -63,6 +69,34 @@ export class Wire {
       title: decodeURIComponent(answer.header('x-office-title') ?? ''),
       pages: pages === undefined ? undefined : Number(pages),
     }
+  }
+  readonly openUpload = async (id: string, password: string): Promise<void> => {
+    await (
+      await this.calls.send({
+        method: 'POST',
+        path: `/v1/uploads/${encodeURIComponent(id)}/password`,
+        body: JSON.stringify({ password }),
+      })
+    ).bytes()
+  }
+  readonly orAsksPassword = async <T>(
+    upload: string,
+    make: () => Promise<T>,
+    askToOpen?: AskToOpen,
+  ): Promise<T | undefined> =>
+    make().catch(async (error: unknown) => {
+      if (askToOpen === undefined || failureFrom(error).reason !== 'password_needed') throw error
+      return (await askToOpen((password) => this.openUpload(upload, password))) ? make() : undefined
+    })
+  readonly lockedCopy = async (url: string, password: string): Promise<LockedCopy> => {
+    const answer = await this.calls.send({
+        method: 'POST',
+        path: url.replace('?', '/password?'),
+        body: JSON.stringify({ password }),
+      }),
+      name = /filename\*=UTF-8''([^;]+)/.exec(answer.header('content-disposition') ?? '')?.[1]
+    if (name === undefined) throw unreadable()
+    return { name: decodeURIComponent(name), file: new Blob([new Uint8Array(await answer.bytes())]) }
   }
   readonly edits = async (id: string): Promise<ReadonlySet<string>> =>
     new Set((await this.calls.act('fetch', { id, what: 'edits' })).edits?.map(({ name }) => name))

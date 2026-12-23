@@ -14,7 +14,7 @@ describe('packing a copy of the repository', () => {
   let folder: string, first: string, second: string
   const copy = async (name: string): Promise<string> => {
     const root = join(folder, name)
-    for (const part of names) { await mkdir(join(root, 'packages', part, 'src'), { recursive: true }); await writeFile(join(root, 'packages', part, 'src/public.ts'), `export const name = '${part}'\n${part === 'core' ? 'export const isPreview = () => false\n' : ''}`) }
+    for (const part of names) { await mkdir(join(root, 'packages', part, 'src'), { recursive: true }); await writeFile(join(root, 'packages', part, 'src/public.ts'), `export const name = '${part}'\n`) }
     await cp(join(real, 'packaging'), join(root, 'packaging'), { recursive: true, filter: (path) => !path.endsWith('/dist') })
     await cp(join(real, 'tsconfig.base.json'), join(root, 'tsconfig.base.json'))
     await mkdir(join(root, 'app'))

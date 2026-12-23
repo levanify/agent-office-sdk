@@ -18,7 +18,10 @@ it('W05 knows which section a header or footer belongs to, so that the header pa
     ]),
   )
   const doc = openSnapshot(done(file.save()))
-  const body = doc.body.blocks.filter(({ name }) => name === 'w:p').map((block) => idOf(block)).filter((id) => id !== undefined)
+  const body = doc.body.blocks
+    .filter(({ name }) => name === 'w:p')
+    .map((block) => idOf(block))
+    .filter((id) => id !== undefined)
   expect(body.map((id) => sectionNumberAt(doc, id))).toEqual([1, 2])
   for (const kind of edgeKinds)
     for (const section of doc.sections) {

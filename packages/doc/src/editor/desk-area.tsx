@@ -16,8 +16,7 @@ function Writes({ view }: Open): ReactNode {
     x = usePart(view.followers, 'frame', () => view.writing.cardAt?.x),
     y = usePart(view.followers, 'frame', () => view.writing.cardAt?.y)
   const id = where === 'note' ? readBlockId(block) : undefined
-  const target =
-    id !== undefined && doc.storyOf(id)?.container.name === 'w:endnotes' ? 'Endnote' : whereSaid[where]
+  const target = id !== undefined && doc.storyOf(id)?.container.name === 'w:endnotes' ? 'Endnote' : whereSaid[where]
   return (
     <div className="ao-doc-over" data-picture={picture === undefined ? 'no' : 'yes'}>
       <WritingField

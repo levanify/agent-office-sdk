@@ -4,6 +4,10 @@
 @container ao-doc-bar (width < 1220px) { .ao-doc .ao-bar-part[data-until="1"] { display: none; } .ao-doc .ao-bar-more, .ao-doc .ao-bar-more [data-until="1"] { display: block; } }
 @container ao-doc-bar (width < 1165px) { .ao-doc .ao-bar-part[data-until="2"] { display: none; } .ao-doc .ao-bar-more [data-until="2"] { display: block; } }
 @container ao-doc-bar (width < 1000px) { .ao-doc .ao-bar-gap { margin: 0 3px; } .ao-doc-bar .ao-choice { max-width: 96px; } .ao-doc-menus .ao-press > svg { display: none; } }
+.ao-doc .ao-status { container: ao-doc-status / inline-size; }
+.ao-doc-unmarked > svg { flex: none; }
+.ao-doc-unmarked > span { overflow: hidden; text-overflow: ellipsis; }
+@container ao-doc-status (width < 680px) { .ao-doc-unmarked { flex: none; } .ao-doc-unmarked > span { display: none; } }
 .ao-doc-middle { position:relative; flex: 1; display: flex; min-height: 0; }
 .ao-doc-desk { position: relative; flex: 1; min-width: 0; overflow: hidden; background: var(--desk); }
 .ao-doc-picture { position: absolute; inset: 0; width: 100%; height: 100%; }

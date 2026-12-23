@@ -2,7 +2,7 @@ import { SlideMedia } from './media-player.tsx'
 import { timelineOn } from '../model/builds.ts'
 import { morphArrival } from './morph-playback.ts'
 import { BuildPlayer } from './build-player.tsx'
-import { timingOf } from '../model/transition.ts'
+import { timingOf, transitionLength } from '../model/transition.ts'
 import type { NavigationAction } from '../model/navigation.ts'
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Lifetime, slideTransition, fullScreen, takeKeys, usePart } from '@office/draw/editor'
@@ -40,7 +40,7 @@ function Show({ view, slide }: { readonly view: DeckView; readonly slide: string
   const builds = timeline?.steps ?? [],
     paths = timeline?.paths ?? []
   const { transition, transitionSpeed, advanceMs } = timingOf(tree)
-  const duration = transitionSpeed === 'slow' ? 1000 : transitionSpeed === 'med' ? 650 : 350
+  const duration = transitionLength(transitionSpeed)
   const arrival =
     transition === 'morph' && previous !== undefined && view.deck.slides[number - 2]?.id === previous
       ? morphArrival(view, previous, duration)

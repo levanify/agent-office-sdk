@@ -18,6 +18,8 @@ export interface PasswordKeeper<Key> {
 const longestPassword = 255
 const lockable = /\.(xlsx|xlsm|xltx|xltm|xlsb|docx|docm|dotx|dotm|pptx|pptm|potx|potm|ppsx|ppsm)$/i
 
+export const takesPassword = (name: string): boolean => lockable.test(name)
+
 async function opened(cipher: FileCipher, file: Uint8Array, password: string): Promise<Uint8Array | Refusal> {
   try {
     return await openLocked(cipher, file, password)
@@ -34,7 +36,7 @@ export function passwordEncryption<Key>(keeper: PasswordKeeper<Key>): OfficeEncr
     request: ProtectionRequest,
     work: (password: string) => Promise<Uint8Array | Refusal>,
   ): Promise<Uint8Array | Refusal> {
-    if (!lockable.test(request.name))
+    if (!takesPassword(request.name))
       return refuse('invalid', 'Only Excel, Word and PowerPoint files of 2007 and later can have a password here')
     const answer = answers.get(request) ?? keeper.password(request)
     answers.set(request, answer)

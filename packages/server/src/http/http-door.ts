@@ -9,6 +9,7 @@ import { asksTooMuch, comesFromElsewhere, isKnownOrigin } from './caller.ts'
 import type { Doors } from './doors.ts'
 import { fileRoutes } from './file-routes.ts'
 import { oauthRoutes } from './oauth-routes.ts'
+import { passwordRoutes } from './password-routes.ts'
 import { peopleRoutes } from './people-routes.ts'
 import { signInRoutes } from './sign-in-routes.ts'
 
@@ -78,6 +79,7 @@ export function httpDoor(doors: Doors, more: (app: Hono) => void): Hono {
     movingPages(doors),
     oauthRoutes(doors),
     fileRoutes(doors),
+    passwordRoutes(doors),
     actionRoutes(doors),
   ])
     app.route('/', routes)

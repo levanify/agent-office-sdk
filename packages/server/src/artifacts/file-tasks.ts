@@ -17,6 +17,7 @@ import type {
 } from '@office/core'
 import type { FontBook, Cut, Pages, SeenPart } from '@office/draw'
 import type { Fault } from '@office/ooxml'
+import type { PasswordWork } from './office-password.ts'
 import type { BoundEditor } from './bound-editor.ts'
 import type { CellWindow, CellPage } from './past-cell.ts'
 import type { Placed } from './placed-marks.ts'
@@ -27,6 +28,8 @@ import type {
   Copy,
   CopyOf,
   Difference,
+  FileDifference,
+  FilesCompared,
   PlacedLink,
   ReadAsk,
   ReadPart,
@@ -73,6 +76,14 @@ export type Beginning =
       readonly from: ArtifactId
       readonly title: string
     }
+  | {
+      readonly kind: 'compared'
+      readonly left: Paper
+      readonly right: Paper
+      readonly from: ArtifactId
+      readonly title: string
+      readonly author: { readonly id: string; readonly name: string }
+    }
 interface WithLinks {
   readonly links: readonly PlacedLink[]
 }
@@ -109,6 +120,14 @@ export interface Tasks {
     Uint8Array
   >
   readonly read: Task<{ readonly of: Paper; readonly ask: ReadAsk }, PartRead>
+  readonly compareFiles: Task<
+    {
+      readonly left: Paper
+      readonly right: Paper
+      readonly categories: readonly FileDifference['category'][] | undefined
+    },
+    FilesCompared
+  >
   readonly compare: Task<{ readonly before: Paper; readonly after: Paper }, readonly Difference[]>
   readonly links: Task<
     { readonly of: Paper; readonly shown?: { readonly role: Role; readonly place: string | undefined } },
@@ -192,6 +211,7 @@ export interface Tasks {
     { readonly pictures: readonly { readonly picture: Uint8Array; readonly cut: Cut }[] },
     readonly (Uint8Array | undefined)[]
   >
+  readonly password: Task<PasswordWork, Uint8Array>
   readonly signatures: Task<{ readonly bytes: Uint8Array }, readonly string[]>
   readonly countPages: Task<{ readonly bytes: Uint8Array; readonly name: string }, number | null>
 }
