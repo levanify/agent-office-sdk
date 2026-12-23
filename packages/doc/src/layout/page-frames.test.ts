@@ -47,11 +47,13 @@ it('W05 binds facing sheets independently of numbered pages and retains distinct
       pages.seats.map(({ page }, i) => [page.label, page.regions[0]?.columns[0]?.x, pages.parts(i)?.header[0]?.x]),
     ).toEqual([
       ['1', 60, 60],
-      ['1', 40, 40],
-      ['2', 72, 72],
+      ['2', undefined, undefined],
+      ['1', 72, 72],
+      ['2', 40, 40],
     ])
+    expect(pages.page(1)?.instructions).toEqual([])
     expect(
-      pages.page(1)?.instructions.find((item) => item.kind === 'path' && item.path === 'M36 64H540'),
+      pages.page(3)?.instructions.find((item) => item.kind === 'path' && item.path === 'M36 64H540'),
     ).toMatchObject({ stroke: { colour: '#123456', width: 1.25 } })
     expect(pages.page(2)?.instructions).toContainEqual(expect.objectContaining({ kind: 'path', path: 'M68 64H572' }))
     const last = section(book),
