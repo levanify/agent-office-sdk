@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
+import { z } from 'zod'
 import { record } from '../../factory/expanded/assess.ts'
 import { original } from '../../factory/expanded/catalog.ts'
 import { corrections, readCorrections } from '../../factory/expanded/corrected.ts'
@@ -35,7 +36,7 @@ it('M04 replaces exactly the two first failures of facing pages that Word 16.118
 
 it('M04 refuses a third corrected failure, one failure alone and any other claim or test', async () => {
   const { text, kept } = await decided(),
-    list = JSON.parse(text),
+    list = z.looseObject({ failures: z.tuple([z.unknown(), z.unknown()]) }).parse(JSON.parse(text)),
     other = kept.find(({ id }) => id === 'WORK-H4')
   if (other === undefined) throw new Error('No other failure to plant')
   const [first, second] = list.failures
