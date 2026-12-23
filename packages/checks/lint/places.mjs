@@ -160,9 +160,11 @@ export const places = [
     'packages/{type}/src/file/*',
     'one part of an Office file',
     'anywhere',
-    ['model', 'calculator', 'charts', 'edits', 'locale'],
+    ['model', 'calculator', 'charts', 'edits', 'locale', 'word97'],
     { parts: true },
   ),
+  place('packages/doc/src/word97/*', 'reading the binary format of Word 97 to 2003', 'anywhere', ['model'], { parts: true }),
+  place('packages/doc/src/word97/writing/*', 'writing the binary format of Word 97 to 2003', 'anywhere', ['model', 'layout', 'word97'], { parts: true }),
   place(
     'packages/draw/src/charts/*',
     'the one model of a chart, the one writer and the one painter',
@@ -347,11 +349,12 @@ export const places = [
     'pictures',
   ]),
   place('packages/server/src/pictures/*', 'turning pages into a PDF or a picture', 'server', ['store'], { host: true }),
+  place('packages/server/src/signatures/*', 'checking the digital signature that a file arrived with', 'server', [], { parts: true }),
   place(
     'packages/server/src/artifacts/*',
     'the open files, and the one path on which a change is judged and saved',
     'server',
-    ['store', 'store/together', 'store/db', 'access', 'pictures'],
+    ['store', 'store/together', 'store/db', 'access', 'pictures', 'signatures'],
   ),
   place('packages/server/src/plans/*', 'trials, limits and payment', 'server', ['store', 'store/together'], {
     payment: true,

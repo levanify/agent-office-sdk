@@ -8,7 +8,7 @@ function changed(bytes: Uint8Array, part: string, change: (text: string) => stri
     after = change(before)
   if (after === before) throw new Error('Nothing changed in ' + part)
   files.set(part, new TextEncoder().encode(after))
-  return packFiles(files)
+  return packFiles([...files].map(([path, its]) => ({ path, bytes: its, squeeze: true })))
 }
 const total = (): Uint8Array => workbook([{ edit: 'setCells', at: 'Sheet1!A1', values: [[1], [2], ['=A1+A2']] }])
 const page = (): Uint8Array => document([{ edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Harbour' }] }])

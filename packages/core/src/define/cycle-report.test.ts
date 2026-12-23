@@ -16,6 +16,7 @@ it('N10 T16 accepts only bounded iteration reports with a nonnegative last-round
   const valid = { state: 'limit', rounds: 4, residual: 1 }
   expect(accepts(valid)).toBe(true)
   expect(accepts({ state: 'converged', rounds: 1, residual: 0 })).toBe(true)
+  expect(accepts({ ...valid, state: 'paused', later: 1 })).toBe(true)
   for (const bad of [
     null,
     {},
@@ -23,8 +24,6 @@ it('N10 T16 accepts only bounded iteration reports with a nonnegative last-round
     { ...valid, rounds: 1.2 },
     { ...valid, rounds: 32768 },
     { ...valid, residual: -1 },
-    { ...valid, state: 'done' },
-    { ...valid, otherCell: 'A2' },
   ])
     expect(accepts(bad)).toBe(false)
 })

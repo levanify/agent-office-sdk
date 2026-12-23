@@ -5,6 +5,7 @@ import type { z } from 'zod'
 import { actions, isRefusal, refuse, type Refusal } from '@office/core'
 import { needs, notThere, rankOf } from '../access/roles.ts'
 import type { About, Work } from '../artifacts/keeper.ts'
+import { Shelf } from '../access/shelf.ts'
 import { restOf } from '../access/still-stands.ts'
 import { markedCopy } from '../artifacts/given-copies.ts'
 import { shownPaper } from '../artifacts/link-states.ts'
@@ -34,13 +35,18 @@ interface Made {
   readonly revision: number
   readonly notExact?: readonly string[]
 }
+const noSignatureHere = 'The file is digitally signed, but this copy is not',
+  signatureEnded = 'The digital signature that this file came with has ended. This copy is not signed'
 const ofADraft =
   'This is a copy of a draft. If somebody changes it and uploads it, it becomes a new file, and no change of this one. To go on in Office, merge the draft first, and then download the file'
 const asUploaded =
   'This is the file as it was uploaded, without what was changed here since. Excel and other programs show its results as they were saved'
 const forTheAddIn =
   'This copy keeps all formulas. Refresh it in Excel with the add-in. On a computer without the add-in, a number in it can be wrong without looking wrong'
+const mostNotes = 200,
+  mostWarnings = 100_000
 const mostNotes = 200
+const documentCopies: ReadonlySet<Input['format']> = new Set(['doc', 'odt', 'rtf', 'html'])
 function whyNotToRefresh(
   { who }: Call,
   { role, type }: About,
@@ -84,8 +90,15 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       revision: 0,
     }))
     if (isRefusal(arrived)) return arrived
+    const bytes = await work.world.files.get(work.asking.organisation, path),
+      signatures =
+        row.signature === 'none'
+          ? undefined
+          : await work.apart('signatures', row.id, () => Promise.resolve({ takes: { bytes }, revision: 0 }))
+    if (isRefusal(signatures)) return signatures
     return {
-      bytes: await work.world.files.get(work.asking.organisation, path),
+      bytes,
+      ...(signatures === undefined ? {} : { notes: signatures.made }),
       type: 'application/octet-stream',
       name: isAsSigned ? `${title}.${arrived.made.ending}` : (name ?? `${row.title}.${type.endings[0] ?? 'bin'}`),
       notCurrent: arrived.made.notCurrent.map(({ place: at, state, lastKnown }) => ({
@@ -112,14 +125,9 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       revision: sent.revision,
     }
   }
-  if (
-    format === 'office' ||
-    format === 'csv' ||
-    format === 'tsv' ||
-    format === 'ods' ||
-    format === 'xls' ||
-    format === 'xlsb'
-  ) {
+  if (format !== 'pdf' && format !== 'png' && format !== 'jpeg') {
+    if (documentCopies.has(format) && row.type !== 'document')
+      return refuse('invalid', 'Only a document can be downloaded as ' + format.toUpperCase())
     if ((format === 'xls' || format === 'xlsb') && row.type !== 'spreadsheet')
       return refuse('invalid', 'Only a workbook can be downloaded as ' + format.toUpperCase())
     if (format === 'ods' && row.type !== 'spreadsheet')
@@ -137,7 +145,15 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       format !== 'office' || type.cameBack === undefined || its !== undefined
         ? written.made.bytes
         : await markedCopy(work, { artifact: row.id, revision: written.revision, copy }, written.made.bytes)
-    return { ...written.made, bytes, name: `${title}.${written.made.ending}`, revision: written.revision }
+    return {
+      ...written.made,
+      bytes,
+      name: `${title}.${written.made.ending}`,
+      revision: written.revision,
+      ...(format === 'office' && row.signature !== 'none'
+        ? { notes: [row.signature === 'holds' ? noSignatureHere : signatureEnded] }
+        : {}),
+    }
   }
   if (format === 'pdf') {
     const printed = await work.apart('pdf', role, async () => ({
@@ -174,7 +190,7 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
         revision: drawn.revision,
       }
 }
-export const download = (inspections = new Map<string, Inspection>()): Carried =>
+export const download = (inspections = new Shelf<Inspection>({ entries: 100, weight: mostWarnings })): Carried =>
   carry(actions.download, {
     run: async (work, call, input: Input) => {
       if (input.pdfJob !== undefined && !validJob(input, input.pdfJob))
@@ -232,10 +248,9 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
         input.toRefresh,
         input.revision,
       ])
-      for (const [key, entry] of inspections) if (entry.expires <= Date.now()) inspections.delete(key)
       if (input.after?.startsWith('review_') === true) {
         const [key = '', offset] = input.after.split(':'),
-          entry = inspections.get(key),
+          entry = inspections.at(key, Date.now()),
           start = Number(offset)
         if (entry?.scope !== scope || !Number.isSafeInteger(start) || start < 0 || start >= entry.warnings.length)
           return refuse('changed_since', 'This review has expired or changed. Start the download again')
@@ -263,7 +278,10 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
         old: readonly Doubt[] = [...linked.moved, ...made.notCurrent.map(doubtOf)],
         { revision, notExact = [] } = made
       if (
-        (input.format === 'ods' || input.format === 'xls' || input.format === 'xlsb') &&
+        (input.format === 'ods' ||
+          input.format === 'xls' ||
+          input.format === 'xlsb' ||
+          documentCopies.has(input.format)) &&
         (old.length > 0 || linked.notCheckable > 0)
       )
         return refuse(
@@ -363,18 +381,13 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
         ...(notExact.length === 0 ? {} : { notExact: notExact.slice(0, mostNotes) }),
         ...(notes.length === 0 ? {} : { notes }),
       }
-      const entry = { scope, body, warnings: old, expires: Date.parse(issued.expires) }
+      const entry = { scope, body, warnings: old }
       if (from + input.limit >= old.length) return pageOf('', entry, from, input.limit)
       const key = freshKey('review')
-      if (old.length <= 100_000) {
-        let held = old.length
-        for (const saved of inspections.values()) held += saved.warnings.length
-        for (const [id, saved] of inspections) {
-          if (held <= 100_000 && inspections.size < 100) break
-          inspections.delete(id)
-          held -= saved.warnings.length
-        }
-        inspections.set(key, entry)
+      if (old.length <= mostWarnings) {
+        const { organisation } = work.asking,
+          expires = Date.parse(issued.expires)
+        inspections.keep(key, { organisation, expires, weight: old.length, value: entry }, Date.now())
       } else
         return { body: { ...body, notCurrent: old.slice(from, from + input.limit), next: String(from + input.limit) } }
       return pageOf(key, entry, from, input.limit)

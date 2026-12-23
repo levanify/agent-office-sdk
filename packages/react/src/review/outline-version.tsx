@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { IconPress, Panel, Press } from '@office/draw/editor'
 import type { Failure } from '../connection/failure.ts'
+import { Papers } from '../connection/papers.ts'
 import { Loads, Wrong } from '../controls/loads.tsx'
 import { useConnection } from '../hooks/use-office.ts'
 
@@ -17,7 +18,7 @@ interface Version {
 export function OutlineVersion({ kind, id, revision, onBack, onClose, onRestore, busy, failure }: Version): ReactNode {
   const [cursors, setCursors] = useState<readonly string[]>([])
   const { papers } = useConnection()
-  const source = papers.saved.of(`${id} ${revision} ${cursors.at(-1) ?? ''}`)
+  const source = Papers.savedOf(papers).outlines.of(`${id} ${revision} ${cursors.at(-1) ?? ''}`)
   return (
     <Panel title={`${kind === 'deck' ? 'Deck' : 'Document'} version ${revision}`} onClose={onClose}>
       <div className="ao-panel-part ao-compare-head">

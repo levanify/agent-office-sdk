@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { giving } from './action.ts'
+import { giving, word } from './action.ts'
 
 const opacity = z.number().min(0).max(1)
 const colour = z.string().regex(/^#[0-9A-Fa-f]{6}$/)
@@ -17,7 +17,7 @@ export const picturePlacement = giving({
       length: z.number().min(0.01).max(1),
       opacity,
     }).optional(),
-    filter: z.enum(['grayscale', 'blackWhite', 'sepia']).optional(),
+    filter: word(['grayscale', 'blackWhite', 'sepia']).optional(),
     shadow: giving({
       blur: z.number().nonnegative(),
       distance: z.number().nonnegative(),
@@ -27,8 +27,7 @@ export const picturePlacement = giving({
     }).optional(),
     border: giving({ width: z.number().nonnegative(), colour, opacity }).optional(),
   }).optional(),
-  rendition: z
-    .enum(['svg', 'bitmap', 'bitmapFallback', 'unavailable'])
+  rendition: word(['svg', 'bitmap', 'bitmapFallback', 'unavailable'])
     .optional()
     .describe('Active picture source. bitmapFallback means the SVG could not be displayed'),
   crop: giving({ left: z.number(), top: z.number(), right: z.number(), bottom: z.number() }).describe(
