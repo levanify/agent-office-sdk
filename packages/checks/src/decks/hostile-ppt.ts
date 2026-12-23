@@ -33,7 +33,7 @@ const slides = (count: number, partOf: (i: number) => number): Piece =>
     0,
     times(count, (i) => [partOf(i), 256 + i]),
   )
-const one = (body: Piece, more: readonly Piece[] = [], pictures = new Uint8Array()): Uint8Array =>
+const one = (body: Piece, more: readonly Piece[] = [], pictures: Piece = new Uint8Array()): Uint8Array =>
   packed([documentOf([listed(1, [[2, top]]), slides(1, () => 3), ...more]), master, body], { pictures })
 
 const picture = (index: number): Piece => inPlace([record(0xf00b, [short(0x4104), long(index)], 1, 3)], 75)
