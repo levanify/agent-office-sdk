@@ -24,7 +24,7 @@ const joined = (gone: Element, made: Element): Element =>
   withLook(withChildren(made, [...inside(gone), ...inside(made)]), lookOf(made))
 
 export function endStanding(children: readonly Node[], tracker: Tracker): readonly Node[] {
-  const units = children.filter((c): c is Element => typeof c !== 'string' && blocks.has(c.name)),
+  const units = children.flatMap((c) => (typeof c !== 'string' && blocks.has(c.name) ? [c] : [])),
     at = units.findLastIndex((c) => markOf(c) === undefined),
     before = units[at],
     ending = units.slice(at + 1),
