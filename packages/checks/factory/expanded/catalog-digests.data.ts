@@ -2,7 +2,7 @@ export const locked: ReadonlyMap<string, string> = new Map(
   Object.entries({
     'document-catalog-wording-revisions.json': '973f3ff59e95c820da43be60d44b6bee85e1aa9bdd9adebacf2b14db216057f3',
     'first-release-wording-revisions.json': 'e2bb55c10494b958f672ee433590b0245524df12ca25fb49b8694e2e2f1d6e2c',
-    'first-release-edit-revisions.json': '5c09746769001ac1a7d7ced156025911a728d6bb44e6318093ffa342adaeefa1',
+    'first-release-edit-revisions.json': '0cf3eea8fba6cac71ca082dd7301a6d6bfd918331332e357ce35a908184466c7',
     'first-release-action-revisions.json': '9e6f752fb06542a6a7ea242e452b6f2883f303885e342cc2a90d2836af8c7427',
     'document-presence-wording-revisions.json': '49429732357c859d9b7ae952fcc4a1afdbc79824b6cc11e7f16a2543a7ddde30',
     'document-presence-action-revisions.json': 'e26d629987beb9e63bc7d0bc193baeffd422bd12ac062a88c5680a35bdf96029',
