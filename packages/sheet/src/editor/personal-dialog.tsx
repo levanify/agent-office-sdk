@@ -5,6 +5,7 @@ import { privateRows } from '../calculator/filtering.ts'
 import { columnLetters, writeBox } from '../model/address.ts'
 import { areaIn, boxIn } from '../model/boxes.ts'
 import { dataBox } from './command-edits.ts'
+import { typedLimits } from './filter-limits.ts'
 import type { Open } from './panel-fields.tsx'
 import type { PersonalFilter } from './personal-filters.ts'
 
@@ -32,7 +33,13 @@ export function PersonalDialog({ view }: Open): ReactNode {
     column: column.trim(),
     ...(compare === 'exact' ? { values: [value] } : { conditions: [{ is: compare, value }] }),
   }
-  const current: FilterView = { name: name.trim() === '' ? 'My view' : name.trim(), columns: [...more, criterion] }
+  const typed = [...more, criterion]
+  const current: FilterView = useRead(view.host, () => ({
+    name: name.trim() === '' ? 'My view' : name.trim(),
+    columns: typed.map((ask) =>
+      ask.conditions === undefined ? ask : { ...ask, conditions: typedLimits(view, box, ask.column, ask.conditions) },
+    ),
+  }))
   const rows = useRead(view.host, () =>
     privateRows(view.book, view.book.sheet(view.sheet.id) ?? view.sheet, box, current),
   )
@@ -124,7 +131,7 @@ export function PersonalDialog({ view }: Open): ReactNode {
         look="plain"
         off={off || more.length >= 63}
         onPress={() => {
-          setMore(current.columns)
+          setMore(typed)
           setColumn('')
           setValue('')
           setCompare('exact')
