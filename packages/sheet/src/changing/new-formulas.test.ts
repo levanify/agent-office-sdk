@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { atNine, contextOf, done, formulas, openSheet, shown, type OpenSheet } from './on-the-rich-workbook.ts'
-import { doing, made, refusedFor, type Asked } from './trying-edits.ts'
+import { doing, made, refusedFor, undone, type Asked } from './trying-edits.ts'
 
 const typed = (formula: string): Asked => ({ edit: 'setCells', at: 'Plan!F1', values: [[formula]] })
 const plan = (): OpenSheet => made({ Plan: { A1: 2, A2: 3, B1: '=BADNAME', B2: '=IFERROR(BADNAME,0)', B3: '=CELL("color",A1)', B4: '=A1+1' } }, { Rate: '=0.1', Twice: '=LAMBDA(x,x*2)' })
@@ -20,6 +20,28 @@ describe('a new formula', () => {
     const told = (formula: string): string => { const tried = plan().request([typed(formula)], contextOf(), atNine); return 'refusal' in tried ? tried.refusal.message : '' }
     expect(told('=BADNAME+1')).toMatch(/no name or table called BADNAME.*quotes.*setName/)
     expect(told('=CELL("color",A1)')).toMatch(/cannot calculate CELL\("color",…\)/)
+  })
+  it('N05 is refused with the counts of Excel wherever somebody can write it, and changes nothing [cap:SH-73]', () => {
+    const short: readonly Asked[] = [
+      typed('=ROUND(A1)'), typed('=1+IFERROR(ROUND(A1),2)'), { edit: 'insertRows', before: 'Plan!2', values: [['=ROUND(A1)']] }, { edit: 'setName', name: 'Next', means: '=ROUND(A1)' },
+      { edit: 'setArrayFormula', range: 'Plan!F1:F2', formula: '=ROUND(A1:A2)' }, { edit: 'replaceText', find: 'A1+1', replacement: 'ROUND(A1)', formulas: 'change' },
+      { edit: 'setInputRule', range: 'Plan!A1', rule: { allow: 'formula', formula: '=ROUND(A1)>1' }, whenWrong: { do: 'stop', text: 'No' } },
+      { edit: 'setConditionalFormats', range: 'Plan!A1', rules: [{ when: 'formula', formula: '=ROUND(A1)>1', look: { fill: '#FF0000' } }] },
+    ]
+    for (const edit of short) {
+      const file = plan(), before = file.save(), tried = file.request([edit], contextOf(), atNine)
+      expect('refusal' in tried ? tried.refusal : tried, JSON.stringify(edit)).toMatchObject({ refused: 'invalid', message: 'ROUND takes 2 arguments, this has 1' })
+      expect(file.save()).toEqual(before)
+    }
+    const old = made({ Plan: { A1: 1, B1: '=ROUND(A1)' } })
+    for (const edit of [{ edit: 'copyCells', from: 'Plan!B1', to: 'Plan!D1' }, { edit: 'fillCells', range: 'Plan!B1:B3', direction: 'down' }]) expect(refusedFor(old, edit), edit.edit).toBe('invalid')
+  })
+  it('N05 lets a workbook that already has such a formula be edited, saved, undone and opened again [cap:SH-73]', () => {
+    const file = made({ Plan: { A1: 1, B1: '=ROUND(A1)', C1: '=IFERROR(ROUND(A1),7)' } })
+    expect(undone(file, { edit: 'setCells', at: 'Plan!A1', values: [[5]] })).toBe(true)
+    const again = doing(openSheet(file.save()), { edit: 'insertRows', before: 'Plan!1', values: [['Title']] })
+    expect(formulas(again, 'Plan!B2 Plan!C2')).toEqual(['ROUND(A2)', 'IFERROR(ROUND(A2),7)'])
+    expect(shown(again, 'Plan!B2 Plan!C2')).toEqual(['#VALUE!', 7])
   })
   it('N14 stays possible when its name, its table or its sheet is made in the same request', () => {
     const file = plan(), edits = [{ edit: 'addSheet', name: 'Costs' }, { edit: 'setCells', at: 'Costs!A1', values: [['Price', 'Units'], [4, 5], [6, 7]] }, { edit: 'setCells', at: 'Plan!F1', values: [['=Costs!A2*Later'], ['=SUM(Sales[Price])']] }, { edit: 'setName', name: 'Later', means: '=10' }, { edit: 'setTable', range: 'Costs!A1:B3', name: 'Sales' }]
