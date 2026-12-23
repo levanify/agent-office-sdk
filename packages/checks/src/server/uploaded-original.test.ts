@@ -12,7 +12,7 @@ describe('the file as it was uploaded', () => {
   afterAll(async () => {
     await files.close()
   })
-  const answers = async (type: string, ending: string, says: string): Promise<void> => {
+  const answers = async (type: string, ending: Parameters<typeof importCopy>[2], says: string): Promise<void> => {
     const { boss, acme } = files,
       made = idIn(await boss.do('create', { type, title: 'Made', in: acme.shared })),
       bytes = await given(boss, made),
