@@ -132,14 +132,29 @@ const providers = [
   {
     name: 'deck',
     offer: deckSession,
+    commands: [presentationCommand],
     screen: presentation.screen,
     states: deckStates,
     also: { pending: presentation.pending },
   },
-  { name: 'pdf', offer: pdfSession, screen: pdfScreen, states: privateStates, also: {} },
-  { name: 'document', offer: documentSession, screen: foldScreen, states: documentStates, also: selected },
-  { name: 'spreadsheet', offer: spreadsheetSession, screen: filterScreen, states: spreadsheetStates, also: selected },
-  { name: 'board', offer: privateBoard, screen: boardView, states: privateStates, also: {} },
+  { name: 'pdf', offer: pdfSession, commands: [pdfCommand], screen: pdfScreen, states: privateStates, also: {} },
+  {
+    name: 'document',
+    offer: documentSession,
+    commands: [foldCommand, selectionCommand],
+    screen: foldScreen,
+    states: documentStates,
+    also: selected,
+  },
+  {
+    name: 'spreadsheet',
+    offer: spreadsheetSession,
+    commands: [selectionCommand, filterCommand],
+    screen: filterScreen,
+    states: spreadsheetStates,
+    also: selected,
+  },
+  { name: 'board', offer: privateBoard, commands: [boardCommand], screen: boardView, states: privateStates, also: {} },
 ] as const
 export function sessionFor(installed: Pick<ReadonlySet<string>, 'has'>) {
   const available = providers.filter(({ name }) => installed.has(name))
@@ -163,7 +178,7 @@ export function sessionFor(installed: Pick<ReadonlySet<string>, 'has'>) {
       id,
       changeId: callId,
       ...basis,
-      command: z.union(available.map(({ offer }) => offer.input.shape.command)),
+      command: z.union([...new Set(available.flatMap(({ commands }) => [...commands]))]),
     }),
     reply: giving({
       ...opened,
