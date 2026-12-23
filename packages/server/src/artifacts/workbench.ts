@@ -1,3 +1,4 @@
+import { mergeFiles } from './merge-files.ts'
 import { pdfFiles } from './pdf-files.ts'
 import { isRefusal, placeFrom, refuse, type Place, type Refusal, type Role } from '@office/core'
 import type { Cut, GridCell, PictureCutter, SeenPart } from '@office/draw'
@@ -69,6 +70,11 @@ export class Workbench {
     begin: ({ type, from, now }) => this.#begin(type, from, now),
     save: ({ of }) => this.#opened(of).save(),
     pdfFiles: (input) => pdfFiles(input, (paper) => this.#opened(paper).save()),
+    mergeFiles: (input) =>
+      mergeFiles(input, this.#shown(input.of), {
+        open: (snapshot) => this.#type(input.of.type).open(snapshot),
+        withCuts: (run) => this.#withCuts(run),
+      }),
     send: async ({ of, role, editingAs }) => {
       const file = this.#opened(of)
       return file.clientSnapshot?.(role) ?? this.#withCuts((cut) => file.snapshotFor(role, cut, of.title, editingAs))

@@ -16,6 +16,7 @@ export class WorkedOut {
   readonly #results: Results = {
     begin: new Map(),
     pdfFiles: new Map(),
+    mergeFiles: new Map(),
     save: new Map(),
     send: new Map(),
     read: new Map(),

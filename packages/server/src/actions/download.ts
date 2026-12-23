@@ -1,4 +1,5 @@
 import { doubtOf, pageOf, type Inspection } from './download-warnings.ts'
+import { mergeDownload } from './merge-exports.ts'
 import { pdfExport, validJob } from './pdf-exports.ts'
 import type { PdfInputs, PdfFiles } from '../artifacts/pdf-files.ts'
 import type { z } from 'zod'
@@ -194,6 +195,7 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
 export const download = (inspections = new Shelf<Inspection>({ entries: 100, weight: mostWarnings })): Carried =>
   carry(actions.download, {
     run: async (work, call, input: Input) => {
+      if (input.mergeJob !== undefined) return mergeDownload(work, call, input, input.mergeJob)
       if (input.pdfJob !== undefined && !validJob(input, input.pdfJob))
         return refuse(
           'invalid',
