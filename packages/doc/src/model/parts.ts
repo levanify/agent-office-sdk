@@ -26,7 +26,6 @@ export const relationTypes = {
   core: 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties',
   fontTable: `${office}/fontTable`,
   document: `${office}/officeDocument`,
-  core: 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties',
   chart: `${office}/chart`,
   glossary: `${office}/glossaryDocument`,
   commentsExtended: 'http://schemas.microsoft.com/office/2011/relationships/commentsExtended',
