@@ -2,7 +2,7 @@ import { isRefusal } from '@office/core'
 import {
   chartFromCells,
   dataMarker,
-  openChart,
+  openChartOnSheet,
   readBlock,
   saveChart,
   withCells,
@@ -165,7 +165,7 @@ class Fold {
   }
   drawing(drawing: Drawing): Drawing | undefined {
     const files = heldChart(drawing),
-      opened = files === undefined ? undefined : openChart(files)
+      opened = files === undefined ? undefined : openChartOnSheet(files)
     if (files === undefined || opened?.kind !== 'editable') return undefined
     const block = this.#blocks.find((b) => this.#columnsSaid(drawing).some((row) => row === b.block.first)),
       keys = block === undefined ? undefined : this.#keys(block)

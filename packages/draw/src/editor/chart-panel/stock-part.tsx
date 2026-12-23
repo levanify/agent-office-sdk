@@ -21,8 +21,10 @@ export function StockPart({ facts, chart, off, theme, send }: Charted): ReactNod
             theme={theme.map((t) => t.colour)}
             onChoose={(chosen) => {
               if (chosen === null) return
-              const colours = stock.map((one, i) => (i === at ? chartInkFor(theme, chosen) : one.colour))
-              send([setChartStyle(chart, { colours })], says)
+              const ink = chartInkFor(theme, chosen),
+                before = stock.slice(0, at).map((one) => one.colour)
+              if (at === 0 || JSON.stringify(ink) !== JSON.stringify(colour))
+                send([setChartStyle(chart, { colours: [...before, ink] })], says)
             }}
           />
         </div>

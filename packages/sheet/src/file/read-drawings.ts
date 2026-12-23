@@ -1,5 +1,5 @@
 import { KeptXml } from '@office/core'
-import { openChart, overlayId } from '@office/draw'
+import { openChartOnSheet, overlayId } from '@office/draw'
 import {
   attribute,
   child,
@@ -63,7 +63,7 @@ export const editableIn =
   (file: OpenedFile): IsEditable =>
   (part) => {
     const tree = file.tree(part)
-    return tree !== undefined && openChart({ xml: tree }).kind === 'editable'
+    return tree !== undefined && openChartOnSheet({ xml: tree }).kind === 'editable'
   }
 export function readDrawings(
   text: string,

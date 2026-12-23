@@ -186,13 +186,13 @@ const workbookPointer = (e: Element | undefined): readonly Element[] =>
         ]),
       ]
 
-export function readBlocks(root: Element): OpenedBlocks {
+export function readBlocks(root: Element, onSheet = false): OpenedBlocks {
   const { tree, prefixes, clash } = undeclared(root)
   if (clash) return kept('Its file uses one short name for two things')
   const found = foundIn(tree),
     strange = found === undefined ? undefined : strangeIn(tree, found),
     pointer = workbookPointer(child(child(tree, 'cx:chartData'), 'cx:externalData')),
-    count = found === undefined ? undefined : countOf(found, pointer.length === 0)
+    count = found === undefined ? undefined : countOf(found, onSheet && pointer.length === 0)
   if (found === undefined) return kept(newerKind)
   if (strange !== undefined) return kept(`Its file holds something that we do not edit: ${strange}`)
   if (count === undefined || count === 0) return kept('Its file holds no saved numbers')

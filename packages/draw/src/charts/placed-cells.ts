@@ -145,7 +145,22 @@ const movedLabels = ({ values, format, formats }: Data): Pick<RowLabels, 'levels
 })
 const withCodes = (before: Formats, said: Formats): Formats =>
   said.format === undefined ? { format: before.format, formats: undefined } : said
-function rowLabels(labels: RowLabels, placed: Placed, values: Run | undefined, moved: Moved): RowLabels {
+function withGroups(labels: RowLabels, placed: Placed, values: Run | undefined): RowLabels {
+  const [level, ...more] = labels.levels
+  if (labels.kind !== 'text' || level === undefined || more.length > 0 || level.some((v) => v !== null)) return labels
+  const cells = placed.block(labels.from)?.values ?? [],
+    down = cells.length,
+    across = cells[0]?.length ?? 0
+  return down > 1 && across > 1
+    ? {
+        kind: 'levels',
+        levels: Array.from({ length: values?.across === true ? down : across }, () => level.map(() => null)),
+        from: labels.from,
+      }
+    : labels
+}
+function rowLabels(given: RowLabels, placed: Placed, values: Run | undefined, moved: Moved): RowLabels {
+  const labels = withGroups(given, placed, values)
   if (labels.kind === 'none') return labels
   if (labels.kind === 'levels') {
     const block = placed.block(labels.from)
@@ -201,11 +216,12 @@ function sameRows(
   )
 }
 function labelKeys(
-  labels: RowLabels,
+  given: RowLabels,
   placed: Placed,
   before: readonly number[],
   values: Run | undefined,
 ): readonly number[] | undefined {
+  const labels = withGroups(given, placed, values)
   if (labels.kind === 'none') return undefined
   if (labels.kind !== 'levels') return placed.run(labels.from, before)?.keys
   const block = placed.block(labels.from)

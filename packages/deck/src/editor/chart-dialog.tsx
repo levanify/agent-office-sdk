@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { chartKinds, type ChartKind } from '@office/draw'
-import { chartKindNames, Chosen, Entry, firstNumbers, Press, Question } from '@office/draw/editor'
+import { chartKindNames, Chosen, Entry, firstNumbersOf, Press, Question } from '@office/draw/editor'
 import { cancel, close } from './dialog-buttons.tsx'
 import type { Open } from './panel-fields.tsx'
 import { pastedMekko, type MekkoOrder } from './mekko-input.ts'
@@ -8,20 +8,6 @@ import { pastedPareto } from './pareto-input.ts'
 import { addChart, addMekko, addShape } from './raw-edits.ts'
 import { CalendarFields, initialCalendar, pastedTimeline } from './timeline-input.tsx'
 
-const firstNumbersOf = (kind: ChartKind): (typeof firstNumbers)[keyof typeof firstNumbers] =>
-  kind === 'bridge' ||
-  kind === 'football_field' ||
-  kind === 'gauge' ||
-  kind === 'candlestick' ||
-  kind === 'high_low_close'
-    ? firstNumbers[kind]
-    : kind === 'scatter'
-      ? firstNumbers.points
-      : kind === 'bubble'
-        ? firstNumbers.bubbles
-        : ['pie', 'doughnut', 'growth_line', 'funnel', 'treemap', 'sunburst'].includes(kind)
-          ? firstNumbers.one
-          : firstNumbers.table
 export function ChartDialog({ view }: Open): ReactNode {
   const [kind, setKind] = useState<ChartKind | 'timeline' | 'mekko' | 'marimekko' | 'pareto'>('column'),
     [title, setTitle] = useState('')

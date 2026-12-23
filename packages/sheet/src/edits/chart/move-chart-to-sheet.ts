@@ -1,5 +1,5 @@
 import { defineEdit, isRefusal, placeFrom, record, refuse, UserText } from '@office/core'
-import { openChart } from '@office/draw'
+import { openChartOnSheet } from '@office/draw'
 import { z } from 'zod'
 import { heldChart } from '../../calculator/chart-cells.ts'
 import { SheetName } from '../../changing/inputs.ts'
@@ -55,7 +55,7 @@ export const moveChartToSheet = defineEdit<WorkbookReader, Workbook>()({
     if (book.sheets.some((s) => s.parts.pivots?.some((p) => p.chart === chart)))
       return refuse('not_allowed', 'Detach this chart from its pivot before moving it')
     const files = heldChart(drawing)
-    return files === undefined || openChart(files).kind === 'kept'
+    return files === undefined || openChartOnSheet(files).kind === 'kept'
       ? refuse('unsupported', 'Choose an editable chart')
       : undefined
   },

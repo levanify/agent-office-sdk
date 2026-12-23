@@ -205,9 +205,9 @@ export function stockNotes(spec: ChartSpec, group: Group): readonly string[] {
 }
 export function stockColours(group: Group, wanted: readonly Colour[]): Group {
   const now = coloursOf(group),
-    [first, second] = wanted.map((colour, i) =>
-      JSON.stringify(colour) === JSON.stringify(now[i]?.colour) ? undefined : colour,
-    )
+    isNow = (colour: Colour, i: number): boolean => JSON.stringify(colour) === JSON.stringify(now[i]?.colour),
+    askedAgain = wanted.every(isNow),
+    [first, second] = wanted.map((colour, i) => (isNow(colour, i) && !askedAgain ? undefined : colour))
   const painted = (e: Element, colour: Colour | undefined): Element =>
     colour === undefined ? e : put(e.name, e, withFill(child(e, 'c:spPr'), colour))
   if (group.kind === 'high_low_close') {
