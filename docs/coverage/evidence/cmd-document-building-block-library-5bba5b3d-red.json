@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-BUILDING-BLOCK",
+  "kind": "red",
+  "build": "5bba5b3d552f18460c48c5da96e442a5208220ad",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Save, replace and remove named fragments. Read the library as editor, viewer and commenter and write a clean copy.",
+  "expected": "A document has no edit called buildingBlock",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refusal\"\n\nReceived value: Refused {\n  refused: \"invalid\",\n  message: \"A document has no edit called buildingBlock\",\n  tryAgainIn: undefined,\n  old: [],\n}\n",
+  "file": "packages/checks/src/documents/document-fragments.test.ts",
+  "title": "W01 lists the saved library to editors only and keeps earlier copies when it changes [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+}

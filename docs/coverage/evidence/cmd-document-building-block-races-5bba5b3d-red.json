@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-BUILDING-BLOCK",
+  "kind": "red",
+  "build": "5bba5b3d552f18460c48c5da96e442a5208220ad",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Save two names from the same revision, undo one and accept an insertion prepared before its fragment changed.",
+  "expected": "A document has no edit called buildingBlock",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refusal\"\n\nReceived value: Refused {\n  refused: \"invalid\",\n  message: \"A document has no edit called buildingBlock\",\n  tryAgainIn: undefined,\n  old: [],\n}\n",
+  "file": "packages/checks/src/documents/document-fragments.test.ts",
+  "title": "W01 A05 keeps two names saved at the same time and refuses an insertion after its fragment changed [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+}

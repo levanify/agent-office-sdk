@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-BUILDING-BLOCK",
+  "kind": "red",
+  "build": "5bba5b3d552f18460c48c5da96e442a5208220ad",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Send mixed fields and wrong parameters. Try to save blocks with footnotes, linked numbers, contents and tracked changes.",
+  "expected": "A document has no edit called buildingBlock",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refusal\"\n\nReceived value: Refused {\n  refused: \"invalid\",\n  message: \"A document has no edit called buildingBlock\",\n  tryAgainIn: undefined,\n  old: [],\n}\n",
+  "file": "packages/checks/src/documents/document-fragments.test.ts",
+  "title": "W01 refuses mixed requests, wrong parameters and content that depends on other records without changing the file [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+}
