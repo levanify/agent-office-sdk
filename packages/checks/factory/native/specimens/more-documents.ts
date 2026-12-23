@@ -170,7 +170,7 @@ export const moreDocuments: readonly Specimen[] = [
       [{ edit: 'setList', paragraphs: ['paragraph 2'], level: 2 }],
     ],
     file: { 'paragraph 1 in a list': true, 'paragraph 2 list level': 1, 'paragraph 3 in a list': true },
-    live: { 'paragraph 1 number': '1.', 'paragraph 2 number': '1.1', 'paragraph 3 number': '2.' },
+    live: { 'paragraph 1 number': '1', 'paragraph 2 number': '1.1', 'paragraph 3 number': '2' },
   }),
   one({
     name: 'suggested',

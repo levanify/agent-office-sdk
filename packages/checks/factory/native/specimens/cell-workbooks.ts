@@ -82,7 +82,7 @@ export const cellWorkbooks: readonly Specimen[] = [
       {
         line: 'S06',
         did: 'fifteen number formats are shown',
-        file: { 'Sheet1!A1 format': '#,##0', 'Sheet1!A1 value': 1234567.891 },
+        file: { 'Sheet1!A1 format': '#,##0', 'Sheet1!A9 format': 'yyyy-mm-dd', 'Sheet1!A1 value': 1234567.891 },
         live: {
           'Sheet1!A1 shown': '1,234,568',
           'Sheet1!A2 shown': '1.2m',

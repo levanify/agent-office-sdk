@@ -119,8 +119,8 @@ function rules(noted: Noted, { sheet, name }: Place, styles: Styles): void {
       'none',
     ),
   )
-  for (const one of every(sheet, 'dataValidation')) {
-    const its = name + '!' + (attribute(one, 'sqref') ?? words(child(one, 'sqref'))) + ' input'
+  for (const one of every(child(sheet, 'dataValidations'), 'dataValidation')) {
+    const its = name + '!' + attribute(one, 'sqref') + ' input'
     noted.say(its + ' kind', attribute(one, 'type') ?? 'any')
     noted.say(its + ' test', attribute(one, 'operator') ?? 'between')
     noted.say(its + ' first', words(child(one, 'formula1')))
