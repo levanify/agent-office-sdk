@@ -85,7 +85,7 @@ export const featureDocuments: readonly Specimen[] = [
     name: 'subtree-moved',
     line: 'W08',
     caps: ['DO-15'],
-    did: 'a heading moves with all that stands under it, and headings with the same words stay apart',
+    did: 'a heading moves with all that stands under it, and headings with the same words stay apart. Word did not rebuild the contents',
     edits: [
       [
         add(
@@ -230,7 +230,7 @@ export const featureDocuments: readonly Specimen[] = [
     name: 'index-after-a-move',
     line: 'W06',
     caps: ['DO-50'],
-    did: 'a marked paragraph moves into the next section, and the index follows it',
+    did: 'a marked paragraph moves into the next section, and the index follows it. Word did not rebuild the index',
     paged: true,
     edits: [
       [lines('Sales.', 'Costs.', 'Later.')],
@@ -250,7 +250,7 @@ export const featureDocuments: readonly Specimen[] = [
     name: 'index-term-on-two-pages',
     line: 'W06',
     caps: ['DO-50'],
-    did: 'a term that is marked on two pages is listed once, with both pages',
+    did: 'a term that is marked on two pages is listed once, with both pages. Word did not rebuild the index',
     paged: true,
     edits: [
       [lines('Sales here.', 'Sales there.')],
