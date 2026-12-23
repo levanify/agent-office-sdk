@@ -1,4 +1,4 @@
-import { filterScreen, type actions, type FilterView } from '@office/core'
+import { filterScreen, filterView, type actions, type FilterView } from '@office/core'
 import { Press, useRead } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
 import { z } from 'zod'
@@ -91,16 +91,17 @@ export function AccountFilters({ view, box, proposed, activate }: Options): Reac
           <p>Personal to your account. Apply a saved view to use it in this tab.</p>
           {screen.views.map(({ view: filter, place }) => {
             const spot = place === undefined ? undefined : readSpot(place)
+            const wanted = filterView.safeParse(filter)
             const range = spot?.sheet === sheetName ? spot.box : undefined
             return (
               <div className="ao-level" key={filter.name}>
                 <span>{place ?? 'Range unavailable'}</span>
                 <Press
                   says={'Apply saved ' + filter.name}
-                  off={disabled || stale || range === undefined}
+                  off={disabled || stale || range === undefined || !wanted.success}
                   onPress={(): void => {
                     const area = range === undefined ? undefined : areaIn(view.sheet, range)
-                    if (area !== undefined) activate({ area, view: filter })
+                    if (area !== undefined && wanted.success) activate({ area, view: wanted.data })
                   }}
                 />
                 <Press

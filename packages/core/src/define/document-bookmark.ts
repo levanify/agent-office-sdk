@@ -1,9 +1,10 @@
 import { z } from 'zod'
+import { giving } from './action.ts'
 const id = z.string().min(1)
 const offset = z.int().nonnegative()
-const links = z.array(z.strictObject({ block: id, from: offset, to: offset }))
+const links = z.array(giving({ block: id, from: offset, to: offset }))
 export const documentBookmark = z.discriminatedUnion('missing', [
-  z.strictObject({
+  giving({
     name: id,
     links,
     missing: z.literal(false),
@@ -13,5 +14,5 @@ export const documentBookmark = z.discriminatedUnion('missing', [
     from: offset,
     to: offset,
   }),
-  z.strictObject({ name: id, links, missing: z.literal(true) }),
+  giving({ name: id, links, missing: z.literal(true) }),
 ])

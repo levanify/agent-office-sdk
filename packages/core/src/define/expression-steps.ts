@@ -1,12 +1,13 @@
 import { z } from 'zod'
+import { giving, word } from './action.ts'
 import { localCell } from './sheet-address.ts'
 
 const operand = z.union([
   z.number(),
   z.boolean(),
   z.null(),
-  z.strictObject({
-    error: z.enum([
+  giving({
+    error: word([
       '#NULL!',
       '#DIV/0!',
       '#VALUE!',
@@ -33,12 +34,12 @@ const at = z
     const split = place.lastIndexOf('!')
     return split > 0 && localCell.safeParse(place.slice(split + 1)).success
   })
-const step = z.discriminatedUnion('operation', [
-  z.strictObject({ operation: z.literal('read'), at, result: operand }),
-  z.strictObject({ operation: z.literal('value'), result: operand }),
-  z.strictObject({ operation: z.enum(['positive', 'negate', 'percent']), input: operand, result: operand }),
-  z.strictObject({
-    operation: z.enum(['+', '-', '*', '/', '^', '=', '<>', '<', '<=', '>', '>=']),
+const step = z.union([
+  giving({ operation: z.literal('read'), at, result: operand }),
+  giving({ operation: z.literal('value'), result: operand }),
+  giving({ operation: word(['positive', 'negate', 'percent']), input: operand, result: operand }),
+  giving({
+    operation: word(['+', '-', '*', '/', '^', '=', '<>', '<', '<=', '>', '>=']),
     left: operand,
     right: operand,
     result: operand,
@@ -46,11 +47,11 @@ const step = z.discriminatedUnion('operation', [
 ])
 export const evaluation = z
   .discriminatedUnion('state', [
-    z.strictObject({ state: z.literal('complete'), steps: z.array(step).min(1).max(64) }),
-    z.strictObject({
+    giving({ state: z.literal('complete'), steps: z.array(step).min(1).max(64) }),
+    giving({
       state: z.literal('unavailable'),
-      reason: z.enum(['limit', 'restricted', 'not_current', 'unsupported', 'cycle']),
-    }),
+      reason: word(['limit', 'restricted', 'not_current', 'unsupported', 'cycle']),
+    }).refine((shown) => shown['steps'] === undefined, 'Steps come only with a complete explanation'),
   ])
   .optional()
   .describe(

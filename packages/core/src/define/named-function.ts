@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { giving } from './action.ts'
 import { localCell } from './sheet-address.ts'
 
 const cell = /^\$?[A-Z]{1,3}\$?[1-9]\d{0,6}$/
@@ -14,19 +15,16 @@ function direct(address: string): boolean {
   return cell.test(first) && cell.test(last) && bounded(first) && bounded(last)
 }
 const sheet = z.string().min(1).max(31)
-const word = z.string().min(1).max(300)
-export const namedFunction = z
-  .strictObject({
-    name: word,
-    parameters: z.array(word).max(254),
-    sheet: sheet.optional(),
-    parts: z
-      .array(
-        z.union([z.string().min(1).max(8000), z.strictObject({ sheet, address: z.string().max(25).refine(direct) })]),
-      )
-      .min(1)
-      .max(8000),
-  })
+const label = z.string().min(1).max(300)
+export const namedFunction = giving({
+  name: label,
+  parameters: z.array(label).max(254),
+  sheet: sheet.optional(),
+  parts: z
+    .array(z.union([z.string().min(1).max(8000), giving({ sheet, address: z.string().max(25).refine(direct) })]))
+    .min(1)
+    .max(8000),
+})
   .optional()
   .describe(
     'Portable named LAMBDA. Map each reference and optional local scope to a destination sheet. Join parts after = and use setName with onConflict refuse unless replacement is intended.',

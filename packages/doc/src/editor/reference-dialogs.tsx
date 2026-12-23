@@ -90,7 +90,7 @@ export function PublicationDialog({ view }: Open): ReactNode {
     setTitle(record?.title ?? '')
     setYear(record === undefined ? '' : String(record.year))
     setUrl(record?.url ?? '')
-    setStyle(record?.style ?? 'author-year')
+    setStyle(record?.style === 'key' ? 'key' : 'author-year')
     setAction(item === undefined ? 'cite' : 'update')
   }
   const selected = snapshot.records.find((r) => r.entry.key === choice)

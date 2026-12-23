@@ -3,6 +3,7 @@ import type { z } from 'zod'
 import { nameOfFile } from '../artifacts/held.ts'
 import type { Opened, Work } from '../artifacts/keeper.ts'
 import type { OpenFile } from '../artifacts/open-file.ts'
+import { listedPeople } from './listed-people.ts'
 import { freshKey, freshId, type Entered } from '../store/together/transaction.ts'
 
 type Command = z.output<typeof actions.session.input>['command']
@@ -140,7 +141,7 @@ export class SharedSelections {
       revision: held.revision,
       ...(leaving
         ? { status: 'left' }
-        : { status: 'selecting', people, ...(selection === undefined ? {} : { selection }) }),
+        : { status: 'selecting', ...listedPeople(people), ...(selection === undefined ? {} : { selection }) }),
     }
     work.later(() => {
       if (this.#receipts.size >= limit) {

@@ -1,5 +1,12 @@
 import { z } from 'zod'
-import { actionClient, filterScreen, isRefusal, type OfficeActionClient, type FilterView } from '@office/core'
+import {
+  actionClient,
+  filterScreen,
+  filterView,
+  isRefusal,
+  type OfficeActionClient,
+  type FilterView,
+} from '@office/core'
 import { expect, it } from 'vitest'
 import { openFiles, sheetWith } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
@@ -89,7 +96,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
       const [item] = filterScreen.parse(screen).views
       if (item?.place === undefined) throw Error('Missing saved range')
       return good(
-        await who.act('fetch', { id, what: 'object', place: item.place, filterView: item.view }),
+        await who.act('fetch', { id, what: 'object', place: item.place, filterView: filterView.parse(item.view) }),
       ).objects?.map((row) => row.place)
     }
     record(
