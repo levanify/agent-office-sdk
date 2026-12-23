@@ -17,6 +17,7 @@ import { Store } from './native/store.ts'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url)),
   help = `bun packages/checks/factory/native.ts <what> [--program Word] [--only words-in-a-name] [--seconds 90]
+  A deliberately damaged file blocks its program until a person answers, so it runs only with --only damaged
   prepare   makes every specimen and compares it with what was written beforehand, without Office
   access    lets a person at the Mac give all programs access at once, then repeats without a person
   run       has Office open, read, save and print every specimen that it has not done yet, then compares
@@ -36,7 +37,10 @@ const say = (line: string): void => void process.stdout.write(line + '\n'),
 const chosen = (['Word', 'PowerPoint', 'Excel'] as const).filter(
   (one) => values.program === undefined || values.program === one,
 )
-const wanted = specimens.filter(({ program, name }) => chosen.includes(program) && name.includes(values.only ?? ''))
+const wanted = specimens.filter(
+  ({ program, name, trap }) =>
+    chosen.includes(program) && (values.only === undefined ? trap !== 'damaged file' : name.includes(values.only)),
+)
 const git = (...args: readonly string[]): string => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
 
 function prepare(): number {

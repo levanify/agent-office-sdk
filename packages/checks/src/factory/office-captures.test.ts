@@ -50,8 +50,8 @@ class PretendOffice {
   #next = 10
   #windows: readonly Window[] = [{ id: 1, title: 'Private plans', layer: 0 }]
   #open: readonly string[] = ['Private plans.xlsx']
-  started: readonly string[] = []
-  closed: readonly string[] = []
+  readonly started: string[] = []
+  readonly closed: string[] = []
   readonly #does: (papers: Papers) => Behaviour
   constructor(does: (papers: Papers) => Behaviour = () => ({})) {
     this.#does = does
@@ -64,7 +64,7 @@ class PretendOffice {
     openNames: () => this.#open,
     start: (_program, papers) => {
       const { window, hangs, answer, saves, savesNothing = false } = this.#does(papers)
-      this.started = [...this.started, sha(readFileSync(papers.source))]
+      this.started.push(sha(readFileSync(papers.source)))
       this.#open = [...this.#open, basename(papers.source)]
       if (window !== undefined) this.#windows = [...this.#windows, { id: ++this.#next, title: window, layer: 0 }]
       if (!savesNothing) writeFileSync(papers.saved, saves ?? readFileSync(papers.source))
@@ -76,7 +76,7 @@ class PretendOffice {
       return { ended: () => (hangs === true ? undefined : (answer ?? good)), stop: () => undefined }
     },
     close: (_program, name) => {
-      this.closed = [...this.closed, name]
+      this.closed.push(name)
       this.#open = this.#open.filter((one) => one !== name)
     },
     now: () => this.#now,

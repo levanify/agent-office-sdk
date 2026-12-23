@@ -8,6 +8,7 @@ import { functionWorkbooks } from './specimens/function-workbooks.ts'
 import { pageAndRuleWorkbooks } from './specimens/page-and-rule-workbooks.ts'
 import { featureDocuments } from './specimens/feature-documents.ts'
 import { featureWorkbooks } from './specimens/feature-workbooks.ts'
+import { reviewWorkbooks } from './specimens/review-workbooks.ts'
 import { formulaWorkbooks } from './specimens/formula-workbooks.ts'
 import { moreDecks } from './specimens/more-decks.ts'
 import { moreDocuments } from './specimens/more-documents.ts'
@@ -28,6 +29,7 @@ export const specimens: readonly Specimen[] = [
   ...structureWorkbooks,
   ...dataWorkbooks,
   ...featureWorkbooks,
+  ...reviewWorkbooks,
   ...pageAndRuleWorkbooks,
   ...chartWorkbooks,
   ...traps,
