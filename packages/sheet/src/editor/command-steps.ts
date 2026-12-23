@@ -89,6 +89,16 @@ export const mergeOrSplit = (v: SheetView) => {
     )
   else v.send({ kind: 'ask', question: { kind: 'merge', message: 'Keep the first filled cell in each merged area.' } })
 }
+export const askForReport = (v: SheetView): void => {
+  v.send({
+    kind: 'ask',
+    question: {
+      kind: 'report',
+      message:
+        'Checking changes nothing in the file. Running writes the inputs and calculates again as one change that you can undo.',
+    },
+  })
+}
 export const clearAs = (view: SheetView, what: Parameters<typeof clearCells>[1], says: string): void => {
   view.edit(
     addressesOf(view).map((range) => clearCells(range, what)),
