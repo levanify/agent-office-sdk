@@ -317,6 +317,9 @@ export const deckControls = {
   mekko: ['addMekko'],
   charts: chartPanel,
 } as const satisfies Decisions<DeckEdit['edit']>
-export const docControls = { charts: chartPanel, subject: ['setSubjectIndex'] } as const satisfies Decisions<
-  DocumentEdit['edit']
->
+export const docControls = {
+  charts: chartPanel,
+  subject: ['setSubjectIndex'],
+  fields: ['updateWordFields'],
+  fragments: ['buildingBlock'],
+} as const satisfies Decisions<DocumentEdit['edit']>

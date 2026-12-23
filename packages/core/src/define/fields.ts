@@ -212,6 +212,18 @@ export const inspectedObjects = z
         .optional()
         .describe('Document checklist state and its label without the checkbox. Pass this item ID to setList.'),
       documentCell: documentCell.optional(),
+      wordFields: z
+        .array(
+          z.strictObject({
+            code: z.string().max(1024),
+            cached: z.string().max(1024),
+            state: z.enum(['current', 'stale', 'unsupported', 'locked', 'time-dependent', 'layout', 'contents']),
+          }),
+        )
+        .optional(),
+      fragment: giving({ name: z.string(), parameters: z.array(z.string()), blocks: z.int().positive() })
+        .optional()
+        .describe('Saved document fragment at @fragments. Insert it with buildingBlock and every listed parameter.'),
       documentPicture: documentPicture.optional(),
       equations: equations.optional(),
       documentNote: documentNote.optional(),

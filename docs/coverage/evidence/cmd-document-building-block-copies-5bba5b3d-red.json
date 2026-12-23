@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-BUILDING-BLOCK",
+  "kind": "red",
+  "build": "5bba5b3d552f18460c48c5da96e442a5208220ad",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Save two paragraphs with a bookmark, a REF field, a content control and a placeholder across two runs. Insert two copies and reopen the file.",
+  "expected": "A document has no edit called buildingBlock",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"A document has no edit called buildingBlock\"\n",
+  "file": "packages/checks/src/documents/document-fragments.test.ts",
+  "title": "W01 inserts a saved fragment twice with parameters and gives each copy its own bookmarks, references and controls [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+}

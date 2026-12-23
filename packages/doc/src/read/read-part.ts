@@ -17,7 +17,9 @@ import { drawingDetails } from '../model/word-drawing.ts'
 import { pictureLayout } from '../model/picture-wrap.ts'
 import { readBlockId } from '../model/ids.ts'
 import { contentOf, type Content, type TextEntry } from './content.ts'
-import { readerFor } from './for-role.ts'
+import { fieldsFor, type WordField } from '../model/word-fields.ts'
+import { changes, readerFor } from './for-role.ts'
+import { aboutFragment, fragmentsIn } from '../model/fragments.ts'
 import { markOf } from './marks.ts'
 import { outlineOf, type OutlineEntry, type PageNumbers } from './outline.ts'
 import { placeAt, placeOf } from './places.ts'
@@ -71,6 +73,8 @@ interface DocumentObject extends TextEntry {
   readonly documentControl?: WordChoice & { readonly access?: 'fixed' | 'fill'; readonly binding?: string }
   readonly documentNote?: NonNullable<ReturnType<typeof noteDetails>>
   readonly equations?: readonly Omit<ReturnType<typeof equationsIn>[number], 'node'>[]
+  readonly wordFields?: readonly WordField[]
+  readonly fragment?: ReturnType<typeof aboutFragment>['fragment']
   readonly diagram?: NonNullable<ReturnType<typeof diagramDetails>>
   readonly documentDrawing?: NonNullable<ReturnType<typeof drawingDetails>>
   readonly documentPicture?: NonNullable<ReturnType<typeof pictureLayout>>
@@ -242,18 +246,26 @@ export function read(
           }
         }
       }
+      if (ask.what === 'object' && ask.place === '@fragments' && !original && changes(ask.role)) {
+        const { items, next } = cut(fragmentsIn(doc), ask)
+        const listed = items.map((f) => ({ id: f.name, place: '@fragments', kind: 'fragment', ...aboutFragment(f) }))
+        return { objects: listed, marks: new Map(), ...next }
+      }
       const all = contentOf(doc, ask.place, pages, original)
       if (isRefusal(all)) return all
       const { items, next } = cut(all.text, ask),
         here = ask.place === undefined ? undefined : placeOf(doc, ask.place),
         form = original || ask.what !== 'object' ? undefined : restrictedForm(doc)
+      const inspect = ask.what === 'object' && !original && changes(ask.role) ? fieldsFor(doc) : undefined
+      const object = (entry: TextEntry): DocumentObject => {
+        const shown = ask.place === undefined ? entry : objectOf(doc, entry, original, pagesFor, form)
+        const id = inspect === undefined ? undefined : readBlockId(entry.id)
+        const p = id === undefined ? undefined : doc.find(id)
+        const fields = p === undefined || p.name !== 'w:p' ? undefined : inspect?.(p)
+        return fields === undefined || fields.length === 0 ? shown : { ...shown, wordFields: fields.map((f) => f.info) }
+      }
       return {
-        ...(ask.what === 'object'
-          ? {
-              objects:
-                ask.place === undefined ? items : items.map((item) => objectOf(doc, item, original, pagesFor, form)),
-            }
-          : { ...all, text: items }),
+        ...(ask.what === 'object' ? { objects: items.map(object) } : { ...all, text: items }),
         marks: marksOf(doc, [here, ...items.map((t) => blockOf(doc, t.id))]),
         ...next,
       }

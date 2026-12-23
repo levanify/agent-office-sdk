@@ -6,6 +6,8 @@ import { goRound, QuestionRoom, type SheetFrameInput } from '@office/draw/editor
 import type { DocReader } from '../model/doc.ts'
 import { BookmarkDialog } from './bookmark-dialog.tsx'
 import { EquationDialog } from './equation-dialog.tsx'
+import { WordFieldsDialog } from './word-fields-dialog.tsx'
+import { FragmentsDialog } from './fragments-dialog.tsx'
 import { SubjectDialog } from './subject-dialog.tsx'
 import { CodeDialog } from './code-dialog.tsx'
 import { FormDialog } from './form-dialog.tsx'
@@ -59,6 +61,8 @@ function Opened({ host, fonts, place, sheet }: DocumentEditorInput): ReactNode {
         {insert === 'control' ? <ChoiceDialog view={view} close={() => setInsert(undefined)} /> : null}
         {insert === 'form' ? <FormDialog view={view} close={() => setInsert(undefined)} /> : null}
         {insert === 'bookmark' ? <BookmarkDialog view={view} close={() => setInsert(undefined)} /> : null}
+        {insert === 'fields' ? <WordFieldsDialog view={view} close={() => setInsert(undefined)} /> : null}
+        {insert === 'fragments' ? <FragmentsDialog view={view} close={() => setInsert(undefined)} /> : null}
         {insert === 'subject' ? <SubjectDialog view={view} close={() => setInsert(undefined)} /> : null}
         <Questions view={view} />
       </QuestionRoom>

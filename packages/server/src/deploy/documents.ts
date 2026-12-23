@@ -60,6 +60,8 @@ export function documents(fonts: FontBook): Served<'document'> {
         ...ask,
         copy: ask.copy === 'refresh' ? 'full' : ask.copy,
         pageOf: (block) => pagesOf(file).numberOf(block),
+        countersAt: (block) => pagesOf(file).countersAt(block),
+        pageCount: () => pagesOf(file).count,
       }),
     read: (file, ask) => {
       const result = read(

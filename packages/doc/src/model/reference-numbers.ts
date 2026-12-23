@@ -1,6 +1,6 @@
 import { footnoteLabels } from './footnote-numbers.ts'
 import { KeptXml, listOf, record } from '@office/core'
-import { elementsOf, type Element } from '@office/ooxml'
+import { elementsOf, mapElements, withAttributes, type Element } from '@office/ooxml'
 import { z } from 'zod'
 import type { DocReader } from './doc.ts'
 import { drawnWords } from './drawn-words.ts'
@@ -12,7 +12,7 @@ import { numberText } from './number-text.ts'
 import type { ListLabel } from './numbering.ts'
 import { tableAnswers } from './table-values.ts'
 import { Anchored, keptXml } from './steps.ts'
-import { idOf, wholeOf } from './tree.ts'
+import { idOf, sameTree, wholeOf } from './tree.ts'
 
 const SettledStretch = record({ gone: listOf(BlockId), xml: KeptXml })
 export type SettledStretch = z.infer<typeof SettledStretch>
@@ -253,17 +253,31 @@ export interface SettledNumbers {
   readonly count: number
 }
 export type Stood = ReadonlyMap<BlockId, Element>
+const withoutPendingPages = (p: Element) =>
+  mapElements(p, (e) =>
+    (e.name === 'w:fldChar' || e.name === 'w:fldSimple') && e.attributes['w:dirty'] !== undefined
+      ? withAttributes(e, { 'w:dirty': undefined })
+      : e,
+  )
 function keptResults(doc: DocReader, stood: Stood): Numbers {
   const out = new Map<string, string>()
   for (const [id, before] of stood) {
-    const now = doc.find(id),
-      had = fieldSeats(before)
-    if (now?.name === 'w:p')
-      fieldSeats(now).forEach((f, nth) => {
-        const old = had[nth],
-          said = old === undefined ? '' : saidBy(old)
-        if (old?.code === f.code && said !== saidBy(f)) out.set(`${id} ${nth}`, said)
+    const now = doc.find(id)
+    if (now?.name !== 'w:p') continue
+    const had = fieldSeats(before),
+      changed = fieldSeats(now).flatMap((seat, nth) => {
+        const old = had[nth]
+        if (old?.code !== seat.code) return []
+        const prior = saidBy(old),
+          next = saidBy(seat)
+        return prior === next ? [] : [{ nth, old, seat, prior, next }]
       })
+    if (changed.length === 0) continue
+    const forward = withResults(before, new Map(changed.map((c) => [c.old.start, c.next])))
+    if (sameTree(withoutPendingPages(forward), withoutPendingPages(now))) continue
+    const back = withResults(now, new Map(changed.map((c) => [c.seat.start, c.prior])))
+    if (sameTree(withoutPendingPages(back), withoutPendingPages(before))) continue
+    for (const c of changed) out.set(id + ' ' + c.nth, c.prior)
   }
   return out
 }

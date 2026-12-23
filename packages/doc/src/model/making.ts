@@ -18,13 +18,15 @@ import { fresh, insteadOf, linkTag, newBlockId, type Invalid } from './targets.t
 import { setting, valueOf } from './tree.ts'
 import { runOf } from './text-changes.ts'
 
-type SlotKind = 'styles' | 'numbering' | 'settings'
-type PartKind = 'styles' | 'numbering' | 'settings' | 'footnotes' | 'endnotes' | 'header' | 'footer'
+type SlotKind = 'styles' | 'numbering' | 'settings' | 'glossary'
+type PartKind = SlotKind | 'footnotes' | 'endnotes' | 'header' | 'footer'
 const relationName = (path: string, type: string, target: string): SlotKey =>
   SlotKey.parse(`r${sharedName(`${path} ${type} ${target}`)}`)
 const mostCells = 60_000
 const nobody = Amount.parse(0)
 const plainName = (name: string): string => name.trim().toLowerCase().replaceAll(/\s+/g, ' ')
+const rootOf = (kind: SlotKind): Element =>
+  element(kind === 'glossary' ? 'w:glossaryDocument' : `w:${kind}`, declared('w'))
 
 export class Making {
   readonly doc: DocReader
@@ -90,9 +92,7 @@ export class Making {
     this.#before.push(step)
   }
   readonly slot = (kind: SlotKind, e: Element, shared?: Amount): void => {
-    const path = this.part(kind, () =>
-        element(kind === 'styles' ? 'w:styles' : kind === 'numbering' ? 'w:numbering' : 'w:settings', declared('w')),
-      ),
+    const path = this.part(kind, () => rootOf(kind)),
       key = keyOf(e)
     if (this.#slots.has(`${path} ${key}`)) return
     this.#slots.add(`${path} ${key}`)
@@ -104,6 +104,7 @@ export class Making {
       ...(shared === undefined ? {} : { shared }),
     })
   }
+  readonly library = (): string => this.part('glossary', () => rootOf('glossary'))
   readonly needs = (kind: SlotKind, e: Element): void => {
     this.slot(kind, e, nobody)
   }
@@ -130,18 +131,18 @@ export class Making {
     return path
   }
   readonly relationTo = (kind: PartKind, path: string): string => relationName(this.doc.main, relationTypes[kind], path)
-  readonly relate = (type: string, target: string, external: boolean): string => {
+  readonly relate = (type: string, target: string, external: boolean, from: string = this.path): string => {
     const there = this.doc
-        .part(this.path)
+        .part(from)
         ?.relations.find((r) => r.type === type && r.target === target && r.external === external)?.id,
-      id = relationName(this.path, type, target),
-      key = `${this.path} ${id}`
+      id = relationName(from, type, target),
+      key = `${from} ${id}`
     if (there !== undefined && there !== id) return there
     if (this.#relations.has(key)) return id
     this.#relations.add(key)
     this.#before.push({
       kind: 'relation',
-      path: PartPath.parse(this.path),
+      path: PartPath.parse(from),
       id,
       to: { id, type: UserText.parse(type), target: UserText.parse(target), external },
       shared: nobody,

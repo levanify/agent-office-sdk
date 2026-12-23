@@ -24,6 +24,7 @@ import { contentTypes, relationTypes, type Part } from '../model/parts.ts'
 import { seated } from '../model/story.ts'
 import { hasChanges } from '../model/tracked.ts'
 import { readComments } from './read-comments.ts'
+import { openedLibrary } from './library-part.ts'
 import { readOwnPart } from './own-part.ts'
 
 export interface ReadDocument {
@@ -39,6 +40,7 @@ const treeKinds: ReadonlySet<string> = new Set([
   relationTypes.header,
   relationTypes.footer,
   relationTypes.theme,
+  relationTypes.glossary,
 ])
 const macroDocument = 'application/vnd.ms-word.document.macroEnabled.main+xml'
 const strict = 'http://purl.oclc.org/ooxml/officeDocument/relationships',
@@ -93,7 +95,10 @@ export function readDocument(bytes: Uint8Array, title: string): ReadDocument {
         relations,
         content: {
           kind: 'tree',
-          tree: path === main || /^w:(hdr|ftr|footnotes|endnotes)$/.test(tree.name) ? seated(tree, next) : tree,
+          tree:
+            path === main || /^w:(hdr|ftr|footnotes|endnotes)$/.test(tree.name)
+              ? seated(tree, next)
+              : openedLibrary(tree),
         },
       })
       if (!isStrict) originals.set(path, data)
