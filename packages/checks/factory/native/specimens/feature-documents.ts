@@ -84,7 +84,7 @@ export const featureDocuments: readonly Specimen[] = [
   one({
     name: 'subtree-moved',
     line: 'W08',
-    caps: ['DO-14', 'DO-16'],
+    caps: ['DO-15'],
     did: 'a heading moves with all that stands under it, and headings with the same words stay apart',
     edits: [
       [
@@ -295,6 +295,7 @@ export const featureDocuments: readonly Specimen[] = [
   one({
     name: 'pages-we-know',
     line: 'W06',
+    caps: ['DO-24', 'DO-47', 'DO-48', 'DO-51'],
     did: 'page references, page counts and a table of figures leave with their numbers',
     paged: true,
     edits: numbered,

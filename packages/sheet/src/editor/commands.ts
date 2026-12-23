@@ -1,6 +1,7 @@
 import {
   above,
   alignAcross,
+  askForReport,
   beside,
   clearAs,
   holdReferences,
@@ -30,7 +31,7 @@ import {
   toggleFilter,
 } from './command-edits.ts'
 import { copyFrom, pasteHere } from './copying.ts'
-import { recalculate } from './raw-edits.ts'
+import { calculateAgain } from './calculate-again.ts'
 import type { SheetView } from './sheet-view.ts'
 import { fieldOf } from './states/sheet-editor.ts'
 
@@ -341,12 +342,12 @@ export const commands = {
   checks: { says: 'Check the sheet', icon: 'check', looksOnly: true, run: (v: SheetView) => v.openPanel('checks') },
   page: { says: 'Page setup', needs: 'setPageSetup', icon: 'pageBreak', run: (v: SheetView) => v.openPanel('page') },
   goalSeek: { says: 'Find an input for a result', needs: 'goalSeek', run: (v: SheetView) => v.openDialog('goalSeek') },
-  report: { says: 'Run a report', needs: 'setCells', run: (v: SheetView) => v.openDialog('report') },
+  report: { says: 'Run a report', needs: 'setCells', run: askForReport },
   recalculate: {
     says: 'Calculate again',
     needs: 'recalculate',
     keys: ['F9'],
-    run: (v: SheetView) => v.edit([recalculate()], 'Calculate again'),
+    run: calculateAgain,
   },
   fixReferences: {
     says: 'Fix the references with $',

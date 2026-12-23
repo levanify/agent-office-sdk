@@ -42,26 +42,98 @@ export function diagramColours() {
     ),
   ])
 }
+const listed = (kind: string, ...inside: readonly Element[]) => element('dgm:' + kind + 'Lst', {}, inside)
+const algorithm = (type: string, settings: Readonly<Record<string, string>> = {}) =>
+  element(
+    'dgm:alg',
+    { type },
+    Object.entries(settings).map(([name, val]) => element('dgm:param', { type: name, val })),
+  )
+const limit = (type: string, given: Readonly<Record<string, string | number>>) =>
+  element('dgm:constr', { type, ...given })
+const ofItems = { refFor: 'des', refForName: 'TopItem' } as const
+interface LayoutPart {
+  readonly name: string
+  readonly styleLbl?: string
+  readonly alg: Element
+  readonly shape?: string
+  readonly shows?: true
+  readonly limits?: readonly Element[]
+  readonly rules?: readonly Element[]
+}
+const part = (
+  { name, styleLbl, alg, shape, shows, limits = [], rules = [] }: LayoutPart,
+  ...inside: readonly Element[]
+) =>
+  element('dgm:layoutNode', { name, styleLbl }, [
+    alg,
+    element('dgm:shape', { type: shape }, [element('dgm:adjLst')]),
+    element('dgm:presOf', { axis: shows ? 'self' : undefined }),
+    listed('constr', ...limits),
+    listed('rule', ...rules),
+    ...inside,
+  ])
 export function diagramLayout(layout: DiagramTree['layout']) {
-  const down = layout === 'down'
-  const direction = down ? 'tCtrCh' : 'lCtrCh'
+  const down = layout === 'down',
+    row = () => algorithm('hierChild', down ? { linDir: 'fromL' } : { linDir: 'fromT', chAlign: 'l' }),
+    across = down ? 'w' : 'h',
+    along = down ? 'h' : 'w'
+  const group = (rank: 'Top' | '', below: Element) =>
+    part(
+      { name: rank + 'Group', alg: algorithm('hierRoot', down ? {} : { hierAlign: 'lCtrCh' }) },
+      part({
+        name: rank + 'Item',
+        styleLbl: 'Item',
+        alg: algorithm('tx'),
+        shape: 'rect',
+        shows: true,
+        rules: [element('dgm:rule', { type: 'primFontSz', val: 5, fact: 'NaN', max: 'NaN' })],
+      }),
+      part({ name: rank + 'Below', alg: row() }, below),
+    )
+  const branch = part({
+    name: 'Branch',
+    styleLbl: 'Branch',
+    alg: algorithm('conn', {
+      dim: '1D',
+      endSty: 'noArr',
+      connRout: 'bend',
+      begPts: down ? 'bCtr' : 'midR',
+      endPts: down ? 'tCtr' : 'midL',
+    }),
+    shape: 'conn',
+    shows: true,
+    limits: [limit('begPad', {}), limit('endPad', {})],
+  })
+  const children = element('dgm:forEach', { name: 'Children', axis: 'ch' }, [
+    element('dgm:forEach', { name: 'Links', axis: 'self', ptType: 'parTrans', cnt: 1 }, [branch]),
+    element('dgm:forEach', { name: 'Nodes', axis: 'self', ptType: 'node' }, [
+      group('', element('dgm:forEach', { name: 'Deeper', ref: 'Children' })),
+    ]),
+  ])
   return element('dgm:layoutDef', { ...declarations, uniqueId: diagramLayoutId(layout) }, [
     ...title(down ? 'Vertical hierarchy' : 'Horizontal hierarchy'),
-    element('dgm:layoutNode', { name: 'Root' }, [
-      element('dgm:alg', { type: 'hierRoot' }, [element('dgm:param', { type: 'hierAlign', val: direction })]),
-      element('dgm:shape'),
-      element('dgm:presOf'),
-      element('dgm:forEach', { name: 'Children', axis: 'ch', ptType: 'node' }, [
-        element('dgm:layoutNode', { name: 'Item', styleLbl: 'Item' }, [
-          element('dgm:alg', { type: 'hierChild' }, [
-            element('dgm:param', { type: 'linDir', val: down ? 'fromL' : 'fromT' }),
-          ]),
-          element('dgm:shape', { type: 'rect' }),
-          element('dgm:presOf'),
-          element('dgm:forEach', { ref: 'Children' }),
-        ]),
-      ]),
-    ]),
+    part(
+      {
+        name: 'Root',
+        alg: row(),
+        limits: [
+          limit('sibSp', { refType: across, ...ofItems, fact: 0.25 }),
+          ...(['Top', ''] as const).flatMap((rank) => {
+            const each = (type: string, name: string, given: Readonly<Record<string, string | number>>) =>
+              limit(type, { for: 'des', forName: rank + name, ...given })
+            return [
+              each('w', 'Item', { refType: 'w' }),
+              each('h', 'Item', { refType: 'w', ...ofItems, fact: 0.4 }),
+              each('sibSp', 'Below', { refType: across, ...ofItems, fact: 0.25 }),
+              each('sp', 'Group', { refType: along, ...ofItems, fact: 0.5 }),
+              each('primFontSz', 'Item', { op: 'equ', val: 18 }),
+            ]
+          }),
+        ],
+      },
+      element('dgm:forEach', { name: 'Tops', axis: 'ch', ptType: 'node' }, [group('Top', children)]),
+    ),
   ])
 }
 export function diagramData(tree: DiagramTree, relation: string) {

@@ -81,7 +81,8 @@ export const pageAndRuleWorkbooks: readonly Specimen[] = [
     claims: [
       {
         line: 'S18',
-        did: 'a sheet is protected with a password, with some cells open and some actions allowed',
+        caps: ['SH-70'],
+        did: 'a sheet is protected with a password, with some cells open and some actions allowed. No forbidden action is tried in Excel',
         file: {
           'Sheet1 protected': true,
           'Sheet1 password': true,

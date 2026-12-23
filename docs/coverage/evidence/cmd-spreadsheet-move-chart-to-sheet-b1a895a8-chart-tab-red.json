@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-MOVE-CHART-TO-SHEET",
+  "kind": "red",
+  "build": "b1a895a80a8a87d659fcab76e9c0a5e1fd33110f",
+  "run": "bun run test --workers=1 packages/checks/src/engines/moved-chart-replay.test.ts",
+  "fixture": "A chart moved to its own tab and replayed, on the build before chart tabs.",
+  "expected": "Received: \"{\"refused\":\"invalid\",\"message\":\"A spreadsheet has no edit called moveChartToSheet\",\"old\":[]}\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"done\"\nReceived: \"{\"refused\":\"invalid\",\"message\":\"A spreadsheet has no edit called moveChartToSheet\",\"old\":[]}\"\n\n      at <anonymous> (packages/checks/src/engines/moved-chart-replay.test.ts:22:23)",
+  "file": "packages/checks/src/engines/moved-chart-replay.test.ts",
+  "title": "A03 replays a chart move onto its own tab after a reopen and takes it back [cap:CMD-SPREADSHEET-MOVE-CHART-TO-SHEET]"
+}

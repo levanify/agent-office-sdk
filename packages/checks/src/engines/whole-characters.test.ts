@@ -23,7 +23,7 @@ const characters = [
   ['a skin tone', '\u{1F44D}\u{1F3FD}'],
 ] as const
 
-it('S07 styles whole characters and refuses a part of one [cap:SH-10]', () => {
+it('S07 styles whole characters and refuses a part of one [cap:SH-10] [cap:CMD-SPREADSHEET-SET-TEXT-STYLE]', () => {
   const answers = characters.map(([name, one]) => {
     const book = workbooks.create('Letters', author),
       text = `ab${one}cd`,

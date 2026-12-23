@@ -95,7 +95,7 @@ describe('our check of decks and documents', () => {
   ])('F09 finds what is wrong in a document: %s', (from, to, kind) => {
     expect(broken(document, 'word/document.xml', from, to)).toContain(kind)
   })
-  it('F09 lets the previews of embedded files share an ID as PowerPoint writes them, and still finds two shapes with one', () => {
+  it('F09 lets the previews of embedded files share an ID as PowerPoint writes them, and still finds two shapes with one [cap:SL-35]', () => {
     const preview = '<p:oleObj><p:embed/><p:pic><p:nvPicPr><p:cNvPr id="0" name=""/></p:nvPicPr></p:pic></p:oleObj>',
       frame = (id: number) =>
         `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="Object"/></p:nvGraphicFramePr>${preview}</p:graphicFrame>`,

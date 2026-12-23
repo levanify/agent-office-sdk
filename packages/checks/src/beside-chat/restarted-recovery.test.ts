@@ -1,4 +1,5 @@
 import { join } from 'node:path'
+import { isRefusal } from '@office/core'
 import { startServer, type Office } from '@office/server'
 import { chromium, type BrowserContext } from 'playwright-core'
 import { expect, it } from 'vitest'
@@ -69,7 +70,11 @@ it('E05 handles an independent cell and a paragraph collision after full browser
     const paragraph = async () => (await boss.read(memo, { place: 'paragraph 1' }))['text']
     expect(await paragraph()).toMatchObject([{ text: 'Start' }])
     await boss.edit(workbook, [{ edit: 'setCells', at: 'Sheet1!B1', values: [[88]] }])
-    await boss.edit(memo, [{ edit: 'setText', at: 'paragraph 1', text: 'Remote' }])
+    const colleagueWrites = async () => {
+      const answer = await boss.tryEdit(memo, [{ edit: 'setText', at: 'paragraph 1', text: 'Remote' }])
+      return isRefusal(answer) ? answer.refused : 'written'
+    }
+    await expect.poll(colleagueWrites, { interval: 500, timeout: 20_000 }).toBe('written')
     await launch(async (context) => {
       const page = await open(context, workbook)
       await until(() => cellsOf(boss, workbook, 'Sheet1!A1:B1'), [[77, 88]])

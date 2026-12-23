@@ -27,6 +27,7 @@ export const limits = {
     workers: 2,
     waitingForWorkers: 40,
     waitingForWorkersOfOneOrganisation: 20,
+    waitingForWorkersOfOnePerson: 15,
     messagesWaitingOnOneLine: 300,
     lines: 10_000,
     linesOfOnePerson: 100,

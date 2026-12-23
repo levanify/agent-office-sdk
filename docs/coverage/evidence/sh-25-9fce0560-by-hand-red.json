@@ -1,0 +1,11 @@
+{
+  "id": "SH-25",
+  "kind": "red",
+  "build": "9fce05607d78e76314eaee97744d38c684f35169",
+  "run": "bun run test --workers=1 packages/checks/src/beside-chat/sheet-by-hand.test.ts",
+  "fixture": "packages/checks/src/beside-chat/sheet-by-hand.test.ts",
+  "expected": "+     \"No\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    [\n-     \"Yes\",\n+     \"No\",\n    ],\n    [\n      null,\n    ],\n    [\n      2,\n    ],\n  ]\n\n- Expected  - 1\n+ Received  + 1\n\n      at until (packages/checks/src/beside-chat/hands.ts:7:174)\n      at <anonymous> (packages/checks/src/beside-chat/sheet-by-hand.test.ts:97:11)\n      at async <anonymous> (packages/checks/src/beside-chat/sheet-by-hand.test.ts:28:11)\n      at async <anonymous> (packages/checks/src/beside-chat/sheet-by-hand.test.ts:86:9)\n\nThe comparison was repeated until its time was over and gave this result to the end: Matcher did not succeed in time.",
+  "file": "packages/checks/src/beside-chat/sheet-by-hand.test.ts",
+  "title": "S25 draws a checkbox in the cell and turns it with a click and the space bar while the grid stays where it is [cap:SH-25]"
+}

@@ -17,7 +17,7 @@ function readAgain(book: Workbook): Workbook {
   if (original === undefined) throw new Error('The workbook has its original')
   return readPackage(OfficePackage.open(original), { title: 'Again', zone: 'UTC', known: book }).book
 }
-it('E07 reads the original again without a second copy of the rows that stand unchanged', () => {
+it('E07 reads the original again without a second copy of the rows that stand unchanged [cap:SH-73]', () => {
   const book = opened(file),
     again = readAgain(book),
     rowOf = (of: Workbook, row: number) => of.sheets[0]?.cellsIn(rowKey(row))
@@ -25,7 +25,7 @@ it('E07 reads the original again without a second copy of the rows that stand un
   expect(rowOf(again, 2)).not.toBe(rowOf(book, 2))
   expect([...(rowOf(again, 2)?.values() ?? [])]).toEqual([...(rowOf(opened(file), 2)?.values() ?? [])])
 })
-it('E07 keeps what the original says where a cell was changed, added or cleared', () => {
+it('E07 keeps what the original says where a cell was changed, added or cleared [cap:SH-73]', () => {
   const book = opened(file)
   put(book, 'A1', { typed: 10 })
   put(book, 'D4', { typed: 'new' })
@@ -34,13 +34,13 @@ it('E07 keeps what the original says where a cell was changed, added or cleared'
   expect(['A1', 'B1', 'A2', 'A4', 'C4'].map((at) => valueAt(again, at))).toEqual([1, 'two', 3, 4, 5])
   expect(cellAt(again, 'D4')).toBeUndefined()
 })
-it('E07 changes a borrowed row only in the workbook that borrowed it', () => {
+it('E07 changes a borrowed row only in the workbook that borrowed it [cap:SH-73]', () => {
   const book = opened(file),
     again = readAgain(book)
   put(again, 'A1', { typed: 99 })
   expect([valueAt(again, 'A1'), valueAt(again, 'B1'), valueAt(book, 'A1')]).toEqual([99, 'two', 1])
 })
-it('E07 gives the same bytes back when nothing was changed', () => {
+it('E07 gives the same bytes back when nothing was changed [cap:SH-73]', () => {
   const book = opened(file)
   expect(sameFile(written(book).bytes, file)).toBe(true)
 })

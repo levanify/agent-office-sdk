@@ -6,20 +6,22 @@ The workspace is a React component. It shows files with tabs, editors, comments,
 
 The example starts an Office server, a local sign-in service and a React app that shows a spreadsheet beside a chat. Install Bun 1.5.0 and Docker before you start.
 
-The page uses port 4310 and the sign-in service uses port 4311. You can leave Office chat running on port 4300.
+Four ports must be free: 4200 for the Office server, 4310 for the page, 4311 for the sign-in service and 55433 for the database.
 
 ## Get the packages
 
-Build the SDK archives from the repository root.
+If you downloaded the archives with a release, make an empty folder, put them into it as `archives`, and go on with `package.json` below.
+
+If you have the source, build them from the root of the repository:
 
 ```
 bun --bun run --filter @office/app build
 bun --no-env-file --no-install packaging/packages.mjs
 ```
 
-With third-party dependencies already cached, you can check the archives offline from the repository root with `bun --no-env-file --no-install packaging/follow-guide.mjs --install-only`. This installs the example in a temporary folder, checks its types and removes the folder. It does not start the server or test sign-in.
+Then make an empty folder and copy `packaging/dist/archives` into it as `archives`. With third-party dependencies already cached, you can check the archives offline from the root of the repository with `bun --no-env-file --no-install packaging/follow-guide.mjs --install-only`. This installs the example in a temporary folder, checks its types and removes the folder. It does not start the server or test sign-in.
 
-Make an empty folder and copy `packaging/dist/archives` into it as `archives`. Run the remaining commands from the new folder. The overrides below tell Bun to resolve each indirect Office dependency from those same archives.
+Run the remaining commands from the new folder. The overrides below tell Bun to resolve each indirect Office dependency from those same archives.
 
 Save this as `package.json`:
 
@@ -84,7 +86,7 @@ bun install --ignore-scripts
 
 If you run our container, skip this part. Set `OFFICE_OTHER_ADDRESSES=http://localhost:4310` in its `.env`, and write the address of your container, such as `http://localhost:4100`, wherever this page has `http://localhost:4200`.
 
-The server needs an empty Postgres 16 database. Choose your own password in place of `choose-a-password`. Save this as `.env`:
+The server needs an empty Postgres 16 database. Choose your own password in place of `choose-a-password`, and write the same one here and in the `docker run` command. Use only letters, digits and `-`, because it becomes part of an address. Save this as `.env`:
 
 ```
 DATABASE_PASSWORD=choose-a-password
@@ -122,9 +124,19 @@ Start it in a terminal window of its own, and leave it running:
 bun --env-file=.env office.ts
 ```
 
-It prints a link. Open it once, and make an account and an organisation.
+The first time it prints a link. Open it once, and make an account and an organisation. The password needs at least 12 characters. Later starts print only the address of the server.
 
-`address` is what the browser uses. `alsoFrom` lists the addresses of your own pages. Without it the browser may not talk to the server from there. `startServer` also takes `signInWith`, `appFolder`, `licence`, `record` and `report`. It serves our own app too, at its address.
+`address` is what the browser uses. `alsoFrom` lists the addresses of your own pages. Without it the browser may not talk to the server from there. It serves our own app too, at its address.
+
+You can leave out the other options of `startServer`. You need no `licence` unless we gave you one.
+
+| Option | What it is for |
+| --- | --- |
+| `signInWith` | Signing in to our own app through your company's service |
+| `appFolder` | Another folder for the pages of our own app |
+| `licence` | A licence file that came with your copy |
+| `record` | Another folder for the record of changes. Without it: the name of `files` with `-record` |
+| `report` | A function that gets each error of the server |
 
 ## Sign people in
 
@@ -138,7 +150,7 @@ bun run office-signing-key http://localhost:4200 ./office-key.json "Customer app
 
 With the container, the same command is in the folder of the bundle: `bun tools/signing-key.mjs http://localhost:4100 ./office-key.json "Customer app"`. Copy `office-key.json` into this folder then.
 
-`office-key.json` can sign in as anybody in the organisation. Keep it on your server, and out of your repository.
+`office-key.json` can sign in as anybody in the organisation. Keep it on your server. Keep it, `.env`, `files` and `files-record` out of your repository.
 
 Your server signs a short message about the person who is signed in to your app, and gets a token for it. Save this as `office-token.ts`:
 
@@ -216,6 +228,8 @@ Run it, and keep the address that it prints:
 ```sh
 bun first-file.ts
 ```
+
+The file is private to Nia. Your administrator account does not see it, and an empty list there is right.
 
 ## Show the workspace
 
@@ -314,16 +328,29 @@ Start the page in a terminal window of its own, and leave it running:
 bun --bun run vite
 ```
 
-Now open the address that `first-file.ts` has printed, and click the card "Budget". The spreadsheet opens beside the chat, and you can type in it.
+Now open the address that `first-file.ts` has printed. Until a file is open, the workspace shows the files of the person. Click the card "Budget". The spreadsheet opens beside the chat, and you can type in it. **Ask about the selection** writes the chosen place to the console of the browser, where your own chat would get it. **Files** goes back to the files.
 
 - `signIn` is called when there is no token yet and when the old one has ended. You can also give a first `token`. Without `token` the browser notes one refused request at the start. That is normal.
 - The workspace fills the element around it. Give that element a height.
-- `files={false}` leaves out the list of files at the side. Files open as tabs.
+- `files={false}` leaves out the list of files at the side. Files open as tabs. `office.show({ at: 'files' })` shows the files in the workspace itself.
 - `ArtifactCard` opens a file when it is clicked. `kind` is `spreadsheet`, `deck` or `document`, or one of the [previews](#boards-contact-tables-and-pdf-editing), and `place` goes to a range, a slide or a heading.
 - Your page stays small. The editors load when a file is opened.
 - `office.open(id, place)` opens a file. `office.offer(id, place)` is for a file that the agent has just changed: it opens the file, or only marks its tab while the person works in another one. `now.open` has the IDs of the open files, and `now.shown` is the one in front.
 
-For your users, `bun --bun run vite build` makes the page as plain files in `dist`. Serve them with your own server, which also has to answer `/office-token`.
+### Put it online
+
+`bun --bun run vite build` makes the page as plain files in `dist`. It says that a module was externalized and that some parts are large. Both are normal.
+
+The files above name `localhost`. Before you build, change these:
+
+| File | What | To |
+| --- | --- | --- |
+| `page.tsx` | `server` | The public address of the Office server |
+| `office.ts` | `address` | The same address |
+| `office.ts` | `alsoFrom` | The public address of your page |
+| `office-token.ts` | `office` | An address at which your own server reaches the Office server |
+
+Serve `dist` with your own server, which also has to answer `/office-token` for the person who is signed in. Both addresses need `https`. [run-it.md](run-it.md) says how to put a web server with a certificate in front of ours.
 
 To begin again from nothing, stop the three programs and remove the database with `docker rm --force customer-database` and `docker volume rm customer-database`. **This deletes every file in it.** Delete the folders `files` and `files-record` and the file `office-key.json` too.
 

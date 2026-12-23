@@ -58,7 +58,7 @@ describe('the server over HTTP', () => {
     ).toBe(403)
     expect(await office.signIn.firstKey()).toBeUndefined()
   })
-  it('P08 tells the browser that every answer depends on the asking page, so a copy kept from our own page never blocks an application on another address', async () => {
+  it('P08 tells the browser that every answer depends on the asking page, so a copy kept from our own page never blocks an application on another address [cap:WORK-K3]', async () => {
     const said = await Promise.all(
       ['/health', '/v1/me', '/nothing-here'].flatMap((path) =>
         [{}, { origin }, { origin: 'https://app.acme.test' }].map(async (asking) =>

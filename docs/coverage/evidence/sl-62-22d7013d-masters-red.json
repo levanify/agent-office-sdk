@@ -1,0 +1,11 @@
+{
+  "id": "SL-62",
+  "kind": "red",
+  "build": "22d7013ddf5d407884b5af24fc4f2ca72e7f5380",
+  "run": "bun run test --workers=1 packages/checks/src/decks/printed-masters.test.ts",
+  "fixture": "Printed notes and headers of a deck, on the build before they kept their look, with the case as it is now.",
+  "expected": "+     false,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    [\n      false,\n-     true,\n+     false,\n    ],\n    [\n-     true,\n+     false,\n      false,\n    ],\n    [\n-     true,\n+     false,\n      false,\n    ],\n  ]\n\n- Expected  - 3\n+ Received  + 3\n\n      at <anonymous> (packages/checks/src/decks/printed-masters.test.ts:79:5)",
+  "file": "packages/checks/src/decks/printed-masters.test.ts",
+  "title": "R01 prints the header of an imported master, and that of one page where it has its own [cap:SL-62]"
+}

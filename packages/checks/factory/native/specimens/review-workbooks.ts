@@ -85,7 +85,7 @@ export const reviewWorkbooks: readonly Specimen[] = [
       {
         line: 'S18',
         caps: ['SH-69'],
-        did: 'the tabs are locked, and one cell stays open for input',
+        did: 'the tabs are locked, and one cell stays open for input. No forbidden action is tried in Excel',
         file: {
           'structure protected': true,
           'Sheet1 protected': true,
@@ -170,7 +170,8 @@ export const reviewWorkbooks: readonly Specimen[] = [
     claims: [
       {
         line: 'S27',
-        did: 'Excel calculates a pivot with quarters, the largest first, from its table',
+        caps: ['SH-50'],
+        did: 'Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared',
         file: {
           pivots: 2,
           'Summary!A5 value': '2024 Q2',
@@ -189,8 +190,23 @@ export const reviewWorkbooks: readonly Specimen[] = [
       },
       {
         line: 'S27',
-        did: 'Excel calculates a pivot with a column for each year from its table',
-        file: { 'Across!A5 value': 'East', 'Across!A6 value': 'West', 'Across!A7 value': 'Grand Total' },
+        caps: ['SH-50'],
+        did: 'Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text',
+        file: {
+          'Across!A5 value': 'East',
+          'Across!A6 value': 'West',
+          'Across!A7 value': 'Grand Total',
+          'Across!B4 value': '2024',
+          'Across!C4 value': '2025',
+          'Across!D4 value': '(blank)',
+          'Across!B5 value': 16,
+          'Across!D5 value': 2,
+          'Across!E5 value': 18,
+          'Across!B6 value': 5,
+          'Across!C6 value': 8,
+          'Across!E6 value': 13,
+          'Across!E7 value': 31,
+        },
       },
     ],
   },
@@ -225,7 +241,8 @@ export const reviewWorkbooks: readonly Specimen[] = [
     claims: [
       {
         line: 'S27',
-        did: 'Excel calculates the pivot table again from its table, with a blank region',
+        caps: ['SH-49'],
+        did: 'Excel calculates the pivot table again from its table, with a blank region and without a filter',
         file: {
           pivots: 1,
           'Summary!A5 value': 'North',

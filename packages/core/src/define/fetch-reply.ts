@@ -134,6 +134,7 @@ export const fetchReply = giving({
   notCurrent: z.optional(staleNumbers.notCurrent),
   notCheckable: staleNumbers.notCheckable,
   notes: z.array(z.string()).optional(),
+  notCompared: z.array(z.string()).optional().describe('What a comparison left out, and in which document'),
   capabilities: giving({
     office: z.boolean(),
     pages: z.boolean(),
@@ -254,7 +255,7 @@ export const fetchReply = giving({
       view: ['mayEdit', 'view?', 'notCurrent?', 'notCheckable?', 'notes?'],
       comments: ['comments'],
       history: ['changes'],
-      comparison: ['differences', 'differenceCount?', 'comparedRevision?', 'notes?'],
+      comparison: ['differences', 'differenceCount?', 'comparedRevision?', 'notCompared?'],
       trace: ['sources', 'complete?', 'stopped?'],
       dependents: ['dependents?'],
       edits: ['edits', 'shared?', 'capabilities?'],

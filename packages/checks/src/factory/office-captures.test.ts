@@ -11,7 +11,7 @@ import { beforeOffice, byOffice, caught, same } from '../../factory/native/judge
 import { receiptsFor } from '../../factory/native/receipts.ts'
 import { captureFile, closeNamed, openNames } from '../../factory/native/scripts.ts'
 import { askForAccess, captureAll } from '../../factory/native/session.ts'
-import { type Specimen, workbook } from '../../factory/native/specimen.ts'
+import { shownIn, type Specimen, workbook } from '../../factory/native/specimen.ts'
 import { Altered, Store } from '../../factory/native/store.ts'
 
 const limits = { each: 60_000, patience: 5_000 },
@@ -344,6 +344,13 @@ it('M04 counts a trap as caught only when every wrong expectation differs in the
   })
 })
 
+it('M04 asks Excel for the cells and Word for the fields that a claim names', () => {
+  const live = { 'Sheet1!B3 shown': 1, pages: 1, 'field 2 result': 'x', 'field 2 recalculated': 'x' }
+  expect(shownIn({ ...specimen('asked'), claims: [{ line: 'S01', did: 'asked', live }] })).toEqual([
+    'Sheet1!B3',
+    'field 2',
+  ])
+})
 it('M04 names every script variable in two parts, so that no Office dictionary can take it over', () => {
   const scripts = [...Object.values(captureFile), ...Object.values(openNames), ...Object.values(closeNamed)]
   for (const script of scripts) {

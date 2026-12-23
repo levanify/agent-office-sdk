@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Draft } from '@office/core'
+import { BusyDoor } from './busy-door-cases.ts'
 import { open, pause, ready, same, shown, SmallServer, type, until, type Open } from './small-server-cases.ts'
 
 const holding = (file: Open, place: string): Draft =>
@@ -198,12 +199,13 @@ describe('a file in the browser', () => {
     expect(shown(viewer, 'a')).toBe(1)
     viewer.close()
   })
-  it('T06 E15 gives back what was typed when the server says that the file is too large to change', async () => {
+  it('T06 E15 gives back what was typed when the server says that the file is too large to change [cap:WORK-L1]', async () => {
     const server = new SmallServer(),
-      file = await open(server, 'ana')
+      door = new BusyDoor(server, 'ana'),
+      file = await open(server, 'ana', { wire: door.wire })
     await ready(file)
     type(file, 'a', 5)
-    server.closeAll('no_access', { tooLarge: true })
+    door.say({ kind: 'closed', why: 'no_access', tooLarge: true })
     await until(() => file.view().ended !== undefined, 'it has ended')
     expect(file.view()).toMatchObject({ ended: 'unreadable', isTooLarge: true })
     expect(file.view().kept).toHaveLength(1)
@@ -241,7 +243,7 @@ describe('a file in the browser', () => {
     await until(() => shown(file, 'q') === undefined, 'and can be undone')
     file.close()
   })
-  it('T06 L01 asks the server again by itself when it says that it has no memory at the moment', async () => {
+  it('T06 L01 asks the server again by itself when it says that it has no memory at the moment [cap:WORK-L1]', async () => {
     const server = new SmallServer(),
       file = await open(server, 'ana')
     await ready(file)
@@ -254,16 +256,16 @@ describe('a file in the browser', () => {
     expect(server.changes).toHaveLength(1)
     file.close()
   })
-  it('T06 L01 saves an edit once although the server saved it and then asked six times to try again', async () => {
+  it('T06 L01 saves an edit once although the server saved it and then asked six times to try again [cap:WORK-L1]', async () => {
     const server = new SmallServer(),
-      file = await open(server, 'ana')
+      door = new BusyDoor(server, 'ana', 6),
+      file = await open(server, 'ana', { wire: door.wire })
     await ready(file)
-    server.savesButSaysAgain(6)
     expect(file.edit([{ edit: 'quote', key: 'q', from: 'a_2' }], 'Linked a number')).toBe(undefined)
-    await until(() => server.timesAsked === 7, 'it was asked until it said yes')
+    await until(() => door.timesAsked === 7, 'it was asked until it said yes')
     await until(() => shown(file, 'q') === 77, 'the number arrived')
     await pause(500)
-    expect([server.timesAsked, server.changes.length, file.view().kept]).toEqual([7, 1, []])
+    expect([door.timesAsked, server.changes.length, file.view().kept]).toEqual([7, 1, []])
     file.close()
   })
   it('U01 C01 tells the chat where the chosen place is now, after another person moved it', async () => {

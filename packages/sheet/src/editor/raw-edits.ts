@@ -151,7 +151,7 @@ export const setHyperlink = (at: string, to: StyleChange | null): RawEdit => ({
 export const setNote = (cell: string, text: string | null): RawEdit => ({ edit: 'setNote', cell, text })
 export const addComment = (at: string, text: string): RawEdit => ({ edit: 'addComment', at, text })
 export const setPageSetup = (sheet: string, setup: StyleChange): RawEdit => ({ edit: 'setPageSetup', sheet, ...setup })
-export const recalculate = (): RawEdit => ({ edit: 'recalculate' })
+export const recalculate = (random: boolean): RawEdit => ({ edit: 'recalculate', random })
 export const confirmResults = (range: string): RawEdit => ({ edit: 'confirmResults', range, oldIsFine: true })
 export const replyToComment = (comment: string, text: string): RawEdit => ({ edit: 'replyToComment', comment, text })
 export const resolveComment = (comment: string, open: boolean): RawEdit => ({ edit: 'resolveComment', comment, open })

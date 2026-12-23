@@ -112,12 +112,10 @@ Version 1 is a beta. We opened files that our own code wrote in Word, Excel and 
 
 ### Not compared again on the final version
 
-These 33 workbooks were left out of the last round in Excel, because the beta compares only formulas, saving and opening files, charts, pivots and passwords. Most of them matched in earlier rounds on older code, which proves nothing about the final version:
+These 23 workbooks were left out of the last round in Excel, because the beta compares only formulas, saving and opening files, charts, pivots and passwords. Most of them matched in earlier rounds on older code, which proves nothing about the final version:
 
-- cells, number formats, styles, merged cells, hidden and grouped rows
-- tables, sorting, filters by list, date and colour, copying, filling and special pastes
-- conditional formats, colour scales, data bars, icons, small charts in cells, input rules
-- blank, zero and empty text in conditions, and text that reads as a number
+- tables, sorting, filters by list, date and colour, inserting and deleting single cells, copying, filling and special pastes
+- conditional formats, colour scales, data bars, icons, small charts in cells, input rules, formats that are replayed
 - sensitivity tables, goal seek and scenarios
 - notes, comments, links, shapes and printing
 
@@ -145,6 +143,7 @@ Measured by exporting and reopening each case with our own code. A pivot that ha
 | Not refreshed after its source changed | Refused | The values from before the change, and a note | The values from before the change, and a note |
 
 - Clean and numbers-only copies, CSV, XLS, XLSB and ODS hold every pivot as plain values. The notes of the copy name each pivot. XLS, XLSB and ODS are refused while a pivot is out of date.
+- Year headings of a date group are numbers in our pivot, such as 2024. Excel turns them into text when it refreshes the pivot. A formula such as `=B4=2024` on that heading is true with us and false in Excel. Measured in Excel for Mac 16.118.
 - Read in the code and not measured: a pivot is also refused in the full copy when it has a pivot chart, no data rows, more than 500,000 source cells, or a field that holds both a blank and the text `(blank)`. The other kinds of "show as" take the same path as the two that we measured.
 
 ## Built in another way
@@ -170,8 +169,14 @@ Excel for Mac 16.118 loses digits in these calculations. We keep the mathematica
 | Confidence with an extremely small probability (CONFIDENCE, CONFIDENCE.NORM) | `CONFIDENCE.NORM(1E-20,2,4.5)` | #NUM! | 9.33604484923406 |
 | Inverse distributions with a probability next to 1 (F.INV, T.INV, BETA.INV) | `T.INV(0.999999999999999,1)` | 318564507734592 | 318309886183790 |
 | A fractional power of a negative number in a power series | `SERIESSUM(-4,0.5,2,2)` | 0 | #NUM! |
+| Rate of return when the first payment is 0 (XIRR) | `XIRR({0,-100,110},{40000,40100,40465})` | 0.0000000030 | 0.1 |
+| A trend whose exact result is 0 (TREND) | `INDEX(TREND({1;4;9;16;25;36;49;64;81;100},{1;2;3;4;5;6;7;8;9;10}),2)` | -0.000000000000018 | 0 |
 
-Two characters depend on the computer: `CODE("€")` is 219 and `CHAR(128)` is Ä in Excel for Mac. Ours are 128 and €, the character set of Windows. Excel for Windows was not checked.
+A text that would be longer than 32,767 characters is an error in both, with another word: `CONCAT(REPT("a",32767),"b")` gives `#CALC!` in Excel and `#VALUE!` here.
+
+On 23 December 2026, `packages/checks/run/functions.mjs` compared 16,601 calls of 269 functions with Excel for Mac 16.118, both with the Mac character set. 16,598 agree; the three above are the others. "Agree" means 12 digits, and a little less for functions that search for an answer or work out loans. The other 214 functions have no call in this comparison.
+
+Characters from 128 up depend on the computer. `CODE("€")` is 219 and `CHAR(128)` is Ä in Excel for Mac. Ours are 128 and €, the character set of Windows. In the comparison above, 57 calls of CHAR and 2 of CODE differ for this reason when we use our normal setting. Excel for Windows was not checked.
 
 ## Word files after one small edit
 
@@ -199,16 +204,36 @@ What stays open:
 
 ## Known limits
 
+- When an administrator puts a person into a team, the server does not ask about values from other files. The new member can then open every file that the team can open, also one with a value from a file that they may not open. The page about teams says that everyone in a team has access, also those who join later. It does not mention such values. Sharing a file or a workspace does ask.
 - A workbook with more than about 1.5 million numbers, 240,000 simple formulas or 750,000 short texts cannot be changed on a server, whatever its memory is. It can be shared or moved only while it is as it was uploaded: a copy, or a file that was changed here, can hold something from another file, and the server cannot look into it to ask. `packages/checks/src/server/too-large-files.test.ts` checks this, and that the file comes back from the bin.
 - Somebody who may only view a workbook can read up to about 2 million cells of it. With 3 million, the server refuses the cells, because it makes a second workbook without the parts that a viewer may not see. An editor can read them.
 - A DATE or TIME field in a document prints the date that was saved last, not the date of today, and no note says so. Update the fields to change it.
 - A workbook with formulas of an Excel add-in, such as FactSet, can download with `#N/A` where a number may depend on an old add-in result, even where the editor still shows that number, and the list before the download names each of these cells.
 - Very long tables in a document are slow. In a table with 4,000 rows and 12,000 cells, shading all cells took 7.8 seconds and replacing text in them took 4.1 seconds on the Mac that we test on.
 - Old Word files (DOC) have limits, so that one file cannot hold up the server. A file that repeats its parts far too often is refused, also when nobody meant harm. Fields inside more than 100 other fields stay as plain text, and a text box or shape that the file uses twice appears once.
+- Endnotes can stand at the end of the document or at the end of each section. Word knows only one place for the whole document. When the sections of a document differ, the DOCX follows the first section with endnotes, and the notes of the download say so. A copy as DOC always puts all endnotes at the end of the document.
 - A slot such as `{{Client}}` in a text box is not filled by a mail merge. The merge names the slot and does not start, so no letter goes out with it. `populate` with `requireAll` does not name braces that it cannot fill, such as `{{First Name}}`.
 - A signature check says that parts were left out whenever the signer did not list every part, also when the listed parts are sound. It compares the IDs and types of links with exact upper and lower case. The standard ignores case, so it can call a rare sound file changed. We tried 12 files that other programs signed.
 - When a checked paste is refused, the message lists every cell that fails. For 4,000 cells it has about 55,000 characters.
 - A Word file with a damaged chart opens, but there is no clean copy of it. The message names the damaged part. The full copy and the file as it was uploaded can still be downloaded.
+- OpenDocument files have limits, so that a small file cannot make a huge one. An ODT is refused when it holds more than 30,000 lists, or when its repeated table rows and cells hold more than 200,000 items together. An ODS is refused when more than 2 million rows and columns have their own size or are hidden, or when its merged cells cover more than 4 million columns together.
+- A small file can still hold a million tabs or marks, because repeated text shrinks well in a ZIP file. This is so for DOCX and ODT. The server stops the worker that reads it when it reaches its memory limit, refuses the file and goes on, which took 3 to 10 seconds. One person gets one of the two workers at a time, so other people go on working. Two people of one organisation who do this together can hold both workers: everybody else then waits for their turn, up to 16 seconds in one measurement, and when more than 20 files of the organisation are waiting, its people are asked to try again in a minute.
+- The words of a text box are missing from ODT copies and clean Word copies when a trial version of Office from 2008 wrote the box, or when the box has element names that the format does not have. We found one public file of each kind. The ODT copy says that drawings were left out, but not that there were words in them.
+- Speaker notes are in no clean copy of a deck, also when an editor downloads it. The full copy has them.
+- PowerPoint 2007 stores no picture of a diagram (SmartArt) in the file, and later files can have an empty one. The app then shows a frame with a note in its place. A clean copy has the text of all items of such a diagram, also of items that PowerPoint may not show, and the notes of the download say so. This includes people who may only view the deck, who cannot see this text in the app.
+- The app does not draw a formula in the text of a slide and says so. The full and the clean copy keep it.
+- Small readings above East Asian characters (phonetic guides) are left out of ODT copies, and the copy says so.
+- A table keeps the width it was made with. In a narrower column, such as in a section with two columns, it runs over the edge and its last columns can be cut off on the page. Word may do the same, not checked.
+- A table of contents is put below the paragraph with the caret, also when the caret stands in front of the first letter.
+- Decks and Sheets show that typed text was not saved only after the person has left the text box or the cell. Decks has no buttons to type the words again or to copy them; the person has to select them in the question.
+- When a connector in a deck is attached in a way that is not possible, `setPosition` answers with the refusal `invalid`. The published list of its refusals does not name `invalid` yet, so an agent that knows only the list does not expect it. Nothing is changed in the deck.
+- After a document, workbook or deck is renamed, a full copy still has the title property that the uploaded file had. Word, Excel and PowerPoint show it under the properties of the file. Clean copies have the current title.
+- Each letter of a mail merge has the current title of its template in its properties. Give the template a title that the people who get the letters may read.
+- When a row or column is inserted between a closed group and its button, and the workbook is then downloaded as XLSX and uploaded again, the closed rows or columns count as hidden by hand. "Unhide" shows them, the button of the group does not. Nothing in them is lost. Files on the server keep the group.
+- When more bytes arrive in an upload than were announced, the refusal rounds the announced size up to whole megabytes. For a tiny file it says "This is larger than 1 MB", although the file is far smaller. The app announces the right size, so this concerns programs that upload.
+- Somebody who may edit a file that was shared with them from another person's "My files" cannot rename it. The title looks as if they could, and the refusal says "There is nothing with this ID, or you may not open it", although they have the file open. The owner can rename it.
+- An agent can see the fields for joining and splitting PDFs and for the views of Contact tables even when the server has those previews turned off. Their descriptions say "Preview, may change". Such a request is refused with a message.
+- Some rare ordinary formulas in XLS and XLSB files from Excel give another result here once they are calculated again, because we take the whole range where Excel takes one cell. Of 179 formulas that we tried, 5 differ: `SUM(ROW(B2:B9))`, `SUM(+B2:B9)`, `SUMPRODUCT(IF(A1:A6="x",B1:B6,0))`, `SUMPRODUCT(INDEX(B1:B6,ROW(B1:B3)))` and `SUMPRODUCT(VLOOKUP(E2:E3,E1:F4,2,FALSE))`. Right after opening they show the number that Excel saved.
 
 ## Typing that meets another change
 
@@ -218,5 +243,3 @@ A typed change is checked against the paragraph as it was when the person began.
 - It also happens when an agent changes a paragraph just before the first key. The paragraph is held for the person only from that key on.
 
 `packages/checks/src/beside-chat/typing-meets-change.test.ts` checks that the words are kept.
-- OpenDocument files have limits, so that a small file cannot make a huge one. An ODT is refused when it holds more than 30,000 lists, or when its repeated table rows and cells hold more than 200,000 items together. An ODS is refused when more than 2 million rows and columns have their own size or are hidden, or when its merged cells cover more than 4 million columns together.
-- A small file can still hold a million tabs or marks, because repeated text shrinks well in a ZIP file. This is so for DOCX and ODT. The server stops the worker that reads it when it reaches its memory limit, refuses the file and goes on, which took 3 to 10 seconds.

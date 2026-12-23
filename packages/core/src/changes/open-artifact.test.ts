@@ -102,7 +102,7 @@ const opened = () => new OpenArtifact(type, new TextEncoder().encode('["first"]'
   settling = { now: context.now, fresh: 'no' } as const
 const adding = (...lines: readonly string[]) => lines.map((line) => ({ edit: 'add', line }))
 
-it('E01 empties a closed file and refuses to read or save it afterwards', () => {
+it('E01 empties a closed file and refuses to read or save it afterwards [cap:WORK-H1]', () => {
   const file = opened(),
     { reader } = file
   file.close()

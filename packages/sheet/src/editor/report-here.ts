@@ -54,11 +54,23 @@ type Written = Typed['value']
 interface ReportChange extends ReportCell {
   readonly value: Written
 }
+interface ReportDraft {
+  readonly text: string
+  readonly from: string
+}
+export type ReportDrafts = ReadonlyMap<string, ReportDraft>
+interface MovedInput {
+  readonly name: string
+  readonly now: string
+  readonly mine: string
+}
 interface ReportForm {
   readonly inputs: readonly { readonly name: string; readonly at: string; readonly text: string }[]
   readonly results: readonly { readonly name: string; readonly now: string }[]
   readonly changes: readonly ReportChange[]
   readonly problem: string | undefined
+  readonly moved: readonly MovedInput[]
+  readonly lost: readonly { readonly name: string; readonly why: string }[]
 }
 const plainOf = (value: Written) => (typeof value === 'object' && value !== null ? value.text : value)
 function writtenIn(text: string, reading: Reading): Written {
@@ -74,12 +86,9 @@ function whyStopped(book: WorkbookReader, changes: readonly ReportChange[]): str
   }
   return undefined
 }
-export function reportForm(
-  book: WorkbookReader,
-  { inputs, results }: ReportHere,
-  drafts: ReadonlyMap<string, string>,
-): ReportForm {
+export function reportForm(book: WorkbookReader, { inputs, results }: ReportHere, drafts: ReportDrafts): ReportForm {
   const changes: ReportChange[] = [],
+    moved: MovedInput[] = [],
     shown = inputs.flatMap((input) => {
       const { name, at, spot, cell } = input,
         sheet = book.sheet(input.sheet)
@@ -87,14 +96,24 @@ export function reportForm(
       const reading = readingAt(book, sheet, spot),
         text = textForTyping(shownValue(cell), false, reading),
         draft = drafts.get(name)
-      if (draft !== undefined && draft !== text) changes.push({ ...input, value: writtenIn(draft, reading) })
-      return [{ name, at, text: draft ?? text }]
+      if (draft !== undefined && draft.text !== text) {
+        changes.push({ ...input, value: writtenIn(draft.text, reading) })
+        if (draft.from !== text) moved.push({ name, now: text, mine: draft.text })
+      }
+      return [{ name, at, text: draft?.text ?? text }]
+    }),
+    lost = [...drafts.keys()].flatMap((name) => {
+      if (inputs.some((input) => input.name === name)) return []
+      const isResult = results.some((result) => result.name === name)
+      return [{ name, why: isResult ? 'holds a formula now' : 'is no longer the name of one cell' }]
     })
   return {
     inputs: shown,
     results: results.map(({ name, cell }) => ({ name, now: shownText(book, cell) })),
     changes,
     problem: whyStopped(book, changes),
+    moved,
+    lost,
   }
 }
 export function resultsWith(
@@ -114,3 +133,7 @@ export function resultsWith(
     }),
   )
 }
+export const withoutDraft = (drafts: ReportDrafts, name: string): ReportDrafts =>
+  new Map([...drafts].filter(([other]) => other !== name))
+export const withDraft = (drafts: ReportDrafts, name: string, { text, from }: ReportDraft): ReportDrafts =>
+  text === from ? withoutDraft(drafts, name) : new Map([...drafts, [name, { text, from }]])

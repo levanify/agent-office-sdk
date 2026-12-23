@@ -12,20 +12,30 @@ describe('the file as it was uploaded', () => {
   afterAll(async () => {
     await files.close()
   })
-  it.each([
-    { type: 'spreadsheet', ending: 'xlsx', says: `${unchanged}. ${oldResults}` },
-    { type: 'document', ending: 'docx', says: unchanged },
-    { type: 'deck', ending: 'pptx', says: unchanged },
-  ] as const)(
-    'F11 speaks of saved results only for a spreadsheet, here a $type',
-    async ({ type, ending, says }) => {
-      const { boss, acme } = files,
-        made = idIn(await boss.do('create', { type, title: 'Made', in: acme.shared })),
-        bytes = await given(boss, made),
-        copy = await importCopy(boss, made, ending, bytes, acme.shared)
-      expect((await boss.do('download', { id: copy, format: 'original' }))['notes']).toEqual([says])
-      expect(await given(boss, copy, { format: 'original' })).toEqual(bytes)
-    },
-    170_000,
-  )
+  const answers = async (type: string, ending: Parameters<typeof importCopy>[2]) => {
+    const { boss, acme } = files,
+      made = idIn(await boss.do('create', { type, title: 'Made', in: acme.shared })),
+      bytes = await given(boss, made),
+      copy = await importCopy(boss, made, ending, bytes, acme.shared)
+    return {
+      bytes,
+      notes: (await boss.do('download', { id: copy, format: 'original' }))['notes'],
+      original: await given(boss, copy, { format: 'original' }),
+    }
+  }
+  it('F11 speaks of saved results for a spreadsheet [cap:ACTION-DOWNLOAD]', async () => {
+    const { bytes, notes, original } = await answers('spreadsheet', 'xlsx')
+    expect(notes).toEqual([`${unchanged}. ${oldResults}`])
+    expect(original).toEqual(bytes)
+  }, 170_000)
+  it('F11 does not speak of saved results for a document [cap:ACTION-DOWNLOAD]', async () => {
+    const { bytes, notes, original } = await answers('document', 'docx')
+    expect(notes).toEqual([unchanged])
+    expect(original).toEqual(bytes)
+  }, 170_000)
+  it('F11 does not speak of saved results for a deck [cap:ACTION-DOWNLOAD]', async () => {
+    const { bytes, notes, original } = await answers('deck', 'pptx')
+    expect(notes).toEqual([unchanged])
+    expect(original).toEqual(bytes)
+  }, 170_000)
 })

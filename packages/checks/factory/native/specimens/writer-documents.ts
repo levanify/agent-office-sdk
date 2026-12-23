@@ -73,16 +73,22 @@ const printed = {
 }
 interface Written {
   readonly name: string
+  readonly cap?: string
   readonly did: string
   readonly make: () => Uint8Array
   readonly ending?: OtherEnding
   readonly password?: string
 }
-const written = ({ did, ...rest }: Written): Specimen => ({
+const written = ({ did, cap, ...rest }: Written): Specimen => ({
   ...rest,
   program: 'Word',
-  claims: [{ line: 'F01', did, printed }],
+  claims: [{ line: 'F01', caps: cap === undefined ? [] : [cap], did, printed }],
 })
+const limits = {
+  doc: '. Formatting and warnings are not compared',
+  odt: '. Only our writing is compared, not our reading',
+  rtf: '. HTML and links are not compared',
+} as const
 const secret = 'Zürich 東京 7!',
   locked = await lockedDocument(keyed('Report.docx', secret), ...filled)
 function toAda(): Uint8Array {
@@ -94,14 +100,32 @@ function toAda(): Uint8Array {
 }
 
 export const writerDocuments: readonly Specimen[] = [
-  written({ name: 'report-full', did: 'a report is given out in full', make: () => pagedDocument(...filled) }),
+  written({
+    name: 'report-full',
+    cap: 'DO-67',
+    did: 'a report is given out in full',
+    make: () => pagedDocument(...filled),
+  }),
   written({ name: 'report-clean', did: 'a clean copy of a report', make: () => cleanDocument(...filled) }),
   written({ name: 'report-for-ada', did: 'a report is filled in for one recipient', make: toAda }),
-  written({ name: 'report-locked', did: 'a report with a password', password: secret, make: () => locked }),
-  ...(['doc', 'odt', 'rtf'] as const).map((ending) =>
+  written({
+    name: 'report-locked',
+    cap: 'DO-65',
+    did: 'a report with a password. A wrong password is not tried in Word, and nothing is edited there',
+    password: secret,
+    make: () => locked,
+  }),
+  ...(
+    [
+      ['doc', 'DO-69'],
+      ['odt', 'DO-70'],
+      ['rtf', 'DO-71'],
+    ] as const
+  ).map(([ending, cap]) =>
     written({
       name: 'report-as-' + ending,
-      did: 'a report is given out as ' + ending.toUpperCase(),
+      cap,
+      did: 'a report is given out as ' + ending.toUpperCase() + limits[ending],
       ending,
       make: () => convertedDocument(ending, ...filled),
     }),

@@ -1,7 +1,0 @@
-# WORK-G1 · Retain independently reviewed first failures
-
-A first failure proves one specific assertion, even when its module holds several cases. Keep the original file digest, build, prior specification, absent title on the first parent, later product change and the entire assertion record. Check the current module digest separately. A reviewed transition must match the exact original build, file, capability, failure record and both SHA-256 values. Reject unlisted changes, missing first runs and attempts to substitute a later repetition. A repeat must also have a test-only revision and matching assertion from the same first run. The first run remains mandatory.
-
-SH-70 first failed on opening a protected tab and on moving a live selection at c001acf1. Only the separate drag case changed before the repeat at 59b30ed4. Both runs must remain identifiable and bound. The same protection applies to the PDF editor batch cases at eba0808a when the exact registered edit list gains imageRotation. Preserve all existing assertions, including role refusal, transaction and undo checks. Do not issue native, integration or release credit for reviewing an original failure.
-
-Inspect only local, committed revisions. Bound the byte volume and object count of each Git read and refuse malformed, incomplete or mismatched data. Group small objects to avoid starting a separate process for each pair of files. Never substitute the working tree for a historical object.

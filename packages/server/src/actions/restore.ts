@@ -9,6 +9,7 @@ import { pastUpTo, wayBack } from '../artifacts/way-back.ts'
 import { folder } from '../store/folder.ts'
 import { folders } from '../store/together/folders.ts'
 import { freshId } from '../store/together/transaction.ts'
+import { askWhoMaySee } from './back-from-bin.ts'
 import { confirmNumbers, endsSignature, placedLinks } from './confirm.ts'
 import { authorOf } from './edit.ts'
 import { answered, carry, type Call, type Carried } from './handler.ts'
@@ -24,6 +25,8 @@ async function outOfBin(work: Work, call: Call, workspace: string, id: string) {
   const change = freshId('h'),
     done = await movingThings(() => work.tx.one(folders.restore, { workspace, id, change, request: call.request }))
   if (isRefusal(done)) return done
+  const no = await askWhoMaySee(work, call, workspace, change)
+  if (no !== undefined) return no
   work.later(() => {
     call.desk.folderChanged(call.who.organisation_id, workspace)
   })

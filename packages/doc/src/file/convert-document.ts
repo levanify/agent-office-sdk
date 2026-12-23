@@ -9,7 +9,6 @@ import { hasOtherProperties } from './core-properties.ts'
 import { toOldWord } from '../word97/writing/to-old-word.ts'
 import { odtType } from './odt-package.ts'
 import { notCurrent, staysOut, type NotCurrent } from './office-file.ts'
-import { pagesNote } from './refresh-marks.ts'
 import { numbersIn } from './page-numbers.ts'
 import { shownDoc } from './shown-doc.ts'
 import type { WrittenStory } from './story-parts.ts'
@@ -81,7 +80,7 @@ function word97Copy(doc: DocReader, choice: WriteChoice): Converted | Refusal {
     notes: [
       'DOC copies keep text, styles, lists, tables, notes and pictures. Layout is approximate.',
       ...(pack.paths.some(isEmpty) ? [uncutPicture] : []),
-      ...(written.unknownPages ? [pagesNote] : []),
+      ...written.notes,
       ...notes,
     ],
     ...onceEdited(doc),
@@ -101,7 +100,7 @@ export function convertDocument(
       notes.add(text)
     },
     { type, says, write } = writerOf(format),
-    { doc: shown } = shownDoc(doc, { comments: false, cut: choice.cut }),
+    { doc: shown } = shownDoc(doc, { comments: false, cut: choice.cut, title: choice.title }),
     bytes = write(shown, new StoryReader(shown, note, numbersIn(shown, choice)).read(), note)
   if (bytes === undefined) return tooLarge(format)
   for (const loss of lossesIn(doc, shown, choice.copy === 'full')) note(loss)

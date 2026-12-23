@@ -1,0 +1,11 @@
+{
+  "id": "DO-71",
+  "kind": "red",
+  "build": "86a2d3df68d864f9d5d198ddc90e8af617dbdd78",
+  "run": "bun run test --workers=1 packages/checks/src/engines/rich-copies.test.ts",
+  "fixture": "RTF and HTML copies of a document, on the build before the product made them, with the case as it is now.",
+  "expected": "+   \"application/vnd.oasis.opendocument.text\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"application/rtf\",\n+   \"application/vnd.oasis.opendocument.text\",\n    \"rtf\",\n  ]\n\n- Expected  - 1\n+ Received  + 1\n\n      at written (packages/checks/src/engines/rich-copies.test.ts:29:36)\n      at <anonymous> (packages/checks/src/engines/rich-copies.test.ts:161:25)",
+  "file": "packages/checks/src/engines/rich-copies.test.ts",
+  "title": "F06 reports the content that an RTF or HTML copy cannot carry [cap:DO-71]"
+}

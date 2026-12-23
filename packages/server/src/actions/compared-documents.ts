@@ -42,7 +42,7 @@ export async function comparedFiles(
       differences: differences.slice(from, end),
       ...(notCompared.length === 0
         ? {}
-        : { notes: [`Pictures, charts, drawings and equations were not compared in ${notCompared.join(', ')}`] }),
+        : { notCompared: [`Pictures, charts, drawings and equations were not compared in ${notCompared.join(', ')}`] }),
       ...(differences.length > end ? { next: String(end) } : {}),
     },
   }

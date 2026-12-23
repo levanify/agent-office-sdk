@@ -43,7 +43,7 @@ afterAll(async () => {
   await workers.close()
 })
 it.each(refused)(
-  'F03 P05 refuses an ODT with %s before it makes the copies [cap:DO-70]',
+  'F03 P05 refuses an ODT with %s before it makes the copies',
   async (_what, body, message) => {
     const bytes = odtFixture({ body: body() })
     expect(bytes.length).toBeLessThan(120_000)
@@ -97,7 +97,7 @@ const startsSheet = (tables: string) =>
     ['acme'],
   )
 it.each(sheetsRefused)(
-  'F03 P05 refuses an ODS with %s before it makes them [cap:SH-79]',
+  'F03 P05 refuses an ODS with %s before it makes them',
   async (_what, tables, message) => {
     expect(await startsSheet(tables())).toMatchObject({ refused: 'invalid', message })
   },

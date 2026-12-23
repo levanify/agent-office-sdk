@@ -3,8 +3,8 @@
   "kind": "red",
   "build": "51c165660f05dbc84a4d27bb77bbc86fe7c73c7b",
   "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/validation/exchange-settings-red.xml ./packages/checks/src/engines/exchange-settings.test.ts",
-  "fixture": "A BIFF8 workbook written byte by byte for this case with manual calculation, iteration limits and shown precision.",
-  "expected": "The settings are read as stored.",
+  "fixture": "A BIFF8 workbook written byte by byte for this case with manual calculation, iteration limits and shown precision. Expected: The settings are read as stored.",
+  "expected": "-   \"autoNoTable\",",
   "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"autoNoTable\",\n-   \"1\",\n-   \"7\",\n-   \"0.25\",\n-   \"0\",\n+   undefined,\n+   undefined,\n+   undefined,\n+   undefined,\n+   undefined,\n  ]\n\n- Expected  - 5\n+ Received  + 5",
   "file": "packages/checks/src/engines/exchange-settings.test.ts",
   "title": "F02 N10 reads calculation limits and precision that another program stored in XLS [cap:SH-45][cap:SH-74]"

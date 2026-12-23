@@ -49,10 +49,7 @@ const clearInks = png(3, 0, Array.from({ length: 8 }, () => [0, 2, 2, 2, 2, 2, 2
   chunk('tRNS', Buffer.from([0, 0, 255])),
 ])
 
-it.each([
-  ['a woven PNG', woven],
-  ['a PNG with two clear colours', clearInks],
-])('T14 keeps %s in the PDF of a deck [cap:SL-63]', async (_, picture) => {
+async function drawnInPdf(picture: Uint8Array) {
   const files = new Map(
     [...unpackFiles(asFile(filled().deck))].map(([path, bytes]) => [path, path.endsWith('.png') ? picture : bytes]),
   )
@@ -66,5 +63,11 @@ it.each([
     ]
       .map(([said]) => said)
       .filter((said) => /\/Subtype \/Image\b/.test(said) && /\/Width 8\b/.test(said) && !/DeviceGray/.test(said))
-  expect({ pictures: drawn.length, notExact }).toEqual({ pictures: 1, notExact: [] })
+  return { pictures: drawn.length, notExact }
+}
+it('T14 keeps a woven PNG in the PDF of a deck [cap:SL-63]', async () => {
+  expect(await drawnInPdf(woven)).toEqual({ pictures: 1, notExact: [] })
+})
+it('T14 keeps a PNG with two clear colours in the PDF of a deck [cap:SL-63]', async () => {
+  expect(await drawnInPdf(clearInks)).toEqual({ pictures: 1, notExact: [] })
 })

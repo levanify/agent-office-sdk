@@ -132,7 +132,7 @@ it('D10 refuses to reuse a separate imported layer when switching the picture so
   const show = imported(true)
   try {
     const before = done(show.save())
-    expect(show.edit([update])).toHaveProperty('refused', 'unsupported')
+    expect(show.edit([update])).toHaveProperty('refused', 'invalid')
     expect(done(show.save())).toEqual(before)
     expect(inspect(show).xml).toContain('a14:imgLayer')
   } finally {

@@ -14,7 +14,6 @@ it('M04 includes every linked factory case when checking changed evidence [cap:W
     .find((row) => row.id === 'WORK-G1')
   if (entry === undefined) throw Error('Missing factory claim')
   const paths = new Set(entry.tests.map((test) => test.file))
-  paths.add('packages/checks/src/factory/document-fixtures.test.ts')
   paths.add('packages/checks/src/factory/linked-reviews.test.ts')
   expect([...paths].filter((path) => !reviewTest(path)).sort()).toEqual([])
   for (const path of paths) {

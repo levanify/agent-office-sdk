@@ -6,7 +6,7 @@ There are two ways. To work on the code, start it from this repository. For ever
 
 ## From this repository
 
-You need Bun 1.5.0 and Docker. Docker runs the database.
+You need Bun 1.5.0 and Docker. Docker runs the database. `bun --version` shows which Bun you have. With an older one the server may not start and says nothing about it: this happened with 1.3.14.
 
 ```sh
 bun install --frozen-lockfile
@@ -120,7 +120,7 @@ Without a limit for the container, the server uses at most about 60% of the comp
 
 ### Settings for previews
 
-Boards, Contact tables and PDF editing are previews. Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet. The [known limits](../release-1.md#preview) of each are in the draft for version 1.
+Boards, Contact tables and PDF editing are previews. Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet. The [known limits](../release-1.md#preview) of each are in the list for version 1.
 
 They are off unless you turn them on:
 

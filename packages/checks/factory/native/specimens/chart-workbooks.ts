@@ -24,11 +24,12 @@ const change = (
   did: string,
   edits: readonly (readonly WorkbookEdit[])[],
   file: Readonly<Record<string, string | number | boolean>>,
+  caps: readonly string[] = [],
 ): Specimen => ({
   name,
   program: 'Excel',
   make: () => workbook([figures], [chart('column', 'F1')], ...edits),
-  claims: [{ line, did, file }],
+  claims: [{ line, caps, did, file }],
 })
 const one = 'Sheet1 chart 1'
 export const chartWorkbooks: readonly Specimen[] = [
@@ -64,6 +65,7 @@ export const chartWorkbooks: readonly Specimen[] = [
     claims: [
       {
         line: 'H01',
+        caps: ['SH-55'],
         did: 'column, bar, line and pie charts are made from cells with a negative value and a blank',
         file: {
           'Sheet1 charts': 5,
@@ -127,6 +129,7 @@ export const chartWorkbooks: readonly Specimen[] = [
       [one + ' series 1 name from']: 'Sheet1!$D$1',
       [one + ' series 2 name']: 'Cargo',
     },
+    ['SH-55'],
   ),
   change(
     'chart-kind',
@@ -139,6 +142,7 @@ export const chartWorkbooks: readonly Specimen[] = [
       [one + ' series 2 kind']: 'lineChart',
       [one + ' series 2 name']: 'Ferries',
     },
+    ['SH-55'],
   ),
   change(
     'chart-axes',

@@ -1,0 +1,11 @@
+{
+  "id": "DO-68",
+  "kind": "red",
+  "build": "9a0606ba44dc0ac9d32ff6558c9475274f3448a1",
+  "run": "bun run test --workers=1 packages/checks/src/documents/old-word-import.test.ts",
+  "fixture": "A Word 97 document with text, tables, notes and hostile variants, on the build before the product could open one, with the case as it is now.",
+  "expected": "Received: \"\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"|Group report|Words above the page\"\nReceived: \"\"\n\n      at <anonymous> (packages/checks/src/documents/old-word-import.test.ts:57:51)",
+  "file": "packages/checks/src/documents/old-word-import.test.ts",
+  "title": "F01 F04 keeps the header, note, comment, tracked words, bookmark, picture and text box of a Word 97 document [cap:DO-68]"
+}
