@@ -5,7 +5,7 @@ import type { Reply } from '@office/server'
 import { openSnapshot as openSheet, sheet, writeWorkbook } from '@office/sheet'
 import { z } from 'zod'
 import { trialsOfDecks, trialsOfDocuments, trialsOfSheets, type Trial } from '../contracts/every-edit.ts'
-import { syntheticWave } from '../decks/try-deck.ts'
+import { moviePoster, syntheticMovie, syntheticWave } from '../decks/try-deck.ts'
 import { contextFrom } from '../documents/sample-document.ts'
 import { sent, type Files } from './changed-in-office.ts'
 import { pause } from './faulty-door.ts'
@@ -156,6 +156,8 @@ export async function everyEditOf(files: Files, kind: Kind, commenter: Caller): 
         ['u_logo', await sent(who, 'logo.png', png)],
         ['u_other', await sent(who, 'other.png', png)],
         ['u_audio', await sent(who, 'voice.wav', syntheticWave())],
+        ['u_video', await sent(who, 'clip.mp4', syntheticMovie())],
+        ['u_poster', await sent(who, 'poster.png', moviePoster)],
       ]),
     )
   for (const [i, start] of starts.entries())
@@ -184,7 +186,10 @@ export async function everyEditOf(files: Files, kind: Kind, commenter: Caller): 
     all.filter((t) => !seen.has(t.edit.edit) && seen.add(t.edit.edit).size > 0),
     missing,
     ids,
-    new Map([['a_1', model]]),
+    new Map([
+      ['a_1', model],
+      ['u_2', good(await files.office.settings.me(mia.key)).person.id],
+    ]),
     pictures,
     fromExcel,
   )

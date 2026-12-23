@@ -17,7 +17,7 @@ interface Track {
 }
 function TrackPlayer({ clip, bytes, name, frame, bounds, index }: Track): ReactNode {
   const [state, update] = useState({ playing: false, time: clip.startMs, cue: '', message: '' })
-  const [player] = useState(() => mediaPlayer(bytes, clip, update))
+  const [{ mount, toggle, seek }] = useState(() => mediaPlayer(bytes, clip, update))
   const video = clip.kind === 'video'
   const kind = video ? 'Video' : 'Audio'
   const label = state.playing ? 'Pause ' : 'Play '
@@ -33,7 +33,7 @@ function TrackPlayer({ clip, bytes, name, frame, bounds, index }: Track): ReactN
             <video
               playsInline
               preload="auto"
-              ref={player.mount}
+              ref={mount}
               style={{
                 width: '100%',
                 height: '100%',
@@ -54,7 +54,7 @@ function TrackPlayer({ clip, bytes, name, frame, bounds, index }: Track): ReactN
           cursor="pointer"
           onClick={(event) => {
             event.stopPropagation()
-            player.toggle()
+            toggle()
           }}
         />
       </svg>
@@ -79,8 +79,8 @@ function TrackPlayer({ clip, bytes, name, frame, bounds, index }: Track): ReactN
           if (event.key === ' ' || event.key === 'Enter') event.stopPropagation()
         }}
       >
-        {video ? null : <audio ref={player.mount} preload="auto" />}
-        <button type="button" onClick={player.toggle}>
+        {video ? null : <audio ref={mount} preload="auto" />}
+        <button type="button" onClick={toggle}>
           {label}
           {name}
         </button>
@@ -90,7 +90,7 @@ function TrackPlayer({ clip, bytes, name, frame, bounds, index }: Track): ReactN
           min={clip.startMs}
           max={clip.endMs}
           value={state.time}
-          onChange={(event) => player.seek(Number(event.currentTarget.value))}
+          onChange={(event) => seek(Number(event.currentTarget.value))}
           onKeyDown={(event) => {
             if (event.key !== 'Escape') event.stopPropagation()
           }}

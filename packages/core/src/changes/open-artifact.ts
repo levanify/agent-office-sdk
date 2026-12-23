@@ -76,7 +76,7 @@ export class OpenArtifact<Reader, Writer extends Reader> {
     edits: readonly StoredEdit[],
     settle: SettleContext | undefined,
     guard: Guard = {},
-    from: 'person' | 'undo' = 'person',
+    from: 'person' | 'undo' | 'projection' = 'person',
     startsFrom: readonly unknown[] = [],
   ): Recorded | Attempt {
     this.#type.begin?.(this.#state, 'stored')
@@ -90,7 +90,7 @@ export class OpenArtifact<Reader, Writer extends Reader> {
         const newest = this.#type.inNewestShape(stored)
         return isRefusal(newest) ? newest : step.confirm(this.#state, newest.recorded, settled)
       },
-      { startsFrom },
+      { startsFrom, authorizes: from !== 'projection' },
     )
   }
   replay(recorded: Pick<Recorded, 'edits' | 'results'>): void {
@@ -142,12 +142,15 @@ export class OpenArtifact<Reader, Writer extends Reader> {
       startsFrom = [],
       first,
       always = false,
+      authorizes = true,
     }: {
       readonly startsFrom?: readonly unknown[]
       readonly first?: (() => void) | undefined
       readonly always?: boolean
+      readonly authorizes?: boolean
     },
   ): Recorded | Attempt {
+    const authorize = authorizes ? this.#type.authorize : undefined
     const restore = this.#type.checkpoint?.(this.#state)
     const takenBack = (results: unknown): void => {
       this.takeBack({ undo, resultsBefore: results })
@@ -175,7 +178,7 @@ export class OpenArtifact<Reader, Writer extends Reader> {
         const refused = isRefusal(prepared)
           ? prepared
           : (guard.allow?.(prepared.touches, prepared.edit, index) ??
-            this.#type.authorize?.(
+            authorize?.(
               this.#state,
               { kind: 'edit', edit: prepared.edit, recorded: prepared.recorded, touches: prepared.touches },
               guard.principal,
@@ -214,8 +217,7 @@ export class OpenArtifact<Reader, Writer extends Reader> {
         no =
           meant.length === 0
             ? undefined
-            : (guard.meant?.(meant) ??
-              this.#type.authorize?.(this.#state, { kind: 'settled', touches: meant }, guard.principal))
+            : (guard.meant?.(meant) ?? authorize?.(this.#state, { kind: 'settled', touches: meant }, guard.principal))
       if (no !== undefined) {
         takenBack(settled.before)
         return { refusal: no, index: 0 }
