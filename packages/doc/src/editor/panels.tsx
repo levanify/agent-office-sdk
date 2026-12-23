@@ -16,6 +16,7 @@ import { CommentsPanel, LinksPanel, SourcesPanel } from './review-panels.tsx'
 import { StylesPanel } from './styles-panel.tsx'
 import { NotesPanel } from './notes-panel.tsx'
 import { TablePanel } from './table-panel.tsx'
+import { UnmarkedAdvice } from './unmarked-typing.tsx'
 
 const titles: Readonly<Record<PanelName, string>> = {
   styles: 'Styles',
@@ -51,7 +52,12 @@ function Inside({ view, name }: Open & { readonly name: PanelName }): ReactNode 
     case 'comments':
       return <CommentsPanel view={view} />
     case 'changes':
-      return <ChangesPanel view={view} />
+      return (
+        <>
+          <UnmarkedAdvice view={view} />
+          <ChangesPanel view={view} />
+        </>
+      )
     case 'links':
       return <LinksPanel view={view} />
     case 'sources':
