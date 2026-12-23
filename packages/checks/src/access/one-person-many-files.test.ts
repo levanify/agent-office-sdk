@@ -19,7 +19,7 @@ describe('one person who sends files that use up a worker', () => {
         (error) => {
           told.push(error)
         },
-        { secondsToStart: 300 },
+        { secondsToStart: 300, megabytes: 512 },
       ),
     })
     acme = await company(its.office, 'acme')
