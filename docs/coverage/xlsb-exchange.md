@@ -426,9 +426,8 @@ and default width, all six column widths returned with their original
 units and no row lost a height that differed from its default. Rows without
 cells or a chosen size are not written. All 2,234 compared values
 still match, and 1,846 of 1,862 forced recalculations, as before.
-The encrypted workbook stays refused. XLS copies still
-carry no dimensions. Outline levels, automatic height and native Excel
-opening remain open.
+The encrypted workbook stays refused. Native Excel
+opening remains open.
 
 ## SH-78 · groups, measured heights and legacy dimensions
 
@@ -453,6 +452,31 @@ heights and column widths, and groups. Heights are twentieths of a
 point and widths are 1/256 of a character, as in XLSB. An XLS sheet
 ends at row 65,536 and column 256. Sizes after that edge are left out
 and named in the notes. Heights over 409.5 points and widths over 255
-characters are refused, as are malformed records on reading. The
-default width in an XLS file may be given in whole characters or in
-exact units. The exact units win when both are present.
+characters are refused on export. One retained XLS file stores a row
+653.25 points high, above the highest size that Excel allows. Open such a
+file with the row at 409.5 points and say so. Refuse a default height
+over the limit and other malformed records. The default width in an XLS
+file may be given in whole characters or in exact units. The exact
+units win when both are present.
+
+### Group and size comparison
+
+At 5d41c677a all four XLSB cases failed as assertions: levels and
+summary marks were dropped and a measured height was marked as chosen.
+At e61616d24 all seven XLS cases failed: no sizes or levels were read
+or written. The same eleven cases pass with the product commit.
+
+321 distinct XLS files from the retained reference projects opened,
+left as XLS and opened again. In their 736 worksheets the default sizes,
+16,105 sized or grouped rows and 21,845 such columns came back equal,
+with their levels, folds and measured marks.
+The default width was compared to 1/64 of a character. 17 more files
+hold hidden or protected data and still refuse an XLS copy. The other
+files were refused on opening for reasons that existed before, such as
+encryption, chart sheets or embedded parts. The ten XLSB files kept
+every default size, width and height, and the one measured height that
+was marked as chosen before now stays unmarked.
+
+Open: Excel and LibreOffice opening, row and column styles, sizes in
+hidden groups on export, and fitting measured rows again after an edit
+in the editor.

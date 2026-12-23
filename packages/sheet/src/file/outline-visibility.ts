@@ -78,6 +78,9 @@ export function readOutlines(sheet: Sheet, sliced: Sliced): void {
     ext.children.length <= sheet.rowSizes.size + sheet.columnSizes.size
       ? elementsOf(ext)
       : []
+  foldOutlines(sheet, entries)
+}
+export function foldOutlines(sheet: Sheet, entries: readonly Element[] = []): void {
   const { summaryAbove, summaryLeft } = sheet.parts.view
   restore(sheet.rows, sheet.rowSizes, summaryAbove === true, sheet.putRowSize, entries, 'ao:row')
   restore(sheet.columns, sheet.columnSizes, summaryLeft === true, sheet.putColumnSize, entries, 'ao:col')

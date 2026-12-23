@@ -137,7 +137,16 @@ export const conditionWorkbooks: readonly Specimen[] = [
     line: 'N07',
     name: 'one-table-of-conditions',
     did: 'nine conditions on one short table',
-    given: { H1: [[5, 1], [text('5'), 2], ['five', 4], [null, 8], ['=""', 16], ['Fiver', 32]] },
+    given: {
+      H1: [
+        [5, 1],
+        [text('5'), 2],
+        ['five', 4],
+        [null, 8],
+        ['=""', 16],
+        ['Fiver', 32],
+      ],
+    },
     answers: [
       ['SUMIF(H1:H6,5,I1:I6)', 3],
       ['SUMIF(H1:H6,"5",I1:I6)', 3],

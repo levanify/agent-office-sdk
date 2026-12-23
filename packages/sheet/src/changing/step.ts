@@ -44,6 +44,7 @@ export type CellWas = z.infer<typeof CellWas>
 export const StyledCells = record({ styles: listOf(CellStyle), cells: listOf(CellWas) })
 export const SizeWas = record({
   size: Amount.optional(),
+  measured: z.literal(true).optional(),
   hidden: z.boolean(),
   filtered: z.boolean().optional(),
   manuallyHidden: z.literal(true).optional(),
