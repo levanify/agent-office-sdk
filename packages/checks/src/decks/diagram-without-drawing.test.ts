@@ -49,7 +49,7 @@ function wordsInCleanCopy(deck: DeckReader): readonly string[] {
 it.each([
   ['an empty stored drawing', emptied],
   ['no stored drawing', removed],
-])('D08 F01 keeps the words of a diagram with %s in the clean copy [cap:SL-26] [cap:SL-56]', (_, change) => {
+])('D08 F01 keeps the words of a diagram with %s in the clean copy', (_, change) => {
   const deck = changed(change)
   expect(wordsInCleanCopy(deck).toSorted()).toEqual(labels.toSorted())
   expect(wordsInCleanCopy(openSnapshot(snapshotFor(deck, 'viewer'))).toSorted()).toEqual(labels.toSorted())
