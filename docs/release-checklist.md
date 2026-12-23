@@ -24,19 +24,21 @@ This is the list for the person who releases Sheets, Documents and Decks as a be
 | 9 | Make a GitHub prerelease with the [notes](release-notes.md), the archive, the packages and `SHA256SUMS` | People can download it | not rehearsed |
 | 10 | Download the files again, compare them with `SHA256SUMS`, and follow the guide on a clean computer | What people get is what was checked | not rehearsed |
 
+The run in one go took a little over 12 minutes. All its parts were good, but it does not count as a pass: files were changed during it, and the script refused it at the end for that reason. Leave the folder alone while it runs.
+
 `packaging/rehearse.mjs` stops at the first fault. It keeps a log of each part and a summary in `packaging/dist/rehearsal/COMMIT/`. It makes its own containers and removes only those. `--offline` uses libraries that are already on the computer.
 
-| Part | What it proves | Time when run alone |
-| --- | --- | --- |
-| app | The workspace builds | 46 s |
-| packages | The twelve packages build with their types, and every library has a licence that we accept | 15 to 42 s |
-| sdk-install | A new project can install the packages and follow the guide | 19 to 33 s |
-| image | The server and the tools build, and hold no file that does not belong there | 47 s |
-| bundle | The archive that people install, 599 MB | 20 s |
-| smoke | A fresh install starts, and spreadsheets, documents and decks work over HTTP and MCP | 25 s |
-| restore | Backup and restore: on a new server, over the old one, without the record and from a damaged backup | 3 min 48 s |
-| upgrade | Data of the last version works in the new one, in the old one again, and in the new one again | 39 s |
-| checksums | `SHA256SUMS` for every file that people download | not measured |
+| Part | What it proves | Time when run alone | Time in one go, on a busy Mac |
+| --- | --- | --- | --- |
+| app | The workspace builds | 46 s | 135 s |
+| packages | The twelve packages build with their types, and every library has a licence that we accept | 15 to 42 s | 54 s |
+| sdk-install | A new project can install the packages and follow the guide | 19 to 33 s | 31 s |
+| image | The server and the tools build, and hold no file that does not belong there | 47 s | 73 s |
+| bundle | The archive that people install, 599 MB | 20 s | 58 s |
+| smoke | A fresh install starts, and spreadsheets, documents and decks work over HTTP and MCP | 25 s | 32 s |
+| restore | Backup and restore: on a new server, over the old one, without the record and from a damaged backup | 3 min 48 s | 4 min 11 s |
+| upgrade | Data of the last version works in the new one, in the old one again, and in the new one again | 39 s | 103 s |
+| checksums | `SHA256SUMS` for every file that people download | not measured | 1 s |
 
 ## What could not be rehearsed
 
