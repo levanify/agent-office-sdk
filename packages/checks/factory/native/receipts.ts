@@ -5,6 +5,7 @@ import { references } from '../expanded/native.ts'
 import type { Compared } from './judge.ts'
 import { same } from './judge.ts'
 import { programs, type Program } from './programs.data.ts'
+import type { Specimen } from './specimen.ts'
 import type { Capture } from './store.ts'
 
 const evidence = 'docs/coverage/evidence/native/'
@@ -22,24 +23,38 @@ const shows =
   (id: string) =>
   ({ line, caps }: Compared): boolean =>
     line === id || caps.includes(id)
-export function receiptsFor(build: string, all: readonly Proven[]): ReadonlyMap<string, string> {
+type Declared = Pick<Specimen, 'name' | 'program' | 'claims' | 'trap'>
+function whyNot(id: string, { name, program }: Declared, all: readonly Proven[]): string | undefined {
+  const judged = all.find(({ capture }) => capture.program === program && capture.fixture === name),
+    said = id + ' ' + program + '/' + name
+  if (judged?.capture.outcome.kind !== 'saved') return said + ' was not opened or not saved'
+  const rows = judged.rows.filter(shows(id))
+  if (rows.length === 0) return said + ' was not compared'
+  return rows.every(same) ? undefined : said + ' differs from what was expected'
+}
+export function receiptsFor(build: string, declared: readonly Declared[], all: readonly Proven[]) {
   const files = new Map<string, string>(),
-    ids = new Set(all.flatMap(({ rows }) => rows.flatMap(({ line, caps }) => [line, ...caps])))
-  for (const id of [...ids].sort())
+    withheld: string[] = [],
+    real = declared.filter(({ trap }) => trap === undefined),
+    ids = new Set(real.flatMap(({ claims }) => claims.flatMap(({ line, caps = [] }) => [line, ...caps])))
+  for (const id of [...ids].sort()) {
+    const its = real.filter(({ claims }) => claims.some(({ line, caps = [] }) => line === id || caps.includes(id))),
+      gaps = its.flatMap((one) => whyNot(id, one, all) ?? [])
+    withheld.push(...gaps)
+    if (gaps.length > 0) continue
     for (const program of ['Excel', 'PowerPoint', 'Word'] as const) {
       const own = all.filter(({ capture, rows }) => capture.program === program && rows.some(shows(id)))
-      if (own.length === 0) continue
-      const receipt = receiptOf(build, id, program, own)
-      if (receipt !== undefined) for (const [path, text] of receipt) files.set(path, text)
+      if (own.length > 0) for (const [path, text] of receiptOf(build, id, program, own)) files.set(path, text)
     }
-  return files
+  }
+  return { files, withheld }
 }
 function receiptOf(
   build: string,
   id: string,
   program: Program,
   own: readonly Proven[],
-): readonly (readonly [string, string])[] | undefined {
+): readonly (readonly [string, string])[] {
   const rows = own.flatMap(({ capture, rows }) =>
     rows.filter(shows(id)).map(({ fixture, at, operation, expected, actual }) => ({
       fixture,
@@ -51,11 +66,6 @@ function receiptOf(
       actual,
     })),
   )
-  if (
-    own.some(({ capture }) => capture.outcome.kind !== 'saved') ||
-    !own.every(({ rows }) => rows.filter(shows(id)).every(same))
-  )
-    return undefined
   const versions = [
     ...new Set(
       own.flatMap(({ capture }) =>
