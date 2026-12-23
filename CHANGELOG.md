@@ -14,7 +14,7 @@ The first beta. It is for Sheets, Documents and Decks. Boards, Contact tables, P
 
 - Clean copies of Word documents with a chart could fail to open in Word when the chart had its own style and colour parts, as Word usually writes them. Full copies were not affected.
 - A downloaded workbook with a missing link to another workbook keeps its unrelated formulas. Before, some of them could leave as `#N/A`.
-- Formulas that work on every value of a range inside another function, such as `=SUMPRODUCT(IF(A1:A6="x",B1:B6,0))` or `=SUM(ROW(A1:A5))`, now leave in XLSX and ODS files with the mark that Excel needs to calculate them the same way. Before, Excel could show another number for them after calculating again. The number shown in this SDK was right. This applies to formulas typed from now on. For a formula typed earlier, open the cell and enter it again. A range that holds such a formula can no longer be sorted.
+- Formulas that work on every value of a range inside another function, such as `=SUMPRODUCT(IF(A1:A6="x",B1:B6,0))` or `=SUM(ROW(A1:A5))`, now leave in XLSX files with the mark that Excel needs to calculate them the same way. Before, Excel could show another number for them after calculating again. The number shown in this SDK was right. This applies to formulas typed from now on. For a formula typed earlier, open the cell and enter it again. A range that holds such a formula can no longer be sorted.
 - A formula with a calculation where Excel needs cells, such as `=RANK(2,C1:C6*1)`, no longer makes Excel repair the downloaded file. The copy holds its value, and a note names the cell.
 - The first start of a new local installation no longer fails with "the database system is starting up". The local database counts as ready only when it answers over the network, and the server waits up to 30 seconds for a database that is still starting. After this update, the next local start makes the database container anew once. Its data stay.
 - Words that could not be saved in a document or on a slide now come back whole. Before, the question "That text could not be saved" could leave out letters that the new word shared with the old one, and typing one emoji over another could send half a character. This was an old fault, present since the first public source.
@@ -36,7 +36,6 @@ The first beta. It is for Sheets, Documents and Decks. Boards, Contact tables, P
 
 ### Changed
 
-- Hidden rows, columns and sheets stay hidden in ODS copies.
 - A workbook that is too large to change can still be downloaded as it was uploaded. A file that uses up the memory of a file worker is tried once more at most and then refused.
 - Development, CI, builds and runtime require Bun 1.5.0. Use `bun install --frozen-lockfile` and `bun run check` with full Git history. Use the [operator guide](docs/guide/run-it.md) for the new container and worker layout.
 - The full check bounds compiler and test concurrency, checks changed source formatting, and preserves type-aware lint, original test identities and independent compiler comparisons.

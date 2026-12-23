@@ -1,8 +1,7 @@
 import { lazy, Suspense, type ReactNode } from 'react'
-import { report } from '../connection/failure.ts'
+import { later } from '../controls/later.tsx'
 import { useAddress } from '../hooks/use-address.ts'
 import { useOffice, useStaysOpen } from '../hooks/use-office.ts'
-import { OldPage } from './old-page.tsx'
 
 export interface OfficeWorkspaceProps {
   readonly files?: boolean
@@ -11,7 +10,8 @@ export interface OfficeWorkspaceProps {
   readonly contactTables?: boolean
   readonly pdfPages?: boolean
 }
-const Inside = lazy(() => import('./entry.tsx').catch((error: unknown) => report(error, () => ({ default: OldPage }))))
+const Embedded = lazy(() => later(() => import('./entry.tsx').then((its) => its.WorkspaceInside)))
+const OwnApp = lazy(() => later(() => import('./own-app.tsx').then((its) => its.OwnApp)))
 export function OfficeWorkspace({
   files,
   ownApp,
@@ -22,6 +22,12 @@ export function OfficeWorkspace({
   const office = useOffice()
   useStaysOpen(office)
   useAddress(office, ownApp === true)
+  const shown = {
+    files: files !== false,
+    boardFrames: boardFrames === true,
+    contactTables: contactTables === true,
+    pdfPages: pdfPages === true,
+  }
   return (
     <div className="ao ao-office">
       <Suspense
@@ -33,13 +39,7 @@ export function OfficeWorkspace({
           </div>
         }
       >
-        <Inside
-          contactTables={contactTables === true}
-          pdfPages={pdfPages === true}
-          boardFrames={boardFrames === true}
-          files={files !== false}
-          ownApp={ownApp === true}
-        />
+        {ownApp === true ? <OwnApp {...shown} /> : <Embedded {...shown} signIn={undefined} />}
       </Suspense>
     </div>
   )

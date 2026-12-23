@@ -104,7 +104,7 @@ export function Downloads({
       {textSettings ? (
         <WorksheetText
           purpose="download"
-          leave={() => setTextSettings(false)}
+          onLeave={() => setTextSettings(false)}
           chooseSettings={(format, delimited) =>
             get({ format, delimited, ...(place === undefined ? {} : { place: sheetOf(place) }) })
           }

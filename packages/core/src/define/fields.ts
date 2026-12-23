@@ -22,55 +22,10 @@ import { documentCell } from './document-cell.ts'
 import { documentParagraph } from './document-paragraph.ts'
 import { documentSection, wordCount } from './document-section.ts'
 import { frameAppearance, picture, ink, edge } from './board-media.ts'
-import { frozen } from './refusal.ts'
 import { shapeInspection } from './shape-inspection.ts'
 import { picturePlacement } from './picture-placement.ts'
 import { forms, giving, taking, word } from './action.ts'
-
-export const fileKinds = ['spreadsheet', 'deck', 'document'] as const
-export const artifactKinds = [...fileKinds, 'board', 'records', 'pdf'] as const
-export type ArtifactKind = (typeof artifactKinds)[number]
-export const kinds = [...artifactKinds, 'folder'] as const
-export type FileKind = (typeof fileKinds)[number]
-
-export const fileFormats = frozen({
-  spreadsheet: {
-    title: 'Spreadsheet',
-    icon: 'sheet',
-    office: 'Excel file',
-    csv: true,
-    endings: ['xlsx', 'xlsm', 'xltx', 'csv', 'tsv', 'ods', 'xls', 'xlsb'],
-  },
-  deck: {
-    title: 'Deck',
-    icon: 'deck',
-    office: 'PowerPoint file',
-    csv: false,
-    endings: ['pptx', 'potx', 'ppsx', 'pptm', 'potm', 'ppsm', 'ppt'],
-  },
-  document: {
-    title: 'Document',
-    icon: 'doc',
-    office: 'Word file',
-    csv: false,
-    endings: ['docx', 'docm', 'dotx', 'dotm', 'doc', 'odt'],
-  },
-} as const satisfies Record<
-  FileKind,
-  {
-    readonly title: string
-    readonly icon: string
-    readonly office: string
-    readonly csv: boolean
-    readonly endings: readonly string[]
-  }
->)
-export function fileKindForName(name: string): FileKind | undefined {
-  const dot = name.lastIndexOf('.')
-  if (dot < 0) return undefined
-  const ending = name.slice(dot + 1).toLowerCase()
-  return fileKinds.find((kind) => fileFormats[kind].endings.some((item) => item === ending))
-}
+import { kinds } from './file-formats.ts'
 
 export const id = z.string().max(200).describe('An ID we gave you. Do not take it apart')
 export const version = z.int().nonnegative()
