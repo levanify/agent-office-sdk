@@ -2,6 +2,7 @@ import { slideTransition } from './slide-transition.ts'
 import type { AudienceMark } from '@office/core'
 import { audienceInk, type Overlay } from './audience-ink.ts'
 import { Lifetime, type Stop } from './lifetime.ts'
+import { nothingHasKeys } from './text-field.ts'
 
 export interface Audience {
   readonly strokes: Overlay['strokes']
@@ -48,6 +49,11 @@ export function audienceWindow(
       event.preventDefault()
       key(event.key)
     }
+  })
+  life.listen<DocumentEventMap, 'keydown'>(document, 'keydown', (event) => {
+    if (event.key !== 'Escape' || !nothingHasKeys()) return
+    event.preventDefault()
+    exited()
   })
   life.listen<WindowEventMap, 'pagehide'>(other, 'pagehide', exited)
   life.listen<WindowEventMap, 'pagehide'>(window, 'pagehide', life.close)
