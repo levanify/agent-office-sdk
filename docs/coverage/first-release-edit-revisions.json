@@ -168,6 +168,12 @@
     "current": "c477d94ea7c8c0eb2c101e8c0c0c3fe41508d4fc10596c064ccf7d2abcf19a47"
   },
   {
+    "id": "CMD-DECK-SET-PRINT-MASTER",
+    "field": "inputs",
+    "prior": "9c78b5a5ac06215b1b033122da1670fc8983854c8e2ccaccd824872988863e6a",
+    "current": "5828c33d23c844818b35cd958c57060d8c1ba334d01ae8155d53714764b7aabd"
+  },
+  {
     "id": "CMD-DECK-ADD-CHART",
     "field": "inputs",
     "prior": "64a082c03e305f6303d0f626f968a1649fb854b2664a364d688dd19abe156de9",

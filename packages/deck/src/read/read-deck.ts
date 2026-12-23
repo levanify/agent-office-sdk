@@ -18,7 +18,7 @@ import { ParagraphCache, type FontBook, type SessionRead, type SourceKind, type 
 import { hidesNothing, shownDeck } from '../model/shown-deck.ts'
 import type { DeckReader } from '../model/deck.ts'
 import { contentOf, seesNotes, type Content, type TextEntry } from './content.ts'
-import { markOf } from './marks.ts'
+import { marker } from './marks.ts'
 import { outlineOf, type OutlineEntry } from './outline.ts'
 import { found, partOf, placeOf } from './places.ts'
 import { traceOf } from './trace.ts'
@@ -62,10 +62,11 @@ function cut<T>(all: readonly T[], { after, limit }: ReadAsk): Cut<T> {
   return { items: all.slice(from, end), next: end < all.length ? { next: String(end) } : {} }
 }
 function marksOf(deck: DeckReader, anchors: readonly (string | undefined)[]): ReadonlyMap<Place, string> {
+  const markOf = marker(deck)
   return new Map(
     anchors.flatMap((anchor) => {
       const place = anchor === undefined ? undefined : placeFrom(anchor),
-        mark = place === undefined ? undefined : markOf(deck, place)
+        mark = place === undefined ? undefined : markOf(place)
       return place === undefined || mark === undefined ? [] : [[place, mark] as const]
     }),
   )
