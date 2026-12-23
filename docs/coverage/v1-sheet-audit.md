@@ -46,6 +46,7 @@ The other eight needed no change to the product.
 - SH-14: a formula that reads a picture inside a cell gives `#VALUE!`. Excel can show the picture there through `=B2` or a lookup. Whether `ISERROR` and similar functions agree with Excel on such a cell has not been compared.
 - SH-26: a duplicate removes the whole row, so it is refused when that row holds cells outside the selection. Excel closes up only the selected columns.
 - SH-28: non-breaking spaces stay, as with `TRIM`. Text copied from web pages often holds them.
+- SH-30: a formula that names a column its table lacks is written and shows `#REF!`. Excel refuses it. A formula that names a missing table is refused.
 - SH-43: `CONVERT(100,"C","F")` holds 211.99999999999997 and shows 212.
 
 ## How the first failure of SH-28 was recorded

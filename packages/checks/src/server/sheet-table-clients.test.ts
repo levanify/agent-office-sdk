@@ -254,9 +254,9 @@ const columns: Feature = {
   },
   refused: [
     {
-      why: 'a column that the table lacks',
-      edits: [{ edit: 'setCells', at: 'Sheet1!D2', values: [['=[@Weight]*2']] }],
-      says: 'invalid',
+      why: 'a table that is not there',
+      edits: [{ edit: 'setCells', at: 'Sheet1!D2', values: [['=SUM(Returns[Qty])']] }],
+      says: 'unsupported',
     },
   ],
 }
