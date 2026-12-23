@@ -4,6 +4,7 @@ const tens = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 
 const ordinals: ReadonlyMap<string, string> = new Map([['one', 'first'], ['two', 'second'], ['three', 'third'], ['five', 'fifth'], ['eight', 'eighth'], ['nine', 'ninth'], ['twelve', 'twelfth']])
 const chinese = ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九'] as const
 
+const longest = 5_000
 function inRoman(n: number): string {
   let left = n, out = ''
   for (const [value, letters] of roman) while (left >= value) { out += letters; left -= value }
@@ -31,10 +32,10 @@ function inChinese(n: number): string {
 export function numberText(n: number, format: string): string {
   if (n < 1 && format !== 'decimal' && format !== 'decimalZero') return String(n)
   switch (format) {
-    case 'lowerRoman': return n > 5000 ? String(n) : inRoman(n)
-    case 'upperRoman': return n > 5000 ? String(n) : inRoman(n).toUpperCase()
-    case 'lowerLetter': return inLetters(n)
-    case 'upperLetter': return inLetters(n).toUpperCase()
+    case 'lowerRoman': return n > longest ? String(n) : inRoman(n)
+    case 'upperRoman': return n > longest ? String(n) : inRoman(n).toUpperCase()
+    case 'lowerLetter': return n > longest ? String(n) : inLetters(n)
+    case 'upperLetter': return n > longest ? String(n) : inLetters(n).toUpperCase()
     case 'decimalZero': return n >= 0 && n < 10 ? `0${n}` : String(n)
     case 'ordinal': return `${n}${ending(n)}`
     case 'cardinalText': return capital(inWords(n))

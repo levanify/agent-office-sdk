@@ -2,7 +2,9 @@ import { child, numberAt, type Element } from '@office/ooxml'
 import { columnLetters } from '../model/address.ts'
 
 const roman: readonly (readonly [number, string])[] = [[1000, 'm'], [900, 'cm'], [500, 'd'], [400, 'cd'], [100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']]
+const longestRoman = 5_000
 function inRoman(number: number): string {
+  if (number > longestRoman) return String(number)
   let left = number, text = ''
   for (const [value, letters] of roman) while (left >= value) { text += letters; left -= value }
   return text

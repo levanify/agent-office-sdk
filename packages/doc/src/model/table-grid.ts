@@ -3,11 +3,12 @@ import { cellsOf, gridOf, rowsOf } from './flow.ts'
 import { BlockId } from './ids.ts'
 import { idOf, switchOf, valueOf, wholeOf } from './tree.ts'
 
+const widest = 1_000
 export interface Seat { readonly cell: Element; readonly row: number; readonly column: number; readonly wide: number; readonly merge: 'none' | 'start' | 'goes-on' }
 export function seatsOf(row: Element, at: number): readonly Seat[] {
-  let column = wholeOf(valueOf(child(row, 'w:trPr'), 'w:gridBefore')) ?? 0
+  let column = Math.min(widest, wholeOf(valueOf(child(row, 'w:trPr'), 'w:gridBefore')) ?? 0)
   return cellsOf(row).map((cell) => {
-    const p = child(cell, 'w:tcPr'), wide = Math.max(1, wholeOf(valueOf(p, 'w:gridSpan')) ?? 1), merge = child(p, 'w:vMerge'), seat: Seat = { cell, row: at, column, wide, merge: merge === undefined ? 'none' : merge.attributes['w:val'] === 'restart' ? 'start' : 'goes-on' }
+    const p = child(cell, 'w:tcPr'), wide = Math.max(1, Math.min(widest - column, wholeOf(valueOf(p, 'w:gridSpan')) ?? 1)), merge = child(p, 'w:vMerge'), seat: Seat = { cell, row: at, column, wide, merge: merge === undefined ? 'none' : merge.attributes['w:val'] === 'restart' ? 'start' : 'goes-on' }
     column += wide
     return seat
   })
