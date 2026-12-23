@@ -1,6 +1,6 @@
 import { isRefusal } from '@office/core'
 import { expect, it } from 'vitest'
-import { madeFile, opened, partIn, pathsIn, put, related, typed } from './made-file.ts'
+import { madeFile, opened, partIn, pathsIn, put } from './made-file.ts'
 import { leaveAsOffice } from './office-file.ts'
 
 const rows =
@@ -11,9 +11,11 @@ const linked = (): Uint8Array =>
     sheets: [{ rows }],
     workbook: {
       after: '<externalReferences><externalReference r:id="x1"/></externalReferences>',
-      relations: related('x1', 'externalLink', 'externalLinks/externalLink1.xml'),
+      relations:
+        '<Relationship Id="x1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/externalLink" Target="externalLinks/externalLink1.xml"/>',
     },
-    types: typed('xl/externalLinks/externalLink1.xml', 'externalLink'),
+    types:
+      '<Override PartName="/xl/externalLinks/externalLink1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.externalLink+xml"/>',
     parts: {
       'xl/externalLinks/externalLink1.xml':
         '<externalLink xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><externalBook r:id="rId1"><sheetNames><sheetName val="Plan"/></sheetNames></externalBook></externalLink>',
