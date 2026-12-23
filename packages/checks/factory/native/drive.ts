@@ -12,6 +12,7 @@ export interface Papers {
   readonly printed: string
 }
 export interface Asking {
+  readonly savesInPlace?: boolean
   readonly key: string
   readonly shown: readonly string[]
 }

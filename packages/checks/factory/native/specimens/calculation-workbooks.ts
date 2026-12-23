@@ -33,7 +33,7 @@ export const calculationWorkbooks: readonly Specimen[] = [
   sums({
     line: 'N05',
     name: 'arrays-made-and-folded',
-    did: 'arrays are sorted, made, mapped and folded',
+    did: 'arrays are sorted, made, mapped and folded, and random values themselves are not compared',
     given: { H1: [[3], [1], [2], [3], [5], [2]] },
     answers: [
       ['TEXTJOIN(",",TRUE,UNIQUE(SORT(FILTER(H1:H6,H1:H6>1))))', '2,3,5', 'SH-34'],

@@ -84,7 +84,7 @@ export const featureDocuments: readonly Specimen[] = [
   one({
     name: 'subtree-moved',
     line: 'W08',
-    caps: ['DO-14', 'DO-15', 'DO-16'],
+    caps: ['DO-15'],
     did: 'a heading moves with all that stands under it, and headings with the same words stay apart',
     edits: [
       [
