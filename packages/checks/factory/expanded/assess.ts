@@ -41,20 +41,11 @@ const declaration = z.strictObject({
   path: z.string().regex(/^packages\/server\/src\/(?:[a-z0-9-]+\/)+[a-z0-9-]+\.d\.ts$/),
   digest,
 })
-const product = /^(?<home>packages\/(?!checks\/)[a-z0-9-]+\/src)\/(?:[a-z0-9-]+\/)*(?<name>[a-z0-9-]+\.tsx?)$/
-const moved = z
-  .strictObject({ path: z.string().regex(product), digest, now: z.string().regex(product) })
-  .refine(({ path, now }) => {
-    const from = product.exec(path)?.groups,
-      to = product.exec(now)?.groups
-    return path !== now && from?.['home'] === to?.['home'] && from?.['name'] === to?.['name']
-  }, 'A moved file keeps its package and its name')
 export const record = z.strictObject({
   id: text,
   stage: z.enum(['partial', 'implemented']),
   sources: z.array(item).min(1).readonly(),
   retiredDeclarations: z.array(declaration).nonempty().readonly().optional(),
-  movedFiles: z.array(moved).nonempty().readonly().optional(),
   tests: z.array(test).min(1).readonly(),
   receipts: z.array(proof).readonly(),
 })
@@ -161,21 +152,6 @@ export function assess({ specs, claims, before, files, changed, titles, ran, har
       ) {
         errors.push(id + ' unproven declaration removal ' + path)
       }
-    }
-    for (const { path, digest: original, now } of claim.movedFiles ?? []) {
-      const replaced =
-        files.get(now) === original &&
-        sources.some((source) => source.path === now && source.digest === original) &&
-        changed.includes(now) &&
-        before?.has(now) === false
-      if (
-        before?.get(path) !== original ||
-        files.has(path) ||
-        !missing.delete(path) ||
-        !replaced ||
-        !receipts.some(({ kind }) => kind === 'red')
-      )
-        errors.push(id + ' unproven move of ' + path)
     }
     for (const one of tests) {
       check(one.file, one.digest)
