@@ -1,6 +1,7 @@
 import { element, NotAnOfficeFile, OfficePackage, readCompound, type Element, type Relation } from '@office/ooxml'
 import { contentTypes, declared, relationTypes } from '../model/parts.ts'
 import { put, setting } from '../model/tree.ts'
+import { coreOf, detailsIn } from './file-details.ts'
 import { openHead, type OldFile } from './file-head.ts'
 import { paragraphsIn, runsIn } from './formatted.ts'
 import { Losses } from './losses.ts'
@@ -147,6 +148,11 @@ export function fromOldWord(bytes: Uint8Array): FromOldWord {
   add('word/styles.xml', stylesTree(sheet, names, lists.known, 'en-US'), contentTypes.styles, relationTypes.styles)
   if (lists.tree !== undefined) add('word/numbering.xml', lists.tree, contentTypes.numbering, relationTypes.numbering)
   add('word/settings.xml', settings, contentTypes.settings, relationTypes.settings)
+  const core = coreOf(detailsIn(file.details))
+  if (core !== undefined) {
+    building.part('docProps/core.xml', core, contentTypes.core)
+    building.relate('', relationTypes.core, 'docProps/core.xml')
+  }
   if (file.has('Macros') || file.has('_VBA_PROJECT_CUR')) losses.add('macros')
   if (file.has('ObjectPool')) losses.add('embedded objects, whose pictures stay')
   if (file.lengths.macros > 0) losses.add('text of old macros')

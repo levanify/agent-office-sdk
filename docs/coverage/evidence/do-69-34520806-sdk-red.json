@@ -1,0 +1,11 @@
+{
+  "id": "DO-69",
+  "kind": "red",
+  "build": "34520806505534068114b658f8c8cead17d848c4",
+  "run": "bun test --isolate --parallel=1 --timeout=180000 --reporter=junit --reporter-outfile=.local/v1doc/copies-red.xml ./packages/checks/src/server/document-copies.test.ts",
+  "fixture": "packages/checks/src/server/document-copies.test.ts",
+  "expected": "status",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"status\"\n\nExpected value: \"ready\"\n\nUnable to find property\n\n      at take (packages/checks/src/server/document-copies.test.ts:35:17)\n      at async exercise (packages/checks/src/server/document-copies.test.ts:68:26)",
+  "file": "packages/checks/src/server/document-copies.test.ts",
+  "title": "T14 F05 gives ODT, RTF, HTML and DOC copies of a document through the installed SDK [cap:DO-69] [cap:DO-70] [cap:DO-71]"
+}

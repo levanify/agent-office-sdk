@@ -82,7 +82,9 @@ start values, tables with merged cells, header rows, cell margins, borders and
 inner tables, and sections with page size, margins, columns, headers and
 footers. Footnotes, endnotes, comments with author, date and range, tracked
 words, bookmarks, fields, links, and PNG, JPEG, BMP, TIFF, EMF and WMF
-pictures with crop and description stay too.
+pictures with crop and description stay too. The first frame of a GIF picture
+stays as PNG. Title, subject, author, keywords, description, last editor and
+dates stay in the file details.
 
 These parts have no place in the DOC copy, and the answer names each one that
 the document has:
@@ -93,6 +95,7 @@ the document has:
 - Content controls and form settings leave their words.
 - A table row has at most 63 cells.
 - Which comment answers another, and which are resolved, is lost.
+- WebP and SVG pictures leave their description.
 
 The same document always gives the same bytes. Word itself has not opened
 these files yet. LibreOffice and `textutil` open them in a local run.

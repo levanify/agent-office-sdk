@@ -1,0 +1,11 @@
+{
+  "id": "WORK-G1",
+  "kind": "red",
+  "build": "c30e9730b8f8b9714945d8e10f38f20a2e8ab812",
+  "run": "bun run test --workers=1 packages/checks/src/factory/moved-bytes.test.ts",
+  "fixture": "A small ledger that the test builds.",
+  "expected": "Received: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false\n\n      at <anonymous> (packages/checks/src/factory/moved-bytes.test.ts:72:73)",
+  "file": "packages/checks/src/factory/moved-bytes.test.ts",
+  "title": "M04 refuses a moved file that left its package, changed its name or is not a product file [cap:WORK-G1]"
+}

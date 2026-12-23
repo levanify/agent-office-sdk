@@ -149,7 +149,10 @@ function Fields({
       <Press says="Swap rows and columns" onPress={swap} />
       {target('Values', 'Value field', amount)}
       {initialPivot === undefined
-        ? drop('Filters', <PivotMembers view={view} table={table} selection={filter} onChange={setFilter} />)
+        ? drop(
+            'Filters',
+            <PivotMembers retained={[]} view={view} table={table} selection={filter} onChange={setFilter} />,
+          )
         : null}
       <Chosen
         says="Summarize by"

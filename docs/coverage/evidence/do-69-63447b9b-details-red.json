@@ -1,0 +1,11 @@
+{
+  "id": "DO-69",
+  "kind": "red",
+  "build": "63447b9b74f68e678bbcace62937c65575e350ed",
+  "run": "bun test --isolate --parallel=1 --timeout=180000 --reporter=junit --reporter-outfile=.local/v1doc/do69-details-red.xml ./packages/checks/src/documents/word97-details.test.ts",
+  "fixture": "packages/checks/src/documents/word97-details.test.ts",
+  "expected": "cannot hold",
+  "actual": "AssertionError: expect(received).not.toContain(expected)\n\nExpected to not contain: \"picture that the DOC format cannot hold\"\nReceived: \"DOC copies keep text, styles, lists, tables, notes and pictures. Layout is approximate.,Left out of the conversion: a picture that the DOC format cannot hold\"\n\n      at packages/checks/src/documents/word97-details.test.ts:82:33",
+  "file": "packages/checks/src/documents/word97-details.test.ts",
+  "title": "F01 F05 keeps a GIF picture in a Word 97 copy as a PNG picture with the same dots [cap:DO-69]"
+}

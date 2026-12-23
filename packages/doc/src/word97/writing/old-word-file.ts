@@ -1,4 +1,5 @@
 import { writeCompound } from '@office/ooxml'
+import { detailsPart } from '../file-details.ts'
 import { partIndex, stories, type TablePart } from '../file-head.ts'
 import { Bytes, code, four, plex, two, type Codes } from './bytes.ts'
 import { pagesOf, paragraphBlob, runBlob, type Blob } from './formatted-pages.ts'
@@ -42,6 +43,7 @@ export class OldWordFile {
     joined: JoinedStories,
     sections: readonly { readonly to: number; readonly codes: Codes }[],
     data: Bytes,
+    details?: Uint8Array,
   ): Uint8Array {
     const main = new Bytes().fillTo(textAt).add(joined.text),
       fileAt = (cp: number): number => textAt + 2 * cp,
@@ -83,6 +85,7 @@ export class OldWordFile {
     this.#head(main, joined, end, data.length > 0)
     return writeCompound(
       new Map([
+        ...(details === undefined ? [] : [[detailsPart, details] as const]),
         ['WordDocument', main.done()],
         ['1Table', this.#table.done()],
         ['Data', data.done()],
