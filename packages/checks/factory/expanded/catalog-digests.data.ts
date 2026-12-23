@@ -115,3 +115,11 @@ export const locked: ReadonlyMap<string, string> = new Map(
     'charts.csv': '1d46bc036ecf700b1c7c98fea65c3cc102f4aaa25ce27beac993679638d2d9a7',
   }),
 )
+export const earlierCommands: ReadonlyMap<string, readonly string[]> = new Map([
+  ['CMD-DOCUMENT-DRAWING', ['53267e81dfa0ef02ab2d1f99cc0699b2ebaed67758324721f37827ca1679da96']],
+  ['CMD-DOCUMENT-DIAGRAM', ['382ed5a380fd80f6a1fba412bc1d76110d67f29c88e0809d87da656e9af0b53b']],
+  ['CMD-DOCUMENT-EQUATION', ['5a6c07bdcdb816661f04303346b7b0ed86e723cf71eccab13d9642b9da974ddd']],
+  ['CMD-DOCUMENT-ENDNOTE', ['2a29743208bd0ea353c3f61056a2114c848bf6d111018c9dd7b6c77e0cf69eba']],
+  ['CMD-DOCUMENT-BOOKMARK', ['6b87ca21008808f90f083fbaf261f6c3933bbb92d62bec51820f69421c632e3e']],
+  ['CMD-DOCUMENT-CONTROL', ['697aff29a08a9b13a3b4463ede1e275528203a0170666283e7ca64563a168884']],
+])

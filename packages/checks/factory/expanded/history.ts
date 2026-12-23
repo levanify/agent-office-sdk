@@ -5,6 +5,7 @@ import { fingerprint } from './catalog.ts'
 import { MeasurementError } from './measured.ts'
 
 const specs = 'docs/coverage/specifications.json'
+const contract = z.looseObject({ purpose: z.string(), inputs: z.string() })
 const identities = z.array(z.object({ id: z.string().min(1) }))
 const revision = /^[a-f0-9]{40}$/
 interface CaseRevision {
@@ -70,11 +71,19 @@ async function blobs(git: Git, paths: ReadonlySet<string>): Promise<ReadonlyMap<
   return result
 }
 
+const contractOf = (text: string): string =>
+  JSON.stringify({
+    ...contract.parse(JSON.parse(text)),
+    purpose: '',
+    inputs: contract.parse(JSON.parse(text)).inputs.replace(/ under schema [a-f0-9]{64}$/, ''),
+  })
 const commandPath = (id: string): string => 'docs/coverage/commands/' + id + '.json'
 export class ProofHistory {
   readonly #pins: ReadonlyMap<string, string>
-  constructor(pins: ReadonlyMap<string, string>) {
+  readonly #earlier: ReadonlyMap<string, readonly string[]>
+  constructor(pins: ReadonlyMap<string, string>, earlier: ReadonlyMap<string, readonly string[]> = new Map()) {
     this.#pins = pins
+    this.#earlier = earlier
   }
   readonly #builds = new Set<string>()
   readonly #cases = new Map<string, CaseRevision[]>()
@@ -151,7 +160,8 @@ export class ProofHistory {
     }
     const ids = await blobs(git, paths),
       pending = new Map<string, ReadBlob[]>(),
-      requested = new Map<string, Set<string>>()
+      requested = new Map<string, Set<string>>(),
+      reworded = new Map<string, readonly string[]>()
     const expectBlob = (name: string, check: ReadBlob): void => {
       const checks = pending.get(name) ?? []
       checks.push(check)
@@ -184,7 +194,10 @@ export class ProofHistory {
           const prior = ids.get(before + commandPath(id))
           if (prior === undefined) throw new MissingSpecification(id)
           expectBlob(prior, (text) => {
-            if (fingerprint(text) !== pin) throw new MissingSpecification(id)
+            const given = fingerprint(text)
+            if (given === pin) return
+            if (this.#earlier.get(id)?.includes(given) !== true) throw new MissingSpecification(id)
+            reworded.set(id, [...(reworded.get(id) ?? []), text])
           })
         }
         expectBlob(requireId(build + ':' + file), (text) => {
@@ -233,6 +246,11 @@ export class ProofHistory {
         throw new Error(path + ' changed after evidence build')
       })
     await contents(git, pending)
+    for (const [id, texts] of reworded) {
+      const now = await git(['show', head + ':' + commandPath(id)])
+      if (fingerprint(now) !== this.#pins.get(id) || texts.some((text) => contractOf(text) !== contractOf(now)))
+        throw new MissingSpecification(id)
+    }
   }
 }
 class MissingSpecification extends Error {

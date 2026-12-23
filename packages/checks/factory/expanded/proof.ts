@@ -8,6 +8,7 @@ import type { Claim } from './assess.ts'
 import { measuredTests } from './measured.ts'
 import { NativeMismatch, references } from './native.ts'
 import { commandPins, fingerprint } from './catalog.ts'
+import { earlierCommands } from './catalog-digests.data.ts'
 
 const words = z.string().trim().min(1)
 const commit = z.string().regex(/^[a-f0-9]{40}$/)
@@ -66,6 +67,7 @@ export const reviewTest = (path: string): boolean =>
     'packages/checks/src/factory/active-roadmap.test.ts',
     'packages/checks/src/factory/first-release.test.ts',
     'packages/checks/src/factory/moved-files.test.ts',
+    'packages/checks/src/factory/reworded-command.test.ts',
     'packages/checks/src/factory/roadmap-binding.test.ts',
     'packages/checks/src/factory/original-review.test.ts',
     'packages/checks/src/factory/review-binding.test.ts',
@@ -130,7 +132,7 @@ export async function verifyProofs(
   claims: readonly Claim[],
   comparisons: Readonly<Record<string, readonly string[]>>,
 ): Promise<void> {
-  const history = new ProofHistory(commandPins)
+  const history = new ProofHistory(commandPins, earlierCommands)
   for (const claim of claims) await collect(repository, claim, comparisons[claim.id] ?? [], history)
   await history.verify(repository, (path) => (product.test(path) || reviewSource(path)) && !caseFile.test(path))
 }
