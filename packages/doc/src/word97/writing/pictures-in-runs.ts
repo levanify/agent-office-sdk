@@ -2,7 +2,8 @@ import { attribute, child, elementsOf, everyElement, type Element } from '@offic
 import { cropOf, noCrop } from '../../model/picture-tree.ts'
 import { lengthOf, wholeOf } from '../../model/tree.ts'
 import { isStorable, pictureData } from './drawn-codes.ts'
-import type { SharedWriting } from './shared-writing.ts'
+import { pngOfGif } from './gif-picture.ts'
+import type { Media, SharedWriting } from './shared-writing.ts'
 
 const emuPerTwip = 635
 const within = (e: Element, name: string): Element | undefined => {
@@ -11,6 +12,10 @@ const within = (e: Element, name: string): Element | undefined => {
 }
 export type PictureOrWords = { readonly at: number } | { readonly words: string }
 const inWords = (words: string): PictureOrWords => ({ words: words === '' ? '' : `[${words}]` })
+function storable(media: Media | undefined): Media | undefined {
+  const png = media?.type.toLowerCase() === 'image/gif' ? pngOfGif(media.bytes) : undefined
+  return png === undefined ? media : { bytes: png, type: 'image/png' }
+}
 function stored(
   shared: SharedWriting,
   path: string,
@@ -23,7 +28,7 @@ function stored(
   },
 ): PictureOrWords {
   const target = shared.parts.target(path, relation),
-    media = target === undefined || target.external ? undefined : shared.parts.media(target.target),
+    media = target === undefined || target.external ? undefined : storable(shared.parts.media(target.target)),
     crop = picture.holder === undefined ? noCrop : (cropOf(picture.holder) ?? noCrop)
   if (media === undefined || !isStorable(media.type)) {
     shared.losses.add('a picture that the DOC format cannot hold')

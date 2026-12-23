@@ -1,4 +1,5 @@
 import { NotAnOfficeFile } from '@office/ooxml'
+import { detailsPart } from './file-details.ts'
 import { damaged, nothing, Stream } from './stream.ts'
 
 const places = {
@@ -49,6 +50,7 @@ export type StoryName = (typeof stories)[number]
 export interface OldFile {
   readonly main: Stream
   readonly data: Stream
+  readonly details: Stream
   readonly table: (part: TablePart) => Stream
   readonly tableFrom: (part: TablePart) => Stream
   readonly tableAt: (index: number) => Stream
@@ -86,6 +88,7 @@ export function openHead(streams: ReadonlyMap<string, Uint8Array>): OldFile {
   return {
     main,
     data: named('Data') ?? nothing(),
+    details: named(detailsPart) ?? nothing(),
     table: (part) => between(partIndex(part)),
     tableAt: between,
     tableFrom: (part) => {
