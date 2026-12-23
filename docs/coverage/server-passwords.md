@@ -43,7 +43,9 @@ an Office format, so that an agent can pass it on.
 The copy holds what the same download gives this role, and rights are
 checked again when the copy is taken. A refused password does not use up
 the address. The locked bytes are checked before they leave, and they
-are not stored.
+are not stored. Opening the page does not use up the address either, so
+it works until the copy is taken or the address ends. Whoever holds it
+can take the copy until then, as with the ordinary address.
 
 ## Refusals
 

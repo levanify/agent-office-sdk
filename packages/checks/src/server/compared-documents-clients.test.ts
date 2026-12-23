@@ -76,18 +76,18 @@ async function exercise(
     [boss, { ...ask, comparedWith: book }, 'invalid'],
     [boss, { ...ask, comparedWith: 'up_nothing' }, 'not_found'],
   ] as const)
-    expect(await connect(who).act('fetch', input), JSON.stringify(input)).toHaveProperty('refused', refused)
+    expect({ input, ...(await connect(who).act('fetch', input)) }).toMatchObject({ input, refused })
   for (const [who, input, refused] of [
     [viewer, wish, 'not_allowed'],
-    [outsider, { ...wish, in: undefined, from: own }, 'not_found'],
+    [outsider, { type: 'document', title: 'Compared', from: own, comparedWith: right }, 'not_found'],
     [boss, { ...wish, asNew: true }, 'invalid'],
-    [boss, { ...wish, from: undefined }, 'invalid'],
+    [boss, { type: 'document', title: 'Compared', in: shared, comparedWith: right }, 'invalid'],
     [boss, { ...wish, type: 'spreadsheet' }, 'invalid'],
   ] as const)
-    expect(
-      await connect(who).act('create', { ...input, changeId: who.changeId() }),
-      JSON.stringify(input),
-    ).toHaveProperty('refused', refused)
+    expect({ input, ...(await connect(who).act('create', { ...input, changeId: who.changeId() })) }).toMatchObject({
+      input,
+      refused,
+    })
   return id
 }
 

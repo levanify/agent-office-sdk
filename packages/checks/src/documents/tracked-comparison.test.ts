@@ -11,6 +11,7 @@ const wordsOf = (snapshot: Uint8Array): readonly string[] =>
   (good(documents.open(snapshot, host).read({ what: 'content' })).text ?? []).map(({ text }) =>
     text.replaceAll('\uFFFC', ''),
   )
+const exactly = { matchCase: true, wholeWords: false } as const
 const edited = (snapshot: Uint8Array, ...edits: readonly DocumentEdit[]): Uint8Array => {
   const file = documents.open(snapshot, host)
   good(file.edit(edits))
@@ -30,9 +31,9 @@ it('W01 F02 tracks a comparison across links, fields, lists, sections and tables
       first,
       edited(
         first,
-        { edit: 'replaceText', find: 'the filing', replacement: 'the new filing' },
-        { edit: 'replaceText', find: 'Close the books', replacement: 'Close all the books' },
-        { edit: 'replaceText', find: 'Closing words', replacement: 'Final words' },
+        { edit: 'replaceText', find: 'the filing', replacement: 'the new filing', ...exactly },
+        { edit: 'replaceText', find: 'Close the books', replacement: 'Close all the books', ...exactly },
+        { edit: 'replaceText', find: 'Closing words', replacement: 'Final words', ...exactly },
         { edit: 'insertBlocks', where: { after: 'paragraph 1' }, blocks: [{ paragraph: 'Added words' }] },
       ),
     ],
@@ -47,11 +48,11 @@ it('W01 F02 tracks a comparison across links, fields, lists, sections and tables
     const { snapshot, notes } = documents.trackComparison(left, right, host),
       { bytes } = good(documents.open(snapshot, host).exportOffice()),
       again = good(good(documents.importOffice(bytes, 'Again.docx', host)).save()),
-      said = notes.filter((note) => /left out$/.test(note))
+      said = notes.filter((note) => note.endsWith('left out'))
     expect([says, wordsOf(accepted(snapshot))]).toEqual([says, wordsOf(right)])
     expect([says, wordsOf(accepted(snapshot, false)).filter((t) => t !== '')]).toEqual([
       says,
-      wordsOf(left).filter((t) => t !== '' && !leftOut.includes(t)),
+      wordsOf(left).filter((t) => t !== '' && !leftOut.some((gone) => gone === t)),
     ])
     expect([says, said.length]).toEqual([says, new Set(leftOut.map((t) => /report$|Page/.test(t))).size])
     expect([says, faultsOfFile(bytes)]).toEqual([says, []])
