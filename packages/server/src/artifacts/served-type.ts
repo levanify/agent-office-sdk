@@ -265,7 +265,7 @@ interface ArtifactProvider<Reader, Writer extends Reader> {
   readonly convert?: (
     reader: Reader,
     format: DocumentCopy,
-    how: { readonly copy: Copy; readonly cut?: PictureCutter },
+    how: { readonly copy: Copy; readonly cut?: PictureCutter; readonly title?: string },
   ) => Written | Refusal
   readonly importPages?: ImportPages
   readonly comparing?: Comparing

@@ -101,7 +101,7 @@ export function convertDocument(
       notes.add(text)
     },
     { type, says, write } = writerOf(format),
-    { doc: shown } = shownDoc(doc, { comments: false, cut: choice.cut }),
+    { doc: shown } = shownDoc(doc, { comments: false, cut: choice.cut, title: choice.title }),
     bytes = write(shown, new StoryReader(shown, note, numbersIn(shown, choice)).read(), note)
   if (bytes === undefined) return tooLarge(format)
   for (const loss of lossesIn(doc, shown, choice.copy === 'full')) note(loss)
