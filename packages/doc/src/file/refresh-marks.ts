@@ -1,4 +1,5 @@
-import { elementsOf, textOf, withAttributes, withChildren, type Element } from '@office/ooxml'
+import { elementsOf, everyElement, textOf, withAttributes, withChildren, type Element } from '@office/ooxml'
+import { fieldSeats, saidBy } from '../model/field-results.ts'
 import { fieldName } from '../model/inline.ts'
 import { isOn } from '../model/tree.ts'
 
@@ -9,6 +10,7 @@ interface Field {
 }
 const pages: ReadonlySet<string> = new Set(['PAGE', 'PAGEREF', 'NUMPAGES', 'SECTIONPAGES']),
   lists: ReadonlySet<string> = new Set(['TOC', 'TOA', 'INDEX'])
+const asks = (one: Field): boolean => isOn(one.start.attributes['w:dirty'] ?? '0')
 const nameOf = (one: Field): string => fieldName(one.code.join('').trim())
 
 function fieldsIn(tree: Element): readonly Field[] {
@@ -55,3 +57,10 @@ export function withoutEarlyRefresh(tree: Element): Element {
   }
   return calm.size === 0 ? tree : walk(tree)
 }
+export const hasUnknownPages = (tree: Element): boolean =>
+  !fieldsIn(tree).some(asks) &&
+  [...everyElement(tree)].some(
+    (p) =>
+      p.name === 'w:p' &&
+      fieldSeats(p).some((field) => fieldName(field.code) === 'PAGEREF' && saidBy(field).trim() === '?'),
+  )

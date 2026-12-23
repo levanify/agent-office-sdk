@@ -23,8 +23,11 @@ export interface Left {
   readonly bytes: Uint8Array
   readonly type: string
   readonly ending: string
+  readonly notes?: readonly string[]
   readonly notCurrent: readonly NotCurrent[]
 }
+export const pagesNote =
+  'Page numbers show ? until Word updates the fields, because this copy was made without a page layout'
 export const endings = fileFormats.document.endings
 
 function readOldWord(bytes: Uint8Array, title: string): ReadDocument {
@@ -82,7 +85,7 @@ export function writeOffice(
 ): Left | Refusal {
   if (format !== 'office')
     return refuse('invalid', 'A document cannot be a csv or tsv file. Ask for office, pdf or png')
-  const { bytes, macros } = writeDocument(doc, {
+  const { bytes, macros, unknownPages } = writeDocument(doc, {
     copy: copy === 'full' ? 'full' : 'clean',
     ...(pageOf === undefined ? {} : { pageOf }),
     ...(countersAt === undefined ? {} : { countersAt }),
@@ -92,6 +95,7 @@ export function writeOffice(
   })
   return {
     bytes,
+    ...(unknownPages ? { notes: [pagesNote] } : {}),
     ...(macros
       ? { type: 'application/vnd.ms-word.document.macroEnabled.12', ending: 'docm' }
       : { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', ending: 'docx' }),
