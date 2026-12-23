@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Press, Question, usePart } from '@office/draw/editor'
 import { MergeDialog } from './merge-dialog.tsx'
 import { copyText } from './copying.ts'
+import { ReportDialog } from './report-dialog.tsx'
 import type { SheetView } from './sheet-view.ts'
 import { questionShown } from './states/sheet-editor.ts'
 
@@ -109,6 +110,8 @@ export function Questions({ view }: { readonly view: SheetView }): ReactNode {
       )
     case 'merge':
       return <MergeDialog key={id} view={view} message={asked.message} leave={leave} />
+    case 'report':
+      return <ReportDialog key={id} view={view} message={asked.message} leave={leave} />
     case 'confirm':
       return (
         <Question
