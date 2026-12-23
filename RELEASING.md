@@ -16,3 +16,9 @@ Use [Semantic Versioning](https://semver.org/) for published SDK releases. Durin
 6. Tag the validated commit as `vX.Y.Z` with a signed tag. Publish release notes, compatibility changes, known limitations, installation and rollback instructions, checksums and provenance for each distributed artifact. Never replace a published artifact in place.
 
 If a release is defective, mark the affected versions and document mitigation. Withdraw the affected download where appropriate, preserve the audit trail and issue a new patch version. Handle sensitive details under the [security policy](SECURITY.md).
+
+## Beta releases
+
+A beta is for trials. It is a GitHub prerelease with a version such as `0.1.0-beta.1`. It may do without a signed tag, provenance, an image for amd64 and the strict `bun run ready customers --run --all`. It then has an annotated tag, and `SHA256SUMS` for its files. Its notes name what is missing.
+
+It may not do without these, all on the commit that is published: a look through the history for secrets, a clean installation of the libraries, `bun run check`, and `packaging/rehearse.mjs` with packaging, a fresh install, backup and restore, and an upgrade. After publication, somebody downloads the files again and compares them with `SHA256SUMS`. The [release checklist](docs/release-checklist.md) has the commands. The owner still has to approve the publication. A beta is never called ready for production.
