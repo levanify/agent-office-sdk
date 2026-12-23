@@ -122,7 +122,8 @@ export function resultsWith(
   changes: readonly ReportChange[],
 ): readonly string[] | undefined {
   const calculator = calculatorOf(book)
-  if (calculator?.settled !== true) return undefined
+  if (calculator === undefined) return undefined
+  calculator.readAhead()
   const supposed = changes.map(({ sheet, row, column, value }) => ({ sheet, row, column, value: plainOf(value) }))
   return calculator.suppose(supposed, () =>
     results.map(({ sheet, row, column, cell }) => {
