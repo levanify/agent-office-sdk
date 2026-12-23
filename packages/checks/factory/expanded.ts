@@ -19,5 +19,7 @@ async function inspect() {
 const result = await inspect()
 await writeFile(report, JSON.stringify(result, undefined, 2))
 for (const error of result.errors) process.stderr.write(error + '\n')
+for (const [id, why] of result.exempt.firstFailure) process.stdout.write('exempt from a first failure, not proven: ' + id + '. ' + why + '\n')
+for (const path of result.exempt.paths) process.stdout.write('exempt from naming a feature, not proven: ' + path + '\n')
 process.stdout.write('Expanded scope ' + String(result.ledger.length) + ' registered, ' + String(result.open.length) + ' on hold, ' + String(result.errors.length) + ' errors\n')
 if (result.errors.length > 0) process.exitCode = 1

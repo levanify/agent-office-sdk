@@ -11,6 +11,7 @@ import { unknownNumbers, type Ran } from '../release/standing.ts'
 import { assess, record, referencesIn } from './assess.ts'
 import { fingerprint, original, scopeAt } from './catalog.ts'
 import { editCase, formulaDrift } from './commands.ts'
+import { exemptions, readExempt } from './exempt.ts'
 import { fixturesOf } from './fixtures.ts'
 import { ownership } from './owners.ts'
 import {
@@ -109,6 +110,13 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
       if (fixtures !== undefined && files.has(file) && !harness.has(file))
         harness.set(file, await fixturesOf(file, await readFile(join(repository, file), 'utf8')))
     }
+  const spared = exemptions(readExempt(await original(repository, 'exempt-from-proof.json')), {
+    known: new Set(bySpec.keys()),
+    claims,
+    files,
+    before: snapshotNow.before,
+    changed,
+  })
   const result = assess({
     specs,
     claims,
@@ -118,6 +126,7 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
     harness,
     titles: [...titles, ...examples],
     ran,
+    exempt: spared.paths,
   })
   const known = new Set([
     ...linesIn(legacy).map(({ id }) => id),
@@ -127,6 +136,7 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
   const failures = retainedFailures.parse(JSON.parse(await original(repository, 'first-failures.json')))
   const errors = [
     ...result.errors,
+    ...spared.errors,
     ...lostCoverage(retained, claims, failures),
     ...unknownNumbers(known, [...titles, ...(ran ?? [])]),
   ]
@@ -143,7 +153,7 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
   const comparisons = native.parse(JSON.parse(await original(repository, 'native-history.json')))
   for (const id of Object.keys(comparisons))
     if (!claims.some((claim) => claim.id === id)) errors.push(id + ' lost native evidence')
-  for (const claim of claims) errors.push(...bindingErrors(claim, changed, retained))
+  for (const claim of claims) errors.push(...bindingErrors(claim, changed, retained, spared))
   await verifyProofs(repository, claims, comparisons)
   const byId = new Map(claims.map((one) => [one.id, one])),
     decided = await firstReleaseAt(repository)
@@ -154,6 +164,7 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
     return {
       ...spec,
       ...phase,
+      firstFailure: spared.firstFailure.has(spec.id) ? 'exempt' : phase.firstFailure,
       place: placeOf(decided, spec),
       ownership: assigned.expanded.get(spec.id),
       missing: result.stages.get(spec.id) ?? ['implementation', ...spec.required],
@@ -177,6 +188,7 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
     open: result.open,
     ledger: checked,
     v1,
+    exempt: { firstFailure: [...spared.firstFailure], paths: [...spared.paths] },
     firstRelease: {
       ...firstRelease,
       ready: ran !== undefined && errors.length === 0 && firstRelease.blocked.length === 0,

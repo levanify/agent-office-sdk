@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { ProofHistory } from './history.ts'
 import { firstOf } from '../gate/first-failure.ts'
 import type { Claim } from './assess.ts'
+import type { Spared } from './exempt.ts'
 import { measuredTests } from './measured.ts'
 import { NativeMismatch, references } from './native.ts'
 import { commandPins, fingerprint } from './catalog.ts'
@@ -34,6 +35,7 @@ export const reviewSource = (path: string): boolean =>
   [
     'packages/checks/factory/expanded/catalog.ts',
     'packages/checks/factory/expanded/action-contracts.ts',
+    'packages/checks/factory/expanded/exempt.ts',
     'packages/checks/factory/expanded/fixtures.ts',
     'packages/checks/factory/expanded/history.ts',
     'packages/checks/factory/expanded/reviewed-runs.data.ts',
@@ -65,6 +67,7 @@ export const reviewTest = (path: string): boolean =>
     'packages/checks/src/factory/session-wording.test.ts',
     'packages/checks/src/factory/active-roadmap.test.ts',
     'packages/checks/src/factory/first-release.test.ts',
+    'packages/checks/src/factory/exempt-proof.test.ts',
     'packages/checks/src/factory/roadmap-binding.test.ts',
     'packages/checks/src/factory/original-review.test.ts',
     'packages/checks/src/factory/review-binding.test.ts',
@@ -91,15 +94,22 @@ export const reviewTest = (path: string): boolean =>
     'packages/checks/src/factory/selection-order.test.ts',
   ].includes(path)
 export const caseFile = /\.(test|cases)\.tsx?$/
-export function bindingErrors(claim: Claim, changed: readonly string[], history: readonly Coverage[] = []): string[] {
+export function bindingErrors(
+  claim: Claim,
+  changed: readonly string[],
+  history: readonly Coverage[] = [],
+  spared?: Spared,
+): string[] {
   const { id, sources, tests, receipts } = claim,
     errors: string[] = []
   const fresh = sources.some(({ path }) => changed.includes(path))
   for (const { path } of sources)
     if (id === 'WORK-G1' ? !reviewSource(path) : !product.test(path) || caseFile.test(path))
       errors.push(id + ' invalid product path ' + path)
-  if (fresh && !receipts.some(({ kind }) => kind === 'red')) errors.push(id + ' missing red proof for changed work')
-  if (fresh && !tests.some(({ file }) => changed.includes(file))) errors.push(id + ' missing changed test')
+  if (fresh && spared?.firstFailure.has(id) !== true && !receipts.some(({ kind }) => kind === 'red'))
+    errors.push(id + ' missing red proof for changed work')
+  if (fresh && spared?.changedTest.has(id) !== true && !tests.some(({ file }) => changed.includes(file)))
+    errors.push(id + ' missing changed test')
   for (const { file, title, covers } of tests) {
     if (!caseFile.test(file)) errors.push(id + ' invalid test file ' + file)
     const existing = history.some((one) => one.id === id && one.file === file && one.title === title)

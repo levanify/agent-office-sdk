@@ -65,6 +65,7 @@ export interface Inventory {
   readonly harness?: ReadonlyMap<string, ReadonlySet<string>>
   readonly titles: readonly Title[]
   readonly ran: readonly Ran[] | undefined
+  readonly exempt?: ReadonlySet<string>
 }
 const key = ({ file, title }: Title): string => JSON.stringify([file, title])
 export function referencesIn(title: string): readonly string[] | undefined {
@@ -84,7 +85,7 @@ function sourceName(id: string, { file, title }: Title): string {
     return key({ file, title: title.slice(0, -type.length) + '${type}' })
   return key({ file, title: title.replace(/\b\d+\b/, '%i') })
 }
-export function assess({ specs, claims, before, files, changed, titles, ran, harness }: Inventory) {
+export function assess({ specs, claims, before, files, changed, titles, ran, harness, exempt }: Inventory) {
   const errors: string[] = [],
     registry = new Map<string, Spec>(),
     work = new Map<string, Claim>(),
@@ -189,7 +190,7 @@ export function assess({ specs, claims, before, files, changed, titles, ran, har
     if (stage === 'partial') absent.push('implementation')
     stages.set(id, absent)
   }
-  for (const path of missing) errors.push(path + ' needs an expanded specification and linked test')
+  for (const path of missing) if (exempt?.has(path) !== true) errors.push(path + ' needs an expanded specification and linked test')
   for (const one of [...titles, ...(ran ?? [])]) {
     const ids = referencesIn(one.title)
     if (ids === undefined) {
