@@ -56,21 +56,32 @@ export function host(): SessionHost {
   return { context: () => context, guard: { principal: owner } }
 }
 
-export function workbook(...steps: readonly (readonly WorkbookEdit[])[]): Uint8Array {
+type WorkbookSteps = readonly (readonly WorkbookEdit[])[]
+type Sheets = ReturnType<typeof workbooks.create>
+function leftBy<T>(steps: WorkbookSteps, leave: (book: Sheets) => T): T {
   const book = workbooks.create('Specimen', host())
-  try {
-    for (const edits of steps) good(book.edit(edits))
-    return good(book.exportOffice()).bytes
-  } finally {
-    book.dispose()
-  }
+  for (const edits of steps) good(book.edit(edits))
+  return leave(book)
 }
+export const workbook = (...steps: WorkbookSteps): Uint8Array =>
+  leftBy(steps, (book) => good(book.exportOffice()).bytes)
+export const workbookCopy = (copy: 'clean' | 'numbers', ...steps: WorkbookSteps): Uint8Array =>
+  leftBy(steps, (book) => good(book.exportOffice(copy)).bytes)
+export const lockedWorkbook = (protection: FileProtection, ...steps: WorkbookSteps): Promise<Uint8Array> =>
+  leftBy(steps, async (book) => good(await book.exportProtected(protection)).bytes)
+const olderWorkbooks = {
+  xls: (book: Sheets) => book.exportXls(),
+  xlsb: (book: Sheets) => book.exportXlsb(),
+  ods: (book: Sheets) => book.exportOds(),
+} as const
+export const convertedWorkbook = (ending: keyof typeof olderWorkbooks, ...steps: WorkbookSteps): Uint8Array =>
+  leftBy(steps, (book) => good(olderWorkbooks[ending](book)).bytes)
 type DocumentSteps = readonly (readonly DocumentEdit[])[]
 type Written = ReturnType<typeof documents.create>
-function wrote<T>(steps: DocumentSteps, use: (written: Written) => T): T {
+function wrote<T>(steps: DocumentSteps, leave: (written: Written) => T): T {
   const written = documents.create('Specimen', host())
   for (const edits of steps) good(written.edit(edits))
-  return use(written)
+  return leave(written)
 }
 export const document = (...steps: DocumentSteps): Uint8Array =>
   wrote(steps, (written) => good(written.exportOffice()).bytes)

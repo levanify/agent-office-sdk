@@ -204,7 +204,8 @@ export const featureWorkbooks: readonly Specimen[] = [
     make: () =>
       workbook(
         [
-          ...['Kept', 'Cleared'].map((name): WorkbookEdit => ({ edit: 'addSheet', name })),
+          { edit: 'addSheet', name: 'Kept' },
+          { edit: 'addSheet', name: 'Cleared' },
           ...['Kept', 'Cleared'].map((name) =>
             cells(name + '!A1', [
               ['Port', 'Day'],
@@ -250,7 +251,7 @@ export const featureWorkbooks: readonly Specimen[] = [
       workbook(
         [
           { edit: 'addSheet', name: 'Text' },
-          ...['Sheet1', 'Text'].flatMap((name): WorkbookEdit[] => [
+          ...['Sheet1', 'Text'].map((name) =>
             cells(name + '!A1', [
               ['Id', 'Share'],
               ['one', 0.5],
@@ -258,9 +259,11 @@ export const featureWorkbooks: readonly Specimen[] = [
               ['three', 0.5],
               ['four', 0.75],
             ]),
-            { edit: 'setStyle', range: name + '!B2:B5', numberFormat: '0%' },
-            { edit: 'setStyle', range: name + '!A3:A4', fill: yellow },
-          ]),
+          ),
+          { edit: 'setStyle', range: 'Sheet1!B2:B5', numberFormat: '0%' },
+          { edit: 'setStyle', range: 'Text!B2:B5', numberFormat: '0%' },
+          { edit: 'setStyle', range: 'Sheet1!A3:A4', fill: yellow },
+          { edit: 'setStyle', range: 'Text!A3:A4', fill: yellow },
         ],
         [
           { edit: 'setFilter', range: 'Sheet1!A1:B5', columns: [{ column: 'Id', fill: yellow }] },

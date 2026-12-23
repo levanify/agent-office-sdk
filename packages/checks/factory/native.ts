@@ -171,7 +171,7 @@ const wrong =
   what === 'prepare'
     ? await prepare()
     : what === 'access'
-      ? await access()
+      ? await store.alone(access)
       : what === 'run'
         ? await run()
         : what === 'compare'

@@ -1,6 +1,15 @@
 import { type Specimen, workbook } from '../specimen.ts'
 import { cells, white, yellow } from './cells.ts'
 
+const replayed = (target: 'A1' | 'B1'): WorkbookEdit => ({
+  edit: 'recordOperations',
+  action: 'replay',
+  steps: [
+    { edit: 'setStyle', range: 'A1', font: { bold: true }, fill: yellow },
+    { edit: 'setStyle', range: 'A2:A3', numberFormat: '0.00' },
+  ],
+  parameters: { target: 'Sheet1!' + target },
+})
 export const reviewWorkbooks: readonly Specimen[] = [
   {
     name: 'grid-and-scenario',
@@ -96,15 +105,8 @@ export const reviewWorkbooks: readonly Specimen[] = [
           [1, 1],
           [2, 2],
         ]),
-        ...(['A1', 'B1'] as const).map((target): WorkbookEdit => ({
-          edit: 'recordOperations',
-          action: 'replay',
-          steps: [
-            { edit: 'setStyle', range: 'A1', font: { bold: true }, fill: yellow },
-            { edit: 'setStyle', range: 'A2:A3', numberFormat: '0.00' },
-          ],
-          parameters: { target: 'Sheet1!' + target },
-        })),
+        replayed('A1'),
+        replayed('B1'),
       ]),
     claims: [
       {
