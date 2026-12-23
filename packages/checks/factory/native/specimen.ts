@@ -105,12 +105,15 @@ export async function unlocked({ program, password }: Specimen, bytes: Uint8Arra
     unlock = keyed('Specimen.' + ending, password)
   return good(await unlock.provider.unlock(bytes, { name: unlock.name, key: unlock.key, purpose: 'open' }))
 }
-type Laid = Required<Pick<Parameters<typeof writeOffice>[1], 'pageOf' | 'countersAt' | 'pageCount'>>
+type Laid = Required<Pick<Parameters<typeof writeOffice>[1], 'pageOf' | 'countersAt' | 'pageCount'>> & {
+  readonly copy: 'full'
+}
 const paged = <T>(steps: DocumentSteps, write: (file: DocReader, laid: Laid) => T): T =>
   wrote(steps, (written) => {
     const file = doc.open(good(written.save())),
       pages = documentPages(file, fonts)
     return write(file, {
+      copy: 'full',
       pageOf: (block) => pages.numberOf(block),
       countersAt: (block) => pages.countersAt(block),
       pageCount: () => pages.count,

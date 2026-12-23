@@ -3,21 +3,35 @@ import { fieldSeats, saidBy } from '../model/field-results.ts'
 import { fieldName } from '../model/inline.ts'
 import { isOn } from '../model/tree.ts'
 
-interface Field {
-  readonly start: Element
-  readonly inList: boolean
-  readonly code: string[]
+class Field {
+  #code: string
+  constructor(
+    readonly start: Element,
+    readonly inList: boolean,
+    code: string,
+  ) {
+    this.#code = code
+  }
+  extend(code: string): void {
+    this.#code += code
+  }
+  get name(): string {
+    return fieldName(this.#code.trim())
+  }
 }
 const pages: ReadonlySet<string> = new Set(['PAGE', 'PAGEREF', 'NUMPAGES', 'SECTIONPAGES']),
   lists: ReadonlySet<string> = new Set(['TOC', 'TOA', 'INDEX'])
 const asks = (one: Field): boolean => isOn(one.start.attributes['w:dirty'] ?? '0')
-const nameOf = (one: Field): string => fieldName(one.code.join('').trim())
 
 function fieldsIn(tree: Element): readonly Field[] {
   const all: Field[] = [],
     open: Field[] = []
   const begin = (start: Element, code: string): Field => {
-    const one = { start, code: [code], inList: open.some((outer) => lists.has(nameOf(outer))) }
+    const one = new Field(
+      start,
+      open.some((outer) => lists.has(outer.name)),
+      code,
+    )
     all.push(one)
     return one
   }
@@ -32,8 +46,7 @@ function fieldsIn(tree: Element): readonly Field[] {
         if (kind === 'begin') open.push(begin(one, ''))
         if (kind === 'end') open.pop()
       } else if (one.name === 'w:instrText') {
-        const last = open.at(-1)
-        if (last !== undefined) last.code.push(textOf(one))
+        open.at(-1)?.extend(textOf(one))
       } else walk(one)
     }
   }
@@ -42,13 +55,9 @@ function fieldsIn(tree: Element): readonly Field[] {
 }
 export function withoutEarlyRefresh(tree: Element): Element {
   const fields = fieldsIn(tree)
-  if (!fields.some((one) => pages.has(nameOf(one)) && !one.inList)) return tree
+  if (!fields.some((one) => pages.has(one.name) && !one.inList)) return tree
   const calm = new Set(
-    fields
-      .filter(
-        (one) => (pages.has(nameOf(one)) || lists.has(nameOf(one))) && isOn(one.start.attributes['w:dirty'] ?? '0'),
-      )
-      .map((one) => one.start),
+    fields.filter((one) => (pages.has(one.name) || lists.has(one.name)) && asks(one)).map((one) => one.start),
   )
   const walk = (parent: Element): Element => {
     const now = calm.has(parent) ? withAttributes(parent, { 'w:dirty': undefined }) : parent,

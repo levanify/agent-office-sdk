@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'zod'
@@ -36,13 +37,7 @@ export class Busy extends Error {
     super('Another run is using this folder')
   }
 }
-function isRunning(id: number): boolean {
-  try {
-    return process.kill(id, 0)
-  } catch {
-    return false
-  }
-}
+const isRunning = (id: number): boolean => spawnSync('ps', ['-p', String(id)]).status === 0
 export class Store {
   readonly #folder: string
   constructor(folder: string) {
