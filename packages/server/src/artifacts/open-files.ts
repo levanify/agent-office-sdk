@@ -39,7 +39,7 @@ const pauses = 100,
 const tooLarge = (needed: number | undefined, there: number): Refusal =>
   refuse(
     'too_large',
-    `This file is too large to be changed, shared or moved on this server. ${
+    `This file is too large to be changed on this server, or to be shared or moved once it has been changed. ${
       needed === undefined
         ? 'More memory would not help'
         : `That needs a server with about ${gigabytes(needed)} GB of memory, and this one has ${gigabytes(there)} GB`
