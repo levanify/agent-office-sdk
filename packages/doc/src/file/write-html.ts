@@ -1,6 +1,7 @@
 import { bytesOfText, element, type Element } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
-import { HtmlBlocks } from './html-blocks.ts'
+import { finishedRun } from '../model/run-format.ts'
+import { HtmlBlocks, webLanguage } from './html-blocks.ts'
 import { pt } from './html-looks.ts'
 import { writtenHtml } from './html-text.ts'
 import type { StoryBlock, StoryEdge, WrittenStory } from './story-parts.ts'
@@ -23,8 +24,13 @@ export function writeHtml(
   limit: number,
 ): Uint8Array | undefined {
   let left = limit
+  const { formatting } = doc,
+    ordinary = finishedRun(formatting.runLayers(undefined, formatting.sheet.standard('paragraph')?.id)),
+    language = webLanguage(ordinary.language)
   const writer = new HtmlBlocks({
-    formatting: doc.formatting,
+    formatting,
+    note,
+    language,
     room: (length) => {
       left -= length
       return left >= 0
@@ -52,7 +58,7 @@ export function writeHtml(
       ...region('footer', end),
     ]),
   ]
-  const html = element('html', {}, [
+  const html = element('html', { lang: language }, [
     element('head', {}, [
       element('meta', { charset: 'utf-8' }),
       element('meta', { 'http-equiv': 'Content-Security-Policy', content: policy }),
