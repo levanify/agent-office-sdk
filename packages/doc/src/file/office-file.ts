@@ -2,6 +2,7 @@ import type { PictureCutter } from '@office/draw'
 import { fileFormats, refuse, type Refusal } from '@office/core'
 import { BrokenXml, isCompound, NotAnOfficeFile } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
+import { onceEdited } from '../model/unmarked-changes.ts'
 import { fromOldWord } from '../word97/old-word.ts'
 import { readDocument, type ReadDocument } from './read-document.ts'
 import { readOdt } from './read-odt.ts'
@@ -25,6 +26,7 @@ export interface Left {
   readonly type: string
   readonly ending: string
   readonly notes?: readonly string[]
+  readonly onceEdited?: readonly string[]
   readonly notCurrent: readonly NotCurrent[]
 }
 export const endings = fileFormats.document.endings
@@ -95,6 +97,7 @@ export function writeOffice(
   return {
     bytes,
     ...(unknownPages ? { notes: [pagesNote] } : {}),
+    ...onceEdited(doc),
     ...(macros
       ? { type: 'application/vnd.ms-word.document.macroEnabled.12', ending: 'docm' }
       : { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', ending: 'docx' }),

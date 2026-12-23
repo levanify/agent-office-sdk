@@ -47,8 +47,8 @@ it('D06 changes the object that is chosen now after a panel was opened for anoth
     await until(comments, ['Slide 1/One'], 12)
     await chooseOn('Slide 1', 2)
     await comment('Two', 'Second')
-    await until(comments, expect.arrayContaining(['Slide 1/One', 'Slide 1/Two']), 12)
-    expect(await comments()).toHaveLength(2)
+    await until(async () => (await comments()).length, 2, 12)
+    expect((await comments()).toSorted()).toEqual(['Slide 1/One', 'Slide 1/Two'])
   } finally {
     await site.close()
   }

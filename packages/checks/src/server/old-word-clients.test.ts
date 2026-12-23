@@ -74,7 +74,11 @@ async function exercise(access: (origin: string) => Connect): Promise<readonly u
   }
 }
 const answers = [
-  ['Left out of the conversion: macros', 'This file has tracked changes. Pages show it as if all were accepted'],
+  [
+    'Left out of the conversion: macros',
+    'This file has tracked changes. Pages show it as if all were accepted',
+    'Track Changes is on in this file, but changes made here are saved without marks',
+  ],
   true,
   'not_found',
   'invalid',

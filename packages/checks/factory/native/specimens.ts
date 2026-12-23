@@ -6,6 +6,7 @@ import { dataWorkbooks } from './specimens/data-workbooks.ts'
 import { conditionWorkbooks } from './specimens/condition-workbooks.ts'
 import { functionWorkbooks } from './specimens/function-workbooks.ts'
 import { pageAndRuleWorkbooks } from './specimens/page-and-rule-workbooks.ts'
+import { numberingDocuments } from './specimens/numbering-documents.ts'
 import { featureDocuments } from './specimens/feature-documents.ts'
 import { writerWorkbooks } from './specimens/writer-workbooks.ts'
 import { writerDocuments } from './specimens/writer-documents.ts'
@@ -22,6 +23,7 @@ export const specimens: readonly Specimen[] = [
   ...basicDocuments,
   ...moreDocuments,
   ...featureDocuments,
+  ...numberingDocuments,
   ...basicDecks,
   ...moreDecks,
   ...cellWorkbooks,

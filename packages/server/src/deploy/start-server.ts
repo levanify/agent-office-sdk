@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isRefusal } from '@office/core'
 import { readLicence, type Licence } from '../access/licence.ts'
+import { withClient } from '../store/db/connected.ts'
 import { migrate, OtherDatabase } from '../store/db/migrate.ts'
 import { appPages, fontPages } from './app-pages.ts'
 import { saying } from '../artifacts/open-file.ts'
@@ -14,7 +15,7 @@ import { contactTables } from './contact-tables.ts'
 import { boardFrames } from './board-frames.ts'
 import { joinedTypes } from './joined-types.ts'
 import { mustKeep, ownList, promisesAt, writeDown, type PromisePlace } from './kept-promises.ts'
-import { every } from './lifetime.ts'
+import { after, every } from './lifetime.ts'
 import { recordOf } from './record.ts'
 import { catchUp } from '../store/db/taken-away.ts'
 import { WorkerPool, type PoolOptions } from './worker-pool.ts'
@@ -83,8 +84,12 @@ export const fileWorkers = (
     report,
   })
 
+const stillStarting = '57P03'
+const secondsToWait = 30
 const reasons: ReadonlyMap<string, string> = new Map([
   ['ECONNREFUSED', 'The database does not answer. Check its address, and that it is running'],
+  ['ERR_POSTGRES_CONNECTION_REFUSED', 'The database does not answer. Check its address, and that it is running'],
+  [stillStarting, 'The database is still starting. Start the server again when the database is ready'],
   ['ENOTFOUND', 'There is no computer with the name in the address of the database'],
   ['ETIMEDOUT', 'The database does not answer. Check its address, and the firewall in between'],
   ['28P01', 'The database does not accept this password'],
@@ -109,6 +114,18 @@ async function orSay<T>(what: Promise<T>): Promise<T> {
     const why = reasons.get(codeOf(error))
     throw why === undefined ? error : new CannotStart(why, { cause: error })
   })
+}
+const isStarting = (owner: string): Promise<boolean> =>
+  withClient(owner, () => Promise.resolve(false)).catch((error: unknown) => {
+    if (codeOf(error) === stillStarting) return true
+    throw error
+  })
+async function untilStarted(owner: string, tell: (line: string) => void): Promise<void> {
+  for (let left = secondsToWait; left > 0 && (await isStarting(owner)); left--) {
+    if (left === secondsToWait)
+      tell(`The database is still starting. The server waits for it, for up to ${secondsToWait} seconds`)
+    await new Promise<void>((go) => after(1_000, go))
+  }
 }
 async function mayWrite(files: string): Promise<void> {
   await mkdir(files, { recursive: true })
@@ -168,6 +185,7 @@ export async function startServer({
   const { folder, outside, announced: beside } = recordOf({ files: options.files, record }),
     place: PromisePlace = { owner: options.database.owner, beside }
   for (const its of [options.files, folder]) await mayWrite(its)
+  await orSay(untilStarted(options.database.owner, tell))
   await orSay(migrate(options.database.owner, options.database.password))
   const { again, doubts } = await catchUp(options.database.owner, outside)
   if (again.access + again.files > 0)

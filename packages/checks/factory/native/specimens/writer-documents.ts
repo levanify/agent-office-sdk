@@ -20,11 +20,27 @@ const report: readonly (readonly DocumentEdit[])[] = [
     add(
       { paragraph: 'Harbour report for {{reader}}' },
       { paragraph: 'Summary', named: 'Heading 1' },
-      { paragraph: [{ text: 'Traffic ' }, { text: 'grew', style: { bold: true, colour: '#C00000' } }, { text: ' fast.' }] },
+      {
+        paragraph: [
+          { text: 'Traffic ' },
+          { text: 'grew', style: { bold: true, colour: '#C00000' } },
+          { text: ' fast.' },
+        ],
+      },
       { paragraph: 'First step', style: numbers },
       { paragraph: 'Second step', style: numbers },
       { paragraph: 'Details', named: 'Heading 1' },
-      { table: { content: [['Quay', 'Ships'], ['North', '12'], ['South', '30']], headingRows: 1, totalRow: false } },
+      {
+        table: {
+          content: [
+            ['Quay', 'Ships'],
+            ['North', '12'],
+            ['South', '30'],
+          ],
+          headingRows: 1,
+          totalRow: false,
+        },
+      },
       { picture: { upload: 'u_picture', description: 'Crane' } },
       { paragraph: 'Turn to page ' },
     ),

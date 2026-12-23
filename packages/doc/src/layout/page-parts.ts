@@ -86,7 +86,7 @@ function frameAround(doc: DocReader, { shape }: LaidPage, e: Element): readonly 
 }
 export function paintedBorder(doc: DocReader, page: LaidPage) {
   const frame = child(page.section.properties, 'w:pgBorders')
-  if (frame === undefined || page.continuous === true) return undefined
+  if (frame === undefined || page.continuous === true || page.regions.length === 0) return undefined
   const display = frame.attributes['w:display']
   if (page.first ? display === 'notFirstPage' : display === 'firstPage') return undefined
   return { behind: frame.attributes['w:zOrder'] === 'back', strokes: frameAround(doc, page, frame) }

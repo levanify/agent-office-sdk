@@ -1,6 +1,6 @@
 import type { RawEdit } from '@office/core'
 import type { Frame, Matrix } from '@office/draw'
-import { Lifetime, Writer, WritingPointer, besideWords, samePlace, writtenIn, type Clip, type Draft, type Erasing, type OverLink, type Spot, type Stretch, type Words, type WritingHost, type WrittenText } from '@office/draw/editor'
+import { Lifetime, Writer, WritingPointer, besideWords, samePlace, writtenIn, type Clip, type Draft, type Erasing, type OverLink, type Spot, type Stretch, type Words, type WritingHost, type TypedWords, type WrittenText } from '@office/draw/editor'
 import type { LaidText } from '../layout/shape-text.ts'
 import { bodyText } from '../model/text-body.ts'
 import type { DeckView } from './deck-view.ts'
@@ -123,7 +123,7 @@ export class SlideWriting implements WritingHost {
     return draft
   }
   readonly leave = (): Typed | undefined => { const typed = this.#forget()?.typed; this.writer.drop(); return typed }
-  #become(draft: TypedDraft, part: Part, text: string): void { const { saved } = this; draft.become(saved.slice(0, part.from) + text + saved.slice(part.to), text) }
+  #become(draft: TypedDraft, part: Part, text: string, typed = text): void { const { saved } = this; draft.become(saved.slice(0, part.from) + text + saved.slice(part.to), typed) }
   readonly layer = (): void => { this.writer.takeKeys() }
   get transform(): string {
     const { matrix } = this, stage = this.#view.stage
@@ -131,14 +131,14 @@ export class SlideWriting implements WritingHost {
     const [a, b, c, d, e, f] = matrix
     return `matrix(${a}, ${b}, ${c}, ${d}, ${stage.x + e * stage.scale}, ${stage.y + f * stage.scale})`
   }
-  readonly write = ({ from, to }: Stretch, text: string): Spot | undefined => {
+  readonly write = ({ from, to }: Stretch, text: string, typed: TypedWords): Spot | undefined => {
     const { paragraphs } = this, part = { from: offsetOf(paragraphs, from), to: offsetOf(paragraphs, to) }, said = text.replace(/\r\n?/g, '\n'), over = this.#overLinks(part, said), edits = this.#edits(part, said, over, this.#typed !== undefined && this.#linkMayGo)
     const draft = this.#forget() ?? this.#draft()
-    this.#become(draft, part, said)
+    this.#become(draft, part, said, typed.text)
     this.#next = undefined
     return this.#view.edit(edits, said === '' ? 'Delete text' : 'Type', draft.typed, this.#linkSaid(over)) ? spotOfOffset(this.paragraphs, part.from + said.length) : undefined
   }
-  readonly enter = (over: Stretch): Spot | undefined => this.write(over, '\n')
+  readonly enter = (over: Stretch): Spot | undefined => this.write(over, '\n', { over, text: '\n' })
   readonly tab = (back: boolean): boolean => {
     const [, shape = '', row, column] = this.at.split('/')
     if (row !== undefined && column !== undefined) { this.#turnCell(shape, { row, column }, back ? -1 : 1); return true }
