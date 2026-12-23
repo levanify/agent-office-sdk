@@ -1,4 +1,5 @@
 import { defineEdit, isRefusal, placeFrom, record, refuse } from '@office/core'
+import { isInsideSign } from '@office/draw'
 import { z } from 'zod'
 import { hereOf, spotsIn, within, type Here } from '../../changing/edit-parts.ts'
 import { RangeAddress } from '../../changing/inputs.ts'
@@ -34,9 +35,6 @@ const target = (here: Here) => {
     return undefined
   return { ...spot, text: cell.typed, rich: cell.rich }
 }
-const characters = new Intl.Segmenter('en', { granularity: 'grapheme' })
-const insideCharacter = (text: string, i: number): boolean =>
-  i < text.length && characters.segment(text).containing(i)?.index !== i
 
 function styled(
   text: string,
@@ -97,8 +95,8 @@ export const setTextStyle = defineEdit<WorkbookReader, Workbook>()({
         cell === undefined ||
         from >= to ||
         to > cell.text.length ||
-        insideCharacter(cell.text, from) ||
-        insideCharacter(cell.text, to)
+        isInsideSign(cell.text, from) ||
+        isInsideSign(cell.text, to)
       )
         return refuse('invalid', 'Select complete characters in a cell containing plain or styled text')
       return undefined

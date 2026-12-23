@@ -1,24 +1,13 @@
 import { useState, type ReactNode } from 'react'
-import {
-  Chosen,
-  Colours,
-  IconPress,
-  Part,
-  Press,
-  Tick,
-  usePart,
-  usePartOfFile,
-  useRead,
-  Written,
-} from '@office/draw/editor'
+import { Chosen, Colours, IconPress, Part, Press, Tick, usePart, useRead, Written } from '@office/draw/editor'
 import { acrossSaid, downSaid } from '../model/alignment-words.ts'
-import { addressesOf, recolour, refont, restyle } from './command-edits.ts'
+import { recolour, refont, restyle } from './command-edits.ts'
+import { BorderPart } from './border-part.tsx'
 import { run } from './commands.ts'
-import { borderSides, fontNames, lineNames, numberCodes, numberFormats } from './number-formats.data.ts'
+import { fontNames, numberCodes, numberFormats } from './number-formats.data.ts'
 import type { Open } from './panel-fields.tsx'
 import { isOneCell } from './states/choosing.ts'
-import { setStyle, setTextStyle } from './raw-edits.ts'
-import { inkSaid } from './rule-ink.ts'
+import { setTextStyle } from './raw-edits.ts'
 import { shownText } from './read-aloud.ts'
 
 const across = [
@@ -50,63 +39,6 @@ const raised = [
   { value: 'superscript', says: 'Raised' },
   { value: 'subscript', says: 'Lowered' },
 ] as const
-function BorderPart({ view }: Open): ReactNode {
-  const [kind, setKind] = useState<(typeof lineNames)[number]['value']>('thin'),
-    [colour, setColour] = useState<string>('#000000')
-  const theme = usePartOfFile(view.host, (file) => file.reader.theme.colours),
-    off = !usePart(view.followers, 'state', () => view.canEdit),
-    put = (says: string, side: string, line: string | null): void => {
-      view.edit(
-        addressesOf(view).map((range) =>
-          setStyle(range, {
-            borders: { [side]: line === null ? null : { kind: line, colour: inkSaid(view.book, colour) } },
-          }),
-        ),
-        says,
-      )
-    }
-  return (
-    <Part title="Borders">
-      <div className="ao-pair">
-        <Chosen says="Line" value={kind} options={lineNames} off={off} onChoose={setKind} />
-        <div className="ao-field">
-          Colour
-          <Colours
-            says="Colour of the line"
-            icon="line"
-            value={colour}
-            off={off}
-            theme={theme}
-            onChoose={(c) => {
-              if (c !== null) setColour(c)
-            }}
-          />
-        </div>
-      </div>
-      <div className="ao-sides">
-        {borderSides.map(({ side, says }) => (
-          <Press
-            key={side}
-            says={says}
-            look="plain"
-            off={off}
-            onPress={() => {
-              put(`Borders: ${says.toLowerCase()}`, side, kind)
-            }}
-          />
-        ))}
-        <Press
-          says="None"
-          look="plain"
-          off={off}
-          onPress={() => {
-            put('No borders', 'all', null)
-          }}
-        />
-      </div>
-    </Part>
-  )
-}
 function TextSelection({ view, at, text }: Open & { readonly at: string; readonly text: string }): ReactNode {
   const [range, setRange] = useState({ from: 0, to: 0 })
   const off = range.from === range.to
