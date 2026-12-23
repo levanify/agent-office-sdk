@@ -8,7 +8,7 @@ const said = (answer: object): string => ('refusal' in answer ? JSON.stringify(a
 it('A03 replays a chart move onto its own tab after a reopen and takes it back [cap:CMD-SPREADSHEET-MOVE-CHART-TO-SHEET]', () => {
   const file = new OpenArtifact(sheet, sheet.empty('Sales')),
     context = shelfContext(),
-    edit = (change: RawEdit) => file.request([change], context)
+    edit = (change: RawEdit) => file.request([change], context, undefined)
   const chart = { edit: 'addChart', kind: 'line', on: 'Sheet1!E2', name: 'Trend', data: { range: 'Sheet1!A1:B3' } }
   const values = [
     ['Month', 'Net'],
