@@ -4,7 +4,8 @@ import { isRefusal, refuse, type Refusal } from '@office/core'
 import { OfficePackage } from '@office/ooxml'
 import { shownValue, type Scalar } from '../model/cell.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
-import { binarySelection, type Positioned } from './binary-selection.ts'
+import { dimensions, rowRecords } from './xlsb-dimensions.ts'
+import { binarySelection } from './binary-selection.ts'
 import type { Left } from './office-file.ts'
 import { relationKinds } from './part-kinds.data.ts'
 import type { Copy } from './what-leaves.ts'
@@ -13,31 +14,6 @@ import { errorByte, formulaBytes } from './xls-tokens.ts'
 import { binaryBook, binaryRecord, binaryString, binaryView } from './xlsb-output.ts'
 import { binaryType } from './xlsb-records.ts'
 
-function rowHeader(cells: readonly Positioned[], first: Positioned, start: number) {
-  const spans: Uint8Array[] = []
-  let left = first.column - 1,
-    right = left
-  for (let i = start + 1; i < cells.length; i++) {
-    const next = cells[i]
-    if (next === undefined || next.row !== first.row) break
-    const column = next.column - 1
-    if (column >>> 10 !== left >>> 10) {
-      spans.push(long(left), long(right))
-      left = column
-    }
-    right = column
-  }
-  spans.push(long(left), long(right))
-  return binaryRecord(
-    0,
-    long(first.row - 1),
-    long(0),
-    words(300, 0),
-    Uint8Array.of(0),
-    long(spans.length / 2),
-    ...spans,
-  )
-}
 function valueRecord(column: number, style: number, value: Scalar, tokens: Uint8Array | undefined) {
   const at = joinXls([long(column), long(style)])
   if (value === null) return binaryRecord(1, at)
@@ -77,14 +53,20 @@ export function leaveAsXlsb(book: WorkbookReader, copy: Copy, place?: string): L
     const data: Uint8Array[] = []
     let height = 0,
       width = 0
-    for (const [i, position] of cells.entries()) {
-      const { row, column, cell: source } = position
-      if (row !== height) {
-        const header = rowHeader(cells, position, i)
-        budget -= header.length
-        data.push(header)
-        height = row
+    const measured = dimensions({ sheet, book })
+    if (isRefusal(measured)) return measured
+    const { layout, rows, standard } = measured
+    budget -= layout.length
+    if (budget < 0) return refuse('too_large', 'XLSB dimensions exceed the conversion limit')
+    for (const position of rowRecords(cells, rows, standard)) {
+      if ('header' in position) {
+        budget -= position.header.length
+        if (budget < 0) return refuse('too_large', 'XLSB dimensions exceed the conversion limit')
+        data.push(position.header)
+        continue
       }
+      const { row, column, cell: source } = position
+      height = row
       width = Math.max(width, column)
       const cell = leaving.cell(sheet.id, row, column, source)
       let value = shownValue(cell)
@@ -123,7 +105,7 @@ export function leaveAsXlsb(book: WorkbookReader, copy: Copy, place?: string): L
       data.push(bytes)
     }
     const bytes = joinXls([
-      binaryView(index === 0, Math.max(0, height - 1), Math.max(0, width - 1)),
+      binaryView(index === 0, Math.max(0, height - 1), Math.max(0, width - 1), layout),
       ...data,
       binaryRecord(0x92),
       binaryRecord(0x82),
