@@ -24,6 +24,11 @@ const made = defineTable('export', {
     gives: ExportRow,
     run: sql`select id, artifact_id, draft_id, revision, role, copy, name, type, path, ends_at > now() and not exists (select from artifact a where a.id = artifact_id and a.gone) as usable from export where id = ${given('id')} and key_print = ${given('print')}`,
   },
+  renew: {
+    gives: z.object({ ends_at: z.date() }),
+    run: sql`update export set key_print = ${given('print')}, session_id = my_session(), used_at = null, ends_at = now() + interval '10 minutes' where id = ${given('id')} returning ends_at`,
+  },
+  end: { run: sql`update export set ends_at = now() where id = ${given('id')}` },
   forget: {
     gives: z.object({ path: z.string() }),
     run: sql`delete from export where ends_at < now() - interval '1 hour' returning path`,

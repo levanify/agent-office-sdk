@@ -16,6 +16,7 @@ import {
 } from '@office/draw/editor'
 import { LinkedObjects } from './linked-objects.tsx'
 import { Jump, type Open } from './panel-fields.tsx'
+import { commentTarget, wordsChosen } from './comment-target.ts'
 import { placeInDeck } from './place-in-deck.ts'
 import {
   addComment,
@@ -134,24 +135,21 @@ function Thread({ view, comment }: Open & { readonly comment: Comment & PlaceSai
   )
 }
 export function CommentsPanel({ view }: Open): ReactNode {
-  const { number, slide, shapes } = usePart(view.followers, 'state', () => view.look),
+  const { slide, shapes } = usePart(view.followers, 'state', () => view.look),
     comments = useRead(view.host, ({ reader }) => inFileOrder(reader.margin.comments, (at) => placeInDeck(reader, at))),
     [closed, setClosed] = useState(false),
     may = usePartOfFile(view.host, (v) => v.role !== 'viewer'),
     [only] = shapes,
+    words = usePart(view.followers, 'state', () => wordsChosen(view)),
     shown = comments.filter((c) => c.open || closed),
-    on = only === undefined || shapes.length > 1 ? `slide ${number}` : only.name
-  const say = (text: string): boolean =>
-    view.edit(
-      [addComment(only === undefined || shapes.length > 1 ? view.choice.slide : view.addressOf(only.id), text)],
-      `Comment on ${on}`,
-    )
+    { says: on, at } = commentTarget(view, words)
+  const say = (text: string): boolean => view.edit([addComment(at, text)], `Comment on ${on}`)
   return (
     <>
       {may && slide !== '' ? (
         <Part title={`Comment on ${on}`}>
           <WritingBox
-            key={`${slide} ${only?.id ?? ''}`}
+            key={`${slide} ${only?.id ?? ''} ${words ?? ''}`}
             says="Write a comment"
             button="Comment"
             off={false}

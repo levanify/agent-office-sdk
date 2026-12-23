@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-SHOW",
+  "kind": "red",
+  "build": "cf2cc4618741d42485b49145b648e71d51daa267",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl50-range-red.xml ./packages/checks/src/beside-chat/show-range.test.ts",
+  "fixture": "D12 D06 repeats only the slides chosen in the Format panel on time and by hand until the setting is cleared [cap:SL-50] [cap:CMD-DECK-SET-SHOW]",
+  "expected": "expect(received).toEqual(expected)\n\nExpected: 1\nReceived: 0",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\nExpected: 1\nReceived: 0",
+  "file": "packages/checks/src/beside-chat/show-range.test.ts",
+  "title": "D12 D06 repeats only the slides chosen in the Format panel on time and by hand until the setting is cleared [cap:SL-50] [cap:CMD-DECK-SET-SHOW]"
+}

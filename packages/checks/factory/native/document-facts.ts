@@ -5,6 +5,7 @@ import {
   child,
   children,
   elements,
+  flag,
   every,
   type Facts,
   local,
@@ -71,6 +72,19 @@ class Story {
         : Number(attribute(child(face, 'sz'), 'val')) / 2,
     )
     noted.say(place + ' colour', attribute(child(face, 'color'), 'val'))
+    for (const [mark, detail, says] of [
+      ['color', 'val', 'colours'],
+      ['rFonts', 'ascii', 'fonts'],
+    ] as const)
+      noted.say(
+        place + ' ' + says,
+        textOr(
+          [...new Set(children(one, 'r').flatMap((its) => attribute(child(its, 'rPr', mark), detail) ?? []))].join(
+            ' | ',
+          ),
+          undefined,
+        ),
+      )
     const link = every(one, 'hyperlink')[0]
     noted.say(
       place + ' link',
@@ -108,6 +122,22 @@ function section(noted: Noted, file: Package, main: string, place: string, one: 
   noted.say(place + ' direction', attribute(size, 'orient') ?? 'portrait')
   for (const side of ['left', 'right', 'top', 'bottom'])
     noted.say(place + ' ' + side + ' margin', twips(attribute(margins, side)))
+  noted.say(place + ' gutter', twips(attribute(margins, 'gutter')))
+  noted.say(place + ' gutter on the right', setting(child(one, 'rtlGutter')))
+  const frame = child(one, 'pgBorders')
+  noted.say(place + ' border on', frame === undefined ? undefined : (attribute(frame, 'display') ?? 'allPages'))
+  noted.say(place + ' border depth', frame === undefined ? undefined : (attribute(frame, 'zOrder') ?? 'front'))
+  noted.say(place + ' border from', frame === undefined ? undefined : (attribute(frame, 'offsetFrom') ?? 'text'))
+  for (const edge of elements(frame))
+    noted.say(
+      place + ' ' + local(edge.name) + ' border',
+      [
+        attribute(edge, 'val'),
+        Number(attribute(edge, 'sz')) / 8,
+        attribute(edge, 'color'),
+        attribute(edge, 'space'),
+      ].join(' '),
+    )
   noted.say(place + ' first page differs', setting(child(one, 'titlePg')))
   noted.say(place + ' begins', attribute(child(one, 'type'), 'val') ?? 'nextPage')
   noted.say(place + ' number look', attribute(child(one, 'pgNumType'), 'fmt') ?? 'decimal')
@@ -119,6 +149,13 @@ function section(noted: Noted, file: Package, main: string, place: string, one: 
         place + ' ' + kind + ' ' + (attribute(reference, 'type') ?? 'default'),
         path === undefined ? undefined : every(file.xml(path), 'p').map(written).join('\n'),
       )
+      for (const anchor of every(path === undefined ? undefined : file.xml(path), 'anchor')) {
+        const its = place + ' ' + kind + ' ' + (attribute(reference, 'type') ?? 'default') + ' drawing'
+        noted.say(its + ' behind', attribute(anchor, 'behindDoc') === '1')
+        noted.say(its + ' description', attribute(child(anchor, 'docPr'), 'descr'))
+        noted.say(its + ' alpha', numberOf(attribute(every(anchor, 'alphaModFix')[0], 'amt')))
+        noted.say(its + ' text alpha', numberOf(attribute(every(anchor, 'alpha')[0], 'val')))
+      }
     }
 }
 export function documentFacts(bytes: Uint8Array): Facts {
@@ -143,9 +180,38 @@ export function documentFacts(bytes: Uint8Array): Facts {
   noted.say('paragraphs', paragraphs)
   noted.say('tables', tables)
   noted.say('sections', sections)
+  const settings = file.xml(file.linked(main, 'settings')[0] ?? ''),
+    lock = child(settings, 'documentProtection')
+  noted.say('odd and even pages differ', setting(child(settings, 'evenAndOddHeaders')))
+  noted.say('facing pages mirror', setting(child(settings, 'mirrorMargins')))
+  noted.say('words are broken', setting(child(settings, 'autoHyphenation')))
+  noted.say('locked for', flag(attribute(lock, 'enforcement')) ? attribute(lock, 'edit') : 'nothing')
+  for (const [n, control] of every(body, 'sdt')
+    .filter((one) => ['checkbox', 'dropDownList', 'comboBox'].some((kind) => child(one, 'sdtPr', kind) !== undefined))
+    .entries()) {
+    const its = 'control ' + (n + 1),
+      look = child(control, 'sdtPr'),
+      tick = child(look, 'checkbox', 'checked')
+    noted.say(its + ' text', written(control))
+    noted.say(its + ' ticked', tick === undefined ? undefined : setting(tick))
+    noted.say(
+      its + ' choices',
+      textOr(
+        every(look, 'listItem')
+          .map((item) => attribute(item, 'displayText') ?? attribute(item, 'value'))
+          .join(' | '),
+        undefined,
+      ),
+    )
+  }
   noted.say(
-    'odd and even pages differ',
-    setting(child(file.xml(file.linked(main, 'settings')[0] ?? ''), 'evenAndOddHeaders')),
+    'subject marks',
+    textOr(
+      every(body, 'instrText')
+        .flatMap((one) => /XE "([^"]+)"/.exec(words(one))?.[1] ?? [])
+        .join(' | '),
+      undefined,
+    ),
   )
   for (const [kind, one] of [
     ['footnote', 'footnotes'],

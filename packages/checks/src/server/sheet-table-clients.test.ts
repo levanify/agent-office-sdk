@@ -196,7 +196,7 @@ const design: Feature = {
       ['North', 4],
       ['South', 6],
       ['East', 5],
-      [null, 15],
+      ['Total', 15],
     ],
     whole: 'A1:B5',
     filter: 'A1:B4',
@@ -254,9 +254,9 @@ const columns: Feature = {
   },
   refused: [
     {
-      why: 'a column that the table lacks',
-      edits: [{ edit: 'setCells', at: 'Sheet1!D2', values: [['=[@Weight]*2']] }],
-      says: 'invalid',
+      why: 'a table that is not there',
+      edits: [{ edit: 'setCells', at: 'Sheet1!D2', values: [['=SUM(Returns[Qty])']] }],
+      says: 'unsupported',
     },
   ],
 }

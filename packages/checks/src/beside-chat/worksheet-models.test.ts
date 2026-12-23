@@ -57,7 +57,7 @@ const redIn = async (page: Page, box: Readonly<Record<'x' | 'y' | 'width' | 'hei
 }
 const shownIn = async (who: Caller, id: string, place: string) =>
   z
-    .object({ cells: z.array(z.array(z.object({ value: z.unknown(), error: z.string().optional() }))) })
+    .object({ cells: z.array(z.array(z.object({ value: z.unknown().optional(), error: z.string().optional() }))) })
     .parse(await who.read(id, { place }))
     .cells.map((row) => row.map(({ value, error }) => error ?? value ?? null))
 const near = (value: number): unknown => expect.closeTo(value, 6)
