@@ -202,5 +202,17 @@
     "field": "inputs",
     "prior": "eba396e525754fd69d6817fe7a5819a05eceb00d7970cbe5c3a5590bbfbe5b51",
     "current": "c4cdd4d290a15f3414b93db27358fa21da405639cd026f8f4b6f3dfa61150c31"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-SECTION",
+    "field": "inputs",
+    "prior": "aa274dbdf1507356b1c17679026c3960a333d517cdfd157965f9984363ae456c",
+    "current": "d448415112fa8ca96a5e4c16ff32bcaf4bee13e0cbc30abd2978e8893fc81020"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-HEADER-FOOTER",
+    "field": "inputs",
+    "prior": "34bbaceec999f2b4d3eb2437cf6eb413c2687b6babc0481bf54e5d2065d1f267",
+    "current": "4abe1e42f79d299a7584fe996e58b28f0a016c4f9aa4a7f52d7a5604b22267a6"
   }
 ]
