@@ -11,9 +11,13 @@ it('D08 P04 reads, lists and finds the words of a slide with 4,000 shapes in sec
   const deck = openSnapshot(arrived.snapshot),
     started = performance.now(),
     found = searchEntries(deck),
-    listed = read(deck, { what: 'outline', place: 'Slide 1', role: 'viewer', after: undefined, limit: 10 })
+    listed = read(deck, { what: 'outline', place: 'Slide 1', role: 'viewer', after: undefined, limit: 10 }),
+    content = read(deck, { what: 'content', place: 'Slide 1', role: 'viewer', after: undefined, limit: 4_000 })
   expect(performance.now() - started).toBeLessThan(10_000)
   expect(found).toHaveLength(4_000)
   expect(new Set(found.map((entry) => entry.shownAt)).size).toBe(4_000)
   expect(listed).not.toHaveProperty('refused')
+  if (isRefusal(content)) throw new Error(content.message)
+  expect(content.text).toHaveLength(4_000)
+  expect(new Set(content.marks.values()).size).toBe(content.marks.size)
 }, 300_000)
