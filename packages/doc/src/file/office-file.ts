@@ -3,6 +3,7 @@ import { fileFormats, refuse, type Refusal } from '@office/core'
 import { BrokenXml, NotAnOfficeFile } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
 import { readDocument } from './read-document.ts'
+import { readOdt } from './read-odt.ts'
 import { shownDoc } from './shown-doc.ts'
 import { saveSnapshot } from './snapshot.ts'
 import { writeDocument, type PageOf } from './write-document.ts'
@@ -26,7 +27,8 @@ export const endings = fileFormats.document.endings
 
 export function readOffice(bytes: Uint8Array, name: string): Arrived | Refusal {
   try {
-    const { doc, notes } = readDocument(bytes, name.replace(/\.[^.]+$/, ''))
+    const title = name.replace(/\.[^.]+$/, '')
+    const { doc, notes } = /\.odt$/i.test(name) ? readOdt(bytes, title) : readDocument(bytes, title)
     return { snapshot: saveSnapshot(doc), notes }
   } catch (problem) {
     if (problem instanceof NotAnOfficeFile) return refuse('invalid', problem.message)

@@ -23,7 +23,7 @@ export interface SessionRead {
   readonly only?: SourceKind
 }
 type Copy = 'full' | 'clean' | 'numbers'
-interface Provider<R, W extends R, Part, Difference, Left> {
+interface Provider<R, W extends R, Part, Difference, Left, Format extends string, Converted> {
   readonly engine: ArtifactType<string, R, W>
   readonly readOffice: (
     bytes: Uint8Array,
@@ -33,6 +33,7 @@ interface Provider<R, W extends R, Part, Difference, Left> {
     reader: R,
     choice: { readonly format: 'office'; readonly copy: Copy; readonly place: undefined; readonly cut?: PictureCutter },
   ) => Left | Refusal
+  readonly convert?: (reader: R, format: Format) => Converted | Refusal
   readonly read: (
     reader: R,
     ask: Pick<SessionRead, 'historyDisplay'> & {
@@ -49,7 +50,16 @@ interface Provider<R, W extends R, Part, Difference, Left> {
 }
 const closed = (): Refusal => refuse('deleted', 'This session is closed')
 
-export class OfficeSession<R, W extends R, Edit extends RawEdit, Part, Difference, Left> {
+export class OfficeSession<
+  R,
+  W extends R,
+  Edit extends RawEdit,
+  Part,
+  Difference,
+  Left,
+  Format extends string = never,
+  Converted = never,
+> {
   readonly #session: LocalSession<R, W, Edit>
   get notes(): readonly string[] {
     return this.#session.notes
@@ -78,9 +88,9 @@ export class OfficeSession<R, W extends R, Edit extends RawEdit, Part, Differenc
   redo(): SessionEvent | Refusal {
     return this.#session.redo()
   }
-  readonly #provider: Provider<R, W, Part, Difference, Left>
+  readonly #provider: Provider<R, W, Part, Difference, Left, Format, Converted>
   constructor(
-    provider: Provider<R, W, Part, Difference, Left>,
+    provider: Provider<R, W, Part, Difference, Left, Format, Converted>,
     snapshot: Uint8Array,
     host: SessionHost,
     notes?: readonly string[],
@@ -114,24 +124,40 @@ export class OfficeSession<R, W extends R, Edit extends RawEdit, Part, Differenc
       ...(cut === undefined ? {} : { cut }),
     })
   }
+  readonly exportAs = (format: Format): Converted | Refusal => {
+    if (this.#session.reader === undefined) return closed()
+    return (
+      this.#provider.convert?.(this.#session.reader, format) ??
+      refuse('unsupported', 'This file has no other copy formats')
+    )
+  }
 }
 
-export class OfficeFactory<R, W extends R, Edit extends RawEdit, Part, Difference, Left> {
-  readonly #provider: Provider<R, W, Part, Difference, Left>
-  constructor(provider: Provider<R, W, Part, Difference, Left>) {
+export class OfficeFactory<
+  R,
+  W extends R,
+  Edit extends RawEdit,
+  Part,
+  Difference,
+  Left,
+  Format extends string = never,
+  Converted = never,
+> {
+  readonly #provider: Provider<R, W, Part, Difference, Left, Format, Converted>
+  constructor(provider: Provider<R, W, Part, Difference, Left, Format, Converted>) {
     this.#provider = provider
   }
-  create(title: string, host: SessionHost): OfficeSession<R, W, Edit, Part, Difference, Left> {
+  create(title: string, host: SessionHost): OfficeSession<R, W, Edit, Part, Difference, Left, Format, Converted> {
     return this.open(this.#provider.engine.empty(title), host)
   }
-  open(snapshot: Uint8Array, host: SessionHost): OfficeSession<R, W, Edit, Part, Difference, Left> {
+  open(snapshot: Uint8Array, host: SessionHost): OfficeSession<R, W, Edit, Part, Difference, Left, Format, Converted> {
     return new OfficeSession(this.#provider, snapshot, host)
   }
   importOffice(
     bytes: Uint8Array,
     name: string,
     host: SessionHost,
-  ): OfficeSession<R, W, Edit, Part, Difference, Left> | Refusal {
+  ): OfficeSession<R, W, Edit, Part, Difference, Left, Format, Converted> | Refusal {
     const read = this.#provider.readOffice(bytes, name)
     return isRefusal(read) ? read : new OfficeSession(this.#provider, read.snapshot, host, read.notes)
   }

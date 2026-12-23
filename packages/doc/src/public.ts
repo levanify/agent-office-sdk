@@ -1,4 +1,5 @@
 import { diagram } from './edits/pictures/diagram.ts'
+import { convertDocument, type Converted, type ConvertedFormat } from './file/convert-document.ts'
 import { readOffice, writeOffice, type Left } from './file/office-file.ts'
 import { differences, type Difference } from './read/differences.ts'
 import { pages } from './read/shown-pages.ts'
@@ -141,6 +142,7 @@ export const doc = defineType<DocReader, Doc>()({
 export { readDocument, type ReadDocument } from './file/read-document.ts'
 export { writeDocument, type WriteChoice, type WrittenDocument } from './file/write-document.ts'
 export { emptyDocument, openSnapshot, saveSnapshot }
+export { convertDocument, type Converted, type ConvertedFormat }
 export { endings, readOffice, writeOffice, type Arrived, type Left, type NotCurrent } from './file/office-file.ts'
 export {
   documentPages,
@@ -197,10 +199,11 @@ export type { Block, Section } from './model/flow.ts'
 export { BlockId } from './model/ids.ts'
 
 const factory = () =>
-  new OfficeFactory<DocReader, Doc, DocumentEdit, DocumentPart, Difference, Left>({
+  new OfficeFactory<DocReader, Doc, DocumentEdit, DocumentPart, Difference, Left, ConvertedFormat, Converted>({
     engine: doc,
     readOffice,
     writeOffice,
+    convert: convertDocument,
     read,
     differences,
     pages: (reader, place, fonts) => pages(reader, place, documentPages(reader, fonts)),
