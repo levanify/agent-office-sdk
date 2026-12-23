@@ -217,8 +217,7 @@ export class OpenArtifact<Reader, Writer extends Reader> {
         no =
           meant.length === 0
             ? undefined
-            : (guard.meant?.(meant) ??
-              authorize?.(this.#state, { kind: 'settled', touches: meant }, guard.principal))
+            : (guard.meant?.(meant) ?? authorize?.(this.#state, { kind: 'settled', touches: meant }, guard.principal))
       if (no !== undefined) {
         takenBack(settled.before)
         return { refusal: no, index: 0 }

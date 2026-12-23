@@ -15,7 +15,15 @@ it('L02 W09 opens a protected Word form for its owner, an editor and a download 
   await boss.edit(id, [
     { edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Net debt DEBT' }, { paragraph: 'Review: ' }] },
     { edit: 'linkTo', at: 'paragraph 1', part: { find: 'DEBT' }, artifact: source, address: 'Sheet1!B1' },
-    { edit: 'control', at: 'paragraph 2', options: [{ value: 'new', label: 'New' }, { value: 'ok', label: 'Approved' }], selected: 'new' },
+    {
+      edit: 'control',
+      at: 'paragraph 2',
+      options: [
+        { value: 'new', label: 'New' },
+        { value: 'ok', label: 'Approved' },
+      ],
+      selected: 'new',
+    },
     { edit: 'form', lockMode: 'forms', fields: [{ at: 'paragraph 2', binding: 'review' }] },
   ])
   const removed = await boss.edit(source, [{ edit: 'deleteRows', rows: 'Sheet1!1:1' }])
