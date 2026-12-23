@@ -117,3 +117,35 @@ it('S13 refreshes the existing color filter when a rule changes or disappears, i
     book.dispose()
   }
 })
+
+it('S13 compares a date column with a date that is written as text and leaves a column of texts to text order [cap:SH-20] [cap:CMD-SPREADSHEET-SET-FILTER]', () => {
+  const book = deals()
+  try {
+    const by = (value: string, is: 'greaterThanOrEqual' | 'lessThan' = 'greaterThanOrEqual') =>
+      ({ edit: 'setFilter', range, columns: [{ column: 'Date', conditions: [{ is, value }] }] }) satisfies WorkbookEdit
+    accepted(book.edit([by('2023-03-18')]))
+    expect(hidden(book)).toEqual([2])
+    const xml = new TextDecoder().decode(
+      unpackFiles(accepted(book.exportOffice()).bytes).get('xl/worksheets/sheet1.xml'),
+    )
+    expect(xml).toContain('<customFilter operator="greaterThanOrEqual" val="45003"/>')
+    accepted(book.edit([by('2023-03-22', 'lessThan')]))
+    expect(hidden(book)).toEqual([4, 5, 6])
+    accepted(
+      book.edit([
+        { edit: 'setFilter', range, columns: null },
+        {
+          edit: 'setCells',
+          at: 'Sheet1!C2',
+          values: ['2023-01-01', '2023-04-01', '2023-05-01', '2023-01-02', '2023-06-01'].map((text) => [
+            { kind: 'text' as const, text },
+          ]),
+        },
+        by('2023-03-18'),
+      ]),
+    )
+    expect(hidden(book)).toEqual([2, 5])
+  } finally {
+    book.dispose()
+  }
+})
