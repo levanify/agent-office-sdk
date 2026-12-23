@@ -241,6 +241,12 @@ What stays open:
 - In your own app, all sign-in tokens are asked for by one address, the one of your server. It can ask for 1,200 in a minute. Above that, `/v1/sign-in` answers 429, and works again in the next minute.
 - When an agent sends a `request` that belongs to somebody else, the answer says to leave it out. For an edit that is wrong, because an edit needs one. Fetch the file again and send the `request` that comes with it.
 
+## Work left on the release proof
+
+- The full test run was on 0cfaf8717, not on the released commit. Only documents, tests and the evidence check changed after it. The next release needs a full run on its last commit, so that `bun run ready beta` can say "beta: ready".
+- [narrowed-schemas.json](coverage/evidence/narrowed-schemas.json) lists what was removed or narrowed since the last public version. A list of all added fields is still to be made.
+- Speed has to be measured again.
+
 ## Typing that meets another change
 
 A typed change is checked against the paragraph as it was when the person began. If another change to the same paragraph is saved first, the typed change is refused, even when the words would still fit. The editor then shows the whole typed text. In Documents the person can type it again or copy it, in Sheets type it again, and in Decks copy it from the question. Decks and Sheets ask once the person has left the text box or the cell.
