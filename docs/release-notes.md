@@ -1,6 +1,6 @@
 # Release notes: the first beta
 
-The full lists are in [release-1.md](release-1.md).
+The full lists are in [release-1.md](release-1.md), with the facts as of 23 December 2026.
 
 ---
 
@@ -15,6 +15,7 @@ A beta means: use it for real trials, keep the original of every file you upload
 ### What is included
 
 - **Sheets, Documents and Decks:** open, edit and save Excel, Word and PowerPoint files, and export them to PDF.
+- **New since the first public source:** a form for workbook reports, a comparison of two documents, decks saved as MP4 films, and Office files with a password. 43 more edits are announced to agents and apps.
 - **Working together:** several people in one file, comments, history, undo, and drafts that are merged later.
 - **Agents:** the same actions over MCP and HTTP. Sharing and deleting wait for a person.
 - **Your own app:** twelve packages with React editors, and sessions that need no server.
@@ -22,7 +23,7 @@ A beta means: use it for real trials, keep the original of every file you upload
 
 ### Preview
 
-Boards, Contact tables and PDF editing are previews and are off at first. They can change without notice, and important files do not belong there. The container cannot turn them on yet.
+Boards, Contact tables, PDF editing and the Excel and PowerPoint add-ins are previews. They can change without our compatibility promise, and important files do not belong there. The first three are off at first, and the container cannot turn them on yet.
 
 ### Security
 

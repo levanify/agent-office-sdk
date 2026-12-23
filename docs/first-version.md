@@ -1,6 +1,6 @@
 # What the first version includes
 
-**Decided on 23 December 2026: version 1 is Sheets, Documents and Decks.** Boards, Contact tables and PDF editing come along as previews. Exporting a sheet, document or deck to PDF is part of version 1 and is not a preview. [release-1.md](release-1.md) is the draft of what the release will say, and [status.md](status.md) says how far each part is proven.
+**Decided on 23 December 2026: version 1 is Sheets, Documents and Decks.** Boards, Contact tables and PDF editing come along as previews. Exporting a sheet, document or deck to PDF is part of version 1 and is not a preview. [release-1.md](release-1.md) says what the first beta has, and [status.md](status.md) says how far each part is proven.
 
 This page is the plan behind it. It was proposed on 18 December 2026, after studying the open source code of Univer and BetterOffice and Univer's public feature lists. The tables were brought up to date on 23 December 2026. "Edit" means that the edit is built and tested here, and not that Office has confirmed it. Sites come later.
 
@@ -75,8 +75,9 @@ Kept basic on purpose. BetterOffice needs about 390,000 lines for documents, aga
 | | Numbers, tables and charts linked to a spreadsheet |
 | | Existing tracked changes: accept or reject. New ones for simple text changes |
 | | Columns, text wrapped around pictures, equations, drawings, form choices, sources, endnotes, subject index |
-| **Show** | Text boxes that a file brings |
-| **Keep** | Mail merge, and macros, which never run |
+| | Plain text boxes that a file brings. Mail merge for up to 500 recipients |
+| **Show** | Other text boxes that a file brings |
+| **Keep** | Macros, which never run |
 
 Two limits to accept:
 

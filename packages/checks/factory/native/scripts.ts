@@ -144,7 +144,12 @@ on run argv
   end timeout
   return my joined(allFacts, character id 30)
 end run`,
-  Word: `${words}
+  Word: `${words}on numberAfter(factKey)
+  set AppleScript's text item delimiters to " "
+  set lastPart to last text item of factKey
+  set AppleScript's text item delimiters to ""
+  return lastPart as integer
+end numberAfter
 on run argv
   set {sourcePath, copyPath, paperPath, fileKey} to items 1 thru 4 of argv
   set allFacts to {}
@@ -175,11 +180,21 @@ on run argv
       end repeat
       save as myText file name copyPath file format format document default add to recent files false
       save as document (my nameOf(copyPath)) file name paperPath file format format PDF add to recent files false
-      if (exists document (my nameOf(paperPath))) then
-        close document (my nameOf(paperPath)) saving no
-      else
-        close document (my nameOf(copyPath)) saving no
+      set openName to my nameOf(copyPath)
+      if (exists document (my nameOf(paperPath))) then set openName to my nameOf(paperPath)
+      if (count of argv) > 4 then
+        repeat with eachOne in items 5 thru -1 of argv
+          set fieldPlace to my numberAfter(eachOne as text)
+          set newResult to "(unread)"
+          try
+            set content of result range of field fieldPlace of document openName to "?"
+            update field (field fieldPlace of document openName)
+            set newResult to content of result range of field fieldPlace of document openName
+          end try
+          set end of allFacts to my said(eachOne & " recalculated", newResult)
+        end repeat
       end if
+      close document openName saving no
     end tell
   end timeout
   return my joined(allFacts, character id 30)

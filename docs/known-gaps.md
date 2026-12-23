@@ -173,7 +173,7 @@ Excel for Mac 16.118 loses digits in these calculations. We keep the mathematica
 
 A text that would be longer than 32,767 characters is an error in both, with another word: `CONCAT(REPT("a",32767),"b")` gives `#CALC!` in Excel and `#VALUE!` here.
 
-On 23 December 2026, `packages/checks/run/functions.mjs` compared 16,601 calls of 287 functions with Excel for Mac 16.118, both with the Mac character set. 16,598 agree; the three above are the others. "Agree" means 12 digits, and a little less for functions that search for an answer or work out loans. 214 more functions have no call in this comparison.
+On 23 December 2026, `packages/checks/run/functions.mjs` compared 16,601 calls of 269 functions with Excel for Mac 16.118, both with the Mac character set. 16,598 agree; the three above are the others. "Agree" means 12 digits, and a little less for functions that search for an answer or work out loans. The other 214 functions have no call in this comparison.
 
 Characters from 128 up depend on the computer. `CODE("€")` is 219 and `CHAR(128)` is Ä in Excel for Mac. Ours are 128 and €, the character set of Windows. In the comparison above, 57 calls of CHAR and 2 of CODE differ for this reason when we use our normal setting. Excel for Windows was not checked.
 
@@ -216,6 +216,8 @@ What stays open:
 - A Word file with a damaged chart opens, but there is no clean copy of it. The message names the damaged part. The full copy and the file as it was uploaded can still be downloaded.
 - OpenDocument files have limits, so that a small file cannot make a huge one. An ODT is refused when it holds more than 30,000 lists, or when its repeated table rows and cells hold more than 200,000 items together. An ODS is refused when more than 2 million rows and columns have their own size or are hidden, or when its merged cells cover more than 4 million columns together.
 - A small file can still hold a million tabs or marks, because repeated text shrinks well in a ZIP file. This is so for DOCX and ODT. The server stops the worker that reads it when it reaches its memory limit, refuses the file and goes on, which took 3 to 10 seconds. One person gets one of the two workers at a time, so other people go on working. Two people of one organisation who do this together can hold both workers: everybody else then waits for their turn, up to 16 seconds in one measurement, and when more than 20 files of the organisation are waiting, its people are asked to try again in a minute.
+- The words of a text box are missing from ODT copies and clean Word copies when a trial version of Office from 2008 wrote the box, or when the box has element names that the format does not have. We found one public file of each kind. The ODT copy says that drawings were left out, but not that there were words in them.
+- Small readings above East Asian characters (phonetic guides) are left out of ODT copies, and the copy says so.
 - A table keeps the width it was made with. In a narrower column, such as in a section with two columns, it runs over the edge and its last columns can be cut off on the page. Word may do the same, not checked.
 - A table of contents is put below the paragraph with the caret, also when the caret stands in front of the first letter.
 - Decks and Sheets show that typed text was not saved only after the person has left the text box or the cell. Decks has no buttons to type the words again or to copy them; the person has to select them in the question.
@@ -223,6 +225,8 @@ What stays open:
 - After a document, workbook or deck is renamed, a full copy still has the title property that the uploaded file had. Word, Excel and PowerPoint show it under the properties of the file. Clean copies have the current title.
 - Each letter of a mail merge has the current title of its template in its properties. Give the template a title that the people who get the letters may read.
 - When a row or column is inserted between a closed group and its button, and the workbook is then downloaded as XLSX and uploaded again, the closed rows or columns count as hidden by hand. "Unhide" shows them, the button of the group does not. Nothing in them is lost. Files on the server keep the group.
+- When more bytes arrive in an upload than were announced, the refusal rounds the announced size up to whole megabytes. For a tiny file it says "This is larger than 1 MB", although the file is far smaller. The app announces the right size, so this concerns programs that upload.
+- Somebody who may edit a file that was shared with them from another person's "My files" cannot rename it. The title looks as if they could, and the refusal says "There is nothing with this ID, or you may not open it", although they have the file open. The owner can rename it.
 
 ## Typing that meets another change
 
