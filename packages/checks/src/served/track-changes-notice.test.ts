@@ -20,8 +20,11 @@ function arrived(setting: string) {
   if (isRefusal(read)) throw new Error(read.message)
   return { notes: read.notes, file: word.open(read.snapshot) }
 }
-const opened = (file: ReturnType<typeof arrived>['file'], role: 'editor' | 'viewer') =>
-  file.read({ what: 'outline', place: undefined, limit: 5, after: undefined, role })
+function opened(file: ReturnType<typeof arrived>['file'], role: 'editor' | 'viewer'): readonly string[] {
+  const read = file.read({ what: 'outline', place: undefined, limit: 5, after: undefined, role })
+  if (isRefusal(read)) throw new Error(read.message)
+  return read.notes ?? []
+}
 
 beforeAll(async () => {
   const found = (await joinedTypes(fontFolder)).find((type) => type.name === 'document')
@@ -31,8 +34,8 @@ beforeAll(async () => {
 it('W07 tells whoever opens a Word file with Track Changes on that changes here carry no marks [cap:DO-60]', () => {
   const { notes, file } = arrived('<w:trackRevisions/>')
   expect(notes).toContain(notice)
-  expect(opened(file, 'editor')).toMatchObject({ notes: expect.arrayContaining([notice]) })
-  expect(opened(file, 'viewer')).not.toMatchObject({ notes: expect.arrayContaining([notice]) })
+  expect(opened(file, 'editor')).toContain(notice)
+  expect(opened(file, 'viewer')).not.toContain(notice)
 })
 it('W07 says it after an edit that leaves no mark, and not after a marked change, a decision or a comment [cap:DO-60]', () => {
   const { file } = arrived('<w:trackRevisions/>'),
@@ -63,7 +66,7 @@ it.each(['office', 'doc'] as const)(
 it('W07 says nothing about a file whose Track Changes is off [cap:DO-60]', () => {
   const { notes, file } = arrived('<w:trackRevisions w:val="0"/>')
   expect(notes).not.toContain(notice)
-  expect(opened(file, 'editor')).not.toMatchObject({ notes: expect.arrayContaining([notice]) })
+  expect(opened(file, 'editor')).not.toContain(notice)
   expect(file.leftAsItWas([words])).toEqual([])
   expect(file.writeOffice({ ...whole, format: 'office' })).not.toHaveProperty('onceEdited')
 })
