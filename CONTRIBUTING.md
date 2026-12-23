@@ -23,6 +23,8 @@ Use Bun 1.5.0 and the workspace versions in [package.json](package.json). Start 
 | `bun --bun run --filter @office/app build` then `bun --no-env-file --no-install packaging/packages.mjs` | Browser build and all twelve SDK archives |
 | `bun run check` | Full development checks, including browser and database integration. Set `OFFICE_CHECK_SERIAL=1` to run one stage and one test worker at a time. |
 
+A run of every test needs the public Office files in `reference/`, which Git ignores. Without them, these six tests fail: `packages/checks/src/engines/pivot-values.test.ts`, `packages/checks/src/engines/public-workbooks.test.ts`, `packages/checks/src/decks/public-decks.test.ts`, `packages/checks/src/decks/old-powerpoint.test.ts`, `packages/checks/src/charts/office-chains.test.ts` and `packages/checks/src/charts/office-cache-undo.test.ts`. CI selects none of the six, so its run needs no such files.
+
 [CI](.github/workflows/ci.yml) runs the portable checks, package and app tests, archive tests, a build and a local server smoke test on Linux. The full development suite uses macOS tools including sandbox-exec, Chrome, LibreOffice, Poppler and Docker. Run it on a compatible machine before merging product changes. Record any missing tools or failed cases explicitly. Maintainers handle checks that require private inputs.
 
 ## Protect data

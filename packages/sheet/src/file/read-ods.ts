@@ -10,6 +10,7 @@ import { Sheet } from '../model/workbook.ts'
 import { dateIn } from './csv-values.ts'
 import { emptyWorkbook } from './empty-workbook.ts'
 import { readOdsCalculation } from './ods-calculation.ts'
+import { signedNumber } from './ods-words.ts'
 import { fromOpenError, fromOpenFormula, readOdsNames } from './ods-formulas.ts'
 import { badOds, odsDocument } from './ods-package.ts'
 import { hiddenKept, ReadLines } from './ods-lines.ts'
@@ -108,7 +109,7 @@ function scalar(item: Element): { readonly value: Scalar; readonly format?: stri
   if (type === 'float' || type === 'currency' || type === 'percentage') {
     const text = a['office:value'] ?? '',
       value = Number(text)
-    if (!Number.isFinite(value) || !/^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(text)) badOds('Invalid number')
+    if (!Number.isFinite(value) || !signedNumber.test(text)) badOds('Invalid number')
     return type === 'percentage' ? { value, format: '0.00%' } : { value }
   }
   if (type === 'time') return { value: timeIn(a['office:time-value'] ?? ''), format: '[h]:mm:ss' }

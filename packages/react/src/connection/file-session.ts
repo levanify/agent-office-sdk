@@ -40,7 +40,7 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
   readonly work: ServerWork
   #acknowledged = 0
   #state: LineState = 'connecting'
-  #ended: Exclude<Ended, 'checking'> | undefined
+  #ended: Exclude<Ended, 'checking'> | 'too_large' | undefined
   #isHidden = false
   #doubt: object | undefined
   #title: string
@@ -151,7 +151,10 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
     return this.#state
   }
   get ended() {
-    return this.#ended
+    return this.#ended === 'too_large' ? 'unreadable' : this.#ended
+  }
+  get isTooLarge() {
+    return this.#ended === 'too_large'
   }
   get title() {
     return this.#title
@@ -216,8 +219,7 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
         this.#people = message.people
         break
       case 'closed':
-        if (message.tooLarge === true) this.#end('too_large')
-        else this.#closed(message.why)
+        this.#closed(message.tooLarge === true ? 'too_large' : message.why)
         break
       case 'now':
         if (message.revision !== undefined && message.revision > this.copy.revision && !this.catchUp.running)
@@ -308,14 +310,14 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
   get may(): Role {
     return this.#isSigned || this.#parts.onlyReads() ? 'viewer' : this.#role
   }
-  #closed(why: Extract<FromServer, { readonly kind: 'closed' }>['why']): void {
+  #closed(why: Extract<FromServer, { readonly kind: 'closed' }>['why'] | 'too_large'): void {
     if (why === 'maintenance' || why === 'moved') {
       this.holds.lineLost()
       this.line.closedBy(why)
     } else if (why === 'restored') {
       this.#acknowledged = 0
       this.line.dial()
-    } else if (why === 'deleted') this.#end(why)
+    } else if (why === 'deleted' || why === 'too_large') this.#end(why)
     else {
       const doubt = (this.#doubt = {}),
         still = (then: () => void): void => {
@@ -353,7 +355,7 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
     this.#isHidden = true
     this.#parts.endedFor()
   }
-  #end(why: Exclude<Ended, 'checking'>): void {
+  #end(why: Exclude<Ended, 'checking'> | 'too_large'): void {
     if (this.#ended !== undefined) return
     this.#kept = this.allKept()
     this.#ended = why
