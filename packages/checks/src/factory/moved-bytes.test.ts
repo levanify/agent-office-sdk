@@ -11,7 +11,7 @@ const digest = '1'.repeat(64),
 const claim = {
   id: 'SH-24',
   stage: 'partial',
-  sources: [{ path: now, digest: changed }],
+  sources: [{ path: now, digest }],
   movedFiles: [{ path: before, digest, now }],
   tests: [{ file, title, digest, covers: ['behavior'] }],
   receipts: [{ kind: 'red', report: { path: 'proof.json', digest } }],
@@ -19,7 +19,7 @@ const claim = {
 const world = {
   specs: [{ id: 'SH-24', required: [], parents: [] }],
   files: new Map([
-    [now, changed],
+    [now, digest],
     [file, digest],
   ]),
   before: new Map([[before, digest]]),
@@ -34,7 +34,7 @@ const errorsOf = (patch: object, inside: object = {}): string => {
   return assess({ ...world, ...inside, claims: [result.data] }).errors.join('\n')
 }
 
-it('M04 accepts a product file that moved only while its replacement is claimed and first failed [cap:WORK-G1]', () => {
+it('M04 accepts a product file that moved whole only while it is claimed and first failed [cap:WORK-G1]', () => {
   expect(record.safeParse(claim).success).toBe(true)
   expect(errorsOf({})).toBe('')
   expect(errorsOf({ movedFiles: undefined })).toContain(before)
@@ -48,7 +48,15 @@ it('M04 accepts a product file that moved only while its replacement is claimed 
   expect(errorsOf({ movedFiles: [...claim.movedFiles, ...claim.movedFiles] })).toContain(before)
 })
 
-it('M04 refuses a moved file that left its package, changed its name or was never a product file [cap:WORK-G1]', () => {
+it('M04 refuses a moved file with one changed byte even when its new content is claimed [cap:WORK-G1]', () => {
+  const files = new Map([
+    [now, changed],
+    [file, digest],
+  ])
+  expect(errorsOf({ sources: [{ path: now, digest: changed }] }, { files })).toContain('unproven move of ' + before)
+})
+
+it('M04 refuses a moved file that left its package, changed its name or is not a product file [cap:WORK-G1]', () => {
   const accepts = (path: string, to: string): boolean =>
     record.safeParse({ ...claim, movedFiles: [{ path, digest, now: to }] }).success
   expect(accepts(before, now)).toBe(true)
@@ -61,5 +69,5 @@ it('M04 refuses a moved file that left its package, changed its name or was neve
     ['packages/sheet/src/../mixing.ts', now],
   ] as const)
     expect(accepts(path, to)).toBe(false)
-  expect(reviewTest('packages/checks/src/factory/moved-files.test.ts')).toBe(true)
+  expect(reviewTest('packages/checks/src/factory/moved-bytes.test.ts')).toBe(true)
 })
