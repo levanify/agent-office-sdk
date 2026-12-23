@@ -3,7 +3,7 @@
   "kind": "red",
   "build": "d9816733a6f9deb17021ad60549960ce6f40d429",
   "run": "bun run test --workers=1 packages/checks/src/decks/embedded-objects.test.ts",
-  "fixture": "Office files placed on a slide, on the build before a deck could hold them.",
+  "fixture": "Office files placed on a slide, on the build before a deck could hold them. The case was extended on 23 December 2026 with the expectation that the deck accepts the file, and was then run on this old build.",
   "expected": "Expected path: not \"refused\"",
   "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n\n      at <anonymous> (packages/checks/src/decks/embedded-objects.test.ts:53:51)",
   "file": "packages/checks/src/decks/embedded-objects.test.ts",
