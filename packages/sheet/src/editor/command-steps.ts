@@ -1,4 +1,4 @@
-import { wordsOfCell } from './cell-words.ts'
+import { typedIsHidden, wordsSeen } from './cell-words.ts'
 import { clearCells, mergeCells, setReferences } from './raw-edits.ts'
 import { addressesOf, quickTotals, sumHere, restyle } from './command-edits.ts'
 import { regionAround } from './moves.ts'
@@ -67,8 +67,10 @@ export const total = (view: SheetView): void => {
 }
 export const above = (view: SheetView): void => {
   const { active } = view.state.choice
-  if (active.row > 1)
-    view.typing.typeIn(wordsOfCell(view.book, view.sheet, { row: active.row - 1, column: active.column }), 'cell')
+  if (active.row === 1) return
+  const text = wordsSeen(view.book, view.sheet, { row: active.row - 1, column: active.column })
+  if (text === undefined) view.say(typedIsHidden)
+  else view.typing.typeIn(text, 'cell')
 }
 export const undoRedo = (view: SheetView, way: 'undo' | 'redo'): void => {
   const report = (): void => {

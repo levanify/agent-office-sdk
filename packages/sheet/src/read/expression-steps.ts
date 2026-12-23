@@ -6,6 +6,7 @@ import { tokensOf, treeFrom, type Tree } from '../calculator/formula-tree.ts'
 import { iterationAt } from '../calculator/iteration-at.ts'
 import { signWork, workFor } from '../calculator/operators.ts'
 import { shownValue, type Scalar } from '../model/cell.ts'
+import { hidesFormula } from '../model/hidden-formula.ts'
 import { placeOfCell } from '../model/place.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { cellAt, withRangeAccess, type Spot } from './cell-reply.ts'
@@ -28,7 +29,7 @@ function blocked(book: WorkbookReader, at: Spot): Reason | undefined {
     sheet.visibility !== 'visible' ||
     sheet.rowSizes.get(row)?.hidden === true ||
     sheet.columnSizes.get(column)?.hidden === true ||
-    (sheet.parts.protection !== null && cell !== undefined && book.style(cell.style).hidden) ||
+    (cell !== undefined && hidesFormula(book, sheet, cell.style)) ||
     withRangeAccess(book, at, { state: 'empty' }, undefined).rangeAccess === 'denied' ||
     book.margin.links.some((link) => link.at === place)
   )

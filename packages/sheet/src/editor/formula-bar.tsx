@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { IconPress, Menu, letterAt, usePart, useRead } from '@office/draw/editor'
-import { wordsOfCell } from './cell-words.ts'
+import { wordsSeen } from './cell-words.ts'
 import { nameOfChoice } from './choice-name.ts'
 import { run } from './commands.ts'
 import { Words } from './field-paint.tsx'
@@ -73,9 +73,8 @@ function NameBox({ view }: Open): ReactNode {
 export function FormulaBar({ view }: Open): ReactNode {
   const field = usePart(view.followers, 'state', () => fieldOf(view.state)),
     look = usePart(view.followers, 'state', () => view.look),
-    written = usePart(view.followers, 'state', () => wordsOfCell(view.book, view.sheet, view.look.choice.active)),
-    text = field?.text ?? written,
-    protectedHere = field === undefined && look.style.hidden && look.parts.protection !== null
+    written = usePart(view.followers, 'state', () => wordsSeen(view.book, view.sheet, view.look.choice.active)),
+    text = field?.text ?? written ?? ''
   const begin = (event: MouseEvent<HTMLElement>): void => {
     event.preventDefault()
     const caret = letterAt(event.currentTarget, event) ?? text.length
@@ -130,7 +129,7 @@ export function FormulaBar({ view }: Open): ReactNode {
           data-typing={field === undefined ? 'no' : field.place === 'bar' ? 'here' : 'cell'}
           onMouseDown={look.canEdit ? begin : undefined}
         >
-          {protectedHere ? '' : <Words text={text} caret={field?.to ?? -1} />}
+          <Words text={text} caret={field?.to ?? -1} />
           {'\u200b'}
         </div>
       </div>
