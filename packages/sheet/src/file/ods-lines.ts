@@ -26,8 +26,20 @@ function sizeIn(kind: Line, text: string | undefined): number | undefined {
 }
 const mostSize = { row: 409.5, column: 255 } as const
 
+const hiddenTable = 'TA1'
+const hiddenStyle = (): Element =>
+  element('style:style', { 'style:name': hiddenTable, 'style:family': 'table' }, [
+    element('style:table-properties', { 'table:display': 'false' }),
+  ])
+export const hiddenKept =
+  'Hidden rows, columns or sheets stay in the file with their content, and anyone who opens it can show them.'
 export class OdsLines {
   readonly #made = new Map<string, Element>()
+  #hidesTables = false
+  hiddenTable(): string {
+    this.#hidesTables = true
+    return hiddenTable
+  }
   nameOf(kind: Line, size: number, isMeasured = false): string {
     const length = lengthOf(kind, size),
       key = `${kind} ${length} ${isMeasured}`,
@@ -45,21 +57,28 @@ export class OdsLines {
     return name
   }
   get styles(): readonly Element[] {
-    return [...this.#made.values()]
+    return [...(this.#hidesTables ? [hiddenStyle()] : []), ...this.#made.values()]
   }
 }
 export class ReadLines {
   readonly #sizes = new Map<string, number>()
+  readonly #hidden = new Set<string>()
   constructor(groups: readonly Element[]) {
     for (const style of groups.flatMap((group) => childrenOf(group, 'style:style'))) {
-      const kind = style.attributes['style:family'] === 'table-row' ? 'row' : 'column'
-      if (style.attributes['style:family'] !== `table-${kind}`) continue
+      const { 'style:family': family, 'style:name': name = '' } = style.attributes,
+        [table] = childrenOf(style, 'style:table-properties')
+      if (family === 'table' && ['false', '0'].includes(table?.attributes['table:display'] ?? ''))
+        this.#hidden.add(name)
+      const kind = family === 'table-row' ? 'row' : 'column'
+      if (family !== `table-${kind}`) continue
       const [own] = childrenOf(style, `style:table-${kind}-properties`),
         size = sizeIn(kind, own?.attributes[sizeNames[kind]]),
         isAutomatic = own?.attributes['style:use-optimal-row-height'] === 'true'
-      if (size !== undefined && size <= mostSize[kind] && !isAutomatic)
-        this.#sizes.set(`${kind} ${style.attributes['style:name'] ?? ''}`, size)
+      if (size !== undefined && size <= mostSize[kind] && !isAutomatic) this.#sizes.set(`${kind} ${name}`, size)
     }
+  }
+  isShown(style: string | undefined): boolean {
+    return style === undefined || !this.#hidden.has(style)
   }
   sizeOf(kind: Line, style: string | undefined): number | undefined {
     return style === undefined ? undefined : this.#sizes.get(`${kind} ${style}`)
