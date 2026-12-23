@@ -12,7 +12,7 @@ import { useConnection, useMe, useOffice } from '../hooks/use-office.ts'
 import { useMoments } from '../hooks/moment.ts'
 import { useStore } from '../hooks/use-store.ts'
 import { useWork } from '../hooks/use-work.ts'
-import { later } from '../controls/later.tsx'
+import { laterQuestion } from '../controls/later-question.tsx'
 import { Soon } from '../controls/soon.tsx'
 import { EntryRow } from './entry-row.tsx'
 import { inOrder } from './in-order.ts'
@@ -20,8 +20,8 @@ import { NewestFirst } from './last-changed.tsx'
 import { NewMenu } from './new-menu.tsx'
 import { useMoving, useUploads } from './use-files.ts'
 
-const Sharing = lazy(() => later(() => import('../controls/sharing.tsx').then((its) => its.Sharing)))
-const MoveTo = lazy(() => later(() => import('./move-to.tsx').then((its) => its.MoveTo)))
+const Sharing = lazy(() => laterQuestion(() => import('../controls/sharing.tsx').then((its) => its.Sharing)))
+const MoveTo = lazy(() => laterQuestion(() => import('./move-to.tsx').then((its) => its.MoveTo)))
 
 type Asking =
   | { readonly kind: 'rename'; readonly entry: Entry }

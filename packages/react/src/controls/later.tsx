@@ -2,7 +2,7 @@ import { useState, type ComponentType, type ReactNode } from 'react'
 import { oldPage, report } from '../connection/failure.ts'
 import { loadPageAgain } from '../hooks/load-page-again.ts'
 
-type Load<Props> = () => Promise<ComponentType<Props>>
+export type Load<Props> = () => Promise<ComponentType<Props>>
 export const later = async <Props extends object>(
   load: Load<Props>,
 ): Promise<{ readonly default: ComponentType<Props> }> => ({
@@ -10,12 +10,14 @@ export const later = async <Props extends object>(
     report(error, () => (given: Props) => <DidNotArrive load={load} given={given} />),
   ),
 })
-function DidNotArrive<Props extends object>({
+export function DidNotArrive<Props extends object>({
   load,
   given,
+  around,
 }: {
   readonly load: Load<Props>
   readonly given: Props
+  readonly around?: (says: ReactNode) => ReactNode
 }): ReactNode {
   const [Found, setFound] = useState<ComponentType<Props> | undefined>(undefined),
     [trying, setTrying] = useState(false)
@@ -33,7 +35,7 @@ function DidNotArrive<Props extends object>({
       },
     )
   }
-  return (
+  const says = (
     <div className="ao-trouble" role="alert">
       <p>{oldPage().message}</p>
       <button type="button" className="ao-press" data-look="main" disabled={trying} onClick={() => void again()}>
@@ -44,4 +46,5 @@ function DidNotArrive<Props extends object>({
       </button>
     </div>
   )
+  return around === undefined ? says : around(says)
 }

@@ -6,13 +6,15 @@ import { icons } from '../controls/kind-icon.tsx'
 import { kindNames } from '../controls/kind-names.ts'
 import { acceptedEndings, editorKinds, type EditorKind } from '../connection/library.ts'
 import { AskName } from '../controls/ask-name.tsx'
-import { later } from '../controls/later.tsx'
+import { laterQuestion } from '../controls/later-question.tsx'
 import { Soon } from '../controls/soon.tsx'
 import { previewInWords, previewTag } from '../controls/preview.tsx'
 import { filesChosen } from '../hooks/page.ts'
 import { useConnection, useOffice } from '../hooks/use-office.ts'
 
-const WorksheetText = lazy(() => later(() => import('../controls/worksheet-text.tsx').then((its) => its.WorksheetText)))
+const WorksheetText = lazy(() =>
+  laterQuestion(() => import('../controls/worksheet-text.tsx').then((its) => its.WorksheetText)),
+)
 type Making = EditorKind | 'folder'
 
 export function NewMenu({
@@ -72,7 +74,7 @@ export function NewMenu({
         <Suspense fallback={<Soon onLeave={() => setTextSettings(false)} />}>
           <WorksheetText
             purpose="import"
-            leave={() => setTextSettings(false)}
+            onLeave={() => setTextSettings(false)}
             chooseSettings={(format, settings) =>
               filesChosen('.csv,.tsv', (files) =>
                 onFiles(files, { ...settings, delimiter: format === 'tsv' ? 'tab' : 'comma' }),
