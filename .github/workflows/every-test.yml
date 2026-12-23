@@ -1,0 +1,59 @@
+name: Every test
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: every-test-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  share:
+    name: Share ${{ matrix.share }} of 12
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: '1.5.0'
+      - run: bun install --frozen-lockfile
+      - run: bun run test --share=${{ matrix.share }}/12 --report=/tmp/share-${{ matrix.share }}.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: share-${{ matrix.share }}
+          path: /tmp/share-${{ matrix.share }}.xml
+          if-no-files-found: ignore
+          retention-days: 7
+  together:
+    name: Every file ran
+    needs: share
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: '1.5.0'
+      - run: bun install --frozen-lockfile
+      - run: bun --no-env-file --no-install packages/checks/factory/inventory.ts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          path: /tmp/shares
+      - run: bun --no-env-file --no-install packages/checks/factory/shares.ts /tmp/shares
