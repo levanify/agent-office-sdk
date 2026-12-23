@@ -1,7 +1,7 @@
 {
   "id": "DO-67",
   "kind": "red",
-  "build": "a8e2ca69c15ef4e989a00d58d0bc79d754c534e2",
+  "build": "a1489400bcd28ba5bda35c3a9163dc36193c04cc",
   "run": "bun run test --workers=1 packages/checks/src/engines/damaged-parts.test.ts",
   "fixture": "Clean copies of a document with links to parts that they leave out, on the build that kept those links, with the case as it is now.",
   "expected": "+     \"kind\": \"relation without target\",",
