@@ -51,3 +51,29 @@ On every revision repeat the empty dependency installation and execute the guide
 The original review must require exactly one passing result for each of the installation and signed example cases, matched by path and full title. Reject a missing, failed, duplicated, skipped, renamed or relocated case and unrelated T10 tests. Passing both permits review by the owner. Never grant owner approval from an automated trial.
 
 At `0c1f5090` both guide cases passed with 19 assertions, including refusal of a different signed user's read. The [review case](evidence/work-g1-0c1f5090-onboard.json) then exposed the hard-coded open result even with both cases present. At `2f0fb17f` the three original review suites passed all seven cases with 87 assertions. A complete run on the integrated revision and a separate unit 5.6 owner decision are still required.
+
+## Trials of the first beta
+
+On 23 December 2026 two more fresh agents each received only the guide and twelve new archives.
+
+The first one stopped at the page. It was signed in to the Office server as the administrator, as the guide asks, and opened the page of the example in the same browser. The page worked as the administrator and showed no file. `4a44f7b8` holds the [failing case](../../packages/checks/src/beside-chat/guest-names-the-person.test.ts) and `f456bfd1` the repair. The guide was corrected where that agent had to guess.
+
+The second one followed the guide below with archives built at `23323be8`, in one browser that stayed signed in as the administrator. The page showed the files of Nia, the sheet opened with 120, 80 and 200, a change to 150 gave 230 and was still there after the page was opened again. After both tabs were loaded again, each kept its own person. A second person of the example app got 404 for the file and could not change it. The production build opened and saved the sheet under the content policy of the guide. The agent had to guess how to serve the built page, how to take the person from a session, and how to write the policy for `localhost`. It did not try `https`, two different sites, the container, documents, decks or another browser.
+
+These values identify that trial.
+
+```text
+159355c4d47aa09f5835f62909218e86f733d1c89dedf2eb9382e7d1ea7402d7  put-it-in-your-app.md
+1880c94eb56d8171d20ad62f3d357617b975440c423381d22cf5afc15d19ba23  office-board-0.1.0.tgz
+644ba975083bed5a4bb95eceeb79dd7da1c549a620c86c9e8c3fa72ddf6675c4  office-core-0.1.0.tgz
+1eb173e4f24756c1f2e307b8e912aca0514c6ae76dd13c3c3a57b3c1c5c69788  office-deck-0.1.0.tgz
+f9f3585adef517689a50df94b39f8d1b124cb44e9f7e42e9ec5bf2f58e9e109f  office-doc-0.1.0.tgz
+a7244a4f6791b5f0601ad76d7583b49862f578a2146739a2b973a5e89c5732f4  office-draw-0.1.0.tgz
+4676eeb5fb3946eb0ce4d30b9511695d31e0530dab3862ea05a01b1a4ce738e3  office-office-addins-0.1.0.tgz
+9ddd57373aae6db57b0e161d0d8132ca9149d0bff4dba8c0a81a69cb3e17d064  office-ooxml-0.1.0.tgz
+bb779866f513f336ea1b6b2c51e1f06bf392573bc771cf118cf2d1b0b4e1000e  office-pdf-0.1.0.tgz
+f4ed0b23f64a7532a41918b7eac07aaac20156377afb1ce15ec185a90be3925f  office-react-0.1.0.tgz
+82939831654a5482afbe81dc9896ac6cfce68981b64dc69e59055dbe5f1153d3  office-server-0.1.0.tgz
+0569587cf9aa313eecf31c97587746ce910a85c4a38da0c96a5237a63811419e  office-sheet-0.1.0.tgz
+bece3d3a7ada740b600056439a72c5033fe8d833a5d3cc63cb8fcccdf05b5c36  office-table-0.1.0.tgz
+```
