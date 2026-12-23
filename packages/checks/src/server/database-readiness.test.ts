@@ -8,11 +8,8 @@ import { z } from 'zod'
 const container = `office-readiness-${randomUUID().slice(0, 8)}`
 const docker = async (...args: readonly string[]): Promise<string> =>
   (await promisify(execFile)('docker', [...args])).stdout.trim()
-const inside = (command: string): Promise<boolean> =>
-  docker('exec', container, 'sh', '-c', command).then(
-    () => true,
-    () => false,
-  )
+const inside = async (command: string): Promise<boolean> =>
+  (await docker('exec', container, 'sh', '-c', `if ${command}; then echo yes; else echo no; fi`)) === 'yes'
 const probe = z.object({
   services: z.object({
     database: z.object({ healthcheck: z.object({ test: z.tuple([z.literal('CMD-SHELL'), z.string()]) }) }),
@@ -20,11 +17,21 @@ const probe = z.object({
 })
 
 beforeAll(async () => {
+  const memory = ['--memory=640m', '--memory-swap=640m', '--tmpfs', '/var/lib/postgresql/data:rw,size=224m']
+  const account = ['POSTGRES_USER=office_owner', 'POSTGRES_DB=office', 'POSTGRES_HOST_AUTH_METHOD=trust']
+  const settings = [...memory, ...account.flatMap((one) => ['--env', one])]
+  const onlySocket = ['postgres', '-c', 'listen_addresses=']
   await docker(
-    ...['run', '--rm', '--detach', '--pull', 'never', '--name', container, '--memory=640m', '--memory-swap=640m'],
-    ...['--env', 'POSTGRES_USER=office_owner', '--env', 'POSTGRES_DB=office'],
-    ...['--env', 'POSTGRES_HOST_AUTH_METHOD=trust', '--tmpfs', '/var/lib/postgresql/data:rw,size=224m'],
-    ...['postgres:16', 'postgres', '-c', 'listen_addresses='],
+    'run',
+    '--rm',
+    '--detach',
+    '--pull',
+    'never',
+    '--name',
+    container,
+    ...settings,
+    'postgres:16',
+    ...onlySocket,
   )
 }, 60_000)
 afterAll(() => docker('rm', '--force', container))
