@@ -143,6 +143,7 @@ export { mayOpen } from './changing/addresses.ts'
 export { endedLinks, EndInput, endReasons, signedNote, typedFromOld } from './changing/ending-links.ts'
 export { foundWords, type FoundWords } from './text/found-words.ts'
 export { isInsideSign, signAround } from './text/signs.ts'
+export { proofLanguages, wordFixes, type ProofLanguage, type WordFix } from './text/word-fixes.ts'
 export { linkStatus, readsTheSame, saysTheSame, type LinkStatus } from './changing/following.ts'
 export { withoutLost } from './changing/lost-numbers.ts'
 export { lostNumber } from './model/lost-number.ts'
@@ -223,7 +224,18 @@ export { readBlock, type ReadBlock, type ShownCell } from './charts/read-data-pl
 export { fromCells as chartFromCells, onCells as chartOnCells } from './charts/chart-on-cells.ts'
 export { foreignFile } from './sdk/foreign-file.ts'
 export { OfficeFactory, OfficeSession, type SessionRead } from './sdk/office-session.ts'
-export type { FileProtection, OfficeEncryption } from './sdk/protected-office.ts'
+export {
+  isLocked,
+  lockedCopy,
+  staysProtected,
+  unlocked,
+  type FileProtection,
+  type OfficeEncryption,
+  type ProtectedFile,
+  type ProtectionRequest,
+} from './sdk/protected-office.ts'
+export { passwordEncryption, type PasswordKeeper } from './sdk/password-encryption.ts'
+export type { PolicyUse, UsagePolicy, UsageRights, UsageRightsProvider } from './sdk/usage-rights.ts'
 export { rankedCategories } from './charts/pareto.ts'
 export {
   diagramChanges,

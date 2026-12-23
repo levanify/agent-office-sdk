@@ -1,5 +1,5 @@
 import { isRefusal, type Refusal } from '@office/core'
-import { workbooks } from '@office/sheet'
+import { passwordEncryption, workbooks } from '@office/sheet'
 import { expect, it } from 'vitest'
 import { compoundParts, flatCompound } from './compound-bytes.ts'
 import { lockedParts, lockedStandard, unlockedFile } from './office-lock.ts'
@@ -27,14 +27,18 @@ interface Asked {
   readonly name: string
   readonly purpose: 'open' | 'save'
 }
-const keeper = (password: string | undefined, ask: (request: Asked) => void = () => undefined) => ({
-  crypto: globalThis.crypto,
-  password: (request: Asked) => {
-    ask(request)
-    return Promise.resolve(request.key === report.key ? password : undefined)
-  },
-})
 const report = { name: 'Report.xlsx', key: 'vault/report' }
+const keeper = (password: string | undefined, ask: (request: Asked) => void = () => undefined, file = report) => {
+  expect('openProtected' in workbooks).toBe(true)
+  const provider = passwordEncryption({
+    crypto: globalThis.crypto,
+    password: ({ name, key, purpose }) => {
+      ask({ name, key, purpose })
+      return Promise.resolve(key === report.key ? password : undefined)
+    },
+  })
+  return { ...file, provider }
+}
 function budget(rows = 2) {
   const session = workbooks.create('Report', host())
   success(
@@ -67,14 +71,20 @@ it('F04 opens AES workbooks from an independent writer and never keeps the passw
     files = [...whole, ...whole.slice(0, 1).map((file) => file.slice(0, -16))]
   for (const file of files) {
     const before = file.slice(),
-      opened = success(await workbooks.importEncrypted(file, report, host(), keys))
+      opened = success(await workbooks.openProtected(file, host(), keys))
     expect(cell(opened)?.value).toBe(35)
     expect(Buffer.from(before).equals(file)).toBe(true)
-    expect(opened.notes.join(' ')).toContain('not encrypted')
     success(success(opened.range('Sheet1!A1')).set([[6]]))
     expect(cell(opened)?.value).toBe(42)
-    for (const bytes of [success(opened.save()), success(opened.exportOffice()).bytes])
-      expect(Buffer.from(bytes).includes(Buffer.from('Zürich'))).toBe(false)
+    expect(Buffer.from(success(opened.save())).includes(Buffer.from('Zürich'))).toBe(false)
+    for (const copy of [
+      opened.exportOffice(),
+      opened.exportOds(),
+      opened.exportXls(),
+      opened.exportXlsb(),
+      opened.exportDelimited('csv'),
+    ])
+      expect(why(copy)).toBe('not_allowed')
   }
   expect(asked).toEqual(files.map(() => ({ ...report, purpose: 'open' })))
 }, 60_000)
@@ -82,8 +92,8 @@ it('F04 saves an encrypted copy that an independent reader opens with fresh keys
   const session = budget(9000),
     asked: Asked[] = [],
     keys = keeper(secret, (request) => asked.push(request)),
-    first = success(await session.exportEncrypted(report, keys)),
-    second = success(await session.exportEncrypted(report, keys)),
+    first = success(await session.exportProtected(keys)),
+    second = success(await session.exportProtected(keys)),
     partsOf = (bytes: Uint8Array) => new Map(compoundParts(bytes).map((part) => [part.path, part.bytes])),
     one = partsOf(first.bytes),
     two = partsOf(second.bytes)
@@ -107,11 +117,11 @@ it('F04 saves an encrypted copy that an independent reader opens with fresh keys
 }, 60_000)
 it('F04 reopens its own encrypted copy after an edit and keeps the copy choice, history and calculations [cap:SH-72]', async () => {
   const keys = keeper(secret),
-    file = success(await budget().exportEncrypted(report, keys)),
-    opened = success(await workbooks.importEncrypted(file.bytes, report, host(), keys))
+    file = success(await budget().exportProtected(keys)),
+    opened = success(await workbooks.openProtected(file.bytes, host(), keys))
   success(success(opened.range('Sheet1!A1')).set([[8]]))
-  const numbers = success(await opened.exportEncrypted(report, keys, 'numbers')),
-    again = success(await workbooks.importEncrypted(numbers.bytes, report, host(), keys))
+  const numbers = success(await opened.exportProtected(keys, 'numbers')),
+    again = success(await workbooks.openProtected(numbers.bytes, host(), keys))
   expect(cell(opened)).toMatchObject({ value: 56, formula: '=A1*B1' })
   expect(cell(again)).toMatchObject({ value: 56 })
   expect(cell(again)?.formula).toBeUndefined()
@@ -155,7 +165,7 @@ it('F04 refuses a wrong password, a declining host and a changed file without to
   ]
   for (const [says, bytes, password, expected] of cases) {
     const before = Buffer.from(bytes),
-      answer = await workbooks.importEncrypted(bytes, report, host(), keeper(password))
+      answer = await workbooks.openProtected(bytes, host(), keeper(password))
     expect(why(answer), says).toBe(expected)
     expect(before.equals(bytes), says).toBe(true)
     if (isRefusal(answer)) expect(answer.message).not.toContain(secret)
@@ -172,12 +182,12 @@ it('F04 refuses an encrypted save without a usable password or name and leaves t
     ['a password that Excel cannot take', report, 'x'.repeat(256), 'invalid'],
     ['a text file', { ...report, name: 'Report.csv' }, secret, 'invalid'],
   ] as const)
-    expect(why(await session.exportEncrypted(target, keeper(password))), says).toBe(expected)
+    expect(why(await session.exportProtected(keeper(password, undefined, target))), says).toBe(expected)
   expect(contents(session)).toEqual(before)
   expect(session.revision).toBe(1)
   success(session.undo())
   success(session.redo())
   expect(contents(session)).toEqual(before)
   session.dispose()
-  expect(why(await session.exportEncrypted(report, keeper(secret)))).toBe('deleted')
+  expect(why(await session.exportProtected(keeper(secret)))).toBe('deleted')
 }, 60_000)

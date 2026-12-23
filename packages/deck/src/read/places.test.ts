@@ -1,0 +1,16 @@
+import { Place } from '@office/core'
+import { expect, it } from 'vitest'
+import { emptyDeck } from '../file/empty-deck.ts'
+import { shownAt } from './places.ts'
+
+it('A05 names the slide size, the slide numbers, a 3D model and the design when another person holds them', () => {
+  const deck = emptyDeck('Plan')
+  const at = (place: string) => shownAt(deck, Place.parse(place))
+  expect([
+    at(`part/${deck.main}/p:sldSz`),
+    at(`part/${deck.main}/firstSlideNum`),
+    at('part/ppt/media/ab12.glb'),
+    at(`part/${deck.main}`),
+    at('part/ppt/gone.xml'),
+  ]).toEqual(['the slide size', 'the slide numbers', 'a 3D model', 'the design of the deck', undefined])
+})

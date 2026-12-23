@@ -28,21 +28,23 @@ const filling = defineType<DocReader, Doc>()({
   settle: (state) => state.settle(),
   putResults: () => undefined,
 })
+export function mergeProblem(template: Uint8Array): Refusal | undefined {
+  const { slots, sections } = templateIn(openSnapshot(template)),
+    held = slots.find((s) => s.filled !== undefined)?.slot.name ?? sections.find((s) => s.rows !== undefined)?.name
+  if (held !== undefined)
+    return refuse('invalid', `"${held}" already holds a value in this template. Use one whose slots are all empty`)
+  return slots.length === 0 && sections.length === 0
+    ? refuse('invalid', 'This document has no slots to fill')
+    : undefined
+}
 export function recipientCopies(
   template: Uint8Array,
   recipients: readonly Recipient[],
   { ids }: Pick<Context, 'ids'>,
 ): readonly RecipientCopy[] | Refusal {
   if (recipients.length === 0 || recipients.length > most) return refuse('invalid', `Give 1 to ${most} recipients`)
-  const { slots, sections } = templateIn(openSnapshot(template)),
-    filled = [
-      ...slots.flatMap((s) => (s.filled === undefined ? [] : [s.slot.name])),
-      ...sections.flatMap((s) => (s.rows === undefined ? [] : [s.name])),
-    ],
-    [held] = filled
-  if (held !== undefined)
-    return refuse('invalid', `"${held}" already holds a value in this template. Use one whose slots are all empty`)
-  if (slots.length === 0 && sections.length === 0) return refuse('invalid', 'This document has no slots to fill')
+  const problem = mergeProblem(template)
+  if (problem !== undefined) return problem
   const context: Context = {
     ids,
     author: 'merge',

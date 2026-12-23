@@ -4,7 +4,7 @@ import { foldCommand, foldScreen } from '../define/fold-session.ts'
 import { z } from 'zod'
 import { forms, giving, taking, writes, word } from '../define/action.ts'
 import { answer, basis, callId, id, version } from '../define/fields.ts'
-import { presentation, presentationControl, presentationStates, showFields, screen } from '../define/presentation.ts'
+import { presentation, presentationControl, presentationStates, screen } from '../define/presentation.ts'
 import { pdfCommand, pdfScreen } from '../define/pdf-navigation.ts'
 
 const sequence = z.int().positive()
@@ -15,12 +15,6 @@ const presentationCommand = z.discriminatedUnion('action', [
   taking({ action: z.literal('report'), session: id, sequence, screen, rejected: z.boolean().optional() }),
   taking({ action: z.literal('close'), session: id }),
 ])
-const states = forms('status', presentationStates, ['id', ...showFields])
-export const deckSession = Object.freeze({
-  does: 'Inspect or control a live deck presentation explicitly shared by this user',
-  input: taking({ id, changeId: callId, ...basis, command: presentationCommand }),
-  reply: giving({ id, ...presentation, ...answer }).meta(states),
-})
 const opened = { id, session: id, sequence, expires: z.string() } as const
 const privateStates = { active: ['screen'], closed: ['screen'] } as const
 const privateForms = forms('status', privateStates, ['id', 'session', 'sequence', 'expires'])
@@ -34,7 +28,9 @@ const selection = z
   .string()
   .min(1)
   .max(500)
-  .describe('Cells on a named sheet, such as Plan!B2:C4, or a paragraph or words in it, such as paragraph 3 "net debt"')
+  .describe(
+    'Cells on a named sheet, such as Plan!B2:C4, a paragraph or words in it, such as paragraph 3 "net debt", or a slide or a shape on it, such as Slide 2/Title 1',
+  )
 const selecting = { selection, baseRevision: version } as const
 export const mostPeopleListed = 500
 const participant = giving({ name: z.string(), selection: z.string().optional() })
@@ -49,13 +45,13 @@ const selectionStates = {
   left: ['revision'],
 } as const
 const sessionFields = ['id', 'session', 'sequence', 'expires'] as const
-const deckStates = {
+const statuses = {
   active: ['screen'],
   waiting: ['screen', ...presentationStates.waiting],
   closed: ['screen'],
   rejected: ['screen'],
+  ...selectionStates,
 } as const
-const statuses = { ...deckStates, ...selectionStates } as const
 const selectionCommand = z.discriminatedUnion('action', [
   taking({ action: z.literal('join'), ...selecting }),
   taking({ action: z.literal('observe'), session: id }),
@@ -74,9 +70,24 @@ const fits = (reply: Readonly<Record<string, unknown>>): boolean => {
     has('pending') === (reply['status'] === 'waiting')
   )
 }
+const presented = presentation.screen
+export const deckSession = Object.freeze({
+  does: 'Inspect or control a live deck presentation explicitly shared by this user, or share a live slide selection',
+  input: taking({ id, changeId: callId, ...basis, command: z.union([presentationCommand, selectionCommand]) }),
+  reply: giving({
+    id,
+    ...presentation,
+    ...answer,
+    status: word(['active', 'waiting', 'closed', 'rejected', 'selecting', 'left']),
+    screen: presented.optional(),
+    ...selected,
+  })
+    .refine(fits, unfit)
+    .meta(forms('status', statuses, sessionFields)),
+})
 export const session = writes({
   role: 'editor',
-  does: 'Control a shared deck presentation, navigate a PDF with pdf.navigate or fold headings in a private document.collapse session, share a live spreadsheet or document selection or save private views with spreadsheet.filterView, prepare notes with board.brainstorm or join rooms with board.breakout',
+  does: 'Control a shared deck presentation, navigate a PDF with pdf.navigate or fold headings in a private document.collapse session, share a live spreadsheet, document or slide selection or save private views with spreadsheet.filterView, prepare notes with board.brainstorm or join rooms with board.breakout',
   input: taking({
     id,
     changeId: callId,
@@ -88,7 +99,7 @@ export const session = writes({
     ...presentation,
     ...answer,
     status: word(['active', 'waiting', 'closed', 'rejected', 'selecting', 'left']),
-    screen: z.union([presentation.screen, pdfScreen, foldScreen, boardView, filterScreen]).optional(),
+    screen: z.union([presented, pdfScreen, foldScreen, boardView, filterScreen]).optional(),
     ...selected,
   })
     .refine(fits, unfit)
@@ -132,14 +143,29 @@ const providers = [
   {
     name: 'deck',
     offer: deckSession,
-    screen: presentation.screen,
-    states: deckStates,
-    also: { pending: presentation.pending },
+    commands: [presentationCommand, selectionCommand],
+    screen: presented,
+    states: statuses,
+    also: { pending: presentation.pending, ...selected },
   },
-  { name: 'pdf', offer: pdfSession, screen: pdfScreen, states: privateStates, also: {} },
-  { name: 'document', offer: documentSession, screen: foldScreen, states: documentStates, also: selected },
-  { name: 'spreadsheet', offer: spreadsheetSession, screen: filterScreen, states: spreadsheetStates, also: selected },
-  { name: 'board', offer: privateBoard, screen: boardView, states: privateStates, also: {} },
+  { name: 'pdf', offer: pdfSession, commands: [pdfCommand], screen: pdfScreen, states: privateStates, also: {} },
+  {
+    name: 'document',
+    offer: documentSession,
+    commands: [foldCommand, selectionCommand],
+    screen: foldScreen,
+    states: documentStates,
+    also: selected,
+  },
+  {
+    name: 'spreadsheet',
+    offer: spreadsheetSession,
+    commands: [selectionCommand, filterCommand],
+    screen: filterScreen,
+    states: spreadsheetStates,
+    also: selected,
+  },
+  { name: 'board', offer: privateBoard, commands: [boardCommand], screen: boardView, states: privateStates, also: {} },
 ] as const
 export function sessionFor(installed: Pick<ReadonlySet<string>, 'has'>) {
   const available = providers.filter(({ name }) => installed.has(name))
@@ -163,7 +189,7 @@ export function sessionFor(installed: Pick<ReadonlySet<string>, 'has'>) {
       id,
       changeId: callId,
       ...basis,
-      command: z.union(available.map(({ offer }) => offer.input.shape.command)),
+      command: z.union([...new Set(available.flatMap(({ commands }) => [...commands]))]),
     }),
     reply: giving({
       ...opened,

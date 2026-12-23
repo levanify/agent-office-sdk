@@ -28,6 +28,16 @@ import {
   setChartText,
   setFinanceParts,
   setSeries,
+  type FileProtection,
+} from '@office/draw'
+export {
+  passwordEncryption,
+  type FileProtection,
+  type OfficeEncryption,
+  type ProtectionRequest,
+  type UsagePolicy,
+  type UsageRights,
+  type UsageRightsProvider,
 } from '@office/draw'
 import { addComment } from './edits/margin/add-comment.ts'
 import { citeSource } from './edits/margin/cite-source.ts'
@@ -84,6 +94,7 @@ import { putBack } from './edits/undo/put-back.ts'
 import { emptyDeck } from './file/empty-deck.ts'
 import { openSnapshot, saveSnapshot } from './file/snapshot.ts'
 import { overlaps } from './model/address.ts'
+import { slideSelections } from './read/slide-selections.ts'
 import type { Deck, DeckReader } from './model/deck.ts'
 
 const registered = [
@@ -167,6 +178,7 @@ export const deck = defineType<DeckReader, Deck>()({
   empty: (title) => saveSnapshot(emptyDeck(title)),
   open: openSnapshot,
   save: saveSnapshot,
+  selections: slideSelections,
   overlaps,
   settle: () => undefined,
   putResults: () => undefined,
@@ -218,4 +230,6 @@ export const decks = {
   create: (title: string, host: SessionHost) => factory().create(title, host),
   open: (snapshot: Uint8Array, host: SessionHost) => factory().open(snapshot, host),
   importOffice: (bytes: Uint8Array, name: string, host: SessionHost) => factory().importOffice(bytes, name, host),
+  openProtected: (bytes: Uint8Array, host: SessionHost, protection: FileProtection) =>
+    factory().openProtected(bytes, host, protection),
 } as const

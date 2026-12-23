@@ -79,7 +79,7 @@ it('S01 S03 removes rows with the same calculated key, splits beside a full cell
     await choose(page, 'Data', 'Split text into columns')
     const split = page.getByRole('dialog', { name: 'Split E1 into columns' })
     expect(await split.getByRole('button', { name: 'Split', exact: true }).isDisabled()).toBe(true)
-    await split.getByText('Occupied').waitFor()
+    await split.getByRole('cell', { name: 'Occupied' }).waitFor()
     await split.getByLabel('Destination cell (blank for in place)').fill('G1')
     await split.getByRole('button', { name: 'Split', exact: true }).click()
     await until(() => cellsOf(boss, id, 'Sheet1!E1:H1'), [['"Lee, Mae",009', 'Kept', 'Lee, Mae', '009']])

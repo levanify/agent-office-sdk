@@ -10,7 +10,7 @@ Read the two standard password formats of current Office files, agile and standa
 
 Write agile encryption with AES-256 in CBC mode, SHA-512, 100,000 rounds, fresh random salts and keys for every copy, an integrity code and the data space records that Office expects. Use the platform's Web Crypto for every cipher, hash and random value. Do not write our own cipher. The engines receive it from the host, because they use no random numbers of their own. Older AES files use ECB mode, which Web Crypto lacks, so derive each block from its CBC operation.
 
-An opened workbook says that ordinary copies are not encrypted. Saving encrypted uses the same export rules, warnings and copy choices as an ordinary Office export. A failed save leaves the workbook, its history and its revision unchanged.
+A workbook that was opened with a password refuses ordinary copies, as [the shared provider](protected-files.md) does for documents. Saving encrypted uses the same export rules, warnings and copy choices as an ordinary Office export. A failed save leaves the workbook, its history and its revision unchanged.
 
 ## Verification
 
