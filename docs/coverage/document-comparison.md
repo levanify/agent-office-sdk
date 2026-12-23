@@ -50,7 +50,7 @@ has are left out.
 
 ## For every client
 
-fetch with what "comparison" takes the second file in with, and
+fetch with what "comparison" takes the second file in comparedWith, and
 categories to choose from. The first file is the left one. It needs the
 editor role on both files, like the comparison of versions, and reads
 the current state of each. The reply names the version of both.
