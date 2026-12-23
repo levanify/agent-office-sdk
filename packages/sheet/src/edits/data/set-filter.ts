@@ -63,7 +63,7 @@ export const setFilter = defineEdit<WorkbookReader, Workbook>()({
     const found = filterPlace(book, range)
     if (isRefusal(found)) return found
     const { sheet, box, table, area, data } = found,
-      asked = columns === null ? [] : columnsFrom(sheet, box, columns)
+      asked = columns === null ? [] : columnsFrom(book, sheet, box, columns)
     if (isRefusal(asked)) return asked
     const filter = columns === null ? null : Filter.parse({ area, columns: asked }),
       hidden = hides(book, sheet, { data, columns: filter?.columns ?? [] }),
