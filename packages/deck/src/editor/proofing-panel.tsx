@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
+import type { ProofLanguage } from '@office/draw'
 import { Chosen, Part, Press, Tick, usePart, usePartOfFile } from '@office/draw/editor'
-import { proofing, type ProofLanguage, type Suggestion } from '../model/proofing.ts'
+import { proofing, type Suggestion } from '../model/proofing.ts'
 import type { Open } from './panel-fields.tsx'
 import { applyProofing } from './raw-edits.ts'
 interface Proposal {

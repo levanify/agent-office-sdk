@@ -18,11 +18,13 @@ import { readBlockId } from '../model/ids.ts'
 import { contentOf, type Content, type TextEntry } from './content.ts'
 import { readerFor } from './for-role.ts'
 import { markOf } from './marks.ts'
+import { namedRead, type NamedAnswer } from './named-reads.ts'
 import { outlineOf, type OutlineEntry, type PageNumbers } from './outline.ts'
+import { paragraphFacts, type ParagraphFacts } from './paragraph-facts.ts'
 import { placeAt, placeOf } from './places.ts'
 import { proofread, type Proof, type ProofreadAsk } from './proofread.ts'
 import { partOf, reachOf } from './reach.ts'
-import { statistics, type Statistics, type StatisticsAsk } from './statistics.ts'
+import { statistics, type Boundaries, type Statistics, type StatisticsAsk } from './statistics.ts'
 import { traceOf } from './trace.ts'
 
 export interface ReadAsk extends Pick<SessionRead, 'historyDisplay'> {
@@ -32,6 +34,7 @@ export interface ReadAsk extends Pick<SessionRead, 'historyDisplay'> {
   readonly limit: number
   readonly role: Role
   readonly only?: SourceKind | undefined
+  readonly boundaries?: Boundaries | undefined
 }
 export interface ReadComment {
   readonly id: string
@@ -65,7 +68,8 @@ interface FontRange {
   readonly raised?: 'super' | 'sub'
   readonly highlight?: string
 }
-interface DocumentObject extends TextEntry {
+interface DocumentObject extends NamedAnswer {
+  readonly documentParagraph?: ParagraphFacts
   readonly bookmark?: NamedEntry['bookmark']
   readonly documentControl?: WordChoice
   readonly documentNote?: NonNullable<ReturnType<typeof noteDetails>>
@@ -119,6 +123,7 @@ function objectOf(
     ...entry,
     ...(equations.length > 0 ? { equations } : {}),
     ...(documentControl === undefined ? {} : { documentControl }),
+    ...(original ? {} : { documentParagraph: paragraphFacts(doc, block.element) }),
   }
   if (inline.text.replaceAll('\v', '\n') !== entry.text) return inspected
   const runs = inline.pieces.flatMap(({ deleted, from, to, run }) => {
@@ -229,6 +234,22 @@ export function read(
             ),
             ...next,
           }
+        }
+      }
+      const named =
+        original || ask.what !== 'object' || ask.place === undefined
+          ? undefined
+          : namedRead({ doc, place: ask.place, role: ask.role, boundaries: ask.boundaries })
+      if (isRefusal(named)) return named
+      if (named !== undefined) {
+        const { items, next } = cut(named, ask)
+        return {
+          objects: items,
+          marks: marksOf(
+            doc,
+            items.map((t) => blockOf(doc, t.id)),
+          ),
+          ...next,
         }
       }
       const all = contentOf(doc, ask.place, pages, original)
