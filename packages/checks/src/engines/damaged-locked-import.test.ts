@@ -1,4 +1,5 @@
 import { isRefusal, type Refusal } from '@office/core'
+import { decks } from '@office/deck'
 import { OfficePackage } from '@office/ooxml'
 import { passwordEncryption, workbooks } from '@office/sheet'
 import { expect, it } from 'vitest'
@@ -42,6 +43,19 @@ it('F04 refuses an encrypted workbook that is damaged inside as an answer and ne
     file = flatCompound(lockedParts(plain, password)),
     provider = passwordEncryption({ crypto: globalThis.crypto, password: () => Promise.resolve(password) }),
     answer = await workbooks.openProtected(file, host(), { name: 'Plan.xlsx', key: 'vault/plan', provider })
+  expect(answer).toHaveProperty('refused', 'invalid')
+  expect(answer).toHaveProperty('message', expect.stringMatching(/could not read this file/))
+}, 60_000)
+it('F04 refuses a protected deck that is damaged inside as an answer and never as an exception [cap:SL-54]', async () => {
+  expect('openProtected' in decks).toBe(true)
+  const session = decks.create('Plan', host())
+  done(session.edit([{ edit: 'addSlide', layout: 'Blank', where: 'end' }]))
+  const slide = /<p:sldId [^>]*id="\d+"/,
+    plain = damaged(done(session.exportOffice()).bytes, 'ppt/presentation.xml', slide, '<p:sldId id="first"'),
+    provider = passwordEncryption({ crypto: globalThis.crypto, password: () => Promise.resolve(password) }),
+    protection = { name: 'Plan.pptx', key: 'vault/plan', provider }
+  const file = done(await provider.lock(plain, { name: 'Plan.pptx', key: 'vault/plan', purpose: 'save' })),
+    answer = await decks.openProtected(file, host(), protection)
   expect(answer).toHaveProperty('refused', 'invalid')
   expect(answer).toHaveProperty('message', expect.stringMatching(/could not read this file/))
 }, 60_000)
