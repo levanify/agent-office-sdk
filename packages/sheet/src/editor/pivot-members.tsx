@@ -48,11 +48,11 @@ export function incompleteFilter({ field, members }: MemberFilter): boolean {
 interface Selection extends Open {
   readonly table: Table
   readonly selection: MemberFilter
-  readonly retained?: readonly Member[]
+  readonly retained: readonly Member[]
   readonly onChange: (next: MemberFilter) => void
 }
 
-function Members({ view, table, selection, retained = [], onChange }: Selection): ReactNode {
+function Members({ view, table, selection, retained, onChange }: Selection): ReactNode {
   const [start, setStart] = useState(0)
   const { field, members } = selection
   const options = useRead(view.host, ({ reader }) => optionsIn(reader, table, field, retained))

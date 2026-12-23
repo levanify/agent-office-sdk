@@ -76,6 +76,7 @@ export const commandPins: ReadonlyMap<string, string> = new Map<string, string>(
   ['CMD-DOCUMENT-ENDNOTE', '3e037ef1bb328ce9c380c6ab719d392505703bdb76ba283762fb9ec46da8a13f'],
   ['CMD-DOCUMENT-EQUATION', 'deebdb71582e93fe074e6d54bf7ff3fb94e4b99b89196efa38837005a4c4e939'],
   ['CMD-DOCUMENT-FORM', 'be4df82b32523845280205eea5587b5c051918350696744ce01895e8412f6762'],
+  ['CMD-DOCUMENT-POPULATE', '580cc74e08dbf7f5d39860516327c95181d4717bafa9f019fd6d1999bcfb7fe6'],
   ['CMD-DOCUMENT-SET-SUBJECT-INDEX', '82e417b3034456540c5b761679fc2cfa515a0e771bec9145d9b35d99eeccf717'],
   ['CMD-DOCUMENT-UPDATE-WORD-FIELDS', '4b511d5801af9b630020edabbaba08476d7c3df4cd0864008ac4cb018bfd1750'],
   ['CMD-PDF-BATES', 'c9bcb672b691cba0517a4168ec163fee09979e247737ad00d431381c1ea26a16'],
@@ -226,6 +227,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'binary-book-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'saved-forms-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'document-presence-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'document-copies-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'first-release-action-revisions.json'))),
     ],
     [
@@ -281,7 +283,9 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'binary-book-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'saved-forms-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'document-presence-wording-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'document-copies-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'first-release-wording-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'document-catalog-wording-revisions.json'))),
     ],
   )
   const errors = drift(

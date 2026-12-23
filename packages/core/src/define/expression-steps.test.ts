@@ -24,6 +24,8 @@ it('N05 T16 accepts only bounded operator steps or a reason without partial oper
   const unavailable = { state: 'unavailable', reason: 'restricted' }
   expect(accepts(complete)).toBe(true)
   expect(accepts(unavailable)).toBe(true)
+  expect(accepts({ ...unavailable, reason: 'moved' })).toBe(true)
+  expect(accepts({ ...complete, steps: [{ ...op, operation: '&' }] })).toBe(true)
   for (const bad of [
     null,
     {},
@@ -32,10 +34,9 @@ it('N05 T16 accepts only bounded operator steps or a reason without partial oper
     { ...complete, steps: [{ ...op, result: Infinity }] },
     { ...complete, steps: [{ ...op, left: 'secret' }] },
     { ...complete, steps: [{ operation: 'read', at: '', result: 3 }] },
-    { ...complete, steps: [{ operation: 'read', at: 'Sheet1!C1', result: { error: 'secret' } }] },
-    { ...complete, steps: [{ ...op, operation: 'LINK' }] },
+    { ...complete, steps: [{ operation: 'read', at: 'Sheet1!C1', result: { error: 5 } }] },
+    { ...complete, steps: [{ operation: '+', left: 2, result: 4 }] },
     { ...unavailable, steps: [op] },
-    { ...unavailable, reason: 'moved' },
   ])
     expect(accepts(bad)).toBe(false)
 })

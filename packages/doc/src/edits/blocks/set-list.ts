@@ -17,7 +17,7 @@ const inList = (p: Element, list: string, level: number): Element =>
 export const setList = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'setList',
-  says: 'Makes a list of paragraphs, changes their level, joins them to another list, or starts a list again at a number. Set checked alone to mark one task complete or incomplete. "none" takes them out of a list',
+  says: 'Makes a list of paragraphs, changes their level, joins them to another list, or restarts its numbers. checked alone marks one task complete or incomplete. "none" takes them out of a list',
   input: z.strictObject({
     paragraphs: z.array(At).min(1).max(5_000),
     list: BulletInput.optional(),

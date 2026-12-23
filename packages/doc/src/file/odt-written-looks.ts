@@ -1,6 +1,6 @@
 import type { Edges, Line } from '../model/lines.ts'
 import type { ParagraphFormat } from '../model/paragraph-format.ts'
-import { textBackground, type RunFormat } from '../model/run-format.ts'
+import { finishedRun, textBackground, type PartialRun, type RunFormat } from '../model/run-format.ts'
 import type { OdtLook } from './odt-looks.ts'
 
 export const pt = (value: number): string => `${Math.round(value * 1000) / 1000}pt`
@@ -118,5 +118,37 @@ export function textLook(look: RunFormat): OdtLook {
       : {}),
   }
 }
+const sources: ReadonlyMap<string, readonly (keyof RunFormat)[]> = new Map<string, readonly (keyof RunFormat)[]>([
+  ['fo:font-family', ['font']],
+  ['style:font-family-asian', ['eastAsianFont']],
+  ['style:font-family-complex', ['complexFont']],
+  ['fo:font-size', ['size']],
+  ['style:font-size-asian', ['size']],
+  ['style:font-size-complex', ['size']],
+  ['fo:font-weight', ['bold']],
+  ['style:font-weight-asian', ['bold']],
+  ['style:font-weight-complex', ['bold']],
+  ['fo:font-style', ['italic']],
+  ['style:font-style-asian', ['italic']],
+  ['style:font-style-complex', ['italic']],
+  ['style:use-window-font-color', ['colour']],
+  ['fo:color', ['colour']],
+  ['fo:background-color', ['highlight', 'fill']],
+  ['fo:text-transform', ['caps']],
+  ['fo:font-variant', ['smallCaps']],
+  ['fo:letter-spacing', ['spacing']],
+  ['style:text-underline-style', ['underline']],
+  ['style:text-underline-type', ['underline']],
+  ['style:text-underline-color', ['underlineColour']],
+  ['style:text-line-through-style', ['strike', 'doubleStrike']],
+  ['style:text-line-through-type', ['doubleStrike']],
+  ['style:text-position', ['raised']],
+  ['fo:language', ['language']],
+  ['fo:country', ['language']],
+])
+export const ownTextLook = (own: PartialRun): OdtLook =>
+  Object.fromEntries(
+    Object.entries(textLook(finishedRun(own))).filter(([name]) => sources.get(name)?.some((key) => key in own)),
+  )
 export const changedLook = (look: OdtLook, under: OdtLook): OdtLook =>
   Object.fromEntries(Object.entries(look).filter(([name, value]) => under[name] !== value))

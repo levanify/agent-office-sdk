@@ -4,6 +4,7 @@ import { checkPackage, OfficePackage, textOfBytes } from '@office/ooxml'
 import { describe, expect, it } from 'vitest'
 import { asFile, changedFile, filled, partsWith, reopened, TryDeck } from './try-deck.ts'
 import { slideText, withSlide } from './known-decks.ts'
+import { oldFile } from './ppt-file.ts'
 
 const start = filled().save(), source = ArtifactId.parse('a_1')
 const all = (bytes: Uint8Array): string => { const file = OfficePackage.open(bytes); return file.paths.map((path) => `${path}\n${textOfBytes(file.bytes(path) ?? new Uint8Array())}`).join('\n') }
@@ -46,7 +47,9 @@ describe('files', () => {
   it('F01 opens and saves each kind of file that it offers, and gives a viewer one without macros', () => {
     const good = asFile(new TryDeck(start).deck), from = 'application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml', office = 'application/vnd.openxmlformats-officedocument.presentationml', macros = 'application/vnd.ms-powerpoint'
     const kinds: readonly (readonly [string, string, string])[] = [['pptx', from, 'pptx'], ['potx', `${office}.template.main+xml`, 'potx'], ['ppsx', `${office}.slideshow.main+xml`, 'ppsx'], ['pptm', `${macros}.presentation.macroEnabled.main+xml`, 'pptx'], ['potm', `${macros}.template.macroEnabled.main+xml`, 'potx'], ['ppsm', `${macros}.slideshow.macroEnabled.main+xml`, 'ppsx']]
-    expect([...endings].sort()).toEqual(kinds.map(([ending]) => ending).sort())
+    expect([...endings].sort()).toEqual([...kinds.map(([ending]) => ending), 'ppt'].sort())
+    const old = readOffice(oldFile({ slides: [{ boxes: [] }] }), 'x.ppt'), now = isRefusal(old) ? old : writeOffice(openSnapshot(old.snapshot), { copy: 'full', format: 'office', place: undefined })
+    expect(now).toMatchObject({ ending: 'pptx', type: `${office}.presentation` })
     for (const [ending, type, plain] of kinds) {
       const bytes = changedFile(good, (path, text) => (path === '[Content_Types].xml' ? text.replace(from, type) : text)), arrived = readOffice(bytes, `x.${ending}`)
       if (isRefusal(arrived)) throw new Error(`${ending}: ${arrived.message}`)

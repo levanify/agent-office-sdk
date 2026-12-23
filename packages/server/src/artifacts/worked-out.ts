@@ -30,6 +30,7 @@ export class WorkedOut {
     pdf: new Map(),
     picture: new Map(),
     view: new Map(),
+    signatures: new Map(),
     countPages: new Map(),
     cut: new Map(),
     comeBack: new Map(),

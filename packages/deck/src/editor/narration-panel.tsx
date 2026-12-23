@@ -7,7 +7,7 @@ export function NarrationPanel({ view, slide }: Open & { readonly slide: string 
   const [take, show] = useState<Recording>({ step: 'idle' })
   const [consent, allow] = useState(false)
   const [camera, pickCamera] = useState(false)
-  const [session] = useState(() => narration(show))
+  const [{ mount, start, stop, attach, discard }] = useState(() => narration(show))
   const save = (file: File): void => {
     show({ step: 'attaching' })
     const send = (source: File) =>
@@ -29,11 +29,11 @@ export function NarrationPanel({ view, slide }: Open & { readonly slide: string 
       view.say('Could not upload the narration. Try again.')
       show(take)
     }
-    session.attach(file, send, apply).catch(report)
+    attach(file, send, apply).catch(report)
   }
   return (
     <Part title="Narration">
-      <div ref={session.mount}>
+      <div ref={mount}>
         {take.step === 'idle' || take.step === 'unavailable' ? (
           <>
             {take.step === 'unavailable' ? (
@@ -72,7 +72,7 @@ export function NarrationPanel({ view, slide }: Open & { readonly slide: string 
                   return
                 allow(false)
                 pickCamera(false)
-                session.start(camera)
+                start(camera)
               }}
             >
               Start recording
@@ -86,7 +86,7 @@ export function NarrationPanel({ view, slide }: Open & { readonly slide: string 
                 <p role="status">
                   Recording {Math.floor(take.seconds / 60)}:{String(take.seconds % 60).padStart(2, '0')}
                 </p>
-                <Press says="Stop recording" onPress={session.stop} />
+                <Press says="Stop recording" onPress={stop} />
               </>
             ) : null}
             {take.step === 'preparing' ? <p>Preparing the local preview</p> : null}
@@ -104,7 +104,7 @@ export function NarrationPanel({ view, slide }: Open & { readonly slide: string 
             {take.step === 'attaching' ? (
               <p>Attaching narration</p>
             ) : (
-              <Press says="Discard recording" onPress={session.discard} />
+              <Press says="Discard recording" onPress={discard} />
             )}
           </>
         )}

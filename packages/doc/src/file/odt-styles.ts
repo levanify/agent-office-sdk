@@ -38,6 +38,7 @@ export interface OdtParagraphLook {
   readonly paragraph: OdtLook
   readonly text: OdtLook
   readonly size: number
+  readonly under: OdtLook
   readonly tabs: OdtTabs | undefined
   readonly breakAfter: boolean
   readonly master: string | undefined
@@ -46,6 +47,7 @@ export interface OdtTextLook {
   readonly named: { readonly id: string; readonly look: OdtLook } | undefined
   readonly look: OdtLook
   readonly size: number
+  readonly under: OdtLook
 }
 export class OdtStyles {
   readonly faces: ReadonlyMap<string, string>
@@ -53,6 +55,7 @@ export class OdtStyles {
   readonly #defaults: ReadonlyMap<string, Element>
   readonly #ids = new Map<string, string>()
   readonly #sizes = new Map<string, number>()
+  readonly #looks = new Map<string, OdtLook>()
   readonly made: readonly Element[]
   readonly outlines: ReadonlyMap<string, string>
   constructor(roots: readonly (Element | undefined)[], sheet: StyleSheet) {
@@ -163,6 +166,19 @@ export class OdtStyles {
   common(family: Family, name: string | undefined): Element | undefined {
     return name === undefined ? undefined : this.#common.get(key(family, name))
   }
+  look(family: Family, name: string | undefined, depth = 0): OdtLook {
+    const style = this.common(family, name)
+    if (style === undefined || depth > deepest) return {}
+    const at = key(family, name ?? ''),
+      known = this.#looks.get(at)
+    if (known !== undefined) return known
+    const made = {
+      ...this.look(family, style.attributes['style:parent-style-name'], depth + 1),
+      ...lookIn(style, 'text'),
+    }
+    this.#looks.set(at, made)
+    return made
+  }
   size(family: Family, name: string | undefined, depth = 0): number {
     const style = this.common(family, name)
     if (style === undefined || depth > deepest)
@@ -205,6 +221,7 @@ export class OdtScope {
       paragraph,
       text,
       size: sizeOf(text, this.sheet.size('paragraph', parent)),
+      under: this.sheet.look('paragraph', parent),
       tabs: this.sheet.tabs(own),
       breakAfter: (paragraph['fo:break-after'] ?? lookIn(common, 'paragraph')['fo:break-after']) === 'page',
       master: master === '' ? undefined : master,
@@ -215,12 +232,16 @@ export class OdtScope {
     const own = this.#own.get(key('text', name)),
       parent = own === undefined ? name : own.attributes['style:parent-style-name'],
       common = this.sheet.common('text', parent),
-      over = lookIn(own, 'text')
-    const id = this.sheet.id('text', parent)
+      over = lookIn(own, 'text'),
+      id = this.sheet.id('text', parent)
+    if (id === undefined) return { ...outer, look: { ...outer.look, ...over }, size: sizeOf(over, outer.size) }
+    const look = this.sheet.look('text', parent),
+      left = Object.entries({ ...outer.named?.look, ...outer.look }).filter(([name]) => look[name] === undefined)
     return {
-      named: id === undefined ? outer.named : { id, look: lookIn(common, 'text') },
-      look: { ...(id === undefined ? {} : outer.named?.look), ...outer.look, ...over },
+      named: { id, look },
+      look: { ...Object.fromEntries(left), ...over },
       size: sizeOf(over, sizeOf(lookIn(common, 'text'), outer.size)),
+      under: outer.under,
     }
   }
 }

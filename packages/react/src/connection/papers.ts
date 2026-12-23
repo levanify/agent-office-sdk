@@ -1,5 +1,4 @@
-import { savedOutlines } from './saved-outlines.ts'
-import { valuePages } from './value-pages.ts'
+import { savedVersions } from './saved-versions.ts'
 import type { DelimitedOutput, SlideOutput } from '@office/core'
 import type { Scope, Shelf } from './resource.ts'
 import type { ReplyOf } from './calls.ts'
@@ -23,7 +22,7 @@ export type Difference = NonNullable<Fetched['differences']>[number]
 export type Part = NonNullable<Fetched['outline']>[number]
 type CellShown = NonNullable<Fetched['cells']>[number][number]
 export interface Content {
-  readonly range: string
+  readonly text: readonly { readonly place: string; readonly text: string; readonly kind?: string | undefined }[]
   readonly rows: readonly {
     readonly key: string
     readonly cells: readonly { readonly key: string; readonly shown: CellShown }[]
@@ -78,7 +77,9 @@ export interface DownloadReady {
   readonly notExact: readonly string[]
   readonly notes: readonly string[]
 }
-export type DownloadFormat = 'office' | 'pdf' | 'png' | 'csv' | 'tsv' | 'ods' | 'xls' | 'xlsb' | 'original'
+export type DocumentCopy = 'doc' | 'odt' | 'rtf' | 'html'
+export type DownloadFormat =
+  'office' | 'pdf' | 'png' | 'csv' | 'tsv' | 'ods' | 'xls' | 'xlsb' | DocumentCopy | 'original'
 export interface Merged extends Outcome {
   readonly status: string
   readonly notes: readonly string[]
@@ -94,14 +95,13 @@ const wordsOf = ({ shown, error, value, lastKnown }: CellShown): string =>
   String(shown ?? error ?? value ?? lastKnown ?? 'empty')
 export class Papers {
   readonly #wire: Wire
-  readonly values: ReturnType<typeof valuePages>
+  readonly #saved: ReturnType<typeof savedVersions>
   readonly history: Shelf<readonly PastChange[]>
   readonly draft: Shelf<Draft>
   readonly comparison: Shelf<Comparison>
   readonly inDraft: Shelf<Comparison>
   readonly held: Shelf<HeldPlaces>
   readonly outline: Shelf<readonly Part[]>
-  readonly saved: ReturnType<typeof savedOutlines>
   readonly content: Shelf<Content>
   constructor(wire: Wire, scope: Scope) {
     this.#wire = wire
@@ -110,11 +110,10 @@ export class Papers {
       return (await wire.calls.act('fetch', { id, what: 'outline', limit: 500 })).outline ?? []
     })
     this.content = scope.shelf((key) => {
-      const [id = '', version, ...place] = key.split(' ')
-      return this.#content(id, Number(version), place.join(' '))
+      const [id = '', , ...place] = key.split(' ')
+      return this.#content(id, place.join(' '))
     })
-    this.saved = savedOutlines(wire, scope)
-    this.values = valuePages(wire, scope)
+    this.#saved = savedVersions(wire, scope)
     this.history = scope.shelf((id) => this.#history(id))
     this.draft = scope.shelf((key) => {
       const [file = '', draft = ''] = key.split(' ')
@@ -133,13 +132,15 @@ export class Papers {
       return this.#compare(file, Number(from), Number(to), undefined, soon)
     })
   }
+  static savedOf(papers: Papers): ReturnType<typeof savedVersions> {
+    return papers.#saved
+  }
   readonly forget = (file: string): void => {
     for (const shelf of [
       this.outline,
       this.content,
-      this.saved,
       this.history,
-      this.values,
+      ...Object.values(this.#saved),
       this.draft,
       this.comparison,
       this.inDraft,
@@ -238,24 +239,15 @@ export class Papers {
     return { ...outcomeOf(reply.approvalUrl), status: reply.status, notes: reply.notes ?? [] }
   }
 
-  async #content(id: string, revision: number, place: string): Promise<Content> {
-    const columns = 12
-    const reply = await this.#wire.calls.act('fetch', {
-      id,
-      what: 'content',
-      revision,
-      ...(place === '' ? {} : { place }),
-      limit: 20,
-    })
-    if (reply.revision !== revision || reply.range === undefined || reply.cells === undefined)
-      throw new Failure('changed_since', 'The saved range is unavailable. Open the history again')
+  async #content(id: string, place: string): Promise<Content> {
+    const reply = await this.#wire.calls.act('fetch', { id, what: 'content', place, limit: 200 })
     return {
-      range: reply.range,
-      rows: reply.cells.map((row, down) => ({
+      text: reply.text ?? [],
+      rows: (reply.cells ?? []).map((row, down) => ({
         key: `row ${down}`,
-        cells: row.slice(0, columns).map((shown, across) => ({ key: `column ${across}`, shown })),
+        cells: row.map((shown, across) => ({ key: `column ${across}`, shown })),
       })),
-      more: reply.next !== undefined || reply.cells.some((row) => row.length > columns),
+      more: reply.next !== undefined,
     }
   }
   async #history(id: string): Promise<readonly PastChange[]> {

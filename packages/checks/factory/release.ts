@@ -94,7 +94,7 @@ if (values.all) for (const one of expanded.ledger) say(one.id + ' ' + one.releas
 for (const problem of expanded.errors) say(problem)
 const legacy = readiness(standings, unknown)
 if (positionals[0] === 'customers') {
-  const { active, dependencies, deferred, blocked } = expanded.v1
+  const { version, blocked, preview, previewOpen, leftOut } = expanded.firstRelease
   say(
     'Performance cases passed ' +
       String(speed?.filter((t) => t.state === 'passed').length ?? 0) +
@@ -103,13 +103,16 @@ if (positionals[0] === 'customers') {
       (measured ? '' : ' (hold, run bun run speed on this clean revision)'),
   )
   say('V1 originals proven ' + standings.filter((s) => s.state === 'proven').length + ' of ' + standings.length)
-  say('V1 roadmap ' + active.length + ', distinct dependencies ' + dependencies.length + ', on hold ' + blocked.length)
-  if (deferred.length > 0)
-    say('Deferred after V1 ' + deferred.length + ' remain subject to the full customer release gate')
+  say('Version 1 rows ' + version.length + ', on hold ' + blocked.length)
+  say('Preview rows ' + preview.length + ', with open evidence ' + previewOpen.length + '. They do not hold version 1')
+  for (const why of new Set(leftOut.map((one) => one.why))) {
+    const ids = leftOut.filter((one) => one.why === why).map(({ id }) => id)
+    say('Left out of version 1: ' + ids.join(', ') + '. ' + why)
+  }
 }
 const answer =
   (positionals[0] !== 'customers' || measured) &&
-  expanded.ready &&
+  (positionals[0] === 'customers' ? expanded.firstRelease : expanded).ready &&
   code.isClean &&
   ran !== undefined &&
   ran.length > 0 &&

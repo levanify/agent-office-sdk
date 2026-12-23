@@ -7,7 +7,8 @@ it('T13 checks optional section line rules on inspected paragraphs and permits f
   expect(inspectedObjects.parse([item])).toEqual([item])
   const entry = { ...item, lineNumbers: rule }
   expect(inspectedObjects.parse([entry])).toEqual([entry])
-  for (const invalid of [{ step: 0 }, { start: -2 }, { restart: 'column' }, { step: 2.5 }, { suppressed: 'yes' }]) {
+  expect(inspectedObjects.safeParse([{ ...item, lineNumbers: { ...rule, restart: 'chapter' } }]).success).toBe(true)
+  for (const invalid of [{ step: 0 }, { start: -2 }, { restart: 5 }, { step: 2.5 }, { suppressed: 'yes' }]) {
     expect(inspectedObjects.safeParse([{ ...item, lineNumbers: { ...rule, ...invalid } }]).success).toBe(false)
   }
 })

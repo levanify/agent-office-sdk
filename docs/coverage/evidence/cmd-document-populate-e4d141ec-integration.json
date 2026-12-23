@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-POPULATE",
+  "kind": "integration",
+  "build": "e4d141ecec1137083e4ffd797ca2a36f50d953b7",
+  "run": "2026-12-23T05:02:29Z",
+  "fixture": "A shared Word template with a required, an optional and a repeated slot. Editor and read-only agents, viewer, commenter and unrelated tenant.",
+  "scope": "Discover the command, report empty and unresolved slots, fill once under retry, fill the same data again, refuse wrong types, older data and stale fills, undo, reopen a DOCX and revoke access.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "66 matched",
+  "actual": "66 matched",
+  "path": "docs/coverage/evidence/cmd-document-populate-e4d141ec-observations.json",
+  "digest": "f73fef78df5a96f7ee80659adf8431b57cd8aa141a9deebff1f716cd6306234b"
+}

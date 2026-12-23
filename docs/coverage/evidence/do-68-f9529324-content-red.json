@@ -1,0 +1,11 @@
+{
+  "id": "DO-68",
+  "kind": "red",
+  "build": "f9529324cb9af49e90c0aaa27f4451515589fb11",
+  "run": "bun test --isolate --parallel=1 --timeout=180000 --reporter=junit --reporter-outfile=.local/v1doc/p68.xml ./packages/checks/src/documents/old-word-import.test.ts",
+  "fixture": "packages/checks/src/documents/old-word-import.test.ts",
+  "expected": "This file has tracked changes",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"This file has tracked changes. Pages show it as if all were accepted\",\n+   \"This is an old or a locked Office file. Save it as a current one without a password\",\n  ]\n\n- Expected  - 1\n+ Received  + 1\n\n      at packages/checks/src/documents/old-word-import.test.ts:26:17",
+  "file": "packages/checks/src/documents/old-word-import.test.ts",
+  "title": "F01 F04 opens a Word 97 document with its text, headings, lists, tables, fields and sections [cap:DO-68]"
+}

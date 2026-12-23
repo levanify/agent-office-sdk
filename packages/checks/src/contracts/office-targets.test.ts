@@ -116,6 +116,7 @@ function missing(kind: Kind, edit: RawEdit, field: string): RawEdit {
     parameters: { target: absent },
     position: 999,
     changes: ['change 999'],
+    fields: [{ at: absent, binding: 'review' }],
   }
   return { ...edit, [field]: selection[field] ?? (Array.isArray(edit[field]) ? [absent] : absent) }
 }
