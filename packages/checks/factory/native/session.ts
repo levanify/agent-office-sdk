@@ -1,6 +1,7 @@
+import { faultsInWords, faultsOfFile } from '@office/ooxml'
 import { capture, closeOwn, type Desk, mayGoOn, type Outcome, says, type Window } from './drive.ts'
 import { programs, type Program } from './programs.data.ts'
-import { shownIn, type Specimen } from './specimen.ts'
+import { shownIn, type Specimen, unlocked } from './specimen.ts'
 import { sha } from './digest.ts'
 import type { Capture, Store } from './store.ts'
 
@@ -36,6 +37,11 @@ export const inOrder = (all: readonly Specimen[]): readonly (readonly [Program, 
     ),
   )
 
+async function structureFaults(specimen: Specimen, bytes: Uint8Array): Promise<string> {
+  if (specimen.trap === 'damaged file' || specimen.ending !== undefined) return ''
+  return faultsInWords(faultsOfFile(await unlocked(specimen, bytes)))
+}
+
 export async function captureAll(
   desk: Desk,
   store: Store,
@@ -61,10 +67,23 @@ export async function captureAll(
         say(blocked.why)
         break
       }
+      const faults = await structureFaults(specimen, bytes)
+      if (faults !== '') {
+        const why = place + ' was not opened: ' + faults
+        stopped.push({ program, why })
+        say(why)
+        continue
+      }
       const papers = store.papers(program, specimen.ending)
       closeOwn(desk, program, papers)
       store.lay(program, papers, bytes)
-      const outcome = await capture(desk, { program, papers, asked: { key: specimen.password ?? '', shown: shownIn(specimen) }, limit: each, patience })
+      const outcome = await capture(desk, {
+        program,
+        papers,
+        asked: { key: specimen.password ?? '', shown: shownIn(specimen) },
+        limit: each,
+        patience,
+      })
       const kept = store.keep(specimen, input, papers, outcome)
       captures.set(place, kept)
       say(place + ': ' + says(program, kept.outcome))
