@@ -41,7 +41,7 @@ export const addSeries = defineEdit<HasCharts, WritesCharts>()({
         name: z.string().min(1).max(200).optional(),
       })
       .optional()
-      .describe('Instead of data: a dashed line at one value, or at the average of a series'),
+      .describe('Instead of data: a dashed line'),
   }),
   resolve: (file, input, context) => {
     const found = chartAt(file, input.chart)

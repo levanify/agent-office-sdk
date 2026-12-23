@@ -38,7 +38,7 @@ export const setAxis = defineEdit<HasCharts, WritesCharts>()({
     gridlines: GridLook.optional(),
     minorGridlines: GridLook.optional(),
     marks: z.enum(['none', 'in', 'out', 'cross']).optional(),
-    turned: z.number().min(-90).max(90).nullable().optional().describe('Label angle in degrees'),
+    turned: z.number().min(-90).max(90).nullable().optional().describe('Label degrees'),
     size: z.number().min(1).max(400).optional(),
     levels: z.enum(['one', 'all']).optional().describe('Inner labels only or years below quarters'),
     labelEvery: z.int().min(1).max(10_000).nullable().optional().describe('2 for alternate labels'),

@@ -25,14 +25,11 @@ export const setChartStyle = defineEdit<HasCharts, WritesCharts>()({
       .max(255)
       .optional()
       .describe('In series or pie slice order. Candlestick: rising, falling'),
-    gap: z.int().min(0).max(500).optional().describe('Group gap as % of bar width'),
+    gap: z.int().min(0).max(500).optional().describe('% of bar width'),
     overlap: z.int().min(-100).max(100).optional(),
-    alignClusterLabels: z
-      .boolean()
-      .optional()
-      .describe('Align outside labels by cluster. Office places each separately'),
-    bubbleSize: z.enum(bubbleSizes).optional().describe('Size by area or diameter'),
-    bubbleScale: z.int().min(0).max(300).optional().describe('Bubble diameter scale (%)'),
+    alignClusterLabels: z.boolean().optional().describe('Outside labels. Office places each separately'),
+    bubbleSize: z.enum(bubbleSizes).optional(),
+    bubbleScale: z.int().min(0).max(300).optional().describe('Diameter in %'),
     gridlines: GridLook.optional(),
     background: z.union([z.literal('none'), ChartColour]).optional(),
     size: z.number().min(1).max(400).optional().describe('Text size in points'),
@@ -40,15 +37,15 @@ export const setChartStyle = defineEdit<HasCharts, WritesCharts>()({
     areaBlanks: z
       .enum(['office', 'gap', 'interpolate'])
       .optional()
-      .describe('For stacked areas, gap or interpolate inner blanks before normalizing. Office may show zero.'),
+      .describe('Inner blanks of stacked areas, before normalizing. Office may show zero.'),
     slicePin: z
       .strictObject({ series: SeriesRef, point: PointRef, endAt: z.literal(quadrants) })
       .nullable()
       .optional()
-      .describe('Lock slice end clockwise from top at 0/90/180/270°. null releases.'),
+      .describe('Lock slice end, clockwise from top. null releases.'),
     hole: z.int().min(0).max(90).optional().describe('Hole as % of radius. 0 closes it. Office shows 1% at zero.'),
     turned: z.int().min(0).max(360).optional().describe('First pie slice start in degrees'),
-    blanks: z.enum(['gap', 'zero', 'joined']).optional().describe('Empty cell treatment'),
+    blanks: z.enum(['gap', 'zero', 'joined']).optional(),
   }),
   resolve: (file, { chart: address, slicePin, ...change }) => {
     const found = chartAt(file, address)
