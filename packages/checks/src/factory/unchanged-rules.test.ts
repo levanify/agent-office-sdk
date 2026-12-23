@@ -2,39 +2,12 @@ import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
-import { must } from '../../factory/closed/programs.ts'
 import { evolve } from '../../factory/expanded/action-contracts.ts'
-import { record } from '../../factory/expanded/assess.ts'
-import { commandPins, fingerprint, original, specification } from '../../factory/expanded/catalog.ts'
+import { commandPins, original, specification } from '../../factory/expanded/catalog.ts'
 import { fixturesOf } from '../../factory/expanded/fixtures.ts'
-import { verifyProof } from '../../factory/expanded/proof.ts'
 import { standingOf } from '../../factory/release/standing.ts'
+import { proofWith } from './failure-at.ts'
 import { ourRepository } from './small-repository.ts'
-
-const evidence = 'docs/coverage/evidence/',
-  built = z.object({ build: z.string(), file: z.string() })
-async function proofWith(id: string, name: string, testAt: 'the failure' | 'today') {
-  const claims = z
-      .array(record)
-      .parse(JSON.parse(await readFile(join(ourRepository, 'docs/coverage/claims.json'), 'utf8'))),
-    claim = claims.find((row) => row.id === id)
-  if (claim === undefined) throw Error('Missing claim ' + id)
-  const path = evidence + name,
-    report = await readFile(join(ourRepository, path), 'utf8'),
-    { build, file } = built.parse(JSON.parse(report))
-  const digest = fingerprint(
-    await (testAt === 'today'
-      ? readFile(join(ourRepository, file), 'utf8')
-      : must('git', ['show', build + ':' + file], { in: ourRepository })),
-  )
-  const tests = claim.tests.map((test) => (test.file === file ? { ...test, digest } : test))
-  await verifyProof(ourRepository, {
-    ...claim,
-    tests,
-    receipts: [{ kind: 'red', report: { path, digest: fingerprint(report) } }],
-  })
-  return 'accepted'
-}
 
 it('M04 refuses a first failure of a test that was edited afterwards, also when it failed again [cap:WORK-G1]', async () => {
   const first = 'sl-60-c6608a4b-controls.json'
