@@ -18,6 +18,7 @@ import { Store } from './native/store.ts'
 const root = fileURLToPath(new URL('../../../', import.meta.url)),
   help = `bun packages/checks/factory/native.ts <what> [--program Word] [--only words-in-a-name] [--seconds 90]
   A deliberately damaged file blocks its program until a person answers, so it runs only with --only damaged
+  A file with a password is never handed to a program, because nobody gives a password to Office
   prepare   makes every specimen and compares it with what was written beforehand, without Office
   access    lets a person at the Mac give all programs access at once, then repeats without a person
   run       has Office open, read, save and print every specimen that it has not done yet, then compares
@@ -37,10 +38,11 @@ const say = (line: string): void => void process.stdout.write(line + '\n'),
 const chosen = (['Word', 'PowerPoint', 'Excel'] as const).filter(
   (one) => values.program === undefined || values.program === one,
 )
-const wanted = specimens.filter(
-  ({ program, name, trap }) =>
-    chosen.includes(program) && (values.only === undefined ? trap !== 'damaged file' : name.includes(values.only)),
-)
+const opened = specimens.filter(({ password }) => password === undefined),
+  wanted = opened.filter(
+    ({ program, name, trap }) =>
+      chosen.includes(program) && (values.only === undefined ? trap !== 'damaged file' : name.includes(values.only)),
+  )
 const git = (...args: readonly string[]): string => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
 
 async function prepare(): Promise<number> {
@@ -154,6 +156,8 @@ const firstOf = (program: Program): Specimen => {
   return one
 }
 async function run(): Promise<number> {
+  for (const { program, name } of specimens.filter((one) => chosen.includes(one.program) && !opened.includes(one)))
+    say('LEFT OUT ' + program + '/' + name + ': it opens only with a password, and nobody gives one to Office')
   const { stopped } = await captureAll(realDesk, store, wanted, limits, { say })
   const { wrong } = await compare()
   for (const { program, why } of stopped)
@@ -165,7 +169,7 @@ async function receipts(): Promise<number> {
   if (values.program !== undefined || values.only !== undefined)
     throw new Error('Receipts need every file of a feature. Leave out --program and --only')
   const { proven } = await compare(),
-    { files, withheld } = receiptsFor(git('rev-parse', 'HEAD'), specimens, proven)
+    { files, withheld } = receiptsFor(git('rev-parse', 'HEAD'), opened, proven)
   writeReceipts(root, files)
   for (const why of withheld) say('NO RECEIPT ' + why)
   say(files.size / 2 + ' receipts written')

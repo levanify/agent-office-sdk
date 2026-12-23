@@ -24,12 +24,17 @@ export interface Claim {
   readonly live?: Readonly<Record<string, Scalar>>
   readonly printed?: Readonly<Record<string, Scalar>>
 }
+export interface Tries {
+  readonly locked: string
+  readonly open: string
+}
 export interface Specimen {
   readonly name: string
   readonly program: Program
   readonly ending?: OtherEnding
   readonly password?: string
   readonly savesInPlace?: true
+  readonly tries?: Tries
   readonly make: () => Uint8Array
   readonly claims: readonly Claim[]
   readonly trap?: 'damaged file' | 'wrong expectation' | 'false saved result'
@@ -146,6 +151,9 @@ export function reopened(program: Program, bytes: Uint8Array, ending?: OtherEndi
 }
 const asked = / (?:shown|recalculated)$/
 export const shownIn = (specimen: Specimen): readonly string[] =>
+  specimen.tries === undefined ? shownOn(specimen) : given(specimen.tries)
+const given = ({ locked, open }: Tries): readonly string[] => [locked, open]
+const shownOn = (specimen: Specimen): readonly string[] =>
   specimen.claims.flatMap((claim) =>
     Object.keys(claim.live ?? {}).flatMap((key) => (asked.test(key) ? [key.replace(asked, '')] : [])),
   )

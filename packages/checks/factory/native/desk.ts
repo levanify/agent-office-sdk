@@ -18,10 +18,14 @@ function told(script: string, given: readonly string[], language = 'AppleScript'
 export const windowsOf = (program: Program): readonly Window[] =>
   windows.parse(JSON.parse(told(windowList, [programs[program].owner], 'JavaScript')))
 
-function start(program: Program, papers: Papers, { key, shown, savesInPlace = false }: Asking): Running {
+function start(
+  program: Program,
+  papers: Papers,
+  { key, shown, savesInPlace = false, triesProtection = false }: Asking,
+): Running {
   const child = spawn(osascript, [
     '-e',
-    scriptFor(program, savesInPlace),
+    scriptFor(program, savesInPlace, triesProtection),
     papers.source,
     papers.saved,
     papers.printed,

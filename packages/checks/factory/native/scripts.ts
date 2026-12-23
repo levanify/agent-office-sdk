@@ -1,4 +1,5 @@
 import type { Program } from './programs.data.ts'
+import { tryProtection } from './try-protection.ts'
 
 const words = `
 on joined(theList, joinMark)
@@ -247,7 +248,11 @@ const saveInPlace: Readonly<Partial<Record<Program, string>>> = {
     'set end of allFacts to my said("program version", application version)',
   ),
 }
-export function scriptFor(program: Program, savesInPlace: boolean): string {
+export function scriptFor(program: Program, savesInPlace: boolean, triesProtection = false): string {
+  if (triesProtection) {
+    if (program !== 'Excel') throw new Error('There is no script that tries the protection of ' + program)
+    return tryProtection(words)
+  }
   const script = savesInPlace ? saveInPlace[program] : captureFile[program]
   if (script === undefined) throw new Error('There is no script that lets ' + program + ' save in place')
   return script

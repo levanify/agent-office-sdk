@@ -104,6 +104,7 @@ async function captureEach(
         key: specimen.password ?? '',
         shown: shownIn(specimen),
         savesInPlace: specimen.savesInPlace ?? false,
+        triesProtection: specimen.tries !== undefined,
       },
       limit: each,
       patience,

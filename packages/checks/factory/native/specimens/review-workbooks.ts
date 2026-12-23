@@ -1,3 +1,4 @@
+import type { WorkbookEdit } from '@office/sheet'
 import { type Specimen, workbook } from '../specimen.ts'
 import { cells, white, yellow } from './cells.ts'
 
@@ -64,7 +65,7 @@ export const reviewWorkbooks: readonly Specimen[] = [
       {
         line: 'S19',
         caps: ['SH-65'],
-        did: 'a note stays a note beside a discussion',
+        did: 'a note stays a note beside a discussion. Excel reads the note, and the discussion only stays in the file',
         file: { 'Sheet1!A1 note': 'Counted by hand', 'Sheet1!A2 comment': 'Is this right?' },
       },
     ],
@@ -72,6 +73,7 @@ export const reviewWorkbooks: readonly Specimen[] = [
   {
     name: 'locked-tabs-with-an-input',
     program: 'Excel',
+    tries: { locked: 'B2', open: 'B1' },
     make: () =>
       workbook([
         cells('Sheet1!A1', [
@@ -85,7 +87,15 @@ export const reviewWorkbooks: readonly Specimen[] = [
       {
         line: 'S18',
         caps: ['SH-69'],
-        did: 'the tabs are locked, and one cell stays open for input. No forbidden action is tried in Excel',
+        did: 'the tabs are locked, and one cell stays open for input. Excel refuses a new sheet and a change in a locked cell, and takes the input',
+        live: {
+          'locked cell takes a value': false,
+          'open cell takes a value': true,
+          'locked cell takes a format': false,
+          'workbook takes a new sheet': false,
+          'sheet is protected': true,
+          'workbook is protected': true,
+        },
         file: {
           'structure protected': true,
           'Sheet1 protected': true,

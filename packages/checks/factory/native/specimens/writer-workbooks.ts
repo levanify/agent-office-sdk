@@ -92,8 +92,7 @@ export const writerWorkbooks: readonly Specimen[] = [
   }),
   written({
     name: 'harbour-locked',
-    cap: 'SH-72',
-    did: 'a workbook with a password, and a wrong password is not tried in Excel',
+    did: 'a workbook with a password. It is not handed to Excel, because nobody gives a password to Office',
     password: secret,
     make: () => locked,
   }),
