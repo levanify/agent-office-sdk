@@ -190,7 +190,8 @@ export function assess({ specs, claims, before, files, changed, titles, ran, har
     if (stage === 'partial') absent.push('implementation')
     stages.set(id, absent)
   }
-  for (const path of missing) if (exempt?.has(path) !== true) errors.push(path + ' needs an expanded specification and linked test')
+  for (const path of missing)
+    if (exempt?.has(path) !== true) errors.push(path + ' needs an expanded specification and linked test')
   for (const one of [...titles, ...(ran ?? [])]) {
     const ids = referencesIn(one.title)
     if (ids === undefined) {

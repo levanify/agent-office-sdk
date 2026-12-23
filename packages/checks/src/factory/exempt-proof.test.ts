@@ -126,7 +126,8 @@ it('M04 asks for a changed test unless the list names that too, and for entries 
 })
 
 it('M04 never takes more than the 27 claims and 200 files that the owner allowed [cap:WORK-G1]', () => {
-  const many = (length: number) => Array.from({ length }, (_, at) => ({ id: 'SH-' + String(at), reason: 'older', changedTest: true }))
+  const many = (length: number) =>
+    Array.from({ length }, (_, at) => ({ id: 'SH-' + String(at), reason: 'older', changedTest: true }))
   const read = (change: object) => () => readExempt(JSON.stringify({ ...list, ...change }))
   expect(read({ firstFailure: many(27) })).not.toThrow()
   expect(read({ firstFailure: many(28) })).toThrow()

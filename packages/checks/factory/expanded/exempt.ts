@@ -37,10 +37,7 @@ const linkedIn = ({ sources, tests, retiredDeclarations = [] }: Claim): readonly
 ]
 
 export function exemptions({ reasons, firstFailure, files, moved }: Exempt, seen: Seen) {
-  const errors = [
-    ...twice(firstFailure.map(({ id }) => id)),
-    ...twice([...files, ...moved].map(({ path }) => path)),
-  ]
+  const errors = [...twice(firstFailure.map(({ id }) => id)), ...twice([...files, ...moved].map(({ path }) => path))]
   const claims = new Map(seen.claims.map((claim) => [claim.id, claim])),
     linked = new Set(seen.claims.flatMap(linkedIn)),
     changed = new Set(seen.changed)
