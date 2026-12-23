@@ -1,6 +1,8 @@
 import { Amount, UserText, isRefusal, refuse, type Context, type Place, type Refusal } from '@office/core'
 import {
   chartPartKind,
+  keptAround,
+  readAround,
   overlayId,
   withWorkbookPointer,
   workbookPointerOf,
@@ -19,7 +21,6 @@ import {
   canonicalXml,
   child,
   element,
-  elementsOf,
   isElement,
   readXml,
   textOfBytes,
@@ -31,8 +32,10 @@ import {
 } from '@office/ooxml'
 import { picturesIn, readSpot, writeSpot, type Picture } from './address.ts'
 import {
+  aroundIn,
   holdingChart,
   inlineChart,
+  isLastIn,
   keptStanding,
   standingIn,
   withDrawing,
@@ -260,7 +263,7 @@ function seenCharts(doc: DocReader): ChartReader<Where> {
 }
 
 function writtenCharts(doc: Doc): ChartWriter<Where> {
-  const write = (path: string, files: ChartFiles): void => {
+  const write = (path: string, files: ChartFiles, content?: string): void => {
     const part = doc.part(path),
       old = doc.chart(path),
       relations = new Map((part?.relations ?? []).map((r) => [r.id, r])),
@@ -313,24 +316,32 @@ function writtenCharts(doc: Doc): ChartWriter<Where> {
     const done = withIds(xml, [...relations.values()], old),
       kind = chartPartKind(done.tree)
     doc.putPart(path, {
-      type: part !== undefined && old !== undefined && chartPartKind(old) === kind ? part.type : kind.content,
+      type:
+        content ?? (part !== undefined && old !== undefined && chartPartKind(old) === kind ? part.type : kind.content),
       relations: done.relations,
       content: { kind: 'bytes', bytes: xmlBytes(done.tree) },
     })
   }
   return {
     ...seenCharts(doc),
-    put: (at, files) => {
+    put: (at, files, kept) => {
       const placed = placedAt(doc, at),
         path = partOf(placed),
-        before = path === undefined ? undefined : doc.chart(path)
-      if (path === undefined || placed?.relation === undefined) return
-      write(path, files)
+        before = path === undefined ? undefined : doc.chart(path),
+        type = path === undefined ? undefined : doc.part(path)?.type,
+        around = readAround(kept)
+      if (path === undefined || placed?.relation === undefined) return undefined
+      write(path, files, around?.content)
       const { id } = placed.relation,
         kind = chartPartKind(files.xml)
-      if (before === undefined || chartPartKind(before) === kind) return
-      doc.change(placed.block, (p) => holdingChart(p, placed.picture.drawing, files.xml, id))
-      doc.relate(placed.story, id, { type: kind.relation, target: path, external: false })
+      if (before === undefined || chartPartKind(before) === kind) return undefined
+      const was =
+        type === undefined || chartPartKind(before).needs === undefined
+          ? undefined
+          : aroundIn(placed.paragraph, placed.picture.drawing, { relation: placed.relation.type, content: type })
+      doc.change(placed.block, (p) => holdingChart(p, placed.picture.drawing, files.xml, id, around))
+      doc.relate(placed.story, id, { type: (around ?? kind).relation, target: path, external: false })
+      return was === undefined ? undefined : keptAround(was)
     },
     add: (seat, files) => {
       const standing = standingIn(seat),
@@ -373,10 +384,6 @@ function writtenCharts(doc: Doc): ChartWriter<Where> {
         for (const p of [path, ...gone]) doc.putPart(p, undefined)
     },
   }
-}
-const isLastIn = (doc: DocReader, block: BlockId): boolean => {
-  const holder = doc.storyOf(block)?.pathTo(block).at(-2)
-  return holder?.name === 'w:tc' && elementsOf(holder).filter((e) => idOf(e) !== undefined).length === 1
 }
 const sameBytes = (a: Uint8Array, b: Uint8Array): boolean =>
   a === b || (a.length === b.length && a.every((x, i) => x === b[i]))

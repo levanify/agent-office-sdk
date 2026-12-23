@@ -61,7 +61,11 @@ describe('undo after a newer chart became an ordinary one', () => {
       { undo } = work.run('setSeries', { series: 1, kind: 'column', mayLose: true })
     work.run('setPosition', { shapes: ['Slide 1/Chart 1'], x: 100, y: 120 })
     expect(undo()).toBeUndefined()
-    const slide = work.pack().text('ppt/slides/slide1.xml') ?? ''
+    const pack = work.pack(),
+      slide = pack.paths
+        .filter((p) => /^ppt\/slides\/[^/]+\.xml$/.test(p))
+        .map((p) => pack.text(p))
+        .join('')
     expect(slide).toMatch(/<p:xfrm><a:off x="1270000" y="1524000"\/>/)
     expect(work.again().says()).toMatchObject({ kind: 'treemap' })
   })

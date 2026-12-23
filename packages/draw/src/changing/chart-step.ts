@@ -33,7 +33,12 @@ import { ownData } from '../charts/own-data.ts'
 import { Link, LinkId } from '../model/margin.ts'
 
 const LinkChange = record({ id: LinkId, link: Link.optional() })
-export const ChartStep = record({ at: UserText, change: ChartChange, links: listOf(LinkChange) })
+export const ChartStep = record({
+  at: UserText,
+  change: ChartChange,
+  links: listOf(LinkChange),
+  around: KeptXml.optional(),
+})
 export type ChartStep = z.infer<typeof ChartStep>
 export const ChartHere = record({ seat: ChartSeat, chart: StoredChart, links: listOf(LinkChange) })
 export type ChartHere = z.infer<typeof ChartHere>
@@ -218,12 +223,13 @@ export function putLinks(file: WritesCharts, links: ChartStep['links']): ChartSt
 export function applyStep(file: WritesCharts, step: ChartStep): ChartStep {
   const before = wholeChart(file.charts, step.at),
     held = file.charts.held(step.at)
-  if (before === undefined || held === undefined) return { ...step, change: { xml: [], gone: [] }, links: [] }
-  file.charts.put(step.at, withChange(before, step.change))
+  if (before === undefined || held === undefined) return { at: step.at, change: { xml: [], gone: [] }, links: [] }
+  const around = file.charts.put(step.at, withChange(before, step.change), step.around)
   return {
     at: step.at,
     change: changeBetween(wholeChart(file.charts, step.at) ?? before, held),
     links: putLinks(file, step.links),
+    ...(around === undefined ? {} : { around }),
   }
 }
 export function addHere(file: WritesCharts, { seat, chart, links }: ChartHere): ChartGone {

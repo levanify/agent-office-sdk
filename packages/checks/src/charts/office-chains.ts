@@ -30,7 +30,10 @@ const properties = 'docProps/core.xml'
 const calculated = /<c ([^<>]*?)(?: t="\w+")?><f(?: aca="\w+")?>([^<]*)<\/f><v>[^<]*<\/v><\/c>/g,
   withoutResults = (text: string): string => text.replace(calculated, '<c $1><f>$2</f></c>')
 const partsOf = (work: ChartAtWork): string =>
-  withoutResults(namedParts(withoutProperties(work.pack()))).replace(/<([\w:]+)([^<>]*)><\/\1>/g, '<$1$2/>')
+  withoutResults(namedParts(withoutProperties(work.pack())))
+    .replace(/<([\w:]+)([^<>]*)><\/\1>/g, '<$1$2/>')
+    .replace(/\s+\/>/g, '/>')
+    .replace(/<\?xml[^>]*\?>\s*/g, '')
 const says = (work: ChartAtWork): string => JSON.stringify(work.says())
 const differ = (a: string, b: string): string => {
   let i = 0

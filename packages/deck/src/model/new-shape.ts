@@ -1,8 +1,8 @@
-import { chartChoice, chartGraphic, chartPartKind, insteadOfChart } from '@office/draw'
+import { chartAround, chartChoice, chartGraphic, chartPartKind, insteadOfChart, type AroundChart } from '@office/draw'
 import { child, element, isElement, withAttributes, withChildren, type Element } from '@office/ooxml'
 import type { ShapeId } from './ids.ts'
 import { ownId } from './names.ts'
-import { referenceTo } from './relations.ts'
+import { readReference, referenceTo } from './relations.ts'
 import { shownChoice } from './shape-tree.ts'
 import { chartReference } from './shapes.ts'
 import { plain, withPosition, type ShapePosition } from './position.ts'
@@ -120,7 +120,15 @@ function insteadOf(frame: Element): Element {
     ]),
   ])
 }
-export function framedFor(shape: Element, chart: Element, path: string): Element {
+export function aroundIn(shape: Element, content: string): AroundChart | undefined {
+  const frame = shownChoice(shape) ?? shape,
+    graphic = child(child(frame, 'a:graphic'), 'a:graphicData'),
+    reference = readReference(chartReference(frame))
+  return graphic === undefined || reference === undefined
+    ? undefined
+    : { relation: reference.type, content, graphic, shell: frame === shape ? undefined : shape }
+}
+export function framedFor(shape: Element, chart: Element, path: string, around?: AroundChart): Element {
   const frame = shownChoice(shape) ?? shape,
     { relation, needs } = chartPartKind(chart),
     current = child(shape, 'mc:Choice')?.attributes['Requires']
@@ -134,7 +142,10 @@ export function framedFor(shape: Element, chart: Element, path: string): Element
     ),
     { [ownId]: undefined },
   )
-  return chartChoice(chart, next, insteadOf(next), id === undefined ? {} : { [ownId]: id })
+  const own = id === undefined ? {} : { [ownId]: id }
+  return around === undefined
+    ? chartChoice(chart, next, insteadOf(next), own)
+    : withAttributes(chartAround(next, around, referenceTo(around.relation, path)), own)
 }
 export function newGroup(start: Omit<ShapeStart, 'description'>, inside: readonly Element[]): Element {
   return element('p:grpSp', { [ownId]: start.id }, [

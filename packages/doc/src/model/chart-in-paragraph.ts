@@ -1,10 +1,21 @@
-import { chartChoice, chartGraphic, insteadOfChart, type ChartSeat } from '@office/draw'
-import { element, elementsOf, isElement, mapElements, withChildren, type Element, type Node } from '@office/ooxml'
-import { readBlockId } from './ids.ts'
+import { chartAround, chartChoice, chartGraphic, insteadOfChart, type AroundChart, type ChartSeat } from '@office/draw'
+import {
+  element,
+  elementsOf,
+  everyElement,
+  isElement,
+  mapElements,
+  withChildren,
+  type Element,
+  type Node,
+} from '@office/ooxml'
+import type { DocReader } from './doc.ts'
+import { readBlockId, type BlockId } from './ids.ts'
 import { namespaces } from './parts.ts'
 import { emu } from './picture-drawing.ts'
 import { keptXml, readKept } from './steps.ts'
 import type { Seat } from './targets.ts'
+import { firstElement, idOf } from './tree.ts'
 
 const chartNames = 'http://schemas.openxmlformats.org/drawingml/2006/chart'
 export interface Standing {
@@ -46,26 +57,48 @@ export function inlineChart({ number, name, width, height, relation }: Inline): 
   ])
 }
 
+const isHolding = (e: Element, drawing: Element): boolean =>
+  e.name === 'mc:AlternateContent' &&
+  elementsOf(e).some((branch) => branch.name === 'mc:Choice' && branch.children.includes(drawing))
+export function aroundIn(
+  paragraph: Element,
+  drawing: Element,
+  labels: Pick<AroundChart, 'relation' | 'content'>,
+): AroundChart | undefined {
+  const graphic = firstElement(drawing, 'a:graphicData')
+  return graphic === undefined
+    ? undefined
+    : { ...labels, graphic, shell: [...everyElement(paragraph)].find((e) => isHolding(e, drawing)) }
+}
 export function withDrawing(e: Element, drawing: Element, next: Element | undefined): Element {
   return withChildren(
     e,
     e.children.flatMap((c): readonly Node[] => {
       if (!isElement(c)) return [c]
-      const whole =
-        c === drawing ||
-        (c.name === 'mc:AlternateContent' &&
-          elementsOf(c).some((branch) => branch.name === 'mc:Choice' && branch.children.includes(drawing)))
+      const whole = c === drawing || isHolding(c, drawing)
       return whole ? (next === undefined ? [] : [next]) : [withDrawing(c, drawing, next)]
     }),
   )
 }
-export const holdingChart = (paragraph: Element, drawing: Element, chart: Element, relation: string): Element =>
+export const holdingChart = (
+  paragraph: Element,
+  drawing: Element,
+  chart: Element,
+  relation: string,
+  around?: AroundChart,
+): Element =>
   withDrawing(
     paragraph,
     drawing,
-    chartChoice(
-      chart,
-      mapElements(drawing, (e) => (e.name === 'a:graphicData' ? chartGraphic(chart, relation) : e)),
-      element('w:t', {}, [insteadOfChart]),
-    ),
+    around !== undefined
+      ? chartAround(drawing, around, relation)
+      : chartChoice(
+          chart,
+          mapElements(drawing, (e) => (e.name === 'a:graphicData' ? chartGraphic(chart, relation) : e)),
+          element('w:t', {}, [insteadOfChart]),
+        ),
   )
+export const isLastIn = (doc: DocReader, block: BlockId): boolean => {
+  const holder = doc.storyOf(block)?.pathTo(block).at(-2)
+  return holder?.name === 'w:tc' && elementsOf(holder).filter((e) => idOf(e) !== undefined).length === 1
+}

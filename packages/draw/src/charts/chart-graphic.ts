@@ -1,4 +1,16 @@
-import { attribute, child, element, withAttributes, withChildren, type Element } from '@office/ooxml'
+import { KeptXml } from '@office/core'
+import {
+  attribute,
+  child,
+  element,
+  elementsOf,
+  mapElements,
+  readXml,
+  withAttributes,
+  withChildren,
+  writeXml,
+  type Element,
+} from '@office/ooxml'
 import { changedChild } from './block-shell.ts'
 
 export interface ChartPartKind {
@@ -36,6 +48,45 @@ export function chartGraphic(chart: Element, reference: string): Element {
   return element('a:graphicData', { uri: graphic }, [
     element(`${prefix}:chart`, { [`xmlns:${prefix}`]: graphic, 'r:id': reference }),
   ])
+}
+export interface AroundChart {
+  readonly relation: string
+  readonly content: string
+  readonly graphic: Element
+  readonly shell: Element | undefined
+}
+const chosen = 'mc:Choice',
+  withChosen = (shell: Element, inside: readonly Element[]): Element =>
+    withChildren(
+      shell,
+      shell.children.map((c) => (typeof c !== 'string' && c.name === chosen ? withChildren(c, inside) : c)),
+    )
+export const keptAround = ({ relation, content, graphic, shell }: AroundChart): KeptXml =>
+  KeptXml.parse(
+    writeXml(
+      element('around', { relation, content }, [graphic, ...(shell === undefined ? [] : [withChosen(shell, [])])]),
+      false,
+    ),
+  )
+export function readAround(kept: KeptXml | undefined): AroundChart | undefined {
+  if (kept === undefined) return undefined
+  const tree = readXml(kept),
+    [graphic, shell] = elementsOf(tree),
+    relation = attribute(tree, 'relation'),
+    content = attribute(tree, 'content')
+  return graphic === undefined || relation === undefined || content === undefined
+    ? undefined
+    : { relation, content, graphic, shell }
+}
+export function chartAround(frame: Element, { graphic, shell }: AroundChart, reference: string): Element {
+  const held = withChildren(
+      graphic,
+      graphic.children.map((c) =>
+        typeof c !== 'string' && chartGraphicNames.has(c.name) ? withAttributes(c, { 'r:id': reference }) : c,
+      ),
+    ),
+    inside = mapElements(frame, (e) => (e.name === 'a:graphicData' ? held : e))
+  return shell === undefined ? inside : withChosen(shell, [inside])
 }
 export const insteadOfChart = 'This chart needs Office 2016 or newer.'
 export function chartChoice(

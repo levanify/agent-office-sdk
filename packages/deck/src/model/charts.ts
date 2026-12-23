@@ -2,6 +2,9 @@ import { Amount, KeptXml, UserText, isRefusal, refuse, type Context, type Refusa
 import { child, element, isElement, withAttributes, withChildren, type Element } from '@office/ooxml'
 import {
   chartPartKind,
+  keptAround,
+  readAround,
+  type AroundChart,
   overlayId,
   plainTheme,
   withWorkbookPointer,
@@ -20,7 +23,7 @@ import type { Deck } from './deck.ts'
 import { ShapeId, SlideId } from './ids.ts'
 import { surroundings } from './inherit.ts'
 import { ownPosition } from './moving.ts'
-import { framedFor, newChartFrame } from './new-shape.ts'
+import { aroundIn, framedFor, newChartFrame } from './new-shape.ts'
 import { bytesPart, keptXml, readKept, treeOf, treePart, withTree, writtenPart, type Part } from './parts.ts'
 import { onSlide, plain, readTransform, transformOf } from './position.ts'
 import {
@@ -208,7 +211,7 @@ export class DeckCharts implements ChartWriter<string> {
     }
     return undefined
   }
-  #write(path: string, id: string, files: ChartFiles): void {
+  #write(path: string, id: string, files: ChartFiles, around?: AroundChart): void {
     const deck = this.#deck,
       before = deck.tree(path),
       old = before === undefined ? { workbook: undefined, overlay: undefined } : beside(before)
@@ -239,7 +242,7 @@ export class DeckCharts implements ChartWriter<string> {
       )
     } else if (old.overlay !== undefined) deck.putPart(old.overlay, undefined)
     const kind = chartPartKind(xml),
-      { content } = kind,
+      { content } = around ?? kind,
       part = deck.part(path)
     if (part !== undefined && before !== undefined && chartPartKind(before) !== kind) {
       deck.putPart(path, { ...withTree(part, xml), type: content })
@@ -257,24 +260,33 @@ export class DeckCharts implements ChartWriter<string> {
     })
     deck.putPart(path, treePart(content, xml, relations))
   }
-  readonly put = (at: string, files: ChartFiles): void => {
+  readonly put = (at: string, files: ChartFiles, kept?: KeptXml): KeptXml | undefined => {
     const path = this.#partOf(at),
       shape = placeAt(this.#deck, at)?.shape
-    if (path === undefined || shape === undefined) return
+    if (path === undefined || shape === undefined) return undefined
     const before = this.#deck.tree(path),
       slide = placeAt(this.#deck, at)?.slide,
-      tree = slide === undefined ? undefined : this.#deck.tree(slide.path)
-    this.#write(path, shape.id, files)
+      tree = slide === undefined ? undefined : this.#deck.tree(slide.path),
+      around = readAround(kept),
+      type = this.#deck.part(path)?.type,
+      old = tree === undefined ? undefined : shapeAt(tree, shape.id)
+    this.#write(path, shape.id, files, around)
     if (
-      before !== undefined &&
-      slide !== undefined &&
-      tree !== undefined &&
-      chartPartKind(before) !== chartPartKind(files.xml)
+      before === undefined ||
+      slide === undefined ||
+      tree === undefined ||
+      chartPartKind(before) === chartPartKind(files.xml)
     )
-      this.#deck.putTree(
-        slide.path,
-        changeShape(tree, shape.id, (e) => framedFor(e, files.xml, path)),
-      )
+      return undefined
+    this.#deck.putTree(
+      slide.path,
+      changeShape(tree, shape.id, (e) => framedFor(e, files.xml, path, around)),
+    )
+    const was =
+      old === undefined || type === undefined || chartPartKind(before).needs === undefined
+        ? undefined
+        : aroundIn(old, type)
+    return was === undefined ? undefined : keptAround(was)
   }
   readonly add = (seat: ChartSeat, files: ChartFiles): KeptXml | undefined => {
     const deck = this.#deck,
