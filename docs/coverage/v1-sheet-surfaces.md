@@ -21,10 +21,13 @@ Excel holds an angle of 0 to 180, or 255 for stacked letters. Refuse 181 to 254,
 - XLSX uses the form of Excel: an error cell with a rich value of the kind `_localImage`, and the picture under `xl/media`. A file from Excel with such cells opens with its pictures, and an edited copy keeps them.
 - The grid, the printed page and the picture of a sheet for an agent draw it inside the cell, in proportion.
 - A person chooses a picture with **Add picture in cell** beside **Add picture**.
+- XLS, XLSB, ODS, CSV and TSV cannot hold a picture inside a cell. The export writes `#VALUE!` there and says so in its notes.
 
 ## SH-26 · Duplicate keys that are calculated, and longer lists
 
 A key may be a formula or part of a spilled result. Compare its confirmed result with the same types as a typed key, so 2 and "2" stay apart. When a key is missing or may be old, refuse and ask for a calculation, and remove nothing. Accept up to 100,000 rows with at most 500,000 key cells. The preview, the edit and the dialog use the same rule.
+
+A picture inside a key cell is compared by its file. Rows with different pictures are never duplicates of each other, although a formula reads `#VALUE!` from both. A copy of the same picture is a duplicate.
 
 ## SH-28 · Clean spaces in place
 
