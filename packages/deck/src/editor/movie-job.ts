@@ -46,7 +46,7 @@ export function movieJob(view: DeckView, update: (state: MovieState) => void) {
       })
       .catch(report)
   }
-  const mount = (_panel: HTMLElement): (() => void) => {
+  const mount = (_panel: HTMLDivElement): (() => void) => {
     return () => {
       current?.close()
       current = undefined
