@@ -165,6 +165,6 @@ it('F01 keeps the error that an ODS cell shows instead of opening it as empty te
   try {
     expect(read(book, "'Cash flow'!A1:E1")).toEqual([[3, '#DIV/0!', '#N/A', 'Err:502', '']])
   } finally {
-    book.close()
+    book.dispose()
   }
 })
