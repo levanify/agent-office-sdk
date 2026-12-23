@@ -37,3 +37,27 @@ it('N07 still finds text that reads as the number when it is asked for [cap:FN-S
   })
   expect(book.values('D1', 'D2', 'D3')).toEqual([31, 31, 384])
 })
+
+it('N07 applies the same rule to records and averages [cap:FN-DSUM] [cap:FN-DCOUNT] [cap:FN-AVERAGEIFS] [cap:FN-MINIFS]', () => {
+  const book = worked({
+    A1: 'Key',
+    B1: 'Value',
+    ...Object.fromEntries(
+      [5, '5', ' 5', '500%', 6, true, 'TRUE'].flatMap((key, n) => [
+        ['A' + (n + 2), key],
+        ['B' + (n + 2), 2 ** n],
+      ]),
+    ),
+    B9: 128,
+    D1: 'Key',
+    D2: '<>5',
+    E1: 'Key',
+    E2: '="=5"',
+    F1: '=DSUM(A1:B9,2,D1:D2)',
+    F2: '=DCOUNT(A1:B9,2,D1:D2)',
+    F3: '=DSUM(A1:B9,2,E1:E2)',
+    F4: '=AVERAGEIFS(B2:B9,A2:A9,"<>5")',
+    F5: '=MINIFS(B2:B9,A2:A9,"<>5")',
+  })
+  expect(book.values('F1', 'F2', 'F3', 'F4', 'F5')).toEqual([254, 7, 15, 254 / 7, 2])
+})
