@@ -238,7 +238,11 @@ interface ArtifactProvider<Reader, Writer extends Reader> {
   }
   readonly writeXlsb?: (reader: Reader, copy: Copy, place?: string) => Written | Refusal
   readonly writeOds?: (reader: Reader, copy: Copy) => Written | Refusal
-  readonly convert?: (reader: Reader, format: DocumentCopy, copy: Copy) => Written | Refusal
+  readonly convert?: (
+    reader: Reader,
+    format: DocumentCopy,
+    how: { readonly copy: Copy; readonly cut?: PictureCutter },
+  ) => Written | Refusal
   readonly importPages?: ImportPages
   readonly exportSelection?: (reader: Reader, selection: OfficeSelection) => Promise<Written | Refusal>
   readonly formulas?: readonly FormulaListing[]

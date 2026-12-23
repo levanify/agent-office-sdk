@@ -69,9 +69,10 @@ properties. No Word opening was run.
 ## Open
 
 - Word and browser opening beyond the macOS preview.
-- Different cell padding within one RTF row, GIF in RTF.
-- Table indents, language, right-to-left runs and character styles.
-- Service, agent, download and editor surfaces.
+- Different cell padding within one RTF row.
+- Table indents, spelling language in RTF, and character style names.
+- Headers and footers of later sections.
+- A cut for hosts without a picture painter.
 
 ## Headers, footers and title
 
@@ -110,3 +111,9 @@ clean copy does not, because its reader may not know that they exist.
 
 Kerning, ligatures, hyphenation, line grids and similar fine layout stay
 under the general note that layout is approximate.
+
+All four cases of copy-losses.test.ts failed first: the cropped picture
+was a blank one, the text box was missing and no note named the losses.
+A local comparison then looked for every word of 639 DOCX files in their
+ODT copies. 627 kept all of them. Eleven miss only headers or footers of
+later sections, and one misses a phonetic guide. The notes name both.

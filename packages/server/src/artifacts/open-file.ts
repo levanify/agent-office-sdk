@@ -258,7 +258,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
           const kind = format.toUpperCase()
           if (type.convert === undefined) return refuse('invalid', `Only a document can be downloaded as ${kind}`)
           return how.place === undefined
-            ? type.convert(file.reader, format, how.copy)
+            ? type.convert(file.reader, format, how)
             : refuse('invalid', `A ${kind} copy holds the whole document. Leave out place`)
         }
         if (format === 'xls' || format === 'xlsb') {

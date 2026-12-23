@@ -1,5 +1,5 @@
 import { mayOpen } from '@office/draw'
-import { child, childrenOf, elementsOf, everyElement, textOf, type Element } from '@office/ooxml'
+import { child, childrenOf, elementsOf, everyElement, type Element } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
 import { flowing } from '../model/flow.ts'
 import { noLayers } from '../model/formatting.ts'
@@ -7,22 +7,18 @@ import { fieldName, fieldWords, type Piece } from '../model/inline.ts'
 import type { RunFormat } from '../model/run-format.ts'
 import { edgePath, evenPages, type EdgeKind, type EdgePages } from '../model/section-changes.ts'
 import type { StyleLayers } from '../model/style-sheet.ts'
-import { emuPerPoint, idOf, lengthOf, switchOf, valueOf, wholeOf } from '../model/tree.ts'
-import type {
-  StoryBlock,
-  StoryEdge,
-  StoryNote,
-  StoryParagraph,
-  StoryPicture,
-  StoryPiece,
-  WrittenStory,
-} from './story-parts.ts'
+import { idOf, lengthOf, switchOf, valueOf, wholeOf } from '../model/tree.ts'
+import type { StoryBlock, StoryEdge, StoryNote, StoryParagraph, StoryPiece, WrittenStory } from './story-parts.ts'
+import { readObject } from './story-pictures.ts'
 import { readStoryTable } from './story-table.ts'
 
-const pictureTypes: ReadonlySet<string> = new Set(['image/png', 'image/jpeg', 'image/gif'])
-const firstNamed = (e: Element, name: string): Element | undefined => {
-  for (const inside of everyElement(e)) if (inside.name === name) return inside
-  return undefined
+interface PlacedBlocks {
+  readonly paragraphs: readonly StoryParagraph[]
+  readonly boxed: readonly StoryBlock[]
+}
+interface ReadPieces {
+  readonly pages: readonly (readonly StoryPiece[])[]
+  readonly boxes: readonly Element[]
 }
 
 export class StoryReader {
@@ -95,27 +91,22 @@ export class StoryReader {
         out.push(readStoryTable(e, startsPage, { doc: this.#doc, note: this.#note, blocks: cell }))
         continue
       }
-      const parts = this.#paragraph(e, path, inside, startsPage, inNote),
-        last = parts.at(-1)
-      breaks = parts.length > 1 && last?.pieces.length === 0
-      out.push(...(breaks ? parts.slice(0, -1) : parts))
+      const { paragraphs, boxed } = this.#paragraph(e, path, inside, startsPage, inNote),
+        last = paragraphs.at(-1)
+      breaks = paragraphs.length > 1 && last?.pieces.length === 0
+      for (const block of [...(breaks ? paragraphs.slice(0, -1) : paragraphs), ...boxed]) out.push(block)
     }
     return out
   }
-  #paragraph(
-    p: Element,
-    path: string,
-    inside: StyleLayers,
-    starts: boolean,
-    inNote: boolean,
-  ): readonly StoryParagraph[] {
+  #paragraph(p: Element, path: string, inside: StyleLayers, starts: boolean, inNote: boolean): PlacedBlocks {
     const { formatting } = this.#doc,
       format = formatting.paragraph(p, inside),
       id = idOf(p),
       marks = this.#doc.holds(p).bookmarks
         ? [...everyElement(p)].flatMap((e) => (e.name === 'w:bookmarkStart' ? [e.attributes['w:name'] ?? ''] : []))
         : []
-    const [first = [], ...later] = this.#pieces(p, path, inside, inNote)
+    const { pages, boxes } = this.#pieces(p, path, inside, inNote),
+      [first = [], ...later] = pages
     const whole: StoryParagraph = {
       kind: 'paragraph',
       format,
@@ -126,16 +117,25 @@ export class StoryReader {
       startsPage: starts || format.pageBreakBefore,
       pieces: first,
     }
-    return [whole, ...later.map((pieces) => ({ ...whole, label: undefined, marks: [], startsPage: true, pieces }))]
+    return {
+      paragraphs: [
+        whole,
+        ...later.map((pieces) => ({ ...whole, label: undefined, marks: [], startsPage: true, pieces })),
+      ],
+      boxed: boxes.flatMap((box) => this.#blocks(elementsOf(box), path, noLayers, new Set(), inNote)),
+    }
   }
-  #pieces(p: Element, path: string, inside: StyleLayers, inNote: boolean): readonly (readonly StoryPiece[])[] {
+  #pieces(p: Element, path: string, inside: StyleLayers, inNote: boolean): ReadPieces {
     const pages: StoryPiece[][] = [],
+      boxes: Element[] = [],
       fields = new Set<Element>()
     let out: StoryPiece[] = []
     pages.push(out)
     for (const piece of this.#doc.inline(p).pieces) {
       if (piece.deleted !== undefined || piece.kind === 'mark') continue
-      const look = this.#doc.formatting.run(piece.run, p, inside),
+      const given = this.#doc.formatting.run(piece.run, p, inside),
+        symbols = piece.node.name === 'w:sym' ? piece.node.attributes['w:font'] : undefined,
+        look = symbols === undefined ? given : { ...given, font: symbols },
         link = this.#link(piece, path),
         style = this.#styleOf(piece.run)
       if (look.hidden) {
@@ -144,13 +144,16 @@ export class StoryReader {
       }
       if (piece.kind === 'note') {
         const note = inNote ? undefined : this.#footnote(piece.node)
-        if (note !== undefined) out.push(note)
+        if (note === undefined) this.#note('Notes whose text is missing were left out.')
+        else out.push(note)
         continue
       }
       if (piece.kind === 'object') {
-        const text = this.#object(piece.node, path, link)
-        if (typeof text !== 'string') out.push(text)
-        else if (text !== '') out.push({ kind: 'text', text, look, style, link })
+        const drawn = readObject(piece.node, path, link, { doc: this.#doc, note: this.#note })
+        boxes.push(...drawn.boxes)
+        for (const part of drawn.pieces)
+          if (typeof part !== 'string') out.push(part)
+          else if (part !== '') out.push({ kind: 'text', text: part, look, style, link })
         continue
       }
       const counted = piece.field === undefined ? '' : fieldName(piece.field.code)
@@ -173,7 +176,7 @@ export class StoryReader {
       if (piece.text !== '')
         out.push({ kind: 'text', text: piece.kind === 'line' ? '\n' : piece.text, look, style, link })
     }
-    return pages
+    return { pages, boxes }
   }
   #styleOf(run: Element | undefined): string | undefined {
     const style = this.#doc.formatting.sheet.style(valueOf(child(run, 'w:rPr'), 'w:rStyle'))
@@ -220,37 +223,5 @@ export class StoryReader {
     const [start, ...others] = first.pieces
     if (start?.kind !== 'text' || !start.text.startsWith(' ')) return { kind, blocks }
     return { kind, blocks: [{ ...first, pieces: [{ ...start, text: start.text.slice(1) }, ...others] }, ...rest] }
-  }
-  #object(node: Element, path: string, link: string | undefined): StoryPicture | string {
-    if (node.name.startsWith('m:')) {
-      this.#note('Equations were turned into plain text.')
-      return textOf(node)
-    }
-    const picture = firstNamed(node, 'pic:pic'),
-      blip = picture === undefined ? undefined : firstNamed(picture, 'a:blip'),
-      relation = this.#doc.relation(path, blip?.attributes['r:embed']),
-      media = relation === undefined || relation.external ? undefined : this.#doc.media(relation.target)
-    if (relation === undefined || media === undefined || !pictureTypes.has(media.type)) {
-      this.#note(
-        picture === undefined
-          ? 'Charts, drawings and embedded objects were left out.'
-          : 'Pictures other than PNG, JPEG and GIF were left out.',
-      )
-      return ''
-    }
-    const extent = firstNamed(node, 'wp:extent'),
-      size = (name: string): number => Math.max(1, (wholeOf(extent?.attributes[name]) ?? 0) / emuPerPoint)
-    if (firstNamed(node, 'wp:anchor') !== undefined) this.#note('Floating pictures were placed in their line of text.')
-    if (firstNamed(node, 'a:srcRect') !== undefined) this.#note('Cropped pictures show their whole picture.')
-    return {
-      kind: 'picture',
-      path: relation.target,
-      type: media.type,
-      bytes: media.bytes,
-      width: size('cx'),
-      height: size('cy'),
-      description: firstNamed(node, 'wp:docPr')?.attributes['descr'] ?? '',
-      link,
-    }
   }
 }
