@@ -2,7 +2,7 @@ import { fieldLocked } from './page-fields.ts'
 import { z } from 'zod'
 import { Amount, CommentId, KeptXml, UserText, lastingText, listOf, record, type LastingTextSchema } from '@office/core'
 import { ChartStep, Link, LinkId, Source, SourceId } from '@office/draw'
-import { elementsOf, mapElements, readXml, withChildren, writeXml, type Element } from '@office/ooxml'
+import { child, elementsOf, mapElements, readXml, withChildren, writeXml, type Element } from '@office/ooxml'
 import { calculation } from './table-expression.ts'
 import { fieldSeats, withResults } from './field-results.ts'
 import { BlockId, markOf, PartPath, SlotKey, TextMark, TextOffset } from './ids.ts'
@@ -61,7 +61,12 @@ export const Step = z.discriminatedUnion('kind', [
   record({ kind: z.literal('chart'), step: ChartStep }),
 ])
 export type Step = z.infer<typeof Step>
-export const Steps = record({ steps: listOf(Step), count: Amount.optional(), shown: z.literal('to all').optional() })
+export const Steps = record({
+  steps: listOf(Step),
+  count: Amount.optional(),
+  shown: z.literal('to all').optional(),
+  copies: listOf(BlockId).optional(),
+})
 export type Steps = z.infer<typeof Steps>
 
 export const keptXml = (e: Element): KeptXml => KeptXml.parse(writeXml(e, false))
@@ -105,6 +110,11 @@ export const keptBlocks = (blocks: readonly Element[]): KeptXml =>
   keptXml({ name: 'blocks', attributes: {}, children: blocks })
 export const readBlocks = (xml: KeptXml): readonly Element[] => elementsOf(readXml(xml))
 export function keyOf(e: Element): SlotKey {
+  if (e.name === 'w:docPart') {
+    const about = child(e, 'w:docPartPr'),
+      nameIn = (parent: Element | undefined) => child(parent, 'w:name')?.attributes['w:val'] ?? ''
+    return SlotKey.parse(['w:docPart', nameIn(child(about, 'w:category')), nameIn(about)].join('/'))
+  }
   const id =
     e.attributes['w:styleId'] ??
     e.attributes['w:abstractNumId'] ??

@@ -8,6 +8,7 @@ import { unpacked } from './held.ts'
 import type { OpenFile, Registry } from './open-file.ts'
 import { marksIn, placedIn } from './placed-marks.ts'
 import { isPdf, pagesOfPdf } from './pdf-pages.ts'
+import { signaturesInWords } from '../signatures/signatures.ts'
 import { pastCell } from './past-cell.ts'
 import { whoWrote } from './who-wrote.ts'
 import { slideImages } from './slide-images.ts'
@@ -210,6 +211,7 @@ export class Workbench {
       for (const { picture, cut } of pictures) made.push(await this.#painter?.cut?.(picture, cut))
       return made
     },
+    signatures: ({ bytes }) => signaturesInWords(bytes),
     countPages: ({ bytes, name }) => {
       const pages = isPdf(bytes)
         ? pagesOfPdf(bytes)
@@ -292,7 +294,7 @@ export class Workbench {
   }
   async #begin(name: string, from: Beginning, now: string): Promise<Begun | Refusal> {
     if (from.kind === 'copy' && this.#opened(from.of).restrictions() !== undefined)
-      return refuse('not_allowed', 'Remove active range restrictions before making a copy')
+      return refuse('not_allowed', 'Remove active editing restrictions before making a copy')
     const type = this.#type(name),
       content =
         from.kind === 'empty'
@@ -321,7 +323,7 @@ export class Workbench {
     return {
       ...(file.pdfBates === undefined ? {} : { pdfBates: file.pdfBates() }),
       snapshot: file.save(),
-      notes: content.notes,
+      notes: signed ? [...signaturesInWords(from.bytes), ...content.notes] : content.notes,
       entries: printed(file.searchEntries()),
       links: file.links(),
       cites: file.cites(),

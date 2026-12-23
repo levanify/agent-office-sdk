@@ -1,8 +1,10 @@
-import { isRefusal, refuse, type actions, type PersonHere, type Place, type Refusal } from '@office/core'
+import { isRefusal, refuse, type actions, type Change, type PersonHere, type Refusal } from '@office/core'
 import type { z } from 'zod'
+import { hasRoom } from '../access/leases.ts'
 import { nameOfFile } from '../artifacts/held.ts'
 import type { Opened, Work } from '../artifacts/keeper.ts'
 import type { OpenFile } from '../artifacts/open-file.ts'
+import { listedPeople } from './listed-people.ts'
 import { freshKey, freshId, type Entered } from '../store/together/transaction.ts'
 
 type Command = z.output<typeof actions.session.input>['command']
@@ -34,11 +36,15 @@ interface Receipt {
 }
 const life = 30000
 const limit = 500
-const unavailable = () => refuse('not_allowed', 'Join a live selection session for this workbook first')
-const stale = () =>
-  refuse('changed_since', 'Read the current selection and workbook revision before moving the selection')
+const unavailable = () => refuse('not_allowed', 'Join a live selection session for this file first')
+const stale = () => refuse('changed_since', 'Read the current selection and file revision before moving the selection')
+const noSelection = (type: string) =>
+  refuse(
+    'invalid',
+    type === 'document' ? 'Choose a paragraph or words in one paragraph' : 'Choose cells in a visible named sheet',
+  )
 const receipt = (room: string, call: Caller) => JSON.stringify([room, call.who.session_id, call.changeId])
-const selected = (person: PersonHere, place: Place | undefined): PersonHere => ({
+const selected = (person: PersonHere, place: string | undefined): PersonHere => ({
   id: person.id,
   name: person.name,
   colour: person.colour,
@@ -74,9 +80,12 @@ export class SharedSelections {
       if (held.revision !== command.baseRevision) return stale()
       const place = held.file.selectionAt(command.selection)
       if (isRefusal(place)) return place
-      if (place === undefined) return refuse('invalid', 'Choose cells in a visible named sheet')
+      if (place === undefined) return noSelection(row.type)
       if (
-        this.#sessions.size >= limit ||
+        !hasRoom(
+          [...this.#sessions.values()].map((s) => ({ organisation_id: s.organization, person_id: s.person.id })),
+          who,
+        ) ||
         [...this.#sessions.values()].some((s) => s.room === room && s.host === who.session_id)
       )
         return refuse('again', 'Leave your previous selection or wait for it to expire')
@@ -113,7 +122,7 @@ export class SharedSelections {
           if (command.baseRevision !== held.revision) return stale()
           const place = held.file.selectionAt(command.selection)
           if (isRefusal(place)) return place
-          if (place === undefined) return refuse('invalid', 'Choose cells in a visible named sheet')
+          if (place === undefined) return noSelection(row.type)
           next = { ...prior, person: selected(prior.person, place), sequence: prior.sequence + 1, until: now + life }
         }
       }
@@ -136,13 +145,11 @@ export class SharedSelections {
       revision: held.revision,
       ...(leaving
         ? { status: 'left' }
-        : { status: 'selecting', people, ...(selection === undefined ? {} : { selection }) }),
+        : { status: 'selecting', ...listedPeople(people), ...(selection === undefined ? {} : { selection }) }),
     }
     work.later(() => {
-      if (this.#receipts.size >= limit) {
-        const first = this.#receipts.keys().next()
-        if (!first.done) this.#receipts.delete(first.value)
-      }
+      const own = [...this.#receipts].filter(([, item]) => item.organization === who.organisation_id)
+      if (own.length >= limit && own[0] !== undefined) this.#receipts.delete(own[0][0])
       this.#receipts.set(receipt(room, call), {
         room,
         organization: who.organisation_id,
@@ -157,19 +164,17 @@ export class SharedSelections {
     })
     return body
   }
-  refresh(room: string, file: OpenFile): void {
+  refresh(room: string, file: OpenFile, change: Change): boolean {
     let changed = false
     for (const [key, active] of this.#sessions) {
-      if (
-        active.room !== room ||
-        active.person.place === undefined ||
-        file.selectionAddress(active.person.place) !== undefined
-      )
-        continue
-      this.#sessions.set(key, { ...active, person: selected(active.person, undefined) })
+      const { place } = active.person
+      if (active.room !== room || place === undefined) continue
+      const next = file.selectionAfter(place, change.recorded)
+      if (next === place) continue
+      this.#sessions.set(key, { ...active, person: selected(active.person, next) })
       changed = true
     }
-    if (changed) this.#publish(room)
+    return changed
   }
   disconnected(room: string, line: string, host: string, stillHere: boolean): void {
     for (const [key, item] of this.#sessions)

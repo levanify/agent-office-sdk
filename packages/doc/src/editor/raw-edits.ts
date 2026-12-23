@@ -4,6 +4,7 @@ import type { Option } from '../model/word-choices.ts'
 import type { MathStyle } from '../model/equations.ts'
 import type { DiagramChange } from '../edits/pictures/diagram.ts'
 import type { Sample } from '../model/code-sample.ts'
+import type { datePictures, instructions } from '../model/word-expressions.ts'
 import type { SortLanguage } from '../model/index-marks.ts'
 import type { RawEdit } from '@office/core'
 import { setChartData } from '@office/draw/editor'
@@ -113,6 +114,8 @@ export const addFootnote = (at: string, offset: number, text: string): RawEdit =
   said('addFootnote', { at, offset, text })
 export const control = (at: string, selected: string | null, options?: readonly Option[], status?: boolean): RawEdit =>
   said('control', { at, selected, options, status })
+export const form = (fields?: readonly { readonly at: string; readonly binding: string }[]): RawEdit =>
+  said('form', fields === undefined ? { lockMode: 'none' } : { lockMode: 'forms', fields })
 export const bookmark = (
   name: string,
   change: { readonly at: string; readonly part?: Reach } | { readonly rename: string | null },
@@ -120,6 +123,22 @@ export const bookmark = (
 export const endnote = (at: string, text: string | null, offset?: number): RawEdit =>
   said('endnote', { at, text, ...(offset === undefined ? {} : { offset }) })
 export const setFootnote = (footnote: string, text: string | null): RawEdit => said('setFootnote', { footnote, text })
+export const buildingBlock = (input: {
+  readonly library: string
+  readonly blocks?: readonly string[]
+  readonly where?: { readonly after: string }
+  readonly parameters?: Readonly<Record<string, string>>
+  readonly replace?: true
+  readonly remove?: true
+}): RawEdit => said('buildingBlock', input)
+export const populate = (input: { readonly values: Readonly<Record<string, string | number | null>> }): RawEdit =>
+  said('populate', input)
+export const updateWordFields = (input: {
+  readonly at?: string
+  readonly instructions?: readonly (typeof instructions)[number][]
+  readonly updatePolicy?: 'supported' | 'requireAll'
+  readonly insertDate?: (typeof datePictures)[number]
+}): RawEdit => said('updateWordFields', input)
 export const setSubjectIndex = (input: {
   readonly at?: string
   readonly levels?: readonly string[]

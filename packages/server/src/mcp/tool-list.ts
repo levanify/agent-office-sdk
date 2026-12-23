@@ -1,9 +1,10 @@
-import { actions, type ActionName } from '@office/core'
+import { actions, isPreview, type ActionName } from '@office/core'
 import type { Entered } from '../access/sign-in.ts'
 import { commonEdits, renaming } from '../actions/edit-listing.ts'
 import { importsPages, publishedAction } from '../contract/published.ts'
 import type { Doors } from '../http/doors.ts'
 import { addressOfView } from './file-view.ts'
+import { previewWords } from './preview-words.ts'
 import { toolWords } from './tools.data.ts'
 import { z } from 'zod'
 
@@ -45,7 +46,7 @@ export const toolNames = (who: Entered, doors: Doors): readonly ActionName[] =>
 function editsInWords(doors: Doors): string {
   const each = [...doors.types].map(
     ([name, type]) =>
-      `${name}: ${commonEdits(type)
+      `${name}${isPreview(name) ? ' (preview)' : ''}: ${commonEdits(type)
         .map((e) => `${e.does}: ${JSON.stringify(e.example)}`)
         .join('; ')}`,
   )
@@ -110,7 +111,7 @@ export function toolList(doors: Doors, who: Entered): readonly Tool[] {
       {
         name,
         title,
-        description: `${does}. ${help}${name === 'edit' ? editsInWords(doors) : ''}${isRead ? '' : `\nBegin the changeId with "${who.generation}-".`}`,
+        description: `${does}. ${help}${name === 'edit' ? editsInWords(doors) : ''}${name === 'create' ? previewWords(doors.types) : ''}${isRead ? '' : `\nBegin the changeId with "${who.generation}-".`}`,
         inputSchema: ActionSchema.parse(input),
         annotations: {
           title,

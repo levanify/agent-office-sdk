@@ -1,5 +1,5 @@
 import { cosine, NumberFormats, sine, standInFor } from '@office/draw'
-import { shownValue, type Cell, type FontChange } from '../model/cell.ts'
+import { pictureIn, shownValue, type Cell, type FontChange } from '../model/cell.ts'
 import type { ColumnKey } from '../model/ids.ts'
 import type { Font } from '../model/style.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
@@ -82,7 +82,7 @@ function measureCells(book: WorkbookReader, zeros: boolean) {
     }
     if (text && cell.rich !== undefined && cell.formula === undefined) {
       for (const run of cell.rich) add(run.text.replaceAll('\r\n', '\n'), run.font)
-    } else if (typeof value === 'object') add(value.error)
+    } else if (typeof value === 'object') add(pictureIn(cell) === undefined ? value.error : '')
     else {
       const shown = formats.show(value, numberFormat)
       let start = 0

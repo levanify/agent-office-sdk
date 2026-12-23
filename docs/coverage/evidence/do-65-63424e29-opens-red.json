@@ -1,0 +1,11 @@
+{
+  "id": "DO-65",
+  "kind": "red",
+  "build": "63424e297e67a872abcba069e3e5389e68187999",
+  "run": "Bun 1.5.0 isolated JUnit do65-files-red",
+  "fixture": "Look for the protected file entry on the public Word document API",
+  "expected": "openProtected",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"openProtected\"\nReceived: [ \"create\", \"open\", \"importOffice\" ]\n\n      at packages/doc/src/layout/protected-files.test.ts:43:34\n",
+  "file": "packages/doc/src/layout/protected-files.test.ts",
+  "title": "F04 opens a protected Word file with permission, edits it and writes output that only the same credential opens [cap:DO-65]"
+}

@@ -21,10 +21,11 @@ import { tableBoxes } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { Home, Reached } from '../model/kept-reach.ts'
 import { reachOf } from './reach-of-formulas.ts'
+import { doomed } from './runs.ts'
 import type { Content } from './step.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
 import { formatsAfterGrowth } from './table-rules.ts'
-import { Arriving, edgesClosed, growthsBy, tablesBeside } from './table-growth.ts'
+import { Arriving, edgesClosed, growthsBy, linesContinued, tablesBeside } from './table-growth.ts'
 import type { Looks } from './paste.ts'
 import { headingText, namesAdded, namesWritten, wantedHeading } from './heading-names.ts'
 import type { Table } from '../model/sheet-parts.ts'
@@ -177,6 +178,7 @@ export class Touches {
           crosses(c.at, { ...box, fromColumn: box.toColumn + 1, toColumn: box.toColumn + 1 }),
       ),
     )
+    this.boxes(sheet, linesContinued(sheet, list), 'uses', 'content')
     if (tables === 'stay')
       for (const table of tablesBeside(
         sheet,
@@ -193,13 +195,7 @@ export class Touches {
         this.headings(table, [...tried, ...table.columns.flatMap((c) => (c.column === column ? [c.name] : []))])
     }
     if (tables === 'may grow' && sheet.parts.tables.length > 0)
-      for (const { table, taken, read, columns } of growthsBy(
-        sheet,
-        new Arriving(
-          sheet,
-          list.map((c) => ({ ...c, filled: c.typed !== null || c.formula !== undefined })),
-        ),
-      )) {
+      for (const { table, taken, read, columns } of growthsBy(this.#book, sheet, Arriving.with(sheet, list))) {
         this.boxes(sheet, read, 'uses', 'content')
         this.boxes(sheet, taken, 'uses', 'existence')
         const { affected } = formatsAfterGrowth(sheet, table, taken)
@@ -338,39 +334,40 @@ export class Touches {
     for (const { row, column, words } of list) addAll(boxes, meaningOf(sheet, layout, row, column, words))
     this.boxes(sheet, boxes, 'writes', 'meaning')
   }
-  readonly linesGone = (id: SheetId, doomed: readonly Box[], way: 'rows' | 'columns'): void => {
+  readonly linesGone = (id: SheetId, boxes: readonly Box[], way: 'rows' | 'columns'): void => {
     const sheet = this.#book.sheet(id)
     if (sheet === undefined) return
-    const numbers: Box[] = [],
+    const gone = doomed(
+        boxes.map((box) =>
+          way === 'rows'
+            ? { first: box.fromRow, count: box.toRow - box.fromRow + 1 }
+            : { first: box.fromColumn, count: box.toColumn - box.fromColumn + 1 },
+        ),
+      ),
+      numbers: Box[] = [],
       formulas: (Pick<Coming, 'row' | 'column'> & { readonly formula: Formula })[] = [],
       words: { readonly row: number; readonly column: number; readonly words: readonly Scalar[] }[] = []
     for (const [key, line] of sheet.filledRows)
       for (const [column, cell] of line) {
         const row = sheet.rows.positionOf(key),
           at = sheet.columns.positionOf(column)
-        if (
-          row === undefined ||
-          at === undefined ||
-          !doomed.some((box) => row >= box.fromRow && row <= box.toRow && at >= box.fromColumn && at <= box.toColumn)
-        )
-          continue
+        if (row === undefined || at === undefined || !gone(way === 'rows' ? row : at)) continue
         if (cell.formula !== undefined) formulas.push({ row: key, column, formula: cell.formula })
         if (counts(cell)) numbers.push({ fromRow: row, toRow: row, fromColumn: at, toColumn: at })
         if (isWord(shownValue(cell))) words.push({ row, column: at, words: [shownValue(cell)] })
       }
-    for (const box of compact(doomed)) {
+    for (const box of compact(boxes)) {
       const area = areaIn(sheet, box)
       this.closed(sheet, box, way)
       if (area !== undefined) this.writes(placeOfArea(id, area, way), 'existence')
     }
-    this.boxes(sheet, edgesClosed(sheet, doomed, way), 'uses', 'content')
+    this.boxes(sheet, edgesClosed(sheet, boxes, way), 'uses', 'content')
     if (way === 'columns')
       for (const table of sheet.parts.tables)
         this.headings(
           table,
           table.columns.flatMap((c) => {
-            const at = sheet.columns.positionOf(c.column) ?? 0
-            return doomed.some((d) => at >= d.fromColumn && at <= d.toColumn) ? [c.name] : []
+            return gone(sheet.columns.positionOf(c.column) ?? 0) ? [c.name] : []
           }),
         )
     this.#comeOrGo(sheet, numbers)

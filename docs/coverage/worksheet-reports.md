@@ -29,17 +29,9 @@ Preparation checks the current capability list and file revision. Discard a prep
 
 Names begin with a Latin letter followed by up to 63 letters, digits or underscores. Values are finite numbers, booleans, nulls to clear cells, or up to 2,000 UTF-16 code units of literal text. Each step names one worksheet cell. The host keeps the recipe. The server receives only ordinary cell writes with validation enabled and one recalculation in the same edit.
 
-## Run a report in the editor
-
-Formulas > Run a report opens a form that is built from the names of the workbook, so a report needs no script and nothing extra is stored. Every visible name for one cell without a formula is an input. Every visible name for one formula cell is a result. A name for more than one cell, a hidden name and a cell that a formula fills are left out. A workbook without such names says what to name.
-
-Check results is a dry run. It calculates the results with the typed inputs and shows them beside the present results. It writes nothing, sends nothing and leaves the calculator as it was. When someone changes the workbook the checked results are marked as not checked. Run report writes only the changed inputs and calculates again as one change with one undo. The same rules as for typing apply: a number, a percentage or a date is read like in a cell, text stays text also when it starts with an equals sign, and an input rule that stops a value stops the report before anything is sent. One report changes 1 to 64 inputs. Only people who may change cells see it available.
-
-A downloaded workbook keeps the names, so the report runs again after the file is uploaded or opened in Excel.
-
 ## Verification and limits
 
-The synthetic report starts with 10 and 4, yielding 6. In Bun 1.5 and Chromium the preview computed 12 while the saved result stayed 6. Applying twice with the same request produced one attributed change and one undo restored 6. The browser case uses a test host with the public SDK. The default editor builds its report form from the names of the workbook, as described above. The client comparison exercises a delegated editor, a viewer, a commenter, read-only delegation, a foreign tenant, a revoked grant, a locked second destination and a concurrent revision. The browser session uses an isolated local database and a throwaway profile.
+The synthetic report starts with 10 and 4, yielding 6. In Bun 1.5 and Chromium the preview computed 12 while the saved result stayed 6. Applying twice with the same request produced one attributed change and one undo restored 6. The browser case uses a test host with the public SDK. The default editor has no report authoring panel. The client comparison exercises a delegated editor, a viewer, a commenter, read-only delegation, a foreign tenant, a revoked grant, a locked second destination and a concurrent revision. The browser session uses an isolated local database and a throwaway profile.
 
 Preview creates a private server draft and consumes ordinary storage and request quotas. The host remains responsible for closing drafts. Existing workbook calculation limits apply. Background scheduling, durable job status, cancellation after submission and separate agent discovery of named recipes remain open. The roadmap requested a Node comparison. The project now requires Bun without a Node toolchain, so the original Node comparison remains unverified. No Office-native, release or combined-branch qualification is claimed here.
 

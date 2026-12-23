@@ -1,5 +1,7 @@
-import { skippedSlide } from '../model/slide-visibility.ts'
-import { timingOf } from '../model/transition.ts'
+import { maxInkPoints } from '../model/slide-ink.ts'
+import { addInk } from './raw-edits.ts'
+import { slidesOfShow } from '../model/slide-show.ts'
+import { timingOf, type SlideTiming } from '../model/transition.ts'
 import { useState, type ReactNode } from 'react'
 import { isRefusal } from '@office/core'
 import { audienceWindow, Lifetime, Press, usePartOfFile, type Audience } from '@office/draw/editor'
@@ -16,9 +18,7 @@ export interface Showing {
   readonly leave: () => void
 }
 const destinations = (view: DeckView) =>
-  view.deck.slides.flatMap((slide, index) =>
-    skippedSlide(view.deck.tree(slide.path)) ? [] : [{ id: String(slide.id), number: index + 1 }],
-  )
+  slidesOfShow(view.deck).map((slide) => ({ id: String(slide.id), number: view.deck.slides.indexOf(slide) + 1 }))
 export function beginShow(
   view: DeckView,
   session: PresentationSession,
@@ -60,7 +60,10 @@ export function beginShow(
     view.say('Allow the audience window to start Presenter view')
     return
   }
-  const timings = new Map(view.deck.slides.map((s) => [String(s.id), timingOf(view.deck.tree(s.path))]))
+  const timing = (slide: string): SlideTiming => {
+    const entry = view.deck.slides.find((s) => s.id === slide)
+    return timingOf(entry === undefined ? undefined : view.deck.tree(entry.path))
+  }
   const life = new Lifetime(),
     detach = view.lifetime.until(life.close)
   life.follow(view.host.subscribe, () => {
@@ -77,19 +80,19 @@ export function beginShow(
         update(undefined)
         return
       }
-      const last = state.slide
-      const timing = timings.get(last)
+      const last = state.slide,
+        { transition, transitionSpeed } = timing(last)
       audience.show(
         view.deck.slides.findIndex((s) => s.id === last) + 1,
         state.black,
-        timing?.transition,
-        timing?.transitionSpeed === 'slow' ? 1000 : timing?.transitionSpeed === 'med' ? 650 : 350,
+        transition,
+        transitionSpeed === 'slow' ? 1000 : transitionSpeed === 'med' ? 650 : 350,
         presentedOn(view, last),
       )
       update({ state, audience, leave, life })
     },
     audience.mark,
-    { now: audience.now, after: life.after, duration: (slide) => timings.get(slide)?.advanceMs ?? undefined },
+    { now: audience.now, after: life.after, duration: (slide) => timing(slide).advanceMs ?? undefined },
   )
   life.until(release)
 }
@@ -156,6 +159,7 @@ export function Presenter({
     audience.choose(next)
     point(next)
   }
+  const [inkMessage, sayInk] = useState<{ readonly revision: number; readonly text: string }>()
   const [paused, pause] = useState(false)
   const current = view.deck.slides.find((s) => s.id === state.slide)
   const notes = usePartOfFile(view.host, ({ role, reader }) =>
@@ -164,7 +168,23 @@ export function Presenter({
   const move = (action: Exclude<ShowCommand['action'], 'jump' | 'laser' | 'ink'>): void => {
     session.send({ action, revision: state.revision })
   }
-  const timed = current === undefined ? undefined : timingOf(view.deck.tree(current.path)).advanceMs
+  const canSaveInk = usePartOfFile(view.host, () => view.canEdit && view.can('addInk'))
+  const saveInk = (): void => {
+    if (!canSaveInk || state.black) return
+    const strokes = audience.strokes(maxInkPoints),
+      say = (text: string): void => {
+        sayInk({ revision: state.revision, text })
+      }
+    if (strokes === undefined) say('Too many points. Erase and draw fewer strokes.')
+    else if (strokes.length === 0) say('Draw a stroke before saving.')
+    else if (view.edit([addInk(state.slide, strokes)], 'Save ink')) {
+      audience.mark({ action: 'erase' })
+      say('Ink added to this slide. New marks clear when you leave it.')
+    }
+  }
+  const timed = usePartOfFile(view.host, () =>
+    current === undefined ? undefined : (timingOf(view.deck.tree(current.path)).advanceMs ?? undefined),
+  )
   const playing = state.playback === 'looping' || state.playback === 'playing'
   const number = (slide: string): number => view.deck.slides.findIndex((s) => s.id === slide) + 1
   return (
@@ -197,7 +217,7 @@ export function Presenter({
         )}
         <Press says="End show" look="plain" onPress={leave} />
       </div>
-      {timed === undefined || timed === null ? null : (
+      {timed === undefined ? null : (
         <div className="ao-row">
           <small>
             {timed / 1000} seconds · {state.playback}
@@ -316,7 +336,10 @@ export function Presenter({
             move('erase')
           }}
         />
-        <small>Marks clear when you leave this slide.</small>
+        {canSaveInk ? <Press says="Save ink" off={state.black} look="plain" onPress={saveInk} /> : null}
+        <small role="status">
+          {inkMessage?.revision === state.revision ? inkMessage.text : 'Unsaved marks clear when you leave this slide.'}
+        </small>
       </div>
       <section>
         <h3>Speaker notes</h3>

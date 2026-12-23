@@ -9,7 +9,7 @@ const cellForms = (...extra: string[]) =>
     'state',
     {
       empty: [],
-      typed: ['value/error', 'runs?'],
+      typed: ['value/error', 'runs?', 'picture?'],
       calculated: ['value/error', 'spillBlocker?', 'iteration?'],
       saved: ['value/error', 'spillBlocker?'],
       may_be_old: ['lastKnown'],
@@ -31,6 +31,7 @@ const cellForms = (...extra: string[]) =>
   )
 export const cell = giving({
   ...cellCalculation,
+  picture: giving({ description: z.string() }).optional().describe('A picture inside the cell'),
   watched: z.literal(true).optional().describe('Shared worksheet watch on this cell'),
   structure: giving({ allowed: z.array(z.string()), managed: z.boolean() }).optional(),
   protection: giving({ allowed: z.array(z.string()), locked: z.boolean() }).optional(),
@@ -75,8 +76,7 @@ export const cell = giving({
 }).meta(cellForms())
 export const contentCell = cell
   .extend({
-    rangeAccess: z
-      .enum(['allowed', 'denied'])
+    rangeAccess: word(['allowed', 'denied'])
       .optional()
       .describe(
         'Your permission to edit a cell value in a restricted range. Includes file role, connection and sheet protection. Other edit checks still apply.',

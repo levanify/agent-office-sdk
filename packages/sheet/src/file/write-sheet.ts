@@ -129,7 +129,7 @@ export function writeSheet({ now, before, sliced, cells, looks, links }: SheetCh
   when(
     ({ sheet }) => sheet.parts.protection,
     'sheetProtection',
-    (old) => writeProtection(now.sheet.parts.protection, protections, old),
+    () => writeProtection(now.sheet.parts.protection, protections),
   )
   when(
     (view) => (view.sheet.parts.filter === null ? null : filterMeaning(view.sheet.parts.filter, view)),

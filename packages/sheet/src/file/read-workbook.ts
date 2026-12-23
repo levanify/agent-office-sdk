@@ -33,7 +33,7 @@ import { readNotes } from './notes.ts'
 import { OpenedFile, relationKind } from './opened-file.ts'
 import { readPage, readProtection } from './page-setup.ts'
 import { ownedByModel } from './part-kinds.data.ts'
-import { richErrors } from './rich-errors.ts'
+import { richCells } from './rich-errors.ts'
 import { readCells, spillingMarks } from './read-cells.ts'
 import { withPreviews } from './object-previews.ts'
 import { readDrawings, withChart } from './read-drawings.ts'
@@ -165,7 +165,7 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
     texts,
     theme,
     spilling: spillingMarks(metadata),
-    errors: richErrors(file, metadata),
+    errors: richCells(file, metadata),
     date1904: calculation.date1904,
     formulas,
   }

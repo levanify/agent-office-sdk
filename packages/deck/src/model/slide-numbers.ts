@@ -29,6 +29,9 @@ export function numberedTree(tree: Element, value: string): Element {
   })
 }
 
+export const numberedOn = (deck: DeckReader, slide: SlideEntry, tree: Element): Element =>
+  numberedTree(tree, String(firstSlideNumber(deck) + (deck.numberOf(slide.id) ?? 1) - 1))
+
 export function numberDetails(deck: DeckReader, slide: SlideEntry) {
   const start = firstSlideNumber(deck),
     value = start + (deck.numberOf(slide.id) ?? 1) - 1

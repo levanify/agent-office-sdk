@@ -10,6 +10,7 @@ import {
   type Change,
   type ChangesAsked,
   type Context,
+  type EditsDone,
   type EditRole,
   type EditPrincipal,
   type ArtifactKind,
@@ -46,6 +47,7 @@ import type {
   TrailOf,
   Written,
   Copy,
+  WrittenFormat,
 } from './served-type.ts'
 
 export interface OpenFile {
@@ -62,7 +64,7 @@ export interface OpenFile {
     edits: readonly StoredEdit[],
     settle: SettleContext,
     guard?: Guard,
-    from?: 'person' | 'undo',
+    from?: 'person' | 'undo' | 'projection',
     startsFrom?: readonly unknown[],
   ) => Recorded | Attempt
   readonly replay: (recorded: Pick<Recorded, 'edits' | 'results'>) => void
@@ -75,7 +77,7 @@ export interface OpenFile {
   readonly writeOffice: (how: {
     readonly copy: Copy
     readonly delimited?: DelimitedOutput | undefined
-    readonly format: 'office' | 'csv' | 'tsv' | 'ods' | 'xls' | 'xlsb'
+    readonly format: WrittenFormat
     readonly place: string | undefined
     readonly cut?: PictureCutter
     readonly title: string
@@ -87,6 +89,8 @@ export interface OpenFile {
   readonly placeOf: (address: string) => Place | undefined
   readonly selectionAt: (address: string) => Place | Refusal | undefined
   readonly selectionAddress: (place: string) => string | undefined
+  readonly selectionAfter: (place: string, change: EditsDone) => string | undefined
+  readonly caretAfter: (place: string, change: EditsDone) => string | undefined
   readonly shownAt: (place: Place) => string | undefined
   readonly valueAt: (address: string) => SourceValue | undefined
   readonly markOf: (place: Place) => string | undefined
@@ -194,6 +198,8 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
   const ods = type.endings?.includes('ods') === true
   if ((ods || type.writeOds !== undefined) && (!ods || name !== 'spreadsheet' || typeof type.writeOds !== 'function'))
     throw new TypeError('An ODS provider needs the spreadsheet engine, the ods ending and writeOds')
+  if (type.convert !== undefined && (name !== 'document' || typeof type.convert !== 'function'))
+    throw new TypeError('Only a document provider can make other text files')
   if (links && (typeof type.links !== 'function' || typeof type.linksShown !== 'function'))
     throw new TypeError(`The ${name} link provider needs links and linksShown`)
   if (type.importPages !== undefined && (name !== 'board' || typeof type.importPages !== 'function' || office))
@@ -248,6 +254,13 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
             ? (type.delimited?.write(file.reader, format, how.place, how.delimited) ??
                 refuse('unsupported', 'The host does not support worksheet text settings'))
             : refuse('invalid', 'Choose CSV or TSV for text settings')
+        if (format === 'doc' || format === 'odt' || format === 'rtf' || format === 'html') {
+          const kind = format.toUpperCase()
+          if (type.convert === undefined) return refuse('invalid', `Only a document can be downloaded as ${kind}`)
+          return how.place === undefined
+            ? type.convert(file.reader, format, how.copy)
+            : refuse('invalid', `A ${kind} copy holds the whole document. Leave out place`)
+        }
         if (format === 'xls' || format === 'xlsb') {
           const writer = format === 'xls' ? 'writeXls' : 'writeXlsb'
           return (
@@ -268,6 +281,15 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
       placeOf: (address) => type.placeOf(file.reader, address),
       selectionAt: (address) => type.core.selections?.at(file.reader, address),
       selectionAddress: (place) => type.core.selections?.address(file.reader, place),
+      selectionAfter: (place, recorded) => {
+        const { selections } = type.core
+        if (selections?.follow !== undefined) return selections.follow(file.reader, place, recorded)
+        return selections?.address(file.reader, place) === undefined ? undefined : place
+      },
+      caretAfter: (place, recorded) => {
+        const { selections } = type.core
+        return selections?.follow === undefined ? place : selections.follow(file.reader, place, recorded)
+      },
       shownAt: (place) => type.shownAt(file.reader, place),
       valueAt: (address) => type.valueAt?.(file.reader, address),
       markOf: (place) => type.marks(file.reader)(place),
@@ -304,7 +326,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
           }),
           { now, fresh: 'no' },
           {},
-          'undo',
+          'projection',
         )
         if ('refusal' in done) throw new Error(`Lost numbers could not be hidden: ${done.refusal.message}`)
         return copy

@@ -1,3 +1,4 @@
+import type { Stroke } from '../model/slide-ink.ts'
 import type { ShapePathEdit } from '../model/path-input.ts'
 import type { z } from 'zod'
 import type { DiagramEdit } from '../model/diagram-tree.ts'
@@ -11,6 +12,7 @@ import type { PathInput } from '../model/motion-path.ts'
 import type { BuildInput } from '../model/builds.ts'
 import type { NavigationAction } from '../model/navigation.ts'
 import type { MorphMatch } from '../model/pair-shapes.ts'
+import type { SlideRange } from '../model/slide-show.ts'
 import type { SlideTiming } from '../model/transition.ts'
 import type { RawEdit } from '@office/core'
 import type { Mekko } from '@office/draw'
@@ -53,6 +55,7 @@ export const arrangeShapes = (
     readonly distribute?: 'across' | 'down'
     readonly to?: 'shapes' | 'slide'
     readonly order?: 'front' | 'forward' | 'backward' | 'back'
+    readonly read?: 'listed' | 'painted'
   },
 ): RawEdit => ({ edit: 'arrangeShapes', shapes, ...how })
 export const groupShapes = (shapes: readonly string[], group: boolean): RawEdit => ({
@@ -71,6 +74,7 @@ export const setShapeStyle = (shapes: readonly string[], look: Readonly<Record<s
   shapes,
   look,
 })
+export const addInk = (slide: string, strokes: readonly Stroke[]): Say<'addInk'> => ({ edit: 'addInk', slide, strokes })
 export const addShape = (
   slide: string,
   kind: string,
@@ -130,6 +134,10 @@ export const setSlide = (
     readonly section?: string | null
   },
 ): RawEdit => ({ edit: 'setSlide', slide, ...to })
+export const setShow = (to: { readonly loop?: boolean; readonly slides?: SlideRange | null }): RawEdit => ({
+  edit: 'setShow',
+  ...to,
+})
 export const setSection = (
   slides: readonly string[],
   to: {

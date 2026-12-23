@@ -3,20 +3,21 @@ import { model3d } from './model-view.ts'
 import { z } from 'zod'
 import { shapePath } from './shape-path.ts'
 import { shapePaint } from './shape-paint.ts'
-import { giving } from './action.ts'
+import { giving, word } from './action.ts'
 import { connectorFields } from './connector-fields.ts'
 import { picturePlacement } from './picture-placement.ts'
 
 const anchors = z.array(z.string().min(1))
 export const shapeInspection = {
   ...connectorFields,
+  description: z.string().optional().describe('Alternative text'),
   shapePaint,
   shapePath,
   model3d,
   tableCell,
   tableGrid,
   diagram: giving({
-    layout: z.enum(['down', 'right']),
+    layout: word(['down', 'right']),
     nodes: z
       .array(
         giving({

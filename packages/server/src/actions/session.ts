@@ -4,6 +4,7 @@ import { pdfSessions } from './pdf-sessions.ts'
 import { foldSessions } from './fold-sessions.ts'
 import { actions, isRefusal, refuse, type Refusal } from '@office/core'
 import type { z } from 'zod'
+import { Leases } from '../access/leases.ts'
 import { needs, notThere } from '../access/roles.ts'
 import { freshKey } from '../store/together/transaction.ts'
 import { isSelection, type SharedSelections } from '../live/shared-selections.ts'
@@ -42,10 +43,10 @@ export function session(
 ): { readonly control: Carried; readonly presenting: Presenting } {
   const navigate = pdfSessions(),
     fold = foldSessions()
-  const shows = new Map<string, Show>()
+  const shows = new Leases<Show>()
   const presenting: Presenting = (call, id, expected) => {
-    const prior = shows.get(keyOf(call, id))
-    if (prior === undefined || prior.until <= Date.now() || call.who.only_reads) return unavailable()
+    const prior = shows.at(keyOf(call, id), Date.now())
+    if (prior === undefined || call.who.only_reads) return unavailable()
     if (expected !== undefined && prior.session !== expected) return stale()
     return summary(
       prior,
@@ -79,8 +80,8 @@ export function session(
       if (command.action === 'document.collapse') return fold(work, call, id, command)
       if (command.action === 'pdf.navigate') return navigate(work, call, id, command)
       if (isSelection(command)) {
-        if (about.type.name !== 'spreadsheet')
-          return refuse('unsupported', 'Select a spreadsheet to share a cell selection')
+        if (about.type.name !== 'spreadsheet' && about.type.name !== 'document')
+          return refuse('unsupported', 'Open a spreadsheet or a document to share a selection')
         const opened = work.file(id, 'main', 'save')
         if (isRefusal(opened)) return opened
         const body = selections.change(work, opened, call, command)
@@ -90,14 +91,13 @@ export function session(
       const { session_id } = call.who,
         key = keyOf(call, id)
       const now = Date.now()
-      for (const [name, show] of shows) if (show.until <= now) shows.delete(name)
-      const prior = shows.get(key),
+      const prior = shows.at(key, now),
         host = call.via === 'web' && prior?.host === session_id
       const result = (show: Show, status: 'active' | 'waiting' | 'closed' | 'rejected') =>
         answered({ id, ...summary(show, status) }, [{ id, role: 'editor' }])
       if (command.action === 'start') {
         if (call.via !== 'web') return unavailable()
-        if (prior !== undefined || shows.size >= 500)
+        if (prior !== undefined || !shows.hasRoomFor(call.who))
           return refuse('again', 'Close the previous show or wait for it to expire')
         const started = {
           host: session_id,
@@ -107,7 +107,7 @@ export function session(
           screen: command.screen,
         }
         work.later(() => {
-          shows.set(key, started)
+          shows.set(key, call.who, started)
         })
         return result(started, 'active')
       }
@@ -118,7 +118,7 @@ export function session(
       if (command.action === 'close') {
         if (!host) return unavailable()
         work.later(() => {
-          shows.delete(key)
+          shows.end(key)
         })
         return result({ ...prior, sequence: prior.sequence + 1, until: now }, 'closed')
       }
@@ -127,7 +127,7 @@ export function session(
         if (prior.pending !== undefined) return stale()
         const sent = { ...prior, sequence: prior.sequence + 1, pending: command.control }
         work.later(() => {
-          shows.set(key, sent)
+          shows.set(key, call.who, sent)
         })
         return result(sent, 'waiting')
       }
@@ -141,7 +141,7 @@ export function session(
         rejected: command.rejected === true,
       }
       work.later(() => {
-        shows.set(key, reported)
+        shows.set(key, call.who, reported)
       })
       return result(reported, reported.rejected ? 'rejected' : 'active')
     },

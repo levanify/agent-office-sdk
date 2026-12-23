@@ -1,0 +1,11 @@
+{
+  "id": "WORK-G1",
+  "kind": "red",
+  "build": "3e359092da13e638779d677bec52f442f52dc24f",
+  "run": "bun run test --workers=1 packages/checks/src/factory/first-release.test.ts",
+  "fixture": "The registered capability catalog and small ledgers that the test builds.",
+  "expected": "Expected path: \"firstReleaseAt\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path)\n\nExpected path: \"firstReleaseAt\"\n\nUnable to find property\n\n      at <anonymous> (packages/checks/src/factory/first-release.test.ts:8:18)\n      at async <anonymous> (packages/checks/src/factory/first-release.test.ts:45:35)",
+  "file": "packages/checks/src/factory/first-release.test.ts",
+  "title": "M04 holds version 1 for its own rows and their children and reports open previews apart [cap:WORK-G1]"
+}
