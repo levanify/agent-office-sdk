@@ -27,7 +27,7 @@ export const ChartMade = z.strictObject({
     ])
     .optional()
     .describe('Static count or upper bounds. Column or Pareto combo.'),
-  kind: z.enum(chartKinds),
+  kind: z.enum(chartKinds).describe('Gauge data is one series: value, minimum, starts of further bands, maximum'),
   data: WholeChartSource,
   title: z.string().max(2_000).optional().describe('What the chart shows'),
   name: ChartName.optional(),

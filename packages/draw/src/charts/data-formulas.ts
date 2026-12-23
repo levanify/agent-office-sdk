@@ -1,76 +1,21 @@
+import { dialText, gaugeCell, limitText, orderCell, type DialCells } from './gauge-formulas.ts'
 import { liftShare, growthFormat, middleOf } from './growth-arrow.ts'
-import type { Value } from './chart-spec.ts'
+import {
+  about,
+  kindNames,
+  marker,
+  notInOrder,
+  rowsMissing,
+  titles,
+  typedText,
+  withCode,
+  without,
+  type DataBlock,
+  type DataCell,
+} from './data-cells.ts'
 import { columnsOf, sameRole, solvesOpening, through, type Role } from './data-columns.ts'
-import type { DataPlan, Given, SourceRun } from './data-plan.ts'
+import type { DataPlan, Given } from './data-plan.ts'
 import { letters } from './table-layout.ts'
-
-export interface DataCell {
-  readonly value?: Value
-  readonly formula?: string
-  readonly format?: string | undefined
-  readonly heading?: true
-}
-export interface DataBlock {
-  readonly rows: readonly (readonly DataCell[])[]
-  readonly first: number
-}
-export const marker = 'Chart data'
-export const about = 'A chart reads these cells. They are worked out from your sheets, so that the chart follows them'
-const longestText = 250
-export const typedText = (value: Value): string | undefined =>
-  typeof value === 'number'
-    ? `N(${value})`
-    : (value ?? '').length > longestText
-      ? undefined
-      : `T("${(value ?? '').replaceAll('"', '""')}")`
-export function typedIn(formula: string): Value {
-  const [, words, number] = /T\("((?:[^"]|"")*)"\)|\bN\((-?[\d.eE+-]+)\)/.exec(formula) ?? []
-  return number !== undefined
-    ? Number(number)
-    : words === undefined || words === ''
-      ? null
-      : words.replaceAll('""', '"')
-}
-export const rowsMissing = 'This chart leaves out rows that were added to its data',
-  notInOrder = 'Low, middle and high are not in order: '
-export const kindNames = {
-  bridge: 'Bridge',
-  football_field: 'Football field',
-  stacked_totals: 'Stacked columns with totals',
-  growth: 'Line with growth',
-  averages: 'Average lines',
-} as const
-export const titles = {
-  left: 'Rows left out',
-  labels: 'Labels',
-  numbers: 'Numbers',
-  stacked: 'Stacked numbers',
-  from: 'Arrow from row',
-  to: 'Arrow to row',
-  periods: 'Periods',
-  start: 'Start',
-  end: 'End',
-  rate: 'Growth a year',
-  lift: 'Arrow stands above by',
-  average: 'Average',
-} as const
-const longestCode = 200
-const withCode = (cell: string, code: string | undefined): string =>
-  code === undefined || code === 'General' || code.length > longestCode
-    ? cell
-    : `TEXT(${cell},"${code.replaceAll('"', '""')}")`
-export const codesIn = (formula: string): ReadonlyMap<string, string> =>
-  new Map(
-    [...formula.matchAll(/TEXT\(([^,()]+),"((?:[^"]|"")*)"\)/g)].map(([, cell, code]) => [
-      (cell ?? '').replaceAll('$', ''),
-      (code ?? '').replaceAll('""', '"'),
-    ]),
-  )
-
-const without = (name: 'COUNT' | 'SUM', { all, hidden }: SourceRun): string =>
-  hidden === 'many'
-    ? `SUBTOTAL(${name === 'COUNT' ? 102 : 109},${all})`
-    : `${name}(${all})${hidden.map((group) => `-${name}(${group})`).join('')}`
 
 class Block {
   readonly #plan: DataPlan
@@ -87,7 +32,7 @@ class Block {
       this.#sources +
       plan.labels.length +
       plan.given.length +
-      (plan.about.kind === 'growth' ? 7 : 0) +
+      (plan.about.kind === 'growth' ? 7 : plan.about.kind === 'gauge' && plan.about.leftOut !== undefined ? 1 : 0) +
       plan.averages.length
   }
   get first(): number {
@@ -139,6 +84,7 @@ class Block {
         says(g.name),
       ]),
       ...(kind.kind === 'growth' ? this.#growthRows(kind) : []),
+      ...(kind.kind === 'gauge' && kind.leftOut !== undefined ? [[says(titles.leftOut), { value: kind.leftOut }]] : []),
       ...averages.map((a) => [
         says(titles.average),
         {
@@ -182,6 +128,15 @@ class Block {
         { formula: `${liftShare}*(MAX(0,AGGREGATE(4,6,${all}))-MIN(0,AGGREGATE(5,6,${all})))`, format },
       ],
     ]
+  }
+  get #dial(): DialCells {
+    return {
+      count: this.#plan.count,
+      left: this.left,
+      inOrder: this.#run({ is: 'fits' }),
+      dial: (row) => this.#cell({ is: 'given', at: 0 }, row),
+      format: (row) => this.#plan.given[0]?.formats[row],
+    }
   }
   #average(of: number | 'total'): string {
     const { given, about: kind } = this.#plan,
@@ -251,7 +206,7 @@ class Block {
         const g = given[role.at]
         return g === undefined
           ? {}
-          : this.#slot(g, i, kind.kind === 'bridge' || kind.kind === 'football_field' ? '""' : 'NA()')
+          : this.#slot(g, i, ['bridge', 'football_field', 'gauge'].includes(kind.kind) ? '""' : 'NA()')
       }
       case 'flag':
         return { value: kind.kind === 'bridge' && kind.totals.includes(i) ? 'total' : null }
@@ -286,7 +241,10 @@ class Block {
       }
       case 'bridge':
         return this.#bridge(role.part, i)
+      case 'gauge':
+        return gaugeCell(role.part, this.#dial, i)
       case 'fits': {
+        if (kind.kind === 'gauge') return orderCell(this.#dial, i)
         const low = this.#cell({ is: 'given', at: 0 }, i),
           high = this.#cell({ is: 'given', at: given.length - 1 }, i),
           middle = this.#cell({ is: 'given', at: 1 }, i),
@@ -298,6 +256,7 @@ class Block {
       case 'field':
         return this.#field(role.part, i)
       case 'low_label':
+        if (kind.kind === 'gauge') return limitText(this.#dial, i)
         return {
           formula: `IF(${this.#fits(i)},${this.#cell({ is: 'given', at: 0 }, i)},"")`,
           format: steps?.formats[i],
@@ -365,6 +324,8 @@ class Block {
           formula: `IF(${this.#fits(i)},${this.#cell({ is: 'given', at: given.length - 1 }, i)},"")`,
           format: given.at(-1)?.formats[i],
         }
+      case 'gauge':
+        return dialText(this.#dial, i)
       case 'growth':
         return i === middleOf(kind.from, kind.to) ? { formula: this.#growth(5), format: growthFormat } : {}
       case 'stacked_totals':

@@ -1,6 +1,6 @@
 import { isRefusal, refuse, some, type Refusal } from '@office/core'
 import { element, type Element } from '@office/ooxml'
-import { drawnAs, seriesOf, type Chart, type Wrong } from './chart.ts'
+import { drawnAs, rowsOf, seriesOf, type Chart, type Wrong } from './chart.ts'
 import type { Axes, ChartSpec, Finance, GroupKind, Line, Plot, Rows, Source, Stack } from './chart-spec.ts'
 import {
   chartTitle,
@@ -18,6 +18,8 @@ import {
   type House,
 } from './defaults.ts'
 import { bridge, countFrom, footballField, totalLine, type Counter, type FinanceParts } from './finance-chart.ts'
+import { gaugeLegend, gaugeRings } from './gauge.ts'
+import { dialStart, gaugeFault, hasBands } from './gauge-values.ts'
 import { newArrow } from './growth-arrow.ts'
 import { settled } from './derived.ts'
 import { fromZero, withPlot } from './from-zero.ts'
@@ -47,6 +49,7 @@ export const chartKinds = [
   'football_field',
   'stacked_with_totals',
   'growth_line',
+  'gauge',
 ] as const
 export type ChartKind = (typeof chartKinds)[number]
 export interface NewChart {
@@ -80,7 +83,7 @@ interface Made {
   readonly finance?: Finance | undefined
   readonly hidden?: readonly number[]
   readonly layout?: Element | undefined
-  readonly legend: 'none' | 'bottom'
+  readonly legend: 'none' | 'bottom' | 'bands'
 }
 const bare = (axes: Axes): Axes => ({ x: axes.x, y: { ...axes.y, hidden: true, grid: undefined } })
 const direct = (count: number, rows: number): boolean =>
@@ -241,6 +244,20 @@ function financePlot(
   const axes = usualAxes(data.labels, high.format, true, true)
   return axed(made, rows, { x: { ...axes.x, backwards: true }, y: { ...axes.y, crosses: 'most' } })
 }
+function gaugePlot(data: NewTable, house: House, counter: Counter): Made | Refusal<Wrong> {
+  const [first, ...others] = data.series
+  if (first === undefined) return refuse('no_numbers', 'A chart needs at least one series')
+  const fault = gaugeFault(first.values)
+  if (fault !== undefined) return fault
+  const keys = data.keys ?? first.values.values.map((_, i) => i),
+    rows: Rows = { keys, labels: data.labels },
+    made = gaugeRings(withNiceFormat(first.values), rows, house.size - 1, counter, { lines: [], keys: [] })
+  return {
+    legend: hasBands(keys.length) ? 'bands' : 'none',
+    finance: { ...made.finance, leftOut: others.length === 0 ? undefined : others.length },
+    plot: { kind: 'rings', rows, series: made.series, hole: 25, turned: dialStart, varied: true, kept: [] },
+  }
+}
 const axed = (made: FinanceParts, rows: Rows, first: Axes): Made => ({
   legend: 'none',
   finance: made.finance,
@@ -285,13 +302,20 @@ export function newChart(wanted: NewChart, house: House): Chart | Refusal<Wrong>
     made =
       wanted.kind === 'bridge' || wanted.kind === 'football_field'
         ? financePlot(wanted.kind, data, wanted.totals, house, counter)
-        : tablePlot(wanted.kind, data, house, counter, title !== undefined)
+        : wanted.kind === 'gauge'
+          ? gaugePlot(data, house, counter)
+          : tablePlot(wanted.kind, data, house, counter, title !== undefined)
   if (isRefusal(made)) return made
   if (wanted.kind === 'growth_line') made = withArrow(made, newArrow(counter.take(), house.size - 1))
   if (made === undefined) return refuse('invalid', 'A growth arrow needs two numbers above zero to start and to end at')
   const { finance } = made,
     numbers = seriesOf(made).map((s) => s.number),
-    hidden = new Set(made.hidden ?? [])
+    hidden = new Set(made.hidden ?? []),
+    legend = {
+      ...legendAt('bottom'),
+      leftOut: numbers.filter((n) => hidden.has(n)),
+      words: words({ size: house.size - 1 }),
+    }
   const spec: ChartSpec = {
     plot: made.plot,
     title: title === undefined || title === '' ? undefined : chartTitle(title, house),
@@ -301,11 +325,9 @@ export function newChart(wanted: NewChart, house: House): Chart | Refusal<Wrong>
     legend:
       made.legend === 'none'
         ? undefined
-        : {
-            ...legendAt(made.legend),
-            leftOut: numbers.filter((n) => hidden.has(n)),
-            words: words({ size: house.size - 1 }),
-          },
+        : made.legend === 'bands'
+          ? gaugeLegend(legend, rowsOf(made)?.keys.length ?? 0)
+          : legend,
     look: house.background
       ? withLine(withFill(undefined, { theme: 'light1' }), { colour: 'none' })
       : withLine(withFill(undefined, 'none'), { colour: 'none' }),

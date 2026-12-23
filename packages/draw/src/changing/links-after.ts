@@ -43,6 +43,7 @@ export const linksWithout = (
 
 function plainNumbers({ finance }: ChartSpec): (n: number) => number {
   if (finance?.kind === 'bridge') return (n) => (n === 0 ? finance.parts.total : n)
+  if (finance?.kind === 'gauge') return (n) => (n === 0 ? finance.parts.value : n)
   if (finance?.kind !== 'football_field') return (n) => n
   const { base, lower, upper } = finance.parts,
     high = finance.middle === undefined ? lower : upper

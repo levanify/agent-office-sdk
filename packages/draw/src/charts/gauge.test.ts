@@ -158,6 +158,13 @@ describe('gauges', () => {
     expect(isRefusal(ready) ? ready.refused : 'made').toBe(reason)
     expect(isRefusal(ready) ? ready.message : '').toMatch(/minimum/)
   })
+  it('H01 says so when it was given more than the one series it can show [cap:SH-55]', () => {
+    const { labels, series } = dial(40, 0, 100),
+      shelf = made({ labels, series: [...series, { name: 'Last year', values: [30, 0, 100] }] })
+    expect(chartSays(chartOf(shelf)).notes).toEqual(['A gauge shows one series. 1 more was left out'])
+    expect(run(shelf, setChartData, { data: dial(45, 0, 100) })).toBeUndefined()
+    expect(chartSays(chartOf(shelf)).notes).toEqual([])
+  })
   it('H04 moves the indicator with a new value, keeps the colours, and can be undone [cap:SH-55]', () => {
     const shelf = made(banded(25)),
       colours = ['#112233', '#AA0000', '#BB8800', '#008800']

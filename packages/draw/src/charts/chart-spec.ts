@@ -243,6 +243,12 @@ export type Finance =
       readonly middle?: Data | undefined
       readonly parts: Readonly<Record<'base' | 'lower' | 'upper' | 'tail', number>>
     }
+  | {
+      readonly kind: 'gauge'
+      readonly dial: Data
+      readonly parts: Readonly<Record<'text' | 'limits' | 'bands' | 'value', number>>
+      readonly leftOut?: number | undefined
+    }
   | { readonly kind: 'stacked_totals'; readonly total: number }
   | {
       readonly kind: 'growth'

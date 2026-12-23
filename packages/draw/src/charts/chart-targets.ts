@@ -3,6 +3,7 @@ import type { Frame } from '../model/drawing.ts'
 import { numberAt } from './chart-scales.ts'
 import type { ChartSpec } from './chart-spec.ts'
 import type { Drawn } from './draw-bars.ts'
+import { gaugeTarget } from './gauge-values.ts'
 import { shownSeries } from './find-in-chart.ts'
 
 export interface Sector {
@@ -60,7 +61,10 @@ export function chartTargets(spec: ChartSpec, layers: readonly Drawn[], bounds: 
       if (found === undefined || region === undefined) continue
       const { line, series } = found,
         key = 'keys' in line ? line.keys[row] : plot.kind === 'dots' ? undefined : plot.rows.keys[row]
-      const value = numberAt('keys' in line ? line.y : line.values, row)
+      const value =
+        spec.finance?.kind === 'gauge'
+          ? gaugeTarget(spec.finance, seriesId, row)?.value
+          : numberAt('keys' in line ? line.y : line.values, row)
       if (key === undefined || value === undefined) continue
       const axis = second.has(seriesId) ? 'second' : 'first',
         data = { series, seriesId, point: row + 1, key, value, axis } as const

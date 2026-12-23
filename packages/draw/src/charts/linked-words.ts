@@ -15,7 +15,7 @@ export function linkedWords(files: ChartFiles | undefined, { feeds }: Link): str
     isDots = spec.plot.kind === 'dots',
     shown = shownSeries(spec).map((s) => s.number)
   const column = (n: number): number =>
-      finance?.kind === 'bridge'
+      finance?.kind === 'bridge' || finance?.kind === 'gauge'
         ? 0
         : finance?.kind === 'football_field'
           ? ((finance.middle === undefined ? [0, 1] : [0, 2, 1])[n] ?? -1)

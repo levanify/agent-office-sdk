@@ -1,5 +1,6 @@
 import { each, isRefusal, refuse, type Refusal } from '@office/core'
-import { bridgeConnectors } from './finance-data.ts'
+import { bridgeConnectors, type OwnFinance } from './finance-data.ts'
+import { gaugeAgain } from './gauge.ts'
 import { withLine, type LineChange } from './looks.ts'
 import { growthFrom } from './growth-arrow.ts'
 import { linesOf, type Chart, type Wrong } from './chart.ts'
@@ -23,16 +24,24 @@ const totalsAfter = (totals: readonly number[], before: Rows, keys: readonly num
 }
 export function financeAgain(
   spec: ChartSpec,
-  finance: Own,
+  finance: OwnFinance,
   data: NewTable & { readonly keys: readonly number[]; readonly nextRow: number },
   house: House,
   source: Source,
 ): Chart | Refusal<Wrong> {
   const { plot } = spec,
     [first, second, third] = data.series
-  if (plot.kind !== 'axes' || first === undefined) return refuse('no_numbers', 'There are no numbers to draw')
-  const rows: Rows = { keys: data.keys, labels: data.labels },
-    moved = { ...spec, source, nextRow: data.nextRow, plot: { ...plot, rows } }
+  const rows: Rows = { keys: data.keys, labels: data.labels }
+  if (finance.kind === 'gauge' && first !== undefined)
+    return data.series.length > 1
+      ? refuse(
+          'not_that_kind',
+          'A gauge takes one series: the value, the minimum, where each further band starts, then the maximum',
+        )
+      : gaugeAgain({ ...spec, source, nextRow: data.nextRow }, { ...finance, dial: first.values }, rows, house)
+  if (plot.kind !== 'axes' || finance.kind === 'gauge' || first === undefined)
+    return refuse('no_numbers', 'There are no numbers to draw')
+  const moved = { ...spec, source, nextRow: data.nextRow, plot: { ...plot, rows } }
   if (finance.kind === 'bridge')
     return data.series.length > 1
       ? refuse('not_that_kind', 'A bridge takes one series: the first total, then each change, then the last total')
@@ -169,6 +178,7 @@ export function withFinanceParts(chart: Chart, change: FinanceChange, house: Hou
         ? refuse('invalid', 'The arrow needs two different points, both with a number above zero')
         : settled({ ...spec, finance: next })
     }
+    case 'gauge':
     case 'stacked_totals':
     case undefined:
       return refuse('not_that_kind', 'This chart has no parts of its own to set')

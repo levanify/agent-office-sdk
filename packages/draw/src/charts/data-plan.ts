@@ -1,6 +1,7 @@
 import { linesOf, rowsOf, type Chart } from './chart.ts'
 import type { ChartSpec, Data, Finance, Line, Value } from './chart-spec.ts'
 import { givenLines } from './derived.ts'
+import { givenTo } from './finance-data.ts'
 import { formatAt } from './formats-of-values.ts'
 
 export interface PlacesOf {
@@ -32,6 +33,7 @@ export type PlanKind =
       readonly to: number
       readonly periods: number | undefined
     }
+  | { readonly kind: 'gauge'; readonly leftOut: number | undefined }
   | { readonly kind: 'averages' }
 export interface Average {
   readonly name: string
@@ -123,6 +125,8 @@ const aboutOf = (spec: ChartSpec, finance: Finance | undefined, given: readonly 
       }
     case 'football_field':
       return { kind: 'football_field', middle: finance.middle !== undefined }
+    case 'gauge':
+      return { kind: 'gauge', leftOut: finance.leftOut }
     case 'stacked_totals': {
       const stacked = new Set(
         spec.plot.kind === 'axes'
@@ -169,16 +173,7 @@ export function planOf({ spec }: Chart, name: string, placesAt: PlacesAt): Plann
     lines = givenLines(spec),
     count = keys.length,
     total = finance?.kind === 'stacked_totals' ? finance.total : -1
-  const own =
-    finance?.kind === 'bridge'
-      ? [{ name: 'Step', data: finance.steps }]
-      : finance?.kind === 'football_field'
-        ? [
-            { name: 'Low', data: finance.low },
-            ...(finance.middle === undefined ? [] : [{ name: 'Middle', data: finance.middle }]),
-            { name: 'High', data: finance.high },
-          ]
-        : undefined
+  const own = givenTo(finance)
   const root = rootsOf(spec),
     averaged = averagedLines(spec).flatMap((s) => {
       const of = root(s.averageOf)

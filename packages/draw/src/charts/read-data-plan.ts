@@ -1,5 +1,6 @@
 import { bridgeParts } from './data-columns.ts'
-import { blockOf, kindNames, codesIn, marker, titles, typedIn, type DataBlock } from './data-formulas.ts'
+import { codesIn, kindNames, marker, titles, typedIn, type DataBlock } from './data-cells.ts'
+import { blockOf } from './data-formulas.ts'
 import type { Average, DataPlan, Given, PlanKind, SourceRun } from './data-plan.ts'
 import type { Value } from './chart-spec.ts'
 import { letters } from './table-layout.ts'
@@ -101,6 +102,8 @@ export function readBlock(at: CellsShown, top: number): ReadBlock | undefined {
         }
       case 'football_field':
         return { kind, middle: numbers.length > 2 }
+      case 'gauge':
+        return { kind, leftOut: about.get(titles.leftOut) }
       case 'stacked_totals':
         return { kind, stacked: numbers.flatMap((s, i) => (s.title === titles.stacked ? [i] : [])) }
       case 'growth':
@@ -133,6 +136,7 @@ function sensible({ about, given, averages, count }: DataPlan): boolean {
   if (given.length === 0 || averages.some((a) => a.of !== 'total' && given[a.of] === undefined)) return false
   switch (about.kind) {
     case 'bridge':
+    case 'gauge':
       return given.length === 1
     case 'football_field':
       return given.length === 2 || given.length === 3

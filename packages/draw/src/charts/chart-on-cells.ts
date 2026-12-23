@@ -3,11 +3,12 @@ import { element, writeXml, type Element } from '@office/ooxml'
 import { value } from './assembled.ts'
 import { uris } from './chart-rules.data.ts'
 import { linesOf, makeChart, rowsOf, type Chart } from './chart.ts'
-import type { ChartSpec, Data, Finance, Line, PointLabel, RowLabels, Straight } from './chart-spec.ts'
+import type { ChartSpec, Data, Finance, Line, Plot, PointLabel, RowLabels, Straight } from './chart-spec.ts'
 import { columnsOf, sameRole, through, type Role } from './data-columns.ts'
 import type { DataPlan, Given, Planned } from './data-plan.ts'
 import { noMarker } from './defaults.ts'
 import { givenLines } from './derived.ts'
+import { hasBands, type GaugePart } from './gauge-values.ts'
 import { putExtension } from './extensions.ts'
 
 export type ColumnAt = (first: number, last: number) => string
@@ -27,6 +28,8 @@ function rolesOf(spec: ChartSpec, { plan, averaged }: Planned): ReadonlyMap<numb
     for (const c of columnsOf(plan)) if (c.role.is === 'bridge') roles.set(finance.parts[c.role.part], c.role)
   if (finance?.kind === 'football_field')
     for (const c of columnsOf(plan)) if (c.role.is === 'field') roles.set(finance.parts[c.role.part], c.role)
+  if (finance?.kind === 'gauge')
+    for (const c of columnsOf(plan)) if (c.role.is === 'gauge') roles.set(finance.parts[c.role.part], c.role)
   if (finance?.kind === 'stacked_totals') roles.set(finance.total, { is: 'stacked_total' })
   if (finance?.kind === 'growth') roles.set(finance.arrow, { is: 'arrow' })
   if (finance?.kind === 'stacked_totals' || finance?.kind === 'growth')
@@ -41,9 +44,17 @@ const textsFor = (role: Role): Role | undefined =>
       ? { is: 'low_label' }
       : role.is === 'field' && role.part === 'tail'
         ? { is: 'label' }
-        : role.is === 'arrow'
+        : role.is === 'arrow' || (role.is === 'gauge' && role.part === 'text')
           ? { is: 'label' }
-          : undefined
+          : role.is === 'gauge' && role.part === 'limits'
+            ? { is: 'low_label' }
+            : undefined
+
+type Drawn = Extract<Plot, { readonly kind: 'axes' | 'rings' }>
+const relined = (plot: Drawn, line: (s: Line) => Line): Drawn =>
+  plot.kind === 'rings'
+    ? { ...plot, series: each(plot.series, line) }
+    : { ...plot, groups: each(plot.groups, (g) => ({ ...g, series: each(g.series, line) })) }
 
 export function onCells({ spec }: Chart, planned: Planned, refOf: ColumnAt): Chart | undefined {
   const { plan } = planned,
@@ -51,7 +62,7 @@ export function onCells({ spec }: Chart, planned: Planned, refOf: ColumnAt): Cha
     roles = rolesOf(spec, planned),
     columns = columnsOf(plan),
     rows = rowsOf(spec)
-  if (plot.kind !== 'axes' || rows === undefined) return undefined
+  if (plot.kind === 'dots' || plot.kind === 'pie' || rows === undefined) return undefined
   const keys = rows.keys.map((_, i) => i),
     place = new Map(rows.keys.map((key, i) => [key, i])),
     column = (role: Role): string => {
@@ -103,11 +114,7 @@ export function onCells({ spec }: Chart, planned: Planned, refOf: ColumnAt): Cha
     keptInside: through(plan) ? putExtension(spec.keptInside, uris.gaps, showsGaps()) : spec.keptInside,
     prefixes:
       through(plan) && !spec.prefixes.some(([p]) => p === gapsShown[0]) ? [...spec.prefixes, gapsShown] : spec.prefixes,
-    plot: {
-      ...plot,
-      rows: { keys, labels },
-      groups: each(plot.groups, (g) => ({ ...g, series: each(g.series, line) })),
-    },
+    plot: relined({ ...plot, rows: { keys, labels } }, line),
   })
   return isRefusal(made) ? undefined : made
 }
@@ -152,9 +159,11 @@ export function fromCells(
     lines = linesOf(spec),
     rows = rowsOf(spec),
     at = (from: string | undefined): number | undefined => (from === undefined ? undefined : columnNamed(from))
-  if (plot.kind !== 'axes' || rows === undefined) return undefined
+  if (plot.kind === 'dots' || plot.kind === 'pie' || rows === undefined) return undefined
   const stacked = new Set(
-    plot.groups.filter((g) => g.stack === 'stacked' && g.kind !== 'line').flatMap((g) => g.series.map((s) => s.number)),
+    (plot.kind === 'axes' ? plot.groups : [])
+      .filter((g) => g.stack === 'stacked' && g.kind !== 'line')
+      .flatMap((g) => g.series.map((s) => s.number)),
   )
   const roleAt = (from: string | undefined): Role | undefined => columns[(at(from) ?? 0) - 1]?.role
   for (const l of lines) {
@@ -168,6 +177,7 @@ export function fromCells(
       (l.values.from !== undefined ||
         plan.about.kind === 'bridge' ||
         plan.about.kind === 'football_field' ||
+        plan.about.kind === 'gauge' ||
         stacked.has(l.number))
     )
       return undefined
@@ -251,11 +261,7 @@ export function fromCells(
     straights: [...spec.straights, ...whole],
     keptInside: through(plan) ? putExtension(spec.keptInside, uris.gaps, undefined) : spec.keptInside,
     nextRow: through(plan) ? keys.reduce((most, k) => Math.max(most, k + 1), 0) : spec.nextRow,
-    plot: {
-      ...plot,
-      rows: { keys: through(plan) ? keys : rows.keys, labels: through(plan) ? labels : rows.labels },
-      groups: each(plot.groups, (g) => ({ ...g, series: each(g.series, line) })),
-    },
+    plot: relined({ ...plot, rows: through(plan) ? { keys, labels } : rows }, line),
   })
   return isRefusal(made) ? undefined : made
 }
@@ -301,6 +307,13 @@ function financeOf(
             middle: about.middle ? dataOf(given[1]) : undefined,
             parts,
           }
+        : 'incomplete'
+    }
+    case 'gauge': {
+      const part = (name: GaugePart): number => number({ is: 'gauge', part: name }),
+        parts = { text: part('text'), limits: part('limits'), bands: part('bands'), value: part('value') }
+      return whole(parts, hasBands(plan.count) ? '' : 'bands')
+        ? { kind: 'gauge', dial: dataOf(given[0]), parts, leftOut: about.leftOut }
         : 'incomplete'
     }
     case 'stacked_totals': {

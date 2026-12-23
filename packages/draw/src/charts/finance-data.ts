@@ -4,7 +4,32 @@ import { formatAt } from './formats-of-values.ts'
 import { linesOf } from './chart.ts'
 import { arrowValues, growthFrom } from './growth-arrow.ts'
 import type { ChartSpec, Data, Finance, Straight, Value } from './chart-spec.ts'
+import { dialStart, gaugeValues } from './gauge-values.ts'
 import { largest } from './largest.ts'
+
+export type OwnFinance = Extract<Finance, { readonly kind: 'bridge' | 'football_field' | 'gauge' }>
+export const ownFinance = (finance: Finance | undefined): OwnFinance | undefined =>
+  finance?.kind === 'bridge' || finance?.kind === 'football_field' || finance?.kind === 'gauge' ? finance : undefined
+export function givenTo(
+  finance: Finance | undefined,
+): readonly { readonly name: string; readonly data: Data }[] | undefined {
+  switch (finance?.kind) {
+    case 'bridge':
+      return [{ name: 'Step', data: finance.steps }]
+    case 'football_field':
+      return [
+        { name: 'Low', data: finance.low },
+        ...(finance.middle === undefined ? [] : [{ name: 'Middle', data: finance.middle }]),
+        { name: 'High', data: finance.high },
+      ]
+    case 'gauge':
+      return [{ name: 'Value', data: finance.dial }]
+    case 'stacked_totals':
+    case 'growth':
+    case undefined:
+      return undefined
+  }
+}
 
 const at = (data: Data | undefined, i: number): number | undefined => {
   const v = data?.values[i]
@@ -214,6 +239,19 @@ export function financeHolds(spec: ChartSpec, finance: Finance): boolean {
         agrees(parts.lower, derived.lower) &&
         agrees(parts.upper, derived.upper, true) &&
         agrees(parts.tail, derived.tail)
+      )
+    }
+    case 'gauge': {
+      const derived = gaugeValues(finance.dial),
+        { parts } = finance,
+        { plot } = spec
+      return (
+        plot.kind === 'rings' &&
+        plot.turned === dialStart &&
+        agrees(parts.text, derived.parts.text) &&
+        agrees(parts.limits, derived.parts.limits) &&
+        (parts.bands < 0 ? keys.length <= 3 : agrees(parts.bands, derived.parts.bands)) &&
+        agrees(parts.value, derived.parts.value)
       )
     }
     case 'stacked_totals': {

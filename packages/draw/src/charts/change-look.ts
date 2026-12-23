@@ -8,6 +8,8 @@ import { kindRules } from './chart-rules.data.ts'
 import type { ChartSpec, Legend, Name, Plot, SlicePin } from './chart-spec.ts'
 import { chartTitle, faint, legendAt, type House } from './defaults.ts'
 import { settled } from './derived.ts'
+import { ownFinance } from './finance-data.ts'
+import { gaugeLegend, withGaugeColours } from './gauge.ts'
 import { titleWith } from './change-axis.ts'
 import { richText, withFill, withLine, withWords, words, type Colour, type WordChange } from './looks.ts'
 import { changedSeries, labelsWith, withSeriesLook, type LabelChange } from './change-series-look.ts'
@@ -74,11 +76,16 @@ export function withText(chart: Chart, change: TextChange, house: House): Chart 
           }
   if (change.table === true && (plot.kind !== 'axes' || plot.groups.some(isRound)))
     return refuse('not_that_kind', 'Only a chart with straight axes can have a table of its data')
-  if (change.labels !== undefined && (finance?.kind === 'bridge' || finance?.kind === 'football_field'))
+  if (change.labels !== undefined && ownFinance(finance) !== undefined)
     return refuse(
       'not_that_kind',
       'The labels of this finance chart show its own numbers. Change one series with setSeries instead',
     )
+  if (
+    finance?.kind === 'gauge' &&
+    (change.legendLeavesOut !== undefined || (finance.parts.bands < 0 && typeof change.legend === 'string'))
+  )
+    return refuse('not_that_kind', 'The legend of a gauge names all its bands, so it needs bands in the data first')
   const derived = new Set([
       ...spec.straights.map((s) => s.series),
       ...(finance?.kind === 'stacked_totals' ? [finance.total] : []),
@@ -138,7 +145,15 @@ export function withText(chart: Chart, change: TextChange, house: House): Chart 
             value('c:showKeys', true),
             withLine(withFill(undefined, 'none'), { colour: faint, width: 0.75 }),
           ]))
-  return settled({ ...spec, title, titleGone: title === undefined, legend, table, plot: labelled })
+  return settled({
+    ...spec,
+    title,
+    titleGone: title === undefined,
+    legend:
+      finance?.kind === 'gauge' && legend !== undefined ? gaugeLegend(legend, finance.dial.values.length) : legend,
+    table,
+    plot: labelled,
+  })
 }
 
 export interface StyleChange {
@@ -180,6 +195,8 @@ export function withStyle(
     return refuse('not_that_kind', 'Only columns and bars have a gap and an overlap')
   if (change.hole !== undefined && spec.plot.kind !== 'rings')
     return refuse('not_that_kind', 'Only a doughnut has a hole')
+  if (spec.finance?.kind === 'gauge' && (change.turned !== undefined || change.slicePin !== undefined))
+    return refuse('not_that_kind', 'A gauge always lies on its flat side')
   if (change.turned !== undefined && !round) return refuse('not_that_kind', 'Only a pie or a doughnut can be turned')
   if (change.gridlines !== undefined && round) return refuse('not_that_kind', 'A pie has no gridlines')
   let { plot } = spec
@@ -225,6 +242,8 @@ export function withStyle(
     blanks: change.blanks ?? spec.blanks,
   })
   if (colours.length === 0) return next
+  if (spec.finance?.kind === 'gauge')
+    return isRefusal(next) ? next : withGaugeColours(next, spec.finance, colours, house)
   if (round) {
     const { plot: p } = spec,
       keys = p.kind === 'dots' ? [] : p.rows.keys

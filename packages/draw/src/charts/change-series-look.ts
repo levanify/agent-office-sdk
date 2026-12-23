@@ -20,6 +20,7 @@ import type {
 import { asColourElement, markerPainted, paintedWith } from './convert-series.ts'
 import { markerOf, noMarker, plainLabels, seriesColour, seriesKept, type House } from './defaults.ts'
 import { settled } from './derived.ts'
+import { withGaugeLook } from './gauge.ts'
 import { richText, withLine, withWords, words, type Colour, type DashName, type WordChange } from './looks.ts'
 
 export interface LabelChange {
@@ -219,6 +220,7 @@ export const changedSeries = (
 export function withSeriesLook(chart: Chart, number: number, change: SeriesLook, house: House): Chart | Refusal<Wrong> {
   const { spec } = chart,
     size = house.size - 1
+  if (spec.finance?.kind === 'gauge') return withGaugeLook(chart, spec.finance, number, change, house)
   let wrong: Refusal<Wrong> | undefined
   if (
     change.lineBlanks !== undefined &&

@@ -7,6 +7,7 @@ import type { CellBlock, HasCharts } from '../charts/has-charts.ts'
 import type { NewData, NewDots, NewSeries } from '../charts/new-data.ts'
 import { formatsOf, type Formats } from '../charts/formats-of-values.ts'
 import { cellText, onlyNumbers, tableFrom } from '../charts/table-from-cells.ts'
+import { givenTo, ownFinance } from '../charts/finance-data.ts'
 import type { Link } from '../model/margin.ts'
 import { Gathering, pointIds } from './chart-source.ts'
 import { chartAt, chartStep, dataOf, linksOf, type ChartReason, type ChartStep } from './chart-step.ts'
@@ -43,12 +44,7 @@ export function heldData(spec: ChartSpec): Held {
         })),
       },
     }
-  const own =
-      finance?.kind === 'bridge'
-        ? [finance.steps]
-        : finance?.kind === 'football_field'
-          ? [finance.low, ...(finance.middle === undefined ? [] : [finance.middle]), finance.high]
-          : undefined,
+  const own = givenTo(finance)?.map(({ data }) => data),
     lines = spec.pareto === undefined ? givenLines(spec) : givenLines(spec).slice(0, 1)
   return {
     numbers: own === undefined ? lines.map((l) => l.number) : ownRoles(own.length),
@@ -62,7 +58,7 @@ export function heldData(spec: ChartSpec): Held {
 }
 export function numbersGiven(spec: ChartSpec, data: NewData): readonly number[] {
   const { finance, plot } = spec
-  if (finance?.kind === 'bridge' || finance?.kind === 'football_field') return ownRoles(data.series.length)
+  if (ownFinance(finance) !== undefined) return ownRoles(data.series.length)
   const found = plot.kind === 'dots' ? matched(plot.series, data.series) : matched(givenLines(spec), data.series)
   let next = spec.nextSeries
   return found.map((s) => s?.number ?? next++)

@@ -1,4 +1,5 @@
 import type { DataPlan } from './data-plan.ts'
+import { gaugeNames, gaugeParts, hasBands, type GaugePart } from './gauge-values.ts'
 
 export const bridgeParts = [
   'base',
@@ -32,6 +33,7 @@ export type Role =
   | { readonly is: 'given'; readonly at: number }
   | { readonly is: 'bridge'; readonly part: (typeof bridgeParts)[number] }
   | { readonly is: 'field'; readonly part: (typeof fieldParts)[number] }
+  | { readonly is: 'gauge'; readonly part: GaugePart }
   | { readonly is: 'average'; readonly at: number }
 export interface Column {
   readonly role: Role
@@ -76,6 +78,15 @@ function ownColumns(plan: DataPlan): readonly Column[] {
         ...fieldParts.map((part): Column => ({ role: { is: 'field', part }, name: fieldNames[part] })),
         { role: { is: 'low_label' }, name: 'Text at the low end' },
         { role: { is: 'label' }, name: 'Text at the high end' },
+      ]
+    case 'gauge':
+      return [
+        { role: { is: 'fits' }, name: 'In order?' },
+        ...gaugeParts
+          .filter((part) => part !== 'bands' || hasBands(plan.count))
+          .map((part): Column => ({ role: { is: 'gauge', part }, name: gaugeNames[part] })),
+        { role: { is: 'label' }, name: 'Text in the dial' },
+        { role: { is: 'low_label' }, name: 'Text at the limits' },
       ]
     case 'stacked_totals':
       return [{ role: { is: 'stacked_total' }, name: 'Total' }]
