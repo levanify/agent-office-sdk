@@ -1,10 +1,11 @@
 import type { DelimitedInput } from '@office/core'
-import { useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { lazy, Suspense, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { Press, type MenuItem } from '@office/draw/editor'
 import { isFile, kindOfName, type Entry, type Outcome } from '../connection/library.ts'
-import { AskName } from '../controls/ask-name.tsx'
 import { AskPassword } from '../controls/ask-password.tsx'
+import { AskName } from '../controls/ask-name.tsx'
 import { Loads, Nothing, Wrong } from '../controls/loads.tsx'
+import { MoveTo } from './move-to.tsx'
 import { Rows } from '../controls/rows.tsx'
 import { carriesItems, carryItems, itemsCarried } from '../hooks/carrying.ts'
 import { moveToRow, takesFiles } from '../hooks/page.ts'
@@ -12,13 +13,15 @@ import { useConnection, useMe, useOffice } from '../hooks/use-office.ts'
 import { useMoments } from '../hooks/moment.ts'
 import { useStore } from '../hooks/use-store.ts'
 import { useWork } from '../hooks/use-work.ts'
-import { Sharing } from '../controls/sharing.tsx'
+import { laterQuestion } from '../controls/later-question.tsx'
+import { Soon } from '../controls/soon.tsx'
 import { EntryRow } from './entry-row.tsx'
 import { inOrder } from './in-order.ts'
 import { NewestFirst } from './last-changed.tsx'
-import { MoveTo } from './move-to.tsx'
 import { NewMenu } from './new-menu.tsx'
 import { useMoving, useUploads } from './use-files.ts'
+
+const Sharing = lazy(() => laterQuestion(() => import('./other-questions.ts').then((its) => its.Sharing)))
 
 type Asking =
   | { readonly kind: 'rename'; readonly entry: Entry }
@@ -375,8 +378,10 @@ export function FolderInside({ path }: { readonly path: readonly Entry[] }): Rea
           onLeave={leave}
         />
       ) : null}
-      {asking?.kind === 'share' ? <Sharing entry={space} onLeave={leave} /> : null}
-      {asking?.kind === 'move' ? <MoveTo entries={asking.entries} initialPath={path} onLeave={leave} /> : null}
+      <Suspense fallback={<Soon onLeave={leave} />}>
+        {asking?.kind === 'share' ? <Sharing entry={space} onLeave={leave} /> : null}
+        {asking?.kind === 'move' ? <MoveTo entries={asking.entries} initialPath={path} onLeave={leave} /> : null}
+      </Suspense>
     </section>
   )
 }

@@ -1,5 +1,6 @@
 @import "@office/react/look.css";
 html, body { margin: 0; }
+.page { display: flow-root; }
 .beside { display: grid; grid-template-columns: 340px minmax(0, 1fr); height: 100dvh; }
 .chat { display: flex; flex-direction: column; min-height: 0; border-inline-end: 1px solid #e3e5ea; background: #fff; color: #14171f; font: 14px/1.5 system-ui, sans-serif; }
 .conversation { display: flex; flex-direction: column-reverse; flex: 1; min-height: 0; overflow: auto; }

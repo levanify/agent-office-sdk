@@ -1,15 +1,15 @@
-export type CellPlace =
-  'first' | 'second' | 'first and third' | 'every other' | 'first, then every other' | 'after first' | 'after fourth'
-export const cellInputs: ReadonlyMap<string, CellPlace> = new Map([
-  ['AGGREGATE', 'after fourth'],
+export type CellPlaces =
+  'first' | 'second' | 'firstAndThird' | 'everyOther' | 'firstThenEveryOther' | 'allButFirst' | 'fromFifth'
+export const cellInputs: ReadonlyMap<string, CellPlaces> = new Map([
+  ['AGGREGATE', 'fromFifth'],
   ['AREAS', 'first'],
-  ['AVERAGEIF', 'first and third'],
-  ['AVERAGEIFS', 'first, then every other'],
+  ['AVERAGEIF', 'firstAndThird'],
+  ['AVERAGEIFS', 'firstThenEveryOther'],
   ['CELL', 'second'],
   ['COLUMN', 'first'],
   ['COUNTBLANK', 'first'],
   ['COUNTIF', 'first'],
-  ['COUNTIFS', 'every other'],
+  ['COUNTIFS', 'everyOther'],
   ['DAVERAGE', 'first'],
   ['DCOUNT', 'first'],
   ['DCOUNTA', 'first'],
@@ -24,17 +24,17 @@ export const cellInputs: ReadonlyMap<string, CellPlace> = new Map([
   ['DVARP', 'first'],
   ['FORMULATEXT', 'first'],
   ['ISFORMULA', 'first'],
-  ['MAXIFS', 'first, then every other'],
-  ['MINIFS', 'first, then every other'],
+  ['MAXIFS', 'firstThenEveryOther'],
+  ['MINIFS', 'firstThenEveryOther'],
   ['OFFSET', 'first'],
   ['PHONETIC', 'first'],
   ['RANK', 'second'],
   ['RANK.AVG', 'second'],
   ['RANK.EQ', 'second'],
   ['ROW', 'first'],
-  ['SUBTOTAL', 'after first'],
-  ['SUMIF', 'first and third'],
-  ['SUMIFS', 'first, then every other'],
+  ['SUBTOTAL', 'allButFirst'],
+  ['SUMIF', 'firstAndThird'],
+  ['SUMIFS', 'firstThenEveryOther'],
 ])
 export const mayGiveCells: ReadonlySet<string> = new Set([
   'ANCHORARRAY',

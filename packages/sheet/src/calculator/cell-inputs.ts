@@ -1,21 +1,21 @@
-import { cellInputs, mayGiveCells, type CellPlace } from './cell-inputs.data.ts'
+import { cellInputs, mayGiveCells, type CellPlaces } from './cell-inputs.data.ts'
 import { firstFunctions } from './first-functions.data.ts'
 import { Unreadable, type Token } from './formula-tokens.ts'
 import { treeFrom, type Tree } from './formula-tree.ts'
 import { laterFunctions, sheetFunctions } from './later-functions.data.ts'
 
-const needsCells: Readonly<Record<CellPlace, (at: number) => boolean>> = {
-  first: (at) => at === 0,
-  second: (at) => at === 1,
-  'first and third': (at) => at === 0 || at === 2,
-  'every other': (at) => at % 2 === 0,
-  'first, then every other': (at) => at === 0 || at % 2 === 1,
-  'after first': (at) => at > 0,
-  'after fourth': (at) => at > 3,
-}
 const known = (name: string): boolean =>
   firstFunctions.has(name) || laterFunctions.has(name) || sheetFunctions.has(name)
 
+const needsCells: Readonly<Record<CellPlaces, (at: number) => boolean>> = {
+  first: (at) => at === 0,
+  second: (at) => at === 1,
+  firstAndThird: (at) => at === 0 || at === 2,
+  everyOther: (at) => at % 2 === 0,
+  firstThenEveryOther: (at) => at === 0 || at % 2 === 1,
+  allButFirst: (at) => at > 0,
+  fromFifth: (at) => at > 3,
+}
 function givesCells(tree: Tree): boolean {
   switch (tree.kind) {
     case 'value':
@@ -93,9 +93,9 @@ const joins = (tokens: readonly Token[]): boolean =>
   })
 export const excelJoins = (tokens: readonly Token[]): boolean => !joins(tokens) || holds(tokens, joinsOnlyCells)
 export function wrongCellInput(name: string, inputs: readonly (readonly Token[])[]): number | undefined {
-  const place = cellInputs.get(name)
-  if (place === undefined) return undefined
-  const needs = needsCells[place]
+  const places = cellInputs.get(name)
+  if (places === undefined) return undefined
+  const needs = needsCells[places]
   const wrong = inputs.findIndex(
     (tokens, at) => needs(at) && (tokens.every((t) => t.kind === 'space') || !holds(tokens, givesCells)),
   )
