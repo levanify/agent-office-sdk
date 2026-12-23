@@ -6,7 +6,7 @@ There are two ways. To work on the code, start it from this repository. For ever
 
 ## From this repository
 
-You need Bun 1.5.0 and Docker. Docker runs the database.
+You need Bun 1.5.0 and Docker. Docker runs the database. `bun --version` shows which Bun you have. With an older one the server may not start and says nothing about it: this happened with 1.3.14.
 
 ```sh
 bun install --frozen-lockfile
