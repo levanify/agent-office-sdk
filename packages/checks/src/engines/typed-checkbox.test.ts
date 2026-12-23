@@ -31,13 +31,23 @@ it('S25 stores number checkbox values, totals them after each toggle and keeps t
         { edit: 'setInputRule', range, rule: { allow: 'checkbox', checked: 2.5, unchecked: 0 } },
       ]),
     )
-    expect(cells(book, 'Sheet1!A2')[0]?.[0]?.checkbox).toEqual({ checked: 2.5, unchecked: 0, on: false })
+    expect(cells(book, 'Sheet1!A2')[0]?.[0]?.checkbox).toEqual({
+      checked: 2.5,
+      unchecked: 0,
+      on: false,
+      state: 'unchecked',
+    })
     expect(on(book)).toEqual([true, false, false, false])
     expect(xml(book)).toContain('2.5,0')
     const copy = reopened(book)
     try {
       for (const file of [book, copy]) {
-        expect(cells(file, 'Sheet1!A1')[0]?.[0]?.checkbox).toEqual({ checked: 2.5, unchecked: 0, on: true })
+        expect(cells(file, 'Sheet1!A1')[0]?.[0]?.checkbox).toEqual({
+          checked: 2.5,
+          unchecked: 0,
+          on: true,
+          state: 'checked',
+        })
         done(file.edit([{ edit: 'setCells', at: 'Sheet1!A2', validate: true, values: [[2.5]] }]))
         expect(total(file)).toBe(5)
         expect(on(file)).toEqual([true, true, false, false])
@@ -76,8 +86,18 @@ it('S25 stores logical and mixed checkbox pairs and still reads earlier text pai
       again = reopened(copy)
     try {
       for (const file of [book, copy, again]) {
-        expect(cells(file, 'Sheet1!A1')[0]?.[0]?.checkbox).toEqual({ checked: true, unchecked: 'Not yet', on: true })
-        expect(cells(file, 'Sheet1!C1')[0]?.[0]?.checkbox).toEqual({ checked: '1', unchecked: '0', on: true })
+        expect(cells(file, 'Sheet1!A1')[0]?.[0]?.checkbox).toEqual({
+          checked: true,
+          unchecked: 'Not yet',
+          on: true,
+          state: 'checked',
+        })
+        expect(cells(file, 'Sheet1!C1')[0]?.[0]?.checkbox).toEqual({
+          checked: '1',
+          unchecked: '0',
+          on: true,
+          state: 'checked',
+        })
         done(file.edit([{ edit: 'setCells', at: 'Sheet1!A2', validate: true, values: [[true], ['not yet']] }]))
         expect(total(file)).toBe(2)
         expect(on(file)).toEqual([true, true, false, false])
@@ -112,6 +132,35 @@ it('S25 refuses a checkbox pair that shows the same value for two types and leav
       expect(isRefusal(refused) && refused.message).toContain('two distinct')
     }
     expect(xml(book)).toBe(before)
+  } finally {
+    book.dispose()
+  }
+})
+
+it('S25 distinguishes checked, unchecked, blank and invalid content even when a cell shows the same as a choice [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]', () => {
+  const book = workbooks.create('States', host())
+  try {
+    const text = (value: string) => ({ kind: 'text', text: value }) as const
+    done(
+      book.edit([
+        { edit: 'setCells', at: 'Sheet1!A1', values: [[text('007')], [text('=OFF')], [null], [7]] },
+        { edit: 'setInputRule', range, rule: { allow: 'checkbox', checked: '007', unchecked: '=off' } },
+      ]),
+    )
+    const states = () => cells(book, range).map((line) => line[0]?.checkbox)
+    const pair = { checked: '007', unchecked: '=off' }
+    expect(states()).toEqual([
+      { ...pair, on: true, state: 'checked' },
+      { ...pair, on: false, state: 'unchecked' },
+      { ...pair, on: false, state: 'blank' },
+      { ...pair, on: false, state: 'invalid' },
+    ])
+    expect(book.edit([{ edit: 'setCells', at: 'Sheet1!A3', validate: true, values: [[7]] }])).toHaveProperty(
+      'refused',
+      'invalid',
+    )
+    done(book.edit([{ edit: 'setCells', at: 'Sheet1!A3', validate: true, values: [[text('007')]] }]))
+    expect(states()[2]).toMatchObject({ state: 'checked' })
   } finally {
     book.dispose()
   }

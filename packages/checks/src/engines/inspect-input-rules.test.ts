@@ -151,7 +151,7 @@ it('S25 refuses malformed rule addresses and incompatible previews without affec
     for (const suffix of [':B2:B4', ':B0', ':', ':1', ':B2!D2', 's'])
       expect(isRefusal(book.objects(rules + suffix)), suffix).toBe(true)
     expect(book.objects('Missing!@rules')).toHaveProperty('refused')
-    expect(book.objects(rules, { find: { text: 'a' } })).toHaveProperty('refused', 'invalid')
+    expect(book.objects(rules, { find: { text: 'a', inside: 'value' } })).toHaveProperty('refused', 'invalid')
     expect(book.objects(rules, { split: { delimiter: ',' } })).toHaveProperty('refused', 'invalid')
     expect(book.objects(rules, { after: '7' })).toHaveProperty('refused', 'invalid')
     expect(book.objects(rules, { limit: 0 })).toHaveProperty('refused', 'invalid')
