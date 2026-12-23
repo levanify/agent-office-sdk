@@ -103,6 +103,10 @@ it.each(sheetsRefused)(
   },
   400_000,
 )
+it('F01 opens an ODS with 30 sheets of 65,000 rows of their own height [cap:SH-79]', async () => {
+  const rows = '<table:table-row table:style-name="r" table:number-rows-repeated="65000"/>'
+  expect(await startsSheet(sheets(30, `${one}${rows}`))).toHaveProperty('snapshot')
+}, 400_000)
 it('F03 P05 opens an ODS with 16,384 kinds of columns and 800,000 empty cells [cap:SH-79]', async () => {
   const row = `<table:table-row>${'<table:table-cell/>'.repeat(16_000)}</table:table-row>`
   expect(await startsSheet(sheets(1, `${'<table:table-column/>'.repeat(16_384)}${row.repeat(50)}`))).toHaveProperty(

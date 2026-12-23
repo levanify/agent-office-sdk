@@ -22,13 +22,14 @@ import { lostIn, shownPaper, type Into } from '../artifacts/link-states.ts'
 import { paperOf } from '../artifacts/paper.ts'
 import { linkedNumbers, notCurrentLinks, type LinkedNumber } from '../artifacts/linked-numbers.ts'
 import { typedBy, type Typed } from '../artifacts/who-typed.ts'
-import type { PlacedLink, ReadKind, ReadPart } from '../artifacts/served-type.ts'
+import type { FileDifference, PlacedLink, ReadKind, ReadPart } from '../artifacts/served-type.ts'
 import { person } from '../store/person.ts'
 import { snapshot } from '../store/snapshot.ts'
 import { sourceFor } from '../artifacts/source-files.ts'
 import { zonedNow } from '../artifacts/save.ts'
 import type { Marks } from '../store/look.ts'
 import { boardProjection, visibleCells } from '../artifacts/board-binding.ts'
+import { comparedFiles } from './compared-documents.ts'
 import { authorOf } from './edit.ts'
 import type { Answer, Call } from './handler.ts'
 import type { Paged } from './past.ts'
@@ -76,6 +77,8 @@ export interface Input extends Paged {
   readonly draft?: string | undefined
   readonly revision?: number | undefined
   readonly since?: number | undefined
+  readonly comparedWith?: string | undefined
+  readonly categories?: readonly FileDifference['category'][] | undefined
 }
 
 const oldEnough = (about: About, revision: number): Refusal | undefined =>
@@ -92,6 +95,7 @@ const intoOf = (about: About, revision = now(about)): Into => ({
   older: revision < now(about) ? revision : undefined,
 })
 export async function comparison(work: Work, about: About, input: Input): Promise<Found | Refusal> {
+  if (input.comparedWith !== undefined) return comparedFiles(work, about, input, input.comparedWith)
   const { draft: its } = about,
     from = its === undefined ? input.since : its.began_at,
     to = input.revision ?? now(about)

@@ -15,7 +15,7 @@ import { Drafts, Lifetime, type Kept } from '@office/draw/editor'
 import type { HasMargin } from '@office/draw'
 import { EditJournal, changeMessage } from './edit-journal.ts'
 import { CatchUp } from './catch-up.ts'
-import { isPassing, report, type Failure } from './failure.ts'
+import { endedBy, isPassing, report, type Failure } from './failure.ts'
 import { Holds } from './holds.ts'
 import { localGuard } from './local-guard.ts'
 import { LiveLine } from './live-line.ts'
@@ -369,13 +369,7 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
       this.#moved('offline')
       return
     }
-    this.#end(
-      failure.reason === 'deleted'
-        ? 'deleted'
-        : ['not_allowed', 'not_found'].includes(failure.reason)
-          ? 'no_access'
-          : 'unreadable',
-    )
+    this.#end(endedBy(failure))
     this.#activity.changed()
   }
   #moved(state: LineState): void {

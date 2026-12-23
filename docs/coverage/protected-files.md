@@ -55,3 +55,6 @@ A session opened with protection keeps the provider, name and key. Every
 ordinary Office, text or other copy of it is refused, for workbooks too,
 so that nothing leaves unprotected by accident. The separate workbook
 methods importEncrypted and exportEncrypted are removed.
+
+Uploads and downloads over HTTP, MCP and the app follow
+[passwords on the server](server-passwords.md).

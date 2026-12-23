@@ -6,7 +6,22 @@ import { z } from 'zod'
 it('T13 publishes contact downloads only on installed hosts [cap:RT-01] [cap:WORK-K2]', () => {
   const formats = z.object({ properties: z.object({ format: z.object({ enum: z.array(z.string()) }) }) })
   const contract = new Contract()
-  const original = ['office', 'pdf', 'png', 'jpeg', 'csv', 'tsv', 'ods', 'xls', 'xlsb', 'original']
+  const original = [
+    'office',
+    'pdf',
+    'png',
+    'jpeg',
+    'csv',
+    'tsv',
+    'ods',
+    'xls',
+    'xlsb',
+    'doc',
+    'odt',
+    'rtf',
+    'html',
+    'original',
+  ]
   for (const installed of [false, true]) {
     const kinds = new Set(installed ? ['records'] : [])
     const schema = formats.parse(contract.inputOf('download', kinds))

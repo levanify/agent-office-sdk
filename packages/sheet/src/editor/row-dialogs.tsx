@@ -180,10 +180,12 @@ export function SortDialog({ view }: Open): ReactNode {
       way: 'up',
     },
   ])
-  const options = columns.map((c) => {
-      const named = headings ? shownText(view, box.fromRow, c) : ''
-      return { value: columnLetters(c), says: named === '' ? `Column ${columnLetters(c)}` : named }
-    }),
+  const options = useRead(view.host, () =>
+      columns.map((c) => {
+        const named = headings ? shownText(view, box.fromRow, c) : ''
+        return { value: columnLetters(c), says: named === '' ? `Column ${columnLetters(c)}` : named }
+      }),
+    ),
     change = (id: number, to: Partial<Level>): void => {
       setLevels(levels.map((l) => (l.id === id ? { ...l, ...to } : l)))
     }

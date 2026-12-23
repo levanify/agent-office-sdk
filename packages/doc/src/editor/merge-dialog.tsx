@@ -57,11 +57,7 @@ export function MergeDialog({ view, close }: Open & { readonly close: () => void
     }
     go({ kind: 'making', requestId, wish })
     try {
-      const reply = await host.ask(
-        'download',
-        { id: host.view().id, format: 'office', mergeJob },
-        made,
-      )
+      const reply = await host.ask('download', { id: host.view().id, format: 'office', mergeJob }, made)
       go((now) => (now.kind === 'making' && now.requestId === requestId ? { kind: 'done', reply } : now))
     } catch (error) {
       report(error)

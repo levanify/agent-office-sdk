@@ -126,10 +126,20 @@ export async function takeUpload(desk: Desk, id: string, key: string, bytes: Uin
     ),
   )
 }
-export async function giveExport(desk: Desk, id: string, key: string): Promise<FileSent | Refusal> {
+export const giveExport = (desk: Desk, id: string, key: string): Promise<FileSent | Refusal> =>
+  exportAt(desk, id, key, 'take')
+export interface ExportSent extends FileSent {
+  readonly organisation: string
+}
+export async function exportAt(
+  desk: Desk,
+  id: string,
+  key: string,
+  how: 'look' | 'take',
+): Promise<ExportSent | Refusal> {
   return orEnded(
     await unlessShut(() =>
-      desk.database.withAddress(key, async (tx, who): Promise<FileSent | Refusal> => {
+      desk.database.withAddress(key, async (tx, who): Promise<ExportSent | Refusal> => {
         const its = await tx.one(export_.byKey, { id, print: printOf(key) })
         if (its?.usable !== true) return ended()
         if (
@@ -142,11 +152,12 @@ export async function giveExport(desk: Desk, id: string, key: string): Promise<F
           ]))
         )
           return notThere()
-        if ((await tx.tell(export_.used, { id })) !== 1) return ended()
+        if (how === 'take' && (await tx.tell(export_.used, { id })) !== 1) return ended()
         return {
           bytes: await desk.keeper.world.files.get(who.organisation_id, its.path),
           name: its.name,
           type: its.type,
+          organisation: who.organisation_id,
         }
       }),
     ),
