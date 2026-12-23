@@ -103,6 +103,9 @@ Version 1 is a beta. We opened files that our own code wrote in Word, Excel and 
 | PowerPoint | 13 decks with 106 different edits | Opened without a repair. The counts of slides, shapes, pictures, tables, charts, media, notes, comments and links are the same in PowerPoint's copy. How the slides look, and the texts and numbers in them, were not compared |
 | PowerPoint | 7 decks with embedded Excel, Word and PowerPoint files | Opened without a repair, and each embedded file came back unchanged. A double click on an embedded file was not checked |
 | Excel | 1 ODS workbook with dates, times, number formats, errors, and formulas with IFS, XLOOKUP and a wildcard | Opened without a repair. Values and formats right, seen by Claude in Excel for Mac 16.118. After a change to one cell, the two formulas that read it were right. In a second file, also merged cells, column widths and row heights |
+| Excel | 37 workbooks, 713 comparisons: opening and saving one workbook as a full, clean, numbers-only and password-protected XLSX copy and as XLS, XLSB and ODS, formulas, charts, pivots with a real refresh, passwords. Built on commit `792697fdd` | All 37 match, without a repair |
+| Excel | 2 copies of a workbook with a missing workbook link and a sensitivity table, one of them after the inputs of the table were deleted. Built on commit `0042f0591` | Opened without a repair. Excel keeps the formula of the table and calculates the cells that do not depend on the link |
+| Word | 3 pairs of documents compared by our code, with every difference as a suggestion: an edited version, and two unrelated documents in both directions. Built on commit `e7526c2ca` | Opened without a repair. No suggestion is left after "accept all" or "reject all". "Accept all" gives the text of the second document. Formatting was not compared |
 
 ### Not compared again on the final version
 
@@ -120,6 +123,9 @@ These 33 workbooks were left out of the last round in Excel, because the beta co
 - A deck with 2 or 6 slides on each handout page, made before this version, prints 4 on a page until the number is set again.
 - A copy made without a page layout shows `?` for the page numbers of references. The notes of the copy say so.
 - A formula that reads another workbook becomes its last value when the file has no link to that workbook. The notes name the cells.
+- When such a cell is out of date, the copy says `#N/A` and gives the last number in the notes. A formula that could hide this `#N/A` is left out too. If somebody types the same number over it in Excel, the upload cannot tell that from no change and keeps our formula.
+- A sensitivity table whose input cells were deleted keeps its old numbers in our editor, marked as out of date. Excel shows `#REF!`.
+- After "reject all" in a comparison, Word can keep one empty paragraph at the end, and a named field that only the second document has as an empty field. Pictures, notes, headers and footers that only the first document has are not in the comparison, and its notes say so.
 - An ODS copy keeps values, supported formulas, number formats, merged cells, column widths and row heights. Other formatting and objects are left out, and the notes of the copy say so.
 - Our structure check covers DOCX, XLSX and PPTX. DOC, XLS, XLSB, ODT, ODS and RTF have no such check before a download.
 
