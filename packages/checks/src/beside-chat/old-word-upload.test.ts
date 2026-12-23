@@ -2,6 +2,7 @@ import { Buffer } from 'node:buffer'
 import { readFile } from 'node:fs/promises'
 import { expect, it } from 'vitest'
 import { oldReport } from '../documents/old-report.ts'
+import { textsOf } from '../server/changed-in-office.ts'
 import { Site } from './site.ts'
 
 it('F01 U10 uploads a Word 97 file in the browser, says what was left out and opens it for editing [cap:DO-68]', async () => {
@@ -18,11 +19,14 @@ it('F01 U10 uploads a Word 97 file in the browser, says what was left out and op
     await chooser.setFiles([{ name: 'Old report.doc', mimeType: 'application/msword', buffer: Buffer.from(old) }])
     await expect.poll(() => page.getByText(/^Old report\.doc: .*macros/).count(), { timeout: 20_000 }).toBe(1)
     await page.getByRole('button', { name: 'Old report', description: 'Rename', exact: true }).waitFor()
-    await page.getByText('Open the books').first().waitFor()
-    await page.getByText('Closing words').first().click()
-    await page.keyboard.press('End')
+    const field = page.getByRole('textbox', { name: 'Document', exact: true }),
+      id = new URL(page.url()).pathname.split('/').at(-1) ?? ''
+    await field.waitFor()
+    await expect.poll(() => field.innerText(), { timeout: 20_000 }).toMatch(/Open\s+the\s+books/)
+    await field.focus()
+    await field.press('ControlOrMeta+End')
     await page.keyboard.type(' for today')
-    await page.getByText('Closing words for today').first().waitFor()
+    await expect.poll(() => textsOf(boss, id), { timeout: 20_000 }).toContain('Closing words for today')
     await page.getByRole('button', { name: 'Download', exact: true }).click()
     const [download] = await Promise.all([
       page.waitForEvent('download'),
