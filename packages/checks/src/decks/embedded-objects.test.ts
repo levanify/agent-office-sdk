@@ -68,7 +68,7 @@ it('D10 F04 embeds a workbook, a document and a deck byte for byte and reopens t
     expect(about(readDeck(asFile(file.deck)).deck)).toMatchObject({ kind, preview: 'picture' })
   }
 })
-it('D10 D13 replaces the file of an object inside a group without moving it and undoes and redoes the exact bytes [cap:SL-35] [cap:CMD-DECK-SET-OBJECT]', () => {
+it('D10 replaces the file of an object inside a group without moving it and undoes and redoes the exact bytes [cap:SL-35] [cap:CMD-DECK-SET-OBJECT]', () => {
   const file = prepared(),
     position = { x: 100, y: 200, width: 240, height: 120 }
   file.does({ ...insert, preview: 'u_poster', position })

@@ -107,6 +107,14 @@ describe('the example that an agent is given for each edit', () => {
     },
     1_200_000,
   )
+  it('T20 shows an agent an example for each newer deck edit and nothing for a name that does not exist [cap:ACTION-EDIT]', async () => {
+    const id = await agent.makes('deck', 'Newer edits', []),
+      wanted = ['addInk', 'setMedia', 'setDiagram', 'setSection', 'setObject'],
+      told = await agent.does('fetch', { id, what: 'edits', place: wanted.join(' ') })
+    const examples = listIn(told, 'edits', Listed).map(({ name, example }) => [name, example.edit])
+    expect(examples.toSorted()).toEqual(wanted.map((name) => [name, name]).toSorted())
+    expect(await agent.tries('fetch', { id, what: 'edits', place: 'setNothing' })).toHaveProperty('refused')
+  })
   it('T20 can be sent as it is to a workspace', async () => {
     const boss = office.acme.boss,
       workspace = office.acme.shared,

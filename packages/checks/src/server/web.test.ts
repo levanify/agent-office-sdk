@@ -31,7 +31,7 @@ describe('the server over HTTP', () => {
     expect((await new Browser(origin).post('/sign-in/new', { key, email: 'other@acme.test', name: 'Other', password })).status).toBe(403)
     expect(await office.signIn.firstKey()).toBeUndefined()
   })
-  it('P08 tells the browser that every answer depends on the asking page, so a copy kept from our own page never blocks an application on another address', async () => {
+  it('P08 tells the browser that every answer depends on the asking page, so a copy kept from our own page never blocks an application on another address [cap:WORK-K3]', async () => {
     const said = await Promise.all(['/health', '/v1/me', '/nothing-here'].flatMap((path) => [{}, { origin }, { origin: 'https://app.acme.test' }].map(async (asking) => (await web.get(path, asking)).headers.get('vary'))))
     expect(said).toEqual(said.map(() => 'Origin'))
   })
