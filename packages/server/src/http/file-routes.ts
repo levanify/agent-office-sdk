@@ -2,12 +2,11 @@ import { isRefusal, refuse } from '@office/core'
 import { Hono, type Context } from 'hono'
 import { giveExport, giveSource, sizeToArrive, snapshotOf, takeUpload } from '../actions/moving-files.ts'
 import { answered, bytesOf, refused } from './answers.ts'
+import { attached, named } from './attached.ts'
 import { addressOf, keyOf } from './caller.ts'
 import type { Doors } from './doors.ts'
 
 const binary = 'application/octet-stream'
-const named = (how: 'attachment' | 'inline', name: string): string =>
-  `${how}; filename="${name.replace(/[^\w .()-]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(name).replace(/['()*]/g, (x) => `%${x.charCodeAt(0).toString(16).toUpperCase()}`)}`
 export function fileRoutes(doors: Doors): Hono {
   const app = new Hono(),
     { desk } = doors
@@ -47,11 +46,7 @@ export function fileRoutes(doors: Doors): Hono {
   app.get('/v1/downloads/:id', async (c) => {
     if (tooOften(c, c.req.param('id'))) return refused(c, refuse('too_many', 'This is too much at once. Wait a minute'))
     const file = await giveExport(desk, c.req.param('id'), c.req.query('key') ?? '')
-    if (isRefusal(file)) return refused(c, file)
-    return c.body(new Uint8Array(file.bytes), 200, {
-      'content-type': file.type,
-      'content-disposition': named('attachment', file.name),
-    })
+    return isRefusal(file) ? refused(c, file) : attached(c, file)
   })
   app.get('/v1/sources/:id', async (c) => {
     const key = keyOf(c, doors),

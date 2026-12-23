@@ -11,14 +11,7 @@ import { read, type DocumentPart } from './read/read-part.ts'
 import { documentSelections } from './read/document-selections.ts'
 import { documentPages } from './layout/document-pages.ts'
 import { copiesForRecipients, mergeProblem, type Recipient, type RecipientCopy } from './sdk/recipient-copies.ts'
-import {
-  type Context,
-  type EditCommand,
-  type Refusal,
-  type SessionHost,
-  defineType,
-  editThrough,
-} from '@office/core'
+import { type Context, type EditCommand, type Refusal, type SessionHost, defineType, editThrough } from '@office/core'
 import { OfficeFactory, deleteComment, editComment, putMarginBack, replyToComment, resolveComment } from '@office/draw'
 import type { FileProtection, FontBook } from '@office/draw'
 export { passwordEncryption, type FileProtection, type OfficeEncryption, type ProtectionRequest } from '@office/draw'
@@ -202,6 +195,7 @@ export { changeFor, copy, guarded, signedBy, snapshotFor, type CopyOf, type Guar
 export { fitsNoMore, type TooBig } from './read/fits-no-more.ts'
 export { links, linksShown, type LinkIn } from './read/links-in.ts'
 export { withoutNumbers } from './model/lost-numbers.ts'
+export { leftUnmarked, unmarkedNotes } from './model/unmarked-changes.ts'
 export { markOf } from './read/marks.ts'
 export type { OutlineEntry, PageNumbers } from './read/outline.ts'
 export { placeOf, shownAt } from './read/places.ts'
@@ -229,6 +223,9 @@ export { Doc, type DocReader } from './model/doc.ts'
 export { halvesOf, overWhatIsThere } from './returned/parts-of-edits.ts'
 export { cameBack } from './returned/came-back.ts'
 import { compareDocuments, type ComparedCategory } from './returned/compare-documents.ts'
+import { trackComparison } from './returned/track-comparison.ts'
+export { compareDocuments, trackComparison }
+export type { TrackedComparison } from './returned/track-comparison.ts'
 export type { ComparedCategory, DocumentComparison, DocumentDifference } from './returned/compare-documents.ts'
 export type { Block, Section } from './model/flow.ts'
 export { BlockId } from './model/ids.ts'
@@ -247,6 +244,8 @@ const factory = () =>
 export const documents = {
   compare: (left: Uint8Array, right: Uint8Array, categories?: readonly ComparedCategory[]) =>
     compareDocuments(openSnapshot(left), openSnapshot(right), categories),
+  trackComparison: (left: Uint8Array, right: Uint8Array, host: SessionHost) =>
+    trackComparison(openSnapshot(left), openSnapshot(right), host.context()),
   create: (title: string, host: SessionHost) => factory().create(title, host),
   open: (snapshot: Uint8Array, host: SessionHost) => factory().open(snapshot, host),
   importOffice: (bytes: Uint8Array, name: string, host: SessionHost) => factory().importOffice(bytes, name, host),

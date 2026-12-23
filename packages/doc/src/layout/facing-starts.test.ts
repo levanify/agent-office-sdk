@@ -18,7 +18,7 @@ const foot = (pages: 'all' | 'even', text: string): DocumentEdit => ({
   pages,
   content: [{ paragraph: [{ text }, { field: 'page' }, { text: ' of ' }, { field: 'pages' }] }],
 })
-const mirror: DocumentEdit = { edit: 'setSection', mirror: true },
+const mirror: DocumentEdit = { edit: 'setSection', section: 'all', mirror: true },
   even = foot('even', 'Even ')
 interface Report {
   readonly before: 1 | 2
