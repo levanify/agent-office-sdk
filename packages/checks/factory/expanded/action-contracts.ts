@@ -1,4 +1,3 @@
-import { reasons } from '@office/core'
 import { z } from 'zod'
 import type { specification } from './catalog.ts'
 const digest = z.string().regex(/^[a-f0-9]{64}$/)
@@ -18,17 +17,6 @@ const wordingChange = z.strictObject({
   prior: description,
   current: description,
 })
-const reviewedText = z.union([
-  wordingChange,
-  wordingChange.extend({ id: z.string().startsWith('CMD-'), field: z.literal('outputs') }),
-])
-function addedRefusals(prior: string, current: string): boolean {
-  const marker = 'Check refusals '
-  const priorCodes = prior.split(marker)[1]
-  if (priorCodes === undefined || !current.startsWith(prior + ', ')) return false
-  const codes = current.slice(prior.length - priorCodes.length).split(', ')
-  return new Set(codes).size === codes.length && codes.every((code) => reasons.some((reason) => reason === code))
-}
 const parse = <T extends z.ZodType>(schema: T, value: unknown): z.output<T> =>
   typeof value === 'string' ? schema.parse(JSON.parse(value)) : schema.parse(value)
 type Specification = z.infer<typeof specification>
@@ -54,15 +42,8 @@ export function evolve(
     if (seen.has(prefix + current)) throw Error(prefix + 'cannot replay a previous fingerprint')
     entries.set(id, { ...row, [field]: row[field].slice(0, -prior.length) + current })
   }
-  for (const change of parse(z.array(reviewedText), wording)) {
-    const { id, prior, current } = change
+  for (const { id, prior, current } of parse(z.array(wordingChange), wording)) {
     const row = entries.get(id)
-    if ('field' in change) {
-      if (row?.family !== 'Command' || row.outputs !== prior || !addedRefusals(prior, current))
-        throw Error(id + ' preserve the previous output and append distinct refusal codes')
-      entries.set(id, { ...row, outputs: current })
-      continue
-    }
     const valid =
       id === 'ACTION-SESSION'
         ? row?.family === 'Lifecycle' &&
