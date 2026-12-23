@@ -1,4 +1,5 @@
 import { child, type Element } from '@office/ooxml'
+import { mayOpen } from '@office/draw'
 import { covered, uncovered, type Stretch, type Words } from '@office/draw/editor'
 import type { DocReader } from '../model/doc.ts'
 import { cellsOf, rowsOf } from '../model/flow.ts'
@@ -33,7 +34,7 @@ function paragraphHtml({ doc, lostIn }: Copying, p: Element, from: number, to: n
     if (text === '') return []
     const look = ownLook(formatting.run(piece.run, p), usual), css = cssOf(look), target = piece.link === undefined ? undefined : doc.relation(path, piece.link.attributes['r:id']), words = escaped(text).replaceAll('\v', '<br>').replaceAll('\t', '<span style="white-space:pre">\t</span>')
     const span = `<span data-ao-text="${escaped(JSON.stringify(look))}"${css === '' ? '' : ` style="${escaped(css)}"`}>${words}</span>`
-    return [target?.external === true ? `<a href="${escaped(target.target)}">${span}</a>` : span]
+    return [target?.external === true && mayOpen(target.target) ? `<a href="${escaped(target.target)}">${span}</a>` : span]
   }).join('')
   const format = formatting.paragraph(p), id = readBlockId(idOf(p)), label = id === undefined ? undefined : doc.label(id), style = formatting.sheet.style(formatting.styleOf(p)), own = child(p, 'w:pPr'), numbered = label !== undefined && label.level.format !== 'bullet'
   const look: ParagraphStyleInput = { ...(child(own, 'w:jc') === undefined ? {} : { align: alignments[format.align] }), ...(label === undefined ? {} : { bullet: numbered ? { numbers: '1.' } : 'bullet', level: label.depth + 1 }), ...(child(own, 'w:spacing') === undefined ? {} : { spaceBefore: format.before, spaceAfter: format.after }) }
