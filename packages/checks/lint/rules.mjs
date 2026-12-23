@@ -943,6 +943,27 @@ export const rules = [
     ],
   },
   {
+    id: 'dressed-control',
+    stops: 'Lists and text boxes in the look of the browser',
+    visit: (n, context) =>
+      /^packages\/(draw|sheet|doc|deck)\/src\/editor\//.test(context.file) &&
+      (ts.isJsxSelfClosingElement(n) || ts.isJsxOpeningElement(n)) &&
+      /^(select|textarea)$/.test(n.tagName.getText()) &&
+      !n.attributes.properties.some((p) => ts.isJsxAttribute(p) && p.name.getText() === 'className')
+        ? 'Without a class this has the look of the browser. Give it ao-input, or use Chosen, Choice or WritingBox from @office/draw/editor'
+        : undefined,
+    at: 'packages/deck/src/editor/presenter.tsx',
+    wrong: [
+      'export const A = () => <select><option>1</option></select>',
+      'export const A = () => <textarea rows={3} />',
+    ],
+    right: [
+      'export const A = () => <textarea className="ao-input" rows={3} />',
+      'export const A = () => <select className="ao-choice ao-boxed" />',
+      ['packages/pdf/src/editor/story.tsx', 'export const A = () => <textarea rows={3} />'],
+    ],
+  },
+  {
     id: 'hot-code',
     stops: 'Creating objects in code that runs for every cell or frame',
     visit: (n, { file }) => {

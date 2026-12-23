@@ -121,6 +121,7 @@ export function ChartDialog({ view }: Open): ReactNode {
             <label className="ao-stack">
               Category data
               <textarea
+                className="ao-input"
                 rows={6}
                 spellCheck={false}
                 value={categories}
@@ -189,6 +190,7 @@ export function ChartDialog({ view }: Open): ReactNode {
             <label className="ao-stack">
               Chart data
               <textarea
+                className="ao-input"
                 rows={6}
                 spellCheck={false}
                 value={data}
