@@ -42,6 +42,8 @@ export const ids = {
   name: 0x380,
   description: 0x381,
   shapeFlags: 0x3bf,
+  shadowFlags: 0x23f,
+  depthFlags: 0x2bf,
 } as const
 export interface OldProperties {
   readonly numbers: ReadonlyMap<number, number>

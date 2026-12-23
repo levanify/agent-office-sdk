@@ -39,7 +39,7 @@ export interface OldPresentation {
   readonly otherText: readonly OldLevel[]
   readonly masters: ReadonlyMap<number, OldMaster>
   readonly slides: readonly OldSlide[]
-  readonly has: { readonly macros: boolean; readonly comments: boolean; readonly motion: boolean }
+  readonly has: { readonly macros: boolean; readonly comments: boolean; readonly motion: boolean; readonly media: boolean }
 }
 const encrypted = 0xf3d1c4df,
   mostSlides = 10_000,
@@ -173,6 +173,11 @@ function hasMotion(records: readonly OldRecord[], drawing: OldDrawing): boolean 
     )
   })
 }
+const mediaKinds: readonly number[] = [4_102, 4_103, 4_109, 4_110, 4_111, 4_112]
+function hasMedia(document: readonly OldRecord[]): boolean {
+  const list = ofKind(document, kinds.links)
+  return list !== undefined && recordsIn(list).some((record) => mediaKinds.includes(record.type))
+}
 const moves = (shape: OldShape): boolean => shape.moves || shape.members.some(moves)
 
 function hasMacros(document: readonly OldRecord[]): boolean {
@@ -181,12 +186,19 @@ function hasMacros(document: readonly OldRecord[]): boolean {
     atom = around === undefined ? undefined : ofKind(recordsIn(around), kinds.macrosAtom)
   return atom !== undefined && atom.data.byteLength >= 8 && atom.data.getUint32(4, true) !== 0
 }
-const olderStreams: readonly string[] = ['PP40', 'PowerPoint 4.0', 'PP97_DUALSTORAGE/PowerPoint Document']
-export function oldPresentation(streams: ReadonlyMap<string, Uint8Array>): OldPresentation {
+const olderStreams: readonly string[] = ['PP40', 'PowerPoint 4.0'],
+  newerHalf = 'PP97_DUALSTORAGE/'
+function newestOf(all: ReadonlyMap<string, Uint8Array>): ReadonlyMap<string, Uint8Array> {
+  return all.has(newerHalf + 'PowerPoint Document')
+    ? new Map([...all].flatMap(([name, bytes]) => (name.startsWith(newerHalf) ? [[name.slice(newerHalf.length), bytes]] : [])))
+    : all
+}
+export function oldPresentation(all: ReadonlyMap<string, Uint8Array>): OldPresentation {
+  const streams = newestOf(all)
   if (streams.has('EncryptedSummary')) throw locked()
   const file = streams.get('PowerPoint Document'),
     user = streams.get('Current User')
-  if (file === undefined || user === undefined)
+  if (file === undefined || user === undefined || streams.has('PersistentStorage Directory'))
     throw new NotAnOfficeFile(
       file !== undefined || olderStreams.some((name) => streams.has(name))
         ? 'This is a PowerPoint 95 file, or an older one. Save it as PPTX and open that'
@@ -291,6 +303,7 @@ export function oldPresentation(streams: ReadonlyMap<string, Uint8Array>): OldPr
       macros: hasMacros(document),
       comments,
       motion,
+      media: hasMedia(document),
     },
   }
 }
