@@ -39,7 +39,10 @@ it('T16 E01 publishes only installed session controls to spreadsheet agents and 
       .parse((await new Browser(origin).get('/v1/description')).json).actions.session
     expect(tool?.inputSchema).toEqual(http.input)
     expect(JSON.stringify(http.reply)).toContain('"people"')
-    expect(JSON.stringify(http)).not.toMatch(/allowControl|pdf\.navigate|document\.collapse|"pending"|"screen"/)
+    expect(JSON.stringify(http)).not.toMatch(
+      /allowControl|pdf\.navigate|document\.collapse|"pending"|"matrix"|"folded"/,
+    )
+    expect(JSON.stringify(http.input)).toContain('"spreadsheet.filterView"')
     for (const action of ['join', 'select', 'observe', 'leave'])
       expect(JSON.stringify(http.input)).toContain(JSON.stringify(action))
   } finally {
