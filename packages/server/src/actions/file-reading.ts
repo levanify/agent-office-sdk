@@ -32,6 +32,7 @@ import { boardProjection, visibleCells } from '../artifacts/board-binding.ts'
 import { comparedFiles } from './compared-documents.ts'
 import { authorOf } from './edit.ts'
 import type { Answer, Call } from './handler.ts'
+import { whyNotShown } from './too-large.ts'
 import type { Paged } from './past.ts'
 import { marksOf } from './showing.ts'
 
@@ -335,12 +336,7 @@ async function reading(work: Work, about: About, input: Input, what: ReadKind): 
     revision,
   }))
   return isRefusal(found)
-    ? found.refused === 'too_large' && needs(role, 'editor') !== undefined
-      ? refuse(
-          'too_large',
-          'This file is too large to be shown on this server to somebody who may not edit it. Somebody with the role editor can read more of it, and download it as it was uploaded',
-        )
-      : found
+    ? whyNotShown(role, found)
     : {
         ...found.made,
         revision: found.revision,

@@ -1,12 +1,6 @@
-import {
-  asUploaded,
-  forTheAddIn,
-  noSignatureHere,
-  ofADraft,
-  signatureEnded,
-  tooLargeToWrite,
-} from './download-notes.ts'
+import { asUploaded, forTheAddIn, noSignatureHere, ofADraft, signatureEnded } from './download-notes.ts'
 import { asItArrived, type Made } from './original-file.ts'
+import { tooLargeToWrite } from './too-large.ts'
 import { doubtOf, pageOf, type Inspection } from './download-warnings.ts'
 import { mergeDownload } from './merge-exports.ts'
 import { pdfExport, validJob } from './pdf-exports.ts'

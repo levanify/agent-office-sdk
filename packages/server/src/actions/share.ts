@@ -13,6 +13,7 @@ import { sharing, type Reader } from '../store/together/sharing.ts'
 import { freshId } from '../store/together/transaction.ts'
 import { newReadersSee } from './confirm.ts'
 import { answered, carry, type Answer, type Call, type Carried } from './handler.ts'
+import { tooLargeForNewReaders } from './too-large.ts'
 
 type Moving = { readonly kind: 'give'; readonly to: string; readonly role: Role } | { readonly kind: 'remove'; readonly from: string } | { readonly kind: 'restrict'; readonly on: boolean } | { readonly kind: 'move'; readonly to: string }
 interface Input { readonly id: string; readonly change: Moving; readonly changeId: string }
@@ -125,7 +126,7 @@ async function crossingIn(work: Work, id: string, people: ReadonlySet<string>): 
   for (const file of files) {
     const opened = work.file(file.id, 'main', 'source')
     const found = isRefusal(opened) ? opened : await newReadersSee(work, opened, people)
-    if (isRefusal(found)) return found.refused === 'too_large' ? refuse('too_large', `"${file.title}" in this workspace is too large for this server to check what its new readers would see, so nobody new can be let in. Put it into the bin, or take it out of the workspace on a server with more memory`) : found
+    if (isRefusal(found)) return found.refused === 'too_large' ? tooLargeForNewReaders(file.title) : found
     all.push(...found.map((f) => ({ ...f, name: `${file.title}, ${f.name}`, files: [...f.files, file.id] })))
   }
   return all
