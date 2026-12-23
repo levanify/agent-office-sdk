@@ -1,4 +1,4 @@
-import type { ChartKind } from '../../charts/new-chart.ts'
+import type { ChartKind } from '../../charts/chart-kinds.data.ts'
 
 export const chartKindNames: Readonly<Record<ChartKind, string>> = {
   column: 'Columns',
