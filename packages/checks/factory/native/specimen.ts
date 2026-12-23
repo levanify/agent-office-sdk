@@ -1,11 +1,20 @@
 import { readFile } from 'node:fs/promises'
 import { isRefusal, PersonId, type Refusal, type SessionHost } from '@office/core'
-import { loadFonts, shelfContext } from '@office/draw'
+import { loadFonts, passwordEncryption, shelfContext } from '@office/draw'
 import { decks, type DeckEdit } from '@office/deck'
-import { doc, documentPages, documents, writeDocument, type DocumentEdit } from '@office/doc'
+import {
+  convertDocument,
+  doc,
+  documentPages,
+  documents,
+  writeDocument,
+  type DocReader,
+  type DocumentEdit,
+  type FileProtection,
+} from '@office/doc'
 import { workbooks, type WorkbookEdit } from '@office/sheet'
 import type { Scalar } from './parts.ts'
-import type { Program } from './programs.data.ts'
+import { type OtherEnding, type Program, programs } from './programs.data.ts'
 
 export interface Claim {
   readonly line: string
@@ -18,6 +27,8 @@ export interface Claim {
 export interface Specimen {
   readonly name: string
   readonly program: Program
+  readonly ending?: OtherEnding
+  readonly password?: string
   readonly make: () => Uint8Array
   readonly claims: readonly Claim[]
   readonly trap?: 'damaged file' | 'wrong expectation' | 'false saved result'
@@ -54,32 +65,55 @@ export function workbook(...steps: readonly (readonly WorkbookEdit[])[]): Uint8A
     book.dispose()
   }
 }
-export function document(...steps: readonly (readonly DocumentEdit[])[]): Uint8Array {
+type DocumentSteps = readonly (readonly DocumentEdit[])[]
+type Written = ReturnType<typeof documents.create>
+function wrote<T>(steps: DocumentSteps, use: (written: Written) => T): T {
   const written = documents.create('Specimen', host())
-  try {
-    for (const edits of steps) good(written.edit(edits))
-    return good(written.exportOffice()).bytes
-  } finally {
-    written.dispose()
-  }
+  for (const edits of steps) good(written.edit(edits))
+  return use(written)
 }
-const fonts = await loadFonts((name) => readFile(new URL('../../../draw/fonts/' + name, import.meta.url)))
-export function pagedDocument(...steps: readonly (readonly DocumentEdit[])[]): Uint8Array {
-  const written = documents.create('Specimen', host())
-  try {
-    for (const edits of steps) good(written.edit(edits))
+export const document = (...steps: DocumentSteps): Uint8Array =>
+  wrote(steps, (written) => good(written.exportOffice()).bytes)
+export const documentSnapshot = (...steps: DocumentSteps): Uint8Array => wrote(steps, (written) => good(written.save()))
+export const lockedDocument = (protection: FileProtection, ...steps: DocumentSteps): Promise<Uint8Array> =>
+  wrote(steps, async (written) => good(await written.exportProtected(protection)).bytes)
+export const fonts = await loadFonts((name) => readFile(new URL('../../../draw/fonts/' + name, import.meta.url)))
+const quiet = {
+  subtle: globalThis.crypto.subtle,
+  getRandomValues: (bytes: Uint8Array<ArrayBuffer>) => bytes.fill(7),
+}
+export const keyed = (name: string, password: string): FileProtection => ({
+  name,
+  key: 'specimen',
+  provider: passwordEncryption({ crypto: quiet, password: () => Promise.resolve(password) }),
+})
+const isLocked = (bytes: Uint8Array): boolean => bytes[0] === 0xd0 && bytes[1] === 0xcf
+export async function unlocked({ program, password }: Specimen, bytes: Uint8Array): Promise<Uint8Array> {
+  if (password === undefined || !isLocked(bytes)) return bytes
+  const { ending } = programs[program],
+    unlock = keyed('Specimen.' + ending, password)
+  return good(await unlock.provider.unlock(bytes, { name: unlock.name, key: unlock.key, purpose: 'open' }))
+}
+type Laid = Parameters<typeof writeDocument>[1] & object
+const paged = <T>(steps: DocumentSteps, write: (file: DocReader, laid: Laid) => T): T =>
+  wrote(steps, (written) => {
     const file = doc.open(good(written.save())),
       pages = documentPages(file, fonts)
-    return writeDocument(file, {
+    return write(file, {
       copy: 'full',
       pageOf: (block) => pages.numberOf(block),
       countersAt: (block) => pages.countersAt(block),
       pageCount: () => pages.count,
-    }).bytes
-  } finally {
-    written.dispose()
-  }
-}
+    })
+  })
+export const pagedDocument = (...steps: DocumentSteps): Uint8Array =>
+  paged(steps, (file, laid) => writeDocument(file, laid).bytes)
+export const cleanDocument = (...steps: DocumentSteps): Uint8Array =>
+  paged(steps, (file, laid) => writeDocument(file, { ...laid, copy: 'clean' }).bytes)
+export const convertedDocument = (
+  format: 'doc' | 'odt' | 'rtf',
+  ...steps: DocumentSteps
+): Uint8Array => paged(steps, (file, laid) => good(convertDocument(file, format, laid)).bytes)
 export function deck(...steps: readonly (readonly DeckEdit[])[]): Uint8Array {
   const shown = decks.create('Specimen', host())
   try {

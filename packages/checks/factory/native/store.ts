@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { fingerprint } from '../expanded/catalog.ts'
 import { sha } from './digest.ts'
 import type { Outcome, Papers } from './drive.ts'
-import { programs, type Program } from './programs.data.ts'
+import { type OtherEnding, programs, type Program } from './programs.data.ts'
 import { captureFile } from './scripts.ts'
 import type { Specimen } from './specimen.ts'
 
@@ -40,10 +40,10 @@ export class Store {
   #stem(program: Program, name: string, input: string): string {
     return program.toLowerCase() + '-' + name + '-' + input.slice(0, 8)
   }
-  papers(program: Program): Papers {
+  papers(program: Program, other?: OtherEnding): Papers {
     const stem = join(this.#folder, 'files', 'folder-check-1'),
       { ending } = programs[program]
-    return { source: stem + '.' + ending, saved: stem + '-saved.' + ending, printed: stem + '-' + ending + '.pdf' }
+    return { source: stem + '.' + (other ?? ending), saved: stem + '-saved.' + ending, printed: stem + '-' + ending + '.pdf' }
   }
   lay(program: Program, papers: Papers, bytes: Uint8Array): void {
     for (const next of [papers.saved, papers.printed])

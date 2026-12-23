@@ -206,7 +206,7 @@ it('M04 does not take the copy of an earlier file for a new one', async () => {
 it('M04 is ready only when a second file needs no person any more', async () => {
   await inFolder(async (store) => {
     const asked = { ...limits, person: 10_000 },
-      ask = (office: PretendOffice) => askForAccess(office.desk, store, 'Excel', totals(120), asked, quiet)
+      ask = (office: PretendOffice) => askForAccess(office.desk, store, specimen('first'), asked, quiet)
     expect(await ask(new PretendOffice())).toBe('ready')
     let times = 0
     expect(await ask(new PretendOffice(() => (++times === 2 ? { window: 'Open', hangs: true } : {})))).toEqual({
