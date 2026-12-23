@@ -1,7 +1,7 @@
 import type { RawEdit } from '@office/core'
 import type { Frame, Matrix } from '@office/draw'
-import { Lifetime, Writer, WritingPointer, besideWords, samePlace, writtenIn } from '@office/draw/editor'
-import type { Clip, Draft, Erasing, OverLink, Spot, Stretch, TypedWords } from '@office/draw/editor'
+import { LastDraft, Lifetime, Writer, WritingPointer, besideWords, samePlace, writtenIn } from '@office/draw/editor'
+import type { Clip, Draft, Erasing, OverLink, Spot, Stretch } from '@office/draw/editor'
 import type { Words, WritingHost, WrittenText } from '@office/draw/editor'
 import type { LaidText } from '../layout/shape-text.ts'
 import { bodyText } from '../model/text-body.ts'
@@ -27,6 +27,7 @@ export class SlideWriting implements WritingHost {
   readonly #attempt: number
   #life = new Lifetime()
   #typed: TypedDraft | undefined
+  readonly #last = new LastDraft()
   #linkMayGo = false
   #written: Written | undefined
   #next: NextStyle | undefined
@@ -203,6 +204,7 @@ export class SlideWriting implements WritingHost {
     this.#view.reveal({ x: x - 4, y: y - 4, width: 8, height: caret.height + 8 })
   }
   readonly begins = (): void => {
+    this.#last.keep(this.writer.draft)
     this.#linkMayGo = false
     this.#typed ??= this.#draft()
   }
@@ -263,8 +265,13 @@ export class SlideWriting implements WritingHost {
     const [a, b, c, d, e, f] = matrix
     return `matrix(${a}, ${b}, ${c}, ${d}, ${stage.x + e * stage.scale}, ${stage.y + f * stage.scale})`
   }
-  readonly write = ({ from, to }: Stretch, text: string, typed: TypedWords): Spot | undefined => {
+  readonly write = (stretch: Stretch, words: string): Spot | undefined => {
     const { paragraphs } = this,
+      {
+        over: { from, to },
+        text,
+        typed,
+      } = this.#last.written({ textOf: (block) => paragraphs[Number(block)] }, stretch, words),
       part = { from: offsetOf(paragraphs, from), to: offsetOf(paragraphs, to) },
       said = text.replace(/\r\n?/g, '\n'),
       over = this.#overLinks(part, said),
@@ -276,7 +283,7 @@ export class SlideWriting implements WritingHost {
       ? spotOfOffset(this.paragraphs, part.from + said.length)
       : undefined
   }
-  readonly enter = (over: Stretch): Spot | undefined => this.write(over, '\n', { over, text: '\n' })
+  readonly enter = (over: Stretch): Spot | undefined => this.write(over, '\n')
   readonly tab = (back: boolean): boolean => {
     const [, shape = '', row, column] = this.at.split('/')
     if (row !== undefined && column !== undefined) {
@@ -365,6 +372,7 @@ export class SlideWriting implements WritingHost {
   readonly changed = (): void => {
     const { draft, composed } = this.writer,
       typed = this.#typed
+    this.#last.keep(draft)
     if (typed !== undefined && (draft !== undefined || composed !== ''))
       this.#become(typed, draft === undefined ? this.part : this.#partOf(draft), draft?.text ?? composed)
     this.#view.writingChanged()

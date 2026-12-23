@@ -3,6 +3,7 @@ import type { Frame } from '@office/draw'
 import {
   Writer,
   WritingPointer,
+  LastDraft,
   besideWords,
   copiedCellsIn,
   samePlace,
@@ -45,6 +46,7 @@ export class DocWriting implements WritingHost {
   #near = 0
   #next: NextStyle | undefined
   #typing: { readonly draft: Writer['draft']; readonly next: NextStyle | undefined; readonly made: Typing } | undefined
+  readonly #last = new LastDraft()
   #edges = false
   #within: Flow | undefined
   constructor(view: DocView, at: Spot) {
@@ -175,6 +177,7 @@ export class DocWriting implements WritingHost {
     this.#view.reveal(spot)
   }
   readonly begins = (block: string): void => {
+    this.#last.keep(this.writer.draft)
     this.#view.drafts.begins(block)
   }
   readonly ends = (): void => {
@@ -201,8 +204,9 @@ export class DocWriting implements WritingHost {
     if (edits.length > 0 && !this.#view.drafts.send({ over, text, typed, says, edits })) return undefined
     return spotAfter(this.#view.doc, this.#view.flowOf(after.block), after)
   }
-  readonly write = (over: Stretch, text: string, typed: TypedWords): Spot | undefined => {
-    const said = text.replace(/\r\n?/g, '\n'),
+  readonly write = (stretch: Stretch, words: string): Spot | undefined => {
+    const { over, text, typed } = this.#last.written(this.#text, stretch, words),
+      said = text.replace(/\r\n?/g, '\n'),
       { doc } = this.#view,
       flow = this.#view.flowOf(over.from.block),
       next = this.#styled
@@ -346,8 +350,9 @@ export class DocWriting implements WritingHost {
     this.#view.drafts.lost(text)
   }
   readonly changed = (): void => {
-    this.#view.drafts.typed()
     const { draft } = this.writer
+    this.#last.keep(draft)
+    this.#view.drafts.typed()
     if (
       draft !== undefined &&
       draft.composing === undefined &&

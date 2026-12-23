@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Spot, Stretch } from '../states/writing.ts'
 import type { Words } from './covered-words.ts'
+import { LastDraft } from './last-draft.ts'
 import { Writer, type WritingHost } from './writer.ts'
 import type { WrittenText } from './written-text.ts'
 
@@ -13,8 +14,9 @@ class Page implements WritingHost {
   ])
   readonly #told: string[] = []
   #refuses = false
-  #kept: readonly { readonly words: string | undefined; readonly over: string }[] = []
+  #kept: readonly { readonly words: string; readonly over: string }[] = []
   readonly writer: Writer = new Writer(this, at('a', 0))
+  readonly #last = new LastDraft()
   get told(): readonly string[] {
     return this.#told
   }
@@ -48,6 +50,7 @@ class Page implements WritingHost {
   readonly scroller = (): undefined => undefined
   readonly reveal = (): void => undefined
   readonly begins = (block: string): void => {
+    this.#last.keep(this.writer.draft)
     this.#told.push(`begins ${block}`)
   }
   readonly ends = (): void => {
@@ -57,20 +60,18 @@ class Page implements WritingHost {
   readonly fitted = (): void => {
     this.#told.push('fitted')
   }
-  readonly write = (
-    { from, to }: Stretch,
-    text: string,
-    typed?: { readonly over: Stretch; readonly text: string },
-  ): Spot | undefined => {
+  readonly write = (stretch: Stretch, words: string): Spot | undefined => {
+    const {
+      over: { from, to },
+      text,
+      typed,
+    } = this.#last.written(this.text(), stretch, words)
     this.#told.push(`writes "${text}"`)
     this.#kept = [
       ...this.#kept,
       {
-        words: typed?.text,
-        over:
-          typed === undefined
-            ? ''
-            : (this.#lines.get(typed.over.from.block) ?? '').slice(typed.over.from.at, typed.over.to.at),
+        words: typed.text,
+        over: (this.#lines.get(typed.over.from.block) ?? '').slice(typed.over.from.at, typed.over.to.at),
       },
     ]
     if (this.#refuses) return undefined
@@ -102,7 +103,9 @@ class Page implements WritingHost {
   readonly lost = (text: string): void => {
     this.#told.push(`lost "${text}"`)
   }
-  readonly changed = (): void => undefined
+  readonly changed = (): void => {
+    this.#last.keep(this.writer.draft)
+  }
   readonly set = (block: string, text: string): void => {
     this.#lines.set(block, text)
   }
