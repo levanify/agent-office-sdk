@@ -1,13 +1,14 @@
 import { OfficePackage, textOfBytes } from '@office/ooxml'
 import { expect, it } from 'vitest'
 import { opened, written } from '../file/made-file.ts'
+import { arrive } from '../file/office-file.ts'
 import { saveSnapshot } from '../file/snapshot.ts'
 import { atNine, contextOf, done, faultsOf, fromFile, openSheet, shown } from './on-the-rich-workbook.ts'
 
 const relations = 'xl/_rels/workbook.xml.rels', sheet = 'xl/worksheets/sheet2.xml'
 function without(what: 'its place' | 'its part'): Uint8Array {
   const pack = OfficePackage.open(written(fromFile({ sheets: [{ name: 'One', rows: '' }, { name: 'Module', rows: '' }] }).reader).bytes), book = textOfBytes(pack.bytes('xl/workbook.xml') ?? new Uint8Array())
-  if (what === 'its part') { pack.remove(sheet); return pack.save() }
+  if (what === 'its part') { expect(arrive(without(what), 'Plan.xlsx')).toMatchObject({ refused: 'invalid', message: 'The cells of a sheet are missing from this file. Open it in Excel, let Excel repair it, and save it again' }); return }
   pack.setBytes('xl/workbook.xml', new TextEncoder().encode(book.replace(/(name="Module"[^>]*r:id=")[^"]*/, '$1')))
   pack.setBytes(relations, new TextEncoder().encode(textOfBytes(pack.bytes(relations) ?? new Uint8Array()).replace(/<Relationship [^>]*sheet2\.xml[^>]*>/, '')))
   pack.remove(sheet)
