@@ -107,6 +107,8 @@ export async function judgeHandouts(id: string, acme: Company, office: Office, o
   expect(await count(http, { layout: 'slides' })).toBe(2)
   expect(await count(mcp, { layout: 'handouts2' })).toBe(1)
   expect(await count(http, { layout: 'handouts2', includeHidden: true })).toBe(2)
+  expect(await count(mcp, { layout: 'handouts9', includeHidden: true })).toBe(1)
+  expect(await count(http, { layout: 'handouts3' })).toBe(1)
   expect(await count(mcp, { layout: 'notes', numbers: [3, 1] })).toBe(2)
   const spectator = await joins(office, acme, 'audience', 'viewer')
   expect(

@@ -8,6 +8,7 @@ import { readOdt } from './read-odt.ts'
 import { shownDoc } from './shown-doc.ts'
 import { saveSnapshot } from './snapshot.ts'
 import type { CountersAt } from '../model/page-fields.ts'
+import { pagesNote } from './refresh-marks.ts'
 import { writeDocument, type PageOf } from './write-document.ts'
 
 export interface Arrived {
@@ -23,6 +24,7 @@ export interface Left {
   readonly bytes: Uint8Array
   readonly type: string
   readonly ending: string
+  readonly notes?: readonly string[]
   readonly notCurrent: readonly NotCurrent[]
 }
 export const endings = fileFormats.document.endings
@@ -82,7 +84,7 @@ export function writeOffice(
 ): Left | Refusal {
   if (format !== 'office')
     return refuse('invalid', 'A document cannot be a csv or tsv file. Ask for office, pdf or png')
-  const { bytes, macros } = writeDocument(doc, {
+  const { bytes, macros, unknownPages } = writeDocument(doc, {
     copy: copy === 'full' ? 'full' : 'clean',
     ...(pageOf === undefined ? {} : { pageOf }),
     ...(countersAt === undefined ? {} : { countersAt }),
@@ -92,6 +94,7 @@ export function writeOffice(
   })
   return {
     bytes,
+    ...(unknownPages ? { notes: [pagesNote] } : {}),
     ...(macros
       ? { type: 'application/vnd.ms-word.document.macroEnabled.12', ending: 'docm' }
       : { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', ending: 'docx' }),

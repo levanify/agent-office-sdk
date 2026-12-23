@@ -12,11 +12,12 @@ import type { Program } from './native/programs.data.ts'
 import { type Proven, receiptsFor, writeReceipts } from './native/receipts.ts'
 import { askForAccess, blockedBy, captureAll } from './native/session.ts'
 import { specimens } from './native/specimens.ts'
-import { type Specimen, Unmade } from './native/specimen.ts'
+import { type Specimen, Unmade, unlocked } from './native/specimen.ts'
 import { Store } from './native/store.ts'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url)),
   help = `bun packages/checks/factory/native.ts <what> [--program Word] [--only words-in-a-name] [--seconds 90]
+  A deliberately damaged file blocks its program until a person answers, so it runs only with --only damaged
   prepare   makes every specimen and compares it with what was written beforehand, without Office
   access    lets a person at the Mac give all programs access at once, then repeats without a person
   run       has Office open, read, save and print every specimen that it has not done yet, then compares
@@ -36,14 +37,17 @@ const say = (line: string): void => void process.stdout.write(line + '\n'),
 const chosen = (['Word', 'PowerPoint', 'Excel'] as const).filter(
   (one) => values.program === undefined || values.program === one,
 )
-const wanted = specimens.filter(({ program, name }) => chosen.includes(program) && name.includes(values.only ?? ''))
+const wanted = specimens.filter(
+  ({ program, name, trap }) =>
+    chosen.includes(program) && (values.only === undefined ? trap !== 'damaged file' : name.includes(values.only)),
+)
 const git = (...args: readonly string[]): string => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
 
-function prepare(): number {
+async function prepare(): Promise<number> {
   let wrong = 0
   for (const one of wanted) {
     try {
-      const rows = beforeOffice(one, one.make()),
+      const rows = beforeOffice(one, await unlocked(one, one.make())),
         bad = one.trap !== undefined ? [] : rows.filter((row) => !same(row))
       wrong += bad.length
       say((bad.length === 0 ? 'ready   ' : 'DIFFERS ') + one.program + '/' + one.name + ', ' + rows.length + ' facts')
@@ -66,7 +70,7 @@ function prepare(): number {
   }
   return wrong
 }
-function compare(): { readonly wrong: number; readonly proven: readonly Proven[] } {
+async function compare(): Promise<{ readonly wrong: number; readonly proven: readonly Proven[] }> {
   const proven: Proven[] = []
   let wrong = 0
   for (const one of wanted) {
@@ -81,7 +85,7 @@ function compare(): { readonly wrong: number; readonly proven: readonly Proven[]
       rows =
         outcome.kind === 'saved'
           ? byOffice(one, {
-              saved: store.saved(one, capture),
+              saved: await unlocked(one, store.saved(one, capture)),
               live: outcome.live,
               pages: pagesOf(store.printed(one, capture)),
             })
@@ -130,37 +134,33 @@ async function access(): Promise<number> {
     chosen.map(async (program) => {
       const blocked = blockedBy(realDesk, program)
       if (blocked !== undefined) say(blocked.why)
-      const { source, saved, printed } = store.papers(program)
+      const one = firstOf(program),
+        { source, saved, printed } = store.papers(program, one.ending)
       say(program + ' will ask for ' + [source, saved, printed].map((path) => basename(path)).join(', '))
-      const got = await askForAccess(
-        realDesk,
-        store,
-        program,
-        firstOf(program),
-        { ...limits, person: 1_800_000 },
-        { say },
-      )
+      const got = await askForAccess(realDesk, store, one, { ...limits, person: 1_800_000 }, { say })
       say(program + ': ' + (typeof got === 'string' ? got : says(program, got)))
       return got
     }),
   )
   return answers.filter((got) => got !== 'ready').length
 }
-const firstOf = (program: Program): Uint8Array => {
-  const one = specimens.find((its) => its.program === program && its.trap === undefined)
+const firstOf = (program: Program): Specimen => {
+  const one = (values.only === undefined ? specimens : wanted).find(
+    (its) => its.program === program && its.trap === undefined && its.password === undefined,
+  )
   if (one === undefined) throw new Error('There is no specimen for ' + program)
-  return one.make()
+  return one
 }
 async function run(): Promise<number> {
   const { stopped } = await captureAll(realDesk, store, wanted, limits, { say })
-  const { wrong } = compare()
+  const { wrong } = await compare()
   for (const { program, why } of stopped)
     say('STOPPED ' + program + ': ' + why + '. Give the same command again to go on')
   return wrong + stopped.length
 }
-function receipts(): number {
+async function receipts(): Promise<number> {
   if (git('status', '--porcelain') !== '') throw new Error('Commit first. A receipt names the exact build')
-  const { proven } = compare(),
+  const { proven } = await compare(),
     files = receiptsFor(git('rev-parse', 'HEAD'), proven)
   writeReceipts(root, files)
   say(files.size / 2 + ' receipts written')
@@ -169,15 +169,15 @@ function receipts(): number {
 const [what] = positionals
 const wrong =
   what === 'prepare'
-    ? prepare()
+    ? await prepare()
     : what === 'access'
-      ? await access()
+      ? await store.alone(access)
       : what === 'run'
         ? await run()
         : what === 'compare'
-          ? compare().wrong
+          ? (await compare()).wrong
           : what === 'receipts'
-            ? receipts()
+            ? await receipts()
             : undefined
 if (wrong === undefined) say(help)
 if (what === 'run' || what === 'compare')

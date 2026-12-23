@@ -23,27 +23,24 @@ import { closedLibrary } from './library-part.ts'
 import { withNamespaces } from './namespaces.ts'
 import { withOwnNumbers } from './own-numbers.ts'
 import { writeOwnPart } from './own-part.ts'
-import type { CountersAt } from '../model/page-fields.ts'
-import { pageNumbers, pagesToFill, type PageOf } from './page-numbers.ts'
+import { numbersIn, type Counted, type PageOf } from './page-numbers.ts'
 import { pruned, reached } from './pruned-parts.ts'
-import { withoutEarlyRefresh } from './refresh-marks.ts'
+import { hasUnknownPages, withoutEarlyRefresh } from './refresh-marks.ts'
 import { withWholeNumbers } from './whole-numbers.ts'
 import { withoutLooseNotes } from './loose-notes.ts'
 import { WrittenParts } from './written-parts.ts'
 import { commentKinds, withoutComments, writeComments } from './write-comments.ts'
 
 export type { PageOf }
-export interface WriteChoice {
+export interface WriteChoice extends Counted {
   readonly copy: 'full' | 'clean'
-  readonly pageOf?: PageOf
-  readonly countersAt?: CountersAt
-  readonly pageCount?: () => number
   readonly cut?: PictureCutter
   readonly title?: string
 }
 export interface WrittenDocument {
   readonly bytes: Uint8Array
   readonly macros: boolean
+  readonly unknownPages: boolean
 }
 const extensions: ReadonlyMap<string, string> = new Map([
   ['rels', 'application/vnd.openxmlformats-package.relationships+xml'],
@@ -61,7 +58,7 @@ const extensionOf = (path: string): string => path.slice(path.lastIndexOf('.') +
 
 export function writeDocument(
   doc: DocReader,
-  { copy, pageOf, countersAt, pageCount, cut, title }: WriteChoice = { copy: 'full' },
+  { copy, cut, title, ...counted }: WriteChoice = { copy: 'full' },
 ): WrittenDocument {
   const written = new WrittenParts(
     new Map(
@@ -103,7 +100,7 @@ export function writeDocument(
     if (doc.title !== doc.savedTitle) titled(written, doc.title)
   }
   const parts = written.all,
-    numbers = pageOf === undefined ? pagesToFill(doc) : pageNumbers(doc, pageOf, countersAt, pageCount)
+    numbers = numbersIn(doc, counted)
   const trees = new Map(
     [...parts].flatMap(([path]) => {
       const tree = doc.tree(path)
@@ -135,6 +132,7 @@ export function writeDocument(
     ),
   )
   const done = new Map<string, Part>()
+  let unknownPages = false
   for (const [path, part] of ready) {
     const tree = numbered.get(path),
       original = doc.original(path)
@@ -147,13 +145,16 @@ export function writeDocument(
       continue
     }
     changed.add(path)
-    done.set(path, {
-      ...part,
-      content: { kind: 'tree', tree: withNamespaces(withOwnNumbers(withoutEarlyRefresh(tree))) },
-    })
+    const calm = withoutEarlyRefresh(tree)
+    unknownPages ||= hasUnknownPages(calm)
+    done.set(path, { ...part, content: { kind: 'tree', tree: withNamespaces(withOwnNumbers(calm)) } })
   }
   const kept = changed.size === 0 && copy === 'full' ? done : withoutSignature(pruned(done, changed, before))
-  return { bytes: packed(kept, doc.main), macros: [...kept.keys()].some((p) => p.endsWith('vbaProject.bin')) }
+  return {
+    bytes: packed(kept, doc.main),
+    macros: [...kept.keys()].some((p) => p.endsWith('vbaProject.bin')),
+    unknownPages,
+  }
 }
 function marked(
   tree: Element,

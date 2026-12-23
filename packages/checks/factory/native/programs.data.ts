@@ -1,4 +1,5 @@
 export type Program = 'Excel' | 'PowerPoint' | 'Word'
+export type OtherEnding = 'doc' | 'odt' | 'rtf' | 'xls' | 'xlsb' | 'ods'
 export interface ProgramFacts {
   readonly id: string
   readonly ending: 'xlsx' | 'pptx' | 'docx'
