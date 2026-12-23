@@ -196,7 +196,7 @@ const design: Feature = {
       ['North', 4],
       ['South', 6],
       ['East', 5],
-      [null, 15],
+      ['Total', 15],
     ],
     whole: 'A1:B5',
     filter: 'A1:B4',
