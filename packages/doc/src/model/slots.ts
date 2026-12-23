@@ -32,12 +32,15 @@ function slotOf([, name = '', optional, type = 'text', format]: readonly (string
     ...(format === undefined ? {} : { format }),
   }
 }
-const why = (slot: Slot, type: string | undefined): string | undefined =>
-  type !== undefined && type !== 'number' && type !== 'date'
-    ? `has the unknown type "${type}"`
-    : slot.type === 'date' && dated('2026-01-01', slot.format) === undefined
-      ? `has the unknown date format "${slot.format ?? ''}"`
-      : undefined
+function why(slot: Slot, type: string | undefined): string | undefined {
+  const { format } = slot
+  if (type !== undefined && type !== 'number' && type !== 'date') return `has the unknown type "${type}"`
+  if (slot.type === 'date' && dated('2026-01-01', format) === undefined)
+    return `has the unknown date format "${format ?? ''}"`
+  return slot.type === 'number' && format !== undefined && !/^(?=.*[0#])[-0#,.%$€£¥ ()+]+$/.test(format)
+    ? `has the unknown number format "${format}"`
+    : undefined
+}
 const tag = ({ name, type, optional, format }: Slot): string =>
   `ao-slot:${name}${optional ? '?' : ''}${type === 'text' ? '' : ':' + type.slice(0, 1)}${format === undefined ? '' : ':' + format}`
 const tagged = (control: Element): Slot | undefined => {
