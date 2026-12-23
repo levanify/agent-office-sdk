@@ -34,7 +34,7 @@ function odsAddress(text: string, book: WorkbookReader): string | undefined {
   const spot = a[2] + (b === undefined ? '' : ':' + b[2])
   return address.test(spot) ? (sheet === undefined ? '' : quotedSheet(sheet) + '!') + spot : undefined
 }
-const namePrefix = /(?<![\p{L}\p{N}_.$])\$\$(?=[\p{L}_\\])/gu
+const plainNames = (piece: string): string => piece.replace(/(?<![\p{L}\p{N}_.$])\$\$(?=[\p{L}_\\])/gu, '')
 const sheetPart = (name: string) => '$' + quotedSheet(name)
 function toAddress(token: Token): string | undefined {
   if (
@@ -102,7 +102,7 @@ export function fromOpenFormula(
     } else if (piece.startsWith('"')) source += piece
     else {
       if (/[!,{}']/u.test(piece)) return undefined
-      const named = renameCalls(piece.replace(namePrefix, ''), (name) => ownFunction(name.toUpperCase()))
+      const named = renameCalls(plainNames(piece), (name) => ownFunction(name.toUpperCase()))
       if (named === undefined) return undefined
       source += named.replaceAll(';', ',')
     }
