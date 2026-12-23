@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-SET-SHEET-VIEW",
+  "kind": "red",
+  "build": "af13b6915d2b8e2876b6d26a23c17c250b830975",
+  "run": "bun run test --workers=1 packages/sheet/src/layout/formulas-shown.test.ts",
+  "fixture": "packages/sheet/src/layout/formulas-shown.test.ts",
+  "expected": "+   \"12\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n+   \"12\",\n+   \"24\",\n    \"5\",\n    \"7\",\n-   \"=A4*2\",\n-   \"=SUM(A1:A2)\",\n  ]\n\n- Expected  - 2\n+ Received  + 2\n\n      at <anonymous> (packages/sheet/src/layout/formulas-shown.test.ts:34:21)",
+  "file": "packages/sheet/src/layout/formulas-shown.test.ts",
+  "title": "S17 paints each formula where its result stood while the sheet shows formulas, and the result again after it [cap:CMD-SPREADSHEET-SET-SHEET-VIEW]"
+}
