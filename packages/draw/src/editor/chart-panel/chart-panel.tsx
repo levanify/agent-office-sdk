@@ -46,6 +46,7 @@ const financeNames = {
   football_field: chartKindNames.football_field,
   growth: chartKindNames.growth_line,
   stacked_totals: chartKindNames.stacked_with_totals,
+  gauge: chartKindNames.gauge,
 } as const
 
 function Whole({ facts, chart, off, send }: Charted): ReactNode {
@@ -88,7 +89,7 @@ function Whole({ facts, chart, off, send }: Charted): ReactNode {
           says="Legend"
           value={facts.legend}
           options={legends}
-          off={off}
+          off={off || facts.gauge?.length === 1}
           onChoose={(legend) => {
             send([setChartText(chart, { legend: legend === 'none' ? null : legend })], 'Legend')
           }}
@@ -97,7 +98,7 @@ function Whole({ facts, chart, off, send }: Charted): ReactNode {
           says="Shown on the marks"
           value={now}
           options={contents}
-          off={off}
+          off={off || facts.gauge !== undefined}
           onChoose={(shows) => {
             send([setChartText(chart, { labels: shows === 'none' ? null : { shows: [shows] } })], 'Labels')
           }}
@@ -248,7 +249,7 @@ function Look({ facts, chart, off, theme, send }: Charted): ReactNode {
           />
         </div>
       )}
-      {facts.turned === undefined ? null : (
+      {facts.turned === undefined || facts.gauge !== undefined ? null : (
         <div className="ao-pair">
           <Amount
             says="First slice starts at"
@@ -287,7 +288,7 @@ export function ChartPanel({ numbers, source, ...given }: ChartPanelGiven): Reac
   const { facts, chart, off, send, picked } = given
   if (!facts.editable) return <Empty>{facts.why} It is kept as it is</Empty>
   const key = `${chart} ${picked?.series} ${picked?.point} ${picked?.seriesId} ${picked?.key}`
-  const mark = <MarkPart key={`${key} mark`} {...given} />
+  const mark = facts.gauge === undefined ? <MarkPart key={`${key} mark`} {...given} /> : null
   return (
     <>
       {picked === undefined ? null : mark}
@@ -308,7 +309,7 @@ export function ChartPanel({ numbers, source, ...given }: ChartPanelGiven): Reac
         </Part>
       )}
       <FinancePart {...given} />
-      <SeriesPart key={`${key} series`} {...given} />
+      {facts.gauge === undefined ? <SeriesPart key={`${key} series`} {...given} /> : null}
       {picked === undefined ? mark : null}
       {axisNames.map((name) => {
         const axis = facts.axes[name]

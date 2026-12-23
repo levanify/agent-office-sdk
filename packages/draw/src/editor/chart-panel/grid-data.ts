@@ -1,5 +1,6 @@
 import type { Chart } from '../../charts/chart.ts'
 import { derivedNumbers } from '../../charts/derived.ts'
+import { givenTo } from '../../charts/finance-data.ts'
 import { nameOf, shownSeries } from '../../charts/find-in-chart.ts'
 type Cell = string | number | null
 export interface GridOfChart {
@@ -43,14 +44,10 @@ export function gridOfChart({ spec }: Chart): GridOfChart {
     const bars = plot.groups[0].series[0]
     return make([{ name: nameOf(bars, 0), values: bars.values.values }], false)
   }
-  if (finance?.kind === 'bridge') return make([{ name: 'Step', values: finance.steps.values }], true)
-  if (finance?.kind === 'football_field')
+  const given = givenTo(finance)
+  if (given !== undefined)
     return make(
-      [
-        { name: 'Low', values: finance.low.values },
-        ...(finance.middle === undefined ? [] : [{ name: 'Middle', values: finance.middle.values }]),
-        { name: 'High', values: finance.high.values },
-      ],
+      given.map(({ name, data }) => ({ name, values: data.values })),
       true,
     )
   const derived = derivedNumbers(spec)

@@ -9,6 +9,7 @@ import { chartSays } from '../../charts/chart-says.ts'
 import type { Dots, Labels, LabelPlace, Line, LineBlanks, Rows } from '../../charts/chart-spec.ts'
 import { clustered, linesOf, type Chart } from '../../charts/chart.ts'
 import { bridgeConnectors } from '../../charts/finance-data.ts'
+import { gaugeTarget } from '../../charts/gauge-values.ts'
 import { derivedNumbers } from '../../charts/derived.ts'
 import { labelTextsOf, withHeadings } from '../../charts/formats-of-values.ts'
 import { nameOf, shownSeries } from '../../charts/find-in-chart.ts'
@@ -62,12 +63,19 @@ export interface AxisFacts {
   readonly unit: number | undefined
   readonly labels: 'next' | 'low' | 'high' | 'none'
 }
+export interface GaugeInk {
+  readonly series: number
+  readonly point: number
+  readonly name: string
+  readonly ink: SeriesInk | undefined
+}
 export interface ChartFacts {
   readonly editable: boolean
   readonly canSwitchPoints: boolean
   readonly why: string
   readonly kind: string
-  readonly finance: 'bridge' | 'football_field' | 'stacked_totals' | 'growth' | undefined
+  readonly finance: 'bridge' | 'football_field' | 'stacked_totals' | 'growth' | 'gauge' | undefined
+  readonly gauge?: readonly GaugeInk[] | undefined
   readonly title: string
   readonly notes: readonly string[]
   readonly legend: 'right' | 'left' | 'top' | 'bottom' | 'corner' | 'none'
@@ -158,6 +166,23 @@ function connectorFacts(spec: Chart['spec']): ChartFacts['connectors'] {
     dash: looks.every((look) => look.dash === one.dash) ? one.dash : 'mixed',
     ink: looks.every((look) => colour(look.ink) === colour(one.ink)) ? one.ink : undefined,
   }
+}
+function gaugeInks({ finance, plot }: Chart['spec'], names: readonly string[]): ChartFacts['gauge'] {
+  if (finance?.kind !== 'gauge' || plot.kind !== 'rings') return undefined
+  return plot.series.flatMap((line, i) =>
+    plot.rows.keys.flatMap((key, row) =>
+      gaugeTarget(finance, line.number, row) === undefined && !(row === 0 && line.number === finance.parts.value)
+        ? []
+        : [
+            {
+              series: i + 1,
+              point: row + 1,
+              name: names[row] ?? '',
+              ink: inkIn(line.points.find((p) => p.key === key)?.parts.find((e) => e.name === 'c:spPr')),
+            },
+          ],
+    ),
+  )
 }
 const labelLook = (labels: Labels | undefined): Pick<SeriesFacts, 'labels' | 'labelPlace' | 'labelFormat'> =>
   labels === undefined || labels.gone
@@ -270,6 +295,7 @@ export function chartFacts(
     why: '',
     kind: kindOf(spec),
     finance: finance?.kind,
+    gauge: gaugeInks(spec, names),
     title: spec.title?.text ?? '',
     notes: says.notes,
     legend: legend?.side ?? 'none',

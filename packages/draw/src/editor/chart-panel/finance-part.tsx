@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Colours } from '../colours.tsx'
 import { chartInkFor, dashes, shownInk } from './chart-ink.ts'
 import { Amount, Chosen, Part, Tick } from '../panel-fields.tsx'
-import { setFinanceParts } from './chart-edits.ts'
+import { setFinanceParts, setSeries } from './chart-edits.ts'
 import type { Charted } from './chart-panel.tsx'
 
 export function FinancePart({ facts, chart, off, send, theme }: Charted): ReactNode {
@@ -84,6 +84,34 @@ export function FinancePart({ facts, chart, off, send, theme }: Charted): ReactN
       </>
     )
   }
+  if (facts.gauge !== undefined)
+    return (
+      <Part title="Colours of the gauge">
+        {facts.gauge.map((one) => (
+          <div key={`${one.series} ${one.point}`} className="ao-row">
+            <span>{one.name}</span>
+            <Colours
+              says={`Colour of ${one.name}`}
+              icon="fill"
+              value={shownInk(theme, one.ink)}
+              off={off}
+              theme={theme.map((t) => t.colour)}
+              onChoose={(colour) => {
+                if (colour !== null)
+                  send(
+                    [
+                      setSeries(chart, one.series, {
+                        points: [{ point: one.point, colour: chartInkFor(theme, colour) }],
+                      }),
+                    ],
+                    'Colour of a gauge',
+                  )
+              }}
+            />
+          </div>
+        ))}
+      </Part>
+    )
   if (finance !== 'growth' || growth === undefined) return null
   const set = (to: Readonly<Record<string, unknown>>): void => {
     send([setFinanceParts(chart, { growth: to })], 'Growth arrow')
