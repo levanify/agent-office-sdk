@@ -13,12 +13,12 @@ SL-55. PowerPoint 97 to 2003 saved decks as binary PPT files. Opening one makes 
 
 ## What does not
 
-The notes of the import name what this file lost: animations, transitions, sounds and films, embedded objects and charts, which stay as their picture, macros, comments and Macintosh pictures. A table of a PPT file is a group of boxes and lines and stays one.
+The notes of the import name what this file lost: animations and transitions, sounds and films, macros, comments, links to slides, files and programs, shadows and 3-D looks, and pictures that could not be read, such as Macintosh ones. Embedded objects and charts stay as their picture, and a note says so. A table of a PPT file is a group of boxes and lines and stays one. Speaker notes lose their look and keep their words.
 
 ## Refusals
 
 - A file with a password is refused with that reason.
-- A PowerPoint 95 file, or older, is refused with that reason.
+- A PowerPoint 95 file, or older, is refused with that reason. A file saved for PowerPoint 95 and 97 at once holds both, and the newer one opens.
 - A damaged file is refused. Counts, sizes, depths and references are checked before anything is reserved for them, and no input makes the reader run on without end.
 
 - A compound file that holds a locked PPTX keeps the answer it had.

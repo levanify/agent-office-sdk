@@ -244,9 +244,11 @@ export class WorkbookSession<Edit extends RawEdit> {
         ])
       },
       pages: (fonts) => {
-        if (this.#session.reader === undefined) return closed()
+        if (this.#session.reader === undefined || this.#session.host === undefined) return closed()
         const spot = spotIn(this.#session.reader, place)
-        return spot === undefined ? removed() : pagesAt(this.#session.reader, boxName(spot), fonts)
+        return spot === undefined
+          ? removed()
+          : pagesAt(this.#session.reader, boxName(spot), fonts, undefined, this.#session.host.context().now)
       },
     }
   }

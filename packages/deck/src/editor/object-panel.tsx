@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Part, Press, saveFile, usePart } from '@office/draw/editor'
+import { ChooseFiles, Part, Press, saveFile, usePart } from '@office/draw/editor'
 import { embeddedObject, objectFile } from '../model/embedded-object.ts'
 import { shapesOn } from '../model/shapes.ts'
 import type { DeckView } from './deck-view.ts'
@@ -10,33 +10,6 @@ const largest = 50 * 1024 * 1024
 const says = { spreadsheet: 'Excel workbook', document: 'Word document', deck: 'PowerPoint deck' } as const
 const previews = { picture: 'Shown by a picture', icon: 'Shown by an icon', none: 'Shown without a picture' } as const
 
-function FileButton({
-  label,
-  accept,
-  off,
-  onFile,
-}: {
-  readonly label: string
-  readonly accept: string
-  readonly off: boolean
-  readonly onFile: (file: File) => void
-}): ReactNode {
-  return (
-    <label className="ao-press ao-choose-file" data-look="plain">
-      {label}
-      <input
-        type="file"
-        accept={accept}
-        disabled={off}
-        onChange={(event) => {
-          const [file] = event.currentTarget.files ?? []
-          event.currentTarget.value = ''
-          if (file !== undefined) onFile(file)
-        }}
-      />
-    </label>
-  )
-}
 async function uploaded(view: DeckView, file: File, embeds: boolean): Promise<string | undefined> {
   const bytes = file.size > largest ? undefined : new Uint8Array(await file.arrayBuffer())
   if (bytes === undefined || (embeds && objectFile(bytes) === undefined)) {
@@ -85,11 +58,12 @@ export function ObjectPanel({ view }: Open): ReactNode {
   if (only === undefined || shape === undefined || object === undefined)
     return (
       <Part title="Embedded file">
-        <FileButton
-          label="Embed a file"
+        <ChooseFiles
+          says="Embed a file"
           accept={files}
           off={sending}
-          onFile={(file) => {
+          onFiles={([file]) => {
+            if (file === undefined) return
             send(file, true, (upload) => {
               const name = nameOf(file.name)
               view.editNew([setObject(look.slide, { upload, ...(name === '' ? {} : { name }) })], 'Embed a file')
@@ -117,11 +91,12 @@ export function ObjectPanel({ view }: Open): ReactNode {
         />
       )}
       {object.linked ? null : (
-        <FileButton
-          label="Replace the file"
+        <ChooseFiles
+          says="Replace the file"
           accept={files}
           off={sending}
-          onFile={(next) => {
+          onFiles={([next]) => {
+            if (next === undefined) return
             send(next, true, (upload) => {
               view.edit([setObject(at, { upload })], 'Replace an embedded file')
             })
@@ -129,11 +104,12 @@ export function ObjectPanel({ view }: Open): ReactNode {
         />
       )}
       {object.linked || file === undefined ? null : (
-        <FileButton
-          label="Replace the preview"
+        <ChooseFiles
+          says="Replace the preview"
           accept="image/png,image/jpeg,image/gif"
           off={sending}
-          onFile={(picture) => {
+          onFiles={([picture]) => {
+            if (picture === undefined) return
             send(picture, false, (preview) => {
               view.edit([setObject(at, { preview })], 'Replace the preview of an embedded file')
             })

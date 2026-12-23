@@ -86,11 +86,46 @@ describe('the digital signature of an uploaded document', () => {
         }),
       ),
     ).toEqual([part])
+    const links = 'word/_rels/document.xml.rels'
+    expect(
+      await signatureNotes(
+        changed(signed, (pack) => {
+          const text = pack.text(links) ?? ''
+          pack.setBytes(
+            links,
+            bytesOfText(text.replace('xmlns=', 'xmlns:p=').replaceAll(/<(\/?)Relationship/g, '<$1p:Relationship')),
+          )
+        }),
+      ),
+    ).toEqual([matches])
+    for (const [from, to] of [
+      ['<Relationship ', '<Hidden '],
+      ['package/2006/relationships"', 'package/2006/elsewhere"'],
+    ] as const)
+      expect(
+        await signatureNotes(
+          changed(signed, (pack) => {
+            const text = pack.text(links) ?? ''
+            expect(text).toContain(from)
+            pack.setBytes(links, bytesOfText(text.replace(from, to)))
+          }),
+        ),
+      ).toEqual([no])
     expect(await signatureNotes(signedFile(exchangedDocument(), { leavesOut: 'word/styles.xml' }))).toEqual([part])
   }, 90_000)
   it.each<readonly [string, Signing, string]>([
     ['a key of somebody else', { withKeyOfAnother: true }, `${signedBy}It is damaged or was made with another key`],
     ['an unknown method', { method: 'https://example.test/none' }, 'Digital signature. It could not be checked'],
+    [
+      'a hash named without parameters, which RFC 8017 A.2.4 and B.1 let a signer leave out',
+      { namesHashShortly: true },
+      matches,
+    ],
+    [
+      'such a hash made with the key of somebody else',
+      { namesHashShortly: true, withKeyOfAnother: true },
+      `${signedBy}It is damaged or was made with another key`,
+    ],
     ['a repeated ID', { repeatsId: true }, 'Digital signature. It could not be checked'],
     ['SHA-1', { hash: 'sha1' }, `${matches}. It uses SHA-1, which is no longer safe`],
     [

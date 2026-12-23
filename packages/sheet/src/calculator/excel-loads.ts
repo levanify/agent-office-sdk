@@ -55,8 +55,8 @@ function isInRange(text: string): boolean {
 interface Open {
   readonly at: number
   readonly called: string | undefined
-  commas: number
-  filled: boolean
+  readonly commas: number
+  readonly filled: boolean
 }
 function slipsIn(tokens: readonly Token[]): readonly Slip[] {
   const slips: Slip[] = [],
@@ -88,8 +88,12 @@ function slipsIn(tokens: readonly Token[]): readonly Slip[] {
         })
       continue
     }
-    if (inside !== undefined && token.kind !== 'space') inside.filled = true
-    if (mark === ',' && braces === 0 && inside !== undefined) inside.commas++
+    if (inside !== undefined)
+      open[open.length - 1] = {
+        ...inside,
+        filled: inside.filled || token.kind !== 'space',
+        commas: inside.commas + (mark === ',' && braces === 0 ? 1 : 0),
+      }
     if (mark !== '(') continue
     const before = tokens[at - 1],
       called = before?.kind === 'word' && before.called && before.sheet === undefined

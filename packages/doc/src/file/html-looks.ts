@@ -41,8 +41,9 @@ export function runCss(look: RunFormat): HtmlLook {
     back = textBackground(look),
     lines = [underline === undefined ? '' : 'underline', isStruck ? 'line-through' : ''].filter((word) => word !== '')
   const kind = underline === undefined ? undefined : underlines.get(underline)
+  const ends = [kind, underline === undefined ? undefined : look.underlineColour].filter((word) => word !== undefined)
   return {
-    ...(lines.length === 0 ? {} : { 'text-decoration': [...lines, ...(kind === undefined ? [] : [kind])].join(' ') }),
+    ...(lines.length === 0 ? {} : { 'text-decoration': [...lines, ...ends].join(' ') }),
     ...(back === undefined ? {} : { 'background-color': back }),
     ...(raised === undefined
       ? {}

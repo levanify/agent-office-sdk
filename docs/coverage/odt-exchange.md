@@ -56,6 +56,7 @@ tables with covered cells, notes, stored pictures, page layout, header
 and footer. Refuse documents whose Word settings enforce an editing
 restriction, because the copy would drop it. Refuse oversized output.
 Report every simplification. The same document must give equal bytes.
+The loss rules in rich-text-export.md apply to ODT copies too.
 
 ## Acceptance
 
@@ -117,7 +118,6 @@ is new to the comparison: a first page header with an irregular table.
 
 - LibreOffice and Word opening, tab positions relative to indents.
 - Later page styles, text boxes in place, drawings and equations.
-- The ODT download from the service and the editor.
 
 ## Upload through the service
 

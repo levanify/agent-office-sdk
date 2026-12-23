@@ -40,7 +40,11 @@ interface Provider<R, W extends R, Part, Difference, Left extends Written, Forma
     reader: R,
     choice: { readonly format: 'office'; readonly copy: Copy; readonly place: undefined; readonly cut?: PictureCutter },
   ) => Left | Refusal
-  readonly convert?: (reader: R, format: Format) => Converted | Refusal
+  readonly convert?: (
+    reader: R,
+    format: Format,
+    choice: { readonly copy: 'full'; readonly cut?: PictureCutter },
+  ) => Converted | Refusal
   readonly read: (
     reader: R,
     ask: Pick<SessionRead, 'historyDisplay'> & {
@@ -157,10 +161,11 @@ export class OfficeSession<
     })
   }
   readonly exportAs = (format: Format): Converted | Refusal => {
-    if (this.#session.reader === undefined) return closed()
+    if (this.#session.reader === undefined || this.#session.host === undefined) return closed()
     if (this.#opened !== undefined) return staysProtected()
+    const { cut } = this.#session.host.context()
     return (
-      this.#provider.convert?.(this.#session.reader, format) ??
+      this.#provider.convert?.(this.#session.reader, format, { copy: 'full', ...(cut === undefined ? {} : { cut }) }) ??
       refuse('unsupported', 'This file has no other copy formats')
     )
   }

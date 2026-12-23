@@ -15,6 +15,7 @@ it.each([
   ['packages/board/README.md', 'Boards are in preview.'],
   ['packages/table/README.md', 'Contact tables are in preview.'],
   ['packages/pdf/README.md', 'PDF editing is in preview.'],
+  ['packages/office-addins/README.md', 'The Office add-ins are in preview.'],
 ])('T20 says in %s that the package is a preview and what that means', async (path, says) => {
   const text = await read(path)
   expect(text).toContain(says)
@@ -40,7 +41,7 @@ it('T20 gives the measured limit of PDF editing wherever its limits are listed [
     expect(await read(path), path).toContain(pdfLimit)
 })
 
-it('T20 starts the npm description of the three preview packages, and of no other, with the word Preview [cap:WORK-H4]', () => {
+it('T20 starts the npm description of every package with Beta, and of the four preview packages with Preview [cap:WORK-H4]', () => {
   const script = "import { about } from './packaging/about.ts'; console.log(JSON.stringify({ about }))"
   const { status, stdout } = spawnSync(process.execPath, ['--no-env-file', '--no-install', '-e', script], {
     cwd: root,
@@ -49,6 +50,28 @@ it('T20 starts the npm description of the three preview packages, and of no othe
   expect(status).toBe(0)
   const { about } = packed.parse(JSON.parse(stdout))
   const marked = Object.keys(about).filter((name) => about[name]?.startsWith('Preview: '))
-  expect(marked.toSorted()).toEqual(['board', 'pdf', 'table'])
+  expect(marked.toSorted()).toEqual(['board', 'office-addins', 'pdf', 'table'])
+  expect(Object.values(about).filter((says) => says.startsWith('Beta: '))).toHaveLength(8)
   expect(Object.keys(about)).toHaveLength(12)
+})
+
+it.each([
+  'README.md',
+  'docs/release-1.md',
+  'docs/guide/agents.md',
+  'docs/guide/put-it-in-your-app.md',
+  'docs/guide/run-it.md',
+])('T20 says near the start of %s that this is a beta and to keep the originals [cap:WORK-H4]', async (path) => {
+  const start = (await read(path)).slice(0, 1_500)
+  expect(start).toContain('**Beta.**')
+  expect(start).toContain('Keep the original of every file that matters')
+})
+
+it('T20 marks the Excel and PowerPoint add-ins as previews in Office and in their pane [cap:WORK-H4]', async () => {
+  for (const [file, says] of [
+    ['excel.xml', 'DisplayName DefaultValue="Agent Office Excel (preview)"'],
+    ['powerpoint.xml', 'DisplayName DefaultValue="Agent Office PowerPoint (preview)"'],
+    ['index.html', '<header>Agent Office <small>Preview</small></header>'],
+  ] as const)
+    expect(await read('packages/office-addins/' + file)).toContain(says)
 })

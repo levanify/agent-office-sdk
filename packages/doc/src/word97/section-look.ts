@@ -1,5 +1,5 @@
 import { element, type Element } from '@office/ooxml'
-import { settingsIn, type Setting, type Settings } from './changes.ts'
+import type { Setting, Settings } from './changes.ts'
 import { numberFormats, section as codes, sectionBorders, sectionStarts, verticals } from './codes.data.ts'
 import type { OldFile } from './file-head.ts'
 import { borderAt } from './lines-and-colours.ts'
@@ -11,15 +11,20 @@ export interface OldSection {
   readonly settings: Settings
 }
 export function sectionsIn(file: OldFile): readonly OldSection[] {
-  const plex = plexIn(file.table('sections'), 12)
-  return Array.from({ length: plex.count }, (_, i) => {
-    const at = plex.data(i).long(2),
-      size = file.main.holds(at, 2) ? file.main.word(at) : 0
-    return {
-      to: plex.at[i + 1] ?? 0,
-      settings: file.main.holds(at + 2, size) && size > 0 ? [...settingsIn(file.main.part(at + 2, size))] : [],
-    }
-  })
+  const plex = plexIn(file.table('sections'), 12),
+    known = new Map<number, Settings>()
+  const settingsAt = (at: number): Settings => {
+    const size = file.main.holds(at, 2) ? file.main.word(at) : 0,
+      found =
+        known.get(at) ??
+        (file.main.holds(at + 2, size) && size > 0 ? file.room.settings(file.main.part(at + 2, size)) : [])
+    known.set(at, found)
+    return found
+  }
+  return Array.from({ length: plex.count }, (_, i) => ({
+    to: plex.at[i + 1] ?? 0,
+    settings: settingsAt(plex.data(i).long(2)),
+  }))
 }
 const formats: ReadonlyMap<number, string> = new Map(numberFormats)
 export function sectionProperties(settings: Settings, references: readonly Element[]): Element {

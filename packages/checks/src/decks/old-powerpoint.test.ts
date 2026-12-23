@@ -126,8 +126,8 @@ describe('PowerPoint 97 to 2003', () => {
       }
     },
   )
-  it('F07 puts every public PPT file in one group and expects at least 113 of them to open [cap:SL-55]', () => {
+  it('F07 puts every public PPT file in one group and expects at least 114 of them to open [cap:SL-55]', () => {
     expect(pptGroups.flatMap(([, names]) => names).sort()).toEqual(publicPpt)
-    expect(readable.length).toBeGreaterThanOrEqual(113)
+    expect(readable.length).toBeGreaterThanOrEqual(114)
   })
 })

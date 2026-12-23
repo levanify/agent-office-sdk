@@ -219,11 +219,13 @@ export class Papers {
   readonly decide = async (
     id: string,
     decisions: readonly { readonly item: string; readonly choice: string }[],
-  ): Promise<void> => {
-    await this.#wire.calls.act('decide', { id, decisions: [...decisions] })
+  ): Promise<{ readonly change: string | undefined }> => {
+    const { change } = await this.#wire.calls.act('decide', { id, decisions: [...decisions] })
+    return { change }
   }
-  readonly letAgentDecide = (draft: string, isOn: boolean): Promise<void> =>
-    this.decide(draft, [{ item: draft, choice: isOn ? 'agent' : 'person' }])
+  readonly letAgentDecide = async (draft: string, isOn: boolean): Promise<void> => {
+    await this.decide(draft, [{ item: draft, choice: isOn ? 'agent' : 'person' }])
+  }
   readonly followAgent = (): Promise<void> =>
     this.draft.refresh((key) => {
       const now = this.draft.of(key).view()
