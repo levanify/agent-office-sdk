@@ -238,6 +238,7 @@ What stays open:
 - A few rare formulas give another result here than in Excel. `SUM(INDEX(B1>10,0,1))` counts a true value as 1, where Excel takes 0. `DSUM` and its family show `#VALUE!` for criteria whose heading is not in the table, where Excel counts all rows. About 45 older functions, such as `ERF`, `DELTA`, `CONVERT` and `DEC2BIN`, give a list for a whole range, where Excel gives `#VALUE!`. `ISPMT`, `PDURATION` and `HYPGEOM.DIST` show an error for a list, where Excel gives numbers. The trick that adds up only the visible rows of a filtered list, `SUMPRODUCT(SUBTOTAL(9,OFFSET(B1,ROW(B1:B6)-ROW(B1),0)),C1:C6)`, shows `#VALUE!` here. Downloaded files hold the formulas unchanged, so Excel shows its own result after calculating again.
 - The TypeScript types of some edits ask for fields that the program fills in by itself, such as `where` in `addSlide`. The descriptions for agents and the checks at run time treat them as optional.
 - In your own app, all sign-in tokens are asked for by one address, the one of your server. It can ask for 1,200 in a minute. Above that, `/v1/sign-in` answers 429, and works again in the next minute.
+- When an agent sends a `request` that belongs to somebody else, the answer says to leave it out. For an edit that is wrong, because an edit needs one. Fetch the file again and send the `request` that comes with it.
 
 ## Typing that meets another change
 
