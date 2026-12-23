@@ -1,8 +1,9 @@
 import { asUploaded, forTheAddIn, noSignatureHere, ofADraft, signatureEnded } from './download-notes.ts'
+import { asItArrived, type Made } from './original-file.ts'
+import { tooLargeToWrite } from './too-large.ts'
 import { doubtOf, pageOf, type Inspection } from './download-warnings.ts'
 import { mergeDownload } from './merge-exports.ts'
 import { pdfExport, validJob } from './pdf-exports.ts'
-import type { PdfInputs, PdfFiles } from '../artifacts/pdf-files.ts'
 import type { z } from 'zod'
 import { actions, isRefusal, refuse, type Refusal } from '@office/core'
 import { needs, notThere, rankOf } from '../access/roles.ts'
@@ -11,9 +12,8 @@ import { Shelf } from '../access/shelf.ts'
 import { restOf } from '../access/still-stands.ts'
 import { markedCopy } from '../artifacts/given-copies.ts'
 import { shownPaper } from '../artifacts/link-states.ts'
-import { paperOf } from '../artifacts/paper.ts'
 import { notCurrentLinks } from '../artifacts/linked-numbers.ts'
-import type { Copy, NotCurrent, PlacedLink } from '../artifacts/served-type.ts'
+import type { Copy } from '../artifacts/served-type.ts'
 import { doubtsToConfirm, listOfDoubts, type Doubt } from '../artifacts/doubt-list.ts'
 import { whyNotGiven } from '../artifacts/sound-file.ts'
 import { asOfToday, tellHistory, zonedNow } from '../artifacts/save.ts'
@@ -26,18 +26,6 @@ import { carry, type Call, type Carried } from './handler.ts'
 import { branchOf, nameOfCopy } from './which-draft.ts'
 
 type Input = z.output<typeof actions.download.input>
-interface Made {
-  readonly notes?: readonly string[]
-  readonly sources?: PdfInputs['sources']
-  readonly output?: PdfFiles['output']
-  readonly bytes: Uint8Array
-  readonly type: string
-  readonly name: string
-  readonly notCurrent: readonly NotCurrent[]
-  readonly links: readonly PlacedLink[]
-  readonly revision: number
-  readonly notExact?: readonly string[]
-}
 const mostNotes = 200,
   mostWarnings = 100_000
 const documentCopies: ReadonlySet<Input['format']> = new Set(['doc', 'odt', 'rtf', 'html'])
@@ -76,33 +64,7 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
         links: [],
         revision: 0,
       }
-    const arrived = await work.apart('write', 'original', async () => ({
-      takes: {
-        of: { ...(await paperOf(work, about, 0)), title },
-        how: { copy: 'full', format: 'office', place: undefined },
-      },
-      revision: 0,
-    }))
-    if (isRefusal(arrived)) return arrived
-    const bytes = await work.world.files.get(work.asking.organisation, path),
-      signatures =
-        row.signature === 'none'
-          ? undefined
-          : await work.apart('signatures', row.id, () => Promise.resolve({ takes: { bytes }, revision: 0 }))
-    if (isRefusal(signatures)) return signatures
-    return {
-      bytes,
-      ...(signatures === undefined ? {} : { notes: signatures.made }),
-      type: 'application/octet-stream',
-      name: isAsSigned ? `${title}.${arrived.made.ending}` : (name ?? `${row.title}.${type.endings[0] ?? 'bin'}`),
-      notCurrent: arrived.made.notCurrent.map(({ place: at, state, lastKnown }) => ({
-        place: at,
-        state,
-        ...(lastKnown === undefined ? {} : { lastKnown }),
-      })),
-      links: [],
-      revision,
-    }
+    return asItArrived(work, about, { path, name, title, isAsSigned, revision })
   }
   const gather = async () => ({ ...(await shownPaper(work, about, revision)), title }),
     clock = () => zonedNow(work, row.workspace_id)
@@ -133,7 +95,8 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       takes: { of: await gather(), how: { copy, format, place, delimited: input.delimited } },
       revision,
     }))
-    if (isRefusal(written)) return written
+    if (isRefusal(written))
+      return written.refused === 'too_large' && format === 'office' ? tooLargeToWrite(row.title) : written
     const no = await whyNotGiven(work, about, { copy, revision: written.revision, faults: written.made.faults })
     if (no !== undefined) return no
     const bytes =

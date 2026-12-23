@@ -32,6 +32,7 @@ import { boardProjection, visibleCells } from '../artifacts/board-binding.ts'
 import { comparedFiles } from './compared-documents.ts'
 import { authorOf } from './edit.ts'
 import type { Answer, Call } from './handler.ts'
+import { whyNotShown } from './too-large.ts'
 import type { Paged } from './past.ts'
 import { marksOf } from './showing.ts'
 
@@ -315,17 +316,18 @@ async function reading(work: Work, about: About, input: Input, what: ReadKind): 
     }
   if (isNow && (await isLight(work, about)) && (await lostIn(work, about)).length === 0) {
     const opened = work.file(input.id, branch)
-    if (isRefusal(opened)) return opened
-    const { file } = opened.held,
-      part = file.read(ask)
-    return isRefusal(part)
-      ? part
-      : {
-          part,
-          links: what === 'comments' ? [] : file.linksShown(ask.role, input.place),
-          revision: opened.held.revision,
-          marks: marksOf(opened.held, part.marks.keys()),
-        }
+    if (!isRefusal(opened)) {
+      const { file } = opened.held,
+        part = file.read(ask)
+      return isRefusal(part)
+        ? part
+        : {
+            part,
+            links: what === 'comments' ? [] : file.linksShown(ask.role, input.place),
+            revision: opened.held.revision,
+            marks: marksOf(opened.held, part.marks.keys()),
+          }
+    }
   }
   const no = isNow ? undefined : oldEnough(about, revision)
   if (no !== undefined) return no
@@ -334,7 +336,7 @@ async function reading(work: Work, about: About, input: Input, what: ReadKind): 
     revision,
   }))
   return isRefusal(found)
-    ? found
+    ? whyNotShown(role, found)
     : {
         ...found.made,
         revision: found.revision,
