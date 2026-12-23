@@ -143,6 +143,11 @@ const grown: readonly (readonly [string, Fields, Fields])[] = [
     object({ wordFields: [{ code: 'PAGE', cached: '1', state: 'layout' }] }),
     object({ wordFields: [{ code: 'PAGE', cached: '1', state: 'remote' }] }),
   ],
+  [
+    'template slot',
+    object({ slot: { name: 'client', type: 'text', state: 'empty' } }),
+    object({ slot: { name: 'client', type: 'picture', state: 'empty' } }),
+  ],
   ['drawing', object({ documentDrawing: canvas({}) }), object({ documentDrawing: canvas({ kind: 'hexagon' }) })],
   [
     'picture effect',
