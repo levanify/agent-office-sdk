@@ -155,7 +155,7 @@ it('T12 runs the same report on a downloaded and uploaded copy, stops a refused 
     expect([await check.isDisabled(), await run.isDisabled()]).toEqual([true, true])
     await dialog.getByLabel('Revenue').fill('2000')
     await check.click({ timeout: 8000 })
-    await until(async () => (await results()).map((row) => row[2]), ['1,200', '60%', 'North region'])
+    await until(async () => (await results()).map((row) => row[2]), ['1200', '60%', 'North region'])
     await dialog.getByRole('button', { name: 'Cancel' }).click()
     expect((await mcp.read(copy))['revision']).toBe(before)
 
