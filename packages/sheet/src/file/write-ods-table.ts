@@ -80,7 +80,7 @@ function rowOf(row: number, filled: FilledRow | undefined, merged: readonly Box[
   return cells
 }
 interface RowLook {
-  readonly style: string | undefined
+  readonly style: string
   readonly hidden: boolean
 }
 const isAlike = (a: RowLook | undefined, b: RowLook): boolean => a?.style === b.style && a?.hidden === b.hidden
@@ -91,7 +91,8 @@ export function odsTable(given: Given): Element {
       [...sheet.rowSizes].flatMap(([key, size]) => {
         const row = sheet.rows.positionOf(key)
         if (row === undefined || (size.size === undefined && !size.hidden)) return []
-        const style = size.size === undefined ? undefined : lines.nameOf('row', size.size, size.measured === true)
+        const isFitted = size.size === undefined || size.measured === true,
+          style = lines.nameOf('row', size.size ?? sheet.parts.standardHeight, isFitted)
         return [[row, { style, hidden: size.hidden }] as const]
       }),
     ),
