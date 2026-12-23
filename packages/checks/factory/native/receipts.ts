@@ -80,7 +80,7 @@ function receiptOf(
     id,
     kind: 'native',
     build,
-    run: programs[program].owner + ' opens, saves a copy and a PDF, and our reader opens the copy',
+    run: programs[program].owner + ' opens and saves each file, and our reader opens what it saved',
     fixture: own.map(({ capture }) => capture.fixture).join(', '),
     expected: matched,
     actual: matched,

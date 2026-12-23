@@ -144,7 +144,12 @@ on run argv
   end timeout
   return my joined(allFacts, character id 30)
 end run`,
-  Word: `${words}
+  Word: `${words}on numberAfter(factKey)
+  set AppleScript's text item delimiters to " "
+  set lastPart to last text item of factKey
+  set AppleScript's text item delimiters to ""
+  return lastPart as integer
+end numberAfter
 on run argv
   set {sourcePath, copyPath, paperPath, fileKey} to items 1 thru 4 of argv
   set allFacts to {}
@@ -175,13 +180,62 @@ on run argv
       end repeat
       save as myText file name copyPath file format format document default add to recent files false
       save as document (my nameOf(copyPath)) file name paperPath file format format PDF add to recent files false
-      if (exists document (my nameOf(paperPath))) then
-        close document (my nameOf(paperPath)) saving no
-      else
-        close document (my nameOf(copyPath)) saving no
+      set openName to my nameOf(copyPath)
+      if (exists document (my nameOf(paperPath))) then set openName to my nameOf(paperPath)
+      if (count of argv) > 4 then
+        repeat with eachOne in items 5 thru -1 of argv
+          set fieldPlace to my numberAfter(eachOne as text)
+          set newResult to "(unread)"
+          try
+            set content of result range of field fieldPlace of document openName to "?"
+            update field (field fieldPlace of document openName)
+            set newResult to content of result range of field fieldPlace of document openName
+          end try
+          set end of allFacts to my said(eachOne & " recalculated", newResult)
+        end repeat
       end if
+      close document openName saving no
     end tell
   end timeout
   return my joined(allFacts, character id 30)
 end run`,
+}
+const inPlace = (program: string, kind: string, opening: string, work: string): string => `${words}
+on run argv
+  set {sourcePath, copyPath, paperPath, fileKey} to items 1 thru 4 of argv
+  set allFacts to {}
+  with timeout of 3600 seconds
+    tell application id "${program}"
+      ${opening}
+      set myFile to ${kind} (my nameOf(sourcePath))
+      set end of allFacts to my said("opened as", name of myFile)
+      ${work}
+      set saved of myFile to false
+      save myFile
+      close ${kind} (my nameOf(sourcePath)) saving no
+    end tell
+  end timeout
+  return my joined(allFacts, character id 30)
+end run`
+const saveInPlace: Readonly<Partial<Record<Program, string>>> = {
+  Excel: inPlace(
+    'com.microsoft.Excel',
+    'workbook',
+    'open workbook workbook file name sourcePath update links do not update links add to mru false',
+    `set end of allFacts to my said("program version", version)
+      repeat with eachN from 1 to count of worksheets of myFile
+        calculate worksheet eachN of myFile
+      end repeat`,
+  ),
+  Word: inPlace(
+    'com.microsoft.Word',
+    'document',
+    'open file name sourcePath confirm conversions false add to recent files false',
+    'set end of allFacts to my said("program version", application version)',
+  ),
+}
+export function scriptFor(program: Program, savesInPlace: boolean): string {
+  const script = savesInPlace ? saveInPlace[program] : captureFile[program]
+  if (script === undefined) throw new Error('There is no script that lets ' + program + ' save in place')
+  return script
 }

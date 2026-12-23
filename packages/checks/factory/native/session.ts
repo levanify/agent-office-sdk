@@ -94,13 +94,17 @@ async function captureEach(
       say(why)
       continue
     }
-    const papers = store.papers(program, specimen.ending)
+    const papers = store.papers(program, specimen.ending, specimen.savesInPlace)
     closeOwn(desk, program, papers)
     store.lay(program, papers, bytes)
     const outcome = await capture(desk, {
       program,
       papers,
-      asked: { key: specimen.password ?? '', shown: shownIn(specimen) },
+      asked: {
+        key: specimen.password ?? '',
+        shown: shownIn(specimen),
+        savesInPlace: specimen.savesInPlace ?? false,
+      },
       limit: each,
       patience,
     })

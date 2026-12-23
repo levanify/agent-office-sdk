@@ -13,5 +13,7 @@ export type CardMove = Readonly<z.infer<typeof move>>
 const lane = giving({ id: id.nullable(), label: z.string(), count: z.int().nonnegative(), ids: z.array(id).readonly() })
 export const cardEdits = z.array(fieldChange).max(1_000).readonly()
 export type CardEdits = z.infer<typeof cardEdits>
-export const recordBoard = giving({ lanes: z.array(lane).readonly(), edits: cardEdits.optional() })
+export const recordBoard = giving({ lanes: z.array(lane).readonly(), edits: cardEdits.optional() }).describe(
+  'Preview, may change. A Contact table as lanes of cards.',
+)
 export type RecordBoard = Readonly<z.infer<typeof recordBoard>>

@@ -19,13 +19,14 @@ import { isThrough } from '../model/story.ts'
 import { sameTree, withoutIds } from '../model/tree.ts'
 import { cleanCopy } from './clean-copy.ts'
 import { corePart, coreProperties } from './core-properties.ts'
+import { endnotePlace, endnotesNote, withEndnotePlace } from './endnote-place.ts'
 import { closedLibrary } from './library-part.ts'
 import { withNamespaces } from './namespaces.ts'
 import { withOwnNumbers } from './own-numbers.ts'
 import { writeOwnPart } from './own-part.ts'
 import { numbersIn, type Counted, type PageOf } from './page-numbers.ts'
 import { pruned, reached } from './pruned-parts.ts'
-import { hasUnknownPages, withoutEarlyRefresh } from './refresh-marks.ts'
+import { hasUnknownPages, pagesNote, withoutEarlyRefresh } from './refresh-marks.ts'
 import { withWholeNumbers } from './whole-numbers.ts'
 import { withoutLooseNotes } from './loose-notes.ts'
 import { WrittenParts } from './written-parts.ts'
@@ -40,7 +41,7 @@ export interface WriteChoice extends Counted {
 export interface WrittenDocument {
   readonly bytes: Uint8Array
   readonly macros: boolean
-  readonly unknownPages: boolean
+  readonly notes: readonly string[]
   readonly unreadable: readonly string[]
 }
 const extensions: ReadonlyMap<string, string> = new Map([
@@ -103,13 +104,17 @@ export function writeDocument(
     if (doc.title !== doc.savedTitle) titled(written, doc.title)
   }
   const parts = written.all,
-    numbers = numbersIn(doc, counted)
+    numbers = numbersIn(doc, counted),
+    endnotes = endnotePlace(doc),
+    settings = doc.related('settings')
   const trees = new Map(
     [...parts].flatMap(([path]) => {
       const tree = doc.tree(path)
       return tree === undefined
         ? []
-        : [[path, marked(tree, marks, gone, doc.story(path) === undefined ? undefined : numbers)] as const]
+        : endnotes !== undefined && path === settings
+          ? [[path, withEndnotePlace(tree, endnotes)] as const]
+          : [[path, marked(tree, marks, gone, doc.story(path) === undefined ? undefined : numbers)] as const]
     }),
   )
   const clean = copy === 'clean' ? cleanCopy(doc, trees, { use: 'file', cut, title }) : undefined,
@@ -156,7 +161,7 @@ export function writeDocument(
   return {
     bytes: packed(kept, doc.main),
     macros: [...kept.keys()].some((p) => p.endsWith('vbaProject.bin')),
-    unknownPages,
+    notes: [...(unknownPages ? [pagesNote] : []), ...(endnotes?.mixed === true ? [endnotesNote] : [])],
     unreadable: clean?.unreadable ?? [],
   }
 }

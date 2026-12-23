@@ -6,7 +6,7 @@ import { fingerprint } from '../expanded/catalog.ts'
 import { sha } from './digest.ts'
 import type { Outcome, Papers } from './drive.ts'
 import { type OtherEnding, programs, type Program } from './programs.data.ts'
-import { captureFile } from './scripts.ts'
+import { scriptFor } from './scripts.ts'
 import type { Specimen } from './specimen.ts'
 
 const outcome = z.discriminatedUnion('kind', [
@@ -30,6 +30,9 @@ const capture = z.strictObject({
 export type Capture = z.infer<typeof capture>
 const untouched = new TextEncoder().encode('Office has not written this file yet')
 const writtenByOffice = (path: string): boolean => existsSync(path) && sha(readFileSync(path)) !== sha(untouched)
+
+const savedEnding = ({ program, ending, savesInPlace }: Specimen): string =>
+  savesInPlace === true && ending !== undefined ? ending : programs[program].ending
 
 export class Altered extends Error {}
 export class Busy extends Error {
@@ -58,12 +61,13 @@ export class Store {
   #stem(program: Program, name: string, input: string): string {
     return program.toLowerCase() + '-' + name + '-' + input.slice(0, 8)
   }
-  papers(program: Program, other?: OtherEnding): Papers {
+  papers(program: Program, other?: OtherEnding, savesInPlace = false): Papers {
     const stem = join(this.#folder, 'files', 'folder-check-1'),
-      { ending } = programs[program]
+      { ending } = programs[program],
+      source = stem + '.' + (other ?? ending)
     return {
-      source: stem + '.' + (other ?? ending),
-      saved: stem + '-saved.' + ending,
+      source,
+      saved: savesInPlace ? source : stem + '-saved.' + ending,
       printed: stem + '-' + ending + '.pdf',
     }
   }
@@ -77,13 +81,11 @@ export class Store {
     return join(this.#folder, 'kept', this.#stem(specimen.program, specimen.name, input) + ending)
   }
   keep(specimen: Specimen, input: string, papers: Papers, said: Outcome): Capture {
-    const { ending } = programs[specimen.program],
+    const wrote = writtenByOffice(papers.saved) && sha(readFileSync(papers.saved)) !== input,
       result: Outcome =
-        said.kind === 'saved' && !writtenByOffice(papers.saved)
-          ? { kind: 'refused', says: 'It answered without saving a copy' }
-          : said,
+        said.kind === 'saved' && !wrote ? { kind: 'refused', says: 'It answered without saving a copy' } : said,
       done = result.kind === 'saved',
-      savedAt = this.#kept(specimen, input, '-saved.' + ending),
+      savedAt = this.#kept(specimen, input, '-saved.' + savedEnding(specimen)),
       printedAt = this.#kept(specimen, input, '.pdf')
     if (done) {
       copyFileSync(papers.saved, savedAt)
@@ -93,7 +95,7 @@ export class Store {
       fixture: specimen.name,
       program: specimen.program,
       input,
-      script: fingerprint(captureFile[specimen.program]),
+      script: fingerprint(scriptFor(specimen.program, specimen.savesInPlace ?? false)),
       on: new Date().toISOString(),
       outcome: result,
       ...(done ? { saved: sha(readFileSync(savedAt)) } : {}),
@@ -110,13 +112,13 @@ export class Store {
     const one = this.found(specimen, input)
     return one !== undefined &&
       one.input === input &&
-      one.script === fingerprint(captureFile[specimen.program]) &&
+      one.script === fingerprint(scriptFor(specimen.program, specimen.savesInPlace ?? false)) &&
       ['saved', 'refused', 'dialog'].includes(one.outcome.kind)
       ? one
       : undefined
   }
   saved(specimen: Specimen, one: Capture): Uint8Array {
-    const bytes = readFileSync(this.#kept(specimen, one.input, '-saved.' + programs[specimen.program].ending))
+    const bytes = readFileSync(this.#kept(specimen, one.input, '-saved.' + savedEnding(specimen)))
     if (sha(bytes) !== one.saved) throw new Altered(specimen.name + ' was changed after Office saved it')
     return new Uint8Array(bytes)
   }

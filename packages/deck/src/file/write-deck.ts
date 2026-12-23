@@ -28,6 +28,7 @@ import { readReference, referencesIn, relationTypes, type PartRelation } from '.
 import { CleanCopy, cleanRoot } from '../model/clean-copy.ts'
 import { masterPath, withoutPreviews } from '../model/print-master.ts'
 import { slideFieldValues, numberedTree } from '../model/slide-numbers.ts'
+import { undrawnDiagrams } from './undrawn-diagrams.ts'
 import { ownSettings, ownText, ownTree } from './own-data.ts'
 import { contentTypes, mainTree, rootPart, slideNumbers, targetsOf } from '../model/main-part.ts'
 import { saysSame } from './read-deck.ts'
@@ -39,6 +40,10 @@ export interface WriteChoice {
   readonly title?: string | undefined
 }
 
+interface Composed {
+  readonly parts: ReadonlyMap<string, Part>
+  readonly notes: readonly string[]
+}
 function withFits(tree: Element, fits: readonly TextFit[]): Element {
   return fits.reduce(
     (now, { shape, scale, position }) =>
@@ -73,7 +78,7 @@ function handoutPart(part: Part): Part {
     kept = withoutPreviews(tree)
   return kept === tree ? part : withTree(part, kept)
 }
-function composed(deck: DeckReader, choice: WriteChoice): ReadonlyMap<string, Part> {
+function composed(deck: DeckReader, choice: WriteChoice): Composed {
   const copy = new CleanCopy(deck, choice.cut),
     made = new Map<string, Part>(),
     written = new Map<string, Part>(),
@@ -128,7 +133,7 @@ function composed(deck: DeckReader, choice: WriteChoice): ReadonlyMap<string, Pa
       const part = deck.part(path)
       if (part?.loose === true && !written.has(path)) written.set(path, part)
     }
-  return written
+  return { parts: written, notes: clean ? undrawnDiagrams(deck, copy, written) : [] }
 }
 function ownParts(
   deck: DeckReader,
@@ -314,8 +319,12 @@ function withoutOldTitles(
       ])
 }
 
-export function writeDeck(deck: DeckReader, choice: WriteChoice = { copy: 'full' }): { readonly bytes: Uint8Array } {
-  const parts = composed(deck, choice),
+export interface WrittenDeck {
+  readonly bytes: Uint8Array
+  readonly notes: readonly string[]
+}
+export function writeDeck(deck: DeckReader, choice: WriteChoice = { copy: 'full' }): WrittenDeck {
+  const { parts, notes } = composed(deck, choice),
     files = new Map<string, Uint8Array>()
   for (const path of [...parts.keys()].sort()) {
     const part = parts.get(path)
@@ -327,5 +336,8 @@ export function writeDeck(deck: DeckReader, choice: WriteChoice = { copy: 'full'
     else if (relations.length > 0) files.set(relationsPath(path), bytesOfText(writeXml(relationsTree(path, relations))))
   }
   files.set(contentTypes, declaredTypes(deck, parts, [...files.keys()]))
-  return { bytes: new OfficePackage(choice.copy === 'full' ? withoutOldTitles(files, deck, parts) : files).save() }
+  return {
+    bytes: new OfficePackage(choice.copy === 'full' ? withoutOldTitles(files, deck, parts) : files).save(),
+    notes,
+  }
 }

@@ -1,5 +1,6 @@
 import type { PlainElement } from '../../src/engines/plain-xml.ts'
 import { chartFacts } from './chart-facts.ts'
+import { diagramFacts } from './motion-facts.ts'
 import {
   attribute,
   child,
@@ -204,6 +205,7 @@ export function documentFacts(bytes: Uint8Array): Facts {
       ),
     )
   }
+  if (body !== undefined) diagramFacts(noted, 'document', file, main, body)
   noted.say(
     'subject marks',
     textOr(
