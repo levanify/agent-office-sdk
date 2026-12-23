@@ -10,7 +10,7 @@ Prove this with inert binary sentinels, a nonstandard project location, a linked
 
 ## SH-73 · An untouched workbook leaves as it came
 
-A workbook that nobody changed here downloads as the exact bytes that were uploaded, also after it was stored and opened again. A frozen pane that starts at a hidden row or column, and columns under a closed outline group, are ordinary content and no reason to write the sheet again. A signature on such a workbook stays, because nothing under it changed. Hiding, showing, inserting or removing rows and columns, and changing the panes, still moves the pane to the first visible cell.
+A workbook that nobody changed here downloads as the exact bytes that were uploaded, also after it was stored and opened again. The server adds only the mark by which it knows a returning copy, so every other part is still the same. A frozen pane that starts at a hidden row or column, and columns under a closed outline group, are ordinary content and no reason to write the sheet again. A signature on such a workbook stays, because nothing under it changed. Hiding, showing, inserting or removing rows and columns, and changing the panes, still moves the pane to the first visible cell.
 
 ## SH-73 · A missing sheet is never an empty sheet
 
