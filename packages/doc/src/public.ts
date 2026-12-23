@@ -244,4 +244,4 @@ export const documents = {
   openProtected: (bytes: Uint8Array, name: string, host: SessionHost, protection: FileProtection) =>
     factory().openProtected(bytes, name, host, protection),
 } as const
-export { recipientCopies, type Recipient, type RecipientCopy } from './sdk/recipient-copies.ts'
+export { mergeProblem, recipientCopies, type Recipient, type RecipientCopy } from './sdk/recipient-copies.ts'
