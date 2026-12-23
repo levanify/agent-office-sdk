@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { ChooseFiles, Part, Press, saveFile, usePart } from '@office/draw/editor'
+import { ChooseFiles, Part, Press, saveFile, usePart, useRead } from '@office/draw/editor'
 import { embeddedObject, objectFile } from '../model/embedded-object.ts'
 import { shapesOn } from '../model/shapes.ts'
 import type { DeckView } from './deck-view.ts'
@@ -31,14 +31,16 @@ const nameOf = (file: string): string =>
 export function ObjectPanel({ view }: Open): ReactNode {
   const look = usePart(view.followers, 'state', () => view.look)
   const [sending, setSending] = useState(false)
-  const slide = view.entry
-  if (!look.canEdit || !view.can('setObject') || slide === undefined || look.chosenSlides !== 1) return null
-  const [only, another] = look.shapes,
-    shape =
-      only === undefined || another !== undefined
+  const slide = view.entry,
+    [only, another] = look.shapes
+  const { shape, object } = useRead(view.host, ({ reader }) => {
+    const shape =
+      only === undefined || another !== undefined || slide === undefined
         ? undefined
-        : shapesOn(view.deck.tree(slide.path)).find((s) => s.id === only.id),
-    object = shape === undefined ? undefined : embeddedObject(view.deck, shape.element)
+        : shapesOn(reader.tree(slide.path)).find((s) => s.id === only.id)
+    return { shape, object: shape === undefined ? undefined : embeddedObject(reader, shape.element) }
+  })
+  if (!look.canEdit || !view.can('setObject') || slide === undefined || look.chosenSlides !== 1) return null
   if (only !== undefined && object === undefined) return null
   const send = (file: File, embeds: boolean, use: (upload: string) => void): void => {
     setSending(true)
@@ -74,7 +76,7 @@ export function ObjectPanel({ view }: Open): ReactNode {
       </Part>
     )
   const { file, bytes } = object,
-    at = view.addressOf(only.id)
+    at = look.slide + '/' + only.id
   return (
     <Part title="Embedded file">
       <p>

@@ -19,7 +19,7 @@ export function MoviePanel({ view }: Open): ReactNode {
     [speed, setSpeed] = useState('30'),
     [still, setStill] = useState('5'),
     [state, update] = useState<MovieState>({ step: 'idle', said: '' }),
-    [job] = useState(() => movieJob(view, update))
+    [{ mount, start: begin, cancel }] = useState(() => movieJob(view, update))
   const seconds = Number(still),
     fits = still.trim() !== '' && Number.isInteger(seconds) && seconds >= 1 && seconds <= 60
   const about = usePartOfFile(view.host, ({ reader }) => {
@@ -35,28 +35,26 @@ export function MoviePanel({ view }: Open): ReactNode {
       framesPerSecond: speeds.find((s) => s.value === speed)?.speed ?? 30,
       stillSeconds: seconds,
     }
-    job.start(choice)
+    begin(choice)
   }
   return (
     <Part title="Movie">
-      <div ref={job.mount}>
-        <Chosen says="Movie size" value={size} options={lines} onChoose={setSize} />
-        <Chosen says="Movie speed" value={speed} options={speeds} onChoose={setSpeed} />
-        <Entry says="Seconds for slides without a time" kind="number" value={still} onChange={setStill} />
-        <p>{fits ? length : 'Choose 1 to 60 whole seconds'}</p>
-        <p>The movie is made in this browser. An agent cannot make one.</p>
-        {waits === '0' ? null : <p>Clips and paths that wait for a click stay still in the movie.</p>}
-        {state.step === 'working' ? (
-          <>
-            <progress aria-label="Movie progress" value={state.share} max={1} />
-            <Press says="Stop the movie" onPress={job.cancel} />
-          </>
-        ) : (
-          <Press says="Save as a movie" off={!fits} onPress={start} />
-        )}
-        <p role="status" aria-label="Movie status">
-          {state.step === 'idle' ? state.said : ''}
-        </p>
+      <Chosen says="Movie size" value={size} options={lines} onChoose={setSize} />
+      <Chosen says="Movie speed" value={speed} options={speeds} onChoose={setSpeed} />
+      <Entry says="Seconds for slides without a time" kind="number" value={still} onChange={setStill} />
+      <p>{fits ? length : 'Choose 1 to 60 whole seconds'}</p>
+      <p>The movie is made in this browser. An agent cannot make one.</p>
+      {waits === '0' ? null : <p>Clips and paths that wait for a click stay still in the movie.</p>}
+      {state.step === 'working' ? (
+        <>
+          <progress aria-label="Movie progress" value={state.share} max={1} />
+          <Press says="Stop the movie" onPress={cancel} />
+        </>
+      ) : (
+        <Press says="Save as a movie" off={!fits} onPress={start} />
+      )}
+      <div ref={mount} role="status" aria-label="Movie status">
+        {state.step === 'idle' ? state.said : ''}
       </div>
     </Part>
   )

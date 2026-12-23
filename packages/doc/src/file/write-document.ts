@@ -17,7 +17,7 @@ import { withMarks, type Mark } from '../model/marks.ts'
 import { relationTypes, treeIn, type Part } from '../model/parts.ts'
 import { isThrough } from '../model/story.ts'
 import { sameTree, withoutIds } from '../model/tree.ts'
-import { cleanParts } from './clean-copy.ts'
+import { cleanCopy } from './clean-copy.ts'
 import { corePart, coreProperties } from './core-properties.ts'
 import { closedLibrary } from './library-part.ts'
 import { withNamespaces } from './namespaces.ts'
@@ -41,6 +41,7 @@ export interface WrittenDocument {
   readonly bytes: Uint8Array
   readonly macros: boolean
   readonly unknownPages: boolean
+  readonly unreadable: readonly string[]
 }
 const extensions: ReadonlyMap<string, string> = new Map([
   ['rels', 'application/vnd.openxmlformats-package.relationships+xml'],
@@ -111,15 +112,15 @@ export function writeDocument(
         : [[path, marked(tree, marks, gone, doc.story(path) === undefined ? undefined : numbers)] as const]
     }),
   )
-  const ready =
-    copy === 'clean'
-      ? cleanParts(doc, trees, 'file', cut, title)
-      : new Map(
-          [...parts].map(([path, part]): readonly [string, Part] => {
-            const tree = trees.get(path)
-            return [path, tree === undefined ? part : { ...part, content: { kind: 'tree', tree } }]
-          }),
-        )
+  const clean = copy === 'clean' ? cleanCopy(doc, trees, { use: 'file', cut, title }) : undefined,
+    ready =
+      clean?.parts ??
+      new Map(
+        [...parts].map(([path, part]): readonly [string, Part] => {
+          const tree = trees.get(path)
+          return [path, tree === undefined ? part : { ...part, content: { kind: 'tree', tree } }]
+        }),
+      )
   const numbered = withWholeNumbers(
     withoutLooseNotes(
       doc,
@@ -156,6 +157,7 @@ export function writeDocument(
     bytes: packed(kept, doc.main),
     macros: [...kept.keys()].some((p) => p.endsWith('vbaProject.bin')),
     unknownPages,
+    unreadable: clean?.unreadable ?? [],
   }
 }
 function marked(
@@ -184,6 +186,7 @@ function titled(parts: WrittenParts, title: string): void {
   }
   const next = element('dc:title', {}, [title])
   parts.rewrite(path, (root) => {
+    if (root === undefined) return coreProperties(title)
     const old = child(root, 'dc:title')
     return old === undefined
       ? {

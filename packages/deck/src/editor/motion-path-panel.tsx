@@ -23,8 +23,8 @@ export function PathPanel(props: RouteEditor): ReactNode {
     paths
       .filter((p) => p.id !== omit)
       .map((p) => ({
-        at: view.addressOf(p.id),
-        trigger: view.addressOf(p.trigger),
+        at: slide + '/' + p.id,
+        trigger: slide + '/' + p.trigger,
         durationMs: p.durationMs,
         points: [...p.points],
       }))
@@ -49,7 +49,7 @@ export function PathPanel(props: RouteEditor): ReactNode {
       <RouteFields
         key={JSON.stringify([slide, id, active])}
         initialPath={active}
-        source={view.addressOf(id)}
+        source={slide + '/' + id}
         triggers={choices.filter((c) => triggers.includes(c.value))}
         save={(p) => {
           replace([...others(id), p])

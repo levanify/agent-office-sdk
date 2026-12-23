@@ -1,6 +1,7 @@
 import { attribute, child, element, type Element } from '@office/ooxml'
 import { Calculation } from '../model/workbook.ts'
 import { badOds } from './ods-package.ts'
+import { plainNumber } from './ods-words.ts'
 
 const plain = { loops: false, loopCount: 100, loopChange: 0.001, precisionAsShown: false } as const
 export function odsCalculation(now: Calculation, hasPatterns: boolean): readonly Element[] {
@@ -44,7 +45,7 @@ export function readOdsCalculation(body: Element, before: Calculation): Calculat
     loopChange: amount(
       attribute(loops, 'table:maximum-difference'),
       plain.loopChange,
-      /^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/,
+      plainNumber,
       0,
       Number.MAX_VALUE,
     ),

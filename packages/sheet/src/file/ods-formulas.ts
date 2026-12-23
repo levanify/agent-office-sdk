@@ -7,6 +7,7 @@ import type { ErrorCode, Formula } from '../model/cell.ts'
 import { whyBadName } from '../model/defined-name.ts'
 import type { DefinedName, WorkbookReader } from '../model/workbook.ts'
 import { renamedFunctions, sharedFunctions, vendorFunctions } from './ods-functions.data.ts'
+import { renameCalls } from './ods-words.ts'
 
 const vendor = 'COM.MICROSOFT.'
 const fromOpen: ReadonlyMap<string, string> = new Map([...renamedFunctions].map(([own, open]) => [open, own]))
@@ -76,11 +77,6 @@ function tokens(text: string): readonly Token[] {
     throw e
   }
 }
-function ownNames(piece: string): string | undefined {
-  const called = /([A-Za-z_][\w.]*)(?=\s*\()/g,
-    isKnown = [...piece.matchAll(called)].every(([name]) => ownFunction(name.toUpperCase()) !== undefined)
-  return isKnown ? piece.replaceAll(called, (name) => ownFunction(name.toUpperCase()) ?? name) : undefined
-}
 const openErrors: ReadonlySet<ErrorCode> = new Set(['#DIV/0!', '#N/A', '#NAME?', '#NULL!', '#NUM!', '#REF!', '#VALUE!'])
 export const openError = (error: ErrorCode): string | undefined => (openErrors.has(error) ? `of:=${error}` : undefined)
 export const fromOpenError = (input: string): ErrorCode | undefined =>
@@ -105,7 +101,7 @@ export function fromOpenFormula(
     } else if (piece.startsWith('"')) source += piece
     else {
       if (/[!,{}']/u.test(piece)) return undefined
-      const named = ownNames(piece)
+      const named = renameCalls(piece, (name) => ownFunction(name.toUpperCase()))
       if (named === undefined) return undefined
       source += named.replaceAll(';', ',')
     }

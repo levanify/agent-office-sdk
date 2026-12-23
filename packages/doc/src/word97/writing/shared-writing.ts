@@ -1,4 +1,4 @@
-import { canonicalXml, readXml, type Element, type OfficePackage } from '@office/ooxml'
+import { canonicalXml, readIfWhole, type Element, type OfficePackage } from '@office/ooxml'
 import { Formatting } from '../../model/formatting.ts'
 import type { Losses } from '../losses.ts'
 import { Bytes } from './bytes.ts'
@@ -56,7 +56,7 @@ export class Parts {
     if (path === undefined) return undefined
     if (!this.#trees.has(path)) {
       const text = this.#pack.text(path)
-      this.#trees.set(path, text === undefined ? undefined : readXml(canonicalXml(text)))
+      this.#trees.set(path, text === undefined ? undefined : readIfWhole(canonicalXml(text)))
     }
     return this.#trees.get(path)
   }

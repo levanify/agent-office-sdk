@@ -39,7 +39,9 @@ async function isAsSeen(work: Work, held: HeldFile, seen: number): Promise<boole
 export const restore = (): Carried =>
   carry(actions.restore, {
     wants: (input: Input) =>
-      input.id.startsWith('a_') ? [{ artifact: input.id, branch: 'main', how: 'save' as const }] : [],
+      input.id.startsWith('a_') && input.revision !== undefined
+        ? [{ artifact: input.id, branch: 'main', how: 'save' as const }]
+        : [],
     run: async (work, call, input) => {
       if (input.id.startsWith('f_')) {
         const its = await work.tx.one(folder.one, { id: input.id })
@@ -49,17 +51,21 @@ export const restore = (): Carried =>
             ? outOfBin(work, call, its.workspace_id, its.id)
             : refuse('invalid', 'This folder is not in the bin')
       }
+      const to = input.revision
+      if (to === undefined) {
+        const about = await work.about(input.id)
+        if (isRefusal(about)) return about
+        return about.row.gone
+          ? outOfBin(work, call, about.row.workspace_id, about.row.id)
+          : (needs(about.role, 'editor') ??
+              refuse('invalid', 'This file is not in the bin. Name the "revision" to go back to'))
+      }
       const opened = work.file(input.id, 'main', 'save')
       if (isRefusal(opened)) return opened
       const { row, held, role } = opened
-      if (row.gone)
-        return input.revision === undefined
-          ? outOfBin(work, call, row.workspace_id, row.id)
-          : refuse('deleted', 'Bring the file back from the bin first, without "revision"')
-      const no = needs(role, 'editor'),
-        to = input.revision
+      if (row.gone) return refuse('deleted', 'Bring the file back from the bin first, without "revision"')
+      const no = needs(role, 'editor')
       if (no !== undefined || role === undefined) return no ?? notThere()
-      if (to === undefined) return refuse('invalid', 'This file is not in the bin. Name the "revision" to go back to')
       if (!(await isAsSeen(work, held, input.baseRevision)))
         return refuse('changed_since', `The file is at version ${held.revision} now. Look at what has changed first`)
       if (to >= held.revision) return refuse('invalid', `The file is at version ${held.revision}. Name an earlier one`)

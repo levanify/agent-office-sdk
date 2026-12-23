@@ -20,10 +20,18 @@ export interface Guard {
 
 export class OpenArtifact<Reader, Writer extends Reader> {
   readonly #type: ArtifactType<string, Reader, Writer>
-  #state: Writer
+  #open: Writer | undefined
   constructor(type: ArtifactType<string, Reader, Writer>, snapshot: Uint8Array) {
     this.#type = type
-    this.#state = type.open(snapshot)
+    this.#open = type.open(snapshot)
+  }
+  get #state(): Writer {
+    if (this.#open === undefined) throw new Error('This file is closed')
+    return this.#open
+  }
+  close(): void {
+    if (this.#open !== undefined) this.#type.close?.(this.#open)
+    this.#open = undefined
   }
   get type(): string {
     return this.#type.name

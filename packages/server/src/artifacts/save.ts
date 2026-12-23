@@ -23,7 +23,7 @@ import { type Decided } from '../store/review-item.ts'
 import { workspace } from '../store/workspace.ts'
 import { freshId } from '../store/together/transaction.ts'
 import { limits } from '../access/limits.data.ts'
-import { nameOfFile, packed, type HeldFile } from './held.ts'
+import { nameOfFile, written, type HeldFile } from './held.ts'
 import { type About, type Opened, type Work } from './keeper.ts'
 import type { BoundEditor } from './bound-editor.ts'
 import { keepLinks } from './links.ts'
@@ -156,7 +156,8 @@ async function write(
     says: UserText.parse(worded(plan.says)),
     recorded,
   }
-  work.did(held, change)
+  const { bytes, weight } = written(recorded)
+  work.did(held, change, weight)
   await work.tx.tell(changes.add, {
     artifact: row.id,
     branch: held.key.branch,
@@ -171,7 +172,7 @@ async function write(
     says: change.says,
     at: change.at,
     moved: recorded.moved,
-    recorded: packed(recorded),
+    recorded: bytes,
     relied: plan.relied === undefined ? null : JSON.stringify(plan.relied),
     decided: plan.decided === undefined ? null : JSON.stringify(plan.decided),
     edited: recorded.edits.length > 0,
