@@ -47,9 +47,9 @@ export function ApprovalQuestion(): ReactNode {
     <ToAnswer
       key={asked.ids}
       ids={asked.ids}
-      onAnswered={(yes, changes) => {
+      onAnswered={(yes) => {
         connection.answered(asked.ids)
-        if (yes) asked.after(changes)
+        if (yes) asked.after()
         else asked.left()
       }}
     />
@@ -60,7 +60,7 @@ function ToAnswer({
   onAnswered,
 }: {
   readonly ids: string
-  readonly onAnswered: (yes: boolean, changes?: readonly string[]) => void
+  readonly onAnswered: (yes: boolean) => void
 }): ReactNode {
   const { approvals, decide } = useConnection(),
     now = useStore(approvals.of(ids)),
@@ -68,7 +68,8 @@ function ToAnswer({
   const waiting = now.state === 'ready' ? now.value.flatMap((shown) => (isWaiting(shown) ? [shown.id] : [])) : []
   const answer = (yes: boolean): void => {
     work.run(async () => {
-      onAnswered(yes, await decide(waiting, yes))
+      await decide(waiting, yes)
+      onAnswered(yes)
     })
   }
   return (

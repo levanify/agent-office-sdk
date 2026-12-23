@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { Failure } from '../connection/failure.ts'
 import { report } from '../connection/failure.ts'
 import type { Entry, Outcome } from '../connection/library.ts'
-import type { AskToOpen } from '../connection/wire.ts'
+import type { AskToOpen } from '../connection/locked-files.ts'
 import { useConnection } from '../hooks/use-office.ts'
 
 export interface Sending {
