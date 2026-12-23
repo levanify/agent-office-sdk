@@ -7,6 +7,7 @@ const candidates: ReadonlySet<string> = new Set([
   'SH-53',
   'SH-54',
   'SH-56',
+  'SH-70',
   'SH-77',
   'SL-54',
   'SL-60',
