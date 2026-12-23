@@ -91,14 +91,30 @@ To let others in, put a web server with a certificate in front, such as Caddy or
 
 The server keeps the files that people work on in its memory. It lets go of the ones that nobody uses, and opens them again from the database when somebody needs them. No saved change is lost by that.
 
-MEASURED
+**Give the server 4 GB, and the two processes that read and write Office files 2 GB each.** `compose.yaml` holds the two processes to 2 GB each and sets no limit for the server. Plan for a computer with 10 GB or more.
 
+The largest workbook that can be changed is about one of these. A workbook with some of each has room for less of each:
+
+- 1.5 million cells with numbers
+- 240,000 simple formulas, with half as many numbers beside them
+- 1 million cells with short texts of their own
+
+| Memory of the server | Largest workbook that can be changed | Workbooks of that size open at once |
+| --- | --- | --- |
+| 2 GB | 1.2 million numbers (calculated) | 1 (calculated) |
+| 4 GB | 1.5 million numbers (measured) | 3, and 2 for one organisation (calculated) |
+| 8 GB | the same (calculated) | 6, and 4 for one organisation (calculated) |
+| 16 GB | the same (calculated) | 12, and 9 for one organisation (calculated) |
+
+More memory does not make the largest workbook larger, because one process with 2 GB has to write it as an Excel file. It lets more large files be open at once.
+
+- **A larger workbook** can be read, and people who may edit it can download it as it was uploaded. It cannot be changed, shared or moved, and a new Excel copy of it can fail. To show it to others, put it into a workspace that is shared already. To change it, split it into smaller files. Formulas in it that use today's date keep their last result.
 - **Opening or changing a very large file pauses everybody on that server for a moment,** because one process holds all open files. If you need such files every day, give them a server of their own.
-- **"Not enough free memory at the moment"** means that the memory of another large file is not free yet. This can take some minutes after somebody closed a very large file. The browser keeps what was typed and tries again by itself.
-- **A file that is too large to change** can still be read and downloaded. Split it, or give the server more memory. Formulas in it that use today's date keep their last result.
+- **When more large files are in use than fit,** people wait for each other. MEASURED After about a minute the server says "Not enough free memory at the moment". The browser keeps what was typed and tries again by itself.
 - **One organisation gets at most three quarters** of the memory for files, so that another one can always work.
+- **On a busy computer the upload of a very large file can take longer than the minute it may take.** Try it again.
 
-Without a limit for the container, the server uses at most about 60% of the computer's memory while it opens a file. With `mem_limit` it uses at most about 90% of that limit. The two processes that read and write Office files need up to 2 GB each, besides that.
+Without a limit for the container, the server uses at most about 60% of the computer's memory while it opens a file. With `mem_limit` it uses at most about 90% of that limit.
 
 ### Settings for previews
 
