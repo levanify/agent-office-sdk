@@ -90,11 +90,12 @@ export interface EntrySize {
   readonly name: string
   readonly isSqueezed: boolean
   readonly size: number
+  readonly data: Uint8Array
 }
 export function sizesIn(zip: Uint8Array): readonly EntrySize[] | undefined {
-  return entriesOf(zip)?.map(({ name, central }) => {
+  return entriesOf(zip)?.map(({ name, central, data }) => {
     const view = viewOf(central)
-    return { name, isSqueezed: view.getUint16(10, true) !== 0, size: view.getUint32(24, true) }
+    return { name, isSqueezed: view.getUint16(10, true) !== 0, size: view.getUint32(24, true), data }
   })
 }
 export function listedIn(zip: Uint8Array): readonly string[] | undefined {

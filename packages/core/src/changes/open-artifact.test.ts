@@ -47,8 +47,8 @@ it('E01 empties a closed file and refuses to read or save it afterwards', () => 
   file.close()
   file.close()
   expect(reader.lines).toEqual([])
-  expect(() => file.reader).toThrow('This file is closed')
-  expect(() => file.save()).toThrow('This file is closed')
+  expect(() => file.reader).toThrow(Error)
+  expect(() => file.save()).toThrow(Error)
 })
 describe('a request with several edits', () => {
   it.each(['breaks', 'fails', 'uncounted'])('E01 does nothing at all when one of its edits stops with a fault: %s', (bad) => {

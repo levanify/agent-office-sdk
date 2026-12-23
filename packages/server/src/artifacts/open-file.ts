@@ -355,7 +355,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
     wentIn: type.wentIn ?? (() => undefined),
     trail: type.trail ?? (() => (at: Place) => ({ at, hasMoved: false })),
     open,
-    weighs: (snapshot: Uint8Array) => weightOf(snapshot, type.grows),
+    weighs: type.weighs ?? weightOf,
     edits: type.core.edits.map((e) => ({
       name: e.name,
       version: e.version,

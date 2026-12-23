@@ -1,3 +1,4 @@
+import { closingFor, type Closing } from './closing.ts'
 import {
   atLeast,
   contractVersion,
@@ -99,8 +100,8 @@ export class Connection {
   say(message: FromServer): void {
     if (!this.#closed) this.#line.send(JSON.stringify(message))
   }
-  close(why: Extract<FromServer, { readonly kind: 'closed' }>['why'], tooLarge = false): void {
-    this.say({ kind: 'closed', why, ...(tooLarge ? { tooLarge } : {}) })
+  close(closing: Closing): void {
+    this.say({ kind: 'closed', ...closing })
     this.end()
   }
   end(lastHeard = this.#rooms.now): void {
@@ -148,7 +149,7 @@ export class Connection {
   async #watch(ticket: string): Promise<void> {
     const key = await this.#take(ticket)
     if (key === undefined) {
-      this.close('no_access')
+      this.close({ why: 'no_access' })
       return
     }
     this.#watcher = this.#rooms.watcher(key, {
@@ -159,7 +160,7 @@ export class Connection {
         this.say({ kind: 'files', workspaces })
       },
       ended: () => {
-        this.close('no_access')
+        this.close({ why: 'no_access' })
       },
     })
     await this.#watcher.look(this.#rooms.now)
@@ -173,7 +174,7 @@ export class Connection {
   async #hello(message: Extract<FromBrowser, { readonly kind: 'hello' }>): Promise<void> {
     const key = await this.#take(message.ticket)
     if (key === undefined) {
-      this.close('no_access')
+      this.close({ why: 'no_access' })
       return
     }
     const entering = this.#enter(key, message.id, message.draft ?? 'main', message.revision, message.connection)
@@ -266,14 +267,7 @@ export class Connection {
     if (isRefusal(no)) this.#shut(no)
   }
   #shut(no: Refusal): void {
-    this.close(
-      ['moved', 'again', 'took_too_long'].includes(no.refused)
-        ? 'maintenance'
-        : no.refused === 'deleted'
-          ? 'deleted'
-          : 'no_access',
-      no.refused === 'too_large',
-    )
+    this.close(closingFor(no))
   }
   #welcome(opened: Opened, missed: readonly Change[] | undefined): void {
     const { here } = this,
@@ -344,7 +338,7 @@ export class Connection {
       recorded = file.changeFor(change.recorded, role)
     if (turn !== undefined) this.#turns.delete(change.changeId)
     if (recorded === 'open it again') {
-      this.close('restored')
+      this.close({ why: 'restored' })
       return
     }
     this.#revision = change.revision

@@ -1,4 +1,3 @@
-import type { Grows } from './file-weight.ts'
 import type { Navigation, Viewport } from '@office/pdf'
 import type {
   DelimitedInput,
@@ -263,7 +262,7 @@ interface ArtifactProvider<Reader, Writer extends Reader> {
   readonly pdfBates?: (reader: Reader) => readonly string[]
   readonly pdfViewport?: (reader: Reader, request: Navigation) => Viewport | Refusal
   readonly clientSnapshot?: (reader: Reader, role: Role) => Uint8Array
-  readonly grows?: Grows
+  readonly weighs?: (snapshot: Uint8Array) => number
   readonly snapshotFor: (
     reader: Reader,
     role: Role,

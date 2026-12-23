@@ -36,7 +36,7 @@ export class FileHistory {
       missing = await this.between(tx, key, from.revision, revision),
       weight = type.weighs(bytes),
       admitted = this.#open.admit(
-        key.organisation,
+        key,
         missing.reduce((sum, change) => sum + change.weight, weight),
       )
     if (admitted instanceof NeedsRoom) throw admitted

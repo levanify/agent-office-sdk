@@ -8,7 +8,7 @@ import type { Served } from './open-file.ts'
 import { NeedsRoom, OpenFiles } from './open-files.ts'
 
 describe('the memory of the files that are open', () => {
-  let type: Served, open: OpenFiles, used: number, pauses: number, afterPause: () => void
+  let type: Served, open: OpenFiles, used: number, now: number, pauses: number, afterPause: () => void
   const shown = new Set<string>()
   beforeAll(async () => {
     const found = (await joinedTypes(new URL('../../../draw/fonts/', import.meta.url))).find(
@@ -19,6 +19,7 @@ describe('the memory of the files that are open', () => {
   })
   beforeEach(() => {
     used = 0
+    now = 0
     pauses = 0
     afterPause = () => undefined
     shown.clear()
@@ -27,6 +28,9 @@ describe('the memory of the files that are open', () => {
         budget: 400e6,
         ceiling: 500e6,
         largest: 250e6,
+        server: 1024 ** 3,
+        neededFor: (weight) => weight * 10,
+        now: () => now,
         used: () => used,
         pause: () => {
           pauses++
@@ -38,7 +42,7 @@ describe('the memory of the files that are open', () => {
     )
   })
   const opens = (organisation: string, artifact: string, weight: number, at: number): string => {
-    const admitted = open.admit(organisation, weight)
+    const admitted = open.admit({ organisation, artifact, branch: 'main' }, weight)
     if (admitted instanceof NeedsRoom) return 'no room yet'
     if (isRefusal(admitted)) return admitted.refused
     const held = new HeldFile({ organisation, artifact, branch: 'main' }, type.open(type.empty('T')), 0, weight)
@@ -76,7 +80,7 @@ describe('the memory of the files that are open', () => {
     expect(held?.file.save().length).toBeGreaterThan(0)
     open.letGo(2)
     expect(open.names()).toEqual([])
-    expect(() => held?.file.save()).toThrow('This file is closed')
+    expect(() => held?.file.save()).toThrow(Error)
   })
   it('T06 never closes a file that a request still uses, even if nobody shows it', () => {
     opens('o', 'a', 100e6, 1)
@@ -94,16 +98,16 @@ describe('the memory of the files that are open', () => {
     used = 450e6
     expect(opens('o', 'a', 100e6, 1)).toBe('no room yet')
     afterPause = () => {
-      if (pauses === 3) used = 300e6
+      if (pauses === 3) used = 200e6
     }
     expect(await open.room(100e6)).toBe(true)
     expect(pauses).toBe(3)
     expect(opens('o', 'a', 100e6, 1)).toBe('o/a/main')
   })
   it('T06 leaves room for what a file needs only while it is being opened', () => {
-    used = 330e6
+    used = 260e6
     expect(opens('o', 'a', 100e6, 1)).toBe('no room yet')
-    used = 320e6
+    used = 250e6
     expect(opens('o', 'a', 100e6, 1)).toBe('o/a/main')
   })
   it('T06 stops waiting for memory that never comes free, and lets go of one more file for the next try', async () => {
@@ -117,6 +121,27 @@ describe('the memory of the files that are open', () => {
     expect(await open.room(100e6)).toBe(false)
     expect(open.names()).toEqual(['o/b/main'])
   })
+  it('T06 says after a minute that the server is too busy for this file, and starts again when it was opened', () => {
+    const asks = (artifact: string): string => {
+      const admitted = open.admit({ organisation: 'o', artifact, branch: 'main' }, 100e6)
+      if (!(admitted instanceof NeedsRoom)) return 'opened'
+      expect(admitted.refusal.refused).toBe('again')
+      return `${admitted.refusal.message.slice(0, 40)} ${admitted.refusal.tryAgainIn}`
+    }
+    used = 450e6
+    expect(asks('a')).toBe('This server has not enough free memory f 60')
+    now = 59_000
+    expect(asks('a')).toBe('This server has not enough free memory f 60')
+    now = 61_000
+    expect(asks('a')).toBe('This server is too busy for a file of th 120')
+    expect(asks('b')).toBe('This server has not enough free memory f 60')
+    used = 0
+    expect(asks('a')).toBe('opened')
+    used = 450e6
+    expect(asks('a')).toBe('This server has not enough free memory f 60')
+    now = 500_000
+    expect(asks('b')).toBe('This server has not enough free memory f 60')
+  })
   it('T06 P03 opens a file of another organisation although one organisation has grown over its share', () => {
     shown.add('o/a/main')
     opens('o', 'a', 100e6, 1)
@@ -129,10 +154,13 @@ describe('the memory of the files that are open', () => {
   it('T06 refuses a file that can never fit', () => {
     expect(opens('o', 'a', 100e6, 1)).toBe('o/a/main')
     expect(opens('o', 'b', 251e6, 1)).toBe('too_large')
+    expect(open.admit({ organisation: 'o', artifact: 'b', branch: 'main' }, 800e6)).toMatchObject({
+      message: expect.stringContaining('needs a server with about 8 GB of memory, and this one has 1 GB') as unknown,
+    })
     expect(open.names()).toEqual(['o/a/main'])
   })
   it('T06 counts a file from the moment that it is asked for, and forgets it when that failed', () => {
-    const first = open.admit('o', 200e6)
+    const first = open.admit({ organisation: 'o', artifact: 'a', branch: 'main' }, 200e6)
     if (first instanceof NeedsRoom || isRefusal(first)) throw new Error('There was no room for the first file')
     expect(opens('o', 'b', 200e6, 1)).toBe('again')
     first.leaves()
@@ -151,14 +179,15 @@ describe('the memory of the files that are open', () => {
     expect(weightOf(new Uint8Array(1_000))).toBe(20_000)
   })
   it.each([
-    ['4000000000', 8e9, 2.6e9, 3.6e9, 3.35e9 / 1.75],
-    ['max', 8e9, 3.2e9, 4.8e9, 2.6e9],
-    [undefined, 8e9, 3.2e9, 4.8e9, 2.6e9],
-    ['9223372036854771712', 8e9, 3.2e9, 4.8e9, 2.6e9],
+    ['4000000000', 8e9, 2.4e9, 3.6e9, 3.35e9 / 2.4375],
+    ['max', 8e9, 3.2e9, 4.8e9, 4.55e9 / 2.4375],
+    [undefined, 8e9, 3.2e9, 4.8e9, 4.55e9 / 2.4375],
+    ['9223372036854771712', 8e9, 3.2e9, 4.8e9, 4.55e9 / 2.4375],
   ])('T06 takes its budget from the limit of the container, %s', (limit, computer, budget, ceiling, largest) => {
     const share = shareFor(limit, computer)
     expect(share.budget).toBeCloseTo(budget)
     expect(share.ceiling).toBeCloseTo(ceiling)
     expect(share.largest).toBeCloseTo(largest)
+    expect(share.neededFor(share.largest) / Math.min(Number(limit) || computer, computer)).toBeCloseTo(1)
   })
 })

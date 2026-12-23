@@ -1,5 +1,5 @@
 import { refuse, type Refusal } from '@office/core'
-import { nameOfFile, type HeldFile } from './held.ts'
+import { nameOfFile, type FileKey, type HeldFile } from './held.ts'
 
 interface Coming {
   readonly organisation: string
@@ -13,23 +13,33 @@ export interface Memory {
   readonly budget: number
   readonly ceiling: number
   readonly largest: number
+  readonly server: number
+  readonly neededFor: (weight: number) => number
+  readonly now: () => number
   readonly used: () => number
   readonly pause: () => Promise<void>
 }
 export class NeedsRoom extends Error {
   readonly weight: number
-  constructor(weight: number) {
+  readonly refusal: Refusal
+  constructor(weight: number, refusal: Refusal) {
     super('The memory of the files that were let go is not free yet')
     this.weight = weight
+    this.refusal = refusal
   }
 }
-export const whileOpening = 1.75
-const shareOfOneOrganisation = 3 / 4,
-  pauses = 100
-const tooLarge = (): Refusal =>
+const worstPeak = 1.95,
+  margin = 1.25
+export const whileOpening = worstPeak * margin
+export const shareOfOneOrganisation = 3 / 4
+const pauses = 100,
+  patience = 60_000,
+  forgotten = 5 * patience,
+  gigabytes = (bytes: number): number => Math.ceil(bytes / 1024 ** 3 - 0.05)
+const tooLarge = (needed: number, there: number): Refusal =>
   refuse(
     'too_large',
-    'This file is too large to be changed on this server. You can still read and download it. To change it, split it into smaller files, or give the server more memory',
+    `This file is too large to be changed on this server. That needs a server with about ${gigabytes(needed)} GB of memory, and this one has ${gigabytes(there)} GB. You can still read and download it. To change it here, split it into smaller files`,
   )
 export const tooMany = (): Refusal =>
   refuse(
@@ -38,16 +48,28 @@ export const tooMany = (): Refusal =>
     60,
   )
 
-export const noRoom = (): Refusal =>
+const noRoom = (): Refusal =>
   refuse(
     'again',
     'This server has not enough free memory for this file at the moment. Try again in a minute. If this goes on, split the file into smaller ones, or give the server more memory',
     60,
   )
 
+const tooBusy = (): Refusal =>
+  refuse(
+    'again',
+    'This server is too busy for a file of this size, and that has not changed for more than a minute. It helps to close other large files and to wait some minutes. If this happens often, split the file into smaller ones, or give the server more memory',
+    120,
+  )
+interface Waiting {
+  readonly since: number
+  readonly last: number
+}
+
 export class OpenFiles {
   readonly #open = new Map<string, HeldFile>()
   readonly #coming = new Map<Coming, HeldFile['file'] | undefined>()
+  readonly #waiting = new Map<string, Waiting>()
   readonly #memory: Memory
   readonly #isShown: (name: string) => boolean
   constructor(memory: Memory, isShown: (name: string) => boolean) {
@@ -59,7 +81,12 @@ export class OpenFiles {
   }
   readonly get = (name: string): HeldFile | undefined => this.#open.get(name)
   readonly names = (): readonly string[] => [...this.#open.keys()]
-  readonly all = (): readonly HeldFile[] => [...this.#open.values()]
+  has(artifact: string, branch: string, openedBy?: string): boolean {
+    for (const held of this.#open.values())
+      if (held.key.artifact === artifact && held.key.branch === branch)
+        if (openedBy === undefined || held.wasOpenedBy(openedBy)) return true
+    return false
+  }
   readonly keep = (held: HeldFile): void => {
     this.#open.set(nameOfFile(held.key), held)
   }
@@ -69,7 +96,7 @@ export class OpenFiles {
 
   refusalFor({ weight, key: { organisation } }: HeldFile): Refusal | undefined {
     const share = this.#memory.budget * shareOfOneOrganisation
-    if (weight > Math.min(share, this.#memory.largest)) return tooLarge()
+    if (weight > Math.min(share, this.#memory.largest)) return this.#tooLarge(weight)
     while ((this.#weights().get(organisation) ?? 0) > share) {
       const next = this.#oldest([organisation])
       if (next === undefined) return tooMany()
@@ -100,9 +127,10 @@ export class OpenFiles {
     if (next !== undefined) this.#close(next)
     return false
   }
-  admit(organisation: string, weight: number): Admitted | Refusal | NeedsRoom {
-    const share = this.#memory.budget * shareOfOneOrganisation
-    if (weight > Math.min(share, this.#memory.largest)) return tooLarge()
+  admit(key: FileKey, weight: number): Admitted | Refusal | NeedsRoom {
+    const { organisation } = key,
+      share = this.#memory.budget * shareOfOneOrganisation
+    if (weight > Math.min(share, this.#memory.largest)) return this.#tooLarge(weight)
     for (;;) {
       const weights = this.#weights(),
         own = (weights.get(organisation) ?? 0) + weight,
@@ -115,7 +143,8 @@ export class OpenFiles {
       }
       this.#close(next)
     }
-    if (!this.#hasRoom(weight)) return new NeedsRoom(weight)
+    if (!this.#hasRoom(weight)) return new NeedsRoom(weight, this.#waitsFor(nameOfFile(key)))
+    this.#waiting.delete(nameOfFile(key))
     const coming: Coming = { organisation, weight }
     this.#coming.set(coming, undefined)
     return {
@@ -126,6 +155,16 @@ export class OpenFiles {
         this.#coming.delete(coming)
       },
     }
+  }
+  #tooLarge(weight: number): Refusal {
+    return tooLarge(this.#memory.neededFor(weight), this.#memory.server)
+  }
+  #waitsFor(name: string): Refusal {
+    const now = this.#memory.now()
+    for (const [other, { last }] of this.#waiting) if (now - last > forgotten) this.#waiting.delete(other)
+    const since = this.#waiting.get(name)?.since ?? now
+    this.#waiting.set(name, { since, last: now })
+    return now - since < patience ? noRoom() : tooBusy()
   }
   #isFree(name: string, held: HeldFile): boolean {
     return !held.isInUse && !this.#isShown(name)

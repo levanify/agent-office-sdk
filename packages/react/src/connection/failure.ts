@@ -8,6 +8,7 @@ export class Failure extends Error {
 const unreached: readonly string[] = ['offline', 'no_answer'], passing: readonly string[] = [...unreached, 'maintenance', 'server', 'again', 'too_many', 'took_too_long']
 export const isUnreached = ({ reason }: Pick<Failure, 'reason'>): boolean => unreached.includes(reason)
 export const isPassing = ({ reason }: Pick<Failure, 'reason'>): boolean => passing.includes(reason)
+export const endedBy = ({ reason }: Pick<Failure, 'reason'>): 'deleted' | 'no_access' | 'unreadable' => reason === 'deleted' ? 'deleted' : ['not_allowed', 'not_found'].includes(reason) ? 'no_access' : 'unreadable'
 export const noAnswer = (): Failure => new Failure('no_answer', 'The server did not answer in time. We cannot tell whether this was done. Look before you do it again')
 export const offline = (): Failure => new Failure('offline', 'The server cannot be reached. Your work is kept here, and we keep trying')
 export const unreadable = (): Failure => new Failure('unreadable', 'The server answered in a way that this page does not understand. Reload the page to get the current version')
