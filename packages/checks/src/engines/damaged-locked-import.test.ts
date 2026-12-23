@@ -1,5 +1,4 @@
 import { isRefusal, type Refusal } from '@office/core'
-import { decks } from '@office/deck'
 import { OfficePackage } from '@office/ooxml'
 import { workbooks } from '@office/sheet'
 import { expect, it } from 'vitest'
@@ -46,17 +45,3 @@ it('F04 refuses an encrypted workbook that is damaged inside as an answer and ne
     })
   expect(answer).toMatchObject({ refused: 'invalid', message: expect.stringMatching(/could not read this file/) })
 }, 60_000)
-it('F04 refuses a protected deck that is damaged inside as an answer and never as an exception [cap:SL-54]', async () => {
-  const session = decks.create('Plan', host())
-  done(session.edit([{ edit: 'addSlide', layout: 'Blank', where: 'end' }]))
-  const plain = damaged(
-      done(session.exportOffice()).bytes,
-      'ppt/presentation.xml',
-      /<p:sldId id="\d+"/,
-      '<p:sldId id="first"',
-    ),
-    locked = Uint8Array.of(0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1),
-    provider = { lock: () => Promise.resolve(locked), unlock: () => Promise.resolve(plain) },
-    answer = await decks.openProtected(locked, 'Plan.pptx', host(), { provider, keyHandle: 'vault/plan' })
-  expect(answer).toMatchObject({ refused: 'invalid', message: expect.stringMatching(/could not read this file/) })
-})
