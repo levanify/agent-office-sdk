@@ -79,8 +79,8 @@ export function session(
       if (command.action === 'document.collapse') return fold(work, call, id, command)
       if (command.action === 'pdf.navigate') return navigate(work, call, id, command)
       if (isSelection(command)) {
-        if (about.type.name !== 'spreadsheet' && about.type.name !== 'document')
-          return refuse('unsupported', 'Open a spreadsheet or a document to share a selection')
+        if (about.type.name !== 'spreadsheet' && about.type.name !== 'document' && about.type.name !== 'deck')
+          return refuse('unsupported', 'Open a spreadsheet, a document or a deck to share a selection')
         const opened = work.file(id, 'main', 'save')
         if (isRefusal(opened)) return opened
         const body = selections.change(work, opened, call, command)

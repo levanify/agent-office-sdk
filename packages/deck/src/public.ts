@@ -84,6 +84,7 @@ import { putBack } from './edits/undo/put-back.ts'
 import { emptyDeck } from './file/empty-deck.ts'
 import { openSnapshot, saveSnapshot } from './file/snapshot.ts'
 import { overlaps } from './model/address.ts'
+import { slideSelections } from './read/slide-selections.ts'
 import type { Deck, DeckReader } from './model/deck.ts'
 
 const registered = [
@@ -167,6 +168,7 @@ export const deck = defineType<DeckReader, Deck>()({
   empty: (title) => saveSnapshot(emptyDeck(title)),
   open: openSnapshot,
   save: saveSnapshot,
+  selections: slideSelections,
   overlaps,
   settle: () => undefined,
   putResults: () => undefined,
