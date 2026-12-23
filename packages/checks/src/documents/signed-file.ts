@@ -1,5 +1,5 @@
 import { Buffer } from 'node:buffer'
-import { createHash, generateKeyPairSync, sign, type KeyObject } from 'node:crypto'
+import { constants, createHash, generateKeyPairSync, privateEncrypt, sign, type KeyObject } from 'node:crypto'
 import { bytesOfText, OfficePackage } from '@office/ooxml'
 
 type Hash = 'sha1' | 'sha256'
@@ -10,6 +10,7 @@ export interface Signing {
   readonly withKeyOfAnother?: boolean
   readonly repeatsId?: boolean
   readonly method?: string
+  readonly namesHashShortly?: boolean
 }
 const dsig = 'http://www.w3.org/2000/09/xmldsig#',
   mdssi = 'http://schemas.openxmlformats.org/package/2006/digital-signature',
@@ -29,6 +30,14 @@ function field(tag: number, ...contents: readonly Uint8Array[]): Buffer {
   return Buffer.concat([Buffer.from([tag, ...size]), body])
 }
 const sequence = (...contents: readonly Uint8Array[]): Buffer => field(0x30, ...contents)
+const hashNames = { sha1: '2b0e03021a', sha256: '608648016503040201' } as const
+function signedShortly(hash: Hash, content: Uint8Array, key: KeyObject): Buffer {
+  const name = sequence(field(0x06, Buffer.from(hashNames[hash], 'hex')))
+  return privateEncrypt(
+    { key, padding: constants.RSA_PKCS1_PADDING },
+    sequence(name, field(0x04, createHash(hash).update(content).digest())),
+  )
+}
 function certificateOf(name: string, publicKey: KeyObject, privateKey: KeyObject): string {
   const sha256WithRsa = sequence(field(0x06, Buffer.from('2a864886f70d01010b', 'hex')), field(0x05)),
     title = sequence(
@@ -97,7 +106,7 @@ export function signedFile(bytes: Uint8Array, how: Signing = {}): Uint8Array {
   pack.setBytes(
     '_xmlsignatures/sig1.xml',
     bytesOfText(
-      `<?xml version="1.0" encoding="UTF-8"?>\r\n<Signature xmlns="${dsig}" Id="idPackageSignature">${info}<SignatureValue>${sign(hash, bytesOfText(info), key).toString('base64')}</SignatureValue><KeyInfo><X509Data><X509Certificate>${certificateOf(signer, publicKey, privateKey)}</X509Certificate></X509Data></KeyInfo>${object}${extra}</Signature>`,
+      `<?xml version="1.0" encoding="UTF-8"?>\r\n<Signature xmlns="${dsig}" Id="idPackageSignature">${info}<SignatureValue>${(how.namesHashShortly === true ? signedShortly : sign)(hash, bytesOfText(info), key).toString('base64')}</SignatureValue><KeyInfo><X509Data><X509Certificate>${certificateOf(signer, publicKey, privateKey)}</X509Certificate></X509Data></KeyInfo>${object}${extra}</Signature>`,
     ),
     'application/vnd.openxmlformats-package.digital-signature-xmlsignature+xml',
   )
