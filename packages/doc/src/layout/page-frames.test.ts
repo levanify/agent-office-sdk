@@ -80,7 +80,7 @@ it('W05 binds facing sheets independently of numbered pages and retains distinct
   check(copy)
   done(copy.edit([{ ...target, gutterSide: 'right', border: { edge: 'top', line: 'none' } }]))
   expect(documentPages(openSnapshot(done(copy.save())), fonts).seats.map(({ page }) => page.shape.left)).toEqual([
-    60, 52, 60,
+    60, 52, 60, 52,
   ])
   expect(child(section(copy), 'w:rtlGutter')).toBeDefined()
   expect(child(child(section(copy), 'w:pgBorders'), 'w:left')?.attributes['w:val']).toBe('dotted')
