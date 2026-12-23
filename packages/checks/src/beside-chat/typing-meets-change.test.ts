@@ -4,6 +4,7 @@ import { expect, it } from 'vitest'
 import { z } from 'zod'
 import { sheetWith } from '../server/changed-in-office.ts'
 import { agentOf, idIn, type Caller } from '../server/test-office.ts'
+import { announcedExcept } from './announced-except.ts'
 import { cellsOf, toCell, until } from './hands.ts'
 import { Site } from './site.ts'
 
@@ -38,7 +39,7 @@ async function standAt(page: Page, id: string, block: string, caret: number): Pr
   for (let n = 0; n < caret; n++) await page.keyboard.press('ArrowRight')
 }
 
-it('L01 L05 keeps refused words until the person has typed them again, copied them or agreed to lose them [cap:DO-01]', async () => {
+it('L01 L05 keeps refused words until the person has typed them again, copied them or agreed to lose them [cap:DO-01] [cap:DO-63]', async () => {
   const site = await Site.open()
   try {
     const { boss, shared } = await site.found(),
@@ -92,7 +93,7 @@ it('L01 L05 keeps refused words until the person has typed them again, copied th
     await site.close()
   }
 }, 240_000)
-it('D03 L05 keeps the whole word that a person types on a slide over a word that an agent has just changed [cap:SL-05]', async () => {
+it('D03 L05 keeps the whole word that a person types on a slide over a word that an agent has just changed', async () => {
   const site = await Site.open()
   try {
     const { boss, shared } = await site.found(),
@@ -140,7 +141,7 @@ it('D03 L05 keeps the whole word that a person types on a slide over a word that
   }
 }, 120_000)
 
-it('S02 L05 keeps the whole text that a person types in a cell that an agent has just changed [cap:SH-01]', async () => {
+it('S02 L05 keeps the whole text that a person types in a cell that an agent has just changed', async () => {
   const site = await Site.open()
   try {
     const { boss, shared } = await site.found(),
@@ -161,6 +162,40 @@ it('S02 L05 keeps the whole text that a person types in a cell that an agent has
     await question.getByRole('button', { name: 'Type it again' }).click()
     await page.keyboard.press('Enter')
     await until(() => cellsOf(boss, id, 'Sheet1!A1'), [['mine two']], 20)
+  } finally {
+    await site.close()
+  }
+}, 120_000)
+
+it('L05 stays in the dialog until an inserted date is answered, so that the next word stands behind it [cap:DO-51]', async () => {
+  const site = await Site.open({ announced: await announcedExcept() })
+  try {
+    const { boss, shared } = await site.found(),
+      agent = await agentOf(boss),
+      id = idIn(await boss.do('create', { type: 'document', title: 'Typing', in: shared }))
+    await boss.edit(id, [{ edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'one two' }] }])
+    const { page } = await site.as(boss, '/', { width: 1600, height: 980 }),
+      dialog = page.getByRole('dialog'),
+      block = (await paragraph(agent, id, 'paragraph 1')).id
+    await standAt(page, id, block, 4)
+    await page.route(/\/edit$/, async (route) => {
+      await scheduler.wait(2500)
+      await route.continue()
+    })
+    await page.getByRole('button', { name: 'Insert', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Word fields' }).click()
+    await dialog.getByRole('button', { name: 'Add date' }).click()
+    for (let n = 0; n < 3; n++) await page.keyboard.press('Escape')
+    await until(() => dialog.isVisible(), true, 1)
+    await page.keyboard.type('lost')
+    expect(await dialog.isVisible()).toBe(true)
+    await dialog.waitFor({ state: 'detached' })
+    await page.keyboard.type(' word')
+    await until(
+      async () => (await paragraph(agent, id, block)).text.replace(/\d{4}-\d\d-\d\d/, 'DATE'),
+      'one twoDATE word',
+      20,
+    )
   } finally {
     await site.close()
   }
