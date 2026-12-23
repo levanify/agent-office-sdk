@@ -199,7 +199,8 @@ export class WorkerPool implements Workshop {
       paper = paperIn(takes)
     if (
       this.#line.waiting() >= mayWait ||
-      this.#line.waiting(whose[0]) >= limits.atOnce.waitingForWorkersOfOneOrganisation
+      this.#line.waiting(whose.slice(0, 1)) >= limits.atOnce.waitingForWorkersOfOneOrganisation ||
+      (whose.length > 1 && this.#line.waiting(whose) >= limits.atOnce.waitingForWorkersOfOnePerson)
     )
       return refuse('again', 'This server is busy with many large files. Try again in a minute')
     const done = await this.#line.turn(whose)
