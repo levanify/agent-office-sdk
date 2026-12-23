@@ -50,6 +50,14 @@ const step = { operation: '+', left: 2, right: 2, result: 4 }
 const explained = (more: Fields): Fields =>
   object({ cell: cell({ evaluation: { state: 'complete', steps: [{ ...step, ...more }] } }) })
 const source = { key: 'report', author: 'K. Lee', year: 2026, title: 'Results', style: 'key' }
+const choice = {
+  options: [
+    { value: 'a', label: 'A' },
+    { value: 'b', label: 'B' },
+  ],
+  selected: 'a',
+  status: false,
+}
 const note = { kind: 'footnote', section: 1, reference: 'k_1', offset: 0, format: 'decimal', start: 1, restart: 'page' }
 const node = { id: 1, kind: 'rect', box: { x: 0, y: 0, width: 20, height: 20 }, text: 'A', fill: null, stroke: null }
 const canvas = (more: Fields): Fields => ({
@@ -122,26 +130,18 @@ const grown: readonly (readonly [string, Fields, Fields])[] = [
   ],
   [
     'choice',
-    object({
-      documentControl: {
-        options: [
-          { value: 'a', label: 'A' },
-          { value: 'b', label: 'B' },
-        ],
-        selected: 'a',
-        status: false,
-      },
-    }),
-    object({
-      documentControl: {
-        options: [
-          { value: 'a', label: 'A', ...later },
-          { value: 'b', label: 'B' },
-        ],
-        selected: 'a',
-        status: false,
-      },
-    }),
+    object({ documentControl: choice }),
+    object({ documentControl: { ...choice, options: [{ value: 'a', label: 'A', ...later }, ...choice.options] } }),
+  ],
+  [
+    'form access',
+    object({ documentControl: { ...choice, access: 'fill' } }),
+    object({ documentControl: { ...choice, access: 'sign' } }),
+  ],
+  [
+    'Word field state',
+    object({ wordFields: [{ code: 'PAGE', cached: '1', state: 'layout' }] }),
+    object({ wordFields: [{ code: 'PAGE', cached: '1', state: 'remote' }] }),
   ],
   ['drawing', object({ documentDrawing: canvas({}) }), object({ documentDrawing: canvas({ kind: 'hexagon' }) })],
   [
@@ -217,9 +217,11 @@ it('C09 gives one reply that can grow for every set of installed session control
     expect(accepts(installed, { status: 'left', revision })).toBe(true)
     expect(accepts(installed, { status: 'left', revision, people })).toBe(false)
     expect(accepts(installed, { status: 'active', people })).toBe(false)
+    expect(accepts(installed, { status: 'left', revision, others: 1 })).toBe(false)
   }
   expect(accepts(['document'], { status: 'closed', screen: folds })).toBe(true)
   expect(accepts(['document'], { status: 'closed' })).toBe(false)
+  expect(accepts(['document'], { status: 'selecting', revision, people })).toBe(true)
   const show = { status: 'waiting', screen: { slide: 'Slide 1', black: false } }
   expect(accepts(['deck', 'document'], show)).toBe(false)
   expect(accepts(['deck', 'document'], { ...show, pending: { action: 'next' } })).toBe(true)
