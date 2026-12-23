@@ -74,3 +74,6 @@ protection that cannot be managed here cannot be edited or unlocked,
 even by its owner. A form returned as an update of the original file
 was not tested. Performance, central command registration, the editor
 action map and combined regressions also remain open.
+
+The form cases, the installed client, HTTP and MCP comparisons and the
+browser case passed again on 7180f07e1695f7cb870dcaf531ab6bcc1197db49.
