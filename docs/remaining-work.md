@@ -50,7 +50,7 @@ Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [releas
 
 ## Documents
 
-- Keep five more dialogs usable while a colleague works. When anybody changes anything in the document, they switch off their save button and ask you to reopen them, and what you typed is gone: index entries (`subject-dialog.tsx`), Word fields (`word-fields-dialog.tsx`), fragments (`fragments-dialog.tsx`), choices (`choice-dialog.tsx`) and bookmarks (`bookmark-dialog.tsx`), all in `packages/doc/src/editor`. Use `answers-to-fields.ts` there, as the forms, template data, recipients and publications do. Found by reading the code, not tried.
+- Keep two more dialogs usable while a colleague works. When anybody changes anything in the document, Word fields (`word-fields-dialog.tsx`) and fragments (`fragments-dialog.tsx`) in `packages/doc/src/editor` switch off their buttons and ask you to reopen them. Use `answers-to-fields.ts` there, as the other dialogs do. The test of fragments in `document-fragments.test.ts` expects the old behaviour and holds recorded first failures, so settle that first. Found by reading the code, not tried.
 - Mark typed text when Track Changes is switched on in the file.
 - Make very long tables faster. With 4,000 rows, shading all cells took 7.8 seconds on an earlier build.
 - Fill slots such as `{{Client}}` in text boxes in a mail merge, and name braces that `populate` cannot fill.

@@ -1,33 +1,34 @@
 import { useState, type ReactNode } from 'react'
 import { Press, Question, usePart } from '@office/draw/editor'
 import { namedEntries } from '../model/named-bookmarks.ts'
+import { same, useCanEdit, useDocumentNow } from './answers-to-fields.ts'
+import { isStillThere } from './caret-behind.ts'
 import { Entry, type Open } from './panel-fields.tsx'
 import { bookmark, setHyperlink } from './raw-edits.ts'
 import { wordsHere } from './link-target.ts'
+import { textIn } from './stretch-edits.ts'
 
-function selection(view: Open['view']) {
-  return {
-    targets: [...namedEntries(view.doc)],
-    over: wordsHere(view, false),
-    link: wordsHere(view, true),
-    initialVersion: view.doc.version,
-  }
-}
+const selection = (view: Open['view']) => ({ over: wordsHere(view, false), link: wordsHere(view, true) })
 export function BookmarkDialog({ view, close }: Open & { readonly close: () => void }): ReactNode {
-  const [{ targets, over, link, initialVersion }] = useState(() => selection(view))
+  const [{ over, link }] = useState(() => selection(view)),
+    { targets, words } = useDocumentNow(view, (doc) => ({
+      targets: [...namedEntries(doc)],
+      words: { there: isStillThere(view, over.block), text: textIn(doc, over.block) },
+    })),
+    [wordsThen] = useState(words)
   const [selected, select] = useState('')
   const [name, write] = useState('')
-  const changed = usePart(
-    view.followers,
-    'state',
-    () => view.doc.version !== initialVersion || !view.canEdit || !view.can('bookmark'),
-  )
+  const canEdit = useCanEdit(view),
+    mayMark = usePart(view.followers, 'state', () => view.can('bookmark')),
+    wordsMoved = !canEdit || !same(wordsThen, words),
+    isGone = !targets.some((t) => !t.bookmark.missing && t.bookmark.name === selected),
+    changed = !canEdit || !mayMark || (selected === '' ? wordsMoved : isGone)
   const valid = /^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(name)
   const taken = targets.some(
     (t) => !t.bookmark.missing && t.bookmark.name !== selected && t.bookmark.name.toLowerCase() === name.toLowerCase(),
   )
   const commit = (remove: boolean): void => {
-    if (changed || initialVersion !== view.doc.version || !view.can('bookmark') || !view.canEdit) return
+    if (changed) return
     const reach = over.from === over.to ? {} : { part: { from: over.from, to: over.to } }
     const edit =
       selected === ''
@@ -72,7 +73,6 @@ export function BookmarkDialog({ view, close }: Open & { readonly close: () => v
               <Press
                 says={'Go to ' + item.name}
                 look="plain"
-                off={changed}
                 onPress={() => {
                   close()
                   view.goToBookmark(item.name)
@@ -81,7 +81,7 @@ export function BookmarkDialog({ view, close }: Open & { readonly close: () => v
               <Press
                 says={'Edit ' + item.name}
                 look="plain"
-                off={changed}
+                off={!canEdit || !mayMark}
                 onPress={() => {
                   select(item.name)
                   write(item.name)
@@ -90,10 +90,9 @@ export function BookmarkDialog({ view, close }: Open & { readonly close: () => v
               <Press
                 says={'Link to ' + item.name}
                 look="plain"
-                off={changed || link.from === link.to || !view.can('setHyperlink')}
+                off={wordsMoved || link.from === link.to || !view.can('setHyperlink')}
                 onPress={() => {
                   if (
-                    initialVersion === view.doc.version &&
                     view.edit([setHyperlink(link.block, place, { from: link.from, to: link.to })], 'Link to bookmark')
                   )
                     close()
