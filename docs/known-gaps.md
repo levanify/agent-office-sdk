@@ -112,12 +112,10 @@ Version 1 is a beta. We opened files that our own code wrote in Word, Excel and 
 
 ### Not compared again on the final version
 
-These 33 workbooks were left out of the last round in Excel, because the beta compares only formulas, saving and opening files, charts, pivots and passwords. Most of them matched in earlier rounds on older code, which proves nothing about the final version:
+These 23 workbooks were left out of the last round in Excel, because the beta compares only formulas, saving and opening files, charts, pivots and passwords. Most of them matched in earlier rounds on older code, which proves nothing about the final version:
 
-- cells, number formats, styles, merged cells, hidden and grouped rows
-- tables, sorting, filters by list, date and colour, copying, filling and special pastes
-- conditional formats, colour scales, data bars, icons, small charts in cells, input rules
-- blank, zero and empty text in conditions, and text that reads as a number
+- tables, sorting, filters by list, date and colour, inserting and deleting single cells, copying, filling and special pastes
+- conditional formats, colour scales, data bars, icons, small charts in cells, input rules, formats that are replayed
 - sensitivity tables, goal seek and scenarios
 - notes, comments, links, shapes and printing
 
