@@ -15,6 +15,7 @@ import {
   fitsNoMore,
   guarded,
   halvesOf,
+  leftUnmarked,
   links,
   linksShown,
   markOf,
@@ -30,6 +31,7 @@ import {
   snapshotFor,
   valueAt,
   withoutNumbers,
+  unmarkedNotes,
   writeOffice,
   type BlockId,
   type Doc,
@@ -94,7 +96,7 @@ export function documents(fonts: FontBook): Served<'document'> {
       if (isRefusal(result) || ask.what !== 'outline' || ask.place !== undefined || ask.after !== undefined)
         return result
       const edits = ask.role === 'owner' || ask.role === 'editor'
-      return { ...result, notes: [inspecting, ...(edits ? [collapsing, proofing] : [])] }
+      return { ...result, notes: [inspecting, ...(edits ? [collapsing, proofing, ...unmarkedNotes(file)] : [])] }
     },
     searchEntries: (file) => searchEntries(file, numbersFor(file, 'content')),
     pages: (file, place) => pages(file, place, pagesOf(file)),
@@ -116,6 +118,7 @@ export function documents(fonts: FontBook): Served<'document'> {
       errors: file.blocks.length <= mostToNumber ? fitsNoMore(file, recorded, fonts, () => pagesOf(file)) : [],
     }),
     guarded,
+    leftAsItWas: leftUnmarked,
     copy,
     snapshotFor,
     signedBy,

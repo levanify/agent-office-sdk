@@ -170,6 +170,7 @@ These changes happen on purpose and do not count as a loss:
 
 What stays open:
 
+- Typing in a file that has Track Changes switched on is saved without marks. The editor, the answers for agents and a changed Word download all say so, and the setting stays in the file. "Suggest a change" makes a marked change.
 - Eight samples from a test version of Word 2013 use an old name for the records of replies. Their replies appear as separate comments, and a change to any comment saves them that way. Released versions of Word do not use this name.
 
 ## Known limits

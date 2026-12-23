@@ -146,14 +146,17 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       format !== 'office' || type.cameBack === undefined || its !== undefined
         ? written.made.bytes
         : await markedCopy(work, { artifact: row.id, revision: written.revision, copy }, written.made.bytes)
+    const signature = format === 'office' && row.signature !== 'none'
+    const notes = [
+      ...(signature ? [row.signature === 'holds' ? noSignatureHere : signatureEnded] : (written.made.notes ?? [])),
+      ...(written.revision > 0 ? (written.made.onceEdited ?? []) : []),
+    ]
     return {
       ...written.made,
       bytes,
       name: `${title}.${written.made.ending}`,
       revision: written.revision,
-      ...(format === 'office' && row.signature !== 'none'
-        ? { notes: [row.signature === 'holds' ? noSignatureHere : signatureEnded] }
-        : {}),
+      ...(notes.length === 0 ? {} : { notes }),
     }
   }
   if (format === 'pdf') {

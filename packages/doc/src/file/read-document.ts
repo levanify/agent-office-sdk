@@ -23,6 +23,7 @@ import { blockNumbered, PartPath } from '../model/ids.ts'
 import { contentTypes, relationTypes, type Part } from '../model/parts.ts'
 import { seated } from '../model/story.ts'
 import { hasChanges } from '../model/tracked.ts'
+import { unmarkedNotes } from '../model/unmarked-changes.ts'
 import { readComments } from './read-comments.ts'
 import { openedLibrary } from './library-part.ts'
 import { readOwnPart } from './own-part.ts'
@@ -137,6 +138,7 @@ function notesFor(pack: OfficePackage, doc: Doc, isStrict: boolean): readonly st
   if (type.includes('template')) notes.push('This is a template. It is saved as a document')
   if (isStrict) notes.push('This file uses the strict form of the standard. It is saved in the usual form')
   if (hasChanges(body)) notes.push('This file has tracked changes. Pages show it as if all were accepted')
+  notes.push(...unmarkedNotes(doc))
   if (names.has('w:altChunk')) notes.push('A part of this file is another file inside it, which is kept and not shown')
   if (names.has('w:object') || names.has('o:OLEObject'))
     notes.push('This file has embedded objects. They are kept and shown as a picture')
