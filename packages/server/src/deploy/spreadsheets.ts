@@ -67,7 +67,7 @@ function weighs(snapshot: Uint8Array): number {
   if (packed === undefined) return weightOf(snapshot)
   const { cells, texts, formulas, parts } = tallyCells(packed.isSqueezed ? inflateRawSync(packed.data) : packed.data)
   return (
-    weightOf(snapshot, { 'cells.bin': 0, 'texts.json': 4 }) + cells * 560 + texts * 200 + formulas * 1_200 + parts * 500
+    weightOf(snapshot, { 'cells.bin': 0, 'texts.json': 4 }) + cells * 560 + texts * 450 + formulas * 1_200 + parts * 500
   )
 }
 export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
