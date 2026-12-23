@@ -122,3 +122,7 @@ both formula and numbers-only ODS copies, with no download link.
 The focused case passed in 4.12 seconds, alongside strict server types
 and test lint and formatting. This covers the installed action client.
 Separate complete distribution and release checks remain outstanding.
+
+## SH-79 · Calculation settings and sheet names
+
+A copy carries the iteration switch, step count and largest difference of a circular model, and whether numbers calculate as shown. An import reads the same settings and refuses values outside the limits of the workbook. ODS has no place for the calculation mode. A sheet name that Excel does not allow is refused with the advice to rename it.
