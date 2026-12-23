@@ -11,6 +11,7 @@ import { unknownNumbers, type Ran } from '../release/standing.ts'
 import { assess, record, referencesIn } from './assess.ts'
 import { fingerprint, original, scopeAt } from './catalog.ts'
 import { editCase, formulaDrift } from './commands.ts'
+import { corrections, readCorrections } from './corrected.ts'
 import { exemptions, movedAway, readExempt, type Exempt } from './exempt.ts'
 import { fixturesOf } from './fixtures.ts'
 import { ownership } from './owners.ts'
@@ -138,11 +139,16 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
     ...[...gaps.matchAll(/^\| (K\d{2}) \|/gm)].map(([, id = '']) => id),
   ])
   const retained = history.parse(JSON.parse(await original(repository, 'case-history.json')))
-  const failures = retainedFailures.parse(JSON.parse(await original(repository, 'first-failures.json')))
+  const failures = corrections(readCorrections(await original(repository, 'corrected-failures.json')), {
+    kept: retainedFailures.parse(JSON.parse(await original(repository, 'first-failures.json'))),
+    claims,
+    files,
+  })
   const errors = [
     ...result.errors,
     ...spared.errors,
-    ...lostCoverage(retained, claims, failures),
+    ...failures.errors,
+    ...lostCoverage(retained, claims, failures.remaining),
     ...unknownNumbers(known, [...titles, ...(ran ?? [])]),
   ]
   errors.push(
@@ -194,6 +200,7 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
     ledger: checked,
     v1,
     exempt: { firstFailure: [...spared.firstFailure], paths: [...spared.paths] },
+    replaced: failures.replaced,
     firstRelease: {
       ...firstRelease,
       ready: ran !== undefined && errors.length === 0 && firstRelease.blocked.length === 0,
