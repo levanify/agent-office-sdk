@@ -402,3 +402,10 @@ editing, undo, conversion through XLSX, selected-sheet and numbers
 copies. Refuse malformed or oversized geometry. Existing hidden
 row and column export refusals still apply. Outline behavior and
 line-level style overrides are separate from these dimensions.
+
+A default row height other than the usual 300 twentieths is a chosen
+size in the written worksheet. Mark it as set by hand, otherwise a
+reader may measure the default font again and return to 15 points.
+Resized rows without cells do not extend the declared used range,
+which describes stored cells only. A hidden row that also carries a
+height still blocks export.
