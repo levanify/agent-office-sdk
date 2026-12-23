@@ -1,0 +1,242 @@
+import type { DeckEdit } from '@office/deck'
+import { deck, type Specimen } from '../specimen.ts'
+
+const place = (x: number, y: number, width: number, height: number) => ({
+  x,
+  y,
+  width,
+  height,
+  rotation: 0,
+  flipH: false,
+  flipV: false,
+})
+const slide = (title: string): DeckEdit => ({ edit: 'addSlide', layout: 'Title Only', title })
+const shape = (name: string, x: number, text = name): DeckEdit => ({
+  edit: 'addShape',
+  slide: 'Slide 1',
+  kind: 'rect',
+  name,
+  position: place(x, 160, 140, 90),
+  text,
+})
+const numbers = 'Slide 1/Steps'
+
+export const exchangeDecks: readonly Specimen[] = [
+  {
+    name: 'slide-numbers',
+    program: 'PowerPoint',
+    make: () =>
+      deck(
+        [slide('First'), slide('Second'), slide('Third')],
+        [{ edit: 'setSlideNumbers', format: 'Page {n}', start: 5 }],
+        [{ edit: 'setFooter', text: 'Harbour board' }],
+        [{ edit: 'setFooter', slides: ['Slide 2'], text: null }],
+        [{ edit: 'moveSlides', slides: ['Slide 3'], where: 'start' }],
+      ),
+    claims: [
+      {
+        line: 'D06',
+        caps: ['SL-09'],
+        did: 'slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again',
+        file: { slides: 3, 'first slide number': 5, 'Slide 1/Title 1 words': 'Third' },
+        printed: {
+          pages: 3,
+          'page 1 says Third': true,
+          'page 1 says Page 5': true,
+          'page 1 says Harbour board': true,
+          'page 2 says First': true,
+          'page 2 says Page 6': true,
+          'page 2 says Harbour board': true,
+          'page 3 says Second': true,
+          'page 3 says Page 7': true,
+          'page 3 says Harbour board': false,
+        },
+      },
+    ],
+  },
+  {
+    name: 'numbered-steps',
+    program: 'PowerPoint',
+    make: () =>
+      deck(
+        [slide('Steps')],
+        [
+          {
+            edit: 'addShape',
+            slide: 'Slide 1',
+            kind: 'rect',
+            name: 'Steps',
+            position: place(60, 140, 500, 260),
+            text: 'Plan\nBuild\nHull\nDeck\nSail',
+          },
+        ],
+        [{ edit: 'setParagraphStyle', at: numbers, style: { align: 'left', bullet: { numbers: '1.', from: 4 } } }],
+        [
+          {
+            edit: 'setParagraphStyle',
+            at: numbers,
+            part: { paragraphs: [3, 4] },
+            style: { level: 2, bullet: { numbers: 'a)' } },
+          },
+        ],
+        [{ edit: 'moveParagraphs', at: numbers, paragraphs: [5], to: 2 }],
+      ),
+    claims: [
+      {
+        line: 'D07',
+        caps: ['SL-12'],
+        did: 'a numbered list starts at 4, two items go one level down with letters, and the last item moves up. PowerPoint counts again',
+        file: {
+          'Slide 1/Steps words': 'Plan\nSail\nBuild\nHull\nDeck',
+          'Slide 1/Steps paragraph 2 numbers': 'arabicPeriod from 4',
+          'Slide 1/Steps paragraph 3 level': 0,
+          'Slide 1/Steps paragraph 4 level': 1,
+          'Slide 1/Steps paragraph 5 level': 1,
+          'Slide 1/Steps paragraph 5 numbers': 'alphaLcParenR from 1',
+        },
+        printed: { 'page 1 says 4. Plan 5. Sail 6. Build a) Hull b) Deck': true },
+      },
+    ],
+  },
+  {
+    name: 'diagram-notes-and-chart',
+    program: 'PowerPoint',
+    make: () =>
+      deck(
+        [slide('Crew'), slide('Cargo')],
+        [
+          {
+            edit: 'setDiagram',
+            action: 'create',
+            slide: 'Slide 1',
+            name: 'Team',
+            layout: 'down',
+            position: { x: 80, y: 120, width: 700, height: 300 },
+            nodes: [
+              { id: 1, parent: null, text: 'Captain' },
+              { id: 2, parent: 1, text: 'Engine' },
+              { id: 3, parent: 1, text: 'Bridge' },
+              { id: 4, parent: 3, text: 'Radio' },
+            ],
+          },
+          {
+            edit: 'addChart',
+            on: 'Slide 2',
+            kind: 'bar',
+            title: 'Tons',
+            data: { labels: ['North', 'South'], series: [{ name: 'Tons', values: [120, 80] }] },
+          },
+          { edit: 'setNotes', slide: 'Slide 1', text: 'Name the crew' },
+          { edit: 'setNotes', slide: 'Slide 2', text: 'Name the tons' },
+        ],
+      ),
+    claims: [
+      {
+        line: 'D06',
+        caps: ['SL-56'],
+        did: 'a deck holds a diagram that keeps its items and who stands under whom, a chart with its figures, and notes. The look of the diagram and of the chart is not compared',
+        file: {
+          slides: 2,
+          'Slide 1/Team diagram': 'Bridge > Radio | Captain > Bridge | Captain > Engine',
+          'Slide 1 notes': 'Name the crew',
+          'Slide 2 notes': 'Name the tons',
+          'Slide 2 chart 1 kinds': 'barChart',
+          'Slide 2 chart 1 series 1 name': 'Tons',
+          'Slide 2 chart 1 series 1 values': '0=120; 1=80',
+          'Slide 2 chart 1 series 1 labels': '0=North; 1=South',
+        },
+        printed: {
+          pages: 2,
+          'page 1 says Captain': true,
+          'page 1 says Radio': true,
+          'page 2 says South': true,
+        },
+      },
+    ],
+  },
+  {
+    name: 'transitions',
+    program: 'PowerPoint',
+    make: () =>
+      deck(
+        [slide('First'), slide('Second'), slide('Third'), slide('Fourth')],
+        [
+          { edit: 'setSlide', slide: 'Slide 1', transition: 'fade', transitionSpeed: 'med', advanceMs: 3000 },
+          { edit: 'setSlide', slide: 'Slide 2', transition: 'push', transitionSpeed: 'slow' },
+          { edit: 'setSlide', slide: 'Slide 3', transition: 'morph', transitionSpeed: 'slow', advanceMs: 4500 },
+        ],
+        [
+          { edit: 'setText', at: 'Slide 1/Title 1', text: 'Opening' },
+          { edit: 'setText', at: 'Slide 2/Title 1', text: 'Middle' },
+        ],
+      ),
+    claims: [
+      {
+        line: 'D06',
+        caps: ['SL-58'],
+        did: 'titles change, and each slide keeps its transition, the speed and the time after which it goes on. How it plays is not compared',
+        file: {
+          'Slide 1/Title 1 words': 'Opening',
+          'Slide 1 transition': 'fade',
+          'Slide 1 transition speed': 'med',
+          'Slide 1 goes on after': 3000,
+          'Slide 2/Title 1 words': 'Middle',
+          'Slide 2 transition': 'push',
+          'Slide 2 transition speed': 'slow',
+          'Slide 3 transition': 'morph',
+          'Slide 3 transition speed': 'slow',
+          'Slide 3 goes on after': 4500,
+          'Slide 4 transition': 'none',
+        },
+      },
+    ],
+  },
+  {
+    name: 'animations',
+    program: 'PowerPoint',
+    make: () =>
+      deck(
+        [slide('Arrivals')],
+        [shape('Boat', 40), shape('Crane', 200), shape('Truck', 360), shape('Gate', 520), shape('Guard', 680)],
+        [{ edit: 'groupShapes', shapes: ['Slide 1/Gate', 'Slide 1/Guard'], group: true }],
+        [
+          {
+            edit: 'setBuilds',
+            slide: 'Slide 1',
+            builds: [
+              { at: 'Slide 1/Boat', phase: 'entrance', durationMs: 500 },
+              { at: 'Slide 1/Crane', phase: 'entrance', durationMs: 700 },
+              { at: 'Slide 1/Truck', phase: 'emphasis', durationMs: 800, delayMs: 250 },
+              { at: 'Slide 1/Group 7', phase: 'exit', durationMs: 900, delayMs: 100 },
+            ],
+          },
+        ],
+        [{ edit: 'deleteShapes', shapes: ['Slide 1/Crane'] }],
+      ),
+    claims: [
+      {
+        line: 'D06',
+        caps: ['SL-59'],
+        did: 'one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length. How they play is not compared',
+        file: {
+          'Slide 1 builds': 3,
+          'Slide 1 build 1 shape': 'Boat',
+          'Slide 1 build 1 phase': 'entrance',
+          'Slide 1 build 1 starts': 'afterEffect',
+          'Slide 1 build 1 waits': 0,
+          'Slide 1 build 1 lasts': 500,
+          'Slide 1 build 2 shape': 'Truck',
+          'Slide 1 build 2 phase': 'emphasis',
+          'Slide 1 build 2 starts': 'afterEffect',
+          'Slide 1 build 2 waits': 250,
+          'Slide 1 build 2 lasts': 800,
+          'Slide 1 build 3 shape': 'Group 7',
+          'Slide 1 build 3 phase': 'exit',
+          'Slide 1 build 3 starts': 'afterEffect',
+          'Slide 1 build 3 waits': 100,
+          'Slide 1 build 3 lasts': 900,
+        },
+      },
+    ],
+  },
+]
