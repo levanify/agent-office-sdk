@@ -1,4 +1,4 @@
-import { skippedSlide } from '../model/slide-visibility.ts'
+import { slidesOfShow, startOfShow } from '../model/slide-show.ts'
 import { tableSize } from './chosen-cells.ts'
 import { lines, relevel, spread } from './command-edits.ts'
 import { copyByMenu, pasteByMenu } from './copying.ts'
@@ -327,13 +327,13 @@ export const commands = {
     icon: 'play',
     keys: ['Mod+Enter'],
     needs: 'nothing',
-    run: (view: DeckView) => view.present(view.choice.slide),
+    run: (view: DeckView) => view.present(startOfShow(view.deck, view.choice.slide)),
   },
   presentFirst: {
     says: 'Present from the first slide',
     icon: 'play',
     needs: 'nothing',
-    run: (view: DeckView) => view.present(view.deck.slides.find((s) => !skippedSlide(view.deck.tree(s.path)))?.id),
+    run: (view: DeckView) => view.present(slidesOfShow(view.deck)[0]?.id),
   },
   zoomIn: {
     says: 'Zoom in',
