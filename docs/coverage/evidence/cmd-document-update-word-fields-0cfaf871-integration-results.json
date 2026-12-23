@@ -1,0 +1,657 @@
+{
+ "id": "CMD-DOCUMENT-UPDATE-WORD-FIELDS",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of word-field-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/word-field-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 checks live Word field changes and refusals through an installed client [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "sdk",
+   "operation": "discover",
+   "expected": [
+    "document.updateWordFields",
+    "editor",
+    "allowed",
+    "denied",
+    true
+   ],
+   "actual": [
+    "document.updateWordFields",
+    "editor",
+    "allowed",
+    "denied",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "http",
+   "operation": "discover",
+   "expected": [
+    "document.updateWordFields",
+    "editor",
+    "allowed",
+    "denied",
+    true
+   ],
+   "actual": [
+    "document.updateWordFields",
+    "editor",
+    "allowed",
+    "denied",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "mcp",
+   "operation": "discover",
+   "expected": [
+    "document.updateWordFields",
+    "editor",
+    "allowed",
+    "denied",
+    true
+   ],
+   "actual": [
+    "document.updateWordFields",
+    "editor",
+    "allowed",
+    "denied",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 checks live Word field changes and refusals through an installed client [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "sdk",
+   "operation": "different tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "http",
+   "operation": "different tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "mcp",
+   "operation": "different tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 checks live Word field changes and refusals through an installed client [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "sdk",
+   "operation": "retry once",
+   "expected": [
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "http",
+   "operation": "retry once",
+   "expected": [
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "mcp",
+   "operation": "retry once",
+   "expected": [
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 checks live Word field changes and refusals through an installed client [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "sdk",
+   "operation": "inserted one UTC date",
+   "expected": [
+    true,
+    "Costs."
+   ],
+   "actual": [
+    true,
+    "Costs."
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "http",
+   "operation": "inserted one UTC date",
+   "expected": [
+    true,
+    "Costs."
+   ],
+   "actual": [
+    true,
+    "Costs."
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "mcp",
+   "operation": "inserted one UTC date",
+   "expected": [
+    true,
+    "Costs."
+   ],
+   "actual": [
+    true,
+    "Costs."
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 checks live Word field changes and refusals through an installed client [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "sdk",
+   "operation": "field instruction",
+   "expected": [
+    "DATE \\@ \"yyyy-MM-dd\"",
+    "time-dependent",
+    true
+   ],
+   "actual": [
+    "DATE \\@ \"yyyy-MM-dd\"",
+    "time-dependent",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "http",
+   "operation": "field instruction",
+   "expected": [
+    "DATE \\@ \"yyyy-MM-dd\"",
+    "time-dependent",
+    true
+   ],
+   "actual": [
+    "DATE \\@ \"yyyy-MM-dd\"",
+    "time-dependent",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "mcp",
+   "operation": "field instruction",
+   "expected": [
+    "DATE \\@ \"yyyy-MM-dd\"",
+    "time-dependent",
+    true
+   ],
+   "actual": [
+    "DATE \\@ \"yyyy-MM-dd\"",
+    "time-dependent",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 checks live Word field changes and refusals through an installed client [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "sdk",
+   "operation": "viewer cache hidden",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "http",
+   "operation": "viewer cache hidden",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "mcp",
+   "operation": "viewer cache hidden",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 checks live Word field changes and refusals through an installed client [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "sdk",
+   "operation": "viewer denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "http",
+   "operation": "viewer denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "mcp",
+   "operation": "viewer denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 checks live Word field changes and refusals through an installed client [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "sdk",
+   "operation": "commenter cache hidden",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "http",
+   "operation": "commenter cache hidden",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "mcp",
+   "operation": "commenter cache hidden",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 checks live Word field changes and refusals through an installed client [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "sdk",
+   "operation": "commenter denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "http",
+   "operation": "commenter denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "mcp",
+   "operation": "commenter denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 checks live Word field changes and refusals through an installed client [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "sdk",
+   "operation": "read-only delegation denied",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "http",
+   "operation": "read-only delegation denied",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "mcp",
+   "operation": "read-only delegation denied",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 checks live Word field changes and refusals through an installed client [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "sdk",
+   "operation": "mixed modes refused",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "http",
+   "operation": "mixed modes refused",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "mcp",
+   "operation": "mixed modes refused",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 checks live Word field changes and refusals through an installed client [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "sdk",
+   "operation": "atomic missing paragraph",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "http",
+   "operation": "atomic missing paragraph",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "mcp",
+   "operation": "atomic missing paragraph",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 checks live Word field changes and refusals through an installed client [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "sdk",
+   "operation": "untouched after refusal",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "http",
+   "operation": "untouched after refusal",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "mcp",
+   "operation": "untouched after refusal",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 checks live Word field changes and refusals through an installed client [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "sdk",
+   "operation": "DOCX reopened with cached date",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "http",
+   "operation": "DOCX reopened with cached date",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "mcp",
+   "operation": "DOCX reopened with cached date",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 checks live Word field changes and refusals through an installed client [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "sdk",
+   "operation": "two dates",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "http",
+   "operation": "two dates",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "mcp",
+   "operation": "two dates",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 checks live Word field changes and refusals through an installed client [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "sdk",
+   "operation": "stale insertion",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "http",
+   "operation": "stale insertion",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "mcp",
+   "operation": "stale insertion",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 checks live Word field changes and refusals through an installed client [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "sdk",
+   "operation": "undo returns one date",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "http",
+   "operation": "undo returns one date",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "mcp",
+   "operation": "undo returns one date",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 checks live Word field changes and refusals through an installed client [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "sdk",
+   "operation": "refresh DATE",
+   "expected": "ok",
+   "actual": "ok"
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "http",
+   "operation": "refresh DATE",
+   "expected": "ok",
+   "actual": "ok"
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "mcp",
+   "operation": "refresh DATE",
+   "expected": "ok",
+   "actual": "ok"
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 checks live Word field changes and refusals through an installed client [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "sdk",
+   "operation": "one date after refresh",
+   "expected": [
+    1,
+    true
+   ],
+   "actual": [
+    1,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "http",
+   "operation": "one date after refresh",
+   "expected": [
+    1,
+    true
+   ],
+   "actual": [
+    1,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "mcp",
+   "operation": "one date after refresh",
+   "expected": [
+    1,
+    true
+   ],
+   "actual": [
+    1,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 checks live Word field changes and refusals through an installed client [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "sdk",
+   "operation": "attributed once",
+   "expected": [
+    1,
+    true,
+    true
+   ],
+   "actual": [
+    1,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "http",
+   "operation": "attributed once",
+   "expected": [
+    1,
+    true,
+    true
+   ],
+   "actual": [
+    1,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "mcp",
+   "operation": "attributed once",
+   "expected": [
+    1,
+    true,
+    true
+   ],
+   "actual": [
+    1,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 checks live Word field changes and refusals through an installed client [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "sdk",
+   "operation": "revoked after prepare",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "http",
+   "operation": "revoked after prepare",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/word-field-clients.test.ts",
+   "title": "W09 T12 compares Word field discovery, edits, access and undo over HTTP and MCP [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]",
+   "surface": "mcp",
+   "operation": "revoked after prepare",
+   "expected": "not_found",
+   "actual": "not_found"
+  }
+ ]
+}

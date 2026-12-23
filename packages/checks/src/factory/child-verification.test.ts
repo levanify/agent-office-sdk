@@ -30,7 +30,7 @@ const complete: Inventory = {
   ran: undefined,
 }
 
-it('M04 keeps complete descendants pending execution without reporting false implementation gaps [cap:WORK-G1]', () => {
+it('M04 reports unfinished children until a complete run has passed at every level [cap:WORK-G1]', () => {
   const structural = assess(complete)
   expect(structural.ready).toBe(false)
   expect(structural.phases.get('parent')).toMatchObject({
@@ -38,7 +38,7 @@ it('M04 keeps complete descendants pending execution without reporting false imp
     childrenOnHold: ['middle'],
     cases: 'not run',
   })
-  expect(structural.errors).toEqual([])
+  expect(structural.errors.toSorted()).toEqual(['middle has unfinished children', 'parent has unfinished children'])
   const ran: Inventory['ran'] = levels.map((title) => ({ file, title, state: 'passed' }))
   expect(assess({ ...complete, ran }).ready).toBe(true)
   for (const state of ['failed', 'did not run'] as const) {

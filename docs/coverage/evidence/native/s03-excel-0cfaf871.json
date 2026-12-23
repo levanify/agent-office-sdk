@@ -1,0 +1,14 @@
+{
+  "id": "S03",
+  "kind": "native",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Microsoft Excel opens and saves each file, and our reader opens what it saved",
+  "fixture": "rows-deleted",
+  "expected": "14 matched",
+  "actual": "14 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/s03-excel-0cfaf871-cases.json",
+  "digest": "dd999ca19b228565463c5ce8fec57a18793a6c16c68f9d3db4e6afb1d841f229"
+}

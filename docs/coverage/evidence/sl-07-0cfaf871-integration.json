@@ -1,0 +1,14 @@
+{
+  "id": "SL-07",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of skipped-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/skipped-clients.test.ts",
+  "scope": "22 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "66 matched",
+  "actual": "66 matched",
+  "path": "docs/coverage/evidence/sl-07-0cfaf871-integration-results.json",
+  "digest": "1054f4c44954ca5b4c5b0d0613160cb5dcf02b632d97bed04fa366add76785b3"
+}

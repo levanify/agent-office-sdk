@@ -1,0 +1,60 @@
+{
+  "id": "N23",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "ends-of-ranges",
+      "input": "eaaa6a71d8e41e2e34070e47f2734e97b41b82d04a3de6b12434c7fbb02dc37e",
+      "saved": "d69ddd70b56b9ebe7166ac38dc8fc08f0cc09f027d71119404ca286e9d9ad2e5",
+      "at": "Sheet1!A5 formula in file · saved by Office",
+      "operation": "the end of a range is deleted, then a row is inserted above its first row",
+      "expected": "=SUM(A3:A4)",
+      "actual": "=SUM(A3:A4)"
+    },
+    {
+      "fixture": "ends-of-ranges",
+      "input": "eaaa6a71d8e41e2e34070e47f2734e97b41b82d04a3de6b12434c7fbb02dc37e",
+      "saved": "d69ddd70b56b9ebe7166ac38dc8fc08f0cc09f027d71119404ca286e9d9ad2e5",
+      "at": "Sheet1!A5 value · saved by Office",
+      "operation": "the end of a range is deleted, then a row is inserted above its first row",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "ends-of-ranges",
+      "input": "eaaa6a71d8e41e2e34070e47f2734e97b41b82d04a3de6b12434c7fbb02dc37e",
+      "saved": "d69ddd70b56b9ebe7166ac38dc8fc08f0cc09f027d71119404ca286e9d9ad2e5",
+      "at": "Sheet1!A2 value · saved by Office",
+      "operation": "the end of a range is deleted, then a row is inserted above its first row",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "ends-of-ranges",
+      "input": "eaaa6a71d8e41e2e34070e47f2734e97b41b82d04a3de6b12434c7fbb02dc37e",
+      "saved": "d69ddd70b56b9ebe7166ac38dc8fc08f0cc09f027d71119404ca286e9d9ad2e5",
+      "at": "Sheet1!A5 formula in file · reopened by us",
+      "operation": "the end of a range is deleted, then a row is inserted above its first row",
+      "expected": "=SUM(A3:A4)",
+      "actual": "=SUM(A3:A4)"
+    },
+    {
+      "fixture": "ends-of-ranges",
+      "input": "eaaa6a71d8e41e2e34070e47f2734e97b41b82d04a3de6b12434c7fbb02dc37e",
+      "saved": "d69ddd70b56b9ebe7166ac38dc8fc08f0cc09f027d71119404ca286e9d9ad2e5",
+      "at": "Sheet1!A5 value · reopened by us",
+      "operation": "the end of a range is deleted, then a row is inserted above its first row",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "ends-of-ranges",
+      "input": "eaaa6a71d8e41e2e34070e47f2734e97b41b82d04a3de6b12434c7fbb02dc37e",
+      "saved": "d69ddd70b56b9ebe7166ac38dc8fc08f0cc09f027d71119404ca286e9d9ad2e5",
+      "at": "Sheet1!A2 value · reopened by us",
+      "operation": "the end of a range is deleted, then a row is inserted above its first row",
+      "expected": 10,
+      "actual": 10
+    }
+  ]
+}

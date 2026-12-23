@@ -1,0 +1,276 @@
+{
+  "id": "SH-34",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "spills",
+      "input": "cf65d6a39ad5485043be28f3c13bd642de442c48842823f7b7f4c913de83f516",
+      "saved": "a5e5e70ba0ed429fe417c19fdc912db59a8e3f39845414886217b753a48ee2ce",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "results spill into neighbouring cells, one is blocked by a filled cell and one is used by another formula",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "spills",
+      "input": "cf65d6a39ad5485043be28f3c13bd642de442c48842823f7b7f4c913de83f516",
+      "saved": "a5e5e70ba0ed429fe417c19fdc912db59a8e3f39845414886217b753a48ee2ce",
+      "at": "Sheet1!A2 value · saved by Office",
+      "operation": "results spill into neighbouring cells, one is blocked by a filled cell and one is used by another formula",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "spills",
+      "input": "cf65d6a39ad5485043be28f3c13bd642de442c48842823f7b7f4c913de83f516",
+      "saved": "a5e5e70ba0ed429fe417c19fdc912db59a8e3f39845414886217b753a48ee2ce",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "results spill into neighbouring cells, one is blocked by a filled cell and one is used by another formula",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "spills",
+      "input": "cf65d6a39ad5485043be28f3c13bd642de442c48842823f7b7f4c913de83f516",
+      "saved": "a5e5e70ba0ed429fe417c19fdc912db59a8e3f39845414886217b753a48ee2ce",
+      "at": "Sheet1!B1 value · saved by Office",
+      "operation": "results spill into neighbouring cells, one is blocked by a filled cell and one is used by another formula",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "spills",
+      "input": "cf65d6a39ad5485043be28f3c13bd642de442c48842823f7b7f4c913de83f516",
+      "saved": "a5e5e70ba0ed429fe417c19fdc912db59a8e3f39845414886217b753a48ee2ce",
+      "at": "Sheet1!C1 value · saved by Office",
+      "operation": "results spill into neighbouring cells, one is blocked by a filled cell and one is used by another formula",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "spills",
+      "input": "cf65d6a39ad5485043be28f3c13bd642de442c48842823f7b7f4c913de83f516",
+      "saved": "a5e5e70ba0ed429fe417c19fdc912db59a8e3f39845414886217b753a48ee2ce",
+      "at": "Sheet1!C2 value · saved by Office",
+      "operation": "results spill into neighbouring cells, one is blocked by a filled cell and one is used by another formula",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "spills",
+      "input": "cf65d6a39ad5485043be28f3c13bd642de442c48842823f7b7f4c913de83f516",
+      "saved": "a5e5e70ba0ed429fe417c19fdc912db59a8e3f39845414886217b753a48ee2ce",
+      "at": "Sheet1!C3 value · saved by Office",
+      "operation": "results spill into neighbouring cells, one is blocked by a filled cell and one is used by another formula",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "spills",
+      "input": "cf65d6a39ad5485043be28f3c13bd642de442c48842823f7b7f4c913de83f516",
+      "saved": "a5e5e70ba0ed429fe417c19fdc912db59a8e3f39845414886217b753a48ee2ce",
+      "at": "Sheet1!D2 value · saved by Office",
+      "operation": "results spill into neighbouring cells, one is blocked by a filled cell and one is used by another formula",
+      "expected": "in the way",
+      "actual": "in the way"
+    },
+    {
+      "fixture": "spills",
+      "input": "cf65d6a39ad5485043be28f3c13bd642de442c48842823f7b7f4c913de83f516",
+      "saved": "a5e5e70ba0ed429fe417c19fdc912db59a8e3f39845414886217b753a48ee2ce",
+      "at": "Sheet1!E1 value · saved by Office",
+      "operation": "results spill into neighbouring cells, one is blocked by a filled cell and one is used by another formula",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "spills",
+      "input": "cf65d6a39ad5485043be28f3c13bd642de442c48842823f7b7f4c913de83f516",
+      "saved": "a5e5e70ba0ed429fe417c19fdc912db59a8e3f39845414886217b753a48ee2ce",
+      "at": "Sheet1!F1 value · saved by Office",
+      "operation": "results spill into neighbouring cells, one is blocked by a filled cell and one is used by another formula",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "spills",
+      "input": "cf65d6a39ad5485043be28f3c13bd642de442c48842823f7b7f4c913de83f516",
+      "saved": "a5e5e70ba0ed429fe417c19fdc912db59a8e3f39845414886217b753a48ee2ce",
+      "at": "Sheet1!G1 value · saved by Office",
+      "operation": "results spill into neighbouring cells, one is blocked by a filled cell and one is used by another formula",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "spills",
+      "input": "cf65d6a39ad5485043be28f3c13bd642de442c48842823f7b7f4c913de83f516",
+      "saved": "a5e5e70ba0ed429fe417c19fdc912db59a8e3f39845414886217b753a48ee2ce",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "results spill into neighbouring cells, one is blocked by a filled cell and one is used by another formula",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "spills",
+      "input": "cf65d6a39ad5485043be28f3c13bd642de442c48842823f7b7f4c913de83f516",
+      "saved": "a5e5e70ba0ed429fe417c19fdc912db59a8e3f39845414886217b753a48ee2ce",
+      "at": "Sheet1!A2 value · reopened by us",
+      "operation": "results spill into neighbouring cells, one is blocked by a filled cell and one is used by another formula",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "spills",
+      "input": "cf65d6a39ad5485043be28f3c13bd642de442c48842823f7b7f4c913de83f516",
+      "saved": "a5e5e70ba0ed429fe417c19fdc912db59a8e3f39845414886217b753a48ee2ce",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "results spill into neighbouring cells, one is blocked by a filled cell and one is used by another formula",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "spills",
+      "input": "cf65d6a39ad5485043be28f3c13bd642de442c48842823f7b7f4c913de83f516",
+      "saved": "a5e5e70ba0ed429fe417c19fdc912db59a8e3f39845414886217b753a48ee2ce",
+      "at": "Sheet1!B1 value · reopened by us",
+      "operation": "results spill into neighbouring cells, one is blocked by a filled cell and one is used by another formula",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "spills",
+      "input": "cf65d6a39ad5485043be28f3c13bd642de442c48842823f7b7f4c913de83f516",
+      "saved": "a5e5e70ba0ed429fe417c19fdc912db59a8e3f39845414886217b753a48ee2ce",
+      "at": "Sheet1!C1 value · reopened by us",
+      "operation": "results spill into neighbouring cells, one is blocked by a filled cell and one is used by another formula",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "spills",
+      "input": "cf65d6a39ad5485043be28f3c13bd642de442c48842823f7b7f4c913de83f516",
+      "saved": "a5e5e70ba0ed429fe417c19fdc912db59a8e3f39845414886217b753a48ee2ce",
+      "at": "Sheet1!C2 value · reopened by us",
+      "operation": "results spill into neighbouring cells, one is blocked by a filled cell and one is used by another formula",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "spills",
+      "input": "cf65d6a39ad5485043be28f3c13bd642de442c48842823f7b7f4c913de83f516",
+      "saved": "a5e5e70ba0ed429fe417c19fdc912db59a8e3f39845414886217b753a48ee2ce",
+      "at": "Sheet1!C3 value · reopened by us",
+      "operation": "results spill into neighbouring cells, one is blocked by a filled cell and one is used by another formula",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "spills",
+      "input": "cf65d6a39ad5485043be28f3c13bd642de442c48842823f7b7f4c913de83f516",
+      "saved": "a5e5e70ba0ed429fe417c19fdc912db59a8e3f39845414886217b753a48ee2ce",
+      "at": "Sheet1!D2 value · reopened by us",
+      "operation": "results spill into neighbouring cells, one is blocked by a filled cell and one is used by another formula",
+      "expected": "in the way",
+      "actual": "in the way"
+    },
+    {
+      "fixture": "spills",
+      "input": "cf65d6a39ad5485043be28f3c13bd642de442c48842823f7b7f4c913de83f516",
+      "saved": "a5e5e70ba0ed429fe417c19fdc912db59a8e3f39845414886217b753a48ee2ce",
+      "at": "Sheet1!E1 value · reopened by us",
+      "operation": "results spill into neighbouring cells, one is blocked by a filled cell and one is used by another formula",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "spills",
+      "input": "cf65d6a39ad5485043be28f3c13bd642de442c48842823f7b7f4c913de83f516",
+      "saved": "a5e5e70ba0ed429fe417c19fdc912db59a8e3f39845414886217b753a48ee2ce",
+      "at": "Sheet1!F1 value · reopened by us",
+      "operation": "results spill into neighbouring cells, one is blocked by a filled cell and one is used by another formula",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "spills",
+      "input": "cf65d6a39ad5485043be28f3c13bd642de442c48842823f7b7f4c913de83f516",
+      "saved": "a5e5e70ba0ed429fe417c19fdc912db59a8e3f39845414886217b753a48ee2ce",
+      "at": "Sheet1!G1 value · reopened by us",
+      "operation": "results spill into neighbouring cells, one is blocked by a filled cell and one is used by another formula",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "spills",
+      "input": "cf65d6a39ad5485043be28f3c13bd642de442c48842823f7b7f4c913de83f516",
+      "saved": "a5e5e70ba0ed429fe417c19fdc912db59a8e3f39845414886217b753a48ee2ce",
+      "at": "Sheet1!D1 shown · on screen in Office",
+      "operation": "results spill into neighbouring cells, one is blocked by a filled cell and one is used by another formula",
+      "expected": "#SPILL!",
+      "actual": "#SPILL!"
+    },
+    {
+      "fixture": "spills",
+      "input": "cf65d6a39ad5485043be28f3c13bd642de442c48842823f7b7f4c913de83f516",
+      "saved": "a5e5e70ba0ed429fe417c19fdc912db59a8e3f39845414886217b753a48ee2ce",
+      "at": "Sheet1!A3 shown · on screen in Office",
+      "operation": "results spill into neighbouring cells, one is blocked by a filled cell and one is used by another formula",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: TEXTJOIN(\",\",TRUE,UNIQUE(SORT(FILTER(H1:H6,H1:H6>1))))",
+      "expected": "2,3,5",
+      "actual": "2,3,5"
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: TEXTJOIN(\",\",TRUE,UNIQUE(SORT(FILTER(H1:H6,H1:H6>1))))",
+      "expected": "2,3,5",
+      "actual": "2,3,5"
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: ROWS(UNIQUE(SORT(FILTER(H1:H6,H1:H6>1))))",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: ROWS(UNIQUE(SORT(FILTER(H1:H6,H1:H6>1))))",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A5 value · saved by Office",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: COLUMNS(UNIQUE(SORT(FILTER(H1:H6,H1:H6>1))))",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A5 value · reopened by us",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: COLUMNS(UNIQUE(SORT(FILTER(H1:H6,H1:H6>1))))",
+      "expected": 1,
+      "actual": 1
+    }
+  ]
+}

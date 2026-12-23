@@ -1,0 +1,222 @@
+{
+  "id": "SH-49",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "pivots · saved by Office",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!A5 value · saved by Office",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": "North",
+      "actual": "North"
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!A6 value · saved by Office",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": "South",
+      "actual": "South"
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!A7 value · saved by Office",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": "(blank)",
+      "actual": "(blank)"
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!B5 value · saved by Office",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!C5 value · saved by Office",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!D5 value · saved by Office",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 30,
+      "actual": 30
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!B6 value · saved by Office",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!B7 value · saved by Office",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!B8 value · saved by Office",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 115,
+      "actual": 115
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!C8 value · saved by Office",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!D8 value · saved by Office",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 135,
+      "actual": 135
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "pivots · reopened by us",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!A5 value · reopened by us",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": "North",
+      "actual": "North"
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!A6 value · reopened by us",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": "South",
+      "actual": "South"
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!A7 value · reopened by us",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": "(blank)",
+      "actual": "(blank)"
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!B5 value · reopened by us",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!C5 value · reopened by us",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!D5 value · reopened by us",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 30,
+      "actual": 30
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!B6 value · reopened by us",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!B7 value · reopened by us",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!B8 value · reopened by us",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 115,
+      "actual": 115
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!C8 value · reopened by us",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!D8 value · reopened by us",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 135,
+      "actual": 135
+    }
+  ]
+}

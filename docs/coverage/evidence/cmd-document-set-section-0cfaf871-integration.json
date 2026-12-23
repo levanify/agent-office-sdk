@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-SET-SECTION",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of frame-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/frame-clients.test.ts",
+  "scope": "5 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "15 matched",
+  "actual": "15 matched",
+  "path": "docs/coverage/evidence/cmd-document-set-section-0cfaf871-integration-results.json",
+  "digest": "a1f8844a9eb8970536b1d8d68761b882247b148e15ec7769299b6f16fa55dd7d"
+}

@@ -95,8 +95,7 @@ export function bindingErrors(
       errors.push(id + ' invalid product path ' + path)
   if (fresh && spared?.firstFailure.has(id) !== true && !receipts.some(({ kind }) => kind === 'red'))
     errors.push(id + ' missing red proof for changed work')
-  if (fresh && spared?.changedTest.has(id) !== true && !tests.some(({ file }) => changed.includes(file)))
-    errors.push(id + ' missing changed test')
+  if (fresh && !tests.some(({ file }) => changed.includes(file))) errors.push(id + ' missing changed test')
   for (const { file, title, covers } of tests) {
     if (!caseFile.test(file)) errors.push(id + ' invalid test file ' + file)
     const existing = history.some((one) => one.id === id && one.file === file && one.title === title)

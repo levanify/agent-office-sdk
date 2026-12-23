@@ -42,7 +42,8 @@ Two faults of the source that was public before this release are repaired. Updat
 - Macros stay in the file and never run.
 - The container is tried on arm64 only. Nobody has tried the amd64 image.
 - Not tried: Windows, Safari, Firefox, touch, screen readers and real internet traffic.
-- Very large workbooks need memory and make others wait. See the next section.
+- Speed was not measured on this version.
+- Very large workbooks need memory and make others wait. See [Size and memory](#size-and-memory).
 
 ### Not compared with Office
 
@@ -75,7 +76,7 @@ The tag is not signed, and there is no proof of where the files were built. `SHA
 
 ### Update and go back
 
-Make a backup first, then follow [Update](guide/run-it.md#update). You can go back one version without a backup.
+Make a backup first, then follow [Update](guide/run-it.md#update). You can go back one version without a backup. A file in which somebody used something that only the new version has may not open until you update again. Nothing in it is lost.
 
 ### Report a fault
 

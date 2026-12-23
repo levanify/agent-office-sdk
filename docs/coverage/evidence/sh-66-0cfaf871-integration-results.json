@@ -1,0 +1,747 @@
+{
+ "id": "SH-66",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of recovery-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/recovery-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 recovers historical workbook results through the installed SDK [cap:SH-66]",
+   "surface": "sdk",
+   "operation": "prior version",
+   "expected": [
+    1,
+    "=A1*6",
+    42
+   ],
+   "actual": [
+    1,
+    "=A1*6",
+    42
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "http",
+   "operation": "prior version",
+   "expected": [
+    1,
+    "=A1*6",
+    42
+   ],
+   "actual": [
+    1,
+    "=A1*6",
+    42
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "mcp",
+   "operation": "prior version",
+   "expected": [
+    1,
+    "=A1*6",
+    42
+   ],
+   "actual": [
+    1,
+    "=A1*6",
+    42
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 recovers historical workbook results through the installed SDK [cap:SH-66]",
+   "surface": "sdk",
+   "operation": "limited history",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "http",
+   "operation": "limited history",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "mcp",
+   "operation": "limited history",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 recovers historical workbook results through the installed SDK [cap:SH-66]",
+   "surface": "sdk",
+   "operation": "foreign history",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "http",
+   "operation": "foreign history",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "mcp",
+   "operation": "foreign history",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 recovers historical workbook results through the installed SDK [cap:SH-66]",
+   "surface": "sdk",
+   "operation": "viewer restore",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "http",
+   "operation": "viewer restore",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "mcp",
+   "operation": "viewer restore",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 recovers historical workbook results through the installed SDK [cap:SH-66]",
+   "surface": "sdk",
+   "operation": "foreign restore",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "http",
+   "operation": "foreign restore",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "mcp",
+   "operation": "foreign restore",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 recovers historical workbook results through the installed SDK [cap:SH-66]",
+   "surface": "sdk",
+   "operation": "read only restore",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "http",
+   "operation": "read only restore",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "mcp",
+   "operation": "read only restore",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 recovers historical workbook results through the installed SDK [cap:SH-66]",
+   "surface": "sdk",
+   "operation": "changed base",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "http",
+   "operation": "changed base",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "mcp",
+   "operation": "changed base",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 recovers historical workbook results through the installed SDK [cap:SH-66]",
+   "surface": "sdk",
+   "operation": "future revision",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "http",
+   "operation": "future revision",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "mcp",
+   "operation": "future revision",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 recovers historical workbook results through the installed SDK [cap:SH-66]",
+   "surface": "sdk",
+   "operation": "current revision",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "http",
+   "operation": "current revision",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "mcp",
+   "operation": "current revision",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 recovers historical workbook results through the installed SDK [cap:SH-66]",
+   "surface": "sdk",
+   "operation": "untouched live workbook",
+   "expected": [
+    [
+     8,
+     48
+    ]
+   ],
+   "actual": [
+    [
+     8,
+     48
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "http",
+   "operation": "untouched live workbook",
+   "expected": [
+    [
+     8,
+     48
+    ]
+   ],
+   "actual": [
+    [
+     8,
+     48
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "mcp",
+   "operation": "untouched live workbook",
+   "expected": [
+    [
+     8,
+     48
+    ]
+   ],
+   "actual": [
+    [
+     8,
+     48
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 recovers historical workbook results through the installed SDK [cap:SH-66]",
+   "surface": "sdk",
+   "operation": "new revision",
+   "expected": [
+    "done",
+    3
+   ],
+   "actual": [
+    "done",
+    3
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "http",
+   "operation": "new revision",
+   "expected": [
+    "done",
+    3
+   ],
+   "actual": [
+    "done",
+    3
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "mcp",
+   "operation": "new revision",
+   "expected": [
+    "done",
+    3
+   ],
+   "actual": [
+    "done",
+    3
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 recovers historical workbook results through the installed SDK [cap:SH-66]",
+   "surface": "sdk",
+   "operation": "repeat without extra revision",
+   "expected": [
+    true,
+    3
+   ],
+   "actual": [
+    true,
+    3
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "http",
+   "operation": "repeat without extra revision",
+   "expected": [
+    true,
+    3
+   ],
+   "actual": [
+    true,
+    3
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "mcp",
+   "operation": "repeat without extra revision",
+   "expected": [
+    true,
+    3
+   ],
+   "actual": [
+    true,
+    3
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 recovers historical workbook results through the installed SDK [cap:SH-66]",
+   "surface": "sdk",
+   "operation": "saved calculation",
+   "expected": [
+    7,
+    42
+   ],
+   "actual": [
+    7,
+    42
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "http",
+   "operation": "saved calculation",
+   "expected": [
+    7,
+    42
+   ],
+   "actual": [
+    7,
+    42
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "mcp",
+   "operation": "saved calculation",
+   "expected": [
+    7,
+    42
+   ],
+   "actual": [
+    7,
+    42
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 recovers historical workbook results through the installed SDK [cap:SH-66]",
+   "surface": "sdk",
+   "operation": "history with original actors",
+   "expected": [
+    [
+     3,
+     "mia"
+    ],
+    [
+     2,
+     "boss"
+    ],
+    [
+     1,
+     "boss"
+    ]
+   ],
+   "actual": [
+    [
+     3,
+     "mia"
+    ],
+    [
+     2,
+     "boss"
+    ],
+    [
+     1,
+     "boss"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "http",
+   "operation": "history with original actors",
+   "expected": [
+    [
+     3,
+     "mia"
+    ],
+    [
+     2,
+     "boss"
+    ],
+    [
+     1,
+     "boss"
+    ]
+   ],
+   "actual": [
+    [
+     3,
+     "mia"
+    ],
+    [
+     2,
+     "boss"
+    ],
+    [
+     1,
+     "boss"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "mcp",
+   "operation": "history with original actors",
+   "expected": [
+    [
+     3,
+     "mia"
+    ],
+    [
+     2,
+     "boss"
+    ],
+    [
+     1,
+     "boss"
+    ]
+   ],
+   "actual": [
+    [
+     3,
+     "mia"
+    ],
+    [
+     2,
+     "boss"
+    ],
+    [
+     1,
+     "boss"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 recovers historical workbook results through the installed SDK [cap:SH-66]",
+   "surface": "sdk",
+   "operation": "xlsx formula and cache",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "http",
+   "operation": "xlsx formula and cache",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "mcp",
+   "operation": "xlsx formula and cache",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 recovers historical workbook results through the installed SDK [cap:SH-66]",
+   "surface": "sdk",
+   "operation": "undo restore",
+   "expected": [
+    8,
+    48
+   ],
+   "actual": [
+    8,
+    48
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "http",
+   "operation": "undo restore",
+   "expected": [
+    8,
+    48
+   ],
+   "actual": [
+    8,
+    48
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "mcp",
+   "operation": "undo restore",
+   "expected": [
+    8,
+    48
+   ],
+   "actual": [
+    8,
+    48
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 recovers historical workbook results through the installed SDK [cap:SH-66]",
+   "surface": "sdk",
+   "operation": "redo restore",
+   "expected": [
+    7,
+    42
+   ],
+   "actual": [
+    7,
+    42
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "http",
+   "operation": "redo restore",
+   "expected": [
+    7,
+    42
+   ],
+   "actual": [
+    7,
+    42
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "mcp",
+   "operation": "redo restore",
+   "expected": [
+    7,
+    42
+   ],
+   "actual": [
+    7,
+    42
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 recovers historical workbook results through the installed SDK [cap:SH-66]",
+   "surface": "sdk",
+   "operation": "reopened result",
+   "expected": [
+    [
+     7,
+     42
+    ]
+   ],
+   "actual": [
+    [
+     7,
+     42
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "http",
+   "operation": "reopened result",
+   "expected": [
+    [
+     7,
+     42
+    ]
+   ],
+   "actual": [
+    [
+     7,
+     42
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "mcp",
+   "operation": "reopened result",
+   "expected": [
+    [
+     7,
+     42
+    ]
+   ],
+   "actual": [
+    [
+     7,
+     42
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 recovers historical workbook results through the installed SDK [cap:SH-66]",
+   "surface": "sdk",
+   "operation": "intervening revision",
+   "expected": [
+    [
+     8,
+     48
+    ]
+   ],
+   "actual": [
+    [
+     8,
+     48
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "http",
+   "operation": "intervening revision",
+   "expected": [
+    [
+     8,
+     48
+    ]
+   ],
+   "actual": [
+    [
+     8,
+     48
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/recovery-clients.test.ts",
+   "title": "E07 P05 checks revision conflicts, retries, identity and durable formula restoration over HTTP and MCP [cap:SH-66]",
+   "surface": "mcp",
+   "operation": "intervening revision",
+   "expected": [
+    [
+     8,
+     48
+    ]
+   ],
+   "actual": [
+    [
+     8,
+     48
+    ]
+   ]
+  }
+ ]
+}

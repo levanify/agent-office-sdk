@@ -1,0 +1,14 @@
+{
+  "id": "N03",
+  "kind": "native",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Microsoft Excel opens and saves each file, and our reader opens what it saved",
+  "fixture": "formula-forms",
+  "expected": "40 matched",
+  "actual": "40 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/n03-excel-0cfaf871-cases.json",
+  "digest": "c6a8131cfb49670ad503ebb4416e5ec4461c99ec25faf7d1d09a5f1f540b390e"
+}

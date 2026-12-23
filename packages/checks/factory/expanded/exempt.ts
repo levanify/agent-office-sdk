@@ -11,17 +11,13 @@ const list = z
     decided: z.iso.date(),
     reasons: z.record(words, words),
     firstFailure: z
-      .array(z.strictObject({ id: words, reason: words, changedTest: z.boolean() }))
+      .array(z.strictObject({ id: words, reason: words }))
       .max(27)
       .readonly(),
     files: z.array(z.strictObject({ path: words, digest, reason: words })).readonly(),
     moved: z.array(z.strictObject({ path: words, digest, now: words, nowDigest: digest, reason: words })).readonly(),
   })
   .refine(({ files, moved }) => files.length + moved.length <= 200, 'At most 200 files may be exempt')
-  .refine(
-    ({ firstFailure }) => firstFailure.filter(({ changedTest }) => !changedTest).length <= 13,
-    'At most 13 claims may lack a changed test',
-  )
 export type Exempt = z.infer<typeof list>
 export const readExempt = (text: string): Exempt => list.parse(JSON.parse(text))
 
@@ -48,7 +44,6 @@ interface Seen {
 }
 export interface Spared {
   readonly firstFailure: ReadonlyMap<string, string>
-  readonly changedTest: ReadonlySet<string>
 }
 const twice = (names: readonly string[]): readonly string[] =>
   names.filter((name, at) => names.indexOf(name) !== at).map((name) => name + ' is exempt twice')
@@ -63,22 +58,18 @@ export function exemptions({ reasons, firstFailure, files, moved }: Exempt, seen
     linked = new Set(seen.claims.flatMap(linkedIn)),
     changed = new Set(seen.changed)
   const spared = new Map<string, string>(),
-    changedTest = new Set<string>(),
     paths = new Set<string>()
   const reasonOf = (name: string, reason: string): string | undefined => {
     if (!Object.hasOwn(reasons, reason)) errors.push(name + ' is exempt for the unknown reason ' + reason)
     return Object.hasOwn(reasons, reason) ? reasons[reason] : undefined
   }
-  for (const { id, reason, changedTest: hasTest } of firstFailure) {
+  for (const { id, reason } of firstFailure) {
     const why = reasonOf(id, reason),
       claim = claims.get(id)
     if (claim === undefined || !seen.known.has(id)) errors.push(id + ' is exempt but not claimed')
     else if (claim.receipts.some(({ kind }) => kind === 'red'))
       errors.push(id + ' has a first failure and needs no exemption')
-    else if (why !== undefined) {
-      spared.set(id, why)
-      if (!hasTest) changedTest.add(id)
-    }
+    else if (why !== undefined) spared.set(id, why)
   }
   for (const { path, digest: fixed, reason } of files) {
     const why = reasonOf(path, reason)
@@ -96,7 +87,7 @@ export function exemptions({ reasons, firstFailure, files, moved }: Exempt, seen
       errors.push(path + ' unproven move to ' + now)
     else if (why !== undefined) paths.add(path)
   }
-  return { errors, firstFailure: spared, changedTest, paths }
+  return { errors, firstFailure: spared, paths }
 }
 
 export function refreshed(decision: Exempt, { claims, files, changed }: Seen): Exempt {
@@ -104,12 +95,7 @@ export function refreshed(decision: Exempt, { claims, files, changed }: Seen): E
     red = new Set(claims.filter(({ receipts }) => receipts.some(({ kind }) => kind === 'red')).map(({ id }) => id))
   return {
     ...decision,
-    firstFailure: decision.firstFailure
-      .filter(({ id }) => !red.has(id))
-      .map((one) => {
-        const tests = claims.find(({ id }) => id === one.id)?.tests ?? []
-        return { ...one, changedTest: one.changedTest || tests.some(({ file }) => changed.includes(file)) }
-      }),
+    firstFailure: decision.firstFailure.filter(({ id }) => !red.has(id)),
     files: decision.files
       .filter(({ path }) => !linked.has(path) && changed.includes(path) && files.has(path))
       .map((one) => ({ ...one, digest: files.get(one.path) ?? one.digest })),

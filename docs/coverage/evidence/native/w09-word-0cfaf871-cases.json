@@ -1,0 +1,798 @@
+{
+  "id": "W09",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "captions",
+      "input": "c78c3afed57041fb2b31ef30339d425c83702f2fda108b23635c0dcd66d47cf7",
+      "saved": "5aeabde6a70441a9ec3d3c7960350073ee0a700e84c3b5b03b87d061fc7b6a45",
+      "at": "fields · saved by Office",
+      "operation": "two tables get captions with a SEQ field each, and a REF field points at the second",
+      "expected": "REF SEQ SEQ",
+      "actual": "REF SEQ SEQ"
+    },
+    {
+      "fixture": "captions",
+      "input": "c78c3afed57041fb2b31ef30339d425c83702f2fda108b23635c0dcd66d47cf7",
+      "saved": "5aeabde6a70441a9ec3d3c7960350073ee0a700e84c3b5b03b87d061fc7b6a45",
+      "at": "fields · reopened by us",
+      "operation": "two tables get captions with a SEQ field each, and a REF field points at the second",
+      "expected": "REF SEQ SEQ",
+      "actual": "REF SEQ SEQ"
+    },
+    {
+      "fixture": "captions",
+      "input": "c78c3afed57041fb2b31ef30339d425c83702f2fda108b23635c0dcd66d47cf7",
+      "saved": "5aeabde6a70441a9ec3d3c7960350073ee0a700e84c3b5b03b87d061fc7b6a45",
+      "at": "page 1 says See Table 2 · in the PDF from Office",
+      "operation": "two tables get captions with a SEQ field each, and a REF field points at the second",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "captions",
+      "input": "c78c3afed57041fb2b31ef30339d425c83702f2fda108b23635c0dcd66d47cf7",
+      "saved": "5aeabde6a70441a9ec3d3c7960350073ee0a700e84c3b5b03b87d061fc7b6a45",
+      "at": "page 1 says Table 1 · in the PDF from Office",
+      "operation": "two tables get captions with a SEQ field each, and a REF field points at the second",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "footnotes-renumbered",
+      "input": "b6f3712d0e5db7de08f7568a0c3229dc739009cd17820be6d581b4bb08ea161e",
+      "saved": "4f78d88b1588688ea8527b4398596ece8c88162b5f3b09dfe966092e484cbe17",
+      "at": "footnotes · saved by Office",
+      "operation": "a footnote is added before two others and one is deleted, and Word numbers the rest and prints each at the foot of its page",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "footnotes-renumbered",
+      "input": "b6f3712d0e5db7de08f7568a0c3229dc739009cd17820be6d581b4bb08ea161e",
+      "saved": "4f78d88b1588688ea8527b4398596ece8c88162b5f3b09dfe966092e484cbe17",
+      "at": "footnotes · reopened by us",
+      "operation": "a footnote is added before two others and one is deleted, and Word numbers the rest and prints each at the foot of its page",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "footnotes-renumbered",
+      "input": "b6f3712d0e5db7de08f7568a0c3229dc739009cd17820be6d581b4bb08ea161e",
+      "saved": "4f78d88b1588688ea8527b4398596ece8c88162b5f3b09dfe966092e484cbe17",
+      "at": "pages · in the PDF from Office",
+      "operation": "a footnote is added before two others and one is deleted, and Word numbers the rest and prints each at the foot of its page",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "footnotes-renumbered",
+      "input": "b6f3712d0e5db7de08f7568a0c3229dc739009cd17820be6d581b4bb08ea161e",
+      "saved": "4f78d88b1588688ea8527b4398596ece8c88162b5f3b09dfe966092e484cbe17",
+      "at": "page 1 says Fees rose1 · in the PDF from Office",
+      "operation": "a footnote is added before two others and one is deleted, and Word numbers the rest and prints each at the foot of its page",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "footnotes-renumbered",
+      "input": "b6f3712d0e5db7de08f7568a0c3229dc739009cd17820be6d581b4bb08ea161e",
+      "saved": "4f78d88b1588688ea8527b4398596ece8c88162b5f3b09dfe966092e484cbe17",
+      "at": "page 1 says 1 Fees note · in the PDF from Office",
+      "operation": "a footnote is added before two others and one is deleted, and Word numbers the rest and prints each at the foot of its page",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "footnotes-renumbered",
+      "input": "b6f3712d0e5db7de08f7568a0c3229dc739009cd17820be6d581b4bb08ea161e",
+      "saved": "4f78d88b1588688ea8527b4398596ece8c88162b5f3b09dfe966092e484cbe17",
+      "at": "page 1 says Ships note · in the PDF from Office",
+      "operation": "a footnote is added before two others and one is deleted, and Word numbers the rest and prints each at the foot of its page",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "footnotes-renumbered",
+      "input": "b6f3712d0e5db7de08f7568a0c3229dc739009cd17820be6d581b4bb08ea161e",
+      "saved": "4f78d88b1588688ea8527b4398596ece8c88162b5f3b09dfe966092e484cbe17",
+      "at": "page 1 says Staff note · in the PDF from Office",
+      "operation": "a footnote is added before two others and one is deleted, and Word numbers the rest and prints each at the foot of its page",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "footnotes-renumbered",
+      "input": "b6f3712d0e5db7de08f7568a0c3229dc739009cd17820be6d581b4bb08ea161e",
+      "saved": "4f78d88b1588688ea8527b4398596ece8c88162b5f3b09dfe966092e484cbe17",
+      "at": "page 2 says Staff left2 · in the PDF from Office",
+      "operation": "a footnote is added before two others and one is deleted, and Word numbers the rest and prints each at the foot of its page",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "footnotes-renumbered",
+      "input": "b6f3712d0e5db7de08f7568a0c3229dc739009cd17820be6d581b4bb08ea161e",
+      "saved": "4f78d88b1588688ea8527b4398596ece8c88162b5f3b09dfe966092e484cbe17",
+      "at": "page 2 says 2 Staff note · in the PDF from Office",
+      "operation": "a footnote is added before two others and one is deleted, and Word numbers the rest and prints each at the foot of its page",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "footnote-over-two-pages",
+      "input": "8c81dfda330f5a140187c80c1172643806713b72180b528cf51626e186db322d",
+      "saved": "b554664183c506aca466b0626ad72af8fe4b9b4f83306811eadd608c8f519780",
+      "at": "footnotes · saved by Office",
+      "operation": "a footnote that is longer than a page goes on at the foot of the next page. The line where it breaks is not compared",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "footnote-over-two-pages",
+      "input": "8c81dfda330f5a140187c80c1172643806713b72180b528cf51626e186db322d",
+      "saved": "b554664183c506aca466b0626ad72af8fe4b9b4f83306811eadd608c8f519780",
+      "at": "footnote 1 text · saved by Office",
+      "operation": "a footnote that is longer than a page goes on at the foot of the next page. The line where it breaks is not compared",
+      "expected": "Clause 1 covers one quay. Clause 2 covers one quay. Clause 3 covers one quay. Clause 4 covers one quay. Clause 5 covers one quay. Clause 6 covers one quay. Clause 7 covers one quay. Clause 8 covers one quay. Clause 9 covers one quay. Clause 10 covers one quay. Clause 11 covers one quay. Clause 12 covers one quay. Clause 13 covers one quay. Clause 14 covers one quay. Clause 15 covers one quay. Clause 16 covers one quay. Clause 17 covers one quay. Clause 18 covers one quay. Clause 19 covers one quay. Clause 20 covers one quay. Clause 21 covers one quay. Clause 22 covers one quay. Clause 23 covers one quay. Clause 24 covers one quay. Clause 25 covers one quay. Clause 26 covers one quay. Clause 27 covers one quay. Clause 28 covers one quay. Clause 29 covers one quay. Clause 30 covers one quay. Clause 31 covers one quay. Clause 32 covers one quay. Clause 33 covers one quay. Clause 34 covers one quay. Clause 35 covers one quay. Clause 36 covers one quay. Clause 37 covers one quay. Clause 38 covers one quay. Clause 39 covers one quay. Clause 40 covers one quay. Clause 41 covers one quay. Clause 42 covers one quay. Clause 43 covers one quay. Clause 44 covers one quay. Clause 45 covers one quay. Clause 46 covers one quay. Clause 47 covers one quay. Clause 48 covers one quay. Clause 49 covers one quay. Clause 50 covers one quay. Clause 51 covers one quay. Clause 52 covers one quay. Clause 53 covers one quay. Clause 54 covers one quay. Clause 55 covers one quay. Clause 56 covers one quay. Clause 57 covers one quay. Clause 58 covers one quay. Clause 59 covers one quay. Clause 60 covers one quay. Clause 61 covers one quay. Clause 62 covers one quay. Clause 63 covers one quay. Clause 64 covers one quay. Clause 65 covers one quay. Clause 66 covers one quay. Clause 67 covers one quay. Clause 68 covers one quay. Clause 69 covers one quay. Clause 70 covers one quay. Clause 71 covers one quay. Clause 72 covers one quay. Clause 73 covers one quay. Clause 74 covers one quay. Clause 75 covers one quay. Clause 76 covers one quay. Clause 77 covers one quay. Clause 78 covers one quay. Clause 79 covers one quay. Clause 80 covers one quay. Clause 81 covers one quay. Clause 82 covers one quay. Clause 83 covers one quay. Clause 84 covers one quay. Clause 85 covers one quay. Clause 86 covers one quay. Clause 87 covers one quay. Clause 88 covers one quay. Clause 89 covers one quay. Clause 90 covers one quay. Clause 91 covers one quay. Clause 92 covers one quay. Clause 93 covers one quay. Clause 94 covers one quay. Clause 95 covers one quay. Clause 96 covers one quay. Clause 97 covers one quay. Clause 98 covers one quay. Clause 99 covers one quay. Clause 100 covers one quay. Clause 101 covers one quay. Clause 102 covers one quay. Clause 103 covers one quay. Clause 104 covers one quay. Clause 105 covers one quay. Clause 106 covers one quay. Clause 107 covers one quay. Clause 108 covers one quay. Clause 109 covers one quay. Clause 110 covers one quay. Clause 111 covers one quay. Clause 112 covers one quay. Clause 113 covers one quay. Clause 114 covers one quay. Clause 115 covers one quay. Clause 116 covers one quay. Clause 117 covers one quay. Clause 118 covers one quay. Clause 119 covers one quay. Clause 120 covers one quay. Clause 121 covers one quay. Clause 122 covers one quay. Clause 123 covers one quay. Clause 124 covers one quay. Clause 125 covers one quay. Clause 126 covers one quay. Clause 127 covers one quay. Clause 128 covers one quay. Clause 129 covers one quay. Clause 130 covers one quay. Clause 131 covers one quay. Clause 132 covers one quay. Clause 133 covers one quay. Clause 134 covers one quay. Clause 135 covers one quay. Clause 136 covers one quay. Clause 137 covers one quay. Clause 138 covers one quay. Clause 139 covers one quay. Clause 140 covers one quay. Clause 141 covers one quay. Clause 142 covers one quay. Clause 143 covers one quay. Clause 144 covers one quay. Clause 145 covers one quay. Clause 146 covers one quay. Clause 147 covers one quay. Clause 148 covers one quay. Clause 149 covers one quay. Clause 150 covers one quay. Clause 151 covers one quay. Clause 152 covers one quay. Clause 153 covers one quay. Clause 154 covers one quay. Clause 155 covers one quay. Clause 156 covers one quay. Clause 157 covers one quay. Clause 158 covers one quay. Clause 159 covers one quay. Clause 160 covers one quay. Clause 161 covers one quay. Clause 162 covers one quay. Clause 163 covers one quay. Clause 164 covers one quay. Clause 165 covers one quay. Clause 166 covers one quay. Clause 167 covers one quay. Clause 168 covers one quay. Clause 169 covers one quay. Clause 170 covers one quay. Clause 171 covers one quay. Clause 172 covers one quay. Clause 173 covers one quay. Clause 174 covers one quay. Clause 175 covers one quay. Clause 176 covers one quay. Clause 177 covers one quay. Clause 178 covers one quay. Clause 179 covers one quay. Clause 180 covers one quay. Clause 181 covers one quay. Clause 182 covers one quay. Clause 183 covers one quay. Clause 184 covers one quay. Clause 185 covers one quay. Clause 186 covers one quay. Clause 187 covers one quay. Clause 188 covers one quay. Clause 189 covers one quay. Clause 190 covers one quay. Clause 191 covers one quay. Clause 192 covers one quay. Clause 193 covers one quay. Clause 194 covers one quay. Clause 195 covers one quay. Clause 196 covers one quay. Clause 197 covers one quay. Clause 198 covers one quay. Clause 199 covers one quay. Clause 200 covers one quay. Clause 201 covers one quay. Clause 202 covers one quay. Clause 203 covers one quay. Clause 204 covers one quay. Clause 205 covers one quay. Clause 206 covers one quay. Clause 207 covers one quay. Clause 208 covers one quay. Clause 209 covers one quay. Clause 210 covers one quay. Clause 211 covers one quay. Clause 212 covers one quay. Clause 213 covers one quay. Clause 214 covers one quay. Clause 215 covers one quay. Clause 216 covers one quay. Clause 217 covers one quay. Clause 218 covers one quay. Clause 219 covers one quay. Clause 220 covers one quay. Clause 221 covers one quay. Clause 222 covers one quay. Clause 223 covers one quay. Clause 224 covers one quay. Clause 225 covers one quay. Clause 226 covers one quay. Clause 227 covers one quay. Clause 228 covers one quay. Clause 229 covers one quay. Clause 230 covers one quay. Clause 231 covers one quay. Clause 232 covers one quay. Clause 233 covers one quay. Clause 234 covers one quay. Clause 235 covers one quay. Clause 236 covers one quay. Clause 237 covers one quay. Clause 238 covers one quay. Clause 239 covers one quay. Clause 240 covers one quay. Clause 241 covers one quay. Clause 242 covers one quay. Clause 243 covers one quay. Clause 244 covers one quay. Clause 245 covers one quay. Clause 246 covers one quay. Clause 247 covers one quay. Clause 248 covers one quay. Clause 249 covers one quay. Clause 250 covers one quay. Clause 251 covers one quay. Clause 252 covers one quay. Clause 253 covers one quay. Clause 254 covers one quay. Clause 255 covers one quay. Clause 256 covers one quay. Clause 257 covers one quay. Clause 258 covers one quay. Clause 259 covers one quay. Clause 260 covers one quay. Clause 261 covers one quay. Clause 262 covers one quay. Clause 263 covers one quay. Clause 264 covers one quay. Clause 265 covers one quay. Clause 266 covers one quay. Clause 267 covers one quay. Clause 268 covers one quay. Clause 269 covers one quay. Clause 270 covers one quay. Clause 271 covers one quay. Clause 272 covers one quay. Clause 273 covers one quay. Clause 274 covers one quay. Clause 275 covers one quay. Clause 276 covers one quay. Clause 277 covers one quay. Clause 278 covers one quay. Clause 279 covers one quay. Clause 280 covers one quay. Clause 281 covers one quay. Clause 282 covers one quay. Clause 283 covers one quay. Clause 284 covers one quay. Clause 285 covers one quay. Clause 286 covers one quay. Clause 287 covers one quay. Clause 288 covers one quay. Clause 289 covers one quay. Clause 290 covers one quay. Clause 291 covers one quay. Clause 292 covers one quay. Clause 293 covers one quay. Clause 294 covers one quay. Clause 295 covers one quay. Clause 296 covers one quay. Clause 297 covers one quay. Clause 298 covers one quay. Clause 299 covers one quay. Clause 300 covers one quay. Clause 301 covers one quay. Clause 302 covers one quay. Clause 303 covers one quay. Clause 304 covers one quay. Clause 305 covers one quay. Clause 306 covers one quay. Clause 307 covers one quay. Clause 308 covers one quay. Clause 309 covers one quay. Clause 310 covers one quay. Clause 311 covers one quay. Clause 312 covers one quay. Clause 313 covers one quay. Clause 314 covers one quay. Clause 315 covers one quay. Clause 316 covers one quay. Clause 317 covers one quay. Clause 318 covers one quay. Clause 319 covers one quay. Clause 320 covers one quay. Clause 321 covers one quay. Clause 322 covers one quay. Clause 323 covers one quay. Clause 324 covers one quay. Clause 325 covers one quay. Clause 326 covers one quay. Clause 327 covers one quay. Clause 328 covers one quay. Clause 329 covers one quay. Clause 330 covers one quay. Clause 331 covers one quay. Clause 332 covers one quay. Clause 333 covers one quay. Clause 334 covers one quay. Clause 335 covers one quay. Clause 336 covers one quay. Clause 337 covers one quay. Clause 338 covers one quay. Clause 339 covers one quay. Clause 340 covers one quay. Clause 341 covers one quay. Clause 342 covers one quay. Clause 343 covers one quay. Clause 344 covers one quay. Clause 345 covers one quay. Clause 346 covers one quay. Clause 347 covers one quay. Clause 348 covers one quay. Clause 349 covers one quay. Clause 350 covers one quay. Clause 351 covers one quay. Clause 352 covers one quay. Clause 353 covers one quay. Clause 354 covers one quay. Clause 355 covers one quay. Clause 356 covers one quay. Clause 357 covers one quay. Clause 358 covers one quay. Clause 359 covers one quay. Clause 360 covers one quay. Clause 361 covers one quay. Clause 362 covers one quay. Clause 363 covers one quay. Clause 364 covers one quay. Clause 365 covers one quay. Clause 366 covers one quay. Clause 367 covers one quay. Clause 368 covers one quay. Clause 369 covers one quay. Clause 370 covers one quay. Clause 371 covers one quay. Clause 372 covers one quay. Clause 373 covers one quay. Clause 374 covers one quay. Clause 375 covers one quay. Clause 376 covers one quay. Clause 377 covers one quay. Clause 378 covers one quay. Clause 379 covers one quay. Clause 380 covers one quay. Clause 381 covers one quay. Clause 382 covers one quay. Clause 383 covers one quay. Clause 384 covers one quay. Clause 385 covers one quay. Clause 386 covers one quay. Clause 387 covers one quay. Clause 388 covers one quay. Clause 389 covers one quay. Clause 390 covers one quay. Clause 391 covers one quay. Clause 392 covers one quay. Clause 393 covers one quay. Clause 394 covers one quay. Clause 395 covers one quay. Clause 396 covers one quay. Clause 397 covers one quay. Clause 398 covers one quay. Clause 399 covers one quay. Clause 400 covers one quay.",
+      "actual": "Clause 1 covers one quay. Clause 2 covers one quay. Clause 3 covers one quay. Clause 4 covers one quay. Clause 5 covers one quay. Clause 6 covers one quay. Clause 7 covers one quay. Clause 8 covers one quay. Clause 9 covers one quay. Clause 10 covers one quay. Clause 11 covers one quay. Clause 12 covers one quay. Clause 13 covers one quay. Clause 14 covers one quay. Clause 15 covers one quay. Clause 16 covers one quay. Clause 17 covers one quay. Clause 18 covers one quay. Clause 19 covers one quay. Clause 20 covers one quay. Clause 21 covers one quay. Clause 22 covers one quay. Clause 23 covers one quay. Clause 24 covers one quay. Clause 25 covers one quay. Clause 26 covers one quay. Clause 27 covers one quay. Clause 28 covers one quay. Clause 29 covers one quay. Clause 30 covers one quay. Clause 31 covers one quay. Clause 32 covers one quay. Clause 33 covers one quay. Clause 34 covers one quay. Clause 35 covers one quay. Clause 36 covers one quay. Clause 37 covers one quay. Clause 38 covers one quay. Clause 39 covers one quay. Clause 40 covers one quay. Clause 41 covers one quay. Clause 42 covers one quay. Clause 43 covers one quay. Clause 44 covers one quay. Clause 45 covers one quay. Clause 46 covers one quay. Clause 47 covers one quay. Clause 48 covers one quay. Clause 49 covers one quay. Clause 50 covers one quay. Clause 51 covers one quay. Clause 52 covers one quay. Clause 53 covers one quay. Clause 54 covers one quay. Clause 55 covers one quay. Clause 56 covers one quay. Clause 57 covers one quay. Clause 58 covers one quay. Clause 59 covers one quay. Clause 60 covers one quay. Clause 61 covers one quay. Clause 62 covers one quay. Clause 63 covers one quay. Clause 64 covers one quay. Clause 65 covers one quay. Clause 66 covers one quay. Clause 67 covers one quay. Clause 68 covers one quay. Clause 69 covers one quay. Clause 70 covers one quay. Clause 71 covers one quay. Clause 72 covers one quay. Clause 73 covers one quay. Clause 74 covers one quay. Clause 75 covers one quay. Clause 76 covers one quay. Clause 77 covers one quay. Clause 78 covers one quay. Clause 79 covers one quay. Clause 80 covers one quay. Clause 81 covers one quay. Clause 82 covers one quay. Clause 83 covers one quay. Clause 84 covers one quay. Clause 85 covers one quay. Clause 86 covers one quay. Clause 87 covers one quay. Clause 88 covers one quay. Clause 89 covers one quay. Clause 90 covers one quay. Clause 91 covers one quay. Clause 92 covers one quay. Clause 93 covers one quay. Clause 94 covers one quay. Clause 95 covers one quay. Clause 96 covers one quay. Clause 97 covers one quay. Clause 98 covers one quay. Clause 99 covers one quay. Clause 100 covers one quay. Clause 101 covers one quay. Clause 102 covers one quay. Clause 103 covers one quay. Clause 104 covers one quay. Clause 105 covers one quay. Clause 106 covers one quay. Clause 107 covers one quay. Clause 108 covers one quay. Clause 109 covers one quay. Clause 110 covers one quay. Clause 111 covers one quay. Clause 112 covers one quay. Clause 113 covers one quay. Clause 114 covers one quay. Clause 115 covers one quay. Clause 116 covers one quay. Clause 117 covers one quay. Clause 118 covers one quay. Clause 119 covers one quay. Clause 120 covers one quay. Clause 121 covers one quay. Clause 122 covers one quay. Clause 123 covers one quay. Clause 124 covers one quay. Clause 125 covers one quay. Clause 126 covers one quay. Clause 127 covers one quay. Clause 128 covers one quay. Clause 129 covers one quay. Clause 130 covers one quay. Clause 131 covers one quay. Clause 132 covers one quay. Clause 133 covers one quay. Clause 134 covers one quay. Clause 135 covers one quay. Clause 136 covers one quay. Clause 137 covers one quay. Clause 138 covers one quay. Clause 139 covers one quay. Clause 140 covers one quay. Clause 141 covers one quay. Clause 142 covers one quay. Clause 143 covers one quay. Clause 144 covers one quay. Clause 145 covers one quay. Clause 146 covers one quay. Clause 147 covers one quay. Clause 148 covers one quay. Clause 149 covers one quay. Clause 150 covers one quay. Clause 151 covers one quay. Clause 152 covers one quay. Clause 153 covers one quay. Clause 154 covers one quay. Clause 155 covers one quay. Clause 156 covers one quay. Clause 157 covers one quay. Clause 158 covers one quay. Clause 159 covers one quay. Clause 160 covers one quay. Clause 161 covers one quay. Clause 162 covers one quay. Clause 163 covers one quay. Clause 164 covers one quay. Clause 165 covers one quay. Clause 166 covers one quay. Clause 167 covers one quay. Clause 168 covers one quay. Clause 169 covers one quay. Clause 170 covers one quay. Clause 171 covers one quay. Clause 172 covers one quay. Clause 173 covers one quay. Clause 174 covers one quay. Clause 175 covers one quay. Clause 176 covers one quay. Clause 177 covers one quay. Clause 178 covers one quay. Clause 179 covers one quay. Clause 180 covers one quay. Clause 181 covers one quay. Clause 182 covers one quay. Clause 183 covers one quay. Clause 184 covers one quay. Clause 185 covers one quay. Clause 186 covers one quay. Clause 187 covers one quay. Clause 188 covers one quay. Clause 189 covers one quay. Clause 190 covers one quay. Clause 191 covers one quay. Clause 192 covers one quay. Clause 193 covers one quay. Clause 194 covers one quay. Clause 195 covers one quay. Clause 196 covers one quay. Clause 197 covers one quay. Clause 198 covers one quay. Clause 199 covers one quay. Clause 200 covers one quay. Clause 201 covers one quay. Clause 202 covers one quay. Clause 203 covers one quay. Clause 204 covers one quay. Clause 205 covers one quay. Clause 206 covers one quay. Clause 207 covers one quay. Clause 208 covers one quay. Clause 209 covers one quay. Clause 210 covers one quay. Clause 211 covers one quay. Clause 212 covers one quay. Clause 213 covers one quay. Clause 214 covers one quay. Clause 215 covers one quay. Clause 216 covers one quay. Clause 217 covers one quay. Clause 218 covers one quay. Clause 219 covers one quay. Clause 220 covers one quay. Clause 221 covers one quay. Clause 222 covers one quay. Clause 223 covers one quay. Clause 224 covers one quay. Clause 225 covers one quay. Clause 226 covers one quay. Clause 227 covers one quay. Clause 228 covers one quay. Clause 229 covers one quay. Clause 230 covers one quay. Clause 231 covers one quay. Clause 232 covers one quay. Clause 233 covers one quay. Clause 234 covers one quay. Clause 235 covers one quay. Clause 236 covers one quay. Clause 237 covers one quay. Clause 238 covers one quay. Clause 239 covers one quay. Clause 240 covers one quay. Clause 241 covers one quay. Clause 242 covers one quay. Clause 243 covers one quay. Clause 244 covers one quay. Clause 245 covers one quay. Clause 246 covers one quay. Clause 247 covers one quay. Clause 248 covers one quay. Clause 249 covers one quay. Clause 250 covers one quay. Clause 251 covers one quay. Clause 252 covers one quay. Clause 253 covers one quay. Clause 254 covers one quay. Clause 255 covers one quay. Clause 256 covers one quay. Clause 257 covers one quay. Clause 258 covers one quay. Clause 259 covers one quay. Clause 260 covers one quay. Clause 261 covers one quay. Clause 262 covers one quay. Clause 263 covers one quay. Clause 264 covers one quay. Clause 265 covers one quay. Clause 266 covers one quay. Clause 267 covers one quay. Clause 268 covers one quay. Clause 269 covers one quay. Clause 270 covers one quay. Clause 271 covers one quay. Clause 272 covers one quay. Clause 273 covers one quay. Clause 274 covers one quay. Clause 275 covers one quay. Clause 276 covers one quay. Clause 277 covers one quay. Clause 278 covers one quay. Clause 279 covers one quay. Clause 280 covers one quay. Clause 281 covers one quay. Clause 282 covers one quay. Clause 283 covers one quay. Clause 284 covers one quay. Clause 285 covers one quay. Clause 286 covers one quay. Clause 287 covers one quay. Clause 288 covers one quay. Clause 289 covers one quay. Clause 290 covers one quay. Clause 291 covers one quay. Clause 292 covers one quay. Clause 293 covers one quay. Clause 294 covers one quay. Clause 295 covers one quay. Clause 296 covers one quay. Clause 297 covers one quay. Clause 298 covers one quay. Clause 299 covers one quay. Clause 300 covers one quay. Clause 301 covers one quay. Clause 302 covers one quay. Clause 303 covers one quay. Clause 304 covers one quay. Clause 305 covers one quay. Clause 306 covers one quay. Clause 307 covers one quay. Clause 308 covers one quay. Clause 309 covers one quay. Clause 310 covers one quay. Clause 311 covers one quay. Clause 312 covers one quay. Clause 313 covers one quay. Clause 314 covers one quay. Clause 315 covers one quay. Clause 316 covers one quay. Clause 317 covers one quay. Clause 318 covers one quay. Clause 319 covers one quay. Clause 320 covers one quay. Clause 321 covers one quay. Clause 322 covers one quay. Clause 323 covers one quay. Clause 324 covers one quay. Clause 325 covers one quay. Clause 326 covers one quay. Clause 327 covers one quay. Clause 328 covers one quay. Clause 329 covers one quay. Clause 330 covers one quay. Clause 331 covers one quay. Clause 332 covers one quay. Clause 333 covers one quay. Clause 334 covers one quay. Clause 335 covers one quay. Clause 336 covers one quay. Clause 337 covers one quay. Clause 338 covers one quay. Clause 339 covers one quay. Clause 340 covers one quay. Clause 341 covers one quay. Clause 342 covers one quay. Clause 343 covers one quay. Clause 344 covers one quay. Clause 345 covers one quay. Clause 346 covers one quay. Clause 347 covers one quay. Clause 348 covers one quay. Clause 349 covers one quay. Clause 350 covers one quay. Clause 351 covers one quay. Clause 352 covers one quay. Clause 353 covers one quay. Clause 354 covers one quay. Clause 355 covers one quay. Clause 356 covers one quay. Clause 357 covers one quay. Clause 358 covers one quay. Clause 359 covers one quay. Clause 360 covers one quay. Clause 361 covers one quay. Clause 362 covers one quay. Clause 363 covers one quay. Clause 364 covers one quay. Clause 365 covers one quay. Clause 366 covers one quay. Clause 367 covers one quay. Clause 368 covers one quay. Clause 369 covers one quay. Clause 370 covers one quay. Clause 371 covers one quay. Clause 372 covers one quay. Clause 373 covers one quay. Clause 374 covers one quay. Clause 375 covers one quay. Clause 376 covers one quay. Clause 377 covers one quay. Clause 378 covers one quay. Clause 379 covers one quay. Clause 380 covers one quay. Clause 381 covers one quay. Clause 382 covers one quay. Clause 383 covers one quay. Clause 384 covers one quay. Clause 385 covers one quay. Clause 386 covers one quay. Clause 387 covers one quay. Clause 388 covers one quay. Clause 389 covers one quay. Clause 390 covers one quay. Clause 391 covers one quay. Clause 392 covers one quay. Clause 393 covers one quay. Clause 394 covers one quay. Clause 395 covers one quay. Clause 396 covers one quay. Clause 397 covers one quay. Clause 398 covers one quay. Clause 399 covers one quay. Clause 400 covers one quay."
+    },
+    {
+      "fixture": "footnote-over-two-pages",
+      "input": "8c81dfda330f5a140187c80c1172643806713b72180b528cf51626e186db322d",
+      "saved": "b554664183c506aca466b0626ad72af8fe4b9b4f83306811eadd608c8f519780",
+      "at": "footnotes · reopened by us",
+      "operation": "a footnote that is longer than a page goes on at the foot of the next page. The line where it breaks is not compared",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "footnote-over-two-pages",
+      "input": "8c81dfda330f5a140187c80c1172643806713b72180b528cf51626e186db322d",
+      "saved": "b554664183c506aca466b0626ad72af8fe4b9b4f83306811eadd608c8f519780",
+      "at": "footnote 1 text · reopened by us",
+      "operation": "a footnote that is longer than a page goes on at the foot of the next page. The line where it breaks is not compared",
+      "expected": "Clause 1 covers one quay. Clause 2 covers one quay. Clause 3 covers one quay. Clause 4 covers one quay. Clause 5 covers one quay. Clause 6 covers one quay. Clause 7 covers one quay. Clause 8 covers one quay. Clause 9 covers one quay. Clause 10 covers one quay. Clause 11 covers one quay. Clause 12 covers one quay. Clause 13 covers one quay. Clause 14 covers one quay. Clause 15 covers one quay. Clause 16 covers one quay. Clause 17 covers one quay. Clause 18 covers one quay. Clause 19 covers one quay. Clause 20 covers one quay. Clause 21 covers one quay. Clause 22 covers one quay. Clause 23 covers one quay. Clause 24 covers one quay. Clause 25 covers one quay. Clause 26 covers one quay. Clause 27 covers one quay. Clause 28 covers one quay. Clause 29 covers one quay. Clause 30 covers one quay. Clause 31 covers one quay. Clause 32 covers one quay. Clause 33 covers one quay. Clause 34 covers one quay. Clause 35 covers one quay. Clause 36 covers one quay. Clause 37 covers one quay. Clause 38 covers one quay. Clause 39 covers one quay. Clause 40 covers one quay. Clause 41 covers one quay. Clause 42 covers one quay. Clause 43 covers one quay. Clause 44 covers one quay. Clause 45 covers one quay. Clause 46 covers one quay. Clause 47 covers one quay. Clause 48 covers one quay. Clause 49 covers one quay. Clause 50 covers one quay. Clause 51 covers one quay. Clause 52 covers one quay. Clause 53 covers one quay. Clause 54 covers one quay. Clause 55 covers one quay. Clause 56 covers one quay. Clause 57 covers one quay. Clause 58 covers one quay. Clause 59 covers one quay. Clause 60 covers one quay. Clause 61 covers one quay. Clause 62 covers one quay. Clause 63 covers one quay. Clause 64 covers one quay. Clause 65 covers one quay. Clause 66 covers one quay. Clause 67 covers one quay. Clause 68 covers one quay. Clause 69 covers one quay. Clause 70 covers one quay. Clause 71 covers one quay. Clause 72 covers one quay. Clause 73 covers one quay. Clause 74 covers one quay. Clause 75 covers one quay. Clause 76 covers one quay. Clause 77 covers one quay. Clause 78 covers one quay. Clause 79 covers one quay. Clause 80 covers one quay. Clause 81 covers one quay. Clause 82 covers one quay. Clause 83 covers one quay. Clause 84 covers one quay. Clause 85 covers one quay. Clause 86 covers one quay. Clause 87 covers one quay. Clause 88 covers one quay. Clause 89 covers one quay. Clause 90 covers one quay. Clause 91 covers one quay. Clause 92 covers one quay. Clause 93 covers one quay. Clause 94 covers one quay. Clause 95 covers one quay. Clause 96 covers one quay. Clause 97 covers one quay. Clause 98 covers one quay. Clause 99 covers one quay. Clause 100 covers one quay. Clause 101 covers one quay. Clause 102 covers one quay. Clause 103 covers one quay. Clause 104 covers one quay. Clause 105 covers one quay. Clause 106 covers one quay. Clause 107 covers one quay. Clause 108 covers one quay. Clause 109 covers one quay. Clause 110 covers one quay. Clause 111 covers one quay. Clause 112 covers one quay. Clause 113 covers one quay. Clause 114 covers one quay. Clause 115 covers one quay. Clause 116 covers one quay. Clause 117 covers one quay. Clause 118 covers one quay. Clause 119 covers one quay. Clause 120 covers one quay. Clause 121 covers one quay. Clause 122 covers one quay. Clause 123 covers one quay. Clause 124 covers one quay. Clause 125 covers one quay. Clause 126 covers one quay. Clause 127 covers one quay. Clause 128 covers one quay. Clause 129 covers one quay. Clause 130 covers one quay. Clause 131 covers one quay. Clause 132 covers one quay. Clause 133 covers one quay. Clause 134 covers one quay. Clause 135 covers one quay. Clause 136 covers one quay. Clause 137 covers one quay. Clause 138 covers one quay. Clause 139 covers one quay. Clause 140 covers one quay. Clause 141 covers one quay. Clause 142 covers one quay. Clause 143 covers one quay. Clause 144 covers one quay. Clause 145 covers one quay. Clause 146 covers one quay. Clause 147 covers one quay. Clause 148 covers one quay. Clause 149 covers one quay. Clause 150 covers one quay. Clause 151 covers one quay. Clause 152 covers one quay. Clause 153 covers one quay. Clause 154 covers one quay. Clause 155 covers one quay. Clause 156 covers one quay. Clause 157 covers one quay. Clause 158 covers one quay. Clause 159 covers one quay. Clause 160 covers one quay. Clause 161 covers one quay. Clause 162 covers one quay. Clause 163 covers one quay. Clause 164 covers one quay. Clause 165 covers one quay. Clause 166 covers one quay. Clause 167 covers one quay. Clause 168 covers one quay. Clause 169 covers one quay. Clause 170 covers one quay. Clause 171 covers one quay. Clause 172 covers one quay. Clause 173 covers one quay. Clause 174 covers one quay. Clause 175 covers one quay. Clause 176 covers one quay. Clause 177 covers one quay. Clause 178 covers one quay. Clause 179 covers one quay. Clause 180 covers one quay. Clause 181 covers one quay. Clause 182 covers one quay. Clause 183 covers one quay. Clause 184 covers one quay. Clause 185 covers one quay. Clause 186 covers one quay. Clause 187 covers one quay. Clause 188 covers one quay. Clause 189 covers one quay. Clause 190 covers one quay. Clause 191 covers one quay. Clause 192 covers one quay. Clause 193 covers one quay. Clause 194 covers one quay. Clause 195 covers one quay. Clause 196 covers one quay. Clause 197 covers one quay. Clause 198 covers one quay. Clause 199 covers one quay. Clause 200 covers one quay. Clause 201 covers one quay. Clause 202 covers one quay. Clause 203 covers one quay. Clause 204 covers one quay. Clause 205 covers one quay. Clause 206 covers one quay. Clause 207 covers one quay. Clause 208 covers one quay. Clause 209 covers one quay. Clause 210 covers one quay. Clause 211 covers one quay. Clause 212 covers one quay. Clause 213 covers one quay. Clause 214 covers one quay. Clause 215 covers one quay. Clause 216 covers one quay. Clause 217 covers one quay. Clause 218 covers one quay. Clause 219 covers one quay. Clause 220 covers one quay. Clause 221 covers one quay. Clause 222 covers one quay. Clause 223 covers one quay. Clause 224 covers one quay. Clause 225 covers one quay. Clause 226 covers one quay. Clause 227 covers one quay. Clause 228 covers one quay. Clause 229 covers one quay. Clause 230 covers one quay. Clause 231 covers one quay. Clause 232 covers one quay. Clause 233 covers one quay. Clause 234 covers one quay. Clause 235 covers one quay. Clause 236 covers one quay. Clause 237 covers one quay. Clause 238 covers one quay. Clause 239 covers one quay. Clause 240 covers one quay. Clause 241 covers one quay. Clause 242 covers one quay. Clause 243 covers one quay. Clause 244 covers one quay. Clause 245 covers one quay. Clause 246 covers one quay. Clause 247 covers one quay. Clause 248 covers one quay. Clause 249 covers one quay. Clause 250 covers one quay. Clause 251 covers one quay. Clause 252 covers one quay. Clause 253 covers one quay. Clause 254 covers one quay. Clause 255 covers one quay. Clause 256 covers one quay. Clause 257 covers one quay. Clause 258 covers one quay. Clause 259 covers one quay. Clause 260 covers one quay. Clause 261 covers one quay. Clause 262 covers one quay. Clause 263 covers one quay. Clause 264 covers one quay. Clause 265 covers one quay. Clause 266 covers one quay. Clause 267 covers one quay. Clause 268 covers one quay. Clause 269 covers one quay. Clause 270 covers one quay. Clause 271 covers one quay. Clause 272 covers one quay. Clause 273 covers one quay. Clause 274 covers one quay. Clause 275 covers one quay. Clause 276 covers one quay. Clause 277 covers one quay. Clause 278 covers one quay. Clause 279 covers one quay. Clause 280 covers one quay. Clause 281 covers one quay. Clause 282 covers one quay. Clause 283 covers one quay. Clause 284 covers one quay. Clause 285 covers one quay. Clause 286 covers one quay. Clause 287 covers one quay. Clause 288 covers one quay. Clause 289 covers one quay. Clause 290 covers one quay. Clause 291 covers one quay. Clause 292 covers one quay. Clause 293 covers one quay. Clause 294 covers one quay. Clause 295 covers one quay. Clause 296 covers one quay. Clause 297 covers one quay. Clause 298 covers one quay. Clause 299 covers one quay. Clause 300 covers one quay. Clause 301 covers one quay. Clause 302 covers one quay. Clause 303 covers one quay. Clause 304 covers one quay. Clause 305 covers one quay. Clause 306 covers one quay. Clause 307 covers one quay. Clause 308 covers one quay. Clause 309 covers one quay. Clause 310 covers one quay. Clause 311 covers one quay. Clause 312 covers one quay. Clause 313 covers one quay. Clause 314 covers one quay. Clause 315 covers one quay. Clause 316 covers one quay. Clause 317 covers one quay. Clause 318 covers one quay. Clause 319 covers one quay. Clause 320 covers one quay. Clause 321 covers one quay. Clause 322 covers one quay. Clause 323 covers one quay. Clause 324 covers one quay. Clause 325 covers one quay. Clause 326 covers one quay. Clause 327 covers one quay. Clause 328 covers one quay. Clause 329 covers one quay. Clause 330 covers one quay. Clause 331 covers one quay. Clause 332 covers one quay. Clause 333 covers one quay. Clause 334 covers one quay. Clause 335 covers one quay. Clause 336 covers one quay. Clause 337 covers one quay. Clause 338 covers one quay. Clause 339 covers one quay. Clause 340 covers one quay. Clause 341 covers one quay. Clause 342 covers one quay. Clause 343 covers one quay. Clause 344 covers one quay. Clause 345 covers one quay. Clause 346 covers one quay. Clause 347 covers one quay. Clause 348 covers one quay. Clause 349 covers one quay. Clause 350 covers one quay. Clause 351 covers one quay. Clause 352 covers one quay. Clause 353 covers one quay. Clause 354 covers one quay. Clause 355 covers one quay. Clause 356 covers one quay. Clause 357 covers one quay. Clause 358 covers one quay. Clause 359 covers one quay. Clause 360 covers one quay. Clause 361 covers one quay. Clause 362 covers one quay. Clause 363 covers one quay. Clause 364 covers one quay. Clause 365 covers one quay. Clause 366 covers one quay. Clause 367 covers one quay. Clause 368 covers one quay. Clause 369 covers one quay. Clause 370 covers one quay. Clause 371 covers one quay. Clause 372 covers one quay. Clause 373 covers one quay. Clause 374 covers one quay. Clause 375 covers one quay. Clause 376 covers one quay. Clause 377 covers one quay. Clause 378 covers one quay. Clause 379 covers one quay. Clause 380 covers one quay. Clause 381 covers one quay. Clause 382 covers one quay. Clause 383 covers one quay. Clause 384 covers one quay. Clause 385 covers one quay. Clause 386 covers one quay. Clause 387 covers one quay. Clause 388 covers one quay. Clause 389 covers one quay. Clause 390 covers one quay. Clause 391 covers one quay. Clause 392 covers one quay. Clause 393 covers one quay. Clause 394 covers one quay. Clause 395 covers one quay. Clause 396 covers one quay. Clause 397 covers one quay. Clause 398 covers one quay. Clause 399 covers one quay. Clause 400 covers one quay.",
+      "actual": "Clause 1 covers one quay. Clause 2 covers one quay. Clause 3 covers one quay. Clause 4 covers one quay. Clause 5 covers one quay. Clause 6 covers one quay. Clause 7 covers one quay. Clause 8 covers one quay. Clause 9 covers one quay. Clause 10 covers one quay. Clause 11 covers one quay. Clause 12 covers one quay. Clause 13 covers one quay. Clause 14 covers one quay. Clause 15 covers one quay. Clause 16 covers one quay. Clause 17 covers one quay. Clause 18 covers one quay. Clause 19 covers one quay. Clause 20 covers one quay. Clause 21 covers one quay. Clause 22 covers one quay. Clause 23 covers one quay. Clause 24 covers one quay. Clause 25 covers one quay. Clause 26 covers one quay. Clause 27 covers one quay. Clause 28 covers one quay. Clause 29 covers one quay. Clause 30 covers one quay. Clause 31 covers one quay. Clause 32 covers one quay. Clause 33 covers one quay. Clause 34 covers one quay. Clause 35 covers one quay. Clause 36 covers one quay. Clause 37 covers one quay. Clause 38 covers one quay. Clause 39 covers one quay. Clause 40 covers one quay. Clause 41 covers one quay. Clause 42 covers one quay. Clause 43 covers one quay. Clause 44 covers one quay. Clause 45 covers one quay. Clause 46 covers one quay. Clause 47 covers one quay. Clause 48 covers one quay. Clause 49 covers one quay. Clause 50 covers one quay. Clause 51 covers one quay. Clause 52 covers one quay. Clause 53 covers one quay. Clause 54 covers one quay. Clause 55 covers one quay. Clause 56 covers one quay. Clause 57 covers one quay. Clause 58 covers one quay. Clause 59 covers one quay. Clause 60 covers one quay. Clause 61 covers one quay. Clause 62 covers one quay. Clause 63 covers one quay. Clause 64 covers one quay. Clause 65 covers one quay. Clause 66 covers one quay. Clause 67 covers one quay. Clause 68 covers one quay. Clause 69 covers one quay. Clause 70 covers one quay. Clause 71 covers one quay. Clause 72 covers one quay. Clause 73 covers one quay. Clause 74 covers one quay. Clause 75 covers one quay. Clause 76 covers one quay. Clause 77 covers one quay. Clause 78 covers one quay. Clause 79 covers one quay. Clause 80 covers one quay. Clause 81 covers one quay. Clause 82 covers one quay. Clause 83 covers one quay. Clause 84 covers one quay. Clause 85 covers one quay. Clause 86 covers one quay. Clause 87 covers one quay. Clause 88 covers one quay. Clause 89 covers one quay. Clause 90 covers one quay. Clause 91 covers one quay. Clause 92 covers one quay. Clause 93 covers one quay. Clause 94 covers one quay. Clause 95 covers one quay. Clause 96 covers one quay. Clause 97 covers one quay. Clause 98 covers one quay. Clause 99 covers one quay. Clause 100 covers one quay. Clause 101 covers one quay. Clause 102 covers one quay. Clause 103 covers one quay. Clause 104 covers one quay. Clause 105 covers one quay. Clause 106 covers one quay. Clause 107 covers one quay. Clause 108 covers one quay. Clause 109 covers one quay. Clause 110 covers one quay. Clause 111 covers one quay. Clause 112 covers one quay. Clause 113 covers one quay. Clause 114 covers one quay. Clause 115 covers one quay. Clause 116 covers one quay. Clause 117 covers one quay. Clause 118 covers one quay. Clause 119 covers one quay. Clause 120 covers one quay. Clause 121 covers one quay. Clause 122 covers one quay. Clause 123 covers one quay. Clause 124 covers one quay. Clause 125 covers one quay. Clause 126 covers one quay. Clause 127 covers one quay. Clause 128 covers one quay. Clause 129 covers one quay. Clause 130 covers one quay. Clause 131 covers one quay. Clause 132 covers one quay. Clause 133 covers one quay. Clause 134 covers one quay. Clause 135 covers one quay. Clause 136 covers one quay. Clause 137 covers one quay. Clause 138 covers one quay. Clause 139 covers one quay. Clause 140 covers one quay. Clause 141 covers one quay. Clause 142 covers one quay. Clause 143 covers one quay. Clause 144 covers one quay. Clause 145 covers one quay. Clause 146 covers one quay. Clause 147 covers one quay. Clause 148 covers one quay. Clause 149 covers one quay. Clause 150 covers one quay. Clause 151 covers one quay. Clause 152 covers one quay. Clause 153 covers one quay. Clause 154 covers one quay. Clause 155 covers one quay. Clause 156 covers one quay. Clause 157 covers one quay. Clause 158 covers one quay. Clause 159 covers one quay. Clause 160 covers one quay. Clause 161 covers one quay. Clause 162 covers one quay. Clause 163 covers one quay. Clause 164 covers one quay. Clause 165 covers one quay. Clause 166 covers one quay. Clause 167 covers one quay. Clause 168 covers one quay. Clause 169 covers one quay. Clause 170 covers one quay. Clause 171 covers one quay. Clause 172 covers one quay. Clause 173 covers one quay. Clause 174 covers one quay. Clause 175 covers one quay. Clause 176 covers one quay. Clause 177 covers one quay. Clause 178 covers one quay. Clause 179 covers one quay. Clause 180 covers one quay. Clause 181 covers one quay. Clause 182 covers one quay. Clause 183 covers one quay. Clause 184 covers one quay. Clause 185 covers one quay. Clause 186 covers one quay. Clause 187 covers one quay. Clause 188 covers one quay. Clause 189 covers one quay. Clause 190 covers one quay. Clause 191 covers one quay. Clause 192 covers one quay. Clause 193 covers one quay. Clause 194 covers one quay. Clause 195 covers one quay. Clause 196 covers one quay. Clause 197 covers one quay. Clause 198 covers one quay. Clause 199 covers one quay. Clause 200 covers one quay. Clause 201 covers one quay. Clause 202 covers one quay. Clause 203 covers one quay. Clause 204 covers one quay. Clause 205 covers one quay. Clause 206 covers one quay. Clause 207 covers one quay. Clause 208 covers one quay. Clause 209 covers one quay. Clause 210 covers one quay. Clause 211 covers one quay. Clause 212 covers one quay. Clause 213 covers one quay. Clause 214 covers one quay. Clause 215 covers one quay. Clause 216 covers one quay. Clause 217 covers one quay. Clause 218 covers one quay. Clause 219 covers one quay. Clause 220 covers one quay. Clause 221 covers one quay. Clause 222 covers one quay. Clause 223 covers one quay. Clause 224 covers one quay. Clause 225 covers one quay. Clause 226 covers one quay. Clause 227 covers one quay. Clause 228 covers one quay. Clause 229 covers one quay. Clause 230 covers one quay. Clause 231 covers one quay. Clause 232 covers one quay. Clause 233 covers one quay. Clause 234 covers one quay. Clause 235 covers one quay. Clause 236 covers one quay. Clause 237 covers one quay. Clause 238 covers one quay. Clause 239 covers one quay. Clause 240 covers one quay. Clause 241 covers one quay. Clause 242 covers one quay. Clause 243 covers one quay. Clause 244 covers one quay. Clause 245 covers one quay. Clause 246 covers one quay. Clause 247 covers one quay. Clause 248 covers one quay. Clause 249 covers one quay. Clause 250 covers one quay. Clause 251 covers one quay. Clause 252 covers one quay. Clause 253 covers one quay. Clause 254 covers one quay. Clause 255 covers one quay. Clause 256 covers one quay. Clause 257 covers one quay. Clause 258 covers one quay. Clause 259 covers one quay. Clause 260 covers one quay. Clause 261 covers one quay. Clause 262 covers one quay. Clause 263 covers one quay. Clause 264 covers one quay. Clause 265 covers one quay. Clause 266 covers one quay. Clause 267 covers one quay. Clause 268 covers one quay. Clause 269 covers one quay. Clause 270 covers one quay. Clause 271 covers one quay. Clause 272 covers one quay. Clause 273 covers one quay. Clause 274 covers one quay. Clause 275 covers one quay. Clause 276 covers one quay. Clause 277 covers one quay. Clause 278 covers one quay. Clause 279 covers one quay. Clause 280 covers one quay. Clause 281 covers one quay. Clause 282 covers one quay. Clause 283 covers one quay. Clause 284 covers one quay. Clause 285 covers one quay. Clause 286 covers one quay. Clause 287 covers one quay. Clause 288 covers one quay. Clause 289 covers one quay. Clause 290 covers one quay. Clause 291 covers one quay. Clause 292 covers one quay. Clause 293 covers one quay. Clause 294 covers one quay. Clause 295 covers one quay. Clause 296 covers one quay. Clause 297 covers one quay. Clause 298 covers one quay. Clause 299 covers one quay. Clause 300 covers one quay. Clause 301 covers one quay. Clause 302 covers one quay. Clause 303 covers one quay. Clause 304 covers one quay. Clause 305 covers one quay. Clause 306 covers one quay. Clause 307 covers one quay. Clause 308 covers one quay. Clause 309 covers one quay. Clause 310 covers one quay. Clause 311 covers one quay. Clause 312 covers one quay. Clause 313 covers one quay. Clause 314 covers one quay. Clause 315 covers one quay. Clause 316 covers one quay. Clause 317 covers one quay. Clause 318 covers one quay. Clause 319 covers one quay. Clause 320 covers one quay. Clause 321 covers one quay. Clause 322 covers one quay. Clause 323 covers one quay. Clause 324 covers one quay. Clause 325 covers one quay. Clause 326 covers one quay. Clause 327 covers one quay. Clause 328 covers one quay. Clause 329 covers one quay. Clause 330 covers one quay. Clause 331 covers one quay. Clause 332 covers one quay. Clause 333 covers one quay. Clause 334 covers one quay. Clause 335 covers one quay. Clause 336 covers one quay. Clause 337 covers one quay. Clause 338 covers one quay. Clause 339 covers one quay. Clause 340 covers one quay. Clause 341 covers one quay. Clause 342 covers one quay. Clause 343 covers one quay. Clause 344 covers one quay. Clause 345 covers one quay. Clause 346 covers one quay. Clause 347 covers one quay. Clause 348 covers one quay. Clause 349 covers one quay. Clause 350 covers one quay. Clause 351 covers one quay. Clause 352 covers one quay. Clause 353 covers one quay. Clause 354 covers one quay. Clause 355 covers one quay. Clause 356 covers one quay. Clause 357 covers one quay. Clause 358 covers one quay. Clause 359 covers one quay. Clause 360 covers one quay. Clause 361 covers one quay. Clause 362 covers one quay. Clause 363 covers one quay. Clause 364 covers one quay. Clause 365 covers one quay. Clause 366 covers one quay. Clause 367 covers one quay. Clause 368 covers one quay. Clause 369 covers one quay. Clause 370 covers one quay. Clause 371 covers one quay. Clause 372 covers one quay. Clause 373 covers one quay. Clause 374 covers one quay. Clause 375 covers one quay. Clause 376 covers one quay. Clause 377 covers one quay. Clause 378 covers one quay. Clause 379 covers one quay. Clause 380 covers one quay. Clause 381 covers one quay. Clause 382 covers one quay. Clause 383 covers one quay. Clause 384 covers one quay. Clause 385 covers one quay. Clause 386 covers one quay. Clause 387 covers one quay. Clause 388 covers one quay. Clause 389 covers one quay. Clause 390 covers one quay. Clause 391 covers one quay. Clause 392 covers one quay. Clause 393 covers one quay. Clause 394 covers one quay. Clause 395 covers one quay. Clause 396 covers one quay. Clause 397 covers one quay. Clause 398 covers one quay. Clause 399 covers one quay. Clause 400 covers one quay."
+    },
+    {
+      "fixture": "footnote-over-two-pages",
+      "input": "8c81dfda330f5a140187c80c1172643806713b72180b528cf51626e186db322d",
+      "saved": "b554664183c506aca466b0626ad72af8fe4b9b4f83306811eadd608c8f519780",
+      "at": "page 1 says Rules apply1 · in the PDF from Office",
+      "operation": "a footnote that is longer than a page goes on at the foot of the next page. The line where it breaks is not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "footnote-over-two-pages",
+      "input": "8c81dfda330f5a140187c80c1172643806713b72180b528cf51626e186db322d",
+      "saved": "b554664183c506aca466b0626ad72af8fe4b9b4f83306811eadd608c8f519780",
+      "at": "page 1 says Clause 1 covers one quay. · in the PDF from Office",
+      "operation": "a footnote that is longer than a page goes on at the foot of the next page. The line where it breaks is not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "footnote-over-two-pages",
+      "input": "8c81dfda330f5a140187c80c1172643806713b72180b528cf51626e186db322d",
+      "saved": "b554664183c506aca466b0626ad72af8fe4b9b4f83306811eadd608c8f519780",
+      "at": "page 1 says Clause 400 covers one quay. · in the PDF from Office",
+      "operation": "a footnote that is longer than a page goes on at the foot of the next page. The line where it breaks is not compared",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "footnote-over-two-pages",
+      "input": "8c81dfda330f5a140187c80c1172643806713b72180b528cf51626e186db322d",
+      "saved": "b554664183c506aca466b0626ad72af8fe4b9b4f83306811eadd608c8f519780",
+      "at": "page 2 says Clause 1 covers one quay. · in the PDF from Office",
+      "operation": "a footnote that is longer than a page goes on at the foot of the next page. The line where it breaks is not compared",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "footnote-over-two-pages",
+      "input": "8c81dfda330f5a140187c80c1172643806713b72180b528cf51626e186db322d",
+      "saved": "b554664183c506aca466b0626ad72af8fe4b9b4f83306811eadd608c8f519780",
+      "at": "page 2 says covers one quay. · in the PDF from Office",
+      "operation": "a footnote that is longer than a page goes on at the foot of the next page. The line where it breaks is not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "endnotes-at-the-end",
+      "input": "deae2df637e2fefc5df1517c024efbbf34b68191e28331e511b538984c3d7b02",
+      "saved": "192c275902d3a42ffb4b8144e570eede53585cb75a06a3eb6aa910d8d85f4d25",
+      "at": "sections · saved by Office",
+      "operation": "a section moves to the front with its endnote, and all endnotes stand at the end of the document in the new order",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "endnotes-at-the-end",
+      "input": "deae2df637e2fefc5df1517c024efbbf34b68191e28331e511b538984c3d7b02",
+      "saved": "192c275902d3a42ffb4b8144e570eede53585cb75a06a3eb6aa910d8d85f4d25",
+      "at": "endnotes · saved by Office",
+      "operation": "a section moves to the front with its endnote, and all endnotes stand at the end of the document in the new order",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "endnotes-at-the-end",
+      "input": "deae2df637e2fefc5df1517c024efbbf34b68191e28331e511b538984c3d7b02",
+      "saved": "192c275902d3a42ffb4b8144e570eede53585cb75a06a3eb6aa910d8d85f4d25",
+      "at": "sections · reopened by us",
+      "operation": "a section moves to the front with its endnote, and all endnotes stand at the end of the document in the new order",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "endnotes-at-the-end",
+      "input": "deae2df637e2fefc5df1517c024efbbf34b68191e28331e511b538984c3d7b02",
+      "saved": "192c275902d3a42ffb4b8144e570eede53585cb75a06a3eb6aa910d8d85f4d25",
+      "at": "endnotes · reopened by us",
+      "operation": "a section moves to the front with its endnote, and all endnotes stand at the end of the document in the new order",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "endnotes-at-the-end",
+      "input": "deae2df637e2fefc5df1517c024efbbf34b68191e28331e511b538984c3d7b02",
+      "saved": "192c275902d3a42ffb4b8144e570eede53585cb75a06a3eb6aa910d8d85f4d25",
+      "at": "pages · in the PDF from Office",
+      "operation": "a section moves to the front with its endnote, and all endnotes stand at the end of the document in the new order",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "endnotes-at-the-end",
+      "input": "deae2df637e2fefc5df1517c024efbbf34b68191e28331e511b538984c3d7b02",
+      "saved": "192c275902d3a42ffb4b8144e570eede53585cb75a06a3eb6aa910d8d85f4d25",
+      "at": "page 1 says Second1 · in the PDF from Office",
+      "operation": "a section moves to the front with its endnote, and all endnotes stand at the end of the document in the new order",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "endnotes-at-the-end",
+      "input": "deae2df637e2fefc5df1517c024efbbf34b68191e28331e511b538984c3d7b02",
+      "saved": "192c275902d3a42ffb4b8144e570eede53585cb75a06a3eb6aa910d8d85f4d25",
+      "at": "page 2 says First2 · in the PDF from Office",
+      "operation": "a section moves to the front with its endnote, and all endnotes stand at the end of the document in the new order",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "endnotes-at-the-end",
+      "input": "deae2df637e2fefc5df1517c024efbbf34b68191e28331e511b538984c3d7b02",
+      "saved": "192c275902d3a42ffb4b8144e570eede53585cb75a06a3eb6aa910d8d85f4d25",
+      "at": "page 3 says Last3 · in the PDF from Office",
+      "operation": "a section moves to the front with its endnote, and all endnotes stand at the end of the document in the new order",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "endnotes-at-the-end",
+      "input": "deae2df637e2fefc5df1517c024efbbf34b68191e28331e511b538984c3d7b02",
+      "saved": "192c275902d3a42ffb4b8144e570eede53585cb75a06a3eb6aa910d8d85f4d25",
+      "at": "page 1 says note · in the PDF from Office",
+      "operation": "a section moves to the front with its endnote, and all endnotes stand at the end of the document in the new order",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "endnotes-at-the-end",
+      "input": "deae2df637e2fefc5df1517c024efbbf34b68191e28331e511b538984c3d7b02",
+      "saved": "192c275902d3a42ffb4b8144e570eede53585cb75a06a3eb6aa910d8d85f4d25",
+      "at": "page 2 says note · in the PDF from Office",
+      "operation": "a section moves to the front with its endnote, and all endnotes stand at the end of the document in the new order",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "endnotes-at-the-end",
+      "input": "deae2df637e2fefc5df1517c024efbbf34b68191e28331e511b538984c3d7b02",
+      "saved": "192c275902d3a42ffb4b8144e570eede53585cb75a06a3eb6aa910d8d85f4d25",
+      "at": "page 3 says 1 Beta note 2 Alpha note 3 Omega note · in the PDF from Office",
+      "operation": "a section moves to the front with its endnote, and all endnotes stand at the end of the document in the new order",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "endnotes-of-each-section",
+      "input": "77a28aa2c66f639e1c15cfa294cddd0a5c2e33904afbae183f54b1f6c92f2d25",
+      "saved": "5e4f075fec651ac9ae5f4551e4e9eb640a310b1ef26eeebef33b8d202a441f0f",
+      "at": "sections · saved by Office",
+      "operation": "a section moves to the front, and each endnote stands at the end of its own section",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "endnotes-of-each-section",
+      "input": "77a28aa2c66f639e1c15cfa294cddd0a5c2e33904afbae183f54b1f6c92f2d25",
+      "saved": "5e4f075fec651ac9ae5f4551e4e9eb640a310b1ef26eeebef33b8d202a441f0f",
+      "at": "endnotes · saved by Office",
+      "operation": "a section moves to the front, and each endnote stands at the end of its own section",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "endnotes-of-each-section",
+      "input": "77a28aa2c66f639e1c15cfa294cddd0a5c2e33904afbae183f54b1f6c92f2d25",
+      "saved": "5e4f075fec651ac9ae5f4551e4e9eb640a310b1ef26eeebef33b8d202a441f0f",
+      "at": "sections · reopened by us",
+      "operation": "a section moves to the front, and each endnote stands at the end of its own section",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "endnotes-of-each-section",
+      "input": "77a28aa2c66f639e1c15cfa294cddd0a5c2e33904afbae183f54b1f6c92f2d25",
+      "saved": "5e4f075fec651ac9ae5f4551e4e9eb640a310b1ef26eeebef33b8d202a441f0f",
+      "at": "endnotes · reopened by us",
+      "operation": "a section moves to the front, and each endnote stands at the end of its own section",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "endnotes-of-each-section",
+      "input": "77a28aa2c66f639e1c15cfa294cddd0a5c2e33904afbae183f54b1f6c92f2d25",
+      "saved": "5e4f075fec651ac9ae5f4551e4e9eb640a310b1ef26eeebef33b8d202a441f0f",
+      "at": "pages · in the PDF from Office",
+      "operation": "a section moves to the front, and each endnote stands at the end of its own section",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "endnotes-of-each-section",
+      "input": "77a28aa2c66f639e1c15cfa294cddd0a5c2e33904afbae183f54b1f6c92f2d25",
+      "saved": "5e4f075fec651ac9ae5f4551e4e9eb640a310b1ef26eeebef33b8d202a441f0f",
+      "at": "page 1 says Second1 · in the PDF from Office",
+      "operation": "a section moves to the front, and each endnote stands at the end of its own section",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "endnotes-of-each-section",
+      "input": "77a28aa2c66f639e1c15cfa294cddd0a5c2e33904afbae183f54b1f6c92f2d25",
+      "saved": "5e4f075fec651ac9ae5f4551e4e9eb640a310b1ef26eeebef33b8d202a441f0f",
+      "at": "page 2 says First2 · in the PDF from Office",
+      "operation": "a section moves to the front, and each endnote stands at the end of its own section",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "endnotes-of-each-section",
+      "input": "77a28aa2c66f639e1c15cfa294cddd0a5c2e33904afbae183f54b1f6c92f2d25",
+      "saved": "5e4f075fec651ac9ae5f4551e4e9eb640a310b1ef26eeebef33b8d202a441f0f",
+      "at": "page 3 says Last3 · in the PDF from Office",
+      "operation": "a section moves to the front, and each endnote stands at the end of its own section",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "endnotes-of-each-section",
+      "input": "77a28aa2c66f639e1c15cfa294cddd0a5c2e33904afbae183f54b1f6c92f2d25",
+      "saved": "5e4f075fec651ac9ae5f4551e4e9eb640a310b1ef26eeebef33b8d202a441f0f",
+      "at": "page 1 says 1 Beta note · in the PDF from Office",
+      "operation": "a section moves to the front, and each endnote stands at the end of its own section",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "endnotes-of-each-section",
+      "input": "77a28aa2c66f639e1c15cfa294cddd0a5c2e33904afbae183f54b1f6c92f2d25",
+      "saved": "5e4f075fec651ac9ae5f4551e4e9eb640a310b1ef26eeebef33b8d202a441f0f",
+      "at": "page 2 says 2 Alpha note · in the PDF from Office",
+      "operation": "a section moves to the front, and each endnote stands at the end of its own section",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "endnotes-of-each-section",
+      "input": "77a28aa2c66f639e1c15cfa294cddd0a5c2e33904afbae183f54b1f6c92f2d25",
+      "saved": "5e4f075fec651ac9ae5f4551e4e9eb640a310b1ef26eeebef33b8d202a441f0f",
+      "at": "page 3 says 3 Omega note · in the PDF from Office",
+      "operation": "a section moves to the front, and each endnote stands at the end of its own section",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "endnotes-of-each-section",
+      "input": "77a28aa2c66f639e1c15cfa294cddd0a5c2e33904afbae183f54b1f6c92f2d25",
+      "saved": "5e4f075fec651ac9ae5f4551e4e9eb640a310b1ef26eeebef33b8d202a441f0f",
+      "at": "page 3 says Beta note · in the PDF from Office",
+      "operation": "a section moves to the front, and each endnote stands at the end of its own section",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "paragraph 2 text · saved by Office",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "12",
+      "actual": "12"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "paragraph 4 text · saved by Office",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "Table 1: Fees",
+      "actual": "Table 1: Fees"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "paragraph 6 text · saved by Office",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "Table 2: Staff",
+      "actual": "Table 2: Staff"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "paragraph 8 text · saved by Office",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "Look at Table 2",
+      "actual": "Look at Table 2"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "paragraph 2 text · reopened by us",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "12",
+      "actual": "12"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "paragraph 4 text · reopened by us",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "Table 1: Fees",
+      "actual": "Table 1: Fees"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "paragraph 6 text · reopened by us",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "Table 2: Staff",
+      "actual": "Table 2: Staff"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "paragraph 8 text · reopened by us",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "Look at Table 2",
+      "actual": "Look at Table 2"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "field 1 recalculated · on screen in Office",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "many",
+      "actual": "many"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "field 2 recalculated · on screen in Office",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "12",
+      "actual": "12"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "field 3 recalculated · on screen in Office",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "1",
+      "actual": "1"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "field 4 recalculated · on screen in Office",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "2",
+      "actual": "2"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "field 5 recalculated · on screen in Office",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "Table 2",
+      "actual": "Table 2"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "page 1 says We have many quays. · in the PDF from Office",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "page 1 says Look at Table 2 · in the PDF from Office",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 kinds · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "barChart lineChart",
+      "actual": "barChart lineChart"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 title · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "Revenue and margin",
+      "actual": "Revenue and margin"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 1 labels · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "0=Q1; 1=Q2; 2=Q3",
+      "actual": "0=Q1; 1=Q2; 2=Q3"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 1 kind · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "barChart",
+      "actual": "barChart"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 2 kind · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "barChart",
+      "actual": "barChart"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 3 name · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "Margin",
+      "actual": "Margin"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 3 kind · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "lineChart",
+      "actual": "lineChart"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 3 values · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "0=18; 1=30; 2=52",
+      "actual": "0=18; 1=30; 2=52"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 1 name · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "Revenue",
+      "actual": "Revenue"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 1 values · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "0=112; 1=131; 2=160",
+      "actual": "0=112; 1=131; 2=160"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 2 name · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "Costs",
+      "actual": "Costs"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 2 values · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "0=94; 1=101; 2=108",
+      "actual": "0=94; 1=101; 2=108"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 kinds · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "barChart lineChart",
+      "actual": "barChart lineChart"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 title · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "Revenue and margin",
+      "actual": "Revenue and margin"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 1 labels · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "0=Q1; 1=Q2; 2=Q3",
+      "actual": "0=Q1; 1=Q2; 2=Q3"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 1 kind · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "barChart",
+      "actual": "barChart"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 2 kind · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "barChart",
+      "actual": "barChart"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 3 name · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "Margin",
+      "actual": "Margin"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 3 kind · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "lineChart",
+      "actual": "lineChart"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 3 values · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "0=18; 1=30; 2=52",
+      "actual": "0=18; 1=30; 2=52"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 1 name · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "Revenue",
+      "actual": "Revenue"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 1 values · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "0=112; 1=131; 2=160",
+      "actual": "0=112; 1=131; 2=160"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 2 name · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "Costs",
+      "actual": "Costs"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 2 values · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "0=94; 1=101; 2=108",
+      "actual": "0=94; 1=101; 2=108"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "page 1 says Q1 Q2 Q3 · in the PDF from Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "page 1 says 180 60 160 50 · in the PDF from Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": true,
+      "actual": true
+    }
+  ]
+}

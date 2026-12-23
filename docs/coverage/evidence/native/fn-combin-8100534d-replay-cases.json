@@ -1,0 +1,537 @@
+{
+  "id": "FN-COMBIN",
+  "build": "8100534df4b54c9e21a477b38188750fe76000dd",
+  "rows": [
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A75",
+      "operation": "COMBIN(0,0)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A76",
+      "operation": "COMBIN(1,0)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A77",
+      "operation": "COMBIN(1,1)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A78",
+      "operation": "COMBIN(4,2)",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A79",
+      "operation": "COMBIN(4,3)",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A80",
+      "operation": "COMBIN(8,2)",
+      "expected": 28,
+      "actual": 28
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A81",
+      "operation": "COMBIN(10,3)",
+      "expected": 120,
+      "actual": 120
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A82",
+      "operation": "COMBIN(12,6)",
+      "expected": 923.9999999999998,
+      "actual": 923.9999999999998
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A83",
+      "operation": "COMBIN(15,15)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A84",
+      "operation": "COMBIN(20,10)",
+      "expected": 184756,
+      "actual": 184756
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A85",
+      "operation": "COMBIN(52,5)",
+      "expected": 2598960,
+      "actual": 2598960
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A86",
+      "operation": "COMBIN(100,2)",
+      "expected": 4950,
+      "actual": 4950
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A87",
+      "operation": "COMBIN(1000000,2)",
+      "expected": 499999500000,
+      "actual": 499999500000
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A88",
+      "operation": "COMBIN(100,50)",
+      "expected": 1.0089134454556413e+29,
+      "actual": 1.0089134454556413e+29
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A89",
+      "operation": "COMBIN(56,27)",
+      "expected": 7384942649010083,
+      "actual": 7384942649010083
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A90",
+      "operation": "COMBIN(1028,514)",
+      "expected": 7.156051054877884e+307,
+      "actual": 7.156051054877884e+307
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A91",
+      "operation": "COMBIN(1000000,999999)",
+      "expected": 1000000,
+      "actual": 1000000
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A109",
+      "operation": "COMBIN(-1,0)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A110",
+      "operation": "COMBIN(-1,-0.8)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A111",
+      "operation": "COMBIN(-1,2)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A112",
+      "operation": "COMBIN(-1,4.7)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A113",
+      "operation": "COMBIN(-1,11)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A114",
+      "operation": "COMBIN(-0.5,0)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A115",
+      "operation": "COMBIN(-0.5,-0.8)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A116",
+      "operation": "COMBIN(-0.5,2)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A117",
+      "operation": "COMBIN(-0.5,4.7)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A118",
+      "operation": "COMBIN(-0.5,11)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A119",
+      "operation": "COMBIN(0,-0.8)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A120",
+      "operation": "COMBIN(0,2)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A121",
+      "operation": "COMBIN(0,4.7)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A122",
+      "operation": "COMBIN(0,11)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A123",
+      "operation": "COMBIN(1,-0.8)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A124",
+      "operation": "COMBIN(1,2)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A125",
+      "operation": "COMBIN(1,4.7)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A126",
+      "operation": "COMBIN(1,11)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A127",
+      "operation": "COMBIN(2,0)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A128",
+      "operation": "COMBIN(2,-0.8)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A129",
+      "operation": "COMBIN(2,2)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A130",
+      "operation": "COMBIN(2,4.7)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A131",
+      "operation": "COMBIN(2,11)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A132",
+      "operation": "COMBIN(4,0)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A133",
+      "operation": "COMBIN(4,-0.8)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A134",
+      "operation": "COMBIN(4,4.7)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A135",
+      "operation": "COMBIN(4,11)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A136",
+      "operation": "COMBIN(10.9,0)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A137",
+      "operation": "COMBIN(10.9,-0.8)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A138",
+      "operation": "COMBIN(10.9,2)",
+      "expected": 45,
+      "actual": 45
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A139",
+      "operation": "COMBIN(10.9,4.7)",
+      "expected": 209.99999999999997,
+      "actual": 209.99999999999997
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A140",
+      "operation": "COMBIN(10.9,11)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A141",
+      "operation": "COMBIN(171,0)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A142",
+      "operation": "COMBIN(171,-0.8)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A143",
+      "operation": "COMBIN(171,2)",
+      "expected": 14535,
+      "actual": 14535
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A144",
+      "operation": "COMBIN(171,4.7)",
+      "expected": 34389810,
+      "actual": 34389810
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A145",
+      "operation": "COMBIN(171,11)",
+      "expected": 65942612131162200,
+      "actual": 65942612131162200
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A146",
+      "operation": "COMBIN(302,0)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A147",
+      "operation": "COMBIN(302,-0.8)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A148",
+      "operation": "COMBIN(302,2)",
+      "expected": 45451,
+      "actual": 45451
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A149",
+      "operation": "COMBIN(302,4.7)",
+      "expected": 339746225,
+      "actual": 339746225
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A150",
+      "operation": "COMBIN(302,11)",
+      "expected": 39709498857274974000,
+      "actual": 39709498857274974000
+    }
+  ]
+}

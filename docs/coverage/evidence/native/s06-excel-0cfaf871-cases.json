@@ -1,0 +1,195 @@
+{
+  "id": "S06",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "number-formats",
+      "input": "6046ae0e7135ec32ba2e9dd87a629865327e0bbf8d4d05061ad3c1f2e0ad4926",
+      "saved": "9231b7ca91aa6b614d8dcea2a09fd64f18bbb130d1b7c31128007a15467db836",
+      "at": "Sheet1!A1 format · saved by Office",
+      "operation": "fifteen number formats are shown",
+      "expected": "#,##0",
+      "actual": "#,##0"
+    },
+    {
+      "fixture": "number-formats",
+      "input": "6046ae0e7135ec32ba2e9dd87a629865327e0bbf8d4d05061ad3c1f2e0ad4926",
+      "saved": "9231b7ca91aa6b614d8dcea2a09fd64f18bbb130d1b7c31128007a15467db836",
+      "at": "Sheet1!A9 format · saved by Office",
+      "operation": "fifteen number formats are shown",
+      "expected": "yyyy-mm-dd",
+      "actual": "yyyy-mm-dd"
+    },
+    {
+      "fixture": "number-formats",
+      "input": "6046ae0e7135ec32ba2e9dd87a629865327e0bbf8d4d05061ad3c1f2e0ad4926",
+      "saved": "9231b7ca91aa6b614d8dcea2a09fd64f18bbb130d1b7c31128007a15467db836",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "fifteen number formats are shown",
+      "expected": 1234567.891,
+      "actual": 1234567.891
+    },
+    {
+      "fixture": "number-formats",
+      "input": "6046ae0e7135ec32ba2e9dd87a629865327e0bbf8d4d05061ad3c1f2e0ad4926",
+      "saved": "9231b7ca91aa6b614d8dcea2a09fd64f18bbb130d1b7c31128007a15467db836",
+      "at": "Sheet1!A1 format · reopened by us",
+      "operation": "fifteen number formats are shown",
+      "expected": "#,##0",
+      "actual": "#,##0"
+    },
+    {
+      "fixture": "number-formats",
+      "input": "6046ae0e7135ec32ba2e9dd87a629865327e0bbf8d4d05061ad3c1f2e0ad4926",
+      "saved": "9231b7ca91aa6b614d8dcea2a09fd64f18bbb130d1b7c31128007a15467db836",
+      "at": "Sheet1!A9 format · reopened by us",
+      "operation": "fifteen number formats are shown",
+      "expected": "yyyy-mm-dd",
+      "actual": "yyyy-mm-dd"
+    },
+    {
+      "fixture": "number-formats",
+      "input": "6046ae0e7135ec32ba2e9dd87a629865327e0bbf8d4d05061ad3c1f2e0ad4926",
+      "saved": "9231b7ca91aa6b614d8dcea2a09fd64f18bbb130d1b7c31128007a15467db836",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "fifteen number formats are shown",
+      "expected": 1234567.891,
+      "actual": 1234567.891
+    },
+    {
+      "fixture": "number-formats",
+      "input": "6046ae0e7135ec32ba2e9dd87a629865327e0bbf8d4d05061ad3c1f2e0ad4926",
+      "saved": "9231b7ca91aa6b614d8dcea2a09fd64f18bbb130d1b7c31128007a15467db836",
+      "at": "Sheet1!A1 shown · on screen in Office",
+      "operation": "fifteen number formats are shown",
+      "expected": "1,234,568",
+      "actual": "1,234,568"
+    },
+    {
+      "fixture": "number-formats",
+      "input": "6046ae0e7135ec32ba2e9dd87a629865327e0bbf8d4d05061ad3c1f2e0ad4926",
+      "saved": "9231b7ca91aa6b614d8dcea2a09fd64f18bbb130d1b7c31128007a15467db836",
+      "at": "Sheet1!A2 shown · on screen in Office",
+      "operation": "fifteen number formats are shown",
+      "expected": "1.2m",
+      "actual": "1.2m"
+    },
+    {
+      "fixture": "number-formats",
+      "input": "6046ae0e7135ec32ba2e9dd87a629865327e0bbf8d4d05061ad3c1f2e0ad4926",
+      "saved": "9231b7ca91aa6b614d8dcea2a09fd64f18bbb130d1b7c31128007a15467db836",
+      "at": "Sheet1!A3 shown · on screen in Office",
+      "operation": "fifteen number formats are shown",
+      "expected": "(1,234.5)",
+      "actual": "(1,234.5)"
+    },
+    {
+      "fixture": "number-formats",
+      "input": "6046ae0e7135ec32ba2e9dd87a629865327e0bbf8d4d05061ad3c1f2e0ad4926",
+      "saved": "9231b7ca91aa6b614d8dcea2a09fd64f18bbb130d1b7c31128007a15467db836",
+      "at": "Sheet1!A4 shown · on screen in Office",
+      "operation": "fifteen number formats are shown",
+      "expected": "-",
+      "actual": "-"
+    },
+    {
+      "fixture": "number-formats",
+      "input": "6046ae0e7135ec32ba2e9dd87a629865327e0bbf8d4d05061ad3c1f2e0ad4926",
+      "saved": "9231b7ca91aa6b614d8dcea2a09fd64f18bbb130d1b7c31128007a15467db836",
+      "at": "Sheet1!A5 shown · on screen in Office",
+      "operation": "fifteen number formats are shown",
+      "expected": "12.3%",
+      "actual": "12.3%"
+    },
+    {
+      "fixture": "number-formats",
+      "input": "6046ae0e7135ec32ba2e9dd87a629865327e0bbf8d4d05061ad3c1f2e0ad4926",
+      "saved": "9231b7ca91aa6b614d8dcea2a09fd64f18bbb130d1b7c31128007a15467db836",
+      "at": "Sheet1!A6 shown · on screen in Office",
+      "operation": "fifteen number formats are shown",
+      "expected": " 3/4",
+      "actual": " 3/4"
+    },
+    {
+      "fixture": "number-formats",
+      "input": "6046ae0e7135ec32ba2e9dd87a629865327e0bbf8d4d05061ad3c1f2e0ad4926",
+      "saved": "9231b7ca91aa6b614d8dcea2a09fd64f18bbb130d1b7c31128007a15467db836",
+      "at": "Sheet1!A7 shown · on screen in Office",
+      "operation": "fifteen number formats are shown",
+      "expected": "1.23E+03",
+      "actual": "1.23E+03"
+    },
+    {
+      "fixture": "number-formats",
+      "input": "6046ae0e7135ec32ba2e9dd87a629865327e0bbf8d4d05061ad3c1f2e0ad4926",
+      "saved": "9231b7ca91aa6b614d8dcea2a09fd64f18bbb130d1b7c31128007a15467db836",
+      "at": "Sheet1!A8 shown · on screen in Office",
+      "operation": "fifteen number formats are shown",
+      "expected": "31 Dec 2026",
+      "actual": "31 Dec 2026"
+    },
+    {
+      "fixture": "number-formats",
+      "input": "6046ae0e7135ec32ba2e9dd87a629865327e0bbf8d4d05061ad3c1f2e0ad4926",
+      "saved": "9231b7ca91aa6b614d8dcea2a09fd64f18bbb130d1b7c31128007a15467db836",
+      "at": "Sheet1!A9 shown · on screen in Office",
+      "operation": "fifteen number formats are shown",
+      "expected": "2026-12-31",
+      "actual": "2026-12-31"
+    },
+    {
+      "fixture": "number-formats",
+      "input": "6046ae0e7135ec32ba2e9dd87a629865327e0bbf8d4d05061ad3c1f2e0ad4926",
+      "saved": "9231b7ca91aa6b614d8dcea2a09fd64f18bbb130d1b7c31128007a15467db836",
+      "at": "Sheet1!A10 shown · on screen in Office",
+      "operation": "fifteen number formats are shown",
+      "expected": "12:00 PM",
+      "actual": "12:00 PM"
+    },
+    {
+      "fixture": "number-formats",
+      "input": "6046ae0e7135ec32ba2e9dd87a629865327e0bbf8d4d05061ad3c1f2e0ad4926",
+      "saved": "9231b7ca91aa6b614d8dcea2a09fd64f18bbb130d1b7c31128007a15467db836",
+      "at": "Sheet1!A11 shown · on screen in Office",
+      "operation": "fifteen number formats are shown",
+      "expected": "36:00",
+      "actual": "36:00"
+    },
+    {
+      "fixture": "number-formats",
+      "input": "6046ae0e7135ec32ba2e9dd87a629865327e0bbf8d4d05061ad3c1f2e0ad4926",
+      "saved": "9231b7ca91aa6b614d8dcea2a09fd64f18bbb130d1b7c31128007a15467db836",
+      "at": "Sheet1!A12 shown · on screen in Office",
+      "operation": "fifteen number formats are shown",
+      "expected": "-5",
+      "actual": "-5"
+    },
+    {
+      "fixture": "number-formats",
+      "input": "6046ae0e7135ec32ba2e9dd87a629865327e0bbf8d4d05061ad3c1f2e0ad4926",
+      "saved": "9231b7ca91aa6b614d8dcea2a09fd64f18bbb130d1b7c31128007a15467db836",
+      "at": "Sheet1!A13 shown · on screen in Office",
+      "operation": "fifteen number formats are shown",
+      "expected": "007",
+      "actual": "007"
+    },
+    {
+      "fixture": "number-formats",
+      "input": "6046ae0e7135ec32ba2e9dd87a629865327e0bbf8d4d05061ad3c1f2e0ad4926",
+      "saved": "9231b7ca91aa6b614d8dcea2a09fd64f18bbb130d1b7c31128007a15467db836",
+      "at": "Sheet1!A14 shown · on screen in Office",
+      "operation": "fifteen number formats are shown",
+      "expected": "12.5 km",
+      "actual": "12.5 km"
+    },
+    {
+      "fixture": "number-formats",
+      "input": "6046ae0e7135ec32ba2e9dd87a629865327e0bbf8d4d05061ad3c1f2e0ad4926",
+      "saved": "9231b7ca91aa6b614d8dcea2a09fd64f18bbb130d1b7c31128007a15467db836",
+      "at": "Sheet1!A15 shown · on screen in Office",
+      "operation": "fifteen number formats are shown",
+      "expected": "3",
+      "actual": "3"
+    }
+  ]
+}

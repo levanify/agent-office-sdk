@@ -1,0 +1,14 @@
+{
+  "id": "CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of conditional-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/conditional-clients.test.ts",
+  "scope": "31 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "93 matched",
+  "actual": "93 matched",
+  "path": "docs/coverage/evidence/cmd-spreadsheet-set-conditional-formats-0cfaf871-integration-results.json",
+  "digest": "9a8da53666506b7e5ba5e518e3e643a491ec08c8af6143e1ba80b7d8071f9b7a"
+}

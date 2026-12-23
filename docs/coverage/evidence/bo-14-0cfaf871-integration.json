@@ -1,0 +1,14 @@
+{
+  "id": "BO-14",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of board-mind-map.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/board-mind-map.test.ts",
+  "scope": "24 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "72 matched",
+  "actual": "72 matched",
+  "path": "docs/coverage/evidence/bo-14-0cfaf871-integration-results.json",
+  "digest": "96c0986ab30a8a4cb35b4d9c076ed361734353262027cc250e3175d1abb149a1"
+}

@@ -1,0 +1,14 @@
+{
+  "kind": "native",
+  "id": "FN-OCT2DEC",
+  "build": "8100534df4b54c9e21a477b38188750fe76000dd",
+  "run": "Match the hashes of the kept workbooks, and calculate each kept formula in the SDK of this build, before and after an XLSX copy",
+  "fixture": "radix",
+  "client": "Bun 1.5.0 workbook SDK",
+  "provider": "Kept output of Excel 16.118 for Mac",
+  "scope": "Replay of the answers that Excel saved earlier. Excel did not calculate them again.",
+  "expected": "15 matched",
+  "actual": "15 matched",
+  "path": "docs/coverage/evidence/native/fn-oct2dec-8100534d-replay-cases.json",
+  "digest": "644a72fb93ef4527b9739499a2c7fb8949ef4c336e8519944c563c97c40552f7"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "BO-33",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of board-brainstorm.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/board-brainstorm.test.ts",
+  "scope": "26 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "78 matched",
+  "actual": "78 matched",
+  "path": "docs/coverage/evidence/bo-33-0cfaf871-integration-results.json",
+  "digest": "2f1ac10f3d59029cd5d0ab187f13fdc816d592866c6cb3ba053950acb403542a"
+}

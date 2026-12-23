@@ -1,0 +1,78 @@
+{
+  "id": "SH-42",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "cash flows, units and complex numbers: ROUND(IRR(H1:H3),6)",
+      "expected": 0.130662,
+      "actual": 0.130662
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "cash flows, units and complex numbers: ROUND(IRR(H1:H3),6)",
+      "expected": 0.130662,
+      "actual": 0.130662
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "cash flows, units and complex numbers: ROUND(PMT(0.01,12,-1000),6)",
+      "expected": 88.848789,
+      "actual": 88.848789
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "cash flows, units and complex numbers: ROUND(PMT(0.01,12,-1000),6)",
+      "expected": 88.848789,
+      "actual": 88.848789
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A5 value · saved by Office",
+      "operation": "cash flows, units and complex numbers: ROUND(PV(0.01,12,-100),6)",
+      "expected": 1125.507747,
+      "actual": 1125.507747
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A5 value · reopened by us",
+      "operation": "cash flows, units and complex numbers: ROUND(PV(0.01,12,-100),6)",
+      "expected": 1125.507747,
+      "actual": 1125.507747
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A7 value · saved by Office",
+      "operation": "cash flows, units and complex numbers: ROUND(NPV(0.1,110,121),6)",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A7 value · reopened by us",
+      "operation": "cash flows, units and complex numbers: ROUND(NPV(0.1,110,121),6)",
+      "expected": 200,
+      "actual": 200
+    }
+  ]
+}

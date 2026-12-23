@@ -1,0 +1,1203 @@
+{
+ "id": "SL-15",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of proofing-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/proofing-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "find both spelling mistakes",
+   "expected": [
+    [
+     "Teh",
+     0,
+     3,
+     "The"
+    ],
+    [
+     "teh",
+     13,
+     16,
+     "the"
+    ]
+   ],
+   "actual": [
+    [
+     "Teh",
+     0,
+     3,
+     "The"
+    ],
+    [
+     "teh",
+     13,
+     16,
+     "the"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "find both spelling mistakes",
+   "expected": [
+    [
+     "Teh",
+     0,
+     3,
+     "The"
+    ],
+    [
+     "teh",
+     13,
+     16,
+     "the"
+    ]
+   ],
+   "actual": [
+    [
+     "Teh",
+     0,
+     3,
+     "The"
+    ],
+    [
+     "teh",
+     13,
+     16,
+     "the"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "find both spelling mistakes",
+   "expected": [
+    [
+     "Teh",
+     0,
+     3,
+     "The"
+    ],
+    [
+     "teh",
+     13,
+     16,
+     "the"
+    ]
+   ],
+   "actual": [
+    [
+     "Teh",
+     0,
+     3,
+     "The"
+    ],
+    [
+     "teh",
+     13,
+     16,
+     "the"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "discover applyProofing",
+   "expected": [
+    "deck.applyProofing",
+    "editor",
+    "allowed",
+    [
+     "at",
+     "fixes",
+     "language",
+     "was"
+    ]
+   ],
+   "actual": [
+    "deck.applyProofing",
+    "editor",
+    "allowed",
+    [
+     "at",
+     "fixes",
+     "language",
+     "was"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "discover applyProofing",
+   "expected": [
+    "deck.applyProofing",
+    "editor",
+    "allowed",
+    [
+     "at",
+     "fixes",
+     "language",
+     "was"
+    ]
+   ],
+   "actual": [
+    "deck.applyProofing",
+    "editor",
+    "allowed",
+    [
+     "at",
+     "fixes",
+     "language",
+     "was"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "discover applyProofing",
+   "expected": [
+    "deck.applyProofing",
+    "editor",
+    "allowed",
+    [
+     "at",
+     "fixes",
+     "language",
+     "was"
+    ]
+   ],
+   "actual": [
+    "deck.applyProofing",
+    "editor",
+    "allowed",
+    [
+     "at",
+     "fixes",
+     "language",
+     "was"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "before proofing",
+   "expected": [
+    "Teh plan and teh update",
+    "Teh private note",
+    "I recieve it"
+   ],
+   "actual": [
+    "Teh plan and teh update",
+    "Teh private note",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "before proofing",
+   "expected": [
+    "Teh plan and teh update",
+    "Teh private note",
+    "I recieve it"
+   ],
+   "actual": [
+    "Teh plan and teh update",
+    "Teh private note",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "before proofing",
+   "expected": [
+    "Teh plan and teh update",
+    "Teh private note",
+    "I recieve it"
+   ],
+   "actual": [
+    "Teh plan and teh update",
+    "Teh private note",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "retry proofing without duplicate changes",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "retry proofing without duplicate changes",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "retry proofing without duplicate changes",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "inspect selected correction",
+   "expected": [
+    "The plan and teh update",
+    "Teh private note",
+    "I recieve it"
+   ],
+   "actual": [
+    "The plan and teh update",
+    "Teh private note",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "inspect selected correction",
+   "expected": [
+    "The plan and teh update",
+    "Teh private note",
+    "I recieve it"
+   ],
+   "actual": [
+    "The plan and teh update",
+    "Teh private note",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "inspect selected correction",
+   "expected": [
+    "The plan and teh update",
+    "Teh private note",
+    "I recieve it"
+   ],
+   "actual": [
+    "The plan and teh update",
+    "Teh private note",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "after restart",
+   "expected": [
+    "The plan and teh update",
+    "Teh private note",
+    "I recieve it"
+   ],
+   "actual": [
+    "The plan and teh update",
+    "Teh private note",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "after restart",
+   "expected": [
+    "The plan and teh update",
+    "Teh private note",
+    "I recieve it"
+   ],
+   "actual": [
+    "The plan and teh update",
+    "Teh private note",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "after restart",
+   "expected": [
+    "The plan and teh update",
+    "Teh private note",
+    "I recieve it"
+   ],
+   "actual": [
+    "The plan and teh update",
+    "Teh private note",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "outside organization",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "outside organization",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "outside organization",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "stale suggestion",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "stale suggestion",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "stale suggestion",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "one current suggestion",
+   "expected": [
+    "teh",
+    13,
+    16,
+    1,
+    true
+   ],
+   "actual": [
+    "teh",
+    13,
+    16,
+    1,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "one current suggestion",
+   "expected": [
+    "teh",
+    13,
+    16,
+    1,
+    true
+   ],
+   "actual": [
+    "teh",
+    13,
+    16,
+    1,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "one current suggestion",
+   "expected": [
+    "teh",
+    13,
+    16,
+    1,
+    true
+   ],
+   "actual": [
+    "teh",
+    13,
+    16,
+    1,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "unknown shape",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "unknown shape",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "unknown shape",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "notes target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "notes target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "notes target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "overlap",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "overlap",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "overlap",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "empty list",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "empty list",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "empty list",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "outside shape",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "outside shape",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "outside shape",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "line break",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "line break",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "line break",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "no change",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "no change",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "no change",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "rollback after valid fix",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "rollback after valid fix",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "rollback after valid fix",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "atomic original after refusal",
+   "expected": [
+    "The plan and teh update",
+    "Teh private note",
+    "I recieve it"
+   ],
+   "actual": [
+    "The plan and teh update",
+    "Teh private note",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "atomic original after refusal",
+   "expected": [
+    "The plan and teh update",
+    "Teh private note",
+    "I recieve it"
+   ],
+   "actual": [
+    "The plan and teh update",
+    "Teh private note",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "atomic original after refusal",
+   "expected": [
+    "The plan and teh update",
+    "Teh private note",
+    "I recieve it"
+   ],
+   "actual": [
+    "The plan and teh update",
+    "Teh private note",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "stale exact revision",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "stale exact revision",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "stale exact revision",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "undo preserves edited notes",
+   "expected": [
+    "Teh plan and teh update",
+    "Peer note",
+    "I recieve it"
+   ],
+   "actual": [
+    "Teh plan and teh update",
+    "Peer note",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "undo preserves edited notes",
+   "expected": [
+    "Teh plan and teh update",
+    "Peer note",
+    "I recieve it"
+   ],
+   "actual": [
+    "Teh plan and teh update",
+    "Peer note",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "undo preserves edited notes",
+   "expected": [
+    "Teh plan and teh update",
+    "Peer note",
+    "I recieve it"
+   ],
+   "actual": [
+    "Teh plan and teh update",
+    "Peer note",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "redo one correction",
+   "expected": [
+    "The plan and teh update",
+    "Peer note",
+    "I recieve it"
+   ],
+   "actual": [
+    "The plan and teh update",
+    "Peer note",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "redo one correction",
+   "expected": [
+    "The plan and teh update",
+    "Peer note",
+    "I recieve it"
+   ],
+   "actual": [
+    "The plan and teh update",
+    "Peer note",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "redo one correction",
+   "expected": [
+    "The plan and teh update",
+    "Peer note",
+    "I recieve it"
+   ],
+   "actual": [
+    "The plan and teh update",
+    "Peer note",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "viewer sees only slide text",
+   "expected": [
+    "The plan and teh update",
+    "I recieve it"
+   ],
+   "actual": [
+    "The plan and teh update",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "viewer sees only slide text",
+   "expected": [
+    "The plan and teh update",
+    "I recieve it"
+   ],
+   "actual": [
+    "The plan and teh update",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "viewer sees only slide text",
+   "expected": [
+    "The plan and teh update",
+    "I recieve it"
+   ],
+   "actual": [
+    "The plan and teh update",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "viewer inspect suggestions",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "viewer inspect suggestions",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "viewer inspect suggestions",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "viewer discovery applyProofing",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "viewer discovery applyProofing",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "viewer discovery applyProofing",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "viewer refusal applyProofing",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "viewer refusal applyProofing",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "viewer refusal applyProofing",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "commenter sees only slide text",
+   "expected": [
+    "The plan and teh update",
+    "I recieve it"
+   ],
+   "actual": [
+    "The plan and teh update",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "commenter sees only slide text",
+   "expected": [
+    "The plan and teh update",
+    "I recieve it"
+   ],
+   "actual": [
+    "The plan and teh update",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "commenter sees only slide text",
+   "expected": [
+    "The plan and teh update",
+    "I recieve it"
+   ],
+   "actual": [
+    "The plan and teh update",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "commenter inspect suggestions",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "commenter inspect suggestions",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "commenter inspect suggestions",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "commenter discovery applyProofing",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "commenter discovery applyProofing",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "commenter discovery applyProofing",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "commenter refusal applyProofing",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "commenter refusal applyProofing",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "commenter refusal applyProofing",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "finish remaining correction",
+   "expected": [
+    "The plan and the update",
+    "Peer note",
+    "I recieve it"
+   ],
+   "actual": [
+    "The plan and the update",
+    "Peer note",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "finish remaining correction",
+   "expected": [
+    "The plan and the update",
+    "Peer note",
+    "I recieve it"
+   ],
+   "actual": [
+    "The plan and the update",
+    "Peer note",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "finish remaining correction",
+   "expected": [
+    "The plan and the update",
+    "Peer note",
+    "I recieve it"
+   ],
+   "actual": [
+    "The plan and the update",
+    "Peer note",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "review a concurrent rewrite",
+   "expected": "needs_review",
+   "actual": "needs_review"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "review a concurrent rewrite",
+   "expected": "needs_review",
+   "actual": "needs_review"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "review a concurrent rewrite",
+   "expected": "needs_review",
+   "actual": "needs_review"
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 applies one current spelling suggestion with the installed client [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "sdk",
+   "operation": "leave peer text intact",
+   "expected": [
+    "Peer correction",
+    "Peer note",
+    "I recieve it"
+   ],
+   "actual": [
+    "Peer correction",
+    "Peer note",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "http",
+   "operation": "leave peer text intact",
+   "expected": [
+    "Peer correction",
+    "Peer note",
+    "I recieve it"
+   ],
+   "actual": [
+    "Peer correction",
+    "Peer note",
+    "I recieve it"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/proofing-clients.test.ts",
+   "title": "D07 compares inspected suggestions, privacy, peer changes and stale corrections over HTTP and MCP [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]",
+   "surface": "mcp",
+   "operation": "leave peer text intact",
+   "expected": [
+    "Peer correction",
+    "Peer note",
+    "I recieve it"
+   ],
+   "actual": [
+    "Peer correction",
+    "Peer note",
+    "I recieve it"
+   ]
+  }
+ ]
+}

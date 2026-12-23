@@ -1,0 +1,339 @@
+{
+  "id": "S13",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "filtered",
+      "input": "082ed3d0e74aeb2904facfb3c95ee1cb144889b4fb2bb74b8d0e97c74eb8581d",
+      "saved": "c5be6aeccb4ce1933393ebf208da641df70e7b69f811c0abe74627cc0df3b75d",
+      "at": "Sheet1 filter · saved by Office",
+      "operation": "only the rows with a length above 15 are shown",
+      "expected": "A1:B4",
+      "actual": "A1:B4"
+    },
+    {
+      "fixture": "filtered",
+      "input": "082ed3d0e74aeb2904facfb3c95ee1cb144889b4fb2bb74b8d0e97c74eb8581d",
+      "saved": "c5be6aeccb4ce1933393ebf208da641df70e7b69f811c0abe74627cc0df3b75d",
+      "at": "Sheet1 filter column 2 · saved by Office",
+      "operation": "only the rows with a length above 15 are shown",
+      "expected": "greaterThan 15",
+      "actual": "greaterThan 15"
+    },
+    {
+      "fixture": "filtered",
+      "input": "082ed3d0e74aeb2904facfb3c95ee1cb144889b4fb2bb74b8d0e97c74eb8581d",
+      "saved": "c5be6aeccb4ce1933393ebf208da641df70e7b69f811c0abe74627cc0df3b75d",
+      "at": "Sheet1 row 2 hidden · saved by Office",
+      "operation": "only the rows with a length above 15 are shown",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "filtered",
+      "input": "082ed3d0e74aeb2904facfb3c95ee1cb144889b4fb2bb74b8d0e97c74eb8581d",
+      "saved": "c5be6aeccb4ce1933393ebf208da641df70e7b69f811c0abe74627cc0df3b75d",
+      "at": "Sheet1 row 3 hidden · saved by Office",
+      "operation": "only the rows with a length above 15 are shown",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "filtered",
+      "input": "082ed3d0e74aeb2904facfb3c95ee1cb144889b4fb2bb74b8d0e97c74eb8581d",
+      "saved": "c5be6aeccb4ce1933393ebf208da641df70e7b69f811c0abe74627cc0df3b75d",
+      "at": "Sheet1 row 4 hidden · saved by Office",
+      "operation": "only the rows with a length above 15 are shown",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "filtered",
+      "input": "082ed3d0e74aeb2904facfb3c95ee1cb144889b4fb2bb74b8d0e97c74eb8581d",
+      "saved": "c5be6aeccb4ce1933393ebf208da641df70e7b69f811c0abe74627cc0df3b75d",
+      "at": "Sheet1!D1 value · saved by Office",
+      "operation": "only the rows with a length above 15 are shown",
+      "expected": 50,
+      "actual": 50
+    },
+    {
+      "fixture": "filtered",
+      "input": "082ed3d0e74aeb2904facfb3c95ee1cb144889b4fb2bb74b8d0e97c74eb8581d",
+      "saved": "c5be6aeccb4ce1933393ebf208da641df70e7b69f811c0abe74627cc0df3b75d",
+      "at": "Sheet1 filter · reopened by us",
+      "operation": "only the rows with a length above 15 are shown",
+      "expected": "A1:B4",
+      "actual": "A1:B4"
+    },
+    {
+      "fixture": "filtered",
+      "input": "082ed3d0e74aeb2904facfb3c95ee1cb144889b4fb2bb74b8d0e97c74eb8581d",
+      "saved": "c5be6aeccb4ce1933393ebf208da641df70e7b69f811c0abe74627cc0df3b75d",
+      "at": "Sheet1 filter column 2 · reopened by us",
+      "operation": "only the rows with a length above 15 are shown",
+      "expected": "greaterThan 15",
+      "actual": "greaterThan 15"
+    },
+    {
+      "fixture": "filtered",
+      "input": "082ed3d0e74aeb2904facfb3c95ee1cb144889b4fb2bb74b8d0e97c74eb8581d",
+      "saved": "c5be6aeccb4ce1933393ebf208da641df70e7b69f811c0abe74627cc0df3b75d",
+      "at": "Sheet1 row 2 hidden · reopened by us",
+      "operation": "only the rows with a length above 15 are shown",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "filtered",
+      "input": "082ed3d0e74aeb2904facfb3c95ee1cb144889b4fb2bb74b8d0e97c74eb8581d",
+      "saved": "c5be6aeccb4ce1933393ebf208da641df70e7b69f811c0abe74627cc0df3b75d",
+      "at": "Sheet1 row 3 hidden · reopened by us",
+      "operation": "only the rows with a length above 15 are shown",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "filtered",
+      "input": "082ed3d0e74aeb2904facfb3c95ee1cb144889b4fb2bb74b8d0e97c74eb8581d",
+      "saved": "c5be6aeccb4ce1933393ebf208da641df70e7b69f811c0abe74627cc0df3b75d",
+      "at": "Sheet1 row 4 hidden · reopened by us",
+      "operation": "only the rows with a length above 15 are shown",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "filtered",
+      "input": "082ed3d0e74aeb2904facfb3c95ee1cb144889b4fb2bb74b8d0e97c74eb8581d",
+      "saved": "c5be6aeccb4ce1933393ebf208da641df70e7b69f811c0abe74627cc0df3b75d",
+      "at": "Sheet1!D1 value · reopened by us",
+      "operation": "only the rows with a length above 15 are shown",
+      "expected": 50,
+      "actual": 50
+    },
+    {
+      "fixture": "ties-and-links",
+      "input": "f7d109adba424a6d6c01d6bfa8955d0969c90be69550aa61b53eb4d6e0539801",
+      "saved": "178f860d68b91868eb09967cf7e6b6b5cb9bdfa68032a40b858ef0c167bc4f8d",
+      "at": "Sheet1!C2 value · saved by Office",
+      "operation": "ties are sorted on a second key, and each row keeps its own link",
+      "expected": "e20",
+      "actual": "e20"
+    },
+    {
+      "fixture": "ties-and-links",
+      "input": "f7d109adba424a6d6c01d6bfa8955d0969c90be69550aa61b53eb4d6e0539801",
+      "saved": "178f860d68b91868eb09967cf7e6b6b5cb9bdfa68032a40b858ef0c167bc4f8d",
+      "at": "Sheet1!C3 value · saved by Office",
+      "operation": "ties are sorted on a second key, and each row keeps its own link",
+      "expected": "e10",
+      "actual": "e10"
+    },
+    {
+      "fixture": "ties-and-links",
+      "input": "f7d109adba424a6d6c01d6bfa8955d0969c90be69550aa61b53eb4d6e0539801",
+      "saved": "178f860d68b91868eb09967cf7e6b6b5cb9bdfa68032a40b858ef0c167bc4f8d",
+      "at": "Sheet1!C4 value · saved by Office",
+      "operation": "ties are sorted on a second key, and each row keeps its own link",
+      "expected": "n20",
+      "actual": "n20"
+    },
+    {
+      "fixture": "ties-and-links",
+      "input": "f7d109adba424a6d6c01d6bfa8955d0969c90be69550aa61b53eb4d6e0539801",
+      "saved": "178f860d68b91868eb09967cf7e6b6b5cb9bdfa68032a40b858ef0c167bc4f8d",
+      "at": "Sheet1!C5 value · saved by Office",
+      "operation": "ties are sorted on a second key, and each row keeps its own link",
+      "expected": "n10",
+      "actual": "n10"
+    },
+    {
+      "fixture": "ties-and-links",
+      "input": "f7d109adba424a6d6c01d6bfa8955d0969c90be69550aa61b53eb4d6e0539801",
+      "saved": "178f860d68b91868eb09967cf7e6b6b5cb9bdfa68032a40b858ef0c167bc4f8d",
+      "at": "Sheet1!C5 link · saved by Office",
+      "operation": "ties are sorted on a second key, and each row keeps its own link",
+      "expected": "https://example.com/n10",
+      "actual": "https://example.com/n10"
+    },
+    {
+      "fixture": "ties-and-links",
+      "input": "f7d109adba424a6d6c01d6bfa8955d0969c90be69550aa61b53eb4d6e0539801",
+      "saved": "178f860d68b91868eb09967cf7e6b6b5cb9bdfa68032a40b858ef0c167bc4f8d",
+      "at": "Sheet1!E2 value · saved by Office",
+      "operation": "ties are sorted on a second key, and each row keeps its own link",
+      "expected": "n20",
+      "actual": "n20"
+    },
+    {
+      "fixture": "ties-and-links",
+      "input": "f7d109adba424a6d6c01d6bfa8955d0969c90be69550aa61b53eb4d6e0539801",
+      "saved": "178f860d68b91868eb09967cf7e6b6b5cb9bdfa68032a40b858ef0c167bc4f8d",
+      "at": "Sheet1!C2 value · reopened by us",
+      "operation": "ties are sorted on a second key, and each row keeps its own link",
+      "expected": "e20",
+      "actual": "e20"
+    },
+    {
+      "fixture": "ties-and-links",
+      "input": "f7d109adba424a6d6c01d6bfa8955d0969c90be69550aa61b53eb4d6e0539801",
+      "saved": "178f860d68b91868eb09967cf7e6b6b5cb9bdfa68032a40b858ef0c167bc4f8d",
+      "at": "Sheet1!C3 value · reopened by us",
+      "operation": "ties are sorted on a second key, and each row keeps its own link",
+      "expected": "e10",
+      "actual": "e10"
+    },
+    {
+      "fixture": "ties-and-links",
+      "input": "f7d109adba424a6d6c01d6bfa8955d0969c90be69550aa61b53eb4d6e0539801",
+      "saved": "178f860d68b91868eb09967cf7e6b6b5cb9bdfa68032a40b858ef0c167bc4f8d",
+      "at": "Sheet1!C4 value · reopened by us",
+      "operation": "ties are sorted on a second key, and each row keeps its own link",
+      "expected": "n20",
+      "actual": "n20"
+    },
+    {
+      "fixture": "ties-and-links",
+      "input": "f7d109adba424a6d6c01d6bfa8955d0969c90be69550aa61b53eb4d6e0539801",
+      "saved": "178f860d68b91868eb09967cf7e6b6b5cb9bdfa68032a40b858ef0c167bc4f8d",
+      "at": "Sheet1!C5 value · reopened by us",
+      "operation": "ties are sorted on a second key, and each row keeps its own link",
+      "expected": "n10",
+      "actual": "n10"
+    },
+    {
+      "fixture": "ties-and-links",
+      "input": "f7d109adba424a6d6c01d6bfa8955d0969c90be69550aa61b53eb4d6e0539801",
+      "saved": "178f860d68b91868eb09967cf7e6b6b5cb9bdfa68032a40b858ef0c167bc4f8d",
+      "at": "Sheet1!C5 link · reopened by us",
+      "operation": "ties are sorted on a second key, and each row keeps its own link",
+      "expected": "https://example.com/n10",
+      "actual": "https://example.com/n10"
+    },
+    {
+      "fixture": "ties-and-links",
+      "input": "f7d109adba424a6d6c01d6bfa8955d0969c90be69550aa61b53eb4d6e0539801",
+      "saved": "178f860d68b91868eb09967cf7e6b6b5cb9bdfa68032a40b858ef0c167bc4f8d",
+      "at": "Sheet1!E2 value · reopened by us",
+      "operation": "ties are sorted on a second key, and each row keeps its own link",
+      "expected": "n20",
+      "actual": "n20"
+    },
+    {
+      "fixture": "sorted-by-rule-colour",
+      "input": "d6b5272e78cdec60b62f64937a86e4e03663041cdc56bc5f557a95f93224e967",
+      "saved": "5d8a2b39203fe5108091af57dce8afe5a972130a5b5b8af1d90f3159e973ebc4",
+      "at": "Sheet1!A2 value · saved by Office",
+      "operation": "cells with the colour of a rule come first, and equal colours keep their order",
+      "expected": "b",
+      "actual": "b"
+    },
+    {
+      "fixture": "sorted-by-rule-colour",
+      "input": "d6b5272e78cdec60b62f64937a86e4e03663041cdc56bc5f557a95f93224e967",
+      "saved": "5d8a2b39203fe5108091af57dce8afe5a972130a5b5b8af1d90f3159e973ebc4",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "cells with the colour of a rule come first, and equal colours keep their order",
+      "expected": "d",
+      "actual": "d"
+    },
+    {
+      "fixture": "sorted-by-rule-colour",
+      "input": "d6b5272e78cdec60b62f64937a86e4e03663041cdc56bc5f557a95f93224e967",
+      "saved": "5d8a2b39203fe5108091af57dce8afe5a972130a5b5b8af1d90f3159e973ebc4",
+      "at": "Sheet1!A4 value · saved by Office",
+      "operation": "cells with the colour of a rule come first, and equal colours keep their order",
+      "expected": "e",
+      "actual": "e"
+    },
+    {
+      "fixture": "sorted-by-rule-colour",
+      "input": "d6b5272e78cdec60b62f64937a86e4e03663041cdc56bc5f557a95f93224e967",
+      "saved": "5d8a2b39203fe5108091af57dce8afe5a972130a5b5b8af1d90f3159e973ebc4",
+      "at": "Sheet1!A5 value · saved by Office",
+      "operation": "cells with the colour of a rule come first, and equal colours keep their order",
+      "expected": "a",
+      "actual": "a"
+    },
+    {
+      "fixture": "sorted-by-rule-colour",
+      "input": "d6b5272e78cdec60b62f64937a86e4e03663041cdc56bc5f557a95f93224e967",
+      "saved": "5d8a2b39203fe5108091af57dce8afe5a972130a5b5b8af1d90f3159e973ebc4",
+      "at": "Sheet1!A6 value · saved by Office",
+      "operation": "cells with the colour of a rule come first, and equal colours keep their order",
+      "expected": "c",
+      "actual": "c"
+    },
+    {
+      "fixture": "sorted-by-rule-colour",
+      "input": "d6b5272e78cdec60b62f64937a86e4e03663041cdc56bc5f557a95f93224e967",
+      "saved": "5d8a2b39203fe5108091af57dce8afe5a972130a5b5b8af1d90f3159e973ebc4",
+      "at": "Sheet1!A2 value · reopened by us",
+      "operation": "cells with the colour of a rule come first, and equal colours keep their order",
+      "expected": "b",
+      "actual": "b"
+    },
+    {
+      "fixture": "sorted-by-rule-colour",
+      "input": "d6b5272e78cdec60b62f64937a86e4e03663041cdc56bc5f557a95f93224e967",
+      "saved": "5d8a2b39203fe5108091af57dce8afe5a972130a5b5b8af1d90f3159e973ebc4",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "cells with the colour of a rule come first, and equal colours keep their order",
+      "expected": "d",
+      "actual": "d"
+    },
+    {
+      "fixture": "sorted-by-rule-colour",
+      "input": "d6b5272e78cdec60b62f64937a86e4e03663041cdc56bc5f557a95f93224e967",
+      "saved": "5d8a2b39203fe5108091af57dce8afe5a972130a5b5b8af1d90f3159e973ebc4",
+      "at": "Sheet1!A4 value · reopened by us",
+      "operation": "cells with the colour of a rule come first, and equal colours keep their order",
+      "expected": "e",
+      "actual": "e"
+    },
+    {
+      "fixture": "sorted-by-rule-colour",
+      "input": "d6b5272e78cdec60b62f64937a86e4e03663041cdc56bc5f557a95f93224e967",
+      "saved": "5d8a2b39203fe5108091af57dce8afe5a972130a5b5b8af1d90f3159e973ebc4",
+      "at": "Sheet1!A5 value · reopened by us",
+      "operation": "cells with the colour of a rule come first, and equal colours keep their order",
+      "expected": "a",
+      "actual": "a"
+    },
+    {
+      "fixture": "sorted-by-rule-colour",
+      "input": "d6b5272e78cdec60b62f64937a86e4e03663041cdc56bc5f557a95f93224e967",
+      "saved": "5d8a2b39203fe5108091af57dce8afe5a972130a5b5b8af1d90f3159e973ebc4",
+      "at": "Sheet1!A6 value · reopened by us",
+      "operation": "cells with the colour of a rule come first, and equal colours keep their order",
+      "expected": "c",
+      "actual": "c"
+    },
+    {
+      "fixture": "sorted-by-rule-colour",
+      "input": "d6b5272e78cdec60b62f64937a86e4e03663041cdc56bc5f557a95f93224e967",
+      "saved": "5d8a2b39203fe5108091af57dce8afe5a972130a5b5b8af1d90f3159e973ebc4",
+      "at": "page 1 colour behind 9 · in the PDF from Office",
+      "operation": "cells with the colour of a rule come first, and equal colours keep their order",
+      "expected": "#C6EFCE",
+      "actual": "#C6EFCE"
+    },
+    {
+      "fixture": "sorted-by-rule-colour",
+      "input": "d6b5272e78cdec60b62f64937a86e4e03663041cdc56bc5f557a95f93224e967",
+      "saved": "5d8a2b39203fe5108091af57dce8afe5a972130a5b5b8af1d90f3159e973ebc4",
+      "at": "page 1 colour behind 7 · in the PDF from Office",
+      "operation": "cells with the colour of a rule come first, and equal colours keep their order",
+      "expected": "#C6EFCE",
+      "actual": "#C6EFCE"
+    },
+    {
+      "fixture": "sorted-by-rule-colour",
+      "input": "d6b5272e78cdec60b62f64937a86e4e03663041cdc56bc5f557a95f93224e967",
+      "saved": "5d8a2b39203fe5108091af57dce8afe5a972130a5b5b8af1d90f3159e973ebc4",
+      "at": "page 1 colour behind 1 · in the PDF from Office",
+      "operation": "cells with the colour of a rule come first, and equal colours keep their order",
+      "expected": "#FFFFFF",
+      "actual": "#FFFFFF"
+    }
+  ]
+}

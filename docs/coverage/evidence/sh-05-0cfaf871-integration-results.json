@@ -1,0 +1,591 @@
+{
+ "id": "SH-05",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of worksheet-pane-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/worksheet-pane-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes through the installed SDK [cap:SH-05]",
+   "surface": "sdk",
+   "operation": "foreign workbook",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "http",
+   "operation": "foreign workbook",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "mcp",
+   "operation": "foreign workbook",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes through the installed SDK [cap:SH-05]",
+   "surface": "sdk",
+   "operation": "discover setSheetView",
+   "expected": [
+    "spreadsheet.setSheetView",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.setSheetView",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "http",
+   "operation": "discover setSheetView",
+   "expected": [
+    "spreadsheet.setSheetView",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.setSheetView",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "mcp",
+   "operation": "discover setSheetView",
+   "expected": [
+    "spreadsheet.setSheetView",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.setSheetView",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes through the installed SDK [cap:SH-05]",
+   "surface": "sdk",
+   "operation": "discover setHidden",
+   "expected": [
+    "spreadsheet.setHidden",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.setHidden",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "http",
+   "operation": "discover setHidden",
+   "expected": [
+    "spreadsheet.setHidden",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.setHidden",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "mcp",
+   "operation": "discover setHidden",
+   "expected": [
+    "spreadsheet.setHidden",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.setHidden",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes through the installed SDK [cap:SH-05]",
+   "surface": "sdk",
+   "operation": "viewer freeze",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "http",
+   "operation": "viewer freeze",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "mcp",
+   "operation": "viewer freeze",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes through the installed SDK [cap:SH-05]",
+   "surface": "sdk",
+   "operation": "mixed axes",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "http",
+   "operation": "mixed axes",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "mcp",
+   "operation": "mixed axes",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes through the installed SDK [cap:SH-05]",
+   "surface": "sdk",
+   "operation": "no partial change",
+   "expected": null,
+   "actual": null
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "http",
+   "operation": "no partial change",
+   "expected": null,
+   "actual": null
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "mcp",
+   "operation": "no partial change",
+   "expected": null,
+   "actual": null
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes through the installed SDK [cap:SH-05]",
+   "surface": "sdk",
+   "operation": "stale freeze",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "http",
+   "operation": "stale freeze",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "mcp",
+   "operation": "stale freeze",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes through the installed SDK [cap:SH-05]",
+   "surface": "sdk",
+   "operation": "retry hidden headers",
+   "expected": [
+    true,
+    [
+     2,
+     2,
+     "E5"
+    ]
+   ],
+   "actual": [
+    true,
+    [
+     2,
+     2,
+     "E5"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "http",
+   "operation": "retry hidden headers",
+   "expected": [
+    true,
+    [
+     2,
+     2,
+     "E5"
+    ]
+   ],
+   "actual": [
+    true,
+    [
+     2,
+     2,
+     "E5"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "mcp",
+   "operation": "retry hidden headers",
+   "expected": [
+    true,
+    [
+     2,
+     2,
+     "E5"
+    ]
+   ],
+   "actual": [
+    true,
+    [
+     2,
+     2,
+     "E5"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes through the installed SDK [cap:SH-05]",
+   "surface": "sdk",
+   "operation": "insert before header",
+   "expected": [
+    3,
+    3,
+    "F6"
+   ],
+   "actual": [
+    3,
+    3,
+    "F6"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "http",
+   "operation": "insert before header",
+   "expected": [
+    3,
+    3,
+    "F6"
+   ],
+   "actual": [
+    3,
+    3,
+    "F6"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "mcp",
+   "operation": "insert before header",
+   "expected": [
+    3,
+    3,
+    "F6"
+   ],
+   "actual": [
+    3,
+    3,
+    "F6"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes through the installed SDK [cap:SH-05]",
+   "surface": "sdk",
+   "operation": "undo insert",
+   "expected": [
+    2,
+    2,
+    "E5"
+   ],
+   "actual": [
+    2,
+    2,
+    "E5"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "http",
+   "operation": "undo insert",
+   "expected": [
+    2,
+    2,
+    "E5"
+   ],
+   "actual": [
+    2,
+    2,
+    "E5"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "mcp",
+   "operation": "undo insert",
+   "expected": [
+    2,
+    2,
+    "E5"
+   ],
+   "actual": [
+    2,
+    2,
+    "E5"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes through the installed SDK [cap:SH-05]",
+   "surface": "sdk",
+   "operation": "redo insert",
+   "expected": [
+    3,
+    3,
+    "F6"
+   ],
+   "actual": [
+    3,
+    3,
+    "F6"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "http",
+   "operation": "redo insert",
+   "expected": [
+    3,
+    3,
+    "F6"
+   ],
+   "actual": [
+    3,
+    3,
+    "F6"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "mcp",
+   "operation": "redo insert",
+   "expected": [
+    3,
+    3,
+    "F6"
+   ],
+   "actual": [
+    3,
+    3,
+    "F6"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes through the installed SDK [cap:SH-05]",
+   "surface": "sdk",
+   "operation": "delete inside header",
+   "expected": [
+    2,
+    2,
+    "E5"
+   ],
+   "actual": [
+    2,
+    2,
+    "E5"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "http",
+   "operation": "delete inside header",
+   "expected": [
+    2,
+    2,
+    "E5"
+   ],
+   "actual": [
+    2,
+    2,
+    "E5"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "mcp",
+   "operation": "delete inside header",
+   "expected": [
+    2,
+    2,
+    "E5"
+   ],
+   "actual": [
+    2,
+    2,
+    "E5"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes through the installed SDK [cap:SH-05]",
+   "surface": "sdk",
+   "operation": "show lines",
+   "expected": [
+    2,
+    2,
+    "C3"
+   ],
+   "actual": [
+    2,
+    2,
+    "C3"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "http",
+   "operation": "show lines",
+   "expected": [
+    2,
+    2,
+    "C3"
+   ],
+   "actual": [
+    2,
+    2,
+    "C3"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "mcp",
+   "operation": "show lines",
+   "expected": [
+    2,
+    2,
+    "C3"
+   ],
+   "actual": [
+    2,
+    2,
+    "C3"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes through the installed SDK [cap:SH-05]",
+   "surface": "sdk",
+   "operation": "protected rows",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "http",
+   "operation": "protected rows",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "mcp",
+   "operation": "protected rows",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes through the installed SDK [cap:SH-05]",
+   "surface": "sdk",
+   "operation": "protected columns",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "http",
+   "operation": "protected columns",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-pane-clients.test.ts",
+   "title": "S08 M01 adjusts pane origins after editing hidden and frozen axes over HTTP and MCP [cap:SH-05]",
+   "surface": "mcp",
+   "operation": "protected columns",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  }
+ ]
+}

@@ -1,0 +1,609 @@
+{
+ "id": "DO-64",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of document-roles.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/document-roles.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 keeps document comments anchored and withdraws draft access with the installed SDK [cap:DO-64]",
+   "surface": "sdk",
+   "operation": "viewer reads text",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "http",
+   "operation": "viewer reads text",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "mcp",
+   "operation": "viewer reads text",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 keeps document comments anchored and withdraws draft access with the installed SDK [cap:DO-64]",
+   "surface": "sdk",
+   "operation": "viewer comments",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "http",
+   "operation": "viewer comments",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "mcp",
+   "operation": "viewer comments",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 keeps document comments anchored and withdraws draft access with the installed SDK [cap:DO-64]",
+   "surface": "sdk",
+   "operation": "foreign document",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "http",
+   "operation": "foreign document",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "mcp",
+   "operation": "foreign document",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 keeps document comments anchored and withdraws draft access with the installed SDK [cap:DO-64]",
+   "surface": "sdk",
+   "operation": "viewer cannot write comment",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "http",
+   "operation": "viewer cannot write comment",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "mcp",
+   "operation": "viewer cannot write comment",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 keeps document comments anchored and withdraws draft access with the installed SDK [cap:DO-64]",
+   "surface": "sdk",
+   "operation": "viewer cannot write content",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "http",
+   "operation": "viewer cannot write content",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "mcp",
+   "operation": "viewer cannot write content",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 keeps document comments anchored and withdraws draft access with the installed SDK [cap:DO-64]",
+   "surface": "sdk",
+   "operation": "viewer cannot draft",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "http",
+   "operation": "viewer cannot draft",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "mcp",
+   "operation": "viewer cannot draft",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 keeps document comments anchored and withdraws draft access with the installed SDK [cap:DO-64]",
+   "surface": "sdk",
+   "operation": "mixed roles",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "http",
+   "operation": "mixed roles",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "mcp",
+   "operation": "mixed roles",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 keeps document comments anchored and withdraws draft access with the installed SDK [cap:DO-64]",
+   "surface": "sdk",
+   "operation": "atomic refusal",
+   "expected": 1,
+   "actual": 1
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "http",
+   "operation": "atomic refusal",
+   "expected": 1,
+   "actual": 1
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "mcp",
+   "operation": "atomic refusal",
+   "expected": 1,
+   "actual": 1
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 keeps document comments anchored and withdraws draft access with the installed SDK [cap:DO-64]",
+   "surface": "sdk",
+   "operation": "accepted comment",
+   "expected": "done",
+   "actual": "done"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "http",
+   "operation": "accepted comment",
+   "expected": "done",
+   "actual": "done"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "mcp",
+   "operation": "accepted comment",
+   "expected": "done",
+   "actual": "done"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 keeps document comments anchored and withdraws draft access with the installed SDK [cap:DO-64]",
+   "surface": "sdk",
+   "operation": "retry",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "http",
+   "operation": "retry",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "mcp",
+   "operation": "retry",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 keeps document comments anchored and withdraws draft access with the installed SDK [cap:DO-64]",
+   "surface": "sdk",
+   "operation": "one anchored note",
+   "expected": [
+    [
+     "paragraph 1",
+     "reviewer",
+     "Private question"
+    ]
+   ],
+   "actual": [
+    [
+     "paragraph 1",
+     "reviewer",
+     "Private question"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "http",
+   "operation": "one anchored note",
+   "expected": [
+    [
+     "paragraph 1",
+     "reviewer",
+     "Private question"
+    ]
+   ],
+   "actual": [
+    [
+     "paragraph 1",
+     "reviewer",
+     "Private question"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "mcp",
+   "operation": "one anchored note",
+   "expected": [
+    [
+     "paragraph 1",
+     "reviewer",
+     "Private question"
+    ]
+   ],
+   "actual": [
+    [
+     "paragraph 1",
+     "reviewer",
+     "Private question"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 keeps document comments anchored and withdraws draft access with the installed SDK [cap:DO-64]",
+   "surface": "sdk",
+   "operation": "editor writes",
+   "expected": "done",
+   "actual": "done"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "http",
+   "operation": "editor writes",
+   "expected": "done",
+   "actual": "done"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "mcp",
+   "operation": "editor writes",
+   "expected": "done",
+   "actual": "done"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 keeps document comments anchored and withdraws draft access with the installed SDK [cap:DO-64]",
+   "surface": "sdk",
+   "operation": "anchor follows paragraph",
+   "expected": [
+    [
+     "paragraph 2",
+     "reviewer",
+     "Private question"
+    ]
+   ],
+   "actual": [
+    [
+     "paragraph 2",
+     "reviewer",
+     "Private question"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "http",
+   "operation": "anchor follows paragraph",
+   "expected": [
+    [
+     "paragraph 2",
+     "reviewer",
+     "Private question"
+    ]
+   ],
+   "actual": [
+    [
+     "paragraph 2",
+     "reviewer",
+     "Private question"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "mcp",
+   "operation": "anchor follows paragraph",
+   "expected": [
+    [
+     "paragraph 2",
+     "reviewer",
+     "Private question"
+    ]
+   ],
+   "actual": [
+    [
+     "paragraph 2",
+     "reviewer",
+     "Private question"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 keeps document comments anchored and withdraws draft access with the installed SDK [cap:DO-64]",
+   "surface": "sdk",
+   "operation": "revoked read",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "http",
+   "operation": "revoked read",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "mcp",
+   "operation": "revoked read",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 keeps document comments anchored and withdraws draft access with the installed SDK [cap:DO-64]",
+   "surface": "sdk",
+   "operation": "delayed post",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "http",
+   "operation": "delayed post",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "mcp",
+   "operation": "delayed post",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 keeps document comments anchored and withdraws draft access with the installed SDK [cap:DO-64]",
+   "surface": "sdk",
+   "operation": "revoked retry",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "http",
+   "operation": "revoked retry",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "mcp",
+   "operation": "revoked retry",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 keeps document comments anchored and withdraws draft access with the installed SDK [cap:DO-64]",
+   "surface": "sdk",
+   "operation": "revoked undo",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "http",
+   "operation": "revoked undo",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "mcp",
+   "operation": "revoked undo",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 keeps document comments anchored and withdraws draft access with the installed SDK [cap:DO-64]",
+   "surface": "sdk",
+   "operation": "revoked draft",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "http",
+   "operation": "revoked draft",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "mcp",
+   "operation": "revoked draft",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 keeps document comments anchored and withdraws draft access with the installed SDK [cap:DO-64]",
+   "surface": "sdk",
+   "operation": "revoked merge",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "http",
+   "operation": "revoked merge",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "mcp",
+   "operation": "revoked merge",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 keeps document comments anchored and withdraws draft access with the installed SDK [cap:DO-64]",
+   "surface": "sdk",
+   "operation": "unchanged after removal",
+   "expected": 3,
+   "actual": 3
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "http",
+   "operation": "unchanged after removal",
+   "expected": 3,
+   "actual": 3
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "mcp",
+   "operation": "unchanged after removal",
+   "expected": 3,
+   "actual": 3
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 keeps document comments anchored and withdraws draft access with the installed SDK [cap:DO-64]",
+   "surface": "sdk",
+   "operation": "owner saved comments",
+   "expected": 1,
+   "actual": 1
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "http",
+   "operation": "owner saved comments",
+   "expected": 1,
+   "actual": 1
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "mcp",
+   "operation": "owner saved comments",
+   "expected": 1,
+   "actual": 1
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 keeps document comments anchored and withdraws draft access with the installed SDK [cap:DO-64]",
+   "surface": "sdk",
+   "operation": "viewer download",
+   "expected": 0,
+   "actual": 0
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "http",
+   "operation": "viewer download",
+   "expected": 0,
+   "actual": 0
+  },
+  {
+   "file": "packages/checks/src/server/document-roles.test.ts",
+   "title": "P05 P10 enforces revoked document roles over HTTP and MCP even for prepared calls [cap:DO-64]",
+   "surface": "mcp",
+   "operation": "viewer download",
+   "expected": 0,
+   "actual": 0
+  }
+ ]
+}

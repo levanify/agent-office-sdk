@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-INK",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of pdf-ink-and-stamps.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+  "scope": "39 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "117 matched",
+  "actual": "117 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-ink-0cfaf871-integration-results.json",
+  "digest": "4750f767457b119ceb68250c13eba8d0ac18e111868fe6b79ab6ae8764936f69"
+}

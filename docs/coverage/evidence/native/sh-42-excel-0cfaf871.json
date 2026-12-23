@@ -1,0 +1,14 @@
+{
+  "id": "SH-42",
+  "kind": "native",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Microsoft Excel opens and saves each file, and our reader opens what it saved",
+  "fixture": "cash-units-and-complex-numbers",
+  "expected": "8 matched",
+  "actual": "8 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/sh-42-excel-0cfaf871-cases.json",
+  "digest": "bb3cc593f2b31f80a59b2e26df0b4c82d60a3cb99a054f59e1602ee69155c302"
+}

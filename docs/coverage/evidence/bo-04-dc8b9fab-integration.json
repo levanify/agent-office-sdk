@@ -1,0 +1,14 @@
+{
+  "id": "BO-04",
+  "kind": "integration",
+  "build": "dc8b9fabf28c42154c7b8b815c6b2e16bb707848",
+  "run": "Bun test run of board-align.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/board-align.test.ts",
+  "scope": "19 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "57 matched",
+  "actual": "57 matched",
+  "path": "docs/coverage/evidence/bo-04-dc8b9fab-integration-results.json",
+  "digest": "de3171debda88114049c76739f8385310357f9f65c607bfd4af4221088a170f7"
+}

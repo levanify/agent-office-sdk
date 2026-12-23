@@ -1,0 +1,14 @@
+{
+  "id": "DO-53",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of fragment-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/fragment-clients.test.ts",
+  "scope": "20 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "60 matched",
+  "actual": "60 matched",
+  "path": "docs/coverage/evidence/do-53-0cfaf871-integration-results.json",
+  "digest": "1a594f8d42351c3e5095112480fc4f94a0d43b8c685939822c0a0ed93adeb99f"
+}

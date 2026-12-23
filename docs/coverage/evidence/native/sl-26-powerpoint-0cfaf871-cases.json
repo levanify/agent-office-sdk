@@ -1,0 +1,204 @@
+{
+  "id": "SL-26",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "slides · saved by Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 1/Team diagram 1 · saved by Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "Captain > Bridge | Captain > Engine room | Engine room > Radio",
+      "actual": "Captain > Bridge | Captain > Engine room | Engine room > Radio"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 1 notes · saved by Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "Name the crew",
+      "actual": "Name the crew"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 2 notes · saved by Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "Name the tons",
+      "actual": "Name the tons"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 2 chart 1 kinds · saved by Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "barChart",
+      "actual": "barChart"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 2 chart 1 series 1 name · saved by Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "Tons",
+      "actual": "Tons"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 2 chart 1 series 1 values · saved by Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "0=120; 1=80",
+      "actual": "0=120; 1=80"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 2 chart 1 series 1 labels · saved by Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "0=North; 1=South",
+      "actual": "0=North; 1=South"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "slides · reopened by us",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 1/Team diagram 1 · reopened by us",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "Captain > Bridge | Captain > Engine room | Engine room > Radio",
+      "actual": "Captain > Bridge | Captain > Engine room | Engine room > Radio"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 1 notes · reopened by us",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "Name the crew",
+      "actual": "Name the crew"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 2 notes · reopened by us",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "Name the tons",
+      "actual": "Name the tons"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 2 chart 1 kinds · reopened by us",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "barChart",
+      "actual": "barChart"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 2 chart 1 series 1 name · reopened by us",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "Tons",
+      "actual": "Tons"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 2 chart 1 series 1 values · reopened by us",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "0=120; 1=80",
+      "actual": "0=120; 1=80"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 2 chart 1 series 1 labels · reopened by us",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "0=North; 1=South",
+      "actual": "0=North; 1=South"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "pages · in the PDF from Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "page 1 says Captain · in the PDF from Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "page 1 says Radio · in the PDF from Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "page 1 says Engine room · in the PDF from Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "page 1 says Bridge · in the PDF from Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "page 2 says South · in the PDF from Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": true,
+      "actual": true
+    }
+  ]
+}

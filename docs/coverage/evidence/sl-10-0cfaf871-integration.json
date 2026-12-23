@@ -1,0 +1,14 @@
+{
+  "id": "SL-10",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of typography-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/typography-clients.test.ts",
+  "scope": "30 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "90 matched",
+  "actual": "90 matched",
+  "path": "docs/coverage/evidence/sl-10-0cfaf871-integration-results.json",
+  "digest": "e78d51f9abe6ef7185d292934e58b421b7fdb9c1d4ede1bfae500025f8570932"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-BATES",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of bates.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/bates.test.ts",
+  "scope": "25 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "75 matched",
+  "actual": "75 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-bates-0cfaf871-integration-results.json",
+  "digest": "1929ebf871ff7bf9ee64fae7794aa05380ff01502add31e01686b776a0a0b95f"
+}

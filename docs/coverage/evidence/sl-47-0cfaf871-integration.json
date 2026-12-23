@@ -1,0 +1,14 @@
+{
+  "id": "SL-47",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of presenter-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/beside-chat/presenter-clients.test.ts",
+  "scope": "47 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "141 matched",
+  "actual": "141 matched",
+  "path": "docs/coverage/evidence/sl-47-0cfaf871-integration-results.json",
+  "digest": "adc7238ac098e28fc29fea03f1ec3d3b76a08e179c302ec2987ad49c195d936a"
+}

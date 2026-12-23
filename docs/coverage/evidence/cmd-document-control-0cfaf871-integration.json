@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-CONTROL",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of choice-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/choice-clients.test.ts",
+  "scope": "14 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "42 matched",
+  "actual": "42 matched",
+  "path": "docs/coverage/evidence/cmd-document-control-0cfaf871-integration-results.json",
+  "digest": "66cd6955455f6eb30f574cebf45ff00f3358b33ed0e605a5797054125f2d7a81"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "PD-33",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of pdf-ink-and-stamps.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+  "scope": "39 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "117 matched",
+  "actual": "117 matched",
+  "path": "docs/coverage/evidence/pd-33-0cfaf871-integration-results.json",
+  "digest": "c337e5a0b4a6188c1b044fda96aba6f20a232a12cde432c90679241dcaa74f20"
+}

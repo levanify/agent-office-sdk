@@ -1,0 +1,213 @@
+{
+  "id": "FN-FACT",
+  "build": "8100534df4b54c9e21a477b38188750fe76000dd",
+  "rows": [
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A1",
+      "operation": "FACT(0)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A2",
+      "operation": "FACT(1)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A3",
+      "operation": "FACT(2)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A4",
+      "operation": "FACT(3)",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A5",
+      "operation": "FACT(4)",
+      "expected": 24,
+      "actual": 24
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A6",
+      "operation": "FACT(5)",
+      "expected": 120,
+      "actual": 120
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A7",
+      "operation": "FACT(6)",
+      "expected": 720,
+      "actual": 720
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A8",
+      "operation": "FACT(7)",
+      "expected": 5040,
+      "actual": 5040
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A9",
+      "operation": "FACT(8)",
+      "expected": 40320,
+      "actual": 40320
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A10",
+      "operation": "FACT(9)",
+      "expected": 362880,
+      "actual": 362880
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A11",
+      "operation": "FACT(10)",
+      "expected": 3628800,
+      "actual": 3628800
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A12",
+      "operation": "FACT(15)",
+      "expected": 1307674368000,
+      "actual": 1307674368000
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A13",
+      "operation": "FACT(20)",
+      "expected": 2432902008176640000,
+      "actual": 2432902008176640000
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A14",
+      "operation": "FACT(30)",
+      "expected": 2.652528598121911e+32,
+      "actual": 2.652528598121911e+32
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A15",
+      "operation": "FACT(55)",
+      "expected": 1.2696403353658264e+73,
+      "actual": 1.2696403353658264e+73
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A16",
+      "operation": "FACT(100)",
+      "expected": 9.332621544394418e+157,
+      "actual": 9.332621544394418e+157
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A17",
+      "operation": "FACT(169)",
+      "expected": 4.2690680090047056e+304,
+      "actual": 4.2690680090047056e+304
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A18",
+      "operation": "FACT(170)",
+      "expected": 7.257415615308004e+306,
+      "actual": 7.257415615308004e+306
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A193",
+      "operation": "FACT(-1)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A194",
+      "operation": "FACT(-0.5)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A195",
+      "operation": "FACT(10.9)",
+      "expected": 3628800,
+      "actual": 3628800
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A196",
+      "operation": "FACT(171)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A197",
+      "operation": "FACT(302)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    }
+  ]
+}

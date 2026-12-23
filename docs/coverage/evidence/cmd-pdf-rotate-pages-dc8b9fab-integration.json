@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-ROTATE-PAGES",
+  "kind": "integration",
+  "build": "dc8b9fabf28c42154c7b8b815c6b2e16bb707848",
+  "run": "Bun test run of page-story.test.ts, pdf-arrangement.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/page-story.test.ts, packages/checks/src/server/pdf-arrangement.test.ts",
+  "scope": "59 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "177 matched",
+  "actual": "177 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-rotate-pages-dc8b9fab-integration-results.json",
+  "digest": "790c36dff40edb6b6625089fbb35a0e2063304a95ef78463583f12f4e3eb3574"
+}

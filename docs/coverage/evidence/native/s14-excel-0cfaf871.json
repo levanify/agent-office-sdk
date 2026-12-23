@@ -1,0 +1,14 @@
+{
+  "id": "S14",
+  "kind": "native",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Microsoft Excel opens and saves each file, and our reader opens what it saved",
+  "fixture": "conditions-and-sparklines, list-and-date-filters, filtered-by-colour",
+  "expected": "58 matched",
+  "actual": "58 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/s14-excel-0cfaf871-cases.json",
+  "digest": "6036759edb66c1ef75b8c8d25b6fccb6ee82ab29acef71b4303d0262048466d4"
+}

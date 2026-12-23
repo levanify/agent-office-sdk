@@ -1,0 +1,14 @@
+{
+  "kind": "native",
+  "id": "FN-HEX2DEC",
+  "build": "8100534df4b54c9e21a477b38188750fe76000dd",
+  "run": "Match the hashes of the kept workbooks, and calculate each kept formula in the SDK of this build, before and after an XLSX copy",
+  "fixture": "radix",
+  "client": "Bun 1.5.0 workbook SDK",
+  "provider": "Kept output of Excel 16.118 for Mac",
+  "scope": "Replay of the answers that Excel saved earlier. Excel did not calculate them again.",
+  "expected": "15 matched",
+  "actual": "15 matched",
+  "path": "docs/coverage/evidence/native/fn-hex2dec-8100534d-replay-cases.json",
+  "digest": "cefb6536c49a8924fb8f62667ac3ff70fc771c65ce4e82072bee0ba0cd2feb78"
+}

@@ -1,0 +1,294 @@
+{
+  "id": "N17",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "the nearest value is looked up: VLOOKUP(25,H1:I4,2)",
+      "expected": "twenty",
+      "actual": "twenty"
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "the nearest value is looked up: VLOOKUP(25,H1:I4,2)",
+      "expected": "twenty",
+      "actual": "twenty"
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "the nearest value is looked up: VLOOKUP(25,H1:I4,2,FALSE)",
+      "expected": "#N/A",
+      "actual": "#N/A"
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "the nearest value is looked up: VLOOKUP(25,H1:I4,2,FALSE)",
+      "expected": "#N/A",
+      "actual": "#N/A"
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A5 value · saved by Office",
+      "operation": "the nearest value is looked up: VLOOKUP(5,H1:I4,2)",
+      "expected": "#N/A",
+      "actual": "#N/A"
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A5 value · reopened by us",
+      "operation": "the nearest value is looked up: VLOOKUP(5,H1:I4,2)",
+      "expected": "#N/A",
+      "actual": "#N/A"
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A7 value · saved by Office",
+      "operation": "the nearest value is looked up: VLOOKUP(99,H1:I4,2)",
+      "expected": "forty",
+      "actual": "forty"
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A7 value · reopened by us",
+      "operation": "the nearest value is looked up: VLOOKUP(99,H1:I4,2)",
+      "expected": "forty",
+      "actual": "forty"
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A9 value · saved by Office",
+      "operation": "the nearest value is looked up: MATCH(25,H1:H4)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A9 value · reopened by us",
+      "operation": "the nearest value is looked up: MATCH(25,H1:H4)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A11 value · saved by Office",
+      "operation": "the nearest value is looked up: MATCH(6,K1:K4,-1)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A11 value · reopened by us",
+      "operation": "the nearest value is looked up: MATCH(6,K1:K4,-1)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A13 value · saved by Office",
+      "operation": "the nearest value is looked up: MATCH(30,H1:H4,0)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A13 value · reopened by us",
+      "operation": "the nearest value is looked up: MATCH(30,H1:H4,0)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A15 value · saved by Office",
+      "operation": "the nearest value is looked up: LOOKUP(35,H1:H4,I1:I4)",
+      "expected": "thirty",
+      "actual": "thirty"
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A15 value · reopened by us",
+      "operation": "the nearest value is looked up: LOOKUP(35,H1:H4,I1:I4)",
+      "expected": "thirty",
+      "actual": "thirty"
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A17 value · saved by Office",
+      "operation": "the nearest value is looked up: XLOOKUP(25,H1:H4,I1:I4,\"none\")",
+      "expected": "none",
+      "actual": "none"
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A17 value · reopened by us",
+      "operation": "the nearest value is looked up: XLOOKUP(25,H1:H4,I1:I4,\"none\")",
+      "expected": "none",
+      "actual": "none"
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A19 value · saved by Office",
+      "operation": "the nearest value is looked up: XLOOKUP(25,H1:H4,I1:I4,\"none\",-1)",
+      "expected": "twenty",
+      "actual": "twenty"
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A19 value · reopened by us",
+      "operation": "the nearest value is looked up: XLOOKUP(25,H1:H4,I1:I4,\"none\",-1)",
+      "expected": "twenty",
+      "actual": "twenty"
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A21 value · saved by Office",
+      "operation": "the nearest value is looked up: XLOOKUP(25,H1:H4,I1:I4,\"none\",1)",
+      "expected": "thirty",
+      "actual": "thirty"
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A21 value · reopened by us",
+      "operation": "the nearest value is looked up: XLOOKUP(25,H1:H4,I1:I4,\"none\",1)",
+      "expected": "thirty",
+      "actual": "thirty"
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A23 value · saved by Office",
+      "operation": "the nearest value is looked up: XMATCH(30,H1:H4)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A23 value · reopened by us",
+      "operation": "the nearest value is looked up: XMATCH(30,H1:H4)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A25 value · saved by Office",
+      "operation": "the nearest value is looked up: MATCH(\"BANANA\",M1:M4,0)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A25 value · reopened by us",
+      "operation": "the nearest value is looked up: MATCH(\"BANANA\",M1:M4,0)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A27 value · saved by Office",
+      "operation": "the nearest value is looked up: MATCH(\"ch*\",M1:M4,0)",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A27 value · reopened by us",
+      "operation": "the nearest value is looked up: MATCH(\"ch*\",M1:M4,0)",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A29 value · saved by Office",
+      "operation": "the nearest value is looked up: INDEX(I1:I4,MATCH(40,H1:H4,0))",
+      "expected": "forty",
+      "actual": "forty"
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A29 value · reopened by us",
+      "operation": "the nearest value is looked up: INDEX(I1:I4,MATCH(40,H1:H4,0))",
+      "expected": "forty",
+      "actual": "forty"
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A31 value · saved by Office",
+      "operation": "the nearest value is looked up: HLOOKUP(\"ten\",H1:I4,3,FALSE)",
+      "expected": "thirty",
+      "actual": "thirty"
+    },
+    {
+      "fixture": "lookups",
+      "input": "846b72ad997fa1390e716b065ea0dc7877be88a6759520f7a78689166388482b",
+      "saved": "bbe3ebf8170bee13235882c51f3588d5b986901ba246a2e1aaf91b67dad52a11",
+      "at": "Sheet1!A31 value · reopened by us",
+      "operation": "the nearest value is looked up: HLOOKUP(\"ten\",H1:I4,3,FALSE)",
+      "expected": "thirty",
+      "actual": "thirty"
+    }
+  ]
+}

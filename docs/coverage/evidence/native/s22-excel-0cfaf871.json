@@ -1,0 +1,14 @@
+{
+  "id": "S22",
+  "kind": "native",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Microsoft Excel opens and saves each file, and our reader opens what it saved",
+  "fixture": "reads-another-workbook, fit-and-error-bars, bins-and-quartiles",
+  "expected": "80 matched",
+  "actual": "80 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/s22-excel-0cfaf871-cases.json",
+  "digest": "1cfe8c8022bf26a6ed4367a6d0a18bb6f73a18aee81ed042ac6d18e29fc0fb6b"
+}

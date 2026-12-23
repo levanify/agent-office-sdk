@@ -1,0 +1,420 @@
+{
+  "id": "N08",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "rounding and tiny leftovers: 0.1+0.2-0.3",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "rounding and tiny leftovers: 0.1+0.2-0.3",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "rounding and tiny leftovers: 0.5-0.4-0.1",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "rounding and tiny leftovers: 0.5-0.4-0.1",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A5 value · saved by Office",
+      "operation": "rounding and tiny leftovers: 1*(0.5-0.4-0.1)",
+      "expected": -2.7755575615628914e-17,
+      "actual": -2.7755575615628914e-17
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A5 value · reopened by us",
+      "operation": "rounding and tiny leftovers: 1*(0.5-0.4-0.1)",
+      "expected": -2.7755575615628914e-17,
+      "actual": -2.7755575615628914e-17
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A7 value · saved by Office",
+      "operation": "rounding and tiny leftovers: ROUND(2.5,0)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A7 value · reopened by us",
+      "operation": "rounding and tiny leftovers: ROUND(2.5,0)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A9 value · saved by Office",
+      "operation": "rounding and tiny leftovers: ROUND(-2.5,0)",
+      "expected": -3,
+      "actual": -3
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A9 value · reopened by us",
+      "operation": "rounding and tiny leftovers: ROUND(-2.5,0)",
+      "expected": -3,
+      "actual": -3
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A11 value · saved by Office",
+      "operation": "rounding and tiny leftovers: ROUND(1234.5,-2)",
+      "expected": 1200,
+      "actual": 1200
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A11 value · reopened by us",
+      "operation": "rounding and tiny leftovers: ROUND(1234.5,-2)",
+      "expected": 1200,
+      "actual": 1200
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A13 value · saved by Office",
+      "operation": "rounding and tiny leftovers: ROUND(1.005,2)",
+      "expected": 1.01,
+      "actual": 1.01
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A13 value · reopened by us",
+      "operation": "rounding and tiny leftovers: ROUND(1.005,2)",
+      "expected": 1.01,
+      "actual": 1.01
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A15 value · saved by Office",
+      "operation": "rounding and tiny leftovers: ROUND(2.675,2)",
+      "expected": 2.68,
+      "actual": 2.68
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A15 value · reopened by us",
+      "operation": "rounding and tiny leftovers: ROUND(2.675,2)",
+      "expected": 2.68,
+      "actual": 2.68
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A17 value · saved by Office",
+      "operation": "rounding and tiny leftovers: ROUNDDOWN(-1.5,0)",
+      "expected": -1,
+      "actual": -1
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A17 value · reopened by us",
+      "operation": "rounding and tiny leftovers: ROUNDDOWN(-1.5,0)",
+      "expected": -1,
+      "actual": -1
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A19 value · saved by Office",
+      "operation": "rounding and tiny leftovers: ROUNDUP(-1.1,0)",
+      "expected": -2,
+      "actual": -2
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A19 value · reopened by us",
+      "operation": "rounding and tiny leftovers: ROUNDUP(-1.1,0)",
+      "expected": -2,
+      "actual": -2
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A21 value · saved by Office",
+      "operation": "rounding and tiny leftovers: MROUND(7,3)",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A21 value · reopened by us",
+      "operation": "rounding and tiny leftovers: MROUND(7,3)",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A23 value · saved by Office",
+      "operation": "rounding and tiny leftovers: INT(-1.5)",
+      "expected": -2,
+      "actual": -2
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A23 value · reopened by us",
+      "operation": "rounding and tiny leftovers: INT(-1.5)",
+      "expected": -2,
+      "actual": -2
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A25 value · saved by Office",
+      "operation": "rounding and tiny leftovers: TRUNC(-1.5)",
+      "expected": -1,
+      "actual": -1
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A25 value · reopened by us",
+      "operation": "rounding and tiny leftovers: TRUNC(-1.5)",
+      "expected": -1,
+      "actual": -1
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A27 value · saved by Office",
+      "operation": "rounding and tiny leftovers: CEILING(-2.5,-2)",
+      "expected": -4,
+      "actual": -4
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A27 value · reopened by us",
+      "operation": "rounding and tiny leftovers: CEILING(-2.5,-2)",
+      "expected": -4,
+      "actual": -4
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A29 value · saved by Office",
+      "operation": "rounding and tiny leftovers: FLOOR(-2.5,-2)",
+      "expected": -2,
+      "actual": -2
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A29 value · reopened by us",
+      "operation": "rounding and tiny leftovers: FLOOR(-2.5,-2)",
+      "expected": -2,
+      "actual": -2
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A31 value · saved by Office",
+      "operation": "rounding and tiny leftovers: MOD(-3,2)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A31 value · reopened by us",
+      "operation": "rounding and tiny leftovers: MOD(-3,2)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A33 value · saved by Office",
+      "operation": "rounding and tiny leftovers: MOD(3,-2)",
+      "expected": -1,
+      "actual": -1
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A33 value · reopened by us",
+      "operation": "rounding and tiny leftovers: MOD(3,-2)",
+      "expected": -1,
+      "actual": -1
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A35 value · saved by Office",
+      "operation": "rounding and tiny leftovers: EVEN(3)",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A35 value · reopened by us",
+      "operation": "rounding and tiny leftovers: EVEN(3)",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A37 value · saved by Office",
+      "operation": "rounding and tiny leftovers: ODD(2)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A37 value · reopened by us",
+      "operation": "rounding and tiny leftovers: ODD(2)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A39 value · saved by Office",
+      "operation": "rounding and tiny leftovers: 1=1.0000000000000001",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A39 value · reopened by us",
+      "operation": "rounding and tiny leftovers: 1=1.0000000000000001",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A41 value · saved by Office",
+      "operation": "rounding and tiny leftovers: CEILING.MATH(-2.5)",
+      "expected": -2,
+      "actual": -2
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A41 value · reopened by us",
+      "operation": "rounding and tiny leftovers: CEILING.MATH(-2.5)",
+      "expected": -2,
+      "actual": -2
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A43 value · saved by Office",
+      "operation": "rounding and tiny leftovers: FLOOR.MATH(-2.5)",
+      "expected": -3,
+      "actual": -3
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A43 value · reopened by us",
+      "operation": "rounding and tiny leftovers: FLOOR.MATH(-2.5)",
+      "expected": -3,
+      "actual": -3
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A45 value · saved by Office",
+      "operation": "rounding and tiny leftovers: QUOTIENT(-7,2)",
+      "expected": -3,
+      "actual": -3
+    },
+    {
+      "fixture": "rounding",
+      "input": "eef170d227cc4af75e93b24823525d4af7dea93c0b5bd5cb6e84f3c0c6d91099",
+      "saved": "a406f03d02000d8669efbbe162b8057cb3cc3631fe693f5b0f0ebffa06f74804",
+      "at": "Sheet1!A45 value · reopened by us",
+      "operation": "rounding and tiny leftovers: QUOTIENT(-7,2)",
+      "expected": -3,
+      "actual": -3
+    }
+  ]
+}

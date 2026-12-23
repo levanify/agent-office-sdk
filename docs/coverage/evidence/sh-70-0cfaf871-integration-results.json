@@ -1,0 +1,867 @@
+{
+ "id": "SH-70",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of sheet-policy-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/sheet-policy-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 inspects and revises worksheet permissions with the installed client [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "sdk",
+   "operation": "inspect worksheet permissions",
+   "expected": [
+    "autoFilter",
+    "deleteColumns",
+    "deleteRows",
+    "formatCells",
+    "formatColumns",
+    "formatRows",
+    "insertColumns",
+    "insertHyperlinks",
+    "insertRows",
+    "objects",
+    "pivotTables",
+    "scenarios",
+    "selectLockedCells",
+    "selectUnlockedCells",
+    "sort"
+   ],
+   "actual": [
+    "autoFilter",
+    "deleteColumns",
+    "deleteRows",
+    "formatCells",
+    "formatColumns",
+    "formatRows",
+    "insertColumns",
+    "insertHyperlinks",
+    "insertRows",
+    "objects",
+    "pivotTables",
+    "scenarios",
+    "selectLockedCells",
+    "selectUnlockedCells",
+    "sort"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 compares worksheet permissions with authorized agents over HTTP and MCP [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "http",
+   "operation": "inspect worksheet permissions",
+   "expected": [
+    "autoFilter",
+    "deleteColumns",
+    "deleteRows",
+    "formatCells",
+    "formatColumns",
+    "formatRows",
+    "insertColumns",
+    "insertHyperlinks",
+    "insertRows",
+    "objects",
+    "pivotTables",
+    "scenarios",
+    "selectLockedCells",
+    "selectUnlockedCells",
+    "sort"
+   ],
+   "actual": [
+    "autoFilter",
+    "deleteColumns",
+    "deleteRows",
+    "formatCells",
+    "formatColumns",
+    "formatRows",
+    "insertColumns",
+    "insertHyperlinks",
+    "insertRows",
+    "objects",
+    "pivotTables",
+    "scenarios",
+    "selectLockedCells",
+    "selectUnlockedCells",
+    "sort"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 compares worksheet permissions with authorized agents over HTTP and MCP [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "mcp",
+   "operation": "inspect worksheet permissions",
+   "expected": [
+    "autoFilter",
+    "deleteColumns",
+    "deleteRows",
+    "formatCells",
+    "formatColumns",
+    "formatRows",
+    "insertColumns",
+    "insertHyperlinks",
+    "insertRows",
+    "objects",
+    "pivotTables",
+    "scenarios",
+    "selectLockedCells",
+    "selectUnlockedCells",
+    "sort"
+   ],
+   "actual": [
+    "autoFilter",
+    "deleteColumns",
+    "deleteRows",
+    "formatCells",
+    "formatColumns",
+    "formatRows",
+    "insertColumns",
+    "insertHyperlinks",
+    "insertRows",
+    "objects",
+    "pivotTables",
+    "scenarios",
+    "selectLockedCells",
+    "selectUnlockedCells",
+    "sort"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 inspects and revises worksheet permissions with the installed client [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "sdk",
+   "operation": "discover the editor action",
+   "expected": [
+    "spreadsheet.protectSheet",
+    "editor",
+    "allowed"
+   ],
+   "actual": [
+    "spreadsheet.protectSheet",
+    "editor",
+    "allowed"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 compares worksheet permissions with authorized agents over HTTP and MCP [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "http",
+   "operation": "discover the editor action",
+   "expected": [
+    "spreadsheet.protectSheet",
+    "editor",
+    "allowed"
+   ],
+   "actual": [
+    "spreadsheet.protectSheet",
+    "editor",
+    "allowed"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 compares worksheet permissions with authorized agents over HTTP and MCP [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "mcp",
+   "operation": "discover the editor action",
+   "expected": [
+    "spreadsheet.protectSheet",
+    "editor",
+    "allowed"
+   ],
+   "actual": [
+    "spreadsheet.protectSheet",
+    "editor",
+    "allowed"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 inspects and revises worksheet permissions with the installed client [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "sdk",
+   "operation": "cross-organization inspection",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 compares worksheet permissions with authorized agents over HTTP and MCP [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "http",
+   "operation": "cross-organization inspection",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 compares worksheet permissions with authorized agents over HTTP and MCP [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "mcp",
+   "operation": "cross-organization inspection",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 inspects and revises worksheet permissions with the installed client [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "sdk",
+   "operation": "viewer changing policy",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 compares worksheet permissions with authorized agents over HTTP and MCP [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "http",
+   "operation": "viewer changing policy",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 compares worksheet permissions with authorized agents over HTTP and MCP [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "mcp",
+   "operation": "viewer changing policy",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 inspects and revises worksheet permissions with the installed client [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "sdk",
+   "operation": "duplicate worksheet permissions",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 compares worksheet permissions with authorized agents over HTTP and MCP [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "http",
+   "operation": "duplicate worksheet permissions",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 compares worksheet permissions with authorized agents over HTTP and MCP [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "mcp",
+   "operation": "duplicate worksheet permissions",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 inspects and revises worksheet permissions with the installed client [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "sdk",
+   "operation": "retry the policy change",
+   "expected": [
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 compares worksheet permissions with authorized agents over HTTP and MCP [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "http",
+   "operation": "retry the policy change",
+   "expected": [
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 compares worksheet permissions with authorized agents over HTTP and MCP [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "mcp",
+   "operation": "retry the policy change",
+   "expected": [
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 inspects and revises worksheet permissions with the installed client [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "sdk",
+   "operation": "inspect one protected neighbor",
+   "expected": {
+    "revision": 2,
+    "cells": [
+     [
+      1,
+      false,
+      [
+       "selectUnlockedCells",
+       "formatRows"
+      ]
+     ],
+     [
+      2,
+      true,
+      [
+       "selectUnlockedCells",
+       "formatRows"
+      ]
+     ]
+    ]
+   },
+   "actual": {
+    "revision": 2,
+    "cells": [
+     [
+      1,
+      false,
+      [
+       "selectUnlockedCells",
+       "formatRows"
+      ]
+     ],
+     [
+      2,
+      true,
+      [
+       "selectUnlockedCells",
+       "formatRows"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 compares worksheet permissions with authorized agents over HTTP and MCP [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "http",
+   "operation": "inspect one protected neighbor",
+   "expected": {
+    "revision": 2,
+    "cells": [
+     [
+      1,
+      false,
+      [
+       "selectUnlockedCells",
+       "formatRows"
+      ]
+     ],
+     [
+      2,
+      true,
+      [
+       "selectUnlockedCells",
+       "formatRows"
+      ]
+     ]
+    ]
+   },
+   "actual": {
+    "revision": 2,
+    "cells": [
+     [
+      1,
+      false,
+      [
+       "selectUnlockedCells",
+       "formatRows"
+      ]
+     ],
+     [
+      2,
+      true,
+      [
+       "selectUnlockedCells",
+       "formatRows"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 compares worksheet permissions with authorized agents over HTTP and MCP [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "mcp",
+   "operation": "inspect one protected neighbor",
+   "expected": {
+    "revision": 2,
+    "cells": [
+     [
+      1,
+      false,
+      [
+       "selectUnlockedCells",
+       "formatRows"
+      ]
+     ],
+     [
+      2,
+      true,
+      [
+       "selectUnlockedCells",
+       "formatRows"
+      ]
+     ]
+    ]
+   },
+   "actual": {
+    "revision": 2,
+    "cells": [
+     [
+      1,
+      false,
+      [
+       "selectUnlockedCells",
+       "formatRows"
+      ]
+     ],
+     [
+      2,
+      true,
+      [
+       "selectUnlockedCells",
+       "formatRows"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 inspects and revises worksheet permissions with the installed client [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "sdk",
+   "operation": "mixed protected input",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 compares worksheet permissions with authorized agents over HTTP and MCP [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "http",
+   "operation": "mixed protected input",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 compares worksheet permissions with authorized agents over HTTP and MCP [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "mcp",
+   "operation": "mixed protected input",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 inspects and revises worksheet permissions with the installed client [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "sdk",
+   "operation": "undo the rules",
+   "expected": {
+    "revision": 3,
+    "cells": [
+     [
+      1,
+      null,
+      null
+     ],
+     [
+      2,
+      null,
+      null
+     ]
+    ]
+   },
+   "actual": {
+    "revision": 3,
+    "cells": [
+     [
+      1,
+      null,
+      null
+     ],
+     [
+      2,
+      null,
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 compares worksheet permissions with authorized agents over HTTP and MCP [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "http",
+   "operation": "undo the rules",
+   "expected": {
+    "revision": 3,
+    "cells": [
+     [
+      1,
+      null,
+      null
+     ],
+     [
+      2,
+      null,
+      null
+     ]
+    ]
+   },
+   "actual": {
+    "revision": 3,
+    "cells": [
+     [
+      1,
+      null,
+      null
+     ],
+     [
+      2,
+      null,
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 compares worksheet permissions with authorized agents over HTTP and MCP [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "mcp",
+   "operation": "undo the rules",
+   "expected": {
+    "revision": 3,
+    "cells": [
+     [
+      1,
+      null,
+      null
+     ],
+     [
+      2,
+      null,
+      null
+     ]
+    ]
+   },
+   "actual": {
+    "revision": 3,
+    "cells": [
+     [
+      1,
+      null,
+      null
+     ],
+     [
+      2,
+      null,
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 inspects and revises worksheet permissions with the installed client [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "sdk",
+   "operation": "redo the rules",
+   "expected": {
+    "revision": 4,
+    "cells": [
+     [
+      1,
+      false,
+      [
+       "selectUnlockedCells",
+       "formatRows"
+      ]
+     ],
+     [
+      2,
+      true,
+      [
+       "selectUnlockedCells",
+       "formatRows"
+      ]
+     ]
+    ]
+   },
+   "actual": {
+    "revision": 4,
+    "cells": [
+     [
+      1,
+      false,
+      [
+       "selectUnlockedCells",
+       "formatRows"
+      ]
+     ],
+     [
+      2,
+      true,
+      [
+       "selectUnlockedCells",
+       "formatRows"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 compares worksheet permissions with authorized agents over HTTP and MCP [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "http",
+   "operation": "redo the rules",
+   "expected": {
+    "revision": 4,
+    "cells": [
+     [
+      1,
+      false,
+      [
+       "selectUnlockedCells",
+       "formatRows"
+      ]
+     ],
+     [
+      2,
+      true,
+      [
+       "selectUnlockedCells",
+       "formatRows"
+      ]
+     ]
+    ]
+   },
+   "actual": {
+    "revision": 4,
+    "cells": [
+     [
+      1,
+      false,
+      [
+       "selectUnlockedCells",
+       "formatRows"
+      ]
+     ],
+     [
+      2,
+      true,
+      [
+       "selectUnlockedCells",
+       "formatRows"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 compares worksheet permissions with authorized agents over HTTP and MCP [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "mcp",
+   "operation": "redo the rules",
+   "expected": {
+    "revision": 4,
+    "cells": [
+     [
+      1,
+      false,
+      [
+       "selectUnlockedCells",
+       "formatRows"
+      ]
+     ],
+     [
+      2,
+      true,
+      [
+       "selectUnlockedCells",
+       "formatRows"
+      ]
+     ]
+    ]
+   },
+   "actual": {
+    "revision": 4,
+    "cells": [
+     [
+      1,
+      false,
+      [
+       "selectUnlockedCells",
+       "formatRows"
+      ]
+     ],
+     [
+      2,
+      true,
+      [
+       "selectUnlockedCells",
+       "formatRows"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 inspects and revises worksheet permissions with the installed client [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "sdk",
+   "operation": "concurrent policy change",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 compares worksheet permissions with authorized agents over HTTP and MCP [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "http",
+   "operation": "concurrent policy change",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 compares worksheet permissions with authorized agents over HTTP and MCP [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "mcp",
+   "operation": "concurrent policy change",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 inspects and revises worksheet permissions with the installed client [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "sdk",
+   "operation": "keep the latest policy",
+   "expected": {
+    "revision": 5,
+    "cells": [
+     [
+      1,
+      false,
+      [
+       "formatColumns"
+      ]
+     ],
+     [
+      2,
+      true,
+      [
+       "formatColumns"
+      ]
+     ]
+    ]
+   },
+   "actual": {
+    "revision": 5,
+    "cells": [
+     [
+      1,
+      false,
+      [
+       "formatColumns"
+      ]
+     ],
+     [
+      2,
+      true,
+      [
+       "formatColumns"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 compares worksheet permissions with authorized agents over HTTP and MCP [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "http",
+   "operation": "keep the latest policy",
+   "expected": {
+    "revision": 5,
+    "cells": [
+     [
+      1,
+      false,
+      [
+       "formatColumns"
+      ]
+     ],
+     [
+      2,
+      true,
+      [
+       "formatColumns"
+      ]
+     ]
+    ]
+   },
+   "actual": {
+    "revision": 5,
+    "cells": [
+     [
+      1,
+      false,
+      [
+       "formatColumns"
+      ]
+     ],
+     [
+      2,
+      true,
+      [
+       "formatColumns"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/sheet-policy-clients.test.ts",
+   "title": "S18 compares worksheet permissions with authorized agents over HTTP and MCP [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]",
+   "surface": "mcp",
+   "operation": "keep the latest policy",
+   "expected": {
+    "revision": 5,
+    "cells": [
+     [
+      1,
+      false,
+      [
+       "formatColumns"
+      ]
+     ],
+     [
+      2,
+      true,
+      [
+       "formatColumns"
+      ]
+     ]
+    ]
+   },
+   "actual": {
+    "revision": 5,
+    "cells": [
+     [
+      1,
+      false,
+      [
+       "formatColumns"
+      ]
+     ],
+     [
+      2,
+      true,
+      [
+       "formatColumns"
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

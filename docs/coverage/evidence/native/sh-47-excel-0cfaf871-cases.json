@@ -1,0 +1,132 @@
+{
+  "id": "SH-47",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "reads-another-workbook",
+      "input": "5d33f554d9f3a3245b59c9e18c0e79fd914ae54003f2fbd4afed7187dcdf30a8",
+      "saved": "e13cb5473af36b4f14167d0983bd9f4e049e357145dd3f6be53eaffcd15bd129",
+      "at": "outside links · saved by Office",
+      "operation": "a cell reads a workbook that is not there, keeps the answer stored in the file, and other cells calculate from it",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "reads-another-workbook",
+      "input": "5d33f554d9f3a3245b59c9e18c0e79fd914ae54003f2fbd4afed7187dcdf30a8",
+      "saved": "e13cb5473af36b4f14167d0983bd9f4e049e357145dd3f6be53eaffcd15bd129",
+      "at": "Sheet1!A1 formula in file · saved by Office",
+      "operation": "a cell reads a workbook that is not there, keeps the answer stored in the file, and other cells calculate from it",
+      "expected": "=[1]Plan!B2",
+      "actual": "=[1]Plan!B2"
+    },
+    {
+      "fixture": "reads-another-workbook",
+      "input": "5d33f554d9f3a3245b59c9e18c0e79fd914ae54003f2fbd4afed7187dcdf30a8",
+      "saved": "e13cb5473af36b4f14167d0983bd9f4e049e357145dd3f6be53eaffcd15bd129",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "a cell reads a workbook that is not there, keeps the answer stored in the file, and other cells calculate from it",
+      "expected": 7,
+      "actual": 7
+    },
+    {
+      "fixture": "reads-another-workbook",
+      "input": "5d33f554d9f3a3245b59c9e18c0e79fd914ae54003f2fbd4afed7187dcdf30a8",
+      "saved": "e13cb5473af36b4f14167d0983bd9f4e049e357145dd3f6be53eaffcd15bd129",
+      "at": "Sheet1!A2 value · saved by Office",
+      "operation": "a cell reads a workbook that is not there, keeps the answer stored in the file, and other cells calculate from it",
+      "expected": 8,
+      "actual": 8
+    },
+    {
+      "fixture": "reads-another-workbook",
+      "input": "5d33f554d9f3a3245b59c9e18c0e79fd914ae54003f2fbd4afed7187dcdf30a8",
+      "saved": "e13cb5473af36b4f14167d0983bd9f4e049e357145dd3f6be53eaffcd15bd129",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "a cell reads a workbook that is not there, keeps the answer stored in the file, and other cells calculate from it",
+      "expected": 14,
+      "actual": 14
+    },
+    {
+      "fixture": "reads-another-workbook",
+      "input": "5d33f554d9f3a3245b59c9e18c0e79fd914ae54003f2fbd4afed7187dcdf30a8",
+      "saved": "e13cb5473af36b4f14167d0983bd9f4e049e357145dd3f6be53eaffcd15bd129",
+      "at": "outside links · reopened by us",
+      "operation": "a cell reads a workbook that is not there, keeps the answer stored in the file, and other cells calculate from it",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "reads-another-workbook",
+      "input": "5d33f554d9f3a3245b59c9e18c0e79fd914ae54003f2fbd4afed7187dcdf30a8",
+      "saved": "e13cb5473af36b4f14167d0983bd9f4e049e357145dd3f6be53eaffcd15bd129",
+      "at": "Sheet1!A1 formula in file · reopened by us",
+      "operation": "a cell reads a workbook that is not there, keeps the answer stored in the file, and other cells calculate from it",
+      "expected": "=[1]Plan!B2",
+      "actual": "=[1]Plan!B2"
+    },
+    {
+      "fixture": "reads-another-workbook",
+      "input": "5d33f554d9f3a3245b59c9e18c0e79fd914ae54003f2fbd4afed7187dcdf30a8",
+      "saved": "e13cb5473af36b4f14167d0983bd9f4e049e357145dd3f6be53eaffcd15bd129",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "a cell reads a workbook that is not there, keeps the answer stored in the file, and other cells calculate from it",
+      "expected": 7,
+      "actual": 7
+    },
+    {
+      "fixture": "reads-another-workbook",
+      "input": "5d33f554d9f3a3245b59c9e18c0e79fd914ae54003f2fbd4afed7187dcdf30a8",
+      "saved": "e13cb5473af36b4f14167d0983bd9f4e049e357145dd3f6be53eaffcd15bd129",
+      "at": "Sheet1!A2 value · reopened by us",
+      "operation": "a cell reads a workbook that is not there, keeps the answer stored in the file, and other cells calculate from it",
+      "expected": 8,
+      "actual": 8
+    },
+    {
+      "fixture": "reads-another-workbook",
+      "input": "5d33f554d9f3a3245b59c9e18c0e79fd914ae54003f2fbd4afed7187dcdf30a8",
+      "saved": "e13cb5473af36b4f14167d0983bd9f4e049e357145dd3f6be53eaffcd15bd129",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "a cell reads a workbook that is not there, keeps the answer stored in the file, and other cells calculate from it",
+      "expected": 14,
+      "actual": 14
+    },
+    {
+      "fixture": "link-after-a-refresh",
+      "input": "ebb26fef75fefba84a401e32a6660bed2acb207cdc5e6791e1e2d93682fc5421",
+      "saved": "d67837bd357386f0007014ea7e633383f47dd20aeca76ab83deb28893af6a8e8",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "the answers of a linked workbook after a refresh are stored in the file as plain numbers, and Excel calculates from the new number. Excel does not refresh the link itself",
+      "expected": 42,
+      "actual": 42
+    },
+    {
+      "fixture": "link-after-a-refresh",
+      "input": "ebb26fef75fefba84a401e32a6660bed2acb207cdc5e6791e1e2d93682fc5421",
+      "saved": "d67837bd357386f0007014ea7e633383f47dd20aeca76ab83deb28893af6a8e8",
+      "at": "Sheet1!A2 value · saved by Office",
+      "operation": "the answers of a linked workbook after a refresh are stored in the file as plain numbers, and Excel calculates from the new number. Excel does not refresh the link itself",
+      "expected": 43,
+      "actual": 43
+    },
+    {
+      "fixture": "link-after-a-refresh",
+      "input": "ebb26fef75fefba84a401e32a6660bed2acb207cdc5e6791e1e2d93682fc5421",
+      "saved": "d67837bd357386f0007014ea7e633383f47dd20aeca76ab83deb28893af6a8e8",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "the answers of a linked workbook after a refresh are stored in the file as plain numbers, and Excel calculates from the new number. Excel does not refresh the link itself",
+      "expected": 42,
+      "actual": 42
+    },
+    {
+      "fixture": "link-after-a-refresh",
+      "input": "ebb26fef75fefba84a401e32a6660bed2acb207cdc5e6791e1e2d93682fc5421",
+      "saved": "d67837bd357386f0007014ea7e633383f47dd20aeca76ab83deb28893af6a8e8",
+      "at": "Sheet1!A2 value · reopened by us",
+      "operation": "the answers of a linked workbook after a refresh are stored in the file as plain numbers, and Excel calculates from the new number. Excel does not refresh the link itself",
+      "expected": 43,
+      "actual": 43
+    }
+  ]
+}

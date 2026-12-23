@@ -16,98 +16,79 @@
   "firstFailure": [
     {
       "id": "CMD-DOCUMENT-INSERT-CONTENTS",
-      "reason": "older",
-      "changedTest": true
+      "reason": "older"
     },
     {
       "id": "CMD-SPREADSHEET-ADD-PICTURE",
-      "reason": "older",
-      "changedTest": true
+      "reason": "older"
     },
     {
       "id": "CMD-SPREADSHEET-CLEAR-CELLS",
-      "reason": "older",
-      "changedTest": true
+      "reason": "older"
     },
     {
       "id": "CMD-SPREADSHEET-DELETE-ROWS",
-      "reason": "older",
-      "changedTest": true
+      "reason": "older"
     },
     {
       "id": "CMD-SPREADSHEET-SET-CELLS",
-      "reason": "older",
-      "changedTest": true
+      "reason": "older"
     },
     {
       "id": "CMD-SPREADSHEET-SET-GROUP",
-      "reason": "older",
-      "changedTest": true
+      "reason": "older"
     },
     {
       "id": "CMD-SPREADSHEET-SET-HYPERLINK",
-      "reason": "older",
-      "changedTest": true
+      "reason": "older"
     },
     {
       "id": "CMD-SPREADSHEET-SET-SIZE",
-      "reason": "older",
-      "changedTest": true
+      "reason": "older"
     },
     {
       "id": "CMD-SPREADSHEET-PLACE-ON-SHEET",
-      "reason": "older",
-      "changedTest": true
+      "reason": "older"
     },
     {
       "id": "SH-11",
-      "reason": "surfaces",
-      "changedTest": true
+      "reason": "surfaces"
     },
     {
       "id": "SH-13",
-      "reason": "surfaces",
-      "changedTest": true
+      "reason": "surfaces"
     },
     {
       "id": "SH-14",
-      "reason": "surfaces",
-      "changedTest": true
+      "reason": "surfaces"
     },
     {
       "id": "SH-15",
-      "reason": "surfaces",
-      "changedTest": true
+      "reason": "surfaces"
     },
     {
       "id": "SH-26",
-      "reason": "surfaces",
-      "changedTest": true
+      "reason": "surfaces"
     },
     {
       "id": "SH-27",
-      "reason": "surfaces",
-      "changedTest": true
+      "reason": "surfaces"
     },
     {
       "id": "SH-29",
-      "reason": "surfaces",
-      "changedTest": true
+      "reason": "surfaces"
     },
     {
       "id": "SH-30",
-      "reason": "surfaces",
-      "changedTest": true
+      "reason": "surfaces"
     },
     {
       "id": "DO-62",
-      "reason": "no-change-found",
-      "changedTest": true
+      "reason": "no-change-found"
     },
     {
       "id": "SL-58",
-      "reason": "worked-before",
-      "changedTest": true
+      "reason": "worked-before"
     }
   ],
   "files": [

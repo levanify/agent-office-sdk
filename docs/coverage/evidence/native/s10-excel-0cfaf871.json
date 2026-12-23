@@ -1,0 +1,14 @@
+{
+  "id": "S10",
+  "kind": "native",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Microsoft Excel opens and saves each file, and our reader opens what it saved",
+  "fixture": "named-functions-and-scoped-names, names",
+  "expected": "20 matched",
+  "actual": "20 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/s10-excel-0cfaf871-cases.json",
+  "digest": "0fe35d9724b4e540ff48c5d2d32d09e0441da6a376d5f18bf2b2bd8ff317e911"
+}

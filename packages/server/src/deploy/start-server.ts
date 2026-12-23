@@ -7,7 +7,7 @@ import { withClient } from '../store/db/connected.ts'
 import { migrate, OtherDatabase } from '../store/db/migrate.ts'
 import { appPages, fontPages } from './app-pages.ts'
 import { saying } from '../artifacts/open-file.ts'
-import { nameOfEdit, type Announced } from '../contract/announced.ts'
+import { nameOfEdit, withoutEarly, type Announced } from '../contract/announced.ts'
 import { CannotStart } from './cannot-start.ts'
 import { createServer, type Office, type ServerOptions } from './create-server.ts'
 import { pdfPages } from './pdf-pages.ts'
@@ -196,7 +196,8 @@ export async function startServer({
     tell(
       `The record in ${folder} is not whole, so a part of it begins anew now. Make a backup today: a restore of an older one cannot know everything that was taken away since`,
     )
-  const promises = await promisesAt(place, announced ?? (await ownList())),
+  const own = announced ?? (await ownList()),
+    promises = await promisesAt(place, own),
     types = await joinedTypes(fontFolder, (fonts) => [
       ...(frames ? [boardFrames({ layout: true, allow: (name) => promises.has(nameOfEdit('board', name)) })] : []),
       ...(contacts ? [contactTables({ scalarFields, recordOutlines })] : []),
@@ -228,7 +229,7 @@ export async function startServer({
     await office.close()
     throw error
   }
-  await writeDown(place, promises)
+  await writeDown(place, await promisesAt(place, withoutEarly(own)))
   await orSay(office.listen({ port, ...(host === undefined ? {} : { host }) })).catch(async (error: unknown) => {
     await office.close()
     throw error

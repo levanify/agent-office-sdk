@@ -1,0 +1,14 @@
+{
+  "id": "DO-10",
+  "kind": "native",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Microsoft Word opens and saves each file, and our reader opens what it saved",
+  "fixture": "code-sample",
+  "expected": "7 matched",
+  "actual": "7 matched",
+  "client": "Microsoft Word 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/do-10-word-0cfaf871-cases.json",
+  "digest": "45ae9edd021d78df2f5eeafed87c0601ee16a6fd81f0fbac5825be2d929f4c00"
+}

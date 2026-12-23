@@ -1,0 +1,744 @@
+{
+  "id": "S27",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "pivots · saved by Office",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Summary!A5 value · saved by Office",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": "2024 Q2",
+      "actual": "2024 Q2"
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Summary!B5 value · saved by Office",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": 16,
+      "actual": 16
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Summary!D5 value · saved by Office",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": 16,
+      "actual": 16
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Summary!A6 value · saved by Office",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": "2025 Q1",
+      "actual": "2025 Q1"
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Summary!C6 value · saved by Office",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": 8,
+      "actual": 8
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Summary!A7 value · saved by Office",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": "2024 Q1",
+      "actual": "2024 Q1"
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Summary!C7 value · saved by Office",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Summary!A8 value · saved by Office",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": "(blank)",
+      "actual": "(blank)"
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Summary!B8 value · saved by Office",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Summary!B9 value · saved by Office",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": 18,
+      "actual": 18
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Summary!C9 value · saved by Office",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": 13,
+      "actual": 13
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Summary!D9 value · saved by Office",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": 31,
+      "actual": 31
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "pivots · reopened by us",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Summary!A5 value · reopened by us",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": "2024 Q2",
+      "actual": "2024 Q2"
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Summary!B5 value · reopened by us",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": 16,
+      "actual": 16
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Summary!D5 value · reopened by us",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": 16,
+      "actual": 16
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Summary!A6 value · reopened by us",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": "2025 Q1",
+      "actual": "2025 Q1"
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Summary!C6 value · reopened by us",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": 8,
+      "actual": 8
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Summary!A7 value · reopened by us",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": "2024 Q1",
+      "actual": "2024 Q1"
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Summary!C7 value · reopened by us",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Summary!A8 value · reopened by us",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": "(blank)",
+      "actual": "(blank)"
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Summary!B8 value · reopened by us",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Summary!B9 value · reopened by us",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": 18,
+      "actual": 18
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Summary!C9 value · reopened by us",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": 13,
+      "actual": 13
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Summary!D9 value · reopened by us",
+      "operation": "Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared",
+      "expected": 31,
+      "actual": 31
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!A5 value · saved by Office",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": "East",
+      "actual": "East"
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!A6 value · saved by Office",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": "West",
+      "actual": "West"
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!A7 value · saved by Office",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": "Grand Total",
+      "actual": "Grand Total"
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!B4 value · saved by Office",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": "2024",
+      "actual": "2024"
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!C4 value · saved by Office",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": "2025",
+      "actual": "2025"
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!D4 value · saved by Office",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": "(blank)",
+      "actual": "(blank)"
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!B5 value · saved by Office",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": 16,
+      "actual": 16
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!D5 value · saved by Office",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!E5 value · saved by Office",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": 18,
+      "actual": 18
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!B6 value · saved by Office",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!C6 value · saved by Office",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": 8,
+      "actual": 8
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!E6 value · saved by Office",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": 13,
+      "actual": 13
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!E7 value · saved by Office",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": 31,
+      "actual": 31
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!A5 value · reopened by us",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": "East",
+      "actual": "East"
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!A6 value · reopened by us",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": "West",
+      "actual": "West"
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!A7 value · reopened by us",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": "Grand Total",
+      "actual": "Grand Total"
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!B4 value · reopened by us",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": "2024",
+      "actual": "2024"
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!C4 value · reopened by us",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": "2025",
+      "actual": "2025"
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!D4 value · reopened by us",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": "(blank)",
+      "actual": "(blank)"
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!B5 value · reopened by us",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": 16,
+      "actual": 16
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!D5 value · reopened by us",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!E5 value · reopened by us",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": 18,
+      "actual": 18
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!B6 value · reopened by us",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!C6 value · reopened by us",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": 8,
+      "actual": 8
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!E6 value · reopened by us",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": 13,
+      "actual": 13
+    },
+    {
+      "fixture": "pivot-groups",
+      "input": "2c630ef2ce0ca32125ea4727ba625de8f8d49e44d7aa5a3a4a020d693f55cddc",
+      "saved": "a4429f2ab990df7d1cf9468e683b8b5bccce9eeb5350d05eaa5a0898d3c46a90",
+      "at": "Across!E7 value · reopened by us",
+      "operation": "Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text",
+      "expected": 31,
+      "actual": 31
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "pivots · saved by Office",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!A5 value · saved by Office",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": "North",
+      "actual": "North"
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!A6 value · saved by Office",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": "South",
+      "actual": "South"
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!A7 value · saved by Office",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": "(blank)",
+      "actual": "(blank)"
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!B5 value · saved by Office",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!C5 value · saved by Office",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!D5 value · saved by Office",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 30,
+      "actual": 30
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!B6 value · saved by Office",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!B7 value · saved by Office",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!B8 value · saved by Office",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 115,
+      "actual": 115
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!C8 value · saved by Office",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!D8 value · saved by Office",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 135,
+      "actual": 135
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "pivots · reopened by us",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!A5 value · reopened by us",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": "North",
+      "actual": "North"
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!A6 value · reopened by us",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": "South",
+      "actual": "South"
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!A7 value · reopened by us",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": "(blank)",
+      "actual": "(blank)"
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!B5 value · reopened by us",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!C5 value · reopened by us",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!D5 value · reopened by us",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 30,
+      "actual": 30
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!B6 value · reopened by us",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!B7 value · reopened by us",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!B8 value · reopened by us",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 115,
+      "actual": 115
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!C8 value · reopened by us",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "pivot-refreshed",
+      "input": "c75472f34cafd298c924bee2725e0563c44221442cd5ca980c4bfb782313b37b",
+      "saved": "ad35e08729235d36e0c8f20b2c511b90b34ec70a9f6227e2aa25cedb5ada84f1",
+      "at": "Summary!D8 value · reopened by us",
+      "operation": "Excel calculates the pivot table again from its table, with a blank region and without a filter",
+      "expected": 135,
+      "actual": 135
+    },
+    {
+      "fixture": "pivot",
+      "input": "bdf2c9a82b085ce1396e68d4f5a1dffcdd9d7e900ba6b4d7be8cc3cedf7fc2e1",
+      "saved": "9bf210636214a20edb57c29ec293b2d5eaab6282bca385ced17befb2c783ea06",
+      "at": "pivots · saved by Office",
+      "operation": "a pivot table over a table is made and kept",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "pivot",
+      "input": "bdf2c9a82b085ce1396e68d4f5a1dffcdd9d7e900ba6b4d7be8cc3cedf7fc2e1",
+      "saved": "9bf210636214a20edb57c29ec293b2d5eaab6282bca385ced17befb2c783ea06",
+      "at": "table Sales range · saved by Office",
+      "operation": "a pivot table over a table is made and kept",
+      "expected": "Sheet1!A1:C5",
+      "actual": "Sheet1!A1:C5"
+    },
+    {
+      "fixture": "pivot",
+      "input": "bdf2c9a82b085ce1396e68d4f5a1dffcdd9d7e900ba6b4d7be8cc3cedf7fc2e1",
+      "saved": "9bf210636214a20edb57c29ec293b2d5eaab6282bca385ced17befb2c783ea06",
+      "at": "sheets · saved by Office",
+      "operation": "a pivot table over a table is made and kept",
+      "expected": "Sheet1 | Summary",
+      "actual": "Sheet1 | Summary"
+    },
+    {
+      "fixture": "pivot",
+      "input": "bdf2c9a82b085ce1396e68d4f5a1dffcdd9d7e900ba6b4d7be8cc3cedf7fc2e1",
+      "saved": "9bf210636214a20edb57c29ec293b2d5eaab6282bca385ced17befb2c783ea06",
+      "at": "pivots · reopened by us",
+      "operation": "a pivot table over a table is made and kept",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "pivot",
+      "input": "bdf2c9a82b085ce1396e68d4f5a1dffcdd9d7e900ba6b4d7be8cc3cedf7fc2e1",
+      "saved": "9bf210636214a20edb57c29ec293b2d5eaab6282bca385ced17befb2c783ea06",
+      "at": "table Sales range · reopened by us",
+      "operation": "a pivot table over a table is made and kept",
+      "expected": "Sheet1!A1:C5",
+      "actual": "Sheet1!A1:C5"
+    },
+    {
+      "fixture": "pivot",
+      "input": "bdf2c9a82b085ce1396e68d4f5a1dffcdd9d7e900ba6b4d7be8cc3cedf7fc2e1",
+      "saved": "9bf210636214a20edb57c29ec293b2d5eaab6282bca385ced17befb2c783ea06",
+      "at": "sheets · reopened by us",
+      "operation": "a pivot table over a table is made and kept",
+      "expected": "Sheet1 | Summary",
+      "actual": "Sheet1 | Summary"
+    }
+  ]
+}

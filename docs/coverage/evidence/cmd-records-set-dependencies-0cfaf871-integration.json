@@ -1,0 +1,14 @@
+{
+  "id": "CMD-RECORDS-SET-DEPENDENCIES",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of record-planning.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/record-planning.test.ts",
+  "scope": "43 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "129 matched",
+  "actual": "129 matched",
+  "path": "docs/coverage/evidence/cmd-records-set-dependencies-0cfaf871-integration-results.json",
+  "digest": "ae31743cd8fb1e02e76c85ea72f883698fd04b2ac360c8a3ef3b6e3439ff4e5e"
+}

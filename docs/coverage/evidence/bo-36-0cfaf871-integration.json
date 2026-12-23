@@ -1,0 +1,14 @@
+{
+  "id": "BO-36",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of board-breakout.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/board-breakout.test.ts",
+  "scope": "30 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "90 matched",
+  "actual": "90 matched",
+  "path": "docs/coverage/evidence/bo-36-0cfaf871-integration-results.json",
+  "digest": "5988eb0a28b59c44a2dd080e8b1ab7d4f592b89d222584e31c63c74851a7d9fe"
+}

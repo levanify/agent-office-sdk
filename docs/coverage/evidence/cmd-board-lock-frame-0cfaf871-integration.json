@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-LOCK-FRAME",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of board-locks.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/board-locks.test.ts",
+  "scope": "22 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "66 matched",
+  "actual": "66 matched",
+  "path": "docs/coverage/evidence/cmd-board-lock-frame-0cfaf871-integration-results.json",
+  "digest": "e09e36e73ef3b1ff80119b0801cc32257eef0e75a9a741b9c459dc423e473fb5"
+}

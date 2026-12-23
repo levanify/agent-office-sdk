@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-ADD-SHAPE",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of fit-clients.test.ts, warp-clients.test.ts, writing-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/fit-clients.test.ts, packages/checks/src/server/warp-clients.test.ts, packages/checks/src/server/writing-clients.test.ts",
+  "scope": "114 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "342 matched",
+  "actual": "342 matched",
+  "path": "docs/coverage/evidence/cmd-deck-add-shape-0cfaf871-integration-results.json",
+  "digest": "83216e344a2a578cf0c424d8dc4927f5005ed0337bca253bd1255d1ed87ebca1"
+}

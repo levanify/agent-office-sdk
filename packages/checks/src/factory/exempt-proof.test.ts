@@ -26,7 +26,7 @@ const claim = (change: object = {}) =>
 const list = {
   decided: '2026-12-23',
   reasons: { older: 'Built before first failures were kept.', moved: 'Rewritten in a new place.' },
-  firstFailure: [{ id, reason: 'older', changedTest: true }],
+  firstFailure: [{ id, reason: 'older' }],
   files: [{ path: loose, digest: hash('c'), reason: 'older' }],
   moved: [{ path: old, digest: hash('a'), now: moved, nowDigest: hash('d'), reason: 'moved' }],
 }
@@ -122,12 +122,11 @@ it('M04 refuses an exemption with an unknown feature or reason, an empty reason 
   expect(check({ files: [list.files[0], list.files[0]] }).errors).toContain(loose + ' is exempt twice')
 })
 
-it('M04 asks for a changed test unless the list names that too, and for entries that are no longer needed [cap:WORK-G1]', () => {
+it('M04 always asks for a changed test, and refuses entries that are no longer needed [cap:WORK-G1]', () => {
   const quiet = 'packages/checks/src/engines/quiet.test.ts',
     older = { tests: [{ file: quiet, title: 'S09 sets', digest: hash('e'), covers: ['behavior'] }] }
   expect(check({}, { claim: older }).errors).toContain(id + ' missing changed test')
-  const named = check({ firstFailure: [{ id, reason: 'older', changedTest: false }] }, { claim: older }).errors
-  expect(named).not.toContain(id + ' missing changed test')
+  expect(() => check({ firstFailure: [{ id, reason: 'older', changedTest: false }] }, { claim: older })).toThrow()
   const red = { receipts: [{ kind: 'red', report: { path: 'docs/coverage/evidence/a.json', digest: hash('a') } }] }
   expect(check({}, { claim: red }).errors).toContain(id + ' has a first failure and needs no exemption')
   const linked = { sources: [...claim().sources, { path: loose, digest: hash('c') }] }
@@ -135,13 +134,11 @@ it('M04 asks for a changed test unless the list names that too, and for entries 
 })
 
 it('M04 never takes more than the 27 claims and 200 files that the owner allowed [cap:WORK-G1]', () => {
-  const many = (length: number, changedTest = true) =>
-    Array.from({ length }, (_, at) => ({ id: 'SH-' + String(at), reason: 'older', changedTest }))
+  const many = (length: number) => Array.from({ length }, (_, at) => ({ id: 'SH-' + String(at), reason: 'older' }))
   const read = (change: object) => () => readExempt(JSON.stringify({ ...list, ...change }))
   expect(read({ firstFailure: many(27) })).not.toThrow()
   expect(read({ firstFailure: many(28) })).toThrow()
-  expect(read({ firstFailure: many(13, false) })).not.toThrow()
-  expect(read({ firstFailure: many(14, false) })).toThrow()
+  expect(read({ firstFailure: [{ ...list.firstFailure[0], changedTest: false }] })).toThrow()
   const paths = (length: number) =>
     Array.from({ length }, (_, at) => ({ path: `packages/a/src/f${at}.ts`, digest: hash('a'), reason: 'older' }))
   expect(read({ files: paths(199) })).not.toThrow()

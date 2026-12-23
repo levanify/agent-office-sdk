@@ -1,0 +1,96 @@
+{
+  "id": "S28",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "links-and-shapes",
+      "input": "7a4da34c1b7189c2fb9ddf52f54251dd85acf287ca3899ddc652f83279379921",
+      "saved": "0315b9849a0bf4695672dfde4a8b86adfc8fc5bcc82b9a231cbc8c6067bf1c07",
+      "at": "Sheet1!A2 link · saved by Office",
+      "operation": "two links and a shape are placed, and rows are inserted above them",
+      "expected": "https://example.com/north",
+      "actual": "https://example.com/north"
+    },
+    {
+      "fixture": "links-and-shapes",
+      "input": "7a4da34c1b7189c2fb9ddf52f54251dd85acf287ca3899ddc652f83279379921",
+      "saved": "0315b9849a0bf4695672dfde4a8b86adfc8fc5bcc82b9a231cbc8c6067bf1c07",
+      "at": "Sheet1!A5 link · saved by Office",
+      "operation": "two links and a shape are placed, and rows are inserted above them",
+      "expected": "#Sheet1!B4",
+      "actual": "#Sheet1!B4"
+    },
+    {
+      "fixture": "links-and-shapes",
+      "input": "7a4da34c1b7189c2fb9ddf52f54251dd85acf287ca3899ddc652f83279379921",
+      "saved": "0315b9849a0bf4695672dfde4a8b86adfc8fc5bcc82b9a231cbc8c6067bf1c07",
+      "at": "Sheet1/Start from · saved by Office",
+      "operation": "two links and a shape are placed, and rows are inserted above them",
+      "expected": "D8",
+      "actual": "D8"
+    },
+    {
+      "fixture": "links-and-shapes",
+      "input": "7a4da34c1b7189c2fb9ddf52f54251dd85acf287ca3899ddc652f83279379921",
+      "saved": "0315b9849a0bf4695672dfde4a8b86adfc8fc5bcc82b9a231cbc8c6067bf1c07",
+      "at": "Sheet1/Start kind · saved by Office",
+      "operation": "two links and a shape are placed, and rows are inserted above them",
+      "expected": "rect",
+      "actual": "rect"
+    },
+    {
+      "fixture": "links-and-shapes",
+      "input": "7a4da34c1b7189c2fb9ddf52f54251dd85acf287ca3899ddc652f83279379921",
+      "saved": "0315b9849a0bf4695672dfde4a8b86adfc8fc5bcc82b9a231cbc8c6067bf1c07",
+      "at": "Sheet1/Start text · saved by Office",
+      "operation": "two links and a shape are placed, and rows are inserted above them",
+      "expected": "Take order",
+      "actual": "Take order"
+    },
+    {
+      "fixture": "links-and-shapes",
+      "input": "7a4da34c1b7189c2fb9ddf52f54251dd85acf287ca3899ddc652f83279379921",
+      "saved": "0315b9849a0bf4695672dfde4a8b86adfc8fc5bcc82b9a231cbc8c6067bf1c07",
+      "at": "Sheet1!A2 link · reopened by us",
+      "operation": "two links and a shape are placed, and rows are inserted above them",
+      "expected": "https://example.com/north",
+      "actual": "https://example.com/north"
+    },
+    {
+      "fixture": "links-and-shapes",
+      "input": "7a4da34c1b7189c2fb9ddf52f54251dd85acf287ca3899ddc652f83279379921",
+      "saved": "0315b9849a0bf4695672dfde4a8b86adfc8fc5bcc82b9a231cbc8c6067bf1c07",
+      "at": "Sheet1!A5 link · reopened by us",
+      "operation": "two links and a shape are placed, and rows are inserted above them",
+      "expected": "#Sheet1!B4",
+      "actual": "#Sheet1!B4"
+    },
+    {
+      "fixture": "links-and-shapes",
+      "input": "7a4da34c1b7189c2fb9ddf52f54251dd85acf287ca3899ddc652f83279379921",
+      "saved": "0315b9849a0bf4695672dfde4a8b86adfc8fc5bcc82b9a231cbc8c6067bf1c07",
+      "at": "Sheet1/Start from · reopened by us",
+      "operation": "two links and a shape are placed, and rows are inserted above them",
+      "expected": "D8",
+      "actual": "D8"
+    },
+    {
+      "fixture": "links-and-shapes",
+      "input": "7a4da34c1b7189c2fb9ddf52f54251dd85acf287ca3899ddc652f83279379921",
+      "saved": "0315b9849a0bf4695672dfde4a8b86adfc8fc5bcc82b9a231cbc8c6067bf1c07",
+      "at": "Sheet1/Start kind · reopened by us",
+      "operation": "two links and a shape are placed, and rows are inserted above them",
+      "expected": "rect",
+      "actual": "rect"
+    },
+    {
+      "fixture": "links-and-shapes",
+      "input": "7a4da34c1b7189c2fb9ddf52f54251dd85acf287ca3899ddc652f83279379921",
+      "saved": "0315b9849a0bf4695672dfde4a8b86adfc8fc5bcc82b9a231cbc8c6067bf1c07",
+      "at": "Sheet1/Start text · reopened by us",
+      "operation": "two links and a shape are placed, and rows are inserted above them",
+      "expected": "Take order",
+      "actual": "Take order"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "PD-21",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of pdf-arrangement.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/pdf-arrangement.test.ts",
+  "scope": "50 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "150 matched",
+  "actual": "150 matched",
+  "path": "docs/coverage/evidence/pd-21-0cfaf871-integration-results.json",
+  "digest": "a769b533d2370480b73cf47c8728159c373d5bd493e87ebe067066a283ac5f88"
+}

@@ -94,7 +94,9 @@ The local artifacts are in `packaging/dist/archives/` and `packaging/dist/office
 
 ## Where it does not reach its own limits
 
-The dedicated speed suite passed 20 of 21 in the full run. At quarter CPU speed the scrolling test missed 6 of 298 frames. The standalone repeat missed zero. This target was not consistently met. Timings below are local observations.
+Speed was not measured on the first beta. All numbers here are from earlier builds.
+
+On one of them the dedicated speed suite passed 20 of 21 in the full run. At quarter CPU speed the scrolling test missed 6 of 298 frames. The standalone repeat missed zero. This target was not consistently met. Timings below are local observations.
 
 | Operation | Target | Measured |
 | --- | --- | --- |

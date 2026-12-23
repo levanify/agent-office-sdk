@@ -1,0 +1,14 @@
+{
+  "id": "DO-28-EXT",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of frame-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/frame-clients.test.ts",
+  "scope": "15 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "45 matched",
+  "actual": "45 matched",
+  "path": "docs/coverage/evidence/do-28-ext-0cfaf871-integration-results.json",
+  "digest": "2eb258307c4fd13ba2bbd7dd4d8b15aa805ce15a71a230bc37388c8f48fefe2b"
+}

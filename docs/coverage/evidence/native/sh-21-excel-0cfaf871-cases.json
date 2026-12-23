@@ -1,0 +1,222 @@
+{
+  "id": "SH-21",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1 filter column 1 · saved by Office",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": "colour #FFEB9C",
+      "actual": "colour #FFEB9C"
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1 row 2 hidden · saved by Office",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1 row 3 hidden · saved by Office",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1 row 4 hidden · saved by Office",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1 row 5 hidden · saved by Office",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": "two",
+      "actual": "two"
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1!A4 value · saved by Office",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": "three",
+      "actual": "three"
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Text filter column 2 · saved by Office",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": "50%",
+      "actual": "50%"
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Text row 2 hidden · saved by Office",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Text row 3 hidden · saved by Office",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Text row 4 hidden · saved by Office",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Text row 5 hidden · saved by Office",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1 filter column 1 · reopened by us",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": "colour #FFEB9C",
+      "actual": "colour #FFEB9C"
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1 row 2 hidden · reopened by us",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1 row 3 hidden · reopened by us",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1 row 4 hidden · reopened by us",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1 row 5 hidden · reopened by us",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": "two",
+      "actual": "two"
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1!A4 value · reopened by us",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": "three",
+      "actual": "three"
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Text filter column 2 · reopened by us",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": "50%",
+      "actual": "50%"
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Text row 2 hidden · reopened by us",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Text row 3 hidden · reopened by us",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Text row 4 hidden · reopened by us",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Text row 5 hidden · reopened by us",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": true,
+      "actual": true
+    }
+  ]
+}

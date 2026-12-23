@@ -1,0 +1,14 @@
+{
+  "id": "DO-64",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of document-roles.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/document-roles.test.ts",
+  "scope": "22 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "66 matched",
+  "actual": "66 matched",
+  "path": "docs/coverage/evidence/do-64-0cfaf871-integration-results.json",
+  "digest": "f8da504d3cc6ff47e13b3f5c2b782faa30de4b0a2a5b901464a11268cd1814a5"
+}

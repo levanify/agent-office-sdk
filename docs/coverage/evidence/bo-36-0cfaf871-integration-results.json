@@ -1,0 +1,993 @@
+{
+ "id": "BO-36",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of board-breakout.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/board-breakout.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "discovery",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "discovery",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "discovery",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "another tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "another tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "another tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "stale room",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "stale room",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "stale room",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "duplicate room",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "duplicate room",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "duplicate room",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "main as room",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "main as room",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "main as room",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "open and retry",
+   "expected": [
+    true,
+    1,
+    true
+   ],
+   "actual": [
+    true,
+    1,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "open and retry",
+   "expected": [
+    true,
+    1,
+    true
+   ],
+   "actual": [
+    true,
+    1,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "open and retry",
+   "expected": [
+    true,
+    1,
+    true
+   ],
+   "actual": [
+    true,
+    1,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "assigned rooms",
+   "expected": [
+    false,
+    [
+     "Group A",
+     "Group B"
+    ],
+    true
+   ],
+   "actual": [
+    false,
+    [
+     "Group A",
+     "Group B"
+    ],
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "assigned rooms",
+   "expected": [
+    false,
+    [
+     "Group A",
+     "Group B"
+    ],
+    true
+   ],
+   "actual": [
+    false,
+    [
+     "Group A",
+     "Group B"
+    ],
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "assigned rooms",
+   "expected": [
+    false,
+    [
+     "Group A",
+     "Group B"
+    ],
+    true
+   ],
+   "actual": [
+    false,
+    [
+     "Group A",
+     "Group B"
+    ],
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "first room",
+   "expected": [
+    2,
+    true,
+    [
+     "Group A work"
+    ],
+    true
+   ],
+   "actual": [
+    2,
+    true,
+    [
+     "Group A work"
+    ],
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "first room",
+   "expected": [
+    2,
+    true,
+    [
+     "Group A work"
+    ],
+    true
+   ],
+   "actual": [
+    2,
+    true,
+    [
+     "Group A work"
+    ],
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "first room",
+   "expected": [
+    2,
+    true,
+    [
+     "Group A work"
+    ],
+    true
+   ],
+   "actual": [
+    2,
+    true,
+    [
+     "Group A work"
+    ],
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "retry first room",
+   "expected": 2,
+   "actual": 2
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "retry first room",
+   "expected": 2,
+   "actual": 2
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "retry first room",
+   "expected": 2,
+   "actual": 2
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "stale connection position",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "stale connection position",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "stale connection position",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "only organizer may end",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "only organizer may end",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "only organizer may end",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "exact required",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "exact required",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "exact required",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "draft",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "draft",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "draft",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "wrong room",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "wrong room",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "wrong room",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "outside room",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "outside room",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "outside room",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "unrelated command",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "unrelated command",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "unrelated command",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "edit and retry",
+   "expected": [
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "edit and retry",
+   "expected": [
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "edit and retry",
+   "expected": [
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "stale child",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "stale child",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "stale child",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "room edit",
+   "expected": [
+    "Ready"
+   ],
+   "actual": [
+    "Ready"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "room edit",
+   "expected": [
+    "Ready"
+   ],
+   "actual": [
+    "Ready"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "room edit",
+   "expected": [
+    "Ready"
+   ],
+   "actual": [
+    "Ready"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "undo",
+   "expected": [
+    "Group A work"
+   ],
+   "actual": [
+    "Group A work"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "undo",
+   "expected": [
+    "Group A work"
+   ],
+   "actual": [
+    "Group A work"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "undo",
+   "expected": [
+    "Group A work"
+   ],
+   "actual": [
+    "Group A work"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "redo",
+   "expected": [
+    "Ready"
+   ],
+   "actual": [
+    "Ready"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "redo",
+   "expected": [
+    "Ready"
+   ],
+   "actual": [
+    "Ready"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "redo",
+   "expected": [
+    "Ready"
+   ],
+   "actual": [
+    "Ready"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "switch rooms",
+   "expected": [
+    3,
+    true,
+    [
+     "Group B work"
+    ],
+    true
+   ],
+   "actual": [
+    3,
+    true,
+    [
+     "Group B work"
+    ],
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "switch rooms",
+   "expected": [
+    3,
+    true,
+    [
+     "Group B work"
+    ],
+    true
+   ],
+   "actual": [
+    3,
+    true,
+    [
+     "Group B work"
+    ],
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "switch rooms",
+   "expected": [
+    3,
+    true,
+    [
+     "Group B work"
+    ],
+    true
+   ],
+   "actual": [
+    3,
+    true,
+    [
+     "Group B work"
+    ],
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "old room retry",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "old room retry",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "old room retry",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "return",
+   "expected": [
+    4,
+    true,
+    true
+   ],
+   "actual": [
+    4,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "return",
+   "expected": [
+    4,
+    true,
+    true
+   ],
+   "actual": [
+    4,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "return",
+   "expected": [
+    4,
+    true,
+    true
+   ],
+   "actual": [
+    4,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "main unchanged",
+   "expected": [
+    "Kickoff work",
+    "Outside"
+   ],
+   "actual": [
+    "Kickoff work",
+    "Outside"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "main unchanged",
+   "expected": [
+    "Kickoff work",
+    "Outside"
+   ],
+   "actual": [
+    "Kickoff work",
+    "Outside"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "main unchanged",
+   "expected": [
+    "Kickoff work",
+    "Outside"
+   ],
+   "actual": [
+    "Kickoff work",
+    "Outside"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "room persisted",
+   "expected": [
+    "Ready",
+    "Outside"
+   ],
+   "actual": [
+    "Ready",
+    "Outside"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "room persisted",
+   "expected": [
+    "Ready",
+    "Outside"
+   ],
+   "actual": [
+    "Ready",
+    "Outside"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "room persisted",
+   "expected": [
+    "Ready",
+    "Outside"
+   ],
+   "actual": [
+    "Ready",
+    "Outside"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "host end",
+   "expected": "closed",
+   "actual": "closed"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "host end",
+   "expected": "closed",
+   "actual": "closed"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "host end",
+   "expected": "closed",
+   "actual": "closed"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "meeting ended",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "meeting ended",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "meeting ended",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T13 A02 compares Board room selection, bounded saves and return to main on the installed SDK [cap:BO-36]",
+   "surface": "sdk",
+   "operation": "closed join retry",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "http",
+   "operation": "closed join retry",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/board-breakout.test.ts",
+   "title": "T16 A02 compares Board room selection, bounded saves and return to main across HTTP and MCP [cap:BO-36]",
+   "surface": "mcp",
+   "operation": "closed join retry",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  }
+ ]
+}

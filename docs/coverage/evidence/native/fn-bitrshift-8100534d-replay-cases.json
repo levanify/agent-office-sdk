@@ -1,0 +1,267 @@
+{
+  "id": "FN-BITRSHIFT",
+  "build": "8100534df4b54c9e21a477b38188750fe76000dd",
+  "rows": [
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C87",
+      "operation": "BITRSHIFT(0,0)",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C88",
+      "operation": "BITRSHIFT(3,5)",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C89",
+      "operation": "BITRSHIFT(4294967297,3)",
+      "expected": 536870912,
+      "actual": 536870912
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C90",
+      "operation": "BITRSHIFT(281474976710655,0)",
+      "expected": 281474976710655,
+      "actual": 281474976710655
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C91",
+      "operation": "BITRSHIFT(281474976710656,1)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C92",
+      "operation": "BITRSHIFT(-1,2)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C93",
+      "operation": "BITRSHIFT(1.25,2)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C94",
+      "operation": "BITRSHIFT(1,2.75)",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C95",
+      "operation": "BITRSHIFT(1,-2.75)",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C96",
+      "operation": "BITRSHIFT(1,-1)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C97",
+      "operation": "BITRSHIFT(\"7\",2)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C98",
+      "operation": "BITRSHIFT(TRUE,1)",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C99",
+      "operation": "BITRSHIFT(1/0,0)",
+      "expected": "#DIV/0!",
+      "actual": "#DIV/0!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C100",
+      "operation": "BITRSHIFT(\"z\",0)",
+      "expected": "#VALUE!",
+      "actual": "#VALUE!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C101",
+      "operation": "BITRSHIFT(1,47)",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C102",
+      "operation": "BITRSHIFT(1,48)",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C103",
+      "operation": "BITRSHIFT(1,53)",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C104",
+      "operation": "BITRSHIFT(0,53)",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C105",
+      "operation": "BITRSHIFT(0,54)",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C106",
+      "operation": "BITRSHIFT(0,53.1)",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C107",
+      "operation": "BITRSHIFT(1,-53)",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C108",
+      "operation": "BITRSHIFT(1,-54)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C109",
+      "operation": "BITRSHIFT(281474976710655,47)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C110",
+      "operation": "BITRSHIFT(281474976710655,-47)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C111",
+      "operation": "BITRSHIFT(1,-48)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C112",
+      "operation": "BITRSHIFT(1,-47)",
+      "expected": 140737488355328,
+      "actual": 140737488355328
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C113",
+      "operation": "BITRSHIFT(8,-2)",
+      "expected": 32,
+      "actual": 32
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C114",
+      "operation": "BITRSHIFT(8,2)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C115",
+      "operation": "BITRSHIFT(8,0)",
+      "expected": 8,
+      "actual": 8
+    }
+  ]
+}

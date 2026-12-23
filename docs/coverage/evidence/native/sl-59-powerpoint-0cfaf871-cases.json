@@ -1,0 +1,411 @@
+{
+  "id": "SL-59",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 builds · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 1 shape · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "Boat",
+      "actual": "Boat"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 1 phase · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "entrance",
+      "actual": "entrance"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 1 starts · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "afterEffect",
+      "actual": "afterEffect"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 1 waits · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 1 lasts · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 500,
+      "actual": 500
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 2 shape · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "Truck",
+      "actual": "Truck"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 2 phase · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "emphasis",
+      "actual": "emphasis"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 2 starts · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "afterEffect",
+      "actual": "afterEffect"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 2 waits · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 250,
+      "actual": 250
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 2 lasts · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 800,
+      "actual": 800
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 3 shape · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "Group 7",
+      "actual": "Group 7"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 3 phase · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "exit",
+      "actual": "exit"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 3 starts · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "afterEffect",
+      "actual": "afterEffect"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 3 waits · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 3 lasts · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 900,
+      "actual": 900
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 builds · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 1 shape · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "Boat",
+      "actual": "Boat"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 1 phase · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "entrance",
+      "actual": "entrance"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 1 starts · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "afterEffect",
+      "actual": "afterEffect"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 1 waits · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 1 lasts · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 500,
+      "actual": 500
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 2 shape · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "Truck",
+      "actual": "Truck"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 2 phase · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "emphasis",
+      "actual": "emphasis"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 2 starts · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "afterEffect",
+      "actual": "afterEffect"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 2 waits · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 250,
+      "actual": 250
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 2 lasts · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 800,
+      "actual": 800
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 3 shape · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "Group 7",
+      "actual": "Group 7"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 3 phase · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "exit",
+      "actual": "exit"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 3 starts · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "afterEffect",
+      "actual": "afterEffect"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 3 waits · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 3 lasts · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 900,
+      "actual": 900
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effects · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effect 1 shape · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "Boat",
+      "actual": "Boat"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effect 1 kind · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "animation type fade",
+      "actual": "animation type fade"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effect 1 leaves · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effect 1 lasts · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 500,
+      "actual": 500
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effect 2 shape · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "Truck",
+      "actual": "Truck"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effect 2 kind · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "animation type grow shrink",
+      "actual": "animation type grow shrink"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effect 2 leaves · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effect 2 lasts · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 800,
+      "actual": 800
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effect 3 shape · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "Group 7",
+      "actual": "Group 7"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effect 3 kind · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "animation type fade",
+      "actual": "animation type fade"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effect 3 leaves · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effect 3 lasts · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 900,
+      "actual": 900
+    }
+  ]
+}

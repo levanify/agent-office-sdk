@@ -1,0 +1,366 @@
+{
+  "id": "N09",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "errors passed on or caught: 1/0",
+      "expected": "#DIV/0!",
+      "actual": "#DIV/0!"
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "errors passed on or caught: 1/0",
+      "expected": "#DIV/0!",
+      "actual": "#DIV/0!"
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "errors passed on or caught: NA()",
+      "expected": "#N/A",
+      "actual": "#N/A"
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "errors passed on or caught: NA()",
+      "expected": "#N/A",
+      "actual": "#N/A"
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A5 value · saved by Office",
+      "operation": "errors passed on or caught: VALUE(\"x\")",
+      "expected": "#VALUE!",
+      "actual": "#VALUE!"
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A5 value · reopened by us",
+      "operation": "errors passed on or caught: VALUE(\"x\")",
+      "expected": "#VALUE!",
+      "actual": "#VALUE!"
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A7 value · saved by Office",
+      "operation": "errors passed on or caught: SQRT(-1)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A7 value · reopened by us",
+      "operation": "errors passed on or caught: SQRT(-1)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A9 value · saved by Office",
+      "operation": "errors passed on or caught: IFERROR(1/0,\"none\")",
+      "expected": "none",
+      "actual": "none"
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A9 value · reopened by us",
+      "operation": "errors passed on or caught: IFERROR(1/0,\"none\")",
+      "expected": "none",
+      "actual": "none"
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A11 value · saved by Office",
+      "operation": "errors passed on or caught: IFNA(NA(),1)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A11 value · reopened by us",
+      "operation": "errors passed on or caught: IFNA(NA(),1)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A13 value · saved by Office",
+      "operation": "errors passed on or caught: IFNA(1/0,1)",
+      "expected": "#DIV/0!",
+      "actual": "#DIV/0!"
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A13 value · reopened by us",
+      "operation": "errors passed on or caught: IFNA(1/0,1)",
+      "expected": "#DIV/0!",
+      "actual": "#DIV/0!"
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A15 value · saved by Office",
+      "operation": "errors passed on or caught: NA()+1/0",
+      "expected": "#N/A",
+      "actual": "#N/A"
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A15 value · reopened by us",
+      "operation": "errors passed on or caught: NA()+1/0",
+      "expected": "#N/A",
+      "actual": "#N/A"
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A17 value · saved by Office",
+      "operation": "errors passed on or caught: 1/0+NA()",
+      "expected": "#DIV/0!",
+      "actual": "#DIV/0!"
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A17 value · reopened by us",
+      "operation": "errors passed on or caught: 1/0+NA()",
+      "expected": "#DIV/0!",
+      "actual": "#DIV/0!"
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A19 value · saved by Office",
+      "operation": "errors passed on or caught: SUM(H1:H3)",
+      "expected": "#DIV/0!",
+      "actual": "#DIV/0!"
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A19 value · reopened by us",
+      "operation": "errors passed on or caught: SUM(H1:H3)",
+      "expected": "#DIV/0!",
+      "actual": "#DIV/0!"
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A21 value · saved by Office",
+      "operation": "errors passed on or caught: ISERR(NA())",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A21 value · reopened by us",
+      "operation": "errors passed on or caught: ISERR(NA())",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A23 value · saved by Office",
+      "operation": "errors passed on or caught: ISERROR(H2)",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A23 value · reopened by us",
+      "operation": "errors passed on or caught: ISERROR(H2)",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A25 value · saved by Office",
+      "operation": "errors passed on or caught: ERROR.TYPE(H1)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A25 value · reopened by us",
+      "operation": "errors passed on or caught: ERROR.TYPE(H1)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A27 value · saved by Office",
+      "operation": "errors passed on or caught: ERROR.TYPE(H2)",
+      "expected": 7,
+      "actual": 7
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A27 value · reopened by us",
+      "operation": "errors passed on or caught: ERROR.TYPE(H2)",
+      "expected": 7,
+      "actual": 7
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A29 value · saved by Office",
+      "operation": "errors passed on or caught: AGGREGATE(9,6,H1:H3)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A29 value · reopened by us",
+      "operation": "errors passed on or caught: AGGREGATE(9,6,H1:H3)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A31 value · saved by Office",
+      "operation": "errors passed on or caught: IF(FALSE,1/0,2)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A31 value · reopened by us",
+      "operation": "errors passed on or caught: IF(FALSE,1/0,2)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A33 value · saved by Office",
+      "operation": "errors passed on or caught: AND(TRUE,H3=3)",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A33 value · reopened by us",
+      "operation": "errors passed on or caught: AND(TRUE,H3=3)",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A35 value · saved by Office",
+      "operation": "errors passed on or caught: OR(H3=3,H1)",
+      "expected": "#DIV/0!",
+      "actual": "#DIV/0!"
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A35 value · reopened by us",
+      "operation": "errors passed on or caught: OR(H3=3,H1)",
+      "expected": "#DIV/0!",
+      "actual": "#DIV/0!"
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A37 value · saved by Office",
+      "operation": "errors passed on or caught: COUNT(H1:H3)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A37 value · reopened by us",
+      "operation": "errors passed on or caught: COUNT(H1:H3)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A39 value · saved by Office",
+      "operation": "errors passed on or caught: COUNTA(H1:H3)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "errors",
+      "input": "dccdecfab1ae9384f4fa5b1f5bc812c1b65721636e66880fe3d2cf634a7e72cb",
+      "saved": "7d65feb00f57731862f319064a4fe7588cfb8781faf6b7dd9818b7dd9fe7682e",
+      "at": "Sheet1!A39 value · reopened by us",
+      "operation": "errors passed on or caught: COUNTA(H1:H3)",
+      "expected": 3,
+      "actual": 3
+    }
+  ]
+}

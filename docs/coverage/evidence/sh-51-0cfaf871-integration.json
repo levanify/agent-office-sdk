@@ -1,0 +1,14 @@
+{
+  "id": "SH-51",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of measure-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/measure-clients.test.ts",
+  "scope": "18 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "54 matched",
+  "actual": "54 matched",
+  "path": "docs/coverage/evidence/sh-51-0cfaf871-integration-results.json",
+  "digest": "07f50c4ef8cf32cb8ccaedd395c14cb20b5f990c22259423e9db42c5541e091a"
+}

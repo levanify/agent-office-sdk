@@ -1,0 +1,96 @@
+{
+  "id": "H07",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "chart-text",
+      "input": "6bc5bcdc6f020a1bbbfe866e0a1c5067295b62da0a7ac32471270017af6e2ab7",
+      "saved": "20e49a9fa4401aea0c0009100b618905fd0602c1ac09d277d6fad6d5540bc688",
+      "at": "Sheet1 chart 1 title · saved by Office",
+      "operation": "the title, legend, labels, colours and a table below are changed",
+      "expected": "Cargo fell once",
+      "actual": "Cargo fell once"
+    },
+    {
+      "fixture": "chart-text",
+      "input": "6bc5bcdc6f020a1bbbfe866e0a1c5067295b62da0a7ac32471270017af6e2ab7",
+      "saved": "20e49a9fa4401aea0c0009100b618905fd0602c1ac09d277d6fad6d5540bc688",
+      "at": "Sheet1 chart 1 legend · saved by Office",
+      "operation": "the title, legend, labels, colours and a table below are changed",
+      "expected": "b",
+      "actual": "b"
+    },
+    {
+      "fixture": "chart-text",
+      "input": "6bc5bcdc6f020a1bbbfe866e0a1c5067295b62da0a7ac32471270017af6e2ab7",
+      "saved": "20e49a9fa4401aea0c0009100b618905fd0602c1ac09d277d6fad6d5540bc688",
+      "at": "Sheet1 chart 1 table · saved by Office",
+      "operation": "the title, legend, labels, colours and a table below are changed",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "chart-text",
+      "input": "6bc5bcdc6f020a1bbbfe866e0a1c5067295b62da0a7ac32471270017af6e2ab7",
+      "saved": "20e49a9fa4401aea0c0009100b618905fd0602c1ac09d277d6fad6d5540bc688",
+      "at": "Sheet1 chart 1 series 1 fill · saved by Office",
+      "operation": "the title, legend, labels, colours and a table below are changed",
+      "expected": "174664",
+      "actual": "174664"
+    },
+    {
+      "fixture": "chart-text",
+      "input": "6bc5bcdc6f020a1bbbfe866e0a1c5067295b62da0a7ac32471270017af6e2ab7",
+      "saved": "20e49a9fa4401aea0c0009100b618905fd0602c1ac09d277d6fad6d5540bc688",
+      "at": "Sheet1 chart 1 series 2 fill · saved by Office",
+      "operation": "the title, legend, labels, colours and a table below are changed",
+      "expected": "accent2",
+      "actual": "accent2"
+    },
+    {
+      "fixture": "chart-text",
+      "input": "6bc5bcdc6f020a1bbbfe866e0a1c5067295b62da0a7ac32471270017af6e2ab7",
+      "saved": "20e49a9fa4401aea0c0009100b618905fd0602c1ac09d277d6fad6d5540bc688",
+      "at": "Sheet1 chart 1 title · reopened by us",
+      "operation": "the title, legend, labels, colours and a table below are changed",
+      "expected": "Cargo fell once",
+      "actual": "Cargo fell once"
+    },
+    {
+      "fixture": "chart-text",
+      "input": "6bc5bcdc6f020a1bbbfe866e0a1c5067295b62da0a7ac32471270017af6e2ab7",
+      "saved": "20e49a9fa4401aea0c0009100b618905fd0602c1ac09d277d6fad6d5540bc688",
+      "at": "Sheet1 chart 1 legend · reopened by us",
+      "operation": "the title, legend, labels, colours and a table below are changed",
+      "expected": "b",
+      "actual": "b"
+    },
+    {
+      "fixture": "chart-text",
+      "input": "6bc5bcdc6f020a1bbbfe866e0a1c5067295b62da0a7ac32471270017af6e2ab7",
+      "saved": "20e49a9fa4401aea0c0009100b618905fd0602c1ac09d277d6fad6d5540bc688",
+      "at": "Sheet1 chart 1 table · reopened by us",
+      "operation": "the title, legend, labels, colours and a table below are changed",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "chart-text",
+      "input": "6bc5bcdc6f020a1bbbfe866e0a1c5067295b62da0a7ac32471270017af6e2ab7",
+      "saved": "20e49a9fa4401aea0c0009100b618905fd0602c1ac09d277d6fad6d5540bc688",
+      "at": "Sheet1 chart 1 series 1 fill · reopened by us",
+      "operation": "the title, legend, labels, colours and a table below are changed",
+      "expected": "174664",
+      "actual": "174664"
+    },
+    {
+      "fixture": "chart-text",
+      "input": "6bc5bcdc6f020a1bbbfe866e0a1c5067295b62da0a7ac32471270017af6e2ab7",
+      "saved": "20e49a9fa4401aea0c0009100b618905fd0602c1ac09d277d6fad6d5540bc688",
+      "at": "Sheet1 chart 1 series 2 fill · reopened by us",
+      "operation": "the title, legend, labels, colours and a table below are changed",
+      "expected": "accent2",
+      "actual": "accent2"
+    }
+  ]
+}

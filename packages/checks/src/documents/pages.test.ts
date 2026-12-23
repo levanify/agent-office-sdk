@@ -141,7 +141,7 @@ describe('a document in pages', () => {
       all[1]?.includes('Page 2 of 2'),
     ]).toEqual([2, true, false, true])
   })
-  it('W05 gives each section its own paper, its own number look and its own start, and odd and even pages their own header [cap:DO-24]', () => {
+  it('W05 gives each section its own paper, its own number look and its own start, and odd and even pages their own header', () => {
     const file = edited(
       {
         edit: 'insertBlocks',
@@ -168,6 +168,28 @@ describe('a document in pages', () => {
       ['Odd iii', undefined, 'Odd 1', 'Even 2'],
       [false, true, true, true],
     ])
+  })
+  it('W05 leaves an empty page before a section that starts at an odd number only after another odd page [cap:DO-24]', () => {
+    const headers = (start: number): readonly (string | undefined)[] => {
+      const file = edited(
+        { edit: 'insertBlocks', where: 'start', blocks: [{ paragraph: 'Front' }, { paragraph: 'Body' }] },
+        { edit: 'insertBreak', where: { before: 'paragraph 2' }, kind: 'section' },
+        { edit: 'setPageNumbers', section: 'section 1', look: 'i', start },
+        { edit: 'setPageNumbers', section: 'section 2', start: 1 },
+        { edit: 'setHeaderFooter', kind: 'header', content: [{ paragraph: [{ text: 'Odd ' }, { field: 'page' }] }] },
+        {
+          edit: 'setHeaderFooter',
+          kind: 'header',
+          pages: 'even',
+          content: [{ paragraph: [{ text: 'Even ' }, { field: 'page' }] }],
+        },
+      )
+      return lines(documentPages(file.reader, fonts)).map(
+        (text) => /(Odd|Even) \w+/.exec(text.replace(/\s+/g, ' '))?.[0],
+      )
+    }
+    expect(headers(3)).toEqual(['Odd iii', undefined, 'Odd 1'])
+    expect(headers(4)).toEqual(['Even iv', 'Odd 1'])
   })
   it('H12 draws a chart with the numbers saved in it, and says so when it cannot draw a kind', () => {
     const space =

@@ -1,0 +1,420 @@
+{
+  "id": "SH-55",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 charts · saved by Office",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 1 kinds · saved by Office",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": "barChart",
+      "actual": "barChart"
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 1 series 1 direction · saved by Office",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": "col",
+      "actual": "col"
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 1 title · saved by Office",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": "Traffic as column",
+      "actual": "Traffic as column"
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 1 series · saved by Office",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 1 series 1 name · saved by Office",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": "Cargo",
+      "actual": "Cargo"
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 1 series 1 values from · saved by Office",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": "Sheet1!$B$2:$B$4",
+      "actual": "Sheet1!$B$2:$B$4"
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 1 series 1 values · saved by Office",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": "0=100; 1=-20; 2=130",
+      "actual": "0=100; 1=-20; 2=130"
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 1 series 1 labels · saved by Office",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": "0=2024; 1=2025; 2=2026",
+      "actual": "0=2024; 1=2025; 2=2026"
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 1 series 2 values · saved by Office",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": "0=40; 2=60",
+      "actual": "0=40; 2=60"
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 2 series 1 direction · saved by Office",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": "bar",
+      "actual": "bar"
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 3 kinds · saved by Office",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": "lineChart",
+      "actual": "lineChart"
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 4 kinds · saved by Office",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": "pieChart",
+      "actual": "pieChart"
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 4 series · saved by Office",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 charts · reopened by us",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 1 kinds · reopened by us",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": "barChart",
+      "actual": "barChart"
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 1 series 1 direction · reopened by us",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": "col",
+      "actual": "col"
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 1 title · reopened by us",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": "Traffic as column",
+      "actual": "Traffic as column"
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 1 series · reopened by us",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 1 series 1 name · reopened by us",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": "Cargo",
+      "actual": "Cargo"
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 1 series 1 values from · reopened by us",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": "Sheet1!$B$2:$B$4",
+      "actual": "Sheet1!$B$2:$B$4"
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 1 series 1 values · reopened by us",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": "0=100; 1=-20; 2=130",
+      "actual": "0=100; 1=-20; 2=130"
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 1 series 1 labels · reopened by us",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": "0=2024; 1=2025; 2=2026",
+      "actual": "0=2024; 1=2025; 2=2026"
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 1 series 2 values · reopened by us",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": "0=40; 2=60",
+      "actual": "0=40; 2=60"
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 2 series 1 direction · reopened by us",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": "bar",
+      "actual": "bar"
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 3 kinds · reopened by us",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": "lineChart",
+      "actual": "lineChart"
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 4 kinds · reopened by us",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": "pieChart",
+      "actual": "pieChart"
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "Sheet1 chart 4 series · reopened by us",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "page 1 says Traffic as column · in the PDF from Office",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "charts",
+      "input": "cba23c1b93eabce992ca11b5292545554a2d09607658594ddd71db85b2478cdf",
+      "saved": "c7c1558c7a2ed34a26991ab18b3f7d7afa4cae411ef930efcfbb944eb892521c",
+      "at": "page 1 says Traffic as line · in the PDF from Office",
+      "operation": "column, bar, line and pie charts are made from cells with a negative value and a blank",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "chart-series",
+      "input": "9f8fd55aa2f3423a20e4f0b88b0b3556ba8728adf9d08b9131c7e495ee98922c",
+      "saved": "737b0349609fd37cf2727073def523b68d3a90795c51d05ed0442d1c867b5b2b",
+      "at": "Sheet1 chart 1 series · saved by Office",
+      "operation": "a series is added and moved to the front, and another is removed",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "chart-series",
+      "input": "9f8fd55aa2f3423a20e4f0b88b0b3556ba8728adf9d08b9131c7e495ee98922c",
+      "saved": "737b0349609fd37cf2727073def523b68d3a90795c51d05ed0442d1c867b5b2b",
+      "at": "Sheet1 chart 1 series 1 name · saved by Office",
+      "operation": "a series is added and moved to the front, and another is removed",
+      "expected": "Share",
+      "actual": "Share"
+    },
+    {
+      "fixture": "chart-series",
+      "input": "9f8fd55aa2f3423a20e4f0b88b0b3556ba8728adf9d08b9131c7e495ee98922c",
+      "saved": "737b0349609fd37cf2727073def523b68d3a90795c51d05ed0442d1c867b5b2b",
+      "at": "Sheet1 chart 1 series 1 name from · saved by Office",
+      "operation": "a series is added and moved to the front, and another is removed",
+      "expected": "Sheet1!$D$1",
+      "actual": "Sheet1!$D$1"
+    },
+    {
+      "fixture": "chart-series",
+      "input": "9f8fd55aa2f3423a20e4f0b88b0b3556ba8728adf9d08b9131c7e495ee98922c",
+      "saved": "737b0349609fd37cf2727073def523b68d3a90795c51d05ed0442d1c867b5b2b",
+      "at": "Sheet1 chart 1 series 2 name · saved by Office",
+      "operation": "a series is added and moved to the front, and another is removed",
+      "expected": "Cargo",
+      "actual": "Cargo"
+    },
+    {
+      "fixture": "chart-series",
+      "input": "9f8fd55aa2f3423a20e4f0b88b0b3556ba8728adf9d08b9131c7e495ee98922c",
+      "saved": "737b0349609fd37cf2727073def523b68d3a90795c51d05ed0442d1c867b5b2b",
+      "at": "Sheet1 chart 1 series · reopened by us",
+      "operation": "a series is added and moved to the front, and another is removed",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "chart-series",
+      "input": "9f8fd55aa2f3423a20e4f0b88b0b3556ba8728adf9d08b9131c7e495ee98922c",
+      "saved": "737b0349609fd37cf2727073def523b68d3a90795c51d05ed0442d1c867b5b2b",
+      "at": "Sheet1 chart 1 series 1 name · reopened by us",
+      "operation": "a series is added and moved to the front, and another is removed",
+      "expected": "Share",
+      "actual": "Share"
+    },
+    {
+      "fixture": "chart-series",
+      "input": "9f8fd55aa2f3423a20e4f0b88b0b3556ba8728adf9d08b9131c7e495ee98922c",
+      "saved": "737b0349609fd37cf2727073def523b68d3a90795c51d05ed0442d1c867b5b2b",
+      "at": "Sheet1 chart 1 series 1 name from · reopened by us",
+      "operation": "a series is added and moved to the front, and another is removed",
+      "expected": "Sheet1!$D$1",
+      "actual": "Sheet1!$D$1"
+    },
+    {
+      "fixture": "chart-series",
+      "input": "9f8fd55aa2f3423a20e4f0b88b0b3556ba8728adf9d08b9131c7e495ee98922c",
+      "saved": "737b0349609fd37cf2727073def523b68d3a90795c51d05ed0442d1c867b5b2b",
+      "at": "Sheet1 chart 1 series 2 name · reopened by us",
+      "operation": "a series is added and moved to the front, and another is removed",
+      "expected": "Cargo",
+      "actual": "Cargo"
+    },
+    {
+      "fixture": "chart-kind",
+      "input": "43768d126b6902bd3b44bc224ed6ea02bccdbc43bfe0c9b290afb80de086510a",
+      "saved": "069c51a58a0844984d8837f85b1dafd314f903f5668a512db311bfb5b748e503",
+      "at": "Sheet1 chart 1 kinds · saved by Office",
+      "operation": "one series becomes a line",
+      "expected": "barChart lineChart",
+      "actual": "barChart lineChart"
+    },
+    {
+      "fixture": "chart-kind",
+      "input": "43768d126b6902bd3b44bc224ed6ea02bccdbc43bfe0c9b290afb80de086510a",
+      "saved": "069c51a58a0844984d8837f85b1dafd314f903f5668a512db311bfb5b748e503",
+      "at": "Sheet1 chart 1 series 1 kind · saved by Office",
+      "operation": "one series becomes a line",
+      "expected": "barChart",
+      "actual": "barChart"
+    },
+    {
+      "fixture": "chart-kind",
+      "input": "43768d126b6902bd3b44bc224ed6ea02bccdbc43bfe0c9b290afb80de086510a",
+      "saved": "069c51a58a0844984d8837f85b1dafd314f903f5668a512db311bfb5b748e503",
+      "at": "Sheet1 chart 1 series 2 kind · saved by Office",
+      "operation": "one series becomes a line",
+      "expected": "lineChart",
+      "actual": "lineChart"
+    },
+    {
+      "fixture": "chart-kind",
+      "input": "43768d126b6902bd3b44bc224ed6ea02bccdbc43bfe0c9b290afb80de086510a",
+      "saved": "069c51a58a0844984d8837f85b1dafd314f903f5668a512db311bfb5b748e503",
+      "at": "Sheet1 chart 1 series 2 name · saved by Office",
+      "operation": "one series becomes a line",
+      "expected": "Ferries",
+      "actual": "Ferries"
+    },
+    {
+      "fixture": "chart-kind",
+      "input": "43768d126b6902bd3b44bc224ed6ea02bccdbc43bfe0c9b290afb80de086510a",
+      "saved": "069c51a58a0844984d8837f85b1dafd314f903f5668a512db311bfb5b748e503",
+      "at": "Sheet1 chart 1 kinds · reopened by us",
+      "operation": "one series becomes a line",
+      "expected": "barChart lineChart",
+      "actual": "barChart lineChart"
+    },
+    {
+      "fixture": "chart-kind",
+      "input": "43768d126b6902bd3b44bc224ed6ea02bccdbc43bfe0c9b290afb80de086510a",
+      "saved": "069c51a58a0844984d8837f85b1dafd314f903f5668a512db311bfb5b748e503",
+      "at": "Sheet1 chart 1 series 1 kind · reopened by us",
+      "operation": "one series becomes a line",
+      "expected": "barChart",
+      "actual": "barChart"
+    },
+    {
+      "fixture": "chart-kind",
+      "input": "43768d126b6902bd3b44bc224ed6ea02bccdbc43bfe0c9b290afb80de086510a",
+      "saved": "069c51a58a0844984d8837f85b1dafd314f903f5668a512db311bfb5b748e503",
+      "at": "Sheet1 chart 1 series 2 kind · reopened by us",
+      "operation": "one series becomes a line",
+      "expected": "lineChart",
+      "actual": "lineChart"
+    },
+    {
+      "fixture": "chart-kind",
+      "input": "43768d126b6902bd3b44bc224ed6ea02bccdbc43bfe0c9b290afb80de086510a",
+      "saved": "069c51a58a0844984d8837f85b1dafd314f903f5668a512db311bfb5b748e503",
+      "at": "Sheet1 chart 1 series 2 name · reopened by us",
+      "operation": "one series becomes a line",
+      "expected": "Ferries",
+      "actual": "Ferries"
+    }
+  ]
+}

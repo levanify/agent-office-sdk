@@ -1,0 +1,14 @@
+{
+  "id": "SH-60",
+  "kind": "native",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Microsoft Excel opens and saves each file, and our reader opens what it saved",
+  "fixture": "fit-and-error-bars",
+  "expected": "23 matched",
+  "actual": "23 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/sh-60-excel-0cfaf871-cases.json",
+  "digest": "a82d5b88ebb3b8778cb1e33f42bfe4261195216a7fbfb7b850dedadcc0d2581e"
+}

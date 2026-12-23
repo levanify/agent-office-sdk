@@ -1,0 +1,14 @@
+{
+  "id": "W06",
+  "kind": "native",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Microsoft Word opens and saves each file, and our reader opens what it saved",
+  "fixture": "contents, index-after-a-move, index-term-on-two-pages, pages-we-know, pages-word-counts, numbered-sections",
+  "expected": "35 matched",
+  "actual": "35 matched",
+  "client": "Microsoft Word 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/w06-word-0cfaf871-cases.json",
+  "digest": "f5d86308dbf63f81af8c8d785ce0d3678b70d782988aea802e64fc05bf3856df"
+}

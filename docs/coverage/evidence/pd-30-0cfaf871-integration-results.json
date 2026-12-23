@@ -1,0 +1,4761 @@
+{
+ "id": "PD-30",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of pdf-markup.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/pdf-markup.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "markup discovery highlight",
+   "surface": "sdk",
+   "expected": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "markup discovery highlight",
+   "surface": "http",
+   "expected": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "markup discovery highlight",
+   "surface": "mcp",
+   "expected": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "markup discovery underline",
+   "surface": "sdk",
+   "expected": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "markup discovery underline",
+   "surface": "http",
+   "expected": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "markup discovery underline",
+   "surface": "mcp",
+   "expected": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "markup discovery strike",
+   "surface": "sdk",
+   "expected": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "markup discovery strike",
+   "surface": "http",
+   "expected": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "markup discovery strike",
+   "surface": "mcp",
+   "expected": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "selected glyphs",
+   "surface": "sdk",
+   "expected": [
+    [
+     56,
+     40,
+     56,
+     52,
+     36,
+     52,
+     36,
+     40
+    ],
+    [
+     56,
+     52,
+     56,
+     64,
+     36,
+     64,
+     36,
+     52
+    ]
+   ],
+   "actual": [
+    [
+     56,
+     40,
+     56,
+     52,
+     36,
+     52,
+     36,
+     40
+    ],
+    [
+     56,
+     52,
+     56,
+     64,
+     36,
+     64,
+     36,
+     52
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "selected glyphs",
+   "surface": "http",
+   "expected": [
+    [
+     56,
+     40,
+     56,
+     52,
+     36,
+     52,
+     36,
+     40
+    ],
+    [
+     56,
+     52,
+     56,
+     64,
+     36,
+     64,
+     36,
+     52
+    ]
+   ],
+   "actual": [
+    [
+     56,
+     40,
+     56,
+     52,
+     36,
+     52,
+     36,
+     40
+    ],
+    [
+     56,
+     52,
+     56,
+     64,
+     36,
+     64,
+     36,
+     52
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "selected glyphs",
+   "surface": "mcp",
+   "expected": [
+    [
+     56,
+     40,
+     56,
+     52,
+     36,
+     52,
+     36,
+     40
+    ],
+    [
+     56,
+     52,
+     56,
+     64,
+     36,
+     64,
+     36,
+     52
+    ]
+   ],
+   "actual": [
+    [
+     56,
+     40,
+     56,
+     52,
+     36,
+     52,
+     36,
+     40
+    ],
+    [
+     56,
+     52,
+     56,
+     64,
+     36,
+     64,
+     36,
+     52
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "guidance",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "guidance",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "guidance",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "no previous marks",
+   "surface": "sdk",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "no previous marks",
+   "surface": "http",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "no previous marks",
+   "surface": "mcp",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "other tenant",
+   "surface": "sdk",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "other tenant",
+   "surface": "http",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "other tenant",
+   "surface": "mcp",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "viewer highlight",
+   "surface": "sdk",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "viewer highlight",
+   "surface": "http",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "viewer highlight",
+   "surface": "mcp",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "viewer underline",
+   "surface": "sdk",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "viewer underline",
+   "surface": "http",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "viewer underline",
+   "surface": "mcp",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "viewer strike",
+   "surface": "sdk",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "viewer strike",
+   "surface": "http",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "viewer strike",
+   "surface": "mcp",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "forged",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "forged",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "forged",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "invalid color",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "invalid color",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "invalid color",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "width",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "width",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "width",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "unknown style",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "unknown style",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "unknown style",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "duplicate glyph",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "duplicate glyph",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "duplicate glyph",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "different revision",
+   "surface": "sdk",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "different revision",
+   "surface": "http",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "different revision",
+   "surface": "mcp",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "unsupported page",
+   "surface": "sdk",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "unsupported page",
+   "surface": "http",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "unsupported page",
+   "surface": "mcp",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "rollback",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "rollback",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "rollback",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "atomic refusal",
+   "surface": "sdk",
+   "expected": [
+    0,
+    []
+   ],
+   "actual": [
+    0,
+    []
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "atomic refusal",
+   "surface": "http",
+   "expected": [
+    0,
+    []
+   ],
+   "actual": [
+    0,
+    []
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "atomic refusal",
+   "surface": "mcp",
+   "expected": [
+    0,
+    []
+   ],
+   "actual": [
+    0,
+    []
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "retry highlight",
+   "surface": "sdk",
+   "expected": [
+    1,
+    true
+   ],
+   "actual": [
+    1,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "retry highlight",
+   "surface": "http",
+   "expected": [
+    1,
+    true
+   ],
+   "actual": [
+    1,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "retry highlight",
+   "surface": "mcp",
+   "expected": [
+    1,
+    true
+   ],
+   "actual": [
+    1,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "summary highlight",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "summary highlight",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "summary highlight",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "viewer highlight geometry",
+   "surface": "sdk",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "viewer highlight geometry",
+   "surface": "http",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "viewer highlight geometry",
+   "surface": "mcp",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "stale highlight",
+   "surface": "sdk",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "stale highlight",
+   "surface": "http",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "stale highlight",
+   "surface": "mcp",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "retry underline",
+   "surface": "sdk",
+   "expected": [
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "retry underline",
+   "surface": "http",
+   "expected": [
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "retry underline",
+   "surface": "mcp",
+   "expected": [
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "summary underline",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "summary underline",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "summary underline",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "viewer underline geometry",
+   "surface": "sdk",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    },
+    {
+     "kind": "underline",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#125E21",
+     "thickness": 1
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "underline",
+     "color": "#125E21",
+     "thickness": 1,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "viewer underline geometry",
+   "surface": "http",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    },
+    {
+     "kind": "underline",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#125E21",
+     "thickness": 1
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "underline",
+     "color": "#125E21",
+     "thickness": 1,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "viewer underline geometry",
+   "surface": "mcp",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    },
+    {
+     "kind": "underline",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#125E21",
+     "thickness": 1
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "underline",
+     "color": "#125E21",
+     "thickness": 1,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "stale underline",
+   "surface": "sdk",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "stale underline",
+   "surface": "http",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "stale underline",
+   "surface": "mcp",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "retry strike",
+   "surface": "sdk",
+   "expected": [
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "retry strike",
+   "surface": "http",
+   "expected": [
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "retry strike",
+   "surface": "mcp",
+   "expected": [
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "summary strike",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "summary strike",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "summary strike",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "viewer strike geometry",
+   "surface": "sdk",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    },
+    {
+     "kind": "underline",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#125E21",
+     "thickness": 1
+    },
+    {
+     "kind": "strike",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#A9130D",
+     "thickness": 1.5
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "underline",
+     "color": "#125E21",
+     "thickness": 1,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "strike",
+     "color": "#A9130D",
+     "thickness": 1.5,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "viewer strike geometry",
+   "surface": "http",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    },
+    {
+     "kind": "underline",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#125E21",
+     "thickness": 1
+    },
+    {
+     "kind": "strike",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#A9130D",
+     "thickness": 1.5
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "underline",
+     "color": "#125E21",
+     "thickness": 1,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "strike",
+     "color": "#A9130D",
+     "thickness": 1.5,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "viewer strike geometry",
+   "surface": "mcp",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    },
+    {
+     "kind": "underline",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#125E21",
+     "thickness": 1
+    },
+    {
+     "kind": "strike",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#A9130D",
+     "thickness": 1.5
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "underline",
+     "color": "#125E21",
+     "thickness": 1,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "strike",
+     "color": "#A9130D",
+     "thickness": 1.5,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "stale strike",
+   "surface": "sdk",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "stale strike",
+   "surface": "http",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "stale strike",
+   "surface": "mcp",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "cursor",
+   "surface": "sdk",
+   "expected": [
+    {
+     "kind": "underline",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#125E21",
+     "thickness": 1
+    },
+    {
+     "kind": "strike",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#A9130D",
+     "thickness": 1.5
+    }
+   ],
+   "actual": [
+    {
+     "kind": "underline",
+     "color": "#125E21",
+     "thickness": 1,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "strike",
+     "color": "#A9130D",
+     "thickness": 1.5,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "cursor",
+   "surface": "http",
+   "expected": [
+    {
+     "kind": "underline",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#125E21",
+     "thickness": 1
+    },
+    {
+     "kind": "strike",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#A9130D",
+     "thickness": 1.5
+    }
+   ],
+   "actual": [
+    {
+     "kind": "underline",
+     "color": "#125E21",
+     "thickness": 1,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "strike",
+     "color": "#A9130D",
+     "thickness": 1.5,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "cursor",
+   "surface": "mcp",
+   "expected": [
+    {
+     "kind": "underline",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#125E21",
+     "thickness": 1
+    },
+    {
+     "kind": "strike",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#A9130D",
+     "thickness": 1.5
+    }
+   ],
+   "actual": [
+    {
+     "kind": "underline",
+     "color": "#125E21",
+     "thickness": 1,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "strike",
+     "color": "#A9130D",
+     "thickness": 1.5,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "separate comparison",
+   "surface": "sdk",
+   "expected": [
+    "highlight",
+    "strike",
+    "underline"
+   ],
+   "actual": [
+    "highlight",
+    "strike",
+    "underline"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "separate comparison",
+   "surface": "http",
+   "expected": [
+    "highlight",
+    "strike",
+    "underline"
+   ],
+   "actual": [
+    "highlight",
+    "strike",
+    "underline"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "separate comparison",
+   "surface": "mcp",
+   "expected": [
+    "highlight",
+    "strike",
+    "underline"
+   ],
+   "actual": [
+    "highlight",
+    "strike",
+    "underline"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "restart",
+   "surface": "sdk",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    },
+    {
+     "kind": "underline",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#125E21",
+     "thickness": 1
+    },
+    {
+     "kind": "strike",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#A9130D",
+     "thickness": 1.5
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "underline",
+     "color": "#125E21",
+     "thickness": 1,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "strike",
+     "color": "#A9130D",
+     "thickness": 1.5,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "restart",
+   "surface": "http",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    },
+    {
+     "kind": "underline",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#125E21",
+     "thickness": 1
+    },
+    {
+     "kind": "strike",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#A9130D",
+     "thickness": 1.5
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "underline",
+     "color": "#125E21",
+     "thickness": 1,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "strike",
+     "color": "#A9130D",
+     "thickness": 1.5,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "restart",
+   "surface": "mcp",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    },
+    {
+     "kind": "underline",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#125E21",
+     "thickness": 1
+    },
+    {
+     "kind": "strike",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#A9130D",
+     "thickness": 1.5
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "underline",
+     "color": "#125E21",
+     "thickness": 1,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "strike",
+     "color": "#A9130D",
+     "thickness": 1.5,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "appearance streams",
+   "surface": "sdk",
+   "expected": [
+    true,
+    true,
+    true,
+    3,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "appearance streams",
+   "surface": "http",
+   "expected": [
+    true,
+    true,
+    true,
+    3,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "appearance streams",
+   "surface": "mcp",
+   "expected": [
+    true,
+    true,
+    true,
+    3,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "source glyphs intact",
+   "surface": "sdk",
+   "expected": [
+    [
+     56,
+     40,
+     56,
+     52,
+     36,
+     52,
+     36,
+     40
+    ],
+    [
+     56,
+     52,
+     56,
+     64,
+     36,
+     64,
+     36,
+     52
+    ]
+   ],
+   "actual": [
+    [
+     56,
+     40,
+     56,
+     52,
+     36,
+     52,
+     36,
+     40
+    ],
+    [
+     56,
+     52,
+     56,
+     64,
+     36,
+     64,
+     36,
+     52
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "source glyphs intact",
+   "surface": "http",
+   "expected": [
+    [
+     56,
+     40,
+     56,
+     52,
+     36,
+     52,
+     36,
+     40
+    ],
+    [
+     56,
+     52,
+     56,
+     64,
+     36,
+     64,
+     36,
+     52
+    ]
+   ],
+   "actual": [
+    [
+     56,
+     40,
+     56,
+     52,
+     36,
+     52,
+     36,
+     40
+    ],
+    [
+     56,
+     52,
+     56,
+     64,
+     36,
+     64,
+     36,
+     52
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "source glyphs intact",
+   "surface": "mcp",
+   "expected": [
+    [
+     56,
+     40,
+     56,
+     52,
+     36,
+     52,
+     36,
+     40
+    ],
+    [
+     56,
+     52,
+     56,
+     64,
+     36,
+     64,
+     36,
+     52
+    ]
+   ],
+   "actual": [
+    [
+     56,
+     40,
+     56,
+     52,
+     36,
+     52,
+     36,
+     40
+    ],
+    [
+     56,
+     52,
+     56,
+     64,
+     36,
+     64,
+     36,
+     52
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "undo 2",
+   "surface": "sdk",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    },
+    {
+     "kind": "underline",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#125E21",
+     "thickness": 1
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "underline",
+     "color": "#125E21",
+     "thickness": 1,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "undo 2",
+   "surface": "http",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    },
+    {
+     "kind": "underline",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#125E21",
+     "thickness": 1
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "underline",
+     "color": "#125E21",
+     "thickness": 1,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "undo 2",
+   "surface": "mcp",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    },
+    {
+     "kind": "underline",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#125E21",
+     "thickness": 1
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "underline",
+     "color": "#125E21",
+     "thickness": 1,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "redo 2",
+   "surface": "sdk",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    },
+    {
+     "kind": "underline",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#125E21",
+     "thickness": 1
+    },
+    {
+     "kind": "strike",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#A9130D",
+     "thickness": 1.5
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "underline",
+     "color": "#125E21",
+     "thickness": 1,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "strike",
+     "color": "#A9130D",
+     "thickness": 1.5,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "redo 2",
+   "surface": "http",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    },
+    {
+     "kind": "underline",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#125E21",
+     "thickness": 1
+    },
+    {
+     "kind": "strike",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#A9130D",
+     "thickness": 1.5
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "underline",
+     "color": "#125E21",
+     "thickness": 1,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "strike",
+     "color": "#A9130D",
+     "thickness": 1.5,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "redo 2",
+   "surface": "mcp",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    },
+    {
+     "kind": "underline",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#125E21",
+     "thickness": 1
+    },
+    {
+     "kind": "strike",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#A9130D",
+     "thickness": 1.5
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "underline",
+     "color": "#125E21",
+     "thickness": 1,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "strike",
+     "color": "#A9130D",
+     "thickness": 1.5,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "undo 1",
+   "surface": "sdk",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "undo 1",
+   "surface": "http",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "undo 1",
+   "surface": "mcp",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "redo 1",
+   "surface": "sdk",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    },
+    {
+     "kind": "underline",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#125E21",
+     "thickness": 1
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "underline",
+     "color": "#125E21",
+     "thickness": 1,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "redo 1",
+   "surface": "http",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    },
+    {
+     "kind": "underline",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#125E21",
+     "thickness": 1
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "underline",
+     "color": "#125E21",
+     "thickness": 1,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "redo 1",
+   "surface": "mcp",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    },
+    {
+     "kind": "underline",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#125E21",
+     "thickness": 1
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    },
+    {
+     "kind": "underline",
+     "color": "#125E21",
+     "thickness": 1,
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "undo 0",
+   "surface": "sdk",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "undo 0",
+   "surface": "http",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "undo 0",
+   "surface": "mcp",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "redo 0",
+   "surface": "sdk",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "redo 0",
+   "surface": "http",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "redo 0",
+   "surface": "mcp",
+   "expected": [
+    {
+     "kind": "highlight",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ],
+     "color": "#FFFF00"
+    }
+   ],
+   "actual": [
+    {
+     "kind": "highlight",
+     "color": "#FFFF00",
+     "quads": [
+      [
+       56,
+       40,
+       56,
+       52,
+       36,
+       52,
+       36,
+       40
+      ],
+      [
+       56,
+       52,
+       56,
+       64,
+       36,
+       64,
+       36,
+       52
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "original",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "original",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-markup.test.ts",
+   "title": "L09 checks markup permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+   "operation": "original",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  }
+ ]
+}

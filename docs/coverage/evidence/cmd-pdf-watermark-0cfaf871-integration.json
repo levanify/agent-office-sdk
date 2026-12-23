@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-WATERMARK",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of watermark.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/watermark.test.ts",
+  "scope": "26 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "78 matched",
+  "actual": "78 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-watermark-0cfaf871-integration-results.json",
+  "digest": "b7c90a697aa5a5f15f7aedd902ceb321a0af15b6582ad1d68ef7681f797405a1"
+}

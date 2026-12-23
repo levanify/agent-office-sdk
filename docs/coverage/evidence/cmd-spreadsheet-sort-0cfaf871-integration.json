@@ -1,0 +1,14 @@
+{
+  "id": "CMD-SPREADSHEET-SORT",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of order-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/order-clients.test.ts",
+  "scope": "37 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "111 matched",
+  "actual": "111 matched",
+  "path": "docs/coverage/evidence/cmd-spreadsheet-sort-0cfaf871-integration-results.json",
+  "digest": "7ddf6af3cb8711660a048f2bf0da79ac1ec36a65a7b587bcf85e848275371f1e"
+}

@@ -1,0 +1,1647 @@
+{
+ "id": "RT-24",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of record-gantt.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/record-gantt.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "task count",
+   "expected": [
+    3,
+    3,
+    13
+   ],
+   "actual": [
+    3,
+    3,
+    13
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "task count",
+   "expected": [
+    3,
+    3,
+    13
+   ],
+   "actual": [
+    3,
+    3,
+    13
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "task count",
+   "expected": [
+    3,
+    3,
+    13
+   ],
+   "actual": [
+    3,
+    3,
+    13
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "clipped",
+   "expected": [
+    [
+     "A",
+     0,
+     0,
+     2,
+     "2024-02-28",
+     "2024-03-01"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ]
+   ],
+   "actual": [
+    [
+     "A",
+     0,
+     0,
+     2,
+     "2024-02-28",
+     "2024-03-01"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "clipped",
+   "expected": [
+    [
+     "A",
+     0,
+     0,
+     2,
+     "2024-02-28",
+     "2024-03-01"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ]
+   ],
+   "actual": [
+    [
+     "A",
+     0,
+     0,
+     2,
+     "2024-02-28",
+     "2024-03-01"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "clipped",
+   "expected": [
+    [
+     "A",
+     0,
+     0,
+     2,
+     "2024-02-28",
+     "2024-03-01"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ]
+   ],
+   "actual": [
+    [
+     "A",
+     0,
+     0,
+     2,
+     "2024-02-28",
+     "2024-03-01"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "third task",
+   "expected": [
+    [
+     "C",
+     2,
+     2,
+     1,
+     "2024-03-02",
+     "2024-03-02"
+    ]
+   ],
+   "actual": [
+    [
+     "C",
+     2,
+     2,
+     1,
+     "2024-03-02",
+     "2024-03-02"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "third task",
+   "expected": [
+    [
+     "C",
+     2,
+     2,
+     1,
+     "2024-03-02",
+     "2024-03-02"
+    ]
+   ],
+   "actual": [
+    [
+     "C",
+     2,
+     2,
+     1,
+     "2024-03-02",
+     "2024-03-02"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "third task",
+   "expected": [
+    [
+     "C",
+     2,
+     2,
+     1,
+     "2024-03-02",
+     "2024-03-02"
+    ]
+   ],
+   "actual": [
+    [
+     "C",
+     2,
+     2,
+     1,
+     "2024-03-02",
+     "2024-03-02"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "view only",
+   "expected": [
+    2,
+    true,
+    true
+   ],
+   "actual": [
+    2,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "view only",
+   "expected": [
+    2,
+    true,
+    true
+   ],
+   "actual": [
+    2,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "view only",
+   "expected": [
+    2,
+    true,
+    true
+   ],
+   "actual": [
+    2,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "cursor caller",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "cursor caller",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "cursor caller",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "cursor scale",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "cursor scale",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "cursor scale",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "foreign tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "foreign tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "foreign tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "hidden date",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "hidden date",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "hidden date",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "ordered",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "ordered",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "ordered",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "single row",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "single row",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "single row",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "viewer resize",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "viewer resize",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "viewer resize",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "unknown row",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "unknown row",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "unknown row",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "reversed",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "reversed",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "reversed",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "unknown date",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "unknown date",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "unknown date",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "not gantt",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "not gantt",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "not gantt",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "move and resize",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "move and resize",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "move and resize",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "scale week",
+   "expected": [
+    [
+     "A",
+     0,
+     0,
+     2,
+     "2024-02-28",
+     "2024-03-01"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ]
+   ],
+   "actual": [
+    [
+     "A",
+     0,
+     0,
+     2,
+     "2024-02-28",
+     "2024-03-01"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "scale week",
+   "expected": [
+    [
+     "A",
+     0,
+     0,
+     2,
+     "2024-02-28",
+     "2024-03-01"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ]
+   ],
+   "actual": [
+    [
+     "A",
+     0,
+     0,
+     2,
+     "2024-02-28",
+     "2024-03-01"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "scale week",
+   "expected": [
+    [
+     "A",
+     0,
+     0,
+     2,
+     "2024-02-28",
+     "2024-03-01"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ]
+   ],
+   "actual": [
+    [
+     "A",
+     0,
+     0,
+     2,
+     "2024-02-28",
+     "2024-03-01"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "scale month",
+   "expected": [
+    [
+     "A",
+     0,
+     0,
+     2,
+     "2024-02-28",
+     "2024-03-01"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ]
+   ],
+   "actual": [
+    [
+     "A",
+     0,
+     0,
+     2,
+     "2024-02-28",
+     "2024-03-01"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "scale month",
+   "expected": [
+    [
+     "A",
+     0,
+     0,
+     2,
+     "2024-02-28",
+     "2024-03-01"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ]
+   ],
+   "actual": [
+    [
+     "A",
+     0,
+     0,
+     2,
+     "2024-02-28",
+     "2024-03-01"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "scale month",
+   "expected": [
+    [
+     "A",
+     0,
+     0,
+     2,
+     "2024-02-28",
+     "2024-03-01"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ]
+   ],
+   "actual": [
+    [
+     "A",
+     0,
+     0,
+     2,
+     "2024-02-28",
+     "2024-03-01"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "same dates",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "same dates",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "same dates",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "both edges",
+   "expected": [
+    [
+     "f_2",
+     "2024-02-29"
+    ],
+    [
+     "f_3",
+     "2024-03-03"
+    ]
+   ],
+   "actual": [
+    [
+     "f_2",
+     "2024-02-29"
+    ],
+    [
+     "f_3",
+     "2024-03-03"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "both edges",
+   "expected": [
+    [
+     "f_2",
+     "2024-02-29"
+    ],
+    [
+     "f_3",
+     "2024-03-03"
+    ]
+   ],
+   "actual": [
+    [
+     "f_2",
+     "2024-02-29"
+    ],
+    [
+     "f_3",
+     "2024-03-03"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "both edges",
+   "expected": [
+    [
+     "f_2",
+     "2024-02-29"
+    ],
+    [
+     "f_3",
+     "2024-03-03"
+    ]
+   ],
+   "actual": [
+    [
+     "f_2",
+     "2024-02-29"
+    ],
+    [
+     "f_3",
+     "2024-03-03"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "only finish",
+   "expected": [
+    [
+     "f_3",
+     "2024-03-03",
+     true
+    ]
+   ],
+   "actual": [
+    [
+     "f_3",
+     "2024-03-03",
+     true
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "only finish",
+   "expected": [
+    [
+     "f_3",
+     "2024-03-03",
+     true
+    ]
+   ],
+   "actual": [
+    [
+     "f_3",
+     "2024-03-03",
+     true
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "only finish",
+   "expected": [
+    [
+     "f_3",
+     "2024-03-03",
+     true
+    ]
+   ],
+   "actual": [
+    [
+     "f_3",
+     "2024-03-03",
+     true
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "private read",
+   "expected": [
+    true,
+    2,
+    true
+   ],
+   "actual": [
+    true,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "private read",
+   "expected": [
+    true,
+    2,
+    true
+   ],
+   "actual": [
+    true,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "private read",
+   "expected": [
+    true,
+    2,
+    true
+   ],
+   "actual": [
+    true,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "viewer write",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "viewer write",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "viewer write",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "retry",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "retry",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "retry",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "stale resize",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "stale resize",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "stale resize",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "stale cursor",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "stale cursor",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "stale cursor",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "longer task",
+   "expected": [
+    [
+     "A",
+     0,
+     0,
+     4,
+     "2024-02-28",
+     "2024-03-03"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ],
+    [
+     "C",
+     2,
+     2,
+     1,
+     "2024-03-02",
+     "2024-03-02"
+    ]
+   ],
+   "actual": [
+    [
+     "A",
+     0,
+     0,
+     4,
+     "2024-02-28",
+     "2024-03-03"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ],
+    [
+     "C",
+     2,
+     2,
+     1,
+     "2024-03-02",
+     "2024-03-02"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "longer task",
+   "expected": [
+    [
+     "A",
+     0,
+     0,
+     4,
+     "2024-02-28",
+     "2024-03-03"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ],
+    [
+     "C",
+     2,
+     2,
+     1,
+     "2024-03-02",
+     "2024-03-02"
+    ]
+   ],
+   "actual": [
+    [
+     "A",
+     0,
+     0,
+     4,
+     "2024-02-28",
+     "2024-03-03"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ],
+    [
+     "C",
+     2,
+     2,
+     1,
+     "2024-03-02",
+     "2024-03-02"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "longer task",
+   "expected": [
+    [
+     "A",
+     0,
+     0,
+     4,
+     "2024-02-28",
+     "2024-03-03"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ],
+    [
+     "C",
+     2,
+     2,
+     1,
+     "2024-03-02",
+     "2024-03-02"
+    ]
+   ],
+   "actual": [
+    [
+     "A",
+     0,
+     0,
+     4,
+     "2024-02-28",
+     "2024-03-03"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ],
+    [
+     "C",
+     2,
+     2,
+     1,
+     "2024-03-02",
+     "2024-03-02"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "reopened",
+   "expected": [
+    "A",
+    "2024-02-28",
+    "2024-03-03"
+   ],
+   "actual": [
+    "A",
+    "2024-02-28",
+    "2024-03-03"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "reopened",
+   "expected": [
+    "A",
+    "2024-02-28",
+    "2024-03-03"
+   ],
+   "actual": [
+    "A",
+    "2024-02-28",
+    "2024-03-03"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "reopened",
+   "expected": [
+    "A",
+    "2024-02-28",
+    "2024-03-03"
+   ],
+   "actual": [
+    "A",
+    "2024-02-28",
+    "2024-03-03"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "undo",
+   "expected": [
+    "done",
+    4,
+    true
+   ],
+   "actual": [
+    "done",
+    4,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "undo",
+   "expected": [
+    "done",
+    4,
+    true
+   ],
+   "actual": [
+    "done",
+    4,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "undo",
+   "expected": [
+    "done",
+    4,
+    true
+   ],
+   "actual": [
+    "done",
+    4,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "redo",
+   "expected": [
+    [
+     "A",
+     0,
+     0,
+     4,
+     "2024-02-28",
+     "2024-03-03"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ],
+    [
+     "C",
+     2,
+     2,
+     1,
+     "2024-03-02",
+     "2024-03-02"
+    ]
+   ],
+   "actual": [
+    [
+     "A",
+     0,
+     0,
+     4,
+     "2024-02-28",
+     "2024-03-03"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ],
+    [
+     "C",
+     2,
+     2,
+     1,
+     "2024-03-02",
+     "2024-03-02"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "redo",
+   "expected": [
+    [
+     "A",
+     0,
+     0,
+     4,
+     "2024-02-28",
+     "2024-03-03"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ],
+    [
+     "C",
+     2,
+     2,
+     1,
+     "2024-03-02",
+     "2024-03-02"
+    ]
+   ],
+   "actual": [
+    [
+     "A",
+     0,
+     0,
+     4,
+     "2024-02-28",
+     "2024-03-03"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ],
+    [
+     "C",
+     2,
+     2,
+     1,
+     "2024-03-02",
+     "2024-03-02"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "redo",
+   "expected": [
+    [
+     "A",
+     0,
+     0,
+     4,
+     "2024-02-28",
+     "2024-03-03"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ],
+    [
+     "C",
+     2,
+     2,
+     1,
+     "2024-03-02",
+     "2024-03-02"
+    ]
+   ],
+   "actual": [
+    [
+     "A",
+     0,
+     0,
+     4,
+     "2024-02-28",
+     "2024-03-03"
+    ],
+    [
+     "B",
+     1,
+     0,
+     2,
+     "2024-02-29",
+     "2024-03-01"
+    ],
+    [
+     "C",
+     2,
+     2,
+     1,
+     "2024-03-02",
+     "2024-03-02"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T13 resizes a Gantt task and restores its date using the installed SDK [cap:RT-24]",
+   "surface": "sdk",
+   "operation": "incomplete dates",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "http",
+   "operation": "incomplete dates",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-gantt.test.ts",
+   "title": "T16 compares Gantt zooms and date edits on HTTP and MCP [cap:RT-24]",
+   "surface": "mcp",
+   "operation": "incomplete dates",
+   "expected": "invalid",
+   "actual": "invalid"
+  }
+ ]
+}

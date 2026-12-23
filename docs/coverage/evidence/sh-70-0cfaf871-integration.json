@@ -1,0 +1,14 @@
+{
+  "id": "SH-70",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of sheet-policy-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/sheet-policy-clients.test.ts",
+  "scope": "12 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/sh-70-0cfaf871-integration-results.json",
+  "digest": "ffde2d7602754a6c34b22c7e2577cf62f147737fd5cc33805f149e6414e85d64"
+}

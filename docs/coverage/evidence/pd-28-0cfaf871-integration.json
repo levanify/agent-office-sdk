@@ -1,0 +1,14 @@
+{
+  "id": "PD-28",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of bates.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/bates.test.ts",
+  "scope": "25 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "75 matched",
+  "actual": "75 matched",
+  "path": "docs/coverage/evidence/pd-28-0cfaf871-integration-results.json",
+  "digest": "33bebfa75419f2db7c47da213d0e6bd2271f08a947e9b25aca31e384595408e8"
+}

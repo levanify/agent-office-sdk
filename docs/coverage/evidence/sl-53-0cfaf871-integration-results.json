@@ -1,0 +1,579 @@
+{
+ "id": "SL-53",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of preview-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/preview-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 restores deck history with the installed SDK [cap:SL-53]",
+   "operation": "saved order",
+   "surface": "sdk",
+   "expected": [
+    "Income",
+    "Expenses"
+   ],
+   "actual": [
+    "Income",
+    "Expenses"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "saved order",
+   "surface": "http",
+   "expected": [
+    "Income",
+    "Expenses"
+   ],
+   "actual": [
+    "Income",
+    "Expenses"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "saved order",
+   "surface": "mcp",
+   "expected": [
+    "Income",
+    "Expenses"
+   ],
+   "actual": [
+    "Income",
+    "Expenses"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 restores deck history with the installed SDK [cap:SL-53]",
+   "operation": "current order",
+   "surface": "sdk",
+   "expected": [
+    "Expenses",
+    "Income"
+   ],
+   "actual": [
+    "Expenses",
+    "Income"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "current order",
+   "surface": "http",
+   "expected": [
+    "Expenses",
+    "Income"
+   ],
+   "actual": [
+    "Expenses",
+    "Income"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "current order",
+   "surface": "mcp",
+   "expected": [
+    "Expenses",
+    "Income"
+   ],
+   "actual": [
+    "Expenses",
+    "Income"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 restores deck history with the installed SDK [cap:SL-53]",
+   "operation": "viewer preview",
+   "surface": "sdk",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "viewer preview",
+   "surface": "http",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "viewer preview",
+   "surface": "mcp",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 restores deck history with the installed SDK [cap:SL-53]",
+   "operation": "viewer restore",
+   "surface": "sdk",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "viewer restore",
+   "surface": "http",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "viewer restore",
+   "surface": "mcp",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 restores deck history with the installed SDK [cap:SL-53]",
+   "operation": "foreign preview",
+   "surface": "sdk",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "foreign preview",
+   "surface": "http",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "foreign preview",
+   "surface": "mcp",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 restores deck history with the installed SDK [cap:SL-53]",
+   "operation": "foreign restore",
+   "surface": "sdk",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "foreign restore",
+   "surface": "http",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "foreign restore",
+   "surface": "mcp",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 restores deck history with the installed SDK [cap:SL-53]",
+   "operation": "stale preview",
+   "surface": "sdk",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "stale preview",
+   "surface": "http",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "stale preview",
+   "surface": "mcp",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 restores deck history with the installed SDK [cap:SL-53]",
+   "operation": "future revision",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "future revision",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "future revision",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 restores deck history with the installed SDK [cap:SL-53]",
+   "operation": "unmodified after refusals",
+   "surface": "sdk",
+   "expected": 2,
+   "actual": 2
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "unmodified after refusals",
+   "surface": "http",
+   "expected": 2,
+   "actual": 2
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "unmodified after refusals",
+   "surface": "mcp",
+   "expected": 2,
+   "actual": 2
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 restores deck history with the installed SDK [cap:SL-53]",
+   "operation": "one durable restore",
+   "surface": "sdk",
+   "expected": [
+    3,
+    true,
+    3
+   ],
+   "actual": [
+    3,
+    true,
+    3
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "one durable restore",
+   "surface": "http",
+   "expected": [
+    3,
+    true,
+    3
+   ],
+   "actual": [
+    3,
+    true,
+    3
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "one durable restore",
+   "surface": "mcp",
+   "expected": [
+    3,
+    true,
+    3
+   ],
+   "actual": [
+    3,
+    true,
+    3
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 restores deck history with the installed SDK [cap:SL-53]",
+   "operation": "restored order",
+   "surface": "sdk",
+   "expected": [
+    "Income",
+    "Expenses"
+   ],
+   "actual": [
+    "Income",
+    "Expenses"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "restored order",
+   "surface": "http",
+   "expected": [
+    "Income",
+    "Expenses"
+   ],
+   "actual": [
+    "Income",
+    "Expenses"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "restored order",
+   "surface": "mcp",
+   "expected": [
+    "Income",
+    "Expenses"
+   ],
+   "actual": [
+    "Income",
+    "Expenses"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 restores deck history with the installed SDK [cap:SL-53]",
+   "operation": "restored speaker notes",
+   "surface": "sdk",
+   "expected": [
+    "Gross revenue"
+   ],
+   "actual": [
+    "Gross revenue"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "restored speaker notes",
+   "surface": "http",
+   "expected": [
+    "Gross revenue"
+   ],
+   "actual": [
+    "Gross revenue"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "restored speaker notes",
+   "surface": "mcp",
+   "expected": [
+    "Gross revenue"
+   ],
+   "actual": [
+    "Gross revenue"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 restores deck history with the installed SDK [cap:SL-53]",
+   "operation": "round trip order",
+   "surface": "sdk",
+   "expected": [
+    "Income",
+    "Expenses"
+   ],
+   "actual": [
+    "Income",
+    "Expenses"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "round trip order",
+   "surface": "http",
+   "expected": [
+    "Income",
+    "Expenses"
+   ],
+   "actual": [
+    "Income",
+    "Expenses"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "round trip order",
+   "surface": "mcp",
+   "expected": [
+    "Income",
+    "Expenses"
+   ],
+   "actual": [
+    "Income",
+    "Expenses"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 restores deck history with the installed SDK [cap:SL-53]",
+   "operation": "undo restores intervening order",
+   "surface": "sdk",
+   "expected": [
+    "Expenses",
+    "Income"
+   ],
+   "actual": [
+    "Expenses",
+    "Income"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "undo restores intervening order",
+   "surface": "http",
+   "expected": [
+    "Expenses",
+    "Income"
+   ],
+   "actual": [
+    "Expenses",
+    "Income"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "undo restores intervening order",
+   "surface": "mcp",
+   "expected": [
+    "Expenses",
+    "Income"
+   ],
+   "actual": [
+    "Expenses",
+    "Income"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 restores deck history with the installed SDK [cap:SL-53]",
+   "operation": "redo recovers original order",
+   "surface": "sdk",
+   "expected": [
+    "Income",
+    "Expenses"
+   ],
+   "actual": [
+    "Income",
+    "Expenses"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "redo recovers original order",
+   "surface": "http",
+   "expected": [
+    "Income",
+    "Expenses"
+   ],
+   "actual": [
+    "Income",
+    "Expenses"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "redo recovers original order",
+   "surface": "mcp",
+   "expected": [
+    "Income",
+    "Expenses"
+   ],
+   "actual": [
+    "Income",
+    "Expenses"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 restores deck history with the installed SDK [cap:SL-53]",
+   "operation": "reopened restore",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "reopened restore",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "reopened restore",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 restores deck history with the installed SDK [cap:SL-53]",
+   "operation": "reopened intervening revision",
+   "surface": "sdk",
+   "expected": [
+    "Expenses",
+    "Income"
+   ],
+   "actual": [
+    "Expenses",
+    "Income"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "reopened intervening revision",
+   "surface": "http",
+   "expected": [
+    "Expenses",
+    "Income"
+   ],
+   "actual": [
+    "Expenses",
+    "Income"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/preview-clients.test.ts",
+   "title": "E07 P05 compares deck recovery and history rights on HTTP and MCP [cap:SL-53]",
+   "operation": "reopened intervening revision",
+   "surface": "mcp",
+   "expected": [
+    "Expenses",
+    "Income"
+   ],
+   "actual": [
+    "Expenses",
+    "Income"
+   ]
+  }
+ ]
+}

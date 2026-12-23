@@ -1,0 +1,168 @@
+{
+  "id": "S08",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "hidden-and-grouped",
+      "input": "506d3aea1256fa1b127840d71ef07676dda097316329fc12cfbb0faa87cb4e2a",
+      "saved": "48473323b3790cf9d4999600fe8c3585cfd0351fba0352da84fa6a5401c4eb67",
+      "at": "Sheet1 row 2 hidden · saved by Office",
+      "operation": "a row and a column are hidden, rows are grouped at two levels and one is made taller",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "hidden-and-grouped",
+      "input": "506d3aea1256fa1b127840d71ef07676dda097316329fc12cfbb0faa87cb4e2a",
+      "saved": "48473323b3790cf9d4999600fe8c3585cfd0351fba0352da84fa6a5401c4eb67",
+      "at": "Sheet1 row 1 hidden · saved by Office",
+      "operation": "a row and a column are hidden, rows are grouped at two levels and one is made taller",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "hidden-and-grouped",
+      "input": "506d3aea1256fa1b127840d71ef07676dda097316329fc12cfbb0faa87cb4e2a",
+      "saved": "48473323b3790cf9d4999600fe8c3585cfd0351fba0352da84fa6a5401c4eb67",
+      "at": "Sheet1 row 3 level · saved by Office",
+      "operation": "a row and a column are hidden, rows are grouped at two levels and one is made taller",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "hidden-and-grouped",
+      "input": "506d3aea1256fa1b127840d71ef07676dda097316329fc12cfbb0faa87cb4e2a",
+      "saved": "48473323b3790cf9d4999600fe8c3585cfd0351fba0352da84fa6a5401c4eb67",
+      "at": "Sheet1 row 4 level · saved by Office",
+      "operation": "a row and a column are hidden, rows are grouped at two levels and one is made taller",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "hidden-and-grouped",
+      "input": "506d3aea1256fa1b127840d71ef07676dda097316329fc12cfbb0faa87cb4e2a",
+      "saved": "48473323b3790cf9d4999600fe8c3585cfd0351fba0352da84fa6a5401c4eb67",
+      "at": "Sheet1 row 5 height · saved by Office",
+      "operation": "a row and a column are hidden, rows are grouped at two levels and one is made taller",
+      "expected": 40,
+      "actual": 40
+    },
+    {
+      "fixture": "hidden-and-grouped",
+      "input": "506d3aea1256fa1b127840d71ef07676dda097316329fc12cfbb0faa87cb4e2a",
+      "saved": "48473323b3790cf9d4999600fe8c3585cfd0351fba0352da84fa6a5401c4eb67",
+      "at": "Sheet1 column C hidden · saved by Office",
+      "operation": "a row and a column are hidden, rows are grouped at two levels and one is made taller",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "hidden-and-grouped",
+      "input": "506d3aea1256fa1b127840d71ef07676dda097316329fc12cfbb0faa87cb4e2a",
+      "saved": "48473323b3790cf9d4999600fe8c3585cfd0351fba0352da84fa6a5401c4eb67",
+      "at": "Sheet1!A6 value · saved by Office",
+      "operation": "a row and a column are hidden, rows are grouped at two levels and one is made taller",
+      "expected": 15,
+      "actual": 15
+    },
+    {
+      "fixture": "hidden-and-grouped",
+      "input": "506d3aea1256fa1b127840d71ef07676dda097316329fc12cfbb0faa87cb4e2a",
+      "saved": "48473323b3790cf9d4999600fe8c3585cfd0351fba0352da84fa6a5401c4eb67",
+      "at": "Sheet1!B6 value · saved by Office",
+      "operation": "a row and a column are hidden, rows are grouped at two levels and one is made taller",
+      "expected": 13,
+      "actual": 13
+    },
+    {
+      "fixture": "hidden-and-grouped",
+      "input": "506d3aea1256fa1b127840d71ef07676dda097316329fc12cfbb0faa87cb4e2a",
+      "saved": "48473323b3790cf9d4999600fe8c3585cfd0351fba0352da84fa6a5401c4eb67",
+      "at": "Sheet1!C6 value · saved by Office",
+      "operation": "a row and a column are hidden, rows are grouped at two levels and one is made taller",
+      "expected": 15,
+      "actual": 15
+    },
+    {
+      "fixture": "hidden-and-grouped",
+      "input": "506d3aea1256fa1b127840d71ef07676dda097316329fc12cfbb0faa87cb4e2a",
+      "saved": "48473323b3790cf9d4999600fe8c3585cfd0351fba0352da84fa6a5401c4eb67",
+      "at": "Sheet1 row 2 hidden · reopened by us",
+      "operation": "a row and a column are hidden, rows are grouped at two levels and one is made taller",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "hidden-and-grouped",
+      "input": "506d3aea1256fa1b127840d71ef07676dda097316329fc12cfbb0faa87cb4e2a",
+      "saved": "48473323b3790cf9d4999600fe8c3585cfd0351fba0352da84fa6a5401c4eb67",
+      "at": "Sheet1 row 1 hidden · reopened by us",
+      "operation": "a row and a column are hidden, rows are grouped at two levels and one is made taller",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "hidden-and-grouped",
+      "input": "506d3aea1256fa1b127840d71ef07676dda097316329fc12cfbb0faa87cb4e2a",
+      "saved": "48473323b3790cf9d4999600fe8c3585cfd0351fba0352da84fa6a5401c4eb67",
+      "at": "Sheet1 row 3 level · reopened by us",
+      "operation": "a row and a column are hidden, rows are grouped at two levels and one is made taller",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "hidden-and-grouped",
+      "input": "506d3aea1256fa1b127840d71ef07676dda097316329fc12cfbb0faa87cb4e2a",
+      "saved": "48473323b3790cf9d4999600fe8c3585cfd0351fba0352da84fa6a5401c4eb67",
+      "at": "Sheet1 row 4 level · reopened by us",
+      "operation": "a row and a column are hidden, rows are grouped at two levels and one is made taller",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "hidden-and-grouped",
+      "input": "506d3aea1256fa1b127840d71ef07676dda097316329fc12cfbb0faa87cb4e2a",
+      "saved": "48473323b3790cf9d4999600fe8c3585cfd0351fba0352da84fa6a5401c4eb67",
+      "at": "Sheet1 row 5 height · reopened by us",
+      "operation": "a row and a column are hidden, rows are grouped at two levels and one is made taller",
+      "expected": 40,
+      "actual": 40
+    },
+    {
+      "fixture": "hidden-and-grouped",
+      "input": "506d3aea1256fa1b127840d71ef07676dda097316329fc12cfbb0faa87cb4e2a",
+      "saved": "48473323b3790cf9d4999600fe8c3585cfd0351fba0352da84fa6a5401c4eb67",
+      "at": "Sheet1 column C hidden · reopened by us",
+      "operation": "a row and a column are hidden, rows are grouped at two levels and one is made taller",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "hidden-and-grouped",
+      "input": "506d3aea1256fa1b127840d71ef07676dda097316329fc12cfbb0faa87cb4e2a",
+      "saved": "48473323b3790cf9d4999600fe8c3585cfd0351fba0352da84fa6a5401c4eb67",
+      "at": "Sheet1!A6 value · reopened by us",
+      "operation": "a row and a column are hidden, rows are grouped at two levels and one is made taller",
+      "expected": 15,
+      "actual": 15
+    },
+    {
+      "fixture": "hidden-and-grouped",
+      "input": "506d3aea1256fa1b127840d71ef07676dda097316329fc12cfbb0faa87cb4e2a",
+      "saved": "48473323b3790cf9d4999600fe8c3585cfd0351fba0352da84fa6a5401c4eb67",
+      "at": "Sheet1!B6 value · reopened by us",
+      "operation": "a row and a column are hidden, rows are grouped at two levels and one is made taller",
+      "expected": 13,
+      "actual": 13
+    },
+    {
+      "fixture": "hidden-and-grouped",
+      "input": "506d3aea1256fa1b127840d71ef07676dda097316329fc12cfbb0faa87cb4e2a",
+      "saved": "48473323b3790cf9d4999600fe8c3585cfd0351fba0352da84fa6a5401c4eb67",
+      "at": "Sheet1!C6 value · reopened by us",
+      "operation": "a row and a column are hidden, rows are grouped at two levels and one is made taller",
+      "expected": 15,
+      "actual": 15
+    }
+  ]
+}

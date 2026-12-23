@@ -1,0 +1,96 @@
+{
+  "id": "S23",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "special-pastes",
+      "input": "febb53e0e5c1654b75e759c533ae3b0e69bf248eea467ff32dcb5c9c5acb0ed8",
+      "saved": "8d27f47e77faa1831cb516190160dcfecc9bcfa917b100dd66fc8e1ea360399c",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "a cell is multiplied, blanks are skipped and a formula becomes its value",
+      "expected": 1000,
+      "actual": 1000
+    },
+    {
+      "fixture": "special-pastes",
+      "input": "febb53e0e5c1654b75e759c533ae3b0e69bf248eea467ff32dcb5c9c5acb0ed8",
+      "saved": "8d27f47e77faa1831cb516190160dcfecc9bcfa917b100dd66fc8e1ea360399c",
+      "at": "Sheet1!C1 value · saved by Office",
+      "operation": "a cell is multiplied, blanks are skipped and a formula becomes its value",
+      "expected": 1000,
+      "actual": 1000
+    },
+    {
+      "fixture": "special-pastes",
+      "input": "febb53e0e5c1654b75e759c533ae3b0e69bf248eea467ff32dcb5c9c5acb0ed8",
+      "saved": "8d27f47e77faa1831cb516190160dcfecc9bcfa917b100dd66fc8e1ea360399c",
+      "at": "Sheet1!C2 value · saved by Office",
+      "operation": "a cell is multiplied, blanks are skipped and a formula becomes its value",
+      "expected": 8,
+      "actual": 8
+    },
+    {
+      "fixture": "special-pastes",
+      "input": "febb53e0e5c1654b75e759c533ae3b0e69bf248eea467ff32dcb5c9c5acb0ed8",
+      "saved": "8d27f47e77faa1831cb516190160dcfecc9bcfa917b100dd66fc8e1ea360399c",
+      "at": "Sheet1!C3 value · saved by Office",
+      "operation": "a cell is multiplied, blanks are skipped and a formula becomes its value",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "special-pastes",
+      "input": "febb53e0e5c1654b75e759c533ae3b0e69bf248eea467ff32dcb5c9c5acb0ed8",
+      "saved": "8d27f47e77faa1831cb516190160dcfecc9bcfa917b100dd66fc8e1ea360399c",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "a cell is multiplied, blanks are skipped and a formula becomes its value",
+      "expected": 1002,
+      "actual": 1002
+    },
+    {
+      "fixture": "special-pastes",
+      "input": "febb53e0e5c1654b75e759c533ae3b0e69bf248eea467ff32dcb5c9c5acb0ed8",
+      "saved": "8d27f47e77faa1831cb516190160dcfecc9bcfa917b100dd66fc8e1ea360399c",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "a cell is multiplied, blanks are skipped and a formula becomes its value",
+      "expected": 1000,
+      "actual": 1000
+    },
+    {
+      "fixture": "special-pastes",
+      "input": "febb53e0e5c1654b75e759c533ae3b0e69bf248eea467ff32dcb5c9c5acb0ed8",
+      "saved": "8d27f47e77faa1831cb516190160dcfecc9bcfa917b100dd66fc8e1ea360399c",
+      "at": "Sheet1!C1 value · reopened by us",
+      "operation": "a cell is multiplied, blanks are skipped and a formula becomes its value",
+      "expected": 1000,
+      "actual": 1000
+    },
+    {
+      "fixture": "special-pastes",
+      "input": "febb53e0e5c1654b75e759c533ae3b0e69bf248eea467ff32dcb5c9c5acb0ed8",
+      "saved": "8d27f47e77faa1831cb516190160dcfecc9bcfa917b100dd66fc8e1ea360399c",
+      "at": "Sheet1!C2 value · reopened by us",
+      "operation": "a cell is multiplied, blanks are skipped and a formula becomes its value",
+      "expected": 8,
+      "actual": 8
+    },
+    {
+      "fixture": "special-pastes",
+      "input": "febb53e0e5c1654b75e759c533ae3b0e69bf248eea467ff32dcb5c9c5acb0ed8",
+      "saved": "8d27f47e77faa1831cb516190160dcfecc9bcfa917b100dd66fc8e1ea360399c",
+      "at": "Sheet1!C3 value · reopened by us",
+      "operation": "a cell is multiplied, blanks are skipped and a formula becomes its value",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "special-pastes",
+      "input": "febb53e0e5c1654b75e759c533ae3b0e69bf248eea467ff32dcb5c9c5acb0ed8",
+      "saved": "8d27f47e77faa1831cb516190160dcfecc9bcfa917b100dd66fc8e1ea360399c",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "a cell is multiplied, blanks are skipped and a formula becomes its value",
+      "expected": 1002,
+      "actual": 1002
+    }
+  ]
+}

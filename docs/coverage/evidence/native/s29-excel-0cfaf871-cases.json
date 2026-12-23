@@ -1,0 +1,69 @@
+{
+  "id": "S29",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "merged",
+      "input": "c1966ee57b22292e2d9fe999f24d78fbce9d39d168800802c402795d447c5ffa",
+      "saved": "ff444cea378fba0f75f7f586dfc7c4e27f57c0c76606f56f8157b15dba9d2552",
+      "at": "Sheet1 merged · saved by Office",
+      "operation": "a heading is merged over three cells",
+      "expected": "A1:C1",
+      "actual": "A1:C1"
+    },
+    {
+      "fixture": "merged",
+      "input": "c1966ee57b22292e2d9fe999f24d78fbce9d39d168800802c402795d447c5ffa",
+      "saved": "ff444cea378fba0f75f7f586dfc7c4e27f57c0c76606f56f8157b15dba9d2552",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "a heading is merged over three cells",
+      "expected": "Plan",
+      "actual": "Plan"
+    },
+    {
+      "fixture": "merged",
+      "input": "c1966ee57b22292e2d9fe999f24d78fbce9d39d168800802c402795d447c5ffa",
+      "saved": "ff444cea378fba0f75f7f586dfc7c4e27f57c0c76606f56f8157b15dba9d2552",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "a heading is merged over three cells",
+      "expected": "Plan!",
+      "actual": "Plan!"
+    },
+    {
+      "fixture": "merged",
+      "input": "c1966ee57b22292e2d9fe999f24d78fbce9d39d168800802c402795d447c5ffa",
+      "saved": "ff444cea378fba0f75f7f586dfc7c4e27f57c0c76606f56f8157b15dba9d2552",
+      "at": "Sheet1 merged · reopened by us",
+      "operation": "a heading is merged over three cells",
+      "expected": "A1:C1",
+      "actual": "A1:C1"
+    },
+    {
+      "fixture": "merged",
+      "input": "c1966ee57b22292e2d9fe999f24d78fbce9d39d168800802c402795d447c5ffa",
+      "saved": "ff444cea378fba0f75f7f586dfc7c4e27f57c0c76606f56f8157b15dba9d2552",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "a heading is merged over three cells",
+      "expected": "Plan",
+      "actual": "Plan"
+    },
+    {
+      "fixture": "merged",
+      "input": "c1966ee57b22292e2d9fe999f24d78fbce9d39d168800802c402795d447c5ffa",
+      "saved": "ff444cea378fba0f75f7f586dfc7c4e27f57c0c76606f56f8157b15dba9d2552",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "a heading is merged over three cells",
+      "expected": "Plan!",
+      "actual": "Plan!"
+    },
+    {
+      "fixture": "merged",
+      "input": "c1966ee57b22292e2d9fe999f24d78fbce9d39d168800802c402795d447c5ffa",
+      "saved": "ff444cea378fba0f75f7f586dfc7c4e27f57c0c76606f56f8157b15dba9d2552",
+      "at": "Sheet1!A1 shown · on screen in Office",
+      "operation": "a heading is merged over three cells",
+      "expected": "Plan",
+      "actual": "Plan"
+    }
+  ]
+}

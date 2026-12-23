@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-RESIZE-LANE",
+  "kind": "integration",
+  "build": "dc8b9fabf28c42154c7b8b815c6b2e16bb707848",
+  "run": "Bun test run of board-lanes.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/board-lanes.test.ts",
+  "scope": "12 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/cmd-board-resize-lane-dc8b9fab-integration-results.json",
+  "digest": "e5e5b648ded8395d8015a668e7896de9c459bbbd831295c3afcdcdcd2be34b86"
+}

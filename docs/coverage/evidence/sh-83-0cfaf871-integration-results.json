@@ -1,0 +1,717 @@
+{
+ "id": "SH-83",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of worksheet-report-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/worksheet-report-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results through the installed SDK [cap:SH-83]",
+   "surface": "sdk",
+   "operation": "viewer denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "http",
+   "operation": "viewer denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "mcp",
+   "operation": "viewer denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results through the installed SDK [cap:SH-83]",
+   "surface": "sdk",
+   "operation": "commenter denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "http",
+   "operation": "commenter denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "mcp",
+   "operation": "commenter denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results through the installed SDK [cap:SH-83]",
+   "surface": "sdk",
+   "operation": "read-only delegation denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "http",
+   "operation": "read-only delegation denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "mcp",
+   "operation": "read-only delegation denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results through the installed SDK [cap:SH-83]",
+   "surface": "sdk",
+   "operation": "outside file",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "http",
+   "operation": "outside file",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "mcp",
+   "operation": "outside file",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results through the installed SDK [cap:SH-83]",
+   "surface": "sdk",
+   "operation": "discover input and calculation",
+   "expected": [
+    "allowed",
+    "allowed"
+   ],
+   "actual": [
+    "allowed",
+    "allowed"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "http",
+   "operation": "discover input and calculation",
+   "expected": [
+    "allowed",
+    "allowed"
+   ],
+   "actual": [
+    "allowed",
+    "allowed"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "mcp",
+   "operation": "discover input and calculation",
+   "expected": [
+    "allowed",
+    "allowed"
+   ],
+   "actual": [
+    "allowed",
+    "allowed"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results through the installed SDK [cap:SH-83]",
+   "surface": "sdk",
+   "operation": "duplicate resolved destination",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "http",
+   "operation": "duplicate resolved destination",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "mcp",
+   "operation": "duplicate resolved destination",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results through the installed SDK [cap:SH-83]",
+   "surface": "sdk",
+   "operation": "private result",
+   "expected": [
+    17,
+    5,
+    12
+   ],
+   "actual": [
+    17,
+    5,
+    12
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "http",
+   "operation": "private result",
+   "expected": [
+    17,
+    5,
+    12
+   ],
+   "actual": [
+    17,
+    5,
+    12
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "mcp",
+   "operation": "private result",
+   "expected": [
+    17,
+    5,
+    12
+   ],
+   "actual": [
+    17,
+    5,
+    12
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results through the installed SDK [cap:SH-83]",
+   "surface": "sdk",
+   "operation": "repeat preview",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "http",
+   "operation": "repeat preview",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "mcp",
+   "operation": "repeat preview",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results through the installed SDK [cap:SH-83]",
+   "surface": "sdk",
+   "operation": "unpublished",
+   "expected": [
+    [
+     10,
+     4,
+     6
+    ],
+    1
+   ],
+   "actual": [
+    [
+     10,
+     4,
+     6
+    ],
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "http",
+   "operation": "unpublished",
+   "expected": [
+    [
+     10,
+     4,
+     6
+    ],
+    1
+   ],
+   "actual": [
+    [
+     10,
+     4,
+     6
+    ],
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "mcp",
+   "operation": "unpublished",
+   "expected": [
+    [
+     10,
+     4,
+     6
+    ],
+    1
+   ],
+   "actual": [
+    [
+     10,
+     4,
+     6
+    ],
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results through the installed SDK [cap:SH-83]",
+   "surface": "sdk",
+   "operation": "discard private preview",
+   "expected": [
+    "closed",
+    [
+     10,
+     4,
+     6
+    ],
+    1
+   ],
+   "actual": [
+    "closed",
+    [
+     10,
+     4,
+     6
+    ],
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "http",
+   "operation": "discard private preview",
+   "expected": [
+    "closed",
+    [
+     10,
+     4,
+     6
+    ],
+    1
+   ],
+   "actual": [
+    "closed",
+    [
+     10,
+     4,
+     6
+    ],
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "mcp",
+   "operation": "discard private preview",
+   "expected": [
+    "closed",
+    [
+     10,
+     4,
+     6
+    ],
+    1
+   ],
+   "actual": [
+    "closed",
+    [
+     10,
+     4,
+     6
+    ],
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results through the installed SDK [cap:SH-83]",
+   "surface": "sdk",
+   "operation": "reject stale at submit",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "http",
+   "operation": "reject stale at submit",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "mcp",
+   "operation": "reject stale at submit",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results through the installed SDK [cap:SH-83]",
+   "surface": "sdk",
+   "operation": "reject stale at preparation",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "http",
+   "operation": "reject stale at preparation",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "mcp",
+   "operation": "reject stale at preparation",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results through the installed SDK [cap:SH-83]",
+   "surface": "sdk",
+   "operation": "restricted second input",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "http",
+   "operation": "restricted second input",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "mcp",
+   "operation": "restricted second input",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results through the installed SDK [cap:SH-83]",
+   "surface": "sdk",
+   "operation": "no partial first input",
+   "expected": [
+    10,
+    4,
+    6
+   ],
+   "actual": [
+    10,
+    4,
+    6
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "http",
+   "operation": "no partial first input",
+   "expected": [
+    10,
+    4,
+    6
+   ],
+   "actual": [
+    10,
+    4,
+    6
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "mcp",
+   "operation": "no partial first input",
+   "expected": [
+    10,
+    4,
+    6
+   ],
+   "actual": [
+    10,
+    4,
+    6
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results through the installed SDK [cap:SH-83]",
+   "surface": "sdk",
+   "operation": "one version on retry",
+   "expected": [
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "http",
+   "operation": "one version on retry",
+   "expected": [
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "mcp",
+   "operation": "one version on retry",
+   "expected": [
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results through the installed SDK [cap:SH-83]",
+   "surface": "sdk",
+   "operation": "recalculated report",
+   "expected": [
+    17,
+    5,
+    12
+   ],
+   "actual": [
+    17,
+    5,
+    12
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "http",
+   "operation": "recalculated report",
+   "expected": [
+    17,
+    5,
+    12
+   ],
+   "actual": [
+    17,
+    5,
+    12
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "mcp",
+   "operation": "recalculated report",
+   "expected": [
+    17,
+    5,
+    12
+   ],
+   "actual": [
+    17,
+    5,
+    12
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results through the installed SDK [cap:SH-83]",
+   "surface": "sdk",
+   "operation": "attributed once",
+   "expected": [
+    1,
+    true,
+    true
+   ],
+   "actual": [
+    1,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "http",
+   "operation": "attributed once",
+   "expected": [
+    1,
+    true,
+    true
+   ],
+   "actual": [
+    1,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "mcp",
+   "operation": "attributed once",
+   "expected": [
+    1,
+    true,
+    true
+   ],
+   "actual": [
+    1,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results through the installed SDK [cap:SH-83]",
+   "surface": "sdk",
+   "operation": "undo restores report",
+   "expected": [
+    10,
+    4,
+    6
+   ],
+   "actual": [
+    10,
+    4,
+    6
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "http",
+   "operation": "undo restores report",
+   "expected": [
+    10,
+    4,
+    6
+   ],
+   "actual": [
+    10,
+    4,
+    6
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "mcp",
+   "operation": "undo restores report",
+   "expected": [
+    10,
+    4,
+    6
+   ],
+   "actual": [
+    10,
+    4,
+    6
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results through the installed SDK [cap:SH-83]",
+   "surface": "sdk",
+   "operation": "revoked after prepare",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "http",
+   "operation": "revoked after prepare",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-report-clients.test.ts",
+   "title": "T12 M01 compares authorized report previews and results over HTTP and MCP [cap:SH-83]",
+   "surface": "mcp",
+   "operation": "revoked after prepare",
+   "expected": "not_found",
+   "actual": "not_found"
+  }
+ ]
+}

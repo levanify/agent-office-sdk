@@ -1,0 +1,123 @@
+{
+  "id": "SL-12",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "numbered-steps",
+      "input": "1629fc5a33e656d2b57b742a7cbfa809490b46b90ec6dd5dda93ad605267c1fd",
+      "saved": "572ee5e41a1cbaab88f20d50f3a4ba63db89b44dd943f25bfccee9b9618fc691",
+      "at": "Slide 1/Steps words · saved by Office",
+      "operation": "a numbered list starts at 4, two items go one level down with letters, and the last item moves up. PowerPoint counts again",
+      "expected": "Plan\nSail\nBuild\nHull\nDeck",
+      "actual": "Plan\nSail\nBuild\nHull\nDeck"
+    },
+    {
+      "fixture": "numbered-steps",
+      "input": "1629fc5a33e656d2b57b742a7cbfa809490b46b90ec6dd5dda93ad605267c1fd",
+      "saved": "572ee5e41a1cbaab88f20d50f3a4ba63db89b44dd943f25bfccee9b9618fc691",
+      "at": "Slide 1/Steps paragraph 2 numbers · saved by Office",
+      "operation": "a numbered list starts at 4, two items go one level down with letters, and the last item moves up. PowerPoint counts again",
+      "expected": "arabicPeriod from 4",
+      "actual": "arabicPeriod from 4"
+    },
+    {
+      "fixture": "numbered-steps",
+      "input": "1629fc5a33e656d2b57b742a7cbfa809490b46b90ec6dd5dda93ad605267c1fd",
+      "saved": "572ee5e41a1cbaab88f20d50f3a4ba63db89b44dd943f25bfccee9b9618fc691",
+      "at": "Slide 1/Steps paragraph 3 level · saved by Office",
+      "operation": "a numbered list starts at 4, two items go one level down with letters, and the last item moves up. PowerPoint counts again",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "numbered-steps",
+      "input": "1629fc5a33e656d2b57b742a7cbfa809490b46b90ec6dd5dda93ad605267c1fd",
+      "saved": "572ee5e41a1cbaab88f20d50f3a4ba63db89b44dd943f25bfccee9b9618fc691",
+      "at": "Slide 1/Steps paragraph 4 level · saved by Office",
+      "operation": "a numbered list starts at 4, two items go one level down with letters, and the last item moves up. PowerPoint counts again",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "numbered-steps",
+      "input": "1629fc5a33e656d2b57b742a7cbfa809490b46b90ec6dd5dda93ad605267c1fd",
+      "saved": "572ee5e41a1cbaab88f20d50f3a4ba63db89b44dd943f25bfccee9b9618fc691",
+      "at": "Slide 1/Steps paragraph 5 level · saved by Office",
+      "operation": "a numbered list starts at 4, two items go one level down with letters, and the last item moves up. PowerPoint counts again",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "numbered-steps",
+      "input": "1629fc5a33e656d2b57b742a7cbfa809490b46b90ec6dd5dda93ad605267c1fd",
+      "saved": "572ee5e41a1cbaab88f20d50f3a4ba63db89b44dd943f25bfccee9b9618fc691",
+      "at": "Slide 1/Steps paragraph 5 numbers · saved by Office",
+      "operation": "a numbered list starts at 4, two items go one level down with letters, and the last item moves up. PowerPoint counts again",
+      "expected": "alphaLcParenR from 1",
+      "actual": "alphaLcParenR from 1"
+    },
+    {
+      "fixture": "numbered-steps",
+      "input": "1629fc5a33e656d2b57b742a7cbfa809490b46b90ec6dd5dda93ad605267c1fd",
+      "saved": "572ee5e41a1cbaab88f20d50f3a4ba63db89b44dd943f25bfccee9b9618fc691",
+      "at": "Slide 1/Steps words · reopened by us",
+      "operation": "a numbered list starts at 4, two items go one level down with letters, and the last item moves up. PowerPoint counts again",
+      "expected": "Plan\nSail\nBuild\nHull\nDeck",
+      "actual": "Plan\nSail\nBuild\nHull\nDeck"
+    },
+    {
+      "fixture": "numbered-steps",
+      "input": "1629fc5a33e656d2b57b742a7cbfa809490b46b90ec6dd5dda93ad605267c1fd",
+      "saved": "572ee5e41a1cbaab88f20d50f3a4ba63db89b44dd943f25bfccee9b9618fc691",
+      "at": "Slide 1/Steps paragraph 2 numbers · reopened by us",
+      "operation": "a numbered list starts at 4, two items go one level down with letters, and the last item moves up. PowerPoint counts again",
+      "expected": "arabicPeriod from 4",
+      "actual": "arabicPeriod from 4"
+    },
+    {
+      "fixture": "numbered-steps",
+      "input": "1629fc5a33e656d2b57b742a7cbfa809490b46b90ec6dd5dda93ad605267c1fd",
+      "saved": "572ee5e41a1cbaab88f20d50f3a4ba63db89b44dd943f25bfccee9b9618fc691",
+      "at": "Slide 1/Steps paragraph 3 level · reopened by us",
+      "operation": "a numbered list starts at 4, two items go one level down with letters, and the last item moves up. PowerPoint counts again",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "numbered-steps",
+      "input": "1629fc5a33e656d2b57b742a7cbfa809490b46b90ec6dd5dda93ad605267c1fd",
+      "saved": "572ee5e41a1cbaab88f20d50f3a4ba63db89b44dd943f25bfccee9b9618fc691",
+      "at": "Slide 1/Steps paragraph 4 level · reopened by us",
+      "operation": "a numbered list starts at 4, two items go one level down with letters, and the last item moves up. PowerPoint counts again",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "numbered-steps",
+      "input": "1629fc5a33e656d2b57b742a7cbfa809490b46b90ec6dd5dda93ad605267c1fd",
+      "saved": "572ee5e41a1cbaab88f20d50f3a4ba63db89b44dd943f25bfccee9b9618fc691",
+      "at": "Slide 1/Steps paragraph 5 level · reopened by us",
+      "operation": "a numbered list starts at 4, two items go one level down with letters, and the last item moves up. PowerPoint counts again",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "numbered-steps",
+      "input": "1629fc5a33e656d2b57b742a7cbfa809490b46b90ec6dd5dda93ad605267c1fd",
+      "saved": "572ee5e41a1cbaab88f20d50f3a4ba63db89b44dd943f25bfccee9b9618fc691",
+      "at": "Slide 1/Steps paragraph 5 numbers · reopened by us",
+      "operation": "a numbered list starts at 4, two items go one level down with letters, and the last item moves up. PowerPoint counts again",
+      "expected": "alphaLcParenR from 1",
+      "actual": "alphaLcParenR from 1"
+    },
+    {
+      "fixture": "numbered-steps",
+      "input": "1629fc5a33e656d2b57b742a7cbfa809490b46b90ec6dd5dda93ad605267c1fd",
+      "saved": "572ee5e41a1cbaab88f20d50f3a4ba63db89b44dd943f25bfccee9b9618fc691",
+      "at": "page 1 says 4. Plan 5. Sail 6. Build a) Hull b) Deck · in the PDF from Office",
+      "operation": "a numbered list starts at 4, two items go one level down with letters, and the last item moves up. PowerPoint counts again",
+      "expected": true,
+      "actual": true
+    }
+  ]
+}

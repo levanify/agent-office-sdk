@@ -1,0 +1,1545 @@
+{
+ "id": "CMD-BOARD-ARRANGE-FRAMES",
+ "build": "dc8b9fabf28c42154c7b8b815c6b2e16bb707848",
+ "run": "Bun test run of board-align.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/board-align.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T13 A02 arranges a rotated Board group across restart through the installed client [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "sdk",
+   "operation": "styleFrame discovery",
+   "expected": [
+    "board.styleFrame",
+    "allowed",
+    true,
+    "denied"
+   ],
+   "actual": [
+    "board.styleFrame",
+    "allowed",
+    true,
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "http",
+   "operation": "styleFrame discovery",
+   "expected": [
+    "board.styleFrame",
+    "allowed",
+    true,
+    "denied"
+   ],
+   "actual": [
+    "board.styleFrame",
+    "allowed",
+    true,
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "mcp",
+   "operation": "styleFrame discovery",
+   "expected": [
+    "board.styleFrame",
+    "allowed",
+    true,
+    "denied"
+   ],
+   "actual": [
+    "board.styleFrame",
+    "allowed",
+    true,
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T13 A02 arranges a rotated Board group across restart through the installed client [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "sdk",
+   "operation": "styleFrame tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "http",
+   "operation": "styleFrame tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "mcp",
+   "operation": "styleFrame tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T13 A02 arranges a rotated Board group across restart through the installed client [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "sdk",
+   "operation": "styleFrame viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "http",
+   "operation": "styleFrame viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "mcp",
+   "operation": "styleFrame viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T13 A02 arranges a rotated Board group across restart through the installed client [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "sdk",
+   "operation": "styleFrame invalid",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "http",
+   "operation": "styleFrame invalid",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "mcp",
+   "operation": "styleFrame invalid",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T13 A02 arranges a rotated Board group across restart through the installed client [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "sdk",
+   "operation": "styleFrame retry",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "http",
+   "operation": "styleFrame retry",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "mcp",
+   "operation": "styleFrame retry",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T13 A02 arranges a rotated Board group across restart through the installed client [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "sdk",
+   "operation": "styleFrame competing edit",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "http",
+   "operation": "styleFrame competing edit",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "mcp",
+   "operation": "styleFrame competing edit",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T13 A02 arranges a rotated Board group across restart through the installed client [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "sdk",
+   "operation": "styleFrame appearance",
+   "expected": [
+    3,
+    [
+     [
+      0,
+      0,
+      false,
+      0,
+      20
+     ],
+     [
+      10,
+      10,
+      true,
+      -10,
+      40
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    {
+     "preset": "rect",
+     "fill": "#4477aa",
+     "colour": "#ffffff",
+     "degrees": 90,
+     "bold": true,
+     "italic": false,
+     "size": 14
+    }
+   ],
+   "actual": [
+    3,
+    [
+     [
+      0,
+      0,
+      false,
+      0,
+      20
+     ],
+     [
+      10,
+      10,
+      true,
+      -10,
+      40
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    {
+     "preset": "rect",
+     "fill": "#4477aa",
+     "colour": "#ffffff",
+     "size": 14,
+     "degrees": 90,
+     "bold": true,
+     "italic": false
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "http",
+   "operation": "styleFrame appearance",
+   "expected": [
+    3,
+    [
+     [
+      0,
+      0,
+      false,
+      0,
+      20
+     ],
+     [
+      10,
+      10,
+      true,
+      -10,
+      40
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    {
+     "preset": "rect",
+     "fill": "#4477aa",
+     "colour": "#ffffff",
+     "degrees": 90,
+     "bold": true,
+     "italic": false,
+     "size": 14
+    }
+   ],
+   "actual": [
+    3,
+    [
+     [
+      0,
+      0,
+      false,
+      0,
+      20
+     ],
+     [
+      10,
+      10,
+      true,
+      -10,
+      40
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    {
+     "preset": "rect",
+     "fill": "#4477aa",
+     "colour": "#ffffff",
+     "size": 14,
+     "degrees": 90,
+     "bold": true,
+     "italic": false
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "mcp",
+   "operation": "styleFrame appearance",
+   "expected": [
+    3,
+    [
+     [
+      0,
+      0,
+      false,
+      0,
+      20
+     ],
+     [
+      10,
+      10,
+      true,
+      -10,
+      40
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    {
+     "preset": "rect",
+     "fill": "#4477aa",
+     "colour": "#ffffff",
+     "degrees": 90,
+     "bold": true,
+     "italic": false,
+     "size": 14
+    }
+   ],
+   "actual": [
+    3,
+    [
+     [
+      0,
+      0,
+      false,
+      0,
+      20
+     ],
+     [
+      10,
+      10,
+      true,
+      -10,
+      40
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    {
+     "preset": "rect",
+     "fill": "#4477aa",
+     "colour": "#ffffff",
+     "size": 14,
+     "degrees": 90,
+     "bold": true,
+     "italic": false
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T13 A02 arranges a rotated Board group across restart through the installed client [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "sdk",
+   "operation": "arrangeFrames discovery",
+   "expected": [
+    "board.arrangeFrames",
+    "allowed",
+    true,
+    "denied"
+   ],
+   "actual": [
+    "board.arrangeFrames",
+    "allowed",
+    true,
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "http",
+   "operation": "arrangeFrames discovery",
+   "expected": [
+    "board.arrangeFrames",
+    "allowed",
+    true,
+    "denied"
+   ],
+   "actual": [
+    "board.arrangeFrames",
+    "allowed",
+    true,
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "mcp",
+   "operation": "arrangeFrames discovery",
+   "expected": [
+    "board.arrangeFrames",
+    "allowed",
+    true,
+    "denied"
+   ],
+   "actual": [
+    "board.arrangeFrames",
+    "allowed",
+    true,
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T13 A02 arranges a rotated Board group across restart through the installed client [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "sdk",
+   "operation": "arrangeFrames tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "http",
+   "operation": "arrangeFrames tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "mcp",
+   "operation": "arrangeFrames tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T13 A02 arranges a rotated Board group across restart through the installed client [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "sdk",
+   "operation": "arrangeFrames viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "http",
+   "operation": "arrangeFrames viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "mcp",
+   "operation": "arrangeFrames viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T13 A02 arranges a rotated Board group across restart through the installed client [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "sdk",
+   "operation": "arrangeFrames invalid",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "http",
+   "operation": "arrangeFrames invalid",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "mcp",
+   "operation": "arrangeFrames invalid",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T13 A02 arranges a rotated Board group across restart through the installed client [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "sdk",
+   "operation": "arrangeFrames retry",
+   "expected": [
+    4,
+    4,
+    true
+   ],
+   "actual": [
+    4,
+    4,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "http",
+   "operation": "arrangeFrames retry",
+   "expected": [
+    4,
+    4,
+    true
+   ],
+   "actual": [
+    4,
+    4,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "mcp",
+   "operation": "arrangeFrames retry",
+   "expected": [
+    4,
+    4,
+    true
+   ],
+   "actual": [
+    4,
+    4,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T13 A02 arranges a rotated Board group across restart through the installed client [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "sdk",
+   "operation": "arrangeFrames competing edit",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "http",
+   "operation": "arrangeFrames competing edit",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "mcp",
+   "operation": "arrangeFrames competing edit",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T13 A02 arranges a rotated Board group across restart through the installed client [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "sdk",
+   "operation": "arrangeFrames end",
+   "expected": [
+    4,
+    [
+     [
+      80,
+      80,
+      false,
+      80,
+      100
+     ],
+     [
+      90,
+      10,
+      true,
+      70,
+      120
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    {
+     "preset": "rect",
+     "fill": "#4477aa",
+     "colour": "#ffffff",
+     "degrees": 90,
+     "bold": true,
+     "italic": false,
+     "size": 14
+    }
+   ],
+   "actual": [
+    4,
+    [
+     [
+      80,
+      80,
+      false,
+      80,
+      100
+     ],
+     [
+      90,
+      10,
+      true,
+      70,
+      120
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    {
+     "preset": "rect",
+     "fill": "#4477aa",
+     "colour": "#ffffff",
+     "size": 14,
+     "degrees": 90,
+     "bold": true,
+     "italic": false
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "http",
+   "operation": "arrangeFrames end",
+   "expected": [
+    4,
+    [
+     [
+      80,
+      80,
+      false,
+      80,
+      100
+     ],
+     [
+      90,
+      10,
+      true,
+      70,
+      120
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    {
+     "preset": "rect",
+     "fill": "#4477aa",
+     "colour": "#ffffff",
+     "degrees": 90,
+     "bold": true,
+     "italic": false,
+     "size": 14
+    }
+   ],
+   "actual": [
+    4,
+    [
+     [
+      80,
+      80,
+      false,
+      80,
+      100
+     ],
+     [
+      90,
+      10,
+      true,
+      70,
+      120
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    {
+     "preset": "rect",
+     "fill": "#4477aa",
+     "colour": "#ffffff",
+     "size": 14,
+     "degrees": 90,
+     "bold": true,
+     "italic": false
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "mcp",
+   "operation": "arrangeFrames end",
+   "expected": [
+    4,
+    [
+     [
+      80,
+      80,
+      false,
+      80,
+      100
+     ],
+     [
+      90,
+      10,
+      true,
+      70,
+      120
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    {
+     "preset": "rect",
+     "fill": "#4477aa",
+     "colour": "#ffffff",
+     "degrees": 90,
+     "bold": true,
+     "italic": false,
+     "size": 14
+    }
+   ],
+   "actual": [
+    4,
+    [
+     [
+      80,
+      80,
+      false,
+      80,
+      100
+     ],
+     [
+      90,
+      10,
+      true,
+      70,
+      120
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    {
+     "preset": "rect",
+     "fill": "#4477aa",
+     "colour": "#ffffff",
+     "size": 14,
+     "degrees": 90,
+     "bold": true,
+     "italic": false
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T13 A02 arranges a rotated Board group across restart through the installed client [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "sdk",
+   "operation": "arrangeFrames restart",
+   "expected": [
+    4,
+    [
+     [
+      80,
+      80,
+      false,
+      80,
+      100
+     ],
+     [
+      90,
+      10,
+      true,
+      70,
+      120
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    {
+     "preset": "rect",
+     "fill": "#4477aa",
+     "colour": "#ffffff",
+     "degrees": 90,
+     "bold": true,
+     "italic": false,
+     "size": 14
+    }
+   ],
+   "actual": [
+    4,
+    [
+     [
+      80,
+      80,
+      false,
+      80,
+      100
+     ],
+     [
+      90,
+      10,
+      true,
+      70,
+      120
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    {
+     "preset": "rect",
+     "fill": "#4477aa",
+     "colour": "#ffffff",
+     "size": 14,
+     "degrees": 90,
+     "bold": true,
+     "italic": false
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "http",
+   "operation": "arrangeFrames restart",
+   "expected": [
+    4,
+    [
+     [
+      80,
+      80,
+      false,
+      80,
+      100
+     ],
+     [
+      90,
+      10,
+      true,
+      70,
+      120
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    {
+     "preset": "rect",
+     "fill": "#4477aa",
+     "colour": "#ffffff",
+     "degrees": 90,
+     "bold": true,
+     "italic": false,
+     "size": 14
+    }
+   ],
+   "actual": [
+    4,
+    [
+     [
+      80,
+      80,
+      false,
+      80,
+      100
+     ],
+     [
+      90,
+      10,
+      true,
+      70,
+      120
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    {
+     "preset": "rect",
+     "fill": "#4477aa",
+     "colour": "#ffffff",
+     "size": 14,
+     "degrees": 90,
+     "bold": true,
+     "italic": false
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "mcp",
+   "operation": "arrangeFrames restart",
+   "expected": [
+    4,
+    [
+     [
+      80,
+      80,
+      false,
+      80,
+      100
+     ],
+     [
+      90,
+      10,
+      true,
+      70,
+      120
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    {
+     "preset": "rect",
+     "fill": "#4477aa",
+     "colour": "#ffffff",
+     "degrees": 90,
+     "bold": true,
+     "italic": false,
+     "size": 14
+    }
+   ],
+   "actual": [
+    4,
+    [
+     [
+      80,
+      80,
+      false,
+      80,
+      100
+     ],
+     [
+      90,
+      10,
+      true,
+      70,
+      120
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    {
+     "preset": "rect",
+     "fill": "#4477aa",
+     "colour": "#ffffff",
+     "size": 14,
+     "degrees": 90,
+     "bold": true,
+     "italic": false
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T13 A02 arranges a rotated Board group across restart through the installed client [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "sdk",
+   "operation": "arrangeFrames undo",
+   "expected": "done",
+   "actual": "done"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "http",
+   "operation": "arrangeFrames undo",
+   "expected": "done",
+   "actual": "done"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "mcp",
+   "operation": "arrangeFrames undo",
+   "expected": "done",
+   "actual": "done"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T13 A02 arranges a rotated Board group across restart through the installed client [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "sdk",
+   "operation": "arrangeFrames reversed",
+   "expected": [
+    5,
+    [
+     [
+      0,
+      0,
+      false,
+      0,
+      20
+     ],
+     [
+      10,
+      10,
+      true,
+      -10,
+      40
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    {
+     "preset": "rect",
+     "fill": "#4477aa",
+     "colour": "#ffffff",
+     "degrees": 90,
+     "bold": true,
+     "italic": false,
+     "size": 14
+    }
+   ],
+   "actual": [
+    5,
+    [
+     [
+      0,
+      0,
+      false,
+      0,
+      20
+     ],
+     [
+      10,
+      10,
+      true,
+      -10,
+      40
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    {
+     "preset": "rect",
+     "fill": "#4477aa",
+     "colour": "#ffffff",
+     "size": 14,
+     "degrees": 90,
+     "bold": true,
+     "italic": false
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "http",
+   "operation": "arrangeFrames reversed",
+   "expected": [
+    5,
+    [
+     [
+      0,
+      0,
+      false,
+      0,
+      20
+     ],
+     [
+      10,
+      10,
+      true,
+      -10,
+      40
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    {
+     "preset": "rect",
+     "fill": "#4477aa",
+     "colour": "#ffffff",
+     "degrees": 90,
+     "bold": true,
+     "italic": false,
+     "size": 14
+    }
+   ],
+   "actual": [
+    5,
+    [
+     [
+      0,
+      0,
+      false,
+      0,
+      20
+     ],
+     [
+      10,
+      10,
+      true,
+      -10,
+      40
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    {
+     "preset": "rect",
+     "fill": "#4477aa",
+     "colour": "#ffffff",
+     "size": 14,
+     "degrees": 90,
+     "bold": true,
+     "italic": false
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "mcp",
+   "operation": "arrangeFrames reversed",
+   "expected": [
+    5,
+    [
+     [
+      0,
+      0,
+      false,
+      0,
+      20
+     ],
+     [
+      10,
+      10,
+      true,
+      -10,
+      40
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    {
+     "preset": "rect",
+     "fill": "#4477aa",
+     "colour": "#ffffff",
+     "degrees": 90,
+     "bold": true,
+     "italic": false,
+     "size": 14
+    }
+   ],
+   "actual": [
+    5,
+    [
+     [
+      0,
+      0,
+      false,
+      0,
+      20
+     ],
+     [
+      10,
+      10,
+      true,
+      -10,
+      40
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    {
+     "preset": "rect",
+     "fill": "#4477aa",
+     "colour": "#ffffff",
+     "size": 14,
+     "degrees": 90,
+     "bold": true,
+     "italic": false
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T13 A02 arranges a rotated Board group across restart through the installed client [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "sdk",
+   "operation": "styleFrame undo",
+   "expected": "done",
+   "actual": "done"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "http",
+   "operation": "styleFrame undo",
+   "expected": "done",
+   "actual": "done"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "mcp",
+   "operation": "styleFrame undo",
+   "expected": "done",
+   "actual": "done"
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T13 A02 arranges a rotated Board group across restart through the installed client [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "sdk",
+   "operation": "styleFrame original",
+   "expected": [
+    6,
+    [
+     [
+      0,
+      0,
+      false,
+      0,
+      20
+     ],
+     [
+      10,
+      10,
+      true,
+      10,
+      20
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    null
+   ],
+   "actual": [
+    6,
+    [
+     [
+      0,
+      0,
+      false,
+      0,
+      20
+     ],
+     [
+      10,
+      10,
+      true,
+      10,
+      20
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    null
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "http",
+   "operation": "styleFrame original",
+   "expected": [
+    6,
+    [
+     [
+      0,
+      0,
+      false,
+      0,
+      20
+     ],
+     [
+      10,
+      10,
+      true,
+      10,
+      20
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    null
+   ],
+   "actual": [
+    6,
+    [
+     [
+      0,
+      0,
+      false,
+      0,
+      20
+     ],
+     [
+      10,
+      10,
+      true,
+      10,
+      20
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    null
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/board-align.test.ts",
+   "title": "T16 A02 arranges a rotated Board group across restart through HTTP and MCP [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES] [cap:CMD-BOARD-STYLE-FRAME]",
+   "surface": "mcp",
+   "operation": "styleFrame original",
+   "expected": [
+    6,
+    [
+     [
+      0,
+      0,
+      false,
+      0,
+      20
+     ],
+     [
+      10,
+      10,
+      true,
+      10,
+      20
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    null
+   ],
+   "actual": [
+    6,
+    [
+     [
+      0,
+      0,
+      false,
+      0,
+      20
+     ],
+     [
+      10,
+      10,
+      true,
+      10,
+      20
+     ],
+     [
+      100,
+      100,
+      false,
+      100,
+      120
+     ]
+    ],
+    null
+   ]
+  }
+ ]
+}

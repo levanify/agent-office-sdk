@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-STYLE-FRAME",
+  "kind": "integration",
+  "build": "dc8b9fabf28c42154c7b8b815c6b2e16bb707848",
+  "run": "Bun test run of board-align.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/board-align.test.ts",
+  "scope": "19 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "57 matched",
+  "actual": "57 matched",
+  "path": "docs/coverage/evidence/cmd-board-style-frame-dc8b9fab-integration-results.json",
+  "digest": "569c83fb6178b1737041d1b20d94c232b6754708f94405f65d582491f6c05c14"
+}

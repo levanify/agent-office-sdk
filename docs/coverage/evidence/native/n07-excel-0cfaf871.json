@@ -1,0 +1,14 @@
+{
+  "id": "N07",
+  "kind": "native",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Microsoft Excel opens and saves each file, and our reader opens what it saved",
+  "fixture": "conditions, text-that-reads-as-a-number, records-that-read-as-a-number, one-table-of-conditions",
+  "expected": "98 matched",
+  "actual": "98 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/n07-excel-0cfaf871-cases.json",
+  "digest": "6b960230553fdfac47d7043794edd48967e6b6f6eb6d22fc89f221482f80cf0c"
+}

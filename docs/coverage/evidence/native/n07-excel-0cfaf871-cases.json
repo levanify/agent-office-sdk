@@ -1,0 +1,888 @@
+{
+  "id": "N07",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "conditions on numbers and text: COUNTIF(H1:H7,\"5\")",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "conditions on numbers and text: COUNTIF(H1:H7,\"5\")",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "conditions on numbers and text: COUNTIF(H1:H7,5)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "conditions on numbers and text: COUNTIF(H1:H7,5)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A5 value · saved by Office",
+      "operation": "conditions on numbers and text: COUNTIF(H1:H7,\">5\")",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A5 value · reopened by us",
+      "operation": "conditions on numbers and text: COUNTIF(H1:H7,\">5\")",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A7 value · saved by Office",
+      "operation": "conditions on numbers and text: COUNTIF(H1:H7,\"<>5\")",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A7 value · reopened by us",
+      "operation": "conditions on numbers and text: COUNTIF(H1:H7,\"<>5\")",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A9 value · saved by Office",
+      "operation": "conditions on numbers and text: COUNTIF(H1:H7,\"app*\")",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A9 value · reopened by us",
+      "operation": "conditions on numbers and text: COUNTIF(H1:H7,\"app*\")",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A11 value · saved by Office",
+      "operation": "conditions on numbers and text: COUNTIF(H1:H7,\"APPLE\")",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A11 value · reopened by us",
+      "operation": "conditions on numbers and text: COUNTIF(H1:H7,\"APPLE\")",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A13 value · saved by Office",
+      "operation": "conditions on numbers and text: COUNTIF(H1:H7,\"?a\")",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A13 value · reopened by us",
+      "operation": "conditions on numbers and text: COUNTIF(H1:H7,\"?a\")",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A15 value · saved by Office",
+      "operation": "conditions on numbers and text: COUNTIF(H1:H7,\"a~*b\")",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A15 value · reopened by us",
+      "operation": "conditions on numbers and text: COUNTIF(H1:H7,\"a~*b\")",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A17 value · saved by Office",
+      "operation": "conditions on numbers and text: SUMIF(H1:H7,\"5\",I1:I7)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A17 value · reopened by us",
+      "operation": "conditions on numbers and text: SUMIF(H1:H7,\"5\",I1:I7)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A19 value · saved by Office",
+      "operation": "conditions on numbers and text: SUMIF(H1:H7,\">=5\",I1:I7)",
+      "expected": 17,
+      "actual": 17
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A19 value · reopened by us",
+      "operation": "conditions on numbers and text: SUMIF(H1:H7,\">=5\",I1:I7)",
+      "expected": 17,
+      "actual": 17
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A21 value · saved by Office",
+      "operation": "conditions on numbers and text: SUMIFS(I1:I7,H1:H7,\"a*\",I1:I7,\">4\")",
+      "expected": 96,
+      "actual": 96
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A21 value · reopened by us",
+      "operation": "conditions on numbers and text: SUMIFS(I1:I7,H1:H7,\"a*\",I1:I7,\">4\")",
+      "expected": 96,
+      "actual": 96
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A23 value · saved by Office",
+      "operation": "conditions on numbers and text: COUNTIFS(I1:I7,\">1\",I1:I7,\"<=16\")",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A23 value · reopened by us",
+      "operation": "conditions on numbers and text: COUNTIFS(I1:I7,\">1\",I1:I7,\"<=16\")",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A25 value · saved by Office",
+      "operation": "conditions on numbers and text: AVERAGEIF(I1:I7,\">16\")",
+      "expected": 48,
+      "actual": 48
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A25 value · reopened by us",
+      "operation": "conditions on numbers and text: AVERAGEIF(I1:I7,\">16\")",
+      "expected": 48,
+      "actual": 48
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A27 value · saved by Office",
+      "operation": "conditions on numbers and text: MAXIFS(I1:I7,H1:H7,\"app*\")",
+      "expected": 32,
+      "actual": 32
+    },
+    {
+      "fixture": "conditions",
+      "input": "b6173b7b0957009fecfc2a6a507a590fdd56a8dbd55e140165c20d19300d4823",
+      "saved": "b4cdfc8d9f11eeba65971f2bc485714e0342c5b4c0a5acfb9e475ca5ac54f898",
+      "at": "Sheet1!A27 value · reopened by us",
+      "operation": "conditions on numbers and text: MAXIFS(I1:I7,H1:H7,\"app*\")",
+      "expected": 32,
+      "actual": 32
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIF(H1:H11,5,I1:I11)",
+      "expected": 31,
+      "actual": 31
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIF(H1:H11,5,I1:I11)",
+      "expected": 31,
+      "actual": 31
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIF(H1:H11,\"5\",I1:I11)",
+      "expected": 31,
+      "actual": 31
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIF(H1:H11,\"5\",I1:I11)",
+      "expected": 31,
+      "actual": 31
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A5 value · saved by Office",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIF(H1:H11,\"=5\",I1:I11)",
+      "expected": 31,
+      "actual": 31
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A5 value · reopened by us",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIF(H1:H11,\"=5\",I1:I11)",
+      "expected": 31,
+      "actual": 31
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A7 value · saved by Office",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIF(H1:H11,\"<>5\",I1:I11)",
+      "expected": 2046,
+      "actual": 2046
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A7 value · reopened by us",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIF(H1:H11,\"<>5\",I1:I11)",
+      "expected": 2046,
+      "actual": 2046
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A9 value · saved by Office",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIFS(I1:I11,H1:H11,\"<>5\")",
+      "expected": 2046,
+      "actual": 2046
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A9 value · reopened by us",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIFS(I1:I11,H1:H11,\"<>5\")",
+      "expected": 2046,
+      "actual": 2046
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A11 value · saved by Office",
+      "operation": "conditions on text that reads as a number, a date or a truth value: COUNTIFS(H1:H11,\"<>5\")",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A11 value · reopened by us",
+      "operation": "conditions on text that reads as a number, a date or a truth value: COUNTIFS(H1:H11,\"<>5\")",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A13 value · saved by Office",
+      "operation": "conditions on text that reads as a number, a date or a truth value: AVERAGEIF(H1:H11,\"<>5\",I1:I11)",
+      "expected": 204.6,
+      "actual": 204.6
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A13 value · reopened by us",
+      "operation": "conditions on text that reads as a number, a date or a truth value: AVERAGEIF(H1:H11,\"<>5\",I1:I11)",
+      "expected": 204.6,
+      "actual": 204.6
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A15 value · saved by Office",
+      "operation": "conditions on text that reads as a number, a date or a truth value: MAXIFS(I1:I11,H1:H11,\"<>5\")",
+      "expected": 1024,
+      "actual": 1024
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A15 value · reopened by us",
+      "operation": "conditions on text that reads as a number, a date or a truth value: MAXIFS(I1:I11,H1:H11,\"<>5\")",
+      "expected": 1024,
+      "actual": 1024
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A17 value · saved by Office",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIF(H1:H11,\">=5\",I1:I11)",
+      "expected": 289,
+      "actual": 289
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A17 value · reopened by us",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIF(H1:H11,\">=5\",I1:I11)",
+      "expected": 289,
+      "actual": 289
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A19 value · saved by Office",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIF(H1:H11,TRUE,I1:I11)",
+      "expected": 64,
+      "actual": 64
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A19 value · reopened by us",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIF(H1:H11,TRUE,I1:I11)",
+      "expected": 64,
+      "actual": 64
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A21 value · saved by Office",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIF(H1:H11,\"TRUE\",I1:I11)",
+      "expected": 64,
+      "actual": 64
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A21 value · reopened by us",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIF(H1:H11,\"TRUE\",I1:I11)",
+      "expected": 64,
+      "actual": 64
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A23 value · saved by Office",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIF(H1:H11,\"<>TRUE\",I1:I11)",
+      "expected": 1983,
+      "actual": 1983
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A23 value · reopened by us",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIF(H1:H11,\"<>TRUE\",I1:I11)",
+      "expected": 1983,
+      "actual": 1983
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A25 value · saved by Office",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIF(H1:H11,\"2026-12-31\",I1:I11)",
+      "expected": 768,
+      "actual": 768
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A25 value · reopened by us",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIF(H1:H11,\"2026-12-31\",I1:I11)",
+      "expected": 768,
+      "actual": 768
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A27 value · saved by Office",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIF(H1:H11,\"<>2026-12-31\",I1:I11)",
+      "expected": 1791,
+      "actual": 1791
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A27 value · reopened by us",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIF(H1:H11,\"<>2026-12-31\",I1:I11)",
+      "expected": 1791,
+      "actual": 1791
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A29 value · saved by Office",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIF(H1:H11,\"<>\",I1:I11)",
+      "expected": 1023,
+      "actual": 1023
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A29 value · reopened by us",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIF(H1:H11,\"<>\",I1:I11)",
+      "expected": 1023,
+      "actual": 1023
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A31 value · saved by Office",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIF(H1:H11,\"<>5*\",I1:I11)",
+      "expected": 2021,
+      "actual": 2021
+    },
+    {
+      "fixture": "text-that-reads-as-a-number",
+      "input": "265ea6a97eb4a12abbbef00a87f0d9403a6abdcd608f583bbb6b550100c0ee2b",
+      "saved": "7a1b42a14f13e390ae19381f74db7723fb14f952fa1993f8733e39c67d85509a",
+      "at": "Sheet1!A31 value · reopened by us",
+      "operation": "conditions on text that reads as a number, a date or a truth value: SUMIF(H1:H11,\"<>5*\",I1:I11)",
+      "expected": 2021,
+      "actual": 2021
+    },
+    {
+      "fixture": "records-that-read-as-a-number",
+      "input": "9d0facbbcfe3121434c3a4cc04de101273be0574cc7f3beef0cb1d85b58acf4d",
+      "saved": "53aadbb32a8602528c59a1281593026fe533a03693e0d0fe6018762ec2ab162e",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "database functions and lookups on text that reads as a number: DSUM(H1:I9,2,K1:K2)",
+      "expected": 15,
+      "actual": 15
+    },
+    {
+      "fixture": "records-that-read-as-a-number",
+      "input": "9d0facbbcfe3121434c3a4cc04de101273be0574cc7f3beef0cb1d85b58acf4d",
+      "saved": "53aadbb32a8602528c59a1281593026fe533a03693e0d0fe6018762ec2ab162e",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "database functions and lookups on text that reads as a number: DSUM(H1:I9,2,K1:K2)",
+      "expected": 15,
+      "actual": 15
+    },
+    {
+      "fixture": "records-that-read-as-a-number",
+      "input": "9d0facbbcfe3121434c3a4cc04de101273be0574cc7f3beef0cb1d85b58acf4d",
+      "saved": "53aadbb32a8602528c59a1281593026fe533a03693e0d0fe6018762ec2ab162e",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "database functions and lookups on text that reads as a number: DSUM(H1:I9,2,L1:L2)",
+      "expected": 15,
+      "actual": 15
+    },
+    {
+      "fixture": "records-that-read-as-a-number",
+      "input": "9d0facbbcfe3121434c3a4cc04de101273be0574cc7f3beef0cb1d85b58acf4d",
+      "saved": "53aadbb32a8602528c59a1281593026fe533a03693e0d0fe6018762ec2ab162e",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "database functions and lookups on text that reads as a number: DSUM(H1:I9,2,L1:L2)",
+      "expected": 15,
+      "actual": 15
+    },
+    {
+      "fixture": "records-that-read-as-a-number",
+      "input": "9d0facbbcfe3121434c3a4cc04de101273be0574cc7f3beef0cb1d85b58acf4d",
+      "saved": "53aadbb32a8602528c59a1281593026fe533a03693e0d0fe6018762ec2ab162e",
+      "at": "Sheet1!A5 value · saved by Office",
+      "operation": "database functions and lookups on text that reads as a number: DSUM(H1:I9,2,M1:M2)",
+      "expected": 15,
+      "actual": 15
+    },
+    {
+      "fixture": "records-that-read-as-a-number",
+      "input": "9d0facbbcfe3121434c3a4cc04de101273be0574cc7f3beef0cb1d85b58acf4d",
+      "saved": "53aadbb32a8602528c59a1281593026fe533a03693e0d0fe6018762ec2ab162e",
+      "at": "Sheet1!A5 value · reopened by us",
+      "operation": "database functions and lookups on text that reads as a number: DSUM(H1:I9,2,M1:M2)",
+      "expected": 15,
+      "actual": 15
+    },
+    {
+      "fixture": "records-that-read-as-a-number",
+      "input": "9d0facbbcfe3121434c3a4cc04de101273be0574cc7f3beef0cb1d85b58acf4d",
+      "saved": "53aadbb32a8602528c59a1281593026fe533a03693e0d0fe6018762ec2ab162e",
+      "at": "Sheet1!A7 value · saved by Office",
+      "operation": "database functions and lookups on text that reads as a number: DSUM(H1:I9,2,N1:N2)",
+      "expected": 254,
+      "actual": 254
+    },
+    {
+      "fixture": "records-that-read-as-a-number",
+      "input": "9d0facbbcfe3121434c3a4cc04de101273be0574cc7f3beef0cb1d85b58acf4d",
+      "saved": "53aadbb32a8602528c59a1281593026fe533a03693e0d0fe6018762ec2ab162e",
+      "at": "Sheet1!A7 value · reopened by us",
+      "operation": "database functions and lookups on text that reads as a number: DSUM(H1:I9,2,N1:N2)",
+      "expected": 254,
+      "actual": 254
+    },
+    {
+      "fixture": "records-that-read-as-a-number",
+      "input": "9d0facbbcfe3121434c3a4cc04de101273be0574cc7f3beef0cb1d85b58acf4d",
+      "saved": "53aadbb32a8602528c59a1281593026fe533a03693e0d0fe6018762ec2ab162e",
+      "at": "Sheet1!A9 value · saved by Office",
+      "operation": "database functions and lookups on text that reads as a number: DSUM(H1:I9,2,O1:O2)",
+      "expected": 17,
+      "actual": 17
+    },
+    {
+      "fixture": "records-that-read-as-a-number",
+      "input": "9d0facbbcfe3121434c3a4cc04de101273be0574cc7f3beef0cb1d85b58acf4d",
+      "saved": "53aadbb32a8602528c59a1281593026fe533a03693e0d0fe6018762ec2ab162e",
+      "at": "Sheet1!A9 value · reopened by us",
+      "operation": "database functions and lookups on text that reads as a number: DSUM(H1:I9,2,O1:O2)",
+      "expected": 17,
+      "actual": 17
+    },
+    {
+      "fixture": "records-that-read-as-a-number",
+      "input": "9d0facbbcfe3121434c3a4cc04de101273be0574cc7f3beef0cb1d85b58acf4d",
+      "saved": "53aadbb32a8602528c59a1281593026fe533a03693e0d0fe6018762ec2ab162e",
+      "at": "Sheet1!A11 value · saved by Office",
+      "operation": "database functions and lookups on text that reads as a number: DCOUNT(H1:I9,2,N1:N2)",
+      "expected": 7,
+      "actual": 7
+    },
+    {
+      "fixture": "records-that-read-as-a-number",
+      "input": "9d0facbbcfe3121434c3a4cc04de101273be0574cc7f3beef0cb1d85b58acf4d",
+      "saved": "53aadbb32a8602528c59a1281593026fe533a03693e0d0fe6018762ec2ab162e",
+      "at": "Sheet1!A11 value · reopened by us",
+      "operation": "database functions and lookups on text that reads as a number: DCOUNT(H1:I9,2,N1:N2)",
+      "expected": 7,
+      "actual": 7
+    },
+    {
+      "fixture": "records-that-read-as-a-number",
+      "input": "9d0facbbcfe3121434c3a4cc04de101273be0574cc7f3beef0cb1d85b58acf4d",
+      "saved": "53aadbb32a8602528c59a1281593026fe533a03693e0d0fe6018762ec2ab162e",
+      "at": "Sheet1!A13 value · saved by Office",
+      "operation": "database functions and lookups on text that reads as a number: AVERAGEIFS(I2:I9,H2:H9,\"<>5\")",
+      "expected": 36.285714285714285,
+      "actual": 36.285714285714285
+    },
+    {
+      "fixture": "records-that-read-as-a-number",
+      "input": "9d0facbbcfe3121434c3a4cc04de101273be0574cc7f3beef0cb1d85b58acf4d",
+      "saved": "53aadbb32a8602528c59a1281593026fe533a03693e0d0fe6018762ec2ab162e",
+      "at": "Sheet1!A13 value · reopened by us",
+      "operation": "database functions and lookups on text that reads as a number: AVERAGEIFS(I2:I9,H2:H9,\"<>5\")",
+      "expected": 36.285714285714285,
+      "actual": 36.285714285714285
+    },
+    {
+      "fixture": "records-that-read-as-a-number",
+      "input": "9d0facbbcfe3121434c3a4cc04de101273be0574cc7f3beef0cb1d85b58acf4d",
+      "saved": "53aadbb32a8602528c59a1281593026fe533a03693e0d0fe6018762ec2ab162e",
+      "at": "Sheet1!A15 value · saved by Office",
+      "operation": "database functions and lookups on text that reads as a number: MINIFS(I2:I9,H2:H9,\"<>5\")",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "records-that-read-as-a-number",
+      "input": "9d0facbbcfe3121434c3a4cc04de101273be0574cc7f3beef0cb1d85b58acf4d",
+      "saved": "53aadbb32a8602528c59a1281593026fe533a03693e0d0fe6018762ec2ab162e",
+      "at": "Sheet1!A15 value · reopened by us",
+      "operation": "database functions and lookups on text that reads as a number: MINIFS(I2:I9,H2:H9,\"<>5\")",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "records-that-read-as-a-number",
+      "input": "9d0facbbcfe3121434c3a4cc04de101273be0574cc7f3beef0cb1d85b58acf4d",
+      "saved": "53aadbb32a8602528c59a1281593026fe533a03693e0d0fe6018762ec2ab162e",
+      "at": "Sheet1!A17 value · saved by Office",
+      "operation": "database functions and lookups on text that reads as a number: MATCH(5,H3:H9,0)",
+      "expected": "#N/A",
+      "actual": "#N/A"
+    },
+    {
+      "fixture": "records-that-read-as-a-number",
+      "input": "9d0facbbcfe3121434c3a4cc04de101273be0574cc7f3beef0cb1d85b58acf4d",
+      "saved": "53aadbb32a8602528c59a1281593026fe533a03693e0d0fe6018762ec2ab162e",
+      "at": "Sheet1!A17 value · reopened by us",
+      "operation": "database functions and lookups on text that reads as a number: MATCH(5,H3:H9,0)",
+      "expected": "#N/A",
+      "actual": "#N/A"
+    },
+    {
+      "fixture": "records-that-read-as-a-number",
+      "input": "9d0facbbcfe3121434c3a4cc04de101273be0574cc7f3beef0cb1d85b58acf4d",
+      "saved": "53aadbb32a8602528c59a1281593026fe533a03693e0d0fe6018762ec2ab162e",
+      "at": "Sheet1!A19 value · saved by Office",
+      "operation": "database functions and lookups on text that reads as a number: MATCH(\"5\",H2:H9,0)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "records-that-read-as-a-number",
+      "input": "9d0facbbcfe3121434c3a4cc04de101273be0574cc7f3beef0cb1d85b58acf4d",
+      "saved": "53aadbb32a8602528c59a1281593026fe533a03693e0d0fe6018762ec2ab162e",
+      "at": "Sheet1!A19 value · reopened by us",
+      "operation": "database functions and lookups on text that reads as a number: MATCH(\"5\",H2:H9,0)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "one-table-of-conditions",
+      "input": "713969fbffa043a5bc5e2d5bf183abbe63b23924bc62ca97d005d49afedab7c8",
+      "saved": "36aeca0c177e491f22d3d77ffa13dff5d07d10e776c4a7f7f145f114def02d40",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "nine conditions on one short table: SUMIF(H1:H6,5,I1:I6)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "one-table-of-conditions",
+      "input": "713969fbffa043a5bc5e2d5bf183abbe63b23924bc62ca97d005d49afedab7c8",
+      "saved": "36aeca0c177e491f22d3d77ffa13dff5d07d10e776c4a7f7f145f114def02d40",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "nine conditions on one short table: SUMIF(H1:H6,5,I1:I6)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "one-table-of-conditions",
+      "input": "713969fbffa043a5bc5e2d5bf183abbe63b23924bc62ca97d005d49afedab7c8",
+      "saved": "36aeca0c177e491f22d3d77ffa13dff5d07d10e776c4a7f7f145f114def02d40",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "nine conditions on one short table: SUMIF(H1:H6,\"5\",I1:I6)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "one-table-of-conditions",
+      "input": "713969fbffa043a5bc5e2d5bf183abbe63b23924bc62ca97d005d49afedab7c8",
+      "saved": "36aeca0c177e491f22d3d77ffa13dff5d07d10e776c4a7f7f145f114def02d40",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "nine conditions on one short table: SUMIF(H1:H6,\"5\",I1:I6)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "one-table-of-conditions",
+      "input": "713969fbffa043a5bc5e2d5bf183abbe63b23924bc62ca97d005d49afedab7c8",
+      "saved": "36aeca0c177e491f22d3d77ffa13dff5d07d10e776c4a7f7f145f114def02d40",
+      "at": "Sheet1!A5 value · saved by Office",
+      "operation": "nine conditions on one short table: SUMIF(H1:H6,\">4\",I1:I6)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "one-table-of-conditions",
+      "input": "713969fbffa043a5bc5e2d5bf183abbe63b23924bc62ca97d005d49afedab7c8",
+      "saved": "36aeca0c177e491f22d3d77ffa13dff5d07d10e776c4a7f7f145f114def02d40",
+      "at": "Sheet1!A5 value · reopened by us",
+      "operation": "nine conditions on one short table: SUMIF(H1:H6,\">4\",I1:I6)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "one-table-of-conditions",
+      "input": "713969fbffa043a5bc5e2d5bf183abbe63b23924bc62ca97d005d49afedab7c8",
+      "saved": "36aeca0c177e491f22d3d77ffa13dff5d07d10e776c4a7f7f145f114def02d40",
+      "at": "Sheet1!A7 value · saved by Office",
+      "operation": "nine conditions on one short table: SUMIF(H1:H6,\"<>\",I1:I6)",
+      "expected": 55,
+      "actual": 55
+    },
+    {
+      "fixture": "one-table-of-conditions",
+      "input": "713969fbffa043a5bc5e2d5bf183abbe63b23924bc62ca97d005d49afedab7c8",
+      "saved": "36aeca0c177e491f22d3d77ffa13dff5d07d10e776c4a7f7f145f114def02d40",
+      "at": "Sheet1!A7 value · reopened by us",
+      "operation": "nine conditions on one short table: SUMIF(H1:H6,\"<>\",I1:I6)",
+      "expected": 55,
+      "actual": 55
+    },
+    {
+      "fixture": "one-table-of-conditions",
+      "input": "713969fbffa043a5bc5e2d5bf183abbe63b23924bc62ca97d005d49afedab7c8",
+      "saved": "36aeca0c177e491f22d3d77ffa13dff5d07d10e776c4a7f7f145f114def02d40",
+      "at": "Sheet1!A9 value · saved by Office",
+      "operation": "nine conditions on one short table: SUMIF(H1:H6,\"\",I1:I6)",
+      "expected": 24,
+      "actual": 24
+    },
+    {
+      "fixture": "one-table-of-conditions",
+      "input": "713969fbffa043a5bc5e2d5bf183abbe63b23924bc62ca97d005d49afedab7c8",
+      "saved": "36aeca0c177e491f22d3d77ffa13dff5d07d10e776c4a7f7f145f114def02d40",
+      "at": "Sheet1!A9 value · reopened by us",
+      "operation": "nine conditions on one short table: SUMIF(H1:H6,\"\",I1:I6)",
+      "expected": 24,
+      "actual": 24
+    },
+    {
+      "fixture": "one-table-of-conditions",
+      "input": "713969fbffa043a5bc5e2d5bf183abbe63b23924bc62ca97d005d49afedab7c8",
+      "saved": "36aeca0c177e491f22d3d77ffa13dff5d07d10e776c4a7f7f145f114def02d40",
+      "at": "Sheet1!A11 value · saved by Office",
+      "operation": "nine conditions on one short table: SUMIF(H1:H6,\"f*\",I1:I6)",
+      "expected": 36,
+      "actual": 36
+    },
+    {
+      "fixture": "one-table-of-conditions",
+      "input": "713969fbffa043a5bc5e2d5bf183abbe63b23924bc62ca97d005d49afedab7c8",
+      "saved": "36aeca0c177e491f22d3d77ffa13dff5d07d10e776c4a7f7f145f114def02d40",
+      "at": "Sheet1!A11 value · reopened by us",
+      "operation": "nine conditions on one short table: SUMIF(H1:H6,\"f*\",I1:I6)",
+      "expected": 36,
+      "actual": 36
+    },
+    {
+      "fixture": "one-table-of-conditions",
+      "input": "713969fbffa043a5bc5e2d5bf183abbe63b23924bc62ca97d005d49afedab7c8",
+      "saved": "36aeca0c177e491f22d3d77ffa13dff5d07d10e776c4a7f7f145f114def02d40",
+      "at": "Sheet1!A13 value · saved by Office",
+      "operation": "nine conditions on one short table: SUMIF(H1:H6,\"five\",I1:I6)",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "one-table-of-conditions",
+      "input": "713969fbffa043a5bc5e2d5bf183abbe63b23924bc62ca97d005d49afedab7c8",
+      "saved": "36aeca0c177e491f22d3d77ffa13dff5d07d10e776c4a7f7f145f114def02d40",
+      "at": "Sheet1!A13 value · reopened by us",
+      "operation": "nine conditions on one short table: SUMIF(H1:H6,\"five\",I1:I6)",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "one-table-of-conditions",
+      "input": "713969fbffa043a5bc5e2d5bf183abbe63b23924bc62ca97d005d49afedab7c8",
+      "saved": "36aeca0c177e491f22d3d77ffa13dff5d07d10e776c4a7f7f145f114def02d40",
+      "at": "Sheet1!A15 value · saved by Office",
+      "operation": "nine conditions on one short table: SUMIF(H1:H6,\"<>5\",I1:I6)",
+      "expected": 62,
+      "actual": 62
+    },
+    {
+      "fixture": "one-table-of-conditions",
+      "input": "713969fbffa043a5bc5e2d5bf183abbe63b23924bc62ca97d005d49afedab7c8",
+      "saved": "36aeca0c177e491f22d3d77ffa13dff5d07d10e776c4a7f7f145f114def02d40",
+      "at": "Sheet1!A15 value · reopened by us",
+      "operation": "nine conditions on one short table: SUMIF(H1:H6,\"<>5\",I1:I6)",
+      "expected": 62,
+      "actual": 62
+    },
+    {
+      "fixture": "one-table-of-conditions",
+      "input": "713969fbffa043a5bc5e2d5bf183abbe63b23924bc62ca97d005d49afedab7c8",
+      "saved": "36aeca0c177e491f22d3d77ffa13dff5d07d10e776c4a7f7f145f114def02d40",
+      "at": "Sheet1!A17 value · saved by Office",
+      "operation": "nine conditions on one short table: SUMIF(H1:H6,\"=\",I1:I6)",
+      "expected": 8,
+      "actual": 8
+    },
+    {
+      "fixture": "one-table-of-conditions",
+      "input": "713969fbffa043a5bc5e2d5bf183abbe63b23924bc62ca97d005d49afedab7c8",
+      "saved": "36aeca0c177e491f22d3d77ffa13dff5d07d10e776c4a7f7f145f114def02d40",
+      "at": "Sheet1!A17 value · reopened by us",
+      "operation": "nine conditions on one short table: SUMIF(H1:H6,\"=\",I1:I6)",
+      "expected": 8,
+      "actual": 8
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "SH-64",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of discussion-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/discussion-clients.test.ts",
+  "scope": "20 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "60 matched",
+  "actual": "60 matched",
+  "path": "docs/coverage/evidence/sh-64-0cfaf871-integration-results.json",
+  "digest": "4ef578d74f984b8463b10ddf03f08fef2447a2fa83e557bf197301b7678ca14a"
+}

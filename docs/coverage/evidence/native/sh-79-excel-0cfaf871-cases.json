@@ -1,0 +1,249 @@
+{
+  "id": "SH-79",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "saved-by-excel-as-ods",
+      "input": "cbf89bad68c1054d43d18ab06c77a8619091435b2f09aa118be7914f84f7a600",
+      "saved": "cc9051334cfda6eff8b3b532c25feac209c8ad18a9627634d8fb916ca1d48c08",
+      "at": "sheets · reopened by us",
+      "operation": "Excel opens a workbook, saves it itself as ODS, and we read what Excel saved",
+      "expected": "Sheet1 | Totals",
+      "actual": "Sheet1 | Totals"
+    },
+    {
+      "fixture": "saved-by-excel-as-ods",
+      "input": "cbf89bad68c1054d43d18ab06c77a8619091435b2f09aa118be7914f84f7a600",
+      "saved": "cc9051334cfda6eff8b3b532c25feac209c8ad18a9627634d8fb916ca1d48c08",
+      "at": "name Ships · reopened by us",
+      "operation": "Excel opens a workbook, saves it itself as ODS, and we read what Excel saved",
+      "expected": "Sheet1!$B$2:$B$3",
+      "actual": "Sheet1!$B$2:$B$3"
+    },
+    {
+      "fixture": "saved-by-excel-as-ods",
+      "input": "cbf89bad68c1054d43d18ab06c77a8619091435b2f09aa118be7914f84f7a600",
+      "saved": "cc9051334cfda6eff8b3b532c25feac209c8ad18a9627634d8fb916ca1d48c08",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "Excel opens a workbook, saves it itself as ODS, and we read what Excel saved",
+      "expected": "Café 東京",
+      "actual": "Café 東京"
+    },
+    {
+      "fixture": "saved-by-excel-as-ods",
+      "input": "cbf89bad68c1054d43d18ab06c77a8619091435b2f09aa118be7914f84f7a600",
+      "saved": "cc9051334cfda6eff8b3b532c25feac209c8ad18a9627634d8fb916ca1d48c08",
+      "at": "Sheet1!B2 value · reopened by us",
+      "operation": "Excel opens a workbook, saves it itself as ODS, and we read what Excel saved",
+      "expected": 12,
+      "actual": 12
+    },
+    {
+      "fixture": "saved-by-excel-as-ods",
+      "input": "cbf89bad68c1054d43d18ab06c77a8619091435b2f09aa118be7914f84f7a600",
+      "saved": "cc9051334cfda6eff8b3b532c25feac209c8ad18a9627634d8fb916ca1d48c08",
+      "at": "Sheet1!C3 value · reopened by us",
+      "operation": "Excel opens a workbook, saves it itself as ODS, and we read what Excel saved",
+      "expected": -4,
+      "actual": -4
+    },
+    {
+      "fixture": "saved-by-excel-as-ods",
+      "input": "cbf89bad68c1054d43d18ab06c77a8619091435b2f09aa118be7914f84f7a600",
+      "saved": "cc9051334cfda6eff8b3b532c25feac209c8ad18a9627634d8fb916ca1d48c08",
+      "at": "Sheet1!D2 value · reopened by us",
+      "operation": "Excel opens a workbook, saves it itself as ODS, and we read what Excel saved",
+      "expected": 45351,
+      "actual": 45351
+    },
+    {
+      "fixture": "saved-by-excel-as-ods",
+      "input": "cbf89bad68c1054d43d18ab06c77a8619091435b2f09aa118be7914f84f7a600",
+      "saved": "cc9051334cfda6eff8b3b532c25feac209c8ad18a9627634d8fb916ca1d48c08",
+      "at": "Totals!A1 value · reopened by us",
+      "operation": "Excel opens a workbook, saves it itself as ODS, and we read what Excel saved",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "saved-by-excel-as-ods",
+      "input": "cbf89bad68c1054d43d18ab06c77a8619091435b2f09aa118be7914f84f7a600",
+      "saved": "cc9051334cfda6eff8b3b532c25feac209c8ad18a9627634d8fb916ca1d48c08",
+      "at": "Totals!A1 formula in file · reopened by us",
+      "operation": "Excel opens a workbook, saves it itself as ODS, and we read what Excel saved",
+      "expected": "=SUM(Ships)",
+      "actual": "=SUM(Ships)"
+    },
+    {
+      "fixture": "saved-by-excel-as-ods",
+      "input": "cbf89bad68c1054d43d18ab06c77a8619091435b2f09aa118be7914f84f7a600",
+      "saved": "cc9051334cfda6eff8b3b532c25feac209c8ad18a9627634d8fb916ca1d48c08",
+      "at": "Totals!A2 value · reopened by us",
+      "operation": "Excel opens a workbook, saves it itself as ODS, and we read what Excel saved",
+      "expected": -2,
+      "actual": -2
+    },
+    {
+      "fixture": "saved-by-excel-as-ods",
+      "input": "cbf89bad68c1054d43d18ab06c77a8619091435b2f09aa118be7914f84f7a600",
+      "saved": "cc9051334cfda6eff8b3b532c25feac209c8ad18a9627634d8fb916ca1d48c08",
+      "at": "Totals!A3 value · reopened by us",
+      "operation": "Excel opens a workbook, saves it itself as ODS, and we read what Excel saved",
+      "expected": "busy",
+      "actual": "busy"
+    },
+    {
+      "fixture": "harbour-as-ods",
+      "input": "62bf57a8e8acc06bd9e342a51bfbeda8b8534104bf0d4675189b80010b9cd821",
+      "saved": "061474c4abeeb4c927e33a80b6234c693408f87a6c3d805567ece5f550ed613b",
+      "at": "Sheet1!D2 formula in file · saved by Office",
+      "operation": "a workbook is given out as ODS. Styles are not compared",
+      "expected": "=B2*C2",
+      "actual": "=B2*C2"
+    },
+    {
+      "fixture": "harbour-as-ods",
+      "input": "62bf57a8e8acc06bd9e342a51bfbeda8b8534104bf0d4675189b80010b9cd821",
+      "saved": "061474c4abeeb4c927e33a80b6234c693408f87a6c3d805567ece5f550ed613b",
+      "at": "Totals!B1 formula in file · saved by Office",
+      "operation": "a workbook is given out as ODS. Styles are not compared",
+      "expected": "=SUM(Sheet1!B2:B4)",
+      "actual": "=SUM(Sheet1!B2:B4)"
+    },
+    {
+      "fixture": "harbour-as-ods",
+      "input": "62bf57a8e8acc06bd9e342a51bfbeda8b8534104bf0d4675189b80010b9cd821",
+      "saved": "061474c4abeeb4c927e33a80b6234c693408f87a6c3d805567ece5f550ed613b",
+      "at": "Totals!B5 formula in file · saved by Office",
+      "operation": "a workbook is given out as ODS. Styles are not compared",
+      "expected": "=INDEX(Sheet1!A2:A4,MATCH(30,Sheet1!B2:B4,0))",
+      "actual": "=INDEX(Sheet1!A2:A4,MATCH(30,Sheet1!B2:B4,0))"
+    },
+    {
+      "fixture": "harbour-as-ods",
+      "input": "62bf57a8e8acc06bd9e342a51bfbeda8b8534104bf0d4675189b80010b9cd821",
+      "saved": "061474c4abeeb4c927e33a80b6234c693408f87a6c3d805567ece5f550ed613b",
+      "at": "Sheet1!D2 formula in file · reopened by us",
+      "operation": "a workbook is given out as ODS. Styles are not compared",
+      "expected": "=B2*C2",
+      "actual": "=B2*C2"
+    },
+    {
+      "fixture": "harbour-as-ods",
+      "input": "62bf57a8e8acc06bd9e342a51bfbeda8b8534104bf0d4675189b80010b9cd821",
+      "saved": "061474c4abeeb4c927e33a80b6234c693408f87a6c3d805567ece5f550ed613b",
+      "at": "Totals!B1 formula in file · reopened by us",
+      "operation": "a workbook is given out as ODS. Styles are not compared",
+      "expected": "=SUM(Sheet1!B2:B4)",
+      "actual": "=SUM(Sheet1!B2:B4)"
+    },
+    {
+      "fixture": "harbour-as-ods",
+      "input": "62bf57a8e8acc06bd9e342a51bfbeda8b8534104bf0d4675189b80010b9cd821",
+      "saved": "061474c4abeeb4c927e33a80b6234c693408f87a6c3d805567ece5f550ed613b",
+      "at": "Totals!B5 formula in file · reopened by us",
+      "operation": "a workbook is given out as ODS. Styles are not compared",
+      "expected": "=INDEX(Sheet1!A2:A4,MATCH(30,Sheet1!B2:B4,0))",
+      "actual": "=INDEX(Sheet1!A2:A4,MATCH(30,Sheet1!B2:B4,0))"
+    },
+    {
+      "fixture": "harbour-as-ods",
+      "input": "62bf57a8e8acc06bd9e342a51bfbeda8b8534104bf0d4675189b80010b9cd821",
+      "saved": "061474c4abeeb4c927e33a80b6234c693408f87a6c3d805567ece5f550ed613b",
+      "at": "Sheet1!A4 shown · on screen in Office",
+      "operation": "a workbook is given out as ODS. Styles are not compared",
+      "expected": "Café 東京",
+      "actual": "Café 東京"
+    },
+    {
+      "fixture": "harbour-as-ods",
+      "input": "62bf57a8e8acc06bd9e342a51bfbeda8b8534104bf0d4675189b80010b9cd821",
+      "saved": "061474c4abeeb4c927e33a80b6234c693408f87a6c3d805567ece5f550ed613b",
+      "at": "Sheet1!D2 shown · on screen in Office",
+      "operation": "a workbook is given out as ODS. Styles are not compared",
+      "expected": "30.00",
+      "actual": "30.00"
+    },
+    {
+      "fixture": "harbour-as-ods",
+      "input": "62bf57a8e8acc06bd9e342a51bfbeda8b8534104bf0d4675189b80010b9cd821",
+      "saved": "061474c4abeeb4c927e33a80b6234c693408f87a6c3d805567ece5f550ed613b",
+      "at": "Sheet1!D4 shown · on screen in Office",
+      "operation": "a workbook is given out as ODS. Styles are not compared",
+      "expected": "-32.00",
+      "actual": "-32.00"
+    },
+    {
+      "fixture": "harbour-as-ods",
+      "input": "62bf57a8e8acc06bd9e342a51bfbeda8b8534104bf0d4675189b80010b9cd821",
+      "saved": "061474c4abeeb4c927e33a80b6234c693408f87a6c3d805567ece5f550ed613b",
+      "at": "Sheet1!E2 shown · on screen in Office",
+      "operation": "a workbook is given out as ODS. Styles are not compared",
+      "expected": "2024-02-29",
+      "actual": "2024-02-29"
+    },
+    {
+      "fixture": "harbour-as-ods",
+      "input": "62bf57a8e8acc06bd9e342a51bfbeda8b8534104bf0d4675189b80010b9cd821",
+      "saved": "061474c4abeeb4c927e33a80b6234c693408f87a6c3d805567ece5f550ed613b",
+      "at": "Sheet1!E3 shown · on screen in Office",
+      "operation": "a workbook is given out as ODS. Styles are not compared",
+      "expected": "2026-12-31",
+      "actual": "2026-12-31"
+    },
+    {
+      "fixture": "harbour-as-ods",
+      "input": "62bf57a8e8acc06bd9e342a51bfbeda8b8534104bf0d4675189b80010b9cd821",
+      "saved": "061474c4abeeb4c927e33a80b6234c693408f87a6c3d805567ece5f550ed613b",
+      "at": "Totals!B1 shown · on screen in Office",
+      "operation": "a workbook is given out as ODS. Styles are not compared",
+      "expected": "50",
+      "actual": "50"
+    },
+    {
+      "fixture": "harbour-as-ods",
+      "input": "62bf57a8e8acc06bd9e342a51bfbeda8b8534104bf0d4675189b80010b9cd821",
+      "saved": "061474c4abeeb4c927e33a80b6234c693408f87a6c3d805567ece5f550ed613b",
+      "at": "Totals!B2 shown · on screen in Office",
+      "operation": "a workbook is given out as ODS. Styles are not compared",
+      "expected": "35.5",
+      "actual": "35.5"
+    },
+    {
+      "fixture": "harbour-as-ods",
+      "input": "62bf57a8e8acc06bd9e342a51bfbeda8b8534104bf0d4675189b80010b9cd821",
+      "saved": "061474c4abeeb4c927e33a80b6234c693408f87a6c3d805567ece5f550ed613b",
+      "at": "Totals!B3 shown · on screen in Office",
+      "operation": "a workbook is given out as ODS. Styles are not compared",
+      "expected": "yes",
+      "actual": "yes"
+    },
+    {
+      "fixture": "harbour-as-ods",
+      "input": "62bf57a8e8acc06bd9e342a51bfbeda8b8534104bf0d4675189b80010b9cd821",
+      "saved": "061474c4abeeb4c927e33a80b6234c693408f87a6c3d805567ece5f550ed613b",
+      "at": "Totals!B4 shown · on screen in Office",
+      "operation": "a workbook is given out as ODS. Styles are not compared",
+      "expected": "16.67",
+      "actual": "16.67"
+    },
+    {
+      "fixture": "harbour-as-ods",
+      "input": "62bf57a8e8acc06bd9e342a51bfbeda8b8534104bf0d4675189b80010b9cd821",
+      "saved": "061474c4abeeb4c927e33a80b6234c693408f87a6c3d805567ece5f550ed613b",
+      "at": "Totals!B5 shown · on screen in Office",
+      "operation": "a workbook is given out as ODS. Styles are not compared",
+      "expected": "South",
+      "actual": "South"
+    },
+    {
+      "fixture": "harbour-as-ods",
+      "input": "62bf57a8e8acc06bd9e342a51bfbeda8b8534104bf0d4675189b80010b9cd821",
+      "saved": "061474c4abeeb4c927e33a80b6234c693408f87a6c3d805567ece5f550ed613b",
+      "at": "Totals!B6 shown · on screen in Office",
+      "operation": "a workbook is given out as ODS. Styles are not compared",
+      "expected": "#DIV/0!",
+      "actual": "#DIV/0!"
+    }
+  ]
+}

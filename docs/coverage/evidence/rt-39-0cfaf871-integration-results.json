@@ -1,0 +1,855 @@
+{
+ "id": "RT-39",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of record-detail.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/record-detail.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T13 reads a private detail layout from the installed client and reopens the full record [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "sdk",
+   "operation": "target",
+   "expected": [
+    1,
+    true,
+    true
+   ],
+   "actual": [
+    1,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "http",
+   "operation": "target",
+   "expected": [
+    1,
+    true,
+    true
+   ],
+   "actual": [
+    1,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "mcp",
+   "operation": "target",
+   "expected": [
+    1,
+    true,
+    true
+   ],
+   "actual": [
+    1,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T13 reads a private detail layout from the installed client and reopens the full record [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "sdk",
+   "operation": "sections",
+   "expected": {
+    "version": 1,
+    "sections": [
+     {
+      "label": "Profile",
+      "fields": [
+       "f_2"
+      ]
+     },
+     {
+      "label": "Area",
+      "fields": [
+       "f_1"
+      ]
+     }
+    ]
+   },
+   "actual": {
+    "version": 1,
+    "sections": [
+     {
+      "label": "Profile",
+      "fields": [
+       "f_2"
+      ]
+     },
+     {
+      "label": "Area",
+      "fields": [
+       "f_1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "http",
+   "operation": "sections",
+   "expected": {
+    "version": 1,
+    "sections": [
+     {
+      "label": "Profile",
+      "fields": [
+       "f_2"
+      ]
+     },
+     {
+      "label": "Area",
+      "fields": [
+       "f_1"
+      ]
+     }
+    ]
+   },
+   "actual": {
+    "version": 1,
+    "sections": [
+     {
+      "label": "Profile",
+      "fields": [
+       "f_2"
+      ]
+     },
+     {
+      "label": "Area",
+      "fields": [
+       "f_1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "mcp",
+   "operation": "sections",
+   "expected": {
+    "version": 1,
+    "sections": [
+     {
+      "label": "Profile",
+      "fields": [
+       "f_2"
+      ]
+     },
+     {
+      "label": "Area",
+      "fields": [
+       "f_1"
+      ]
+     }
+    ]
+   },
+   "actual": {
+    "version": 1,
+    "sections": [
+     {
+      "label": "Profile",
+      "fields": [
+       "f_2"
+      ]
+     },
+     {
+      "label": "Area",
+      "fields": [
+       "f_1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T13 reads a private detail layout from the installed client and reopens the full record [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "sdk",
+   "operation": "fields",
+   "expected": [
+    [
+     "f_2",
+     "Sam"
+    ],
+    [
+     "f_1",
+     "West"
+    ]
+   ],
+   "actual": [
+    [
+     "f_2",
+     "Sam"
+    ],
+    [
+     "f_1",
+     "West"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "http",
+   "operation": "fields",
+   "expected": [
+    [
+     "f_2",
+     "Sam"
+    ],
+    [
+     "f_1",
+     "West"
+    ]
+   ],
+   "actual": [
+    [
+     "f_2",
+     "Sam"
+    ],
+    [
+     "f_1",
+     "West"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "mcp",
+   "operation": "fields",
+   "expected": [
+    [
+     "f_2",
+     "Sam"
+    ],
+    [
+     "f_1",
+     "West"
+    ]
+   ],
+   "actual": [
+    [
+     "f_2",
+     "Sam"
+    ],
+    [
+     "f_1",
+     "West"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T13 reads a private detail layout from the installed client and reopens the full record [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "sdk",
+   "operation": "omission",
+   "expected": [
+    "Sam\tWest",
+    false
+   ],
+   "actual": [
+    "Sam\tWest",
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "http",
+   "operation": "omission",
+   "expected": [
+    "Sam\tWest",
+    false
+   ],
+   "actual": [
+    "Sam\tWest",
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "mcp",
+   "operation": "omission",
+   "expected": [
+    "Sam\tWest",
+    false
+   ],
+   "actual": [
+    "Sam\tWest",
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T13 reads a private detail layout from the installed client and reopens the full record [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "sdk",
+   "operation": "default grid order",
+   "expected": [
+    "Omit\tWest",
+    true
+   ],
+   "actual": [
+    "Omit\tWest",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "http",
+   "operation": "default grid order",
+   "expected": [
+    "Omit\tWest",
+    true
+   ],
+   "actual": [
+    "Omit\tWest",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "mcp",
+   "operation": "default grid order",
+   "expected": [
+    "Omit\tWest",
+    true
+   ],
+   "actual": [
+    "Omit\tWest",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T13 reads a private detail layout from the installed client and reopens the full record [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "sdk",
+   "operation": "unchanged",
+   "expected": [
+    2,
+    "West\tSam\tOmit"
+   ],
+   "actual": [
+    2,
+    "West\tSam\tOmit"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "http",
+   "operation": "unchanged",
+   "expected": [
+    2,
+    "West\tSam\tOmit"
+   ],
+   "actual": [
+    2,
+    "West\tSam\tOmit"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "mcp",
+   "operation": "unchanged",
+   "expected": [
+    2,
+    "West\tSam\tOmit"
+   ],
+   "actual": [
+    2,
+    "West\tSam\tOmit"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T13 reads a private detail layout from the installed client and reopens the full record [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "sdk",
+   "operation": "outside organization",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "http",
+   "operation": "outside organization",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "mcp",
+   "operation": "outside organization",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T13 reads a private detail layout from the installed client and reopens the full record [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "sdk",
+   "operation": "table target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "http",
+   "operation": "table target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "mcp",
+   "operation": "table target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T13 reads a private detail layout from the installed client and reopens the full record [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "sdk",
+   "operation": "field target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "http",
+   "operation": "field target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "mcp",
+   "operation": "field target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T13 reads a private detail layout from the installed client and reopens the full record [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "sdk",
+   "operation": "sort record",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "http",
+   "operation": "sort record",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "mcp",
+   "operation": "sort record",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T13 reads a private detail layout from the installed client and reopens the full record [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "sdk",
+   "operation": "missing record",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "http",
+   "operation": "missing record",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "mcp",
+   "operation": "missing record",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T13 reads a private detail layout from the installed client and reopens the full record [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "sdk",
+   "operation": "duplicate labels",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "http",
+   "operation": "duplicate labels",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "mcp",
+   "operation": "duplicate labels",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T13 reads a private detail layout from the installed client and reopens the full record [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "sdk",
+   "operation": "duplicate fields",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "http",
+   "operation": "duplicate fields",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "mcp",
+   "operation": "duplicate fields",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T13 reads a private detail layout from the installed client and reopens the full record [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "sdk",
+   "operation": "unknown field",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "http",
+   "operation": "unknown field",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "mcp",
+   "operation": "unknown field",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T13 reads a private detail layout from the installed client and reopens the full record [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "sdk",
+   "operation": "empty section",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "http",
+   "operation": "empty section",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "mcp",
+   "operation": "empty section",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T13 reads a private detail layout from the installed client and reopens the full record [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "sdk",
+   "operation": "missing sections",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "http",
+   "operation": "missing sections",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "mcp",
+   "operation": "missing sections",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T13 reads a private detail layout from the installed client and reopens the full record [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "sdk",
+   "operation": "blank label",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "http",
+   "operation": "blank label",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "mcp",
+   "operation": "blank label",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T13 reads a private detail layout from the installed client and reopens the full record [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "sdk",
+   "operation": "viewer edit",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "http",
+   "operation": "viewer edit",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "mcp",
+   "operation": "viewer edit",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T13 reads a private detail layout from the installed client and reopens the full record [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "sdk",
+   "operation": "retry",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "http",
+   "operation": "retry",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "mcp",
+   "operation": "retry",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T13 reads a private detail layout from the installed client and reopens the full record [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "sdk",
+   "operation": "follows updates",
+   "expected": [
+    3,
+    "New\tWest"
+   ],
+   "actual": [
+    3,
+    "New\tWest"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "http",
+   "operation": "follows updates",
+   "expected": [
+    3,
+    "New\tWest"
+   ],
+   "actual": [
+    3,
+    "New\tWest"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "mcp",
+   "operation": "follows updates",
+   "expected": [
+    3,
+    "New\tWest"
+   ],
+   "actual": [
+    3,
+    "New\tWest"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T13 reads a private detail layout from the installed client and reopens the full record [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "sdk",
+   "operation": "omitted value survives export",
+   "expected": [
+    "West",
+    "New",
+    "Omit"
+   ],
+   "actual": [
+    "West",
+    "New",
+    "Omit"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "http",
+   "operation": "omitted value survives export",
+   "expected": [
+    "West",
+    "New",
+    "Omit"
+   ],
+   "actual": [
+    "West",
+    "New",
+    "Omit"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "mcp",
+   "operation": "omitted value survives export",
+   "expected": [
+    "West",
+    "New",
+    "Omit"
+   ],
+   "actual": [
+    "West",
+    "New",
+    "Omit"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T13 reads a private detail layout from the installed client and reopens the full record [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "sdk",
+   "operation": "undo",
+   "expected": [
+    "done",
+    4,
+    "Sam\tWest"
+   ],
+   "actual": [
+    "done",
+    4,
+    "Sam\tWest"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "http",
+   "operation": "undo",
+   "expected": [
+    "done",
+    4,
+    "Sam\tWest"
+   ],
+   "actual": [
+    "done",
+    4,
+    "Sam\tWest"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-detail.test.ts",
+   "title": "T16 checks versioned detail sections and field projections on HTTP and MCP [cap:RT-39] [cap:RT-39-EXT]",
+   "surface": "mcp",
+   "operation": "undo",
+   "expected": [
+    "done",
+    4,
+    "Sam\tWest"
+   ],
+   "actual": [
+    "done",
+    4,
+    "Sam\tWest"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,807 @@
+{
+ "id": "SL-51",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of coedit-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/coedit-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares slide selections between two agents that follow groups and slides from the installed SDK [cap:SL-51]",
+   "surface": "sdk",
+   "operation": "join",
+   "expected": [
+    "selecting",
+    1,
+    1,
+    "Slide 1/One",
+    []
+   ],
+   "actual": [
+    "selecting",
+    1,
+    1,
+    "Slide 1/One",
+    []
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "http",
+   "operation": "join",
+   "expected": [
+    "selecting",
+    1,
+    1,
+    "Slide 1/One",
+    []
+   ],
+   "actual": [
+    "selecting",
+    1,
+    1,
+    "Slide 1/One",
+    []
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "mcp",
+   "operation": "join",
+   "expected": [
+    "selecting",
+    1,
+    1,
+    "Slide 1/One",
+    []
+   ],
+   "actual": [
+    "selecting",
+    1,
+    1,
+    "Slide 1/One",
+    []
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares slide selections between two agents that follow groups and slides from the installed SDK [cap:SL-51]",
+   "surface": "sdk",
+   "operation": "repeat join",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "http",
+   "operation": "repeat join",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "mcp",
+   "operation": "repeat join",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares slide selections between two agents that follow groups and slides from the installed SDK [cap:SL-51]",
+   "surface": "sdk",
+   "operation": "second agent",
+   "expected": [
+    "selecting",
+    1,
+    1,
+    "Slide 1/Two",
+    [
+     "Slide 1/One"
+    ]
+   ],
+   "actual": [
+    "selecting",
+    1,
+    1,
+    "Slide 1/Two",
+    [
+     "Slide 1/One"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "http",
+   "operation": "second agent",
+   "expected": [
+    "selecting",
+    1,
+    1,
+    "Slide 1/Two",
+    [
+     "Slide 1/One"
+    ]
+   ],
+   "actual": [
+    "selecting",
+    1,
+    1,
+    "Slide 1/Two",
+    [
+     "Slide 1/One"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "mcp",
+   "operation": "second agent",
+   "expected": [
+    "selecting",
+    1,
+    1,
+    "Slide 1/Two",
+    [
+     "Slide 1/One"
+    ]
+   ],
+   "actual": [
+    "selecting",
+    1,
+    1,
+    "Slide 1/Two",
+    [
+     "Slide 1/One"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares slide selections between two agents that follow groups and slides from the installed SDK [cap:SL-51]",
+   "surface": "sdk",
+   "operation": "see each other",
+   "expected": [
+    "selecting",
+    1,
+    1,
+    "Slide 1/One",
+    [
+     "Slide 1/Two"
+    ]
+   ],
+   "actual": [
+    "selecting",
+    1,
+    1,
+    "Slide 1/One",
+    [
+     "Slide 1/Two"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "http",
+   "operation": "see each other",
+   "expected": [
+    "selecting",
+    1,
+    1,
+    "Slide 1/One",
+    [
+     "Slide 1/Two"
+    ]
+   ],
+   "actual": [
+    "selecting",
+    1,
+    1,
+    "Slide 1/One",
+    [
+     "Slide 1/Two"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "mcp",
+   "operation": "see each other",
+   "expected": [
+    "selecting",
+    1,
+    1,
+    "Slide 1/One",
+    [
+     "Slide 1/Two"
+    ]
+   ],
+   "actual": [
+    "selecting",
+    1,
+    1,
+    "Slide 1/One",
+    [
+     "Slide 1/Two"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares slide selections between two agents that follow groups and slides from the installed SDK [cap:SL-51]",
+   "surface": "sdk",
+   "operation": "presence is not an edit",
+   "expected": 1,
+   "actual": 1
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "http",
+   "operation": "presence is not an edit",
+   "expected": 1,
+   "actual": 1
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "mcp",
+   "operation": "presence is not an edit",
+   "expected": 1,
+   "actual": 1
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares slide selections between two agents that follow groups and slides from the installed SDK [cap:SL-51]",
+   "surface": "sdk",
+   "operation": "follow group and slide",
+   "expected": [
+    "selecting",
+    1,
+    2,
+    "Slide 2/One",
+    [
+     "Slide 2/Two"
+    ]
+   ],
+   "actual": [
+    "selecting",
+    1,
+    2,
+    "Slide 2/One",
+    [
+     "Slide 2/Two"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "http",
+   "operation": "follow group and slide",
+   "expected": [
+    "selecting",
+    1,
+    2,
+    "Slide 2/One",
+    [
+     "Slide 2/Two"
+    ]
+   ],
+   "actual": [
+    "selecting",
+    1,
+    2,
+    "Slide 2/One",
+    [
+     "Slide 2/Two"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "mcp",
+   "operation": "follow group and slide",
+   "expected": [
+    "selecting",
+    1,
+    2,
+    "Slide 2/One",
+    [
+     "Slide 2/Two"
+    ]
+   ],
+   "actual": [
+    "selecting",
+    1,
+    2,
+    "Slide 2/One",
+    [
+     "Slide 2/Two"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares slide selections between two agents that follow groups and slides from the installed SDK [cap:SL-51]",
+   "surface": "sdk",
+   "operation": "stale revision",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "http",
+   "operation": "stale revision",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "mcp",
+   "operation": "stale revision",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares slide selections between two agents that follow groups and slides from the installed SDK [cap:SL-51]",
+   "surface": "sdk",
+   "operation": "stale sequence",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "http",
+   "operation": "stale sequence",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "mcp",
+   "operation": "stale sequence",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares slide selections between two agents that follow groups and slides from the installed SDK [cap:SL-51]",
+   "surface": "sdk",
+   "operation": "missing shape",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "http",
+   "operation": "missing shape",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "mcp",
+   "operation": "missing shape",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares slide selections between two agents that follow groups and slides from the installed SDK [cap:SL-51]",
+   "surface": "sdk",
+   "operation": "speaker notes",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "http",
+   "operation": "speaker notes",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "mcp",
+   "operation": "speaker notes",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares slide selections between two agents that follow groups and slides from the installed SDK [cap:SL-51]",
+   "surface": "sdk",
+   "operation": "refusals keep selection",
+   "expected": [
+    "selecting",
+    1,
+    2,
+    "Slide 2/One",
+    [
+     "Slide 2/Two"
+    ]
+   ],
+   "actual": [
+    "selecting",
+    1,
+    2,
+    "Slide 2/One",
+    [
+     "Slide 2/Two"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "http",
+   "operation": "refusals keep selection",
+   "expected": [
+    "selecting",
+    1,
+    2,
+    "Slide 2/One",
+    [
+     "Slide 2/Two"
+    ]
+   ],
+   "actual": [
+    "selecting",
+    1,
+    2,
+    "Slide 2/One",
+    [
+     "Slide 2/Two"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "mcp",
+   "operation": "refusals keep selection",
+   "expected": [
+    "selecting",
+    1,
+    2,
+    "Slide 2/One",
+    [
+     "Slide 2/Two"
+    ]
+   ],
+   "actual": [
+    "selecting",
+    1,
+    2,
+    "Slide 2/One",
+    [
+     "Slide 2/Two"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares slide selections between two agents that follow groups and slides from the installed SDK [cap:SL-51]",
+   "surface": "sdk",
+   "operation": "select a slide",
+   "expected": [
+    "selecting",
+    2,
+    2,
+    "Slide 2",
+    [
+     "Slide 2/Two"
+    ]
+   ],
+   "actual": [
+    "selecting",
+    2,
+    2,
+    "Slide 2",
+    [
+     "Slide 2/Two"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "http",
+   "operation": "select a slide",
+   "expected": [
+    "selecting",
+    2,
+    2,
+    "Slide 2",
+    [
+     "Slide 2/Two"
+    ]
+   ],
+   "actual": [
+    "selecting",
+    2,
+    2,
+    "Slide 2",
+    [
+     "Slide 2/Two"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "mcp",
+   "operation": "select a slide",
+   "expected": [
+    "selecting",
+    2,
+    2,
+    "Slide 2",
+    [
+     "Slide 2/Two"
+    ]
+   ],
+   "actual": [
+    "selecting",
+    2,
+    2,
+    "Slide 2",
+    [
+     "Slide 2/Two"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares slide selections between two agents that follow groups and slides from the installed SDK [cap:SL-51]",
+   "surface": "sdk",
+   "operation": "select a shape",
+   "expected": [
+    "selecting",
+    3,
+    2,
+    "Slide 2/One",
+    [
+     "Slide 2/Two"
+    ]
+   ],
+   "actual": [
+    "selecting",
+    3,
+    2,
+    "Slide 2/One",
+    [
+     "Slide 2/Two"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "http",
+   "operation": "select a shape",
+   "expected": [
+    "selecting",
+    3,
+    2,
+    "Slide 2/One",
+    [
+     "Slide 2/Two"
+    ]
+   ],
+   "actual": [
+    "selecting",
+    3,
+    2,
+    "Slide 2/One",
+    [
+     "Slide 2/Two"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "mcp",
+   "operation": "select a shape",
+   "expected": [
+    "selecting",
+    3,
+    2,
+    "Slide 2/One",
+    [
+     "Slide 2/Two"
+    ]
+   ],
+   "actual": [
+    "selecting",
+    3,
+    2,
+    "Slide 2/One",
+    [
+     "Slide 2/Two"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares slide selections between two agents that follow groups and slides from the installed SDK [cap:SL-51]",
+   "surface": "sdk",
+   "operation": "viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "http",
+   "operation": "viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "mcp",
+   "operation": "viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares slide selections between two agents that follow groups and slides from the installed SDK [cap:SL-51]",
+   "surface": "sdk",
+   "operation": "other connection",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "http",
+   "operation": "other connection",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "mcp",
+   "operation": "other connection",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares slide selections between two agents that follow groups and slides from the installed SDK [cap:SL-51]",
+   "surface": "sdk",
+   "operation": "other tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "http",
+   "operation": "other tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "mcp",
+   "operation": "other tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares slide selections between two agents that follow groups and slides from the installed SDK [cap:SL-51]",
+   "surface": "sdk",
+   "operation": "leave",
+   "expected": [
+    "left",
+    4
+   ],
+   "actual": [
+    "left",
+    4
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "http",
+   "operation": "leave",
+   "expected": [
+    "left",
+    4
+   ],
+   "actual": [
+    "left",
+    4
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "mcp",
+   "operation": "leave",
+   "expected": [
+    "left",
+    4
+   ],
+   "actual": [
+    "left",
+    4
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares slide selections between two agents that follow groups and slides from the installed SDK [cap:SL-51]",
+   "surface": "sdk",
+   "operation": "after leaving",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "http",
+   "operation": "after leaving",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "mcp",
+   "operation": "after leaving",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares slide selections between two agents that follow groups and slides from the installed SDK [cap:SL-51]",
+   "surface": "sdk",
+   "operation": "others see it leave",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "http",
+   "operation": "others see it leave",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/coedit-clients.test.ts",
+   "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+   "surface": "mcp",
+   "operation": "others see it leave",
+   "expected": [],
+   "actual": []
+  }
+ ]
+}

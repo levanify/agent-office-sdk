@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-SET-PARAGRAPH-STYLE",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of slide-list-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/slide-list-clients.test.ts",
+  "scope": "34 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "102 matched",
+  "actual": "102 matched",
+  "path": "docs/coverage/evidence/cmd-deck-set-paragraph-style-0cfaf871-integration-results.json",
+  "digest": "6bee17ad60e2c2a6e201fe9e42f69df1801d44671ab1a7498fb056be99c75e72"
+}

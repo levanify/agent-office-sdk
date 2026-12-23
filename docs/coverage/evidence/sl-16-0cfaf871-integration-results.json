@@ -1,0 +1,1395 @@
+{
+ "id": "SL-16",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of writing-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/writing-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "discover addShape",
+   "expected": [
+    "deck.addShape",
+    "editor",
+    "allowed",
+    [
+     "kind",
+     "look",
+     "name",
+     "position",
+     "slide",
+     "text"
+    ]
+   ],
+   "actual": [
+    "deck.addShape",
+    "editor",
+    "allowed",
+    [
+     "kind",
+     "look",
+     "name",
+     "position",
+     "slide",
+     "text"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "discover addShape",
+   "expected": [
+    "deck.addShape",
+    "editor",
+    "allowed",
+    [
+     "kind",
+     "look",
+     "name",
+     "position",
+     "slide",
+     "text"
+    ]
+   ],
+   "actual": [
+    "deck.addShape",
+    "editor",
+    "allowed",
+    [
+     "kind",
+     "look",
+     "name",
+     "position",
+     "slide",
+     "text"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "discover addShape",
+   "expected": [
+    "deck.addShape",
+    "editor",
+    "allowed",
+    [
+     "kind",
+     "look",
+     "name",
+     "position",
+     "slide",
+     "text"
+    ]
+   ],
+   "actual": [
+    "deck.addShape",
+    "editor",
+    "allowed",
+    [
+     "kind",
+     "look",
+     "name",
+     "position",
+     "slide",
+     "text"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "discover setShapeStyle",
+   "expected": [
+    "deck.setShapeStyle",
+    "editor",
+    "allowed",
+    [
+     "look",
+     "shapes"
+    ]
+   ],
+   "actual": [
+    "deck.setShapeStyle",
+    "editor",
+    "allowed",
+    [
+     "look",
+     "shapes"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "discover setShapeStyle",
+   "expected": [
+    "deck.setShapeStyle",
+    "editor",
+    "allowed",
+    [
+     "look",
+     "shapes"
+    ]
+   ],
+   "actual": [
+    "deck.setShapeStyle",
+    "editor",
+    "allowed",
+    [
+     "look",
+     "shapes"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "discover setShapeStyle",
+   "expected": [
+    "deck.setShapeStyle",
+    "editor",
+    "allowed",
+    [
+     "look",
+     "shapes"
+    ]
+   ],
+   "actual": [
+    "deck.setShapeStyle",
+    "editor",
+    "allowed",
+    [
+     "look",
+     "shapes"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "discover setParagraphStyle",
+   "expected": [
+    "deck.setParagraphStyle",
+    "editor",
+    "allowed",
+    [
+     "at",
+     "style"
+    ]
+   ],
+   "actual": [
+    "deck.setParagraphStyle",
+    "editor",
+    "allowed",
+    [
+     "at",
+     "style"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "discover setParagraphStyle",
+   "expected": [
+    "deck.setParagraphStyle",
+    "editor",
+    "allowed",
+    [
+     "at",
+     "style"
+    ]
+   ],
+   "actual": [
+    "deck.setParagraphStyle",
+    "editor",
+    "allowed",
+    [
+     "at",
+     "style"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "discover setParagraphStyle",
+   "expected": [
+    "deck.setParagraphStyle",
+    "editor",
+    "allowed",
+    [
+     "at",
+     "style"
+    ]
+   ],
+   "actual": [
+    "deck.setParagraphStyle",
+    "editor",
+    "allowed",
+    [
+     "at",
+     "style"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "retry shape creation",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "retry shape creation",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "retry shape creation",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "before restyling",
+   "expected": [
+    "ABCD שלום",
+    "vertical",
+    false
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical",
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "before restyling",
+   "expected": [
+    "ABCD שלום",
+    "vertical",
+    false
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical",
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "before restyling",
+   "expected": [
+    "ABCD שלום",
+    "vertical",
+    false
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical",
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "retry text and paragraph direction",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "retry text and paragraph direction",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "retry text and paragraph direction",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "inspect writing",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "inspect writing",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "inspect writing",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "after restart",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "after restart",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "after restart",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "outside organization",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "outside organization",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "outside organization",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "unknown shape",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "unknown shape",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "unknown shape",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "notes target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "notes target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "notes target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "repeated target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "repeated target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "repeated target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "rollback after valid change",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "rollback after valid change",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "rollback after valid change",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "atomic original after refusal",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "atomic original after refusal",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "atomic original after refusal",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "stale exact revision",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "stale exact revision",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "stale exact revision",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "undo direction",
+   "expected": [
+    "ABCD שלום",
+    "vertical",
+    false
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical",
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "undo direction",
+   "expected": [
+    "ABCD שלום",
+    "vertical",
+    false
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical",
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "undo direction",
+   "expected": [
+    "ABCD שלום",
+    "vertical",
+    false
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical",
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "redo both changes",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "redo both changes",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "redo both changes",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "preserve peer notes",
+   "expected": [
+    "ABCD שלום",
+    "Peer note"
+   ],
+   "actual": [
+    "ABCD שלום",
+    "Peer note"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "preserve peer notes",
+   "expected": [
+    "ABCD שלום",
+    "Peer note"
+   ],
+   "actual": [
+    "ABCD שלום",
+    "Peer note"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "preserve peer notes",
+   "expected": [
+    "ABCD שלום",
+    "Peer note"
+   ],
+   "actual": [
+    "ABCD שלום",
+    "Peer note"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "viewer sees only slide text",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "viewer sees only slide text",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "viewer sees only slide text",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "viewer hidden notes",
+   "expected": [
+    "ABCD שלום"
+   ],
+   "actual": [
+    "ABCD שלום"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "viewer hidden notes",
+   "expected": [
+    "ABCD שלום"
+   ],
+   "actual": [
+    "ABCD שלום"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "viewer hidden notes",
+   "expected": [
+    "ABCD שלום"
+   ],
+   "actual": [
+    "ABCD שלום"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "viewer discovery addShape",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "viewer discovery addShape",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "viewer discovery addShape",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "viewer refusal addShape",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "viewer refusal addShape",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "viewer refusal addShape",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "viewer discovery setShapeStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "viewer discovery setShapeStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "viewer discovery setShapeStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "viewer refusal setShapeStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "viewer refusal setShapeStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "viewer refusal setShapeStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "viewer discovery setParagraphStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "viewer discovery setParagraphStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "viewer discovery setParagraphStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "viewer refusal setParagraphStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "viewer refusal setParagraphStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "viewer refusal setParagraphStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "commenter sees only slide text",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "commenter sees only slide text",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "commenter sees only slide text",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "commenter hidden notes",
+   "expected": [
+    "ABCD שלום"
+   ],
+   "actual": [
+    "ABCD שלום"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "commenter hidden notes",
+   "expected": [
+    "ABCD שלום"
+   ],
+   "actual": [
+    "ABCD שלום"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "commenter hidden notes",
+   "expected": [
+    "ABCD שלום"
+   ],
+   "actual": [
+    "ABCD שלום"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "commenter discovery addShape",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "commenter discovery addShape",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "commenter discovery addShape",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "commenter refusal addShape",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "commenter refusal addShape",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "commenter refusal addShape",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "commenter discovery setShapeStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "commenter discovery setShapeStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "commenter discovery setShapeStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "commenter refusal setShapeStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "commenter refusal setShapeStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "commenter refusal setShapeStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "commenter discovery setParagraphStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "commenter discovery setParagraphStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "commenter discovery setParagraphStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "commenter refusal setParagraphStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "commenter refusal setParagraphStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "commenter refusal setParagraphStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "only writing changes",
+   "expected": [
+    "ABCD שלום",
+    "vertical",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "only writing changes",
+   "expected": [
+    "ABCD שלום",
+    "vertical",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "only writing changes",
+   "expected": [
+    "ABCD שלום",
+    "vertical",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "review a concurrent rewrite",
+   "expected": "needs_review",
+   "actual": "needs_review"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "review a concurrent rewrite",
+   "expected": "needs_review",
+   "actual": "needs_review"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "review a concurrent rewrite",
+   "expected": "needs_review",
+   "actual": "needs_review"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "leave peer text intact",
+   "expected": [
+    "Peer correction",
+    "vertical",
+    true
+   ],
+   "actual": [
+    "Peer correction",
+    "vertical",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "leave peer text intact",
+   "expected": [
+    "Peer correction",
+    "vertical",
+    true
+   ],
+   "actual": [
+    "Peer correction",
+    "vertical",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "leave peer text intact",
+   "expected": [
+    "Peer correction",
+    "vertical",
+    true
+   ],
+   "actual": [
+    "Peer correction",
+    "vertical",
+    true
+   ]
+  }
+ ]
+}

@@ -210,7 +210,7 @@ What stays open:
 - A DATE or TIME field in a document prints the date that was saved last, not the date of today, and no note says so. Update the fields to change it.
 - A workbook with formulas of an Excel add-in, such as FactSet, can download with `#N/A` where a number may depend on an old add-in result, even where the editor still shows that number, and the list before the download names each of these cells.
 - Excel cannot load some formulas that other programs write. A copy holds the last number instead and names the cell. If a cell that such a formula reads changes, the copy says `#N/A` and gives the last number in a note. If such a formula fills several cells by itself, only its first number stays after an inserted row or a changed input.
-- Very long tables in a document are slow. In a table with 4,000 rows and 12,000 cells, shading all cells took 7.8 seconds and replacing text in them took 4.1 seconds on the Mac that we test on.
+- Very long tables in a document are slow. In a table with 4,000 rows and 12,000 cells, shading all cells took 7.8 seconds and replacing text in them took 4.1 seconds on the Mac that we test on, with an earlier build. Speed was not measured on this version.
 - In our own app, scripts and other page files count towards the requests that the server allows in a minute: 600 for one sign-in, 20,000 for one organisation, and 3,000 for one network address where nobody is signed in yet. With an empty browser cache, opening a spreadsheet took 43 requests, a document 45, a deck 45 and the sign-in page 19. So the limit is reached at about 13 such openings by one person in a minute, 440 in one organisation, or 150 first visits to the sign-in page from one office network. The page then says that a part did not arrive and offers to try again. Browsers keep these files, so this is likely only just after a new release.
 - Old Word files (DOC) have limits, so that one file cannot hold up the server. A file that repeats its parts far too often is refused, also when nobody meant harm. Fields inside more than 100 other fields stay as plain text, and a text box or shape that the file uses twice appears once.
 - Endnotes can stand at the end of the document or at the end of each section. Word knows only one place for the whole document. When the sections of a document differ, the DOCX follows the first section with endnotes, and the notes of the download say so. A copy as DOC always puts all endnotes at the end of the document.
@@ -240,6 +240,14 @@ What stays open:
 - The TypeScript types of some edits ask for fields that the program fills in by itself, such as `where` in `addSlide`. The descriptions for agents and the checks at run time treat them as optional.
 - In your own app, all sign-in tokens are asked for by one address, the one of your server. It can ask for 1,200 in a minute. Above that, `/v1/sign-in` answers 429, and works again in the next minute.
 - When an agent sends a `request` that belongs to somebody else, the answer says to leave it out. For an edit that is wrong, because an edit needs one. Fetch the file again and send the `request` that comes with it.
+
+## Work left on the release proof
+
+- The full test run was on 0cfaf8717, not on the released commit. After it documents, tests and the evidence check changed, and one part of the product: one repair in how a version writes down what it has announced, so that the version before can start again. The next release needs a full run on its last commit, so that `bun run ready beta` can say "beta: ready".
+- [narrowed-schemas.json](coverage/evidence/narrowed-schemas.json) lists what was removed or narrowed since the last public version. A list of all added fields is still to be made.
+- Speed has to be measured again.
+- Going back to the published version 6fc28da98 was tried with 23 small files, each made with one of the new edits: 20 did not open in the old version, and after updating again all 23 opened. The other 20 new edits were not tried this way.
+- [remaining-work.md](remaining-work.md) lists all work that is left after the beta.
 
 ## Typing that meets another change
 

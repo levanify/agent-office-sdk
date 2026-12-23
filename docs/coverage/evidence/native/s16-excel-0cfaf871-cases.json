@@ -1,0 +1,204 @@
+{
+  "id": "S16",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "printing",
+      "input": "e88a997ba93ed1e6b8786f53165035d7667a4c60e719b424c8112f71ad7cfe23",
+      "saved": "17e4be0462276cea011a23d5082a20420c686f3fa4545fe407090dd243f6c2f4",
+      "at": "Sheet1 direction · saved by Office",
+      "operation": "a print area, landscape, one page wide, a repeated heading, a page break and a footer are set",
+      "expected": "landscape",
+      "actual": "landscape"
+    },
+    {
+      "fixture": "printing",
+      "input": "e88a997ba93ed1e6b8786f53165035d7667a4c60e719b424c8112f71ad7cfe23",
+      "saved": "17e4be0462276cea011a23d5082a20420c686f3fa4545fe407090dd243f6c2f4",
+      "at": "Sheet1 paper · saved by Office",
+      "operation": "a print area, landscape, one page wide, a repeated heading, a page break and a footer are set",
+      "expected": 9,
+      "actual": 9
+    },
+    {
+      "fixture": "printing",
+      "input": "e88a997ba93ed1e6b8786f53165035d7667a4c60e719b424c8112f71ad7cfe23",
+      "saved": "17e4be0462276cea011a23d5082a20420c686f3fa4545fe407090dd243f6c2f4",
+      "at": "Sheet1 pages wide · saved by Office",
+      "operation": "a print area, landscape, one page wide, a repeated heading, a page break and a footer are set",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "printing",
+      "input": "e88a997ba93ed1e6b8786f53165035d7667a4c60e719b424c8112f71ad7cfe23",
+      "saved": "17e4be0462276cea011a23d5082a20420c686f3fa4545fe407090dd243f6c2f4",
+      "at": "Sheet1 pages tall · saved by Office",
+      "operation": "a print area, landscape, one page wide, a repeated heading, a page break and a footer are set",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "printing",
+      "input": "e88a997ba93ed1e6b8786f53165035d7667a4c60e719b424c8112f71ad7cfe23",
+      "saved": "17e4be0462276cea011a23d5082a20420c686f3fa4545fe407090dd243f6c2f4",
+      "at": "Sheet1 footer · saved by Office",
+      "operation": "a print area, landscape, one page wide, a repeated heading, a page break and a footer are set",
+      "expected": "&LConfidential&RPage &P of &N",
+      "actual": "&LConfidential&RPage &P of &N"
+    },
+    {
+      "fixture": "printing",
+      "input": "e88a997ba93ed1e6b8786f53165035d7667a4c60e719b424c8112f71ad7cfe23",
+      "saved": "17e4be0462276cea011a23d5082a20420c686f3fa4545fe407090dd243f6c2f4",
+      "at": "Sheet1 row breaks · saved by Office",
+      "operation": "a print area, landscape, one page wide, a repeated heading, a page break and a footer are set",
+      "expected": "20",
+      "actual": "20"
+    },
+    {
+      "fixture": "printing",
+      "input": "e88a997ba93ed1e6b8786f53165035d7667a4c60e719b424c8112f71ad7cfe23",
+      "saved": "17e4be0462276cea011a23d5082a20420c686f3fa4545fe407090dd243f6c2f4",
+      "at": "name Sheet1!_xlnm.Print_Area · saved by Office",
+      "operation": "a print area, landscape, one page wide, a repeated heading, a page break and a footer are set",
+      "expected": "Sheet1!$A$1:$B$80",
+      "actual": "Sheet1!$A$1:$B$80"
+    },
+    {
+      "fixture": "printing",
+      "input": "e88a997ba93ed1e6b8786f53165035d7667a4c60e719b424c8112f71ad7cfe23",
+      "saved": "17e4be0462276cea011a23d5082a20420c686f3fa4545fe407090dd243f6c2f4",
+      "at": "name Sheet1!_xlnm.Print_Titles · saved by Office",
+      "operation": "a print area, landscape, one page wide, a repeated heading, a page break and a footer are set",
+      "expected": "Sheet1!$1:$1",
+      "actual": "Sheet1!$1:$1"
+    },
+    {
+      "fixture": "printing",
+      "input": "e88a997ba93ed1e6b8786f53165035d7667a4c60e719b424c8112f71ad7cfe23",
+      "saved": "17e4be0462276cea011a23d5082a20420c686f3fa4545fe407090dd243f6c2f4",
+      "at": "Sheet1 direction · reopened by us",
+      "operation": "a print area, landscape, one page wide, a repeated heading, a page break and a footer are set",
+      "expected": "landscape",
+      "actual": "landscape"
+    },
+    {
+      "fixture": "printing",
+      "input": "e88a997ba93ed1e6b8786f53165035d7667a4c60e719b424c8112f71ad7cfe23",
+      "saved": "17e4be0462276cea011a23d5082a20420c686f3fa4545fe407090dd243f6c2f4",
+      "at": "Sheet1 paper · reopened by us",
+      "operation": "a print area, landscape, one page wide, a repeated heading, a page break and a footer are set",
+      "expected": 9,
+      "actual": 9
+    },
+    {
+      "fixture": "printing",
+      "input": "e88a997ba93ed1e6b8786f53165035d7667a4c60e719b424c8112f71ad7cfe23",
+      "saved": "17e4be0462276cea011a23d5082a20420c686f3fa4545fe407090dd243f6c2f4",
+      "at": "Sheet1 pages wide · reopened by us",
+      "operation": "a print area, landscape, one page wide, a repeated heading, a page break and a footer are set",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "printing",
+      "input": "e88a997ba93ed1e6b8786f53165035d7667a4c60e719b424c8112f71ad7cfe23",
+      "saved": "17e4be0462276cea011a23d5082a20420c686f3fa4545fe407090dd243f6c2f4",
+      "at": "Sheet1 pages tall · reopened by us",
+      "operation": "a print area, landscape, one page wide, a repeated heading, a page break and a footer are set",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "printing",
+      "input": "e88a997ba93ed1e6b8786f53165035d7667a4c60e719b424c8112f71ad7cfe23",
+      "saved": "17e4be0462276cea011a23d5082a20420c686f3fa4545fe407090dd243f6c2f4",
+      "at": "Sheet1 footer · reopened by us",
+      "operation": "a print area, landscape, one page wide, a repeated heading, a page break and a footer are set",
+      "expected": "&LConfidential&RPage &P of &N",
+      "actual": "&LConfidential&RPage &P of &N"
+    },
+    {
+      "fixture": "printing",
+      "input": "e88a997ba93ed1e6b8786f53165035d7667a4c60e719b424c8112f71ad7cfe23",
+      "saved": "17e4be0462276cea011a23d5082a20420c686f3fa4545fe407090dd243f6c2f4",
+      "at": "Sheet1 row breaks · reopened by us",
+      "operation": "a print area, landscape, one page wide, a repeated heading, a page break and a footer are set",
+      "expected": "20",
+      "actual": "20"
+    },
+    {
+      "fixture": "printing",
+      "input": "e88a997ba93ed1e6b8786f53165035d7667a4c60e719b424c8112f71ad7cfe23",
+      "saved": "17e4be0462276cea011a23d5082a20420c686f3fa4545fe407090dd243f6c2f4",
+      "at": "name Sheet1!_xlnm.Print_Area · reopened by us",
+      "operation": "a print area, landscape, one page wide, a repeated heading, a page break and a footer are set",
+      "expected": "Sheet1!$A$1:$B$80",
+      "actual": "Sheet1!$A$1:$B$80"
+    },
+    {
+      "fixture": "printing",
+      "input": "e88a997ba93ed1e6b8786f53165035d7667a4c60e719b424c8112f71ad7cfe23",
+      "saved": "17e4be0462276cea011a23d5082a20420c686f3fa4545fe407090dd243f6c2f4",
+      "at": "name Sheet1!_xlnm.Print_Titles · reopened by us",
+      "operation": "a print area, landscape, one page wide, a repeated heading, a page break and a footer are set",
+      "expected": "Sheet1!$1:$1",
+      "actual": "Sheet1!$1:$1"
+    },
+    {
+      "fixture": "printing",
+      "input": "e88a997ba93ed1e6b8786f53165035d7667a4c60e719b424c8112f71ad7cfe23",
+      "saved": "17e4be0462276cea011a23d5082a20420c686f3fa4545fe407090dd243f6c2f4",
+      "at": "page 1 says Confidential · in the PDF from Office",
+      "operation": "a print area, landscape, one page wide, a repeated heading, a page break and a footer are set",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "printing",
+      "input": "e88a997ba93ed1e6b8786f53165035d7667a4c60e719b424c8112f71ad7cfe23",
+      "saved": "17e4be0462276cea011a23d5082a20420c686f3fa4545fe407090dd243f6c2f4",
+      "at": "page 1 says Berth 19 · in the PDF from Office",
+      "operation": "a print area, landscape, one page wide, a repeated heading, a page break and a footer are set",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "printing",
+      "input": "e88a997ba93ed1e6b8786f53165035d7667a4c60e719b424c8112f71ad7cfe23",
+      "saved": "17e4be0462276cea011a23d5082a20420c686f3fa4545fe407090dd243f6c2f4",
+      "at": "page 1 says Berth 20 · in the PDF from Office",
+      "operation": "a print area, landscape, one page wide, a repeated heading, a page break and a footer are set",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "printing",
+      "input": "e88a997ba93ed1e6b8786f53165035d7667a4c60e719b424c8112f71ad7cfe23",
+      "saved": "17e4be0462276cea011a23d5082a20420c686f3fa4545fe407090dd243f6c2f4",
+      "at": "page 2 says Berth 20 · in the PDF from Office",
+      "operation": "a print area, landscape, one page wide, a repeated heading, a page break and a footer are set",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "printing",
+      "input": "e88a997ba93ed1e6b8786f53165035d7667a4c60e719b424c8112f71ad7cfe23",
+      "saved": "17e4be0462276cea011a23d5082a20420c686f3fa4545fe407090dd243f6c2f4",
+      "at": "page 2 says Length · in the PDF from Office",
+      "operation": "a print area, landscape, one page wide, a repeated heading, a page break and a footer are set",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "printing",
+      "input": "e88a997ba93ed1e6b8786f53165035d7667a4c60e719b424c8112f71ad7cfe23",
+      "saved": "17e4be0462276cea011a23d5082a20420c686f3fa4545fe407090dd243f6c2f4",
+      "at": "page 1 says hidden · in the PDF from Office",
+      "operation": "a print area, landscape, one page wide, a repeated heading, a page break and a footer are set",
+      "expected": false,
+      "actual": false
+    }
+  ]
+}

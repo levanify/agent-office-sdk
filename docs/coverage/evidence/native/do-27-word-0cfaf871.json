@@ -1,0 +1,14 @@
+{
+  "id": "DO-27",
+  "kind": "native",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Microsoft Word opens and saves each file, and our reader opens what it saved",
+  "fixture": "text-behind-the-page, picture-behind-the-page",
+  "expected": "12 matched",
+  "actual": "12 matched",
+  "client": "Microsoft Word 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/do-27-word-0cfaf871-cases.json",
+  "digest": "f0b7f252e1c09a4e90891524513a069055248790e50082ddcbc6aa3b91923b3c"
+}
