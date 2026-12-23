@@ -1,3 +1,4 @@
+import { analysisCharts } from './specimens/analysis-charts.ts'
 import { basicDecks } from './specimens/basic-decks.ts'
 import { basicDocuments } from './specimens/basic-documents.ts'
 import { calculationWorkbooks } from './specimens/calculation-workbooks.ts'
@@ -44,5 +45,6 @@ export const specimens: readonly Specimen[] = [
   ...reviewWorkbooks,
   ...pageAndRuleWorkbooks,
   ...chartWorkbooks,
+  ...analysisCharts,
   ...traps,
 ]
