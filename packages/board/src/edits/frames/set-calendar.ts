@@ -6,13 +6,13 @@ import { replaceCalendar } from '../../model/frame-change.ts'
 import { objectId } from '../../model/spatial-index.ts'
 import { frameChange } from '../undo/restore-frame.ts'
 
-interface Resize {
-  readonly kind: 'resize'
+const input: z.ZodType<{
   readonly id: string
-  readonly start: string
-  readonly end: string
-}
-const input: z.ZodType<{ readonly id: string; readonly calendar: CalendarInput | Resize | null }> = record({
+  readonly calendar:
+    | CalendarInput
+    | { readonly kind: 'resize'; readonly id: string; readonly start: string; readonly end: string }
+    | null
+}> = record({
   id: z.string(),
   calendar: z
     .union([
