@@ -42,6 +42,8 @@ import type { Use } from '../store/together/transaction.ts'
 import { outsideListIn, type OutsidePlace } from '../store/db/outside-list.ts'
 import { filesOnDisk, type FileStore } from '../store/db/stored-file.ts'
 import { after, every } from './lifetime.ts'
+import { memoryHere } from './memory.ts'
+import type { Memory } from '../artifacts/open-files.ts'
 import { listenOn, type Listening, type Where } from './listening.ts'
 
 export interface ServerOptions {
@@ -66,6 +68,7 @@ export interface ServerOptions {
   readonly licence?: Licence
   readonly plans?: PlanOptions
   readonly outside?: OutsidePlace
+  readonly memoryForFiles?: Partial<Memory>
 }
 export interface Office {
   readonly signIn: SignIn
@@ -130,6 +133,7 @@ export function createServer(options: ServerOptions): Office {
       leaseSeconds,
       now,
       report,
+      memory: memoryHere(options.memoryForFiles),
     })
   const contract = new Contract(),
     care = new Care(database, keeper),
@@ -149,6 +153,7 @@ export function createServer(options: ServerOptions): Office {
       report,
     }),
     listening = new Set<Listening>()
+  keeper.staysWhile((name) => rooms.isOpen(name))
   const quietly = (go: () => Promise<unknown>) => (): void => {
       go().catch(report)
     },
@@ -244,7 +249,7 @@ export function createServer(options: ServerOptions): Office {
       quietly(() => rooms.checkAll()),
     ),
     every(60_000, () => {
-      keeper.tidy(Date.now() - idle, (name) => rooms.isOpen(name))
+      keeper.tidy(Date.now() - idle)
     }),
   ]
   keepTime()

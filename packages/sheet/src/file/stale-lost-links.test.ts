@@ -29,7 +29,9 @@ it('F11 leaves out a formula that would hide the missing number of a lost link, 
   const { bytes, notCurrent } = written(withLostLink(old(21))),
     book = opened(bytes)
   expect(formulas(book)).toEqual([undefined, undefined, 'B1+1', 'A1*2', 'IFERROR(C1,0)'])
-  expect(['B1', 'B2', 'B3', 'C1', 'C2'].map((at) => valueAt(book, at))).toEqual(Array.from({ length: 5 }, () => missing))
+  expect(['B1', 'B2', 'B3', 'C1', 'C2'].map((at) => valueAt(book, at))).toEqual(
+    Array.from({ length: 5 }, () => missing),
+  )
   expect(notCurrent.filter((one) => one.formulaRemoved).map((one) => one.place)).toEqual(['Sheet1!B1', 'Sheet1!B2'])
 })
 it('F11 still leaves out every formula that could hide a number that only an add-in can give [cap:SH-73]', () => {
