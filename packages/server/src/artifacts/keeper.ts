@@ -1,15 +1,15 @@
 import { NeedsWorker, WorkedOut } from './worked-out.ts'
-import { isRefusal, refuse, type Change, type Refusal } from '@office/core'
+import { isRefusal, refuse, type Refusal } from '@office/core'
 import { notThere, roleFrom } from '../access/roles.ts'
 import { artifact, type Artifact } from '../store/artifact.ts'
-import { change as changes } from '../store/change.ts'
-import { draftFile, type DraftFile } from '../store/draft-file.ts'
-import { person } from '../store/person.ts'
-import { snapshot } from '../store/snapshot.ts'
+import { draftFile } from '../store/draft-file.ts'
 import { sharing } from '../store/together/sharing.ts'
 import { isClash, type Transaction } from '../store/together/transaction.ts'
-import { changeFrom, HeldFile, nameOfFile, type FileKey } from './held.ts'
+import { FileHistory } from './file-history.ts'
+import { FilesInUse } from './files-in-use.ts'
+import { nameOfFile, type FileKey, type HeldFile } from './held.ts'
 import type { Served } from './open-file.ts'
+import { NeedsRoom, OpenFiles } from './open-files.ts'
 
 import {
   joined,
@@ -50,37 +50,38 @@ export type {
   Shows,
 } from './requested-files.ts'
 const kept = 400
+type Turn<T> = T | Refusal | NeedMore | NeedsWorker | NeedsRoom | Again
 export class Keeper {
   readonly world: World
-  readonly #open = new Map<string, HeldFile>()
   readonly #queues = new FileQueues()
+  readonly #open: OpenFiles
+  readonly #history: FileHistory
   readonly #saved = new Set<(saved: Saved) => void>()
   readonly #running = new Set<Promise<unknown>>()
   #isClosing = false
+  #isShown: (name: string) => boolean = () => false
   constructor(world: World) {
     this.world = world
+    this.#open = new OpenFiles(world.memory, (name) => this.#isShown(name))
+    this.#history = new FileHistory(world.files, this.#open)
   }
 
+  staysWhile(isShown: (name: string) => boolean): void {
+    this.#isShown = isShown
+  }
   follow(listen: (saved: Saved) => void): () => void {
     this.#saved.add(listen)
     return () => {
       this.#saved.delete(listen)
     }
   }
-  tidy(olderThan: number, stays: (name: string) => boolean): void {
-    for (const [name, held] of this.#open)
-      if (held.usedAt < olderThan && !this.#queues.has(name) && !stays(name)) this.#open.delete(name)
+  tidy(olderThan: number): void {
+    this.#open.letGo(olderThan)
+    this.#open.fit()
   }
-  readonly isOpen = (artifact: string, branch: string): boolean => {
-    for (const { key } of this.#open.values()) if (key.artifact === artifact && key.branch === branch) return true
-    return false
-  }
+  readonly isOpen: IsOpen = (artifact, branch) => this.#open.has(artifact, branch)
   isOpenFor(person: string | undefined): IsOpen {
-    return (artifact, branch) =>
-      person !== undefined &&
-      [...this.#open.values()].some(
-        (held) => held.key.artifact === artifact && held.key.branch === branch && held.wasOpenedBy(person),
-      )
+    return (artifact, branch) => person !== undefined && this.#open.has(artifact, branch, person)
   }
   heldAt(name: string): HeldFile | undefined {
     return this.#open.get(name)
@@ -114,16 +115,21 @@ export class Keeper {
   ): Promise<T | Refusal> {
     const apart = new WorkedOut(this.world.workshop)
     let wanted = joined(first),
-      lost = 0
+      lost = 0,
+      waited = 0,
+      isCrowded = false
     for (;;) {
-      const result = await this.#turn(open, wanted, apart, run)
+      const result: Turn<T> = await this.#turn(open, wanted, apart, run, isCrowded)
       if (result instanceof NeedMore) {
         const all = joined([...wanted, ...result.wanted])
         if (all.length === wanted.length && all.every((w, i) => w.how === wanted[i]?.how))
           throw new Error('A file was asked for again after it was opened', { cause: result })
         wanted = all
       } else if (result instanceof NeedsWorker) await result.go()
-      else if (!(result instanceof Again)) return result
+      else if (result instanceof NeedsRoom) {
+        if (isCrowded) return result.refusal
+        isCrowded = ++waited > 3 || !(await this.#open.room(result.weight))
+      } else if (!(result instanceof Again)) return result
       else if (++lost > 40)
         throw new Error('This could not be finished, as too much else was going on', { cause: result })
     }
@@ -134,17 +140,19 @@ export class Keeper {
     wanted: readonly Wanted[],
     apart: WorkedOut,
     run: (work: Work) => Promise<T | Refusal>,
-  ): Promise<T | Refusal | NeedMore | NeedsWorker | Again> {
+    isCrowded: boolean,
+  ): Promise<Turn<T>> {
     const all = [...new Set(wanted.map(nameOf))].sort(),
       names = all.some((name) => this.#queues.has(name)) ? await visible(open, wanted) : all,
       release = await this.#queues.enter(names)
     const done: Saved[] = [],
       missed: Saved[] = [],
-      afterwards: (() => void)[] = []
+      afterwards: (() => void)[] = [],
+      files = new FilesInUse()
     try {
       const result = await open(async (tx, asking) => {
         const answer = await run(
-          await this.#prepare(tx, asking, wanted, new Set(names), apart, {
+          await this.#prepare(tx, asking, wanted, new Set(names), apart, isCrowded, {
             did: (saved) => {
               done.push(saved)
             },
@@ -154,6 +162,7 @@ export class Keeper {
             later: (go) => {
               afterwards.push(go)
             },
+            files,
           }),
         ).catch((error: unknown) => {
           if (
@@ -176,6 +185,7 @@ export class Keeper {
         error instanceof Stopped ||
         error instanceof NeedMore ||
         error instanceof NeedsWorker ||
+        error instanceof NeedsRoom ||
         error instanceof NeedsPerson ||
         error instanceof NeedsDraft ||
         isClash(error)
@@ -185,13 +195,14 @@ export class Keeper {
         if (error instanceof NeedsPerson || error instanceof NeedsDraft) throw error
         return error instanceof Stopped
           ? error.refusal
-          : error instanceof NeedMore || error instanceof NeedsWorker
+          : error instanceof NeedMore || error instanceof NeedsWorker || error instanceof NeedsRoom
             ? error
             : new Again('Somebody else was first', { cause: error })
       }
-      for (const name of this.#open.keys()) if (names.some((n) => name.endsWith(`/${n}`))) this.#open.delete(name)
+      for (const name of this.#open.names()) if (names.some((n) => name.endsWith(`/${n}`))) this.#open.drop(name)
       throw error
     } finally {
+      files.leave()
       release()
     }
   }
@@ -208,10 +219,12 @@ export class Keeper {
     wanted: readonly Wanted[],
     queued: ReadonlySet<string>,
     apart: WorkedOut,
+    isCrowded: boolean,
     keep: {
       readonly did: (saved: Saved) => void
       readonly missed: (saved: Saved) => void
       readonly later: (go: () => void) => void
+      readonly files: FilesInUse
     },
   ): Promise<Work> {
     const files = new Map<string, Opened | Refusal>(),
@@ -242,12 +255,19 @@ export class Keeper {
         agreed =
           who === undefined ? undefined : (await tx.all(sharing.readers, { artifact: id })).find((r) => r.id === who)
       if (!everything && row.role === null && agreed === undefined) continue
-      const opened = await this.#sync(tx, asking.organisation, row, branch, keep.missed, agreed)
+      const opened = await this.#sync(tx, asking.organisation, row, branch, keep, agreed).catch((error: unknown) => {
+        if (error instanceof Stopped) return error.refusal
+        if (isCrowded && error instanceof NeedsRoom) return error.refusal
+        throw error
+      })
       if (opened === undefined) continue
       files.set(name, opened)
       if (isRefusal(opened)) continue
       if (asking.who !== undefined) opened.held.openedBy(asking.who.person_id)
-      if (asked.get(name)?.how === 'save') covered.push(`${name}@${row.moved_in}@${opened.held.revision}`)
+      if (asked.get(name)?.how !== 'save') continue
+      const no = this.#open.refusalFor(opened.held)
+      if (no !== undefined) files.set(name, no)
+      covered.push(`${name}@${row.moved_in}@${opened.held.revision}`)
     }
     const at = (id: string, branch = 'main') => files.get(`${id}/${branch}`)
     const needed = (all: readonly Wanted[]): void => {
@@ -279,8 +299,11 @@ export class Keeper {
       },
       about: async (id, branch = 'main') => {
         const open = at(id, branch)
-        if (isRefusal(open)) return open
-        if (open !== undefined && open.held.revision === (open.draft?.revision ?? open.row.revision))
+        if (
+          open !== undefined &&
+          !isRefusal(open) &&
+          open.held.revision === (open.draft?.revision ?? open.row.revision)
+        )
           return asking.who !== undefined && open.role === undefined ? notThere() : open
         const row = await tx.one(artifact.one, { id }),
           draft = branch === 'main' ? undefined : await tx.one(draftFile.one, { draft: branch, artifact: id })
@@ -297,9 +320,9 @@ export class Keeper {
       apart: (name, which, gather) => apart.of(name, which, gather, [asking.organisation, asking.who?.person_id ?? '']),
       newDraft: apart.newDraft,
       openNew: async (id, branch) => {
-        this.#open.delete(nameOfFile({ organisation: asking.organisation, artifact: id, branch }))
+        this.#open.drop(nameOfFile({ organisation: asking.organisation, artifact: id, branch }))
         const row = await tx.one(artifact.one, { id }),
-          opened = row === undefined ? undefined : await this.#sync(tx, asking.organisation, row, branch, keep.missed)
+          opened = row === undefined ? undefined : await this.#sync(tx, asking.organisation, row, branch, keep)
         if (opened === undefined) return notThere()
         if (isRefusal(opened)) return opened
         asked.set(nameOf({ artifact: id, branch }), { artifact: id, branch, how: 'save' })
@@ -307,13 +330,19 @@ export class Keeper {
         if (branch === 'main') hows.set(id, 'save')
         return opened
       },
-      version: (opened, revision) => this.#version(tx, opened.held.key, opened.type, opened.draft, revision),
-      reach: (held, revision) => this.#reach(tx, held, revision),
-      did: (held, change) => {
-        held.done(change)
+      version: (opened, revision) =>
+        this.#history.version(tx, opened.held.key, opened.type, opened.draft, revision, keep.files.arrives),
+      reach: (held, revision) => this.#history.reach(tx, held, revision),
+      did: (held, change, weight) => {
+        held.done(change, weight)
         keep.did({ key: held.key, change, held })
       },
       later: keep.later,
+      weigh: (id, bytes, revision) => {
+        const name = nameOfFile({ organisation: asking.organisation, artifact: id, branch: 'main' }),
+          held = this.#open.get(name)
+        held?.weighed(this.world.types.get(held.file.type)?.weighs(bytes) ?? 0, revision)
+      },
     }
   }
 
@@ -330,7 +359,7 @@ export class Keeper {
     organisation: string,
     row: Artifact,
     branch: string,
-    tell: (saved: Saved) => void,
+    keep: { readonly missed: (saved: Saved) => void; readonly files: FilesInUse },
     agreed?: Agreed & { readonly role: number },
   ): Promise<Opened | Refusal | undefined> {
     const key: FileKey = { organisation, artifact: row.id, branch },
@@ -342,55 +371,27 @@ export class Keeper {
     const target = draft?.revision ?? row.revision
     let held = this.#open.get(name)
     if (held !== undefined && held.revision > target) {
-      this.#open.delete(name)
+      this.#open.drop(name)
       held = undefined
     }
     if (held === undefined) {
-      held = await this.#version(tx, key, type, draft, draft === undefined ? row.revision : 0)
-      this.#open.set(name, held)
+      const from = draft === undefined ? row.revision : 0
+      held = await this.#history.version(tx, key, type, draft, from, keep.files.arrives)
+      this.#open.keep(held)
     }
+    keep.files.uses(held)
     const its = held,
-      missed = await this.#changes(tx, key, held.revision, target)
-    if (missed.length > 0) this.#open.delete(name)
+      missed = await this.#history.between(tx, key, held.revision, target)
+    if (missed.length > 0) this.#open.drop(name)
     for (const change of missed) held.catchUp(change)
-    if (missed.length > 0) this.#open.set(name, held)
-    for (const change of missed) tell({ key, change, held: its })
+    if (missed.length > 0) this.#open.keep(held)
+    for (const { change } of missed) keep.missed({ key, change, held: its })
     if (held.revision !== target) {
-      this.#open.delete(name)
+      this.#open.drop(name)
       throw new Error(`The history of ${row.id} has a gap`)
     }
     held.use(this.world.now().getTime())
     return { row, role: roleFrom(agreed?.role ?? row.role), held, type, draft, agreed }
-  }
-  async #version(
-    tx: Transaction,
-    key: FileKey,
-    type: Served,
-    draft: DraftFile | undefined,
-    revision: number,
-  ): Promise<HeldFile> {
-    if (draft !== undefined) {
-      const began = await this.#version(tx, { ...key, branch: 'main' }, type, undefined, draft.began_at),
-        its = new HeldFile(key, began.file, 0)
-      for (const change of await this.#changes(tx, key, 0, revision)) its.catchUp(change)
-      return its
-    }
-    const from = await tx.one(snapshot.before, { artifact: key.artifact, revision })
-    if (from === undefined) throw new Error(`${key.artifact} has no saved file`)
-    const held = new HeldFile(key, type.open(await this.world.files.get(key.organisation, from.path)), from.revision)
-    for (const change of await this.#changes(tx, key, from.revision, revision)) held.catchUp(change)
-    return held
-  }
-  async #changes(tx: Transaction, key: FileKey, after: number, to: number): Promise<readonly Change[]> {
-    if (after >= to) return []
-    const rows = await tx.all(changes.between, { artifact: key.artifact, branch: key.branch, after, to })
-    const names = new Map(
-      (await tx.all(person.some, { ids: [...new Set(rows.map((r) => r.person_id))] })).map((p) => [p.id, p.name]),
-    )
-    return rows.map((row) => changeFrom(row, names))
-  }
-  async #reach(tx: Transaction, held: HeldFile, revision: number): Promise<void> {
-    if (revision < held.oldest) held.remember(await this.#changes(tx, held.key, revision, held.oldest))
   }
 }
 class Again extends Error {}

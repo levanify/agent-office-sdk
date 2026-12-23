@@ -301,7 +301,7 @@ export class Rooms {
     await Promise.all([...this.#every].map((connection) => connection.check()))
   }
   close(): void {
-    for (const connection of this.#every) connection.close('maintenance')
+    for (const connection of this.#every) connection.close({ why: 'maintenance' })
   }
 
   #drop(left: Left): void {

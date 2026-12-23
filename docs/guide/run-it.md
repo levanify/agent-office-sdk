@@ -87,6 +87,37 @@ If a setting is wrong, the server does not start, and `start.sh` shows a sentenc
 
 To let others in, put a web server with a certificate in front, such as Caddy or nginx. Let it pass on WebSocket connections too, and set `OFFICE_ADDRESS` to the `https` address. Do not open the port to a network without this, because passwords would travel without protection.
 
+### Memory and large files
+
+The server keeps the files that people work on in its memory. It lets go of the ones that nobody uses, and opens them again from the database when somebody needs them. No saved change is lost by that.
+
+**Give the server 4 GB, and the two processes that read and write Office files 2 GB each.** `compose.yaml` holds the two processes to 2 GB each and sets no limit for the server. Plan for a computer with 10 GB or more.
+
+The largest workbook that can be changed is about one of these. A workbook with some of each has room for less of each:
+
+- 1.5 million cells with numbers
+- 240,000 simple formulas, with half as many numbers beside them
+- 750,000 cells with short texts
+
+| Memory of the server | Largest workbook that can be changed | Workbooks of that size open at once | Workbooks with 20,000 numbers on screens at once |
+| --- | --- | --- | --- |
+| 2 GB | 1 million numbers | 1 | 66, and 49 for one organisation |
+| 4 GB | 1.5 million numbers (measured) | 1 | 132, and 99 for one organisation (99 measured) |
+| 8 GB | 1.5 million numbers | 3, and 2 for one organisation | 265, and 198 for one organisation |
+| 16 GB | 1.5 million numbers | 7, and 5 for one organisation | 530, and 397 for one organisation |
+
+We measured only what the table says is measured, and calculated the rest.
+
+The server puts away files that nobody has on a screen and opens them again when somebody needs them, so there can be many more of those. More memory does not make the largest workbook larger, because one process with 2 GB has to write it as an Excel file.
+
+- **A larger workbook** does not open in the browser. The page offers the download, and people who may edit the file can always take it as it was uploaded. An agent can still read it. For somebody who may only view it, that works up to about 2 million cells. To change it, split it into smaller files. Formulas in it that use today's date keep their last result, and a new Excel copy of it can fail.
+- **Sharing or moving a larger workbook** works while it is as it was uploaded. A copy, or a file that was changed here, is refused. Upload it into a workspace that is shared with the right people instead.
+- **Opening or changing a very large file pauses everybody on that server for a moment,** because one process holds all open files. If you need such files every day, give them a server of their own.
+- **When more large files are in use than fit,** the server closes one and opens the next. With five of them on a server with 4 GB, a change took up to 25 seconds on a busy computer. If there is no room after about a minute, the server says that it is too busy. The browser keeps what was typed and tries again by itself.
+- **On a busy computer the upload of a very large file can take longer than the minute it may take.** Try it again.
+
+Without a limit for the container, the server uses at most about 60% of the computer's memory while it opens a file. With `mem_limit` it uses at most about 90% of that limit.
+
 ### Settings for previews
 
 Boards, Contact tables and PDF editing are previews. Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet. The [known limits](../release-1.md#preview) of each are in the draft for version 1.

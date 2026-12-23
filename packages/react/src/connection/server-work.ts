@@ -49,7 +49,7 @@ export class ServerWork {
     this.#asking = undefined
     if (!this.#jobs.includes(job)) return
     if (answer instanceof Error) {
-      const again = isUnreached(answer) || answer.reason === 'maintenance'
+      const again = isUnreached(answer) || ['maintenance', 'again'].includes(answer.reason)
       if (again) this.look()
       if (again || answer.reason === 'signed_out') return
       this.#drop(job)

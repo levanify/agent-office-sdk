@@ -29,6 +29,7 @@ import {
   type Touch,
   type WhatChanged,
 } from '@office/core'
+import { weightOf } from './file-weight.ts'
 import type { Pages, PictureCutter, SeenPart } from '@office/draw'
 import type {
   FormulaListing,
@@ -118,6 +119,7 @@ export interface OpenFile {
   readonly whatIsLeft: (edit: StoredEdit) => StoredEdit | undefined
   readonly overWhatIsThere: (edit: StoredEdit) => StoredEdit | undefined
   readonly without: (lost: ReadonlySet<string>, now: string) => OpenFile
+  readonly close: () => void
 }
 export interface EditListing {
   readonly version: number
@@ -139,6 +141,7 @@ export interface Served<Name extends ArtifactKind = ArtifactKind> {
   readonly records: readonly string[]
   readonly empty: (title: string) => Uint8Array
   readonly open: (snapshot: Uint8Array) => OpenFile
+  readonly weighs: (snapshot: Uint8Array) => number
   readonly cameBack: ((how: Returning) => CameBack | Refusal) | undefined
   readonly wentIn: (recorded: Recorded) => string | undefined
   readonly trail: TrailOf
@@ -224,7 +227,8 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
       shownTo = (role: Role, cut?: PictureCutter): Reader =>
         role === 'editor' || role === 'owner'
           ? file.reader
-          : new OpenArtifact<Reader, Writer>(type.core, type.snapshotFor(file.reader, role, cut)).reader
+          : new OpenArtifact<Reader, Writer>(type.core, type.snapshotFor(file.reader, role, cut)).reader,
+      linkedFor = (role: Role): Reader => ((type.links?.(file.reader) ?? []).length === 0 ? file.reader : shownTo(role))
     return {
       type: type.name,
       ...(pdfBates === undefined ? {} : { pdfBates: () => pdfBates(file.reader) }),
@@ -297,8 +301,8 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
       valueAt: (address) => type.valueAt?.(file.reader, address),
       markOf: (place) => type.marks(file.reader)(place),
       marks: () => type.marks(file.reader),
-      links: (role = 'owner') => type.links?.(shownTo(role)) ?? [],
-      linksShown: (role, place) => type.linksShown?.(shownTo(role), place) ?? [],
+      links: (role = 'owner') => type.links?.(linkedFor(role)) ?? [],
+      linksShown: (role, place) => type.linksShown?.(linkedFor(role), place) ?? [],
       cites: (role = 'owner') => type.cites?.(shownTo(role)) ?? [],
       leftAsItWas: (edits) => type.leftAsItWas?.(file.reader, edits) ?? [],
       changed: (recorded, asked) => type.changed(file.reader, recorded, asked),
@@ -334,6 +338,9 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
         if ('refusal' in done) throw new Error(`Lost numbers could not be hidden: ${done.refusal.message}`)
         return copy
       },
+      close: () => {
+        file.close()
+      },
     }
   }
   return Object.freeze({
@@ -353,6 +360,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
     wentIn: type.wentIn ?? (() => undefined),
     trail: type.trail ?? (() => (at: Place) => ({ at, hasMoved: false })),
     open,
+    weighs: type.weighs ?? weightOf,
     edits: type.core.edits.map((e) => ({
       name: e.name,
       version: e.version,

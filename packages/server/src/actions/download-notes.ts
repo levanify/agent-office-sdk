@@ -7,3 +7,5 @@ export const asUploaded = (type: string): string =>
   type === 'spreadsheet' ? `${uploaded}. Excel and other programs show its results as they were saved` : uploaded
 export const forTheAddIn =
   'This copy keeps all formulas. Refresh it in Excel with the add-in. On a computer without the add-in, a number in it can be wrong without looking wrong'
+export const notChecked =
+  'We could not check this file for results that are not current or a signature that has ended, because it is too large or this server is too busy'
