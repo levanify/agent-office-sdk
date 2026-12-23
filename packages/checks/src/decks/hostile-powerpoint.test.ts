@@ -65,7 +65,7 @@ describe('PPT files made to break something', () => {
   })
   const opens = (bytes: Uint8Array) => workers.run('begin', begins(bytes), ['acme'])
   it.each(never)(
-    'V11 refuses %s soon and says why [cap:SL-55]',
+    'V11 refuses %s soon and says why',
     async (_name, file, why) => {
       expect(await opens(file())).toMatchObject(refused(why))
       expect(told).toEqual([])
@@ -73,7 +73,7 @@ describe('PPT files made to break something', () => {
     330_000,
   )
   it.each(still)(
-    'V11 opens %s without growing [cap:SL-55]',
+    'V11 opens %s without growing',
     async (_name, file, most, said) => {
       const bytes = file(),
         server = pool(60),

@@ -24,6 +24,7 @@ export type Question = { readonly id: number; readonly message: string } & (
   | { readonly kind: 'doubt'; readonly sent: Sent; readonly says: string }
   | { readonly kind: 'lost'; readonly turn: number; readonly says: string }
   | { readonly kind: 'merge' }
+  | { readonly kind: 'report' }
   | { readonly kind: 'refused'; readonly says: string }
   | {
       readonly kind: 'confirm'

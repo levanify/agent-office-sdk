@@ -89,8 +89,8 @@ public inExcel option. Also, Excel manual calculation does not
 make the SDK stale. At 326b41276 the corrected fixture observes
 a pivot go from current to stale after editing its source. Both
 isolated revisions failed the same four missing method assertions.
-Their eight records and both test digests are retained together in
-reviewed-runs.data.ts. At 0f9a1e3c6 all 36 cases and 11 related
+Their eight records stay in the evidence folder but no longer count,
+because the test changed after them. At 0f9a1e3c6 all 36 cases and 11 related
 workbook SDK checks passed. Targeted lint, format, engine and
 server types passed.
 

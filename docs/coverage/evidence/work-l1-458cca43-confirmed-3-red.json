@@ -1,0 +1,11 @@
+{
+  "id": "WORK-L1",
+  "kind": "red",
+  "build": "458cca434d7366ff86a7860dfc777b240b72c8fb",
+  "run": "Bun 1.5.0 isolated JUnit PDF confirmed-3",
+  "fixture": "E01 accepts a replacement snapshot after an acknowledged change and reconnect [cap:WORK-L1] [cap:PD-10]",
+  "expected": "+   0,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   1,\n+   0,\n    0,\n    undefined,\n    1,\n  ]\n\n- Expected  - 1\n+ Received  + 1\n",
+  "file": "packages/react/src/connection/acknowledged-edit.test.ts",
+  "title": "E01 accepts a replacement snapshot after an acknowledged change and reconnect [cap:WORK-L1] [cap:PD-10]"
+}

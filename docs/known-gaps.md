@@ -209,6 +209,12 @@ What stays open:
 - A signature check says that parts were left out whenever the signer did not list every part, also when the listed parts are sound. It compares the IDs and types of links with exact upper and lower case. The standard ignores case, so it can call a rare sound file changed. We tried 12 files that other programs signed.
 - When a checked paste is refused, the message lists every cell that fails. For 4,000 cells it has about 55,000 characters.
 - A Word file with a damaged chart opens, but there is no clean copy of it. The message names the damaged part. The full copy and the file as it was uploaded can still be downloaded.
+- OpenDocument files have limits, so that a small file cannot make a huge one. An ODT is refused when it holds more than 30,000 lists, or when its repeated table rows and cells hold more than 200,000 items together. An ODS is refused when more than 2 million rows and columns have their own size or are hidden, or when its merged cells cover more than 4 million columns together.
+- A small file can still hold a million tabs or marks, because repeated text shrinks well in a ZIP file. This is so for DOCX and ODT. The server stops the worker that reads it when it reaches its memory limit, refuses the file and goes on, which took 3 to 10 seconds.
+- A table keeps the width it was made with. In a narrower column, such as in a section with two columns, it runs over the edge and its last columns can be cut off on the page. Word may do the same, not checked.
+- A table of contents is put below the paragraph with the caret, also when the caret stands in front of the first letter.
+- Decks and Sheets show that typed text was not saved only after the person has left the text box or the cell. Decks has no buttons to type the words again or to copy them; the person has to select them in the question.
+- When a connector in a deck is attached in a way that is not possible, `setPosition` answers with the refusal `invalid`. The published list of its refusals does not name `invalid` yet, so an agent that knows only the list does not expect it. Nothing is changed in the deck.
 
 ## Typing that meets another change
 
@@ -218,5 +224,3 @@ A typed change is checked against the paragraph as it was when the person began.
 - It also happens when an agent changes a paragraph just before the first key. The paragraph is held for the person only from that key on.
 
 `packages/checks/src/beside-chat/typing-meets-change.test.ts` checks that the words are kept.
-- OpenDocument files have limits, so that a small file cannot make a huge one. An ODT is refused when it holds more than 30,000 lists, or when its repeated table rows and cells hold more than 200,000 items together. An ODS is refused when more than 2 million rows and columns have their own size or are hidden, or when its merged cells cover more than 4 million columns together.
-- A small file can still hold a million tabs or marks, because repeated text shrinks well in a ZIP file. This is so for DOCX and ODT. The server stops the worker that reads it when it reaches its memory limit, refuses the file and goes on, which took 3 to 10 seconds.

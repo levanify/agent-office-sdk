@@ -1,0 +1,11 @@
+{
+  "id": "SH-25",
+  "kind": "red",
+  "build": "cad1d1b8d39374d64843048d53683b965e38df44",
+  "run": "bun run test --workers=1 packages/checks/src/engines/number-checkbox.test.ts",
+  "fixture": "A checkbox with two numbers, on the build before typed states.",
+  "expected": "Received: \"rule.checked has to be string. rule.unchecked has to be string\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"done\"\nReceived: \"rule.checked has to be string. rule.unchecked has to be string\"\n\n      at <anonymous> (packages/checks/src/engines/number-checkbox.test.ts:14:55)",
+  "file": "packages/checks/src/engines/number-checkbox.test.ts",
+  "title": "S25 accepts two numbers as the values of a checkbox and adds them up [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+}

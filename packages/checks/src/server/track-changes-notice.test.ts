@@ -43,7 +43,7 @@ describe('a Word file with Track Changes on', () => {
     expect(notesOf(await files.boss.edit(id, [{ edit: 'addComment', at: 'paragraph 1', text: 'Why?' }]))).toEqual([])
   }, 170_000)
   it.each(['office', 'doc'] as const)(
-    'W07 says it with a changed %s download, not with an untouched one, and keeps the setting [cap:DO-60]',
+    'W07 says it with a changed %s download, not with an untouched one, and keeps the setting',
     async (format) => {
       const { boss } = files,
         id = idIn(await arrives('<w:trackRevisions/>'))

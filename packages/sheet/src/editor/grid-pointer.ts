@@ -1,6 +1,7 @@
 import type { MouseEvent, PointerEvent } from 'react'
 import { pointIn, type Stop } from '@office/draw/editor'
 import { chartTargetAt } from '@office/draw'
+import { turnCheckbox } from './checkbox-here.ts'
 import { explain } from './explaining.ts'
 import { fillToEnd, finishDrag, foldGroup } from './finished-drag.ts'
 import { gripAt, onScreen, oneBox, type Grip, type Point } from './grips.ts'
@@ -30,7 +31,7 @@ export class GridPointer {
   #finger: number | undefined
   #last: Point | undefined
   #pulling: Stop | undefined
-  #pressed: { readonly kind: 'button' | 'list'; readonly spot: Spot } | undefined
+  #pressed: { readonly kind: 'button' | 'list' | 'checkbox'; readonly spot: Spot } | undefined
   constructor(view: SheetView) {
     this.#view = view
   }
@@ -67,8 +68,8 @@ export class GridPointer {
     }
     const grip = gripAt(this.#view, at, hit)
     if (grip.kind !== 'object') view.chooseDrawing(undefined)
-    if ((grip.kind === 'button' || grip.kind === 'list') && hit.kind === 'cell') {
-      if (grip.kind === 'button') view.choose({ from: hit.spot, to: hit.spot, whole: 'cells' })
+    if ((grip.kind === 'button' || grip.kind === 'list' || grip.kind === 'checkbox') && hit.kind === 'cell') {
+      if (grip.kind !== 'list') view.choose({ from: hit.spot, to: hit.spot, whole: 'cells' })
       this.#pressed = { kind: grip.kind, spot: hit.spot }
       return
     }
@@ -294,8 +295,10 @@ export class GridPointer {
     this.#pressed = undefined
     if (panes === undefined || pressed === undefined) return
     const hit = hitAt(panes, at.x, at.y)
-    if (hit.kind === 'cell' && sameSpot(hit.spot, pressed.spot) && gripAt(this.#view, at, hit).kind === pressed.kind)
-      openList(view)
+    if (hit.kind !== 'cell' || !sameSpot(hit.spot, pressed.spot) || gripAt(this.#view, at, hit).kind !== pressed.kind)
+      return
+    if (pressed.kind === 'checkbox') turnCheckbox(view, hit.spot)
+    else openList(view)
   }
   readonly lost = (event: Press): void => {
     if (this.#finger !== event.pointerId) return
@@ -316,7 +319,7 @@ export class GridPointer {
             ? 'row-resize'
             : 'col-resize'
           : 'default'
-        : hit.kind !== 'cell' || grip.kind === 'button' || grip.kind === 'list'
+        : hit.kind !== 'cell' || grip.kind === 'button' || grip.kind === 'list' || grip.kind === 'checkbox'
           ? 'default'
           : grip.kind === 'fill'
             ? 'crosshair'

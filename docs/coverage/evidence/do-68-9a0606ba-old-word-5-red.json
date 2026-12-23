@@ -1,0 +1,11 @@
+{
+  "id": "DO-68",
+  "kind": "red",
+  "build": "9a0606ba44dc0ac9d32ff6558c9475274f3448a1",
+  "run": "bun run test --workers=1 packages/checks/src/documents/old-word-import.test.ts",
+  "fixture": "A Word 97 document with text, tables, notes and hostile variants, on the build before the product could open one, with the case as it is now.",
+  "expected": "+   \"This is an old or a locked Office file. Save it as a current one without a password\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"This file is locked with a password. Save it without one first\",\n-   \"This file is from Word 95 or earlier. Open it in Word or LibreOffice and save it as DOCX\",\n-   \"This file is damaged. A part has the wrong size\",\n-   \"This file is damaged. A part of it is missing or used twice\",\n-   \"This Word 97–2003 file is damaged. A part of it lies outside the file\",\n-   \"This file is damaged. Its list of parts is broken\",\n-   \"This Word 97–2003 file is over 32 MB\",\n-   \"This file is damaged. It does not begin as an Office container\",\n+   \"This is an old or a locked Office file. Save it as a current one without a password\",\n+   \"This is an old or a locked Office file. Save it as a current one without a password\",\n+   \"This is an old or a locked Office file. Save it as a current one without a password\",\n+   \"This is an old or a locked Office file. Save it as a current one without a password\",\n+   \"This is an old or a locked Office file. Save it as a current one without a password\",\n+   \"This is an old or a locked Office file. Save it as a current one without a password\",\n+   \"This is an old or a locked Office file. Save it as a current one without a password\",\n+   \"This is an old or a locked Office file. Save it as a current one without a password\",\n  ]\n\n- Expected  - 8\n+ Received  + 8\n\n      at <anonymous> (packages/checks/src/documents/old-word-import.test.ts:106:19)",
+  "file": "packages/checks/src/documents/old-word-import.test.ts",
+  "title": "F01 P05 refuses locked, earlier, cut, looping, boasting, misnamed and huge Word files with a reason [cap:DO-68]"
+}

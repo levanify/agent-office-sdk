@@ -16,7 +16,7 @@ export const replacePicture = defineEdit<DeckReader, Deck>()({
   ...asChanges,
   name: 'replacePicture',
   role: 'editor',
-  refuses: ['deleted', 'unsupported'],
+  refuses: ['deleted'],
   says: 'Replace picture. Keep crop and effects, fitting proportionally inside the frame.',
   input: z.strictObject({
     picture: At,
@@ -40,7 +40,7 @@ export const replacePicture = defineEdit<DeckReader, Deck>()({
       return refuse('invalid', `"${shape.name}" is not a picture`)
     const replacement = withOtherPicture(fill, next.path, next.svg)
     if (replacement === undefined)
-      return refuse('unsupported', 'This picture has no editable image or depends on a separate effect layer')
+      return refuse('invalid', 'This picture has no editable image or depends on a separate effect layer')
     const crop = cropOf(fill)
     const width = next.width * (1 - crop.left - crop.right),
       height = next.height * (1 - crop.top - crop.bottom)

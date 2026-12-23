@@ -141,7 +141,7 @@ describe('a document in pages', () => {
       all[1]?.includes('Page 2 of 2'),
     ]).toEqual([2, true, false, true])
   })
-  it('W05 gives each section its own paper, its own number look and its own start, and odd and even pages their own header', () => {
+  it('W05 gives each section its own paper, its own number look and its own start, and odd and even pages their own header [cap:DO-24]', () => {
     const file = edited(
       {
         edit: 'insertBlocks',

@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-ADD-FOOTNOTE",
+  "kind": "red",
+  "build": "7ca57f8aa23505e7254dd57213f93e53a461fbf0",
+  "run": "bun run test --workers=1 packages/doc/src/edits/notes/section-note-numbers.test.ts",
+  "fixture": "Footnotes added and removed in numbered sections, on the version before section numbering.",
+  "expected": "+   \"SalesACostAFirst\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"SalesIVCostIVFirst\",\n-   \"DebtCCAnnex\",\n+   \"SalesACostAFirst\",\n+   \"DebtBBAnnex\",\n  ]\n\n- Expected  - 2\n+ Received  + 2\n\n      at <anonymous> (packages/doc/src/edits/notes/section-note-numbers.test.ts:57:28)",
+  "file": "packages/doc/src/edits/notes/section-note-numbers.test.ts",
+  "title": "W05 prints an added footnote with the number of its own section [cap:CMD-DOCUMENT-ADD-FOOTNOTE]"
+}

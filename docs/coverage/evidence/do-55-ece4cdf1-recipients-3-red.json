@@ -1,0 +1,11 @@
+{
+  "id": "DO-55",
+  "kind": "red",
+  "build": "ece4cdf1b8319d97f21cd681d230000567eed9a0",
+  "run": "bun run test --workers=1 packages/checks/src/documents/recipient-merge.test.ts",
+  "fixture": "One Word file for each recipient, on the build before the product could make them, with the case as it is now.",
+  "expected": "Received: [",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"recipientCopies\"\nReceived: [\n  \"BlockId\", \"Doc\", \"cameBack\", \"changeFor\", \"changed\", \"chartsRead\", \"chartsWritten\", \"common\",\n  \"copy\", \"countsPages\", \"differences\", \"doc\", \"documentPages\", \"documents\", \"emptyDocument\", \"endings\",\n  \"fitsNoMore\", \"guarded\", \"halvesOf\", \"layOutInSteps\", \"links\", \"linksShown\", \"markOf\", \"openSnapshot\",\n  \"overWhatIsThere\", \"pages\", \"placeOf\", \"read\", \"readDocument\", \"readOffice\", \"saveSnapshot\", \"searchEntries\",\n  \"seenPage\", \"shownAt\", \"signedBy\", \"snapshotFor\", \"valueAt\", \"withoutNumbers\", \"wordChanges\",\n  \"writeDocument\", \"writeOffice\"\n]\n\n      at <anonymous> (packages/checks/src/documents/recipient-merge.test.ts:96:34)",
+  "file": "packages/checks/src/documents/recipient-merge.test.ts",
+  "title": "W01 refuses a filled template, no recipients and too many recipients [cap:DO-55]"
+}

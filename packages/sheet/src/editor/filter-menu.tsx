@@ -3,6 +3,7 @@ import { Chosen, Entry, openAt, Press, Tick, usePart, useRead } from '@office/dr
 import { columnLetters, quotedSheet, writeBox } from '../model/address.ts'
 import { boxIn } from '../model/boxes.ts'
 import { asksOf, compares, conditionOf, mostValues, readCondition, valuesUnder } from './filter-asks.ts'
+import { shownLimits, typedLimits } from './filter-limits.ts'
 import { setFilter, sort, type FilterAsk } from './raw-edits.ts'
 import type { FilterButton } from './sheet-marks.ts'
 import type { MenuShown, SheetView } from './sheet-view.ts'
@@ -233,7 +234,13 @@ function Choices({
   const { spot, filter, table } = button,
     column = columnLetters(spot.column),
     asks = useRead(view.host, () => asksOf(view.sheet, filter)),
-    old = asks.find((a) => a.column === column),
+    old = useRead(view.host, () => {
+      const ask = asksOf(view.sheet, filter).find((a) => a.column === column),
+        box = boxIn(view.sheet, filter.area)
+      return ask?.conditions === undefined || box === undefined
+        ? ask
+        : { ...ask, conditions: shownLimits(view, box, column, ask.conditions) }
+    }),
     [way, setWay] = useState<(typeof ways)[number]['value']>(
       old?.fill !== undefined
         ? 'fill'
@@ -250,7 +257,12 @@ function Choices({
       return table ?? (box === undefined ? view.sheet.name : `${quotedSheet(view.sheet.name)}!${writeBox(box)}`)
     }),
     off = !usePart(view.followers, 'state', () => view.canEdit)
-  const apply = (ask: FilterAsk | undefined): void => {
+  const apply = (typed: FilterAsk | undefined): void => {
+      const box = boxIn(view.sheet, filter.area),
+        ask =
+          typed?.conditions === undefined || box === undefined
+            ? typed
+            : { ...typed, conditions: typedLimits(view, box, column, typed.conditions) }
       onClose()
       view.edit(
         [setFilter(range, [...asks.filter((a) => a.column !== column), ...(ask === undefined ? [] : [ask])])],

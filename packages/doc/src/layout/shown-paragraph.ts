@@ -49,13 +49,16 @@ const alignments = {
 export const noteKey = (node: Element): string =>
   `${node.name === 'w:endnoteReference' ? 'e' : 'f'}${node.attributes['w:id'] ?? ''}`
 
+const noPageYet = (field: Field, stored: string): boolean =>
+  fieldName(field.code) === 'PAGEREF' && /^(?:, )?\?$/.test(stored.trim())
 function fieldShown(
   field: Field,
   stored: string,
   { continuous, values }: LayoutWork,
   block: BlockId | undefined,
 ): string {
-  if (continuous === true || fieldLocked(field)) return stored
+  if (continuous === true) return noPageYet(field, stored) ? '' : stored
+  if (fieldLocked(field)) return stored
   switch (fieldName(field.code)) {
     case 'PAGE':
       return values.at(block).page
@@ -77,13 +80,18 @@ const live: ReadonlySet<string> = new Set(['PAGE', 'NUMPAGES', 'SECTIONPAGES', '
 const sameField = (a: Piece | undefined, b: Piece): boolean =>
   a?.field !== undefined && a.field.start === b.field?.start
 
+const labelsIn = (p: Element, work: LayoutWork, block: BlockId | undefined) =>
+  work.continuous === true
+    ? undefined
+    : indexLabels(p, (seat) => fieldShown({ ...seat, simple: true }, '?', work, block))
+
 export function keyOf(p: Element, label: ListLabel | undefined, work: LayoutWork): string {
   const inline = work.doc.inline(p),
     notes = inline.pieces
       .filter((x) => x.kind === 'note')
       .map((x) => work.noteNumbers.get(noteKey(x.node)) ?? '')
       .join()
-  const labels = indexLabels(p, (seat) => fieldShown({ ...seat, simple: true }, '?', work, idOf(p)))
+  const labels = labelsIn(p, work, idOf(p))
   const pages = !work.doc.holds(p).fields
     ? ''
     : inline.pieces
@@ -155,11 +163,12 @@ function build(p: Element, label: ListLabel | undefined, work: LayoutWork): Show
     at += text.length
   }
   const first = label === undefined ? 0 : writeLabel(label, p, mark, work, (text, look) => write(text, look, undefined))
-  const labels = indexLabels(p, (seat) => fieldShown({ ...seat, simple: true }, '?', work, block))
+  const labels = labelsIn(p, work, block)
   const { pieces } = doc.inline(p),
     looks = new Map<Element | undefined, RunFormat>()
   pieces.forEach((piece, i) => {
     if (piece.deleted !== undefined) return
+    if (piece.kind === 'tab' && work.continuous === true && endsInNoPage(pieces, i)) return
     const look = looks.get(piece.run) ?? formatting.run(piece.run, p, inside, work.rules.hyphenation?.language)
     looks.set(piece.run, look)
     if (look.hidden) return
@@ -243,6 +252,10 @@ function build(p: Element, label: ListLabel | undefined, work: LayoutWork): Show
     notExact: [...notExact],
     unseen: mark.hidden && runs.length === 0 && floats.length === 0,
   }
+}
+function endsInNoPage(pieces: readonly Piece[], tab: number): boolean {
+  const field = pieces[tab + 1]?.field
+  return field !== undefined && noPageYet(field, storedFrom(pieces, tab + 1))
 }
 function storedFrom(pieces: readonly Piece[], from: number): string {
   let text = ''

@@ -1,0 +1,11 @@
+{
+  "id": "FN-IMSQRT",
+  "kind": "red",
+  "build": "178fbea5e26424da401c0c5eedb585a3a26736ed",
+  "run": "bun run test --workers=1 packages/sheet/src/calculator/engineering-scale.test.ts",
+  "fixture": "Complex numbers and temperatures at the limits of a number, on the build before they were exact, with the case as it is now.",
+  "expected": "Received: \"2i\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"1.22464679914735E-16+2i\"\nReceived: \"2i\"\n\n      at <anonymous> (packages/sheet/src/calculator/engineering-scale.test.ts:103:43)",
+  "file": "packages/sheet/src/calculator/engineering-scale.test.ts",
+  "title": "N05 takes the principal root above the representable modulus [cap:SH-43] [cap:FN-IMSQRT]"
+}

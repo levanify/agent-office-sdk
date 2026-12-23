@@ -1,0 +1,11 @@
+{
+  "id": "SL-57",
+  "kind": "red",
+  "build": "0e70fa1fbe544a3288c65401792a19302ba1efd5",
+  "run": "bun run test --workers=1 packages/checks/src/decks/kept-notes-transitions.test.ts",
+  "fixture": "Imported notes revised and taken back, on the build before they were stored as they came.",
+  "expected": "Received: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false\n\n      at <anonymous> (packages/checks/src/decks/kept-notes-transitions.test.ts:25:51)",
+  "file": "packages/checks/src/decks/kept-notes-transitions.test.ts",
+  "title": "D11 stores imported multiline notes exactly as before after a word in them is revised and taken back [cap:SL-57]"
+}

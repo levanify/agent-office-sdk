@@ -23,7 +23,7 @@ function idOf(file: TryDeck, text: string) {
   if (id === undefined) throw new Error(`No comment says ${text}`)
   return id
 }
-it('D13 keeps a thread and its replies on a shape that is grouped, regrouped, renamed and moved with its slide [cap:SL-52]', () => {
+it('D07 keeps a thread and its replies on a shape that is grouped, regrouped, renamed and moved with its slide [cap:SL-52]', () => {
   const file = setup()
   file.does({ edit: 'addComment', at: 'Slide 1/One', text: 'Bigger?' })
   const id = idOf(file, 'Bigger?')
@@ -44,7 +44,7 @@ it('D13 keeps a thread and its replies on a shape that is grouped, regrouped, re
   expect(threads(readDeck(asFile(file.deck)).deck, 'Slide 2/One')).toEqual(expected)
   expect(threads(file.deck, 'Slide 2/Two')).toEqual([])
 })
-it('D13 keeps the thread of a deleted shape as a deleted place, away from a new shape of that name, until undo [cap:SL-52]', () => {
+it('D07 keeps the thread of a deleted shape as a deleted place, away from a new shape of that name, until undo [cap:SL-52]', () => {
   const file = setup()
   file.does({ edit: 'addComment', at: 'Slide 1/One', text: 'Bigger?' })
   const gone = file.does({ edit: 'deleteShapes', shapes: ['Slide 1/One'] })
@@ -63,7 +63,7 @@ it('D13 keeps the thread of a deleted shape as a deleted place, away from a new 
     ['Slide 1/One', 'It went'],
   ])
 })
-it('D09 D13 moves a thread to the cell that stays when cells are merged, and back on undo [cap:SL-52]', () => {
+it('D09 moves a thread to the cell that stays when cells are merged, and back on undo [cap:SL-52]', () => {
   const file = setup()
   const content = [
     ['Year', 'Revenue', 'Cost'],
@@ -89,7 +89,7 @@ it('D09 D13 moves a thread to the cell that stays when cells are merged, and bac
   file.does({ edit: 'deleteTableRows', table: `Slide 1/${table}`, rows: [2] })
   expect(threads(file.deck)[1]).toEqual(['A place that was deleted', 'High'])
 })
-it('D07 D13 anchors a thread to quoted words, keeps it on the shape while they are gone and refuses words that are not there [cap:SL-52]', () => {
+it('D07 anchors a thread to quoted words, keeps it on the shape while they are gone and refuses words that are not there [cap:SL-52]', () => {
   const file = setup()
   const title = 'Slide 1/Title 1'
   file.does({ edit: 'addComment', at: `${title} "Revenue"`, text: 'Net?' })

@@ -81,18 +81,15 @@ describe('PowerPoint 97 to 2003', () => {
     expect(cuts.at(-1)).toBeLessThan(whole.length - 512)
     for (const cut of cuts) expect(said(whole.slice(0, cut)), `cut at ${cut}`).toMatchObject({ refused: 'invalid' })
   })
-  it.each([1, 2, 3, 4])(
-    'F04 opens a PPT file with one changed byte or says it is damaged, group %i of 4 [cap:SL-55]',
-    (group) => {
-      const whole = oldFile({ slides: [{ boxes: [] }] })
-      for (let at = (group - 1) * 7; at < whole.length; at += 28) {
-        const broken = whole.slice()
-        broken[at] = (broken[at] ?? 0) ^ 0xff
-        const arrived = readOffice(broken, 'Old.ppt')
-        expect(isRefusal(arrived) ? arrived.refused : 'opened', `byte ${at}`).toMatch(/^(invalid|opened)$/)
-      }
-    },
-  )
+  it.each([1, 2, 3, 4])('F04 opens a PPT file with one changed byte or says it is damaged, group %i of 4', (group) => {
+    const whole = oldFile({ slides: [{ boxes: [] }] })
+    for (let at = (group - 1) * 7; at < whole.length; at += 28) {
+      const broken = whole.slice()
+      broken[at] = (broken[at] ?? 0) ^ 0xff
+      const arrived = readOffice(broken, 'Old.ppt')
+      expect(isRefusal(arrived) ? arrived.refused : 'opened', `byte ${at}`).toMatch(/^(invalid|opened)$/)
+    }
+  })
   it('F01 finds the same slides, words and pictures in a PPT and a PPTX of one public deck [cap:SL-55]', () => {
     const pair = (name: string) =>
       [opened(publicFile(`${name}.ppt`)).deck, opened(publicFile(`${name}.pptx`)).deck] as const
@@ -108,7 +105,7 @@ describe('PowerPoint 97 to 2003', () => {
     expect(old.slides.map((s) => notesOf(old, s.path))).toEqual(now.slides.map((s) => notesOf(now, s.path)))
   })
   it.each(pptGroups)(
-    'F07 opens every public PPT file soundly, edits it and opens it again, or says why not, group %i of 13 [cap:SL-55]',
+    'F07 opens every public PPT file soundly, edits it and opens it again, or says why not, group %i of 13',
     (_group, names) => {
       for (const name of names) {
         const arrived = readOffice(publicFile(name), name)

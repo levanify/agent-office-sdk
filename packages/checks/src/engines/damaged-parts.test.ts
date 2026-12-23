@@ -98,7 +98,7 @@ it('F09 brings the picture of an outline into a clean copy with its link [cap:DO
   expect(clean.relations(main).find((r) => r.id === drawn)?.type).toMatch(/\/image$/)
 })
 it.each(damages)(
-  'F07 opens a document whose chart %s for everybody, and names the damaged part where a clean copy is refused [cap:DO-67]',
+  'F07 opens a document whose chart %s for everybody, and names the damaged part where a clean copy is refused',
   (_what, damage) => {
     const whole = withChart()
     for (const path of [chartPath(whole), 'word/charts/colors9.xml']) {
@@ -129,7 +129,7 @@ it.each(damages)(
     }
   },
 )
-it.each(damages)('F07 renames and copies a document whose list of properties %s [cap:DO-67]', (_what, damage) => {
+it.each(damages)('F07 renames and copies a document whose list of properties %s', (_what, damage) => {
   const file = uploaded(damaged(withChart(), 'docProps/core.xml', damage))
   for (const format of ['html', 'rtf', 'odt', 'doc'] as const)
     expect(given(convertDocument(file.reader, format, { copy: 'full' })).bytes.length).toBeGreaterThan(0)
@@ -143,7 +143,7 @@ it.each(damages)('F07 renames and copies a document whose list of properties %s 
   expect(words(uploaded(full.save()), 'editor')).toContain('By segment')
 })
 it.each(damages)(
-  'F07 changes and saves a workbook whose lists of properties %s, and leaves them as they came [cap:SH-73]',
+  'F07 changes and saves a workbook whose lists of properties %s, and leaves them as they came',
   (_what, damage) => {
     let count = 0
     const host = {

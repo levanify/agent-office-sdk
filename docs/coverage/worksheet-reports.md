@@ -35,6 +35,10 @@ Formulas > Run a report opens a form that is built from the names of the workboo
 
 Check results is a dry run. It calculates the results with the typed inputs and shows them beside the present results. It writes nothing, sends nothing and leaves the calculator as it was. When someone changes the workbook the checked results are marked as not checked. Run report writes only the changed inputs and calculates again as one change with one undo. The same rules as for typing apply: a number, a percentage or a date is read like in a cell, text stays text also when it starts with an equals sign, and an input rule that stops a value stops the report before anything is sent. One report changes 1 to 64 inputs. Only people who may change cells see it available.
 
+The form remembers the value that each typed input started from. When someone else changes that cell while the form is open, also while checked results are shown, nothing runs until the person chooses the new value or their own. An input that no one typed keeps the newer value. An input whose cell became a formula, or whose name no longer means one cell, is named with the reason and can be left out. A run carries the revision that the form showed, so the server refuses it when the same cell was changed in between.
+
+The form closes when the server has saved the run. A refused run leaves it open with every input and the reason. Without a connection Run report is off and the form says so. A run that was already sent when the connection dropped ends as saved or as refused after the connection returns.
+
 A downloaded workbook keeps the names, so the report runs again after the file is uploaded or opened in Excel.
 
 ## Verification and limits

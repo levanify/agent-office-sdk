@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-ADD-PICTURE",
+  "kind": "red",
+  "build": "f9f00c181d2a2de5362924b6398262032ce8c665",
+  "run": "bun run test --workers=1 packages/checks/src/engines/reworded-word-objects.test.ts",
+  "fixture": "The registered edits of 22cdbd624, the last build before these descriptions were shortened. The comparison was written after the product change and run on that older build.",
+  "expected": "Received: 103",
+  "actual": "AssertionError: expect(received).toBeLessThanOrEqual(expected)\n\nExpected: <= 95\nReceived: 103\n\n      at <anonymous> (packages/checks/src/engines/reworded-word-objects.test.ts:11:48)",
+  "file": "packages/checks/src/engines/reworded-word-objects.test.ts",
+  "title": "T20 describes the document edit addPicture to agents in at most 95 characters [cap:CMD-DOCUMENT-ADD-PICTURE]"
+}
