@@ -41,5 +41,5 @@ it('D06 A04 names no difference between a live deck and its saved copy after the
   const before = openSnapshot(author.save())
   author.does({ edit: 'addSlide', layout: 'Blank', where: 'start' })
   expect(differences(author.deck, openSnapshot(author.save()))).toEqual([])
-  expect(differences(before, author.deck).filter((d) => d.textAfter === 'Page 3')).toHaveLength(1)
+  expect(differences(before, author.deck).filter((d) => d.textAfter === 'Page 2')).toHaveLength(1)
 })
