@@ -1,0 +1,27 @@
+# Document inspection and proofing
+
+This specification serves DO-03, DO-04, DO-05, DO-07, DO-08, DO-09, DO-17, DO-18, DO-19, DO-20, DO-21, DO-22 and DO-24. An agent that changes the look of a document must be able to read the same settings before and after its change, in the words that the command uses, without downloading the file.
+
+## Paragraphs
+
+An object read of a body paragraph returns `documentParagraph`. Resolve the named style, the document defaults and the direct settings, so that the answer says what the reader sees. Always give the alignment, indent, first line, space before, space after and line spacing. A hanging first line is negative. Points are the unit. A fixed line height gives its points and says whether it is only the least height.
+
+Give the named style, the right indent, tab stops with alignment and leader, background, the lines above, below, left, right and between, and the direction only when they are there. Give `keepWithNext`, `keepLinesTogether` and `startOnNewPage` only when they are on, and `widowControl` only when it is off. An answer in the dated display of 19 December 2026 does not change.
+
+## Sections
+
+An object read of `Page setup of section 2` returns one object with `documentSection`. It gives the paper, direction, margins, binding space, mirroring, every column with its width and the space after it, the rule between columns, where the section begins, how its pages are numbered and every running head that its pages show. Each running head gives its kind, its pages, its text and whether it comes from the section before. A place inside a section means that section. Viewers may read it, because all of it is on the page. A place that does not exist is refused as invalid.
+
+## Counts
+
+An object read of `Word count of Document`, `Word count of Document with notes` or `Word count of` any paragraph, words, table, cell or heading returns one object with `wordCount`. A heading means everything under it. Count words with the word boundaries of Unicode, and characters as a reader sees them. Never count deleted suggestions or the sign that stands for a drawing. The local read that takes a selection keeps its answer.
+
+## Proofing
+
+An object read of `Proofing en-US of` or `Proofing en-GB of` the document, a heading or a paragraph returns one object for each suggestion. Its `id` is the stable address of the words together with a mark of the paragraph. Its text is a record with the language, kind, original, replacement and offsets. Use the word rules that Decks use. Skip words in another language, words without proofing, links, fields, controls, hidden text and proposed insertions or deletions. Accept a suggestion with `setText` at that address. A suggestion whose paragraph has changed since is refused and changes nothing. Only editors and owners may ask. Nothing leaves the file for a service.
+
+The editor offers the same suggestions in the Find panel. The person picks a language and the whole document or this paragraph, ignores or picks suggestions, and applies them as one change that can be undone. When the document changes, the list is withdrawn until it is asked for again.
+
+## Shared rules
+
+Permissions, tenants, revisions, retry and conflicts follow the read and edit actions. Reading changes nothing and needs no new command. Follow the page limit of a read and continue with `after`.
