@@ -213,6 +213,17 @@ it('M04 never gives Office a file with a structure fault, names the part and goe
   })
 })
 
+it('M04 does not open a file again by itself after Office has asked about it', async () => {
+  await inFolder(async (store) => {
+    const asking = new PretendOffice(() => ({ window: '', hangs: true }))
+    expect((await captureAll(asking.desk, store, [specimen('first')], limits, quiet)).stopped).toHaveLength(1)
+    const later = new PretendOffice(),
+      { captures } = await captureAll(later.desk, store, [specimen('first'), specimen('second')], limits, quiet)
+    expect(captures.get('Excel/first')?.outcome.kind).toBe('dialog')
+    expect(later.started).toEqual([sha(totals(121))])
+  })
+})
+
 it('M04 refuses a second run in the same folder and works again when the first has ended', async () => {
   await inFolder(async (store) => {
     const office = new PretendOffice(),
