@@ -33,8 +33,8 @@ export function buildFacts(noted: Noted, slide: string, root: PlainElement | und
   }
 }
 
-export function diagramFacts(noted: Noted, place: string, file: Package, path: string, frame: PlainElement): void {
-  for (const one of every(frame, 'relIds')) {
+export function diagramFacts(noted: Noted, place: string, file: Package, path: string, holder: PlainElement): void {
+  for (const [n, one] of every(holder, 'relIds').entries()) {
     const model = file.xml(file.target(path, attribute(one, 'dm')) ?? ''),
       said = new Map(
         every(model, 'pt').map(
@@ -46,7 +46,7 @@ export function diagramFacts(noted: Noted, place: string, file: Package, path: s
         .map((its) => [said.get(attribute(its, 'srcId')) ?? '', said.get(attribute(its, 'destId')) ?? ''] as const)
         .filter(([above, below]) => above !== '' && below !== '')
     noted.say(
-      place + ' diagram',
+      place + ' diagram ' + (n + 1),
       joined
         .map((its) => its.join(' > '))
         .sort()
