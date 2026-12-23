@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-BUILDING-BLOCK",
+  "kind": "integration",
+  "build": "e4d141ecec1137083e4ffd797ca2a36f50d953b7",
+  "run": "2026-12-23T05:03:42Z",
+  "fixture": "A shared Word document with a placeholder paragraph. Editor and read-only agents, viewer, commenter and unrelated tenant.",
+  "scope": "Discover the command, save once under retry, inspect the library with role restrictions, insert two copies, refuse missing parameters and stale insertions, undo one copy, reopen a DOCX, remove the fragment and revoke access.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "60 matched",
+  "actual": "60 matched",
+  "path": "docs/coverage/evidence/cmd-document-building-block-e4d141ec-observations.json",
+  "digest": "cb03e6aeb6a2fa24f1957127fd39b84ff8e2b5bca70d57312de0e11edbfc2ab6"
+}

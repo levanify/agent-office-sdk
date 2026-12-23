@@ -58,7 +58,7 @@ function scalar(item: Element): { readonly value: Scalar; readonly format?: stri
   const lines = childrenOf(item, 'text:p')
   if (type === 'string' || (type === undefined && lines.length > 0)) {
     const written = a['office:string-value'],
-      value = written || paragraphs(lines)
+      value = written === undefined || written === '' ? paragraphs(lines) : written
     if (value.length > 32767) badOds('Cell text is too long')
     const error = written === '' ? errorCodes.find((code) => code === value) : undefined
     return { value: error === undefined ? value : { error } }

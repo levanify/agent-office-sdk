@@ -29,7 +29,7 @@ describe('the digital signature of an uploaded document', () => {
     return { id: idIn(made), notes: listIn(made, 'notes', z.string()) }
   }
   const signatureNotes = async (bytes: Uint8Array): Promise<readonly string[]> =>
-    (await arrives(bytes)).notes.filter((note) => /^Digital signature/.test(note))
+    (await arrives(bytes)).notes.filter((note) => note.startsWith('Digital signature'))
   const changed = (bytes: Uint8Array, change: (pack: OfficePackage) => void): Uint8Array => {
     const pack = OfficePackage.open(bytes)
     change(pack)

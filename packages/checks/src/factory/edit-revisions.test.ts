@@ -35,3 +35,21 @@ it('M04 registers only ordered edit input digests while preserving roles, exampl
   expect(() => evolve([edit], [change])).toThrow()
   expect(() => evolve([{ ...edit, family: 'Lifecycle' }], [], [change])).toThrow()
 })
+
+it('M04 appends refusal codes that a registered command already gives and refuses unknown, repeated or reordered ones', async () => {
+  const rows = z.array(specification).parse(JSON.parse(await original(ourRepository, 'specifications.json')))
+  const picture = rows.find((r) => r.id === 'CMD-SPREADSHEET-ADD-PICTURE')
+  const other = rows.find((r) => r.family === 'Command' && r.outputs.includes('part_of_array'))
+  if (picture === undefined || other === undefined) throw Error('Missing edit contract')
+  const prior = picture.outputs
+  const change = { id: picture.id, field: 'outputs', prior, current: prior + ', part_of_array' }
+  expect(evolve([picture, other], [], [], [change])).toEqual([{ ...picture, outputs: change.current }, other])
+  for (const current of [
+    prior + ', part_of_nothing',
+    prior + ', part_of_array, part_of_array',
+    prior + ', deleted',
+    prior.replace('deleted, ', 'part_of_array, deleted, '),
+  ])
+    expect(() => evolve([picture, other], [], [], [{ ...change, current }])).toThrow()
+  expect(() => evolve([picture], [], [], [change])).toThrow()
+})

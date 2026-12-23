@@ -8,6 +8,7 @@ import { AskName } from '../controls/ask-name.tsx'
 import { Face } from '../controls/face.tsx'
 import { KindIcon } from '../controls/kind-icon.tsx'
 import { Nothing, Trouble, Waiting } from '../controls/loads.tsx'
+import { PreviewNotice } from '../controls/preview.tsx'
 import { loadPageAgain } from '../hooks/page.ts'
 import { useConnection, useOffice } from '../hooks/use-office.ts'
 import { usePart, useStore } from '../hooks/use-store.ts'
@@ -219,6 +220,7 @@ function FileHead({ id, host, place, beside, onToggle }: Head): ReactNode {
       ) : (
         <span className="ao-title">{title}</span>
       )}
+      <PreviewNotice kind={kind} />
       <FileStatus host={host} />
       <span className="ao-spread" />
       <Here

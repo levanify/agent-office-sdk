@@ -32,7 +32,7 @@ const shapes: Feature = {
   after: [
     { name: 'Start', text: 'Open', at: ['1', '1'], joins: [] },
     { name: 'Finish', text: 'Shipped', at: ['10', '11'], joins: [] },
-    { name: 'Next', text: '', at: [expect.any(String), expect.any(String)], joins: ['Start', 'Finish'] },
+    { name: 'Next', text: '', at: ['2', '2'], joins: ['Start', 'Finish'] },
   ],
   refused: [
     {

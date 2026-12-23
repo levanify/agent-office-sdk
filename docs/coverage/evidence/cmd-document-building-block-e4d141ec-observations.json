@@ -1,0 +1,825 @@
+{
+  "id": "CMD-DOCUMENT-BUILDING-BLOCK",
+  "kind": "integration",
+  "build": "e4d141ecec1137083e4ffd797ca2a36f50d953b7",
+  "run": "2026-12-23T05:03:42Z",
+  "fixture": "A shared Word document with a placeholder paragraph. Editor and read-only agents, viewer, commenter and unrelated tenant.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover",
+      "expected": [
+        "document.buildingBlock",
+        "editor",
+        "allowed",
+        "denied",
+        true
+      ],
+      "actual": [
+        "document.buildingBlock",
+        "editor",
+        "allowed",
+        "denied",
+        true
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 checks a shared fragment library, its roles and stale changes through an installed client [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "empty library",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 checks a shared fragment library, its roles and stale changes through an installed client [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "save once",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 checks a shared fragment library, its roles and stale changes through an installed client [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "inspect the library",
+      "expected": [
+        {
+          "text": "Dear {{client}},",
+          "fragment": {
+            "name": "Greeting",
+            "parameters": [
+              "client"
+            ],
+            "blocks": 1
+          }
+        }
+      ],
+      "actual": [
+        {
+          "text": "Dear {{client}},",
+          "fragment": {
+            "name": "Greeting",
+            "parameters": [
+              "client"
+            ],
+            "blocks": 1
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 checks a shared fragment library, its roles and stale changes through an installed client [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer library hidden",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 checks a shared fragment library, its roles and stale changes through an installed client [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer denied",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 checks a shared fragment library, its roles and stale changes through an installed client [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter library hidden",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 checks a shared fragment library, its roles and stale changes through an installed client [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter denied",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 checks a shared fragment library, its roles and stale changes through an installed client [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "read-only delegation denied",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 checks a shared fragment library, its roles and stale changes through an installed client [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "different tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 checks a shared fragment library, its roles and stale changes through an installed client [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "two copies",
+      "expected": [
+        "Dear {{client}},",
+        "Thanks.",
+        "Dear Ada,",
+        "Dear Ben,"
+      ],
+      "actual": [
+        "Dear {{client}},",
+        "Thanks.",
+        "Dear Ada,",
+        "Dear Ben,"
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 checks a shared fragment library, its roles and stale changes through an installed client [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "missing parameter",
+      "expected": [
+        "invalid",
+        true
+      ],
+      "actual": [
+        "invalid",
+        true
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 checks a shared fragment library, its roles and stale changes through an installed client [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "untouched after refusal",
+      "expected": 4,
+      "actual": 4,
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 checks a shared fragment library, its roles and stale changes through an installed client [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "fragment changed since",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 checks a shared fragment library, its roles and stale changes through an installed client [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "replaced in the library only",
+      "expected": [
+        [
+          {
+            "text": "Thanks.",
+            "fragment": {
+              "name": "Greeting",
+              "parameters": [],
+              "blocks": 1
+            }
+          }
+        ],
+        "Dear Ada,"
+      ],
+      "actual": [
+        [
+          {
+            "text": "Thanks.",
+            "fragment": {
+              "name": "Greeting",
+              "parameters": [],
+              "blocks": 1
+            }
+          }
+        ],
+        "Dear Ada,"
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 checks a shared fragment library, its roles and stale changes through an installed client [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo one copy",
+      "expected": [
+        "Dear {{client}},",
+        "Thanks.",
+        "Dear Ben,"
+      ],
+      "actual": [
+        "Dear {{client}},",
+        "Thanks.",
+        "Dear Ben,"
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 checks a shared fragment library, its roles and stale changes through an installed client [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "DOCX reopened with the library",
+      "expected": [
+        {
+          "text": "Thanks.",
+          "fragment": {
+            "name": "Greeting",
+            "parameters": [],
+            "blocks": 1
+          }
+        }
+      ],
+      "actual": [
+        {
+          "text": "Thanks.",
+          "fragment": {
+            "name": "Greeting",
+            "parameters": [],
+            "blocks": 1
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 checks a shared fragment library, its roles and stale changes through an installed client [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "remove",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 checks a shared fragment library, its roles and stale changes through an installed client [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "attributed once",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 checks a shared fragment library, its roles and stale changes through an installed client [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "revoked after prepare",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 checks a shared fragment library, its roles and stale changes through an installed client [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover",
+      "expected": [
+        "document.buildingBlock",
+        "editor",
+        "allowed",
+        "denied",
+        true
+      ],
+      "actual": [
+        "document.buildingBlock",
+        "editor",
+        "allowed",
+        "denied",
+        true
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "http",
+      "operation": "empty library",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "http",
+      "operation": "save once",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "http",
+      "operation": "inspect the library",
+      "expected": [
+        {
+          "text": "Dear {{client}},",
+          "fragment": {
+            "name": "Greeting",
+            "parameters": [
+              "client"
+            ],
+            "blocks": 1
+          }
+        }
+      ],
+      "actual": [
+        {
+          "text": "Dear {{client}},",
+          "fragment": {
+            "name": "Greeting",
+            "parameters": [
+              "client"
+            ],
+            "blocks": 1
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer library hidden",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer denied",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter library hidden",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter denied",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "http",
+      "operation": "read-only delegation denied",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "http",
+      "operation": "different tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "http",
+      "operation": "two copies",
+      "expected": [
+        "Dear {{client}},",
+        "Thanks.",
+        "Dear Ada,",
+        "Dear Ben,"
+      ],
+      "actual": [
+        "Dear {{client}},",
+        "Thanks.",
+        "Dear Ada,",
+        "Dear Ben,"
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "http",
+      "operation": "missing parameter",
+      "expected": [
+        "invalid",
+        true
+      ],
+      "actual": [
+        "invalid",
+        true
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "http",
+      "operation": "untouched after refusal",
+      "expected": 4,
+      "actual": 4,
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "http",
+      "operation": "fragment changed since",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "http",
+      "operation": "replaced in the library only",
+      "expected": [
+        [
+          {
+            "text": "Thanks.",
+            "fragment": {
+              "name": "Greeting",
+              "parameters": [],
+              "blocks": 1
+            }
+          }
+        ],
+        "Dear Ada,"
+      ],
+      "actual": [
+        [
+          {
+            "text": "Thanks.",
+            "fragment": {
+              "name": "Greeting",
+              "parameters": [],
+              "blocks": 1
+            }
+          }
+        ],
+        "Dear Ada,"
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo one copy",
+      "expected": [
+        "Dear {{client}},",
+        "Thanks.",
+        "Dear Ben,"
+      ],
+      "actual": [
+        "Dear {{client}},",
+        "Thanks.",
+        "Dear Ben,"
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "http",
+      "operation": "DOCX reopened with the library",
+      "expected": [
+        {
+          "text": "Thanks.",
+          "fragment": {
+            "name": "Greeting",
+            "parameters": [],
+            "blocks": 1
+          }
+        }
+      ],
+      "actual": [
+        {
+          "text": "Thanks.",
+          "fragment": {
+            "name": "Greeting",
+            "parameters": [],
+            "blocks": 1
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "http",
+      "operation": "remove",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "http",
+      "operation": "attributed once",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "http",
+      "operation": "revoked after prepare",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover",
+      "expected": [
+        "document.buildingBlock",
+        "editor",
+        "allowed",
+        "denied",
+        true
+      ],
+      "actual": [
+        "document.buildingBlock",
+        "editor",
+        "allowed",
+        "denied",
+        true
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "empty library",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "save once",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "inspect the library",
+      "expected": [
+        {
+          "text": "Dear {{client}},",
+          "fragment": {
+            "name": "Greeting",
+            "parameters": [
+              "client"
+            ],
+            "blocks": 1
+          }
+        }
+      ],
+      "actual": [
+        {
+          "text": "Dear {{client}},",
+          "fragment": {
+            "name": "Greeting",
+            "parameters": [
+              "client"
+            ],
+            "blocks": 1
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer library hidden",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer denied",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter library hidden",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter denied",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "read-only delegation denied",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "different tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "two copies",
+      "expected": [
+        "Dear {{client}},",
+        "Thanks.",
+        "Dear Ada,",
+        "Dear Ben,"
+      ],
+      "actual": [
+        "Dear {{client}},",
+        "Thanks.",
+        "Dear Ada,",
+        "Dear Ben,"
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "missing parameter",
+      "expected": [
+        "invalid",
+        true
+      ],
+      "actual": [
+        "invalid",
+        true
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "untouched after refusal",
+      "expected": 4,
+      "actual": 4,
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "fragment changed since",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "replaced in the library only",
+      "expected": [
+        [
+          {
+            "text": "Thanks.",
+            "fragment": {
+              "name": "Greeting",
+              "parameters": [],
+              "blocks": 1
+            }
+          }
+        ],
+        "Dear Ada,"
+      ],
+      "actual": [
+        [
+          {
+            "text": "Thanks.",
+            "fragment": {
+              "name": "Greeting",
+              "parameters": [],
+              "blocks": 1
+            }
+          }
+        ],
+        "Dear Ada,"
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo one copy",
+      "expected": [
+        "Dear {{client}},",
+        "Thanks.",
+        "Dear Ben,"
+      ],
+      "actual": [
+        "Dear {{client}},",
+        "Thanks.",
+        "Dear Ben,"
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "DOCX reopened with the library",
+      "expected": [
+        {
+          "text": "Thanks.",
+          "fragment": {
+            "name": "Greeting",
+            "parameters": [],
+            "blocks": 1
+          }
+        }
+      ],
+      "actual": [
+        {
+          "text": "Thanks.",
+          "fragment": {
+            "name": "Greeting",
+            "parameters": [],
+            "blocks": 1
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "remove",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "attributed once",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "revoked after prepare",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/fragment-clients.test.ts",
+      "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+    }
+  ]
+}

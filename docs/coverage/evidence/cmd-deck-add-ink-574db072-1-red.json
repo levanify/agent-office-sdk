@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-ADD-INK",
+  "kind": "red",
+  "build": "574db0728a7d31e8146ccd20ffca0b64f2e62e50",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl49-presenter-red2.xml ./packages/checks/src/beside-chat/save-ink.test.ts",
+  "fixture": "D12 D08 keeps the laser temporary and saves only the current slide stroke after explicit presenter action [cap:SL-49] [cap:CMD-DECK-ADD-INK]",
+  "expected": "expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "file": "packages/checks/src/beside-chat/save-ink.test.ts",
+  "title": "D12 D08 keeps the laser temporary and saves only the current slide stroke after explicit presenter action [cap:SL-49] [cap:CMD-DECK-ADD-INK]"
+}
