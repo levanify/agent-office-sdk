@@ -33,7 +33,7 @@ ObjC.import('CoreGraphics')
 ObjC.import('Foundation')
 function run(argv) {
   const all = ObjC.deepUnwrap(ObjC.castRefToObject($.CGWindowListCopyWindowInfo(1, 0)))
-  return JSON.stringify(all.filter((w) => w.kCGWindowOwnerName === argv[0] && w.kCGWindowLayer < 25).map((w) => ({ id: w.kCGWindowNumber, title: w.kCGWindowName ?? '', width: w.kCGWindowBounds.Width, height: w.kCGWindowBounds.Height })))
+  return JSON.stringify(all.filter((w) => w.kCGWindowOwnerName === argv[0] && w.kCGWindowLayer < 25).map((w) => ({ id: w.kCGWindowNumber, title: w.kCGWindowName ?? '', layer: w.kCGWindowLayer, width: w.kCGWindowBounds.Width, height: w.kCGWindowBounds.Height })))
 }`
 
 const names = (program: string, kind: string): string => `${words}
@@ -88,16 +88,8 @@ on run argv
           set end of allFacts to my said(eachOne & " shown", string value of range cellSpot of worksheet sheetName of myBook)
         end repeat
       end if
-      set oldAlerts to display alerts
-      set display alerts to false
-      try
-        save workbook as myBook filename copyPath file format Excel XML file format add to most recently used list false
-        save workbook as workbook (my nameOf(copyPath)) filename paperPath file format PDF file format add to most recently used list false
-        set display alerts to oldAlerts
-      on error errorWords number errorCode
-        set display alerts to oldAlerts
-        error errorWords number errorCode
-      end try
+      save workbook as myBook filename copyPath file format Excel XML file format add to most recently used list false
+      save workbook as workbook (my nameOf(copyPath)) filename paperPath file format PDF file format add to most recently used list false
       if (exists workbook (my nameOf(paperPath))) then
         close workbook (my nameOf(paperPath)) saving no
       else

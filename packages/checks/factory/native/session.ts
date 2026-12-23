@@ -14,7 +14,7 @@ export interface Told {
 }
 const waiting = (program: Program, windows: readonly Window[]): Window | undefined =>
   windows.find(
-    ({ title }) => title === '' || title === 'Grant File Access' || (program === 'Excel' && title === 'Open'),
+    ({ title, layer }) => (title === '' && layer > 0) || title === 'Grant File Access' || (program === 'Excel' && title === 'Open'),
   )
 export function blockedBy(desk: Desk, program: Program): Stopped | undefined {
   const one = waiting(program, desk.windows(program))
@@ -58,7 +58,7 @@ export async function captureAll(
       }
       const papers = store.papers(program)
       closeOwn(desk, program, papers)
-      store.lay(papers, bytes)
+      store.lay(program, papers, bytes)
       const outcome = await capture(desk, { program, papers, asked: shownIn(specimen), limit: each, patience })
       const kept = store.keep(specimen, input, papers, outcome)
       captures.set(place, kept)
@@ -85,7 +85,7 @@ export async function askForAccess(
 ): Promise<'ready' | 'nobody answered' | Outcome> {
   const papers = store.papers(program)
   closeOwn(desk, program, papers)
-  store.lay(papers, bytes)
+  store.lay(program, papers, bytes)
   const running = desk.start(program, papers, []),
     began = desk.now()
   let shown = ''
@@ -104,7 +104,7 @@ export async function askForAccess(
     }
     await desk.pause(500)
   }
-  store.lay(papers, bytes)
+  store.lay(program, papers, bytes)
   const again = await capture(desk, { program, papers, asked: [], limit: each, patience })
   return again.kind === 'saved' ? 'ready' : again
 }

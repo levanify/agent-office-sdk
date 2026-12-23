@@ -6,6 +6,7 @@ import { type Claim, reopened, type Specimen } from './specimen.ts'
 export const missing = '(not there)'
 export interface Compared {
   readonly line: string
+  readonly caps: readonly string[]
   readonly fixture: string
   readonly at: string
   readonly operation: string
@@ -35,6 +36,7 @@ const readAs = (expected: Scalar, said: string | undefined): Scalar =>
 function fromFile(specimen: Specimen, claim: Claim, facts: Facts, who: string): readonly Compared[] {
   return Object.entries(claim.file ?? {}).map(([key, expected]) => ({
     line: claim.line,
+      caps: claim.caps ?? [],
     fixture: specimen.name,
     at: key + ' · ' + who,
     operation: claim.did,
@@ -66,6 +68,7 @@ export function byOffice(specimen: Specimen, { saved, live, pages }: Seen): read
     ...fromFile(specimen, claim, ours, 'reopened by us'),
     ...Object.entries(claim.live ?? {}).map(([key, expected]) => ({
       line: claim.line,
+      caps: claim.caps ?? [],
       fixture: specimen.name,
       at: key + ' · on screen in Office',
       operation: claim.did,
@@ -74,6 +77,7 @@ export function byOffice(specimen: Specimen, { saved, live, pages }: Seen): read
     })),
     ...Object.entries(claim.printed ?? {}).map(([key, expected]) => ({
       line: claim.line,
+      caps: claim.caps ?? [],
       fixture: specimen.name,
       at: key + ' · in the PDF from Office',
       operation: claim.did,

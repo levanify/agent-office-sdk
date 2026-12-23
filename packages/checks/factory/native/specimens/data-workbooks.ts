@@ -243,9 +243,9 @@ export const dataWorkbooks: readonly Specimen[] = [
         },
         printed: {
           'page 1 says Confidential': true,
-          'page 1 says Berth 20': true,
-          'page 1 says Berth 21': false,
-          'page 2 says Berth 21': true,
+          'page 1 says Berth 19': true,
+          'page 1 says Berth 20': false,
+          'page 2 says Berth 20': true,
           'page 2 says Length': true,
           'page 1 says hidden': false,
         },
@@ -291,6 +291,7 @@ export const dataWorkbooks: readonly Specimen[] = [
         [
           { edit: 'goalSeek', result: 'Sheet1!A2', wanted: 100, input: 'Sheet1!A1' },
           { edit: 'setStyle', range: 'Sheet1!A1:A2', numberFormat: '0.000000' },
+          { edit: 'setSize', columns: 'Sheet1!A:A', width: 120 },
         ],
       ),
     claims: [

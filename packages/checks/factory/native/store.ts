@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { fingerprint } from '../expanded/catalog.ts'
@@ -45,8 +45,10 @@ export class Store {
       { ending } = programs[program]
     return { source: stem + '.' + ending, saved: stem + '-saved.' + ending, printed: stem + '-' + ending + '.pdf' }
   }
-  lay(papers: Papers, bytes: Uint8Array): void {
-    for (const next of [papers.saved, papers.printed]) writeFileSync(next, untouched)
+  lay(program: Program, papers: Papers, bytes: Uint8Array): void {
+    for (const next of [papers.saved, papers.printed])
+      if (programs[program].savesOver) writeFileSync(next, untouched)
+      else rmSync(next, { force: true })
     writeFileSync(papers.source, bytes)
   }
   #kept(specimen: Specimen, input: string, ending: string): string {

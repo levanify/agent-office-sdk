@@ -48,7 +48,7 @@ interface Behaviour {
 class PretendOffice {
   #now = 0
   #next = 10
-  #windows: readonly Window[] = [{ id: 1, title: 'Private plans' }]
+  #windows: readonly Window[] = [{ id: 1, title: 'Private plans', layer: 0 }]
   #open: readonly string[] = ['Private plans.xlsx']
   started: readonly string[] = []
   closed: readonly string[] = []
@@ -66,7 +66,7 @@ class PretendOffice {
       const { window, hangs, answer, saves, savesNothing = false } = this.#does(papers)
       this.started = [...this.started, sha(readFileSync(papers.source))]
       this.#open = [...this.#open, basename(papers.source)]
-      if (window !== undefined) this.#windows = [...this.#windows, { id: ++this.#next, title: window }]
+      if (window !== undefined) this.#windows = [...this.#windows, { id: ++this.#next, title: window, layer: 0 }]
       if (!savesNothing) writeFileSync(papers.saved, saves ?? readFileSync(papers.source))
       const good: Ended = {
         code: 0,
