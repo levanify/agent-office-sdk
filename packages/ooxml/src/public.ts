@@ -21,6 +21,7 @@ export {
 } from './package/open-document.ts'
 export { isSigned, withoutSignature } from './package/signature.ts'
 export { contentsOf, copyRecordIn, withCopyRecord } from './package/copy-record.ts'
+export { sizesIn, type EntrySize } from './package/zip-entries.ts'
 export { withoutChoices } from './xml/choices.ts'
 export { cutOff, elementEnd, sheetDataEnd, tagEnd } from './xml/element-end.ts'
 export { checkWhole } from './xml/whole.ts'

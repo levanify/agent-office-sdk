@@ -120,6 +120,7 @@ export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
     trail: trailOf,
     copy: copyOf,
     snapshotFor,
+    grows: { 'cells.bin': 200, 'texts.json': 4 },
     signedBy,
     changeFor,
   })
