@@ -3,7 +3,7 @@ import { scheduler } from 'node:timers/promises'
 import { z } from 'zod'
 import type { Asking, Desk, Ended, Papers, Running, Window } from './drive.ts'
 import { programs, type Program } from './programs.data.ts'
-import { captureFile, closeNamed, openNames, windowList } from './scripts.ts'
+import { closeNamed, openNames, scriptFor, windowList } from './scripts.ts'
 
 const osascript = '/usr/bin/osascript'
 const windows = z.array(z.object({ id: z.number(), title: z.string(), layer: z.number() }))
@@ -18,10 +18,10 @@ function told(script: string, given: readonly string[], language = 'AppleScript'
 export const windowsOf = (program: Program): readonly Window[] =>
   windows.parse(JSON.parse(told(windowList, [programs[program].owner], 'JavaScript')))
 
-function start(program: Program, papers: Papers, { key, shown }: Asking): Running {
+function start(program: Program, papers: Papers, { key, shown, savesInPlace = false }: Asking): Running {
   const child = spawn(osascript, [
     '-e',
-    captureFile[program],
+    scriptFor(program, savesInPlace),
     papers.source,
     papers.saved,
     papers.printed,

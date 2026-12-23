@@ -29,6 +29,7 @@ export interface Specimen {
   readonly program: Program
   readonly ending?: OtherEnding
   readonly password?: string
+  readonly savesInPlace?: true
   readonly make: () => Uint8Array
   readonly claims: readonly Claim[]
   readonly trap?: 'damaged file' | 'wrong expectation' | 'false saved result'
@@ -134,9 +135,9 @@ export function deck(...steps: readonly (readonly DeckEdit[])[]): Uint8Array {
     shown.dispose()
   }
 }
-export function reopened(program: Program, bytes: Uint8Array): Uint8Array {
+export function reopened(program: Program, bytes: Uint8Array, ending?: OtherEnding): Uint8Array {
   const factory = { Excel: workbooks, PowerPoint: decks, Word: documents }[program],
-    session = good(factory.importOffice(bytes, 'Saved by Office', host()))
+    session = good(factory.importOffice(bytes, 'Saved by Office' + (ending === undefined ? '' : '.' + ending), host()))
   try {
     return good(session.exportOffice()).bytes
   } finally {

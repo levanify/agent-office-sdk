@@ -111,7 +111,7 @@ export const writerDocuments: readonly Specimen[] = [
   written({
     name: 'report-locked',
     cap: 'DO-65',
-    did: 'a report with a password, before any later edit',
+    did: 'a report with a password. A wrong password is not tried in Word, and nothing is edited there',
     password: secret,
     make: () => locked,
   }),

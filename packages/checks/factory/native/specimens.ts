@@ -8,12 +8,15 @@ import { dataWorkbooks } from './specimens/data-workbooks.ts'
 import { conditionWorkbooks } from './specimens/condition-workbooks.ts'
 import { functionWorkbooks } from './specimens/function-workbooks.ts'
 import { pageAndRuleWorkbooks } from './specimens/page-and-rule-workbooks.ts'
+import { linkedWorkbooks } from './specimens/linked-workbooks.ts'
 import { noteDocuments } from './specimens/note-documents.ts'
 import { numberingDocuments } from './specimens/numbering-documents.ts'
 import { featureDocuments } from './specimens/feature-documents.ts'
 import { writerWorkbooks } from './specimens/writer-workbooks.ts'
 import { writerDocuments } from './specimens/writer-documents.ts'
 import { featureWorkbooks } from './specimens/feature-workbooks.ts'
+import { readDocuments } from './specimens/read-documents.ts'
+import { readWorkbooks } from './specimens/read-workbooks.ts'
 import { reviewWorkbooks } from './specimens/review-workbooks.ts'
 import { exchangeDecks } from './specimens/exchange-decks.ts'
 import { fieldDocuments } from './specimens/field-documents.ts'
@@ -39,9 +42,12 @@ export const specimens: readonly Specimen[] = [
   ...formulaWorkbooks,
   ...functionWorkbooks,
   ...calculationWorkbooks,
+  ...linkedWorkbooks,
+  ...readWorkbooks,
   ...structureWorkbooks,
   ...dataWorkbooks,
   ...writerDocuments,
+  ...readDocuments,
   ...writerWorkbooks,
   ...featureWorkbooks,
   ...reviewWorkbooks,
