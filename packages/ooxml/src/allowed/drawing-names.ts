@@ -74,6 +74,6 @@ export const diagramDecisions: Readonly<NameDecisions> = {
     'dgm:cat dgm:catLst dgm:clrData dgm:colorsDefHdr dgm:colorsDefHdrLst dgm:desc dgm:ext dgm:extLst dgm:layoutDefHdr dgm:layoutDefHdrLst dgm:sampData dgm:styleData dgm:styleDefHdr dgm:styleDefHdrLst dgm:title dsp:extLst',
   texts: {
     'dgm:choose/name': idLike, 'dgm:else/name': idLike, 'dgm:forEach/name': idLike, 'dgm:if/name': idLike, 'dgm:layoutNode/name': idLike, 'dgm:styleLbl/name': idLike, uniqueId: /^urn:(?:microsoft\.com|diagrams\.loki3\.com)[\w./-]*$/, minVer: /^https?:\/\/schemas\.openxmlformats\.org\/[\w./-]+$/, defStyle: 'left out', forName: idLike, refForName: idLike, presId: 'left out', 'dgm:forEach/ref': idLike, arg: idLike, 'dgm:if/val': idLike, 'dgm:param/val': idLike,
-    styleLbl: idLike, moveWith: idLike, presName: idLike, presStyleLbl: idLike, loTypeId: 'left out', loCatId: 'left out', qsTypeId: 'left out', qsCatId: 'left out', csTypeId: 'left out', csCatId: 'left out', phldrT: 'left out', 'r:dm': idLike, 'r:lo': idLike, 'r:qs': idLike, 'r:cs': idLike, 'r:blip': idLike, 'dgm:shape/type': idLike, relId: idLike,
+    styleLbl: idLike, moveWith: idLike, presName: idLike, presStyleLbl: idLike, loTypeId: /^urn:agent-office:diagram:(?:down|right)$/, loCatId: 'left out', qsTypeId: 'left out', qsCatId: 'left out', csTypeId: 'left out', csCatId: 'left out', phldrT: 'left out', 'r:dm': idLike, 'r:lo': idLike, 'r:qs': idLike, 'r:cs': idLike, 'r:blip': idLike, 'dgm:shape/type': idLike, relId: idLike,
   },
 }
