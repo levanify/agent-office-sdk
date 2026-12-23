@@ -50,7 +50,7 @@ it('D10 F04 embeds a workbook, a document and a deck byte for byte and reopens t
     ['u_show', 'deck', 'PowerPoint.Show.12', `${office}presentationml.presentation`],
   ] as const) {
     const file = prepared()
-    file.does({ ...insert, upload })
+    expect(file.tries({ ...insert, upload })).not.toHaveProperty('refused')
     const plain = native(asFile(file.deck))
     expect(plain).toMatchObject({
       program,
