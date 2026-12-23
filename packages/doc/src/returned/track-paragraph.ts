@@ -78,7 +78,7 @@ function insertedRuns(parent: Element, runs: ReadonlySet<Element>, tracker: Trac
   close()
   return withChildren(parent, out)
 }
-function withMark(p: Element, kind: 'w:ins' | 'w:del', tracker: Tracker): Element {
+export function withMark(p: Element, kind: 'w:ins' | 'w:del', tracker: Tracker): Element {
   const properties = child(p, 'w:pPr') ?? element('w:pPr'),
     look = child(properties, 'w:rPr') ?? element('w:rPr'),
     marked = put(properties, withChildren(look, [tracker.mark(kind), ...look.children]))

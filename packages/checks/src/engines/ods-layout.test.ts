@@ -22,6 +22,10 @@ function layout(book: Book) {
   return {
     merges: tags('mergeCell').map((tag) => attribute(tag, 'ref')),
     columns: tags('col').map((tag) => ['min', 'max', 'width'].map((name) => Number(attribute(tag, name)))),
+    hiddenRows: tags('row').flatMap((tag) => (attribute(tag, 'hidden') === '1' ? [Number(attribute(tag, 'r'))] : [])),
+    hiddenColumns: tags('col').flatMap((tag) =>
+      attribute(tag, 'hidden') === '1' ? [[Number(attribute(tag, 'min')), Number(attribute(tag, 'max'))]] : [],
+    ),
     rows: tags('row').flatMap((tag) => {
       const height = attribute(tag, 'ht')
       return height === undefined ? [] : [[Number(attribute(tag, 'r')), Number(height)]]
@@ -54,6 +58,7 @@ it('F01 S03 keeps column widths, row heights and merged cells through ODS, with 
     output = accepted(book.exportOds()),
     text = part(output.bytes, 'content.xml')
   expect(before.merges).toEqual(['A1:C1', 'B3:C5'])
+  expect(output.notes?.join(' ')).not.toContain('anyone who opens it')
   expect(before.rows).toEqual([
     [2, 30],
     [3, 30],
@@ -142,4 +147,87 @@ it('F01 S03 keeps the merged cells of a long report through ODS [cap:SH-79]', ()
   expect(values(again, `Plan!A${lines}:C${lines}`)).toEqual([[lines, undefined, -lines]])
   book.dispose()
   again.dispose()
+})
+const kept =
+  'Hidden rows, columns or sheets stay in the file with their content, and anyone who opens it can show them.'
+const states = (book: Book) =>
+  [...part(accepted(book.exportOffice()).bytes, 'xl/workbook.xml').matchAll(/<sheet [^>]*>/g)].map(([tag]) => [
+    attribute(tag, 'name'),
+    attribute(tag, 'state'),
+  ])
+it('F01 S08 keeps rows, columns and sheets hidden through ODS and never shows them [cap:SH-79]', () => {
+  const book = workbooks.create('Plan', host)
+  accepted(
+    book.edit([
+      {
+        edit: 'setCells',
+        at: 'Sheet1!A1',
+        values: [
+          [1, 2, 3],
+          [4, 5, 6],
+          [7, 8, '=SUM(A1:B2)'],
+        ],
+      },
+      { edit: 'addSheet', name: 'Salaries' },
+      { edit: 'setCells', at: 'Salaries!A1', values: [[5000]] },
+      { edit: 'setHidden', rows: 'Sheet1!2:2', hidden: true },
+      { edit: 'setHidden', rows: 'Sheet1!8:9', hidden: true },
+      { edit: 'setHidden', columns: 'Sheet1!B:B', hidden: true },
+      { edit: 'setSheetView', sheet: 'Salaries', hidden: true },
+    ]),
+  )
+  const output = accepted(book.exportOds()),
+    text = part(output.bytes, 'content.xml'),
+    again = open(output.bytes)
+  expect(output.notes).toContain(kept)
+  expect(again.notes).toContain(kept)
+  expect(text.match(/table:visibility="collapse"/g)).toHaveLength(3)
+  expect(text).toContain('table:display="false"')
+  const fitted =
+    /<style:style style:name="(RO\d+)" style:family="table-row"><style:table-row-properties style:row-height="[\d.]+pt" style:use-optimal-row-height="true"\/>/.exec(
+      text,
+    )?.[1]
+  expect(
+    [...text.matchAll(/<table:table-row [^>]*collapse[^>]*>/g)].map(([tag]) => attribute(tag, 'table:style-name')),
+  ).toEqual([fitted, fitted])
+  expect(fitted).toBeDefined()
+  const master = /<style:master-page style:name="([^"]*)" style:page-layout-name="([^"]*)"\/>/.exec(
+      part(output.bytes, 'styles.xml'),
+    ),
+    look = /<table:table table:name="Salaries" table:style-name="([^"]*)">/.exec(text)?.[1]
+  expect(part(output.bytes, 'styles.xml')).toContain(`<style:page-layout style:name="${master?.[2]}"/>`)
+  expect(text).toContain(
+    `<style:style style:name="${look}" style:family="table" style:master-page-name="${master?.[1]}"><style:table-properties table:display="false"/></style:style>`,
+  )
+  expect(layout(again)).toMatchObject({ hiddenRows: [2, 8, 9], hiddenColumns: [[2, 2]] })
+  expect(states(again)).toEqual([
+    ['Sheet1', undefined],
+    ['Salaries', 'hidden'],
+  ])
+  expect(values(again, 'Sheet1!A1:C3')).toEqual([
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 12],
+  ])
+  expect(values(again, 'Salaries!A1')).toEqual([[5000]])
+  accepted(again.edit([{ edit: 'setHidden', rows: 'Sheet1!2:2', hidden: false }]))
+  expect(layout(again).hiddenRows).toEqual([8, 9])
+  book.dispose()
+  again.dispose()
+})
+it('F02 S08 opens rows that another program filtered or folded and a file that hides every sheet [cap:SH-79]', () => {
+  const line = (value: number, more = '') => `<table:table-row${more}>${number(value)}</table:table-row>`,
+    book = open(
+      odsInput({
+        automatic:
+          '<style:style style:name="Gone" style:family="table"><style:table-properties table:display="false"/></style:style>',
+        tables: `<table:table table:name="Plan" table:style-name="Gone"><table:table-column/><table:table-column-group table:display="false"><table:table-column table:number-columns-repeated="2"/></table:table-column-group>${line(1)}${line(2, ' table:visibility="filter"')}<table:table-row-group table:display="false">${line(3)}${line(4)}</table:table-row-group>${line(5)}<table:table-row table:visibility="collapse" table:number-rows-repeated="1048571"><table:table-cell/></table:table-row></table:table>`,
+      }),
+    )
+  expect(layout(book)).toMatchObject({ hiddenRows: [2, 3, 4], hiddenColumns: [[2, 3]] })
+  expect(book.notes).toContain('More than 100,000 hidden rows in a row are shown.')
+  expect(book.notes).toContain(kept)
+  expect(states(book)).toEqual([['Plan', undefined]])
+  expect(values(book, 'Plan!A1:A5')).toEqual([[1], [2], [3], [4], [5]])
+  book.dispose()
 })

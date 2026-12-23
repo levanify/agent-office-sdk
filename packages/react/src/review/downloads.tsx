@@ -31,7 +31,7 @@ export function Downloads({
   readonly uploaded: boolean
   readonly place: string | undefined
 }): ReactNode {
-  const { papers, follow, say, finished } = useConnection(),
+  const { papers, lockedCopy, follow, say, finished } = useConnection(),
     work = useWork(),
     [asked, setAsked] = useState<Asked | undefined>(undefined),
     [textSettings, setTextSettings] = useState(false),
@@ -128,7 +128,7 @@ export function Downloads({
           go="Download"
           twice
           onPassword={async (password) => {
-            const { name, file } = await papers.lockedCopy(locking, password)
+            const { name, file } = await lockedCopy(locking, password)
             saveFile(name, file)
             setLocking(undefined)
           }}

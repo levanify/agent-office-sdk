@@ -23,20 +23,21 @@ function columnsOf({ book, sheet, lines }: Given, used: number): readonly Elemen
   const { standardWidth } = sheet.parts,
     found: Element[] = []
   let next = 1
-  const add = (to: number, width: number): void => {
+  const add = (to: number, width: number, hidden = false): void => {
     if (to < next) return
     found.push(
       element('table:table-column', {
         'table:style-name': lines.nameOf('column', width),
+        'table:visibility': hidden ? 'collapse' : undefined,
         ...repeated('columns', to - next + 1),
       }),
     )
     next = to + 1
   }
   for (const { from, to, size } of columnRuns({ book, sheet })) {
-    if (size.size === undefined) continue
+    if (size.size === undefined && !size.hidden) continue
     add(from - 1, standardWidth)
-    add(to, size.size)
+    add(to, size.size ?? standardWidth, size.hidden)
   }
   add(Math.abs(standardWidth - usualWidth) < 0.005 ? used : mostColumns, standardWidth)
   return found
@@ -78,15 +79,21 @@ function rowOf(row: number, filled: FilledRow | undefined, merged: readonly Box[
   upTo(Infinity, 'table:table-cell')
   return cells
 }
+interface RowLook {
+  readonly style: string
+  readonly hidden: boolean
+}
+const isAlike = (a: RowLook | undefined, b: RowLook): boolean => a?.style === b.style && a.hidden === b.hidden
 export function odsTable(given: Given): Element {
   const { sheet, filled, lines } = given,
     merges = sheet.parts.merges.flatMap((area) => boxIn(sheet, area) ?? []).sort((a, b) => a.fromRow - b.fromRow),
     sizes = new Map(
       [...sheet.rowSizes].flatMap(([key, size]) => {
         const row = sheet.rows.positionOf(key)
-        return row === undefined || size.size === undefined
-          ? []
-          : [[row, lines.nameOf('row', size.size, size.measured === true)] as const]
+        if (row === undefined || (size.size === undefined && !size.hidden)) return []
+        const isFitted = size.size === undefined || size.measured === true,
+          style = lines.nameOf('row', size.size ?? sheet.parts.standardHeight, isFitted)
+        return [[row, { style, hidden: size.hidden }] as const]
       }),
     ),
     used = largest(
@@ -95,9 +102,9 @@ export function odsTable(given: Given): Element {
     ),
     starts = new Set([1])
   for (const row of filled.keys()) starts.add(row).add(row + 1)
-  for (const [row, style] of sizes) {
-    if (sizes.get(row - 1) !== style) starts.add(row)
-    if (sizes.get(row + 1) !== style) starts.add(row + 1)
+  for (const [row, size] of sizes) {
+    if (!isAlike(sizes.get(row - 1), size)) starts.add(row)
+    if (!isAlike(sizes.get(row + 1), size)) starts.add(row + 1)
   }
   for (const box of merges)
     starts
@@ -116,10 +123,18 @@ export function odsTable(given: Given): Element {
       return [
         element(
           'table:table-row',
-          { 'table:style-name': sizes.get(row), ...repeated('rows', (next ?? row + 1) - row) },
+          {
+            'table:style-name': sizes.get(row)?.style,
+            'table:visibility': sizes.get(row)?.hidden === true ? 'collapse' : undefined,
+            ...repeated('rows', (next ?? row + 1) - row),
+          },
           cells.length === 0 ? [element('table:table-cell')] : cells,
         ),
       ]
     })
-  return element('table:table', { 'table:name': sheet.name }, [...columnsOf(given, used), ...rows])
+  const style = sheet.visibility === 'visible' ? undefined : lines.hiddenTable()
+  return element('table:table', { 'table:name': sheet.name, 'table:style-name': style }, [
+    ...columnsOf(given, used),
+    ...rows,
+  ])
 }

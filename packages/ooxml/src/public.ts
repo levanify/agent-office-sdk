@@ -1,5 +1,5 @@
 export * from './xml/element.ts'
-export { readXml, BrokenXml } from './xml/read.ts'
+export { readIfWhole, readXml, BrokenXml } from './xml/read.ts'
 export { writeXml, escapeText, escapeValue } from './xml/write.ts'
 export {
   OfficePackage,

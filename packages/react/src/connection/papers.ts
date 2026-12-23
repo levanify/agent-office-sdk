@@ -14,7 +14,7 @@ import {
   type Shown,
   type SidesNow,
 } from './review-places.ts'
-import type { LockedCopy, Wire } from './wire.ts'
+import type { Wire } from './wire.ts'
 
 type Fetched = ReplyOf<'fetch'>
 export type PastChange = NonNullable<Fetched['changes']>[number]
@@ -191,7 +191,6 @@ export class Papers {
       notes: reply.notes ?? [],
     }
   }
-  readonly lockedCopy = (url: string, password: string): Promise<LockedCopy> => this.#wire.lockedCopy(url, password)
   readonly download: (
     id: string,
     format: 'office' | 'pdf' | 'png' | 'csv' | 'original',
@@ -220,13 +219,11 @@ export class Papers {
   readonly decide = async (
     id: string,
     decisions: readonly { readonly item: string; readonly choice: string }[],
-  ): Promise<{ readonly change: string | undefined }> => {
-    const { change } = await this.#wire.calls.act('decide', { id, decisions: [...decisions] })
-    return { change }
+  ): Promise<void> => {
+    await this.#wire.calls.act('decide', { id, decisions: [...decisions] })
   }
-  readonly letAgentDecide = async (draft: string, isOn: boolean): Promise<void> => {
-    await this.decide(draft, [{ item: draft, choice: isOn ? 'agent' : 'person' }])
-  }
+  readonly letAgentDecide = (draft: string, isOn: boolean): Promise<void> =>
+    this.decide(draft, [{ item: draft, choice: isOn ? 'agent' : 'person' }])
   readonly followAgent = (): Promise<void> =>
     this.draft.refresh((key) => {
       const now = this.draft.of(key).view()

@@ -10,10 +10,11 @@ import { odsCalculation } from './ods-calculation.ts'
 import { openError, openFormula, writeOdsNames } from './ods-formulas.ts'
 import { odsPackage, odsType } from './ods-package.ts'
 import type { Left } from './office-file.ts'
-import { OdsLines } from './ods-lines.ts'
+import { hiddenKept, OdsLines } from './ods-lines.ts'
 import { odsTable, type FilledRow } from './write-ods-table.ts'
 import { OdsFormats } from './write-ods-formats.ts'
 import { loadableRules } from './loadable-rules.ts'
+import { pivotsLeftAsValues } from './pivots-left-as-values.ts'
 import { picturesLeftOut, replacedNotes, shownText, whatLeaves, type Copy } from './what-leaves.ts'
 
 function paragraph(text: string): Element {
@@ -120,11 +121,13 @@ export function leaveAsOds(given: WorkbookReader, copy: Copy): Left | Refusal {
       (sheet) =>
         sheet.parts.protection !== null ||
         (sheet.parts.rangePolicies?.length ?? 0) > 0 ||
-        sheet.visibility !== 'visible' ||
-        [...sheet.rowSizes.values(), ...sheet.columnSizes.values()].some((size) => size.hidden),
+        sheet.visibility === 'veryHidden',
     )
   )
-    return refuse('unsupported', 'ODS conversion cannot preserve hidden or protected ranges and sheets')
+    return refuse(
+      'unsupported',
+      'ODS conversion cannot preserve protected ranges and sheets, or sheets that only code can show',
+    )
   const named = unusableName(book.sheets)
   if (named !== undefined) return refuse('unsupported', named)
   const leaving = whatLeaves(book, copy)
@@ -134,10 +137,19 @@ export function leaveAsOds(given: WorkbookReader, copy: Copy): Left | Refusal {
   )
     return refuse('unconfirmed', 'Refresh out-of-date values before exporting ODS')
   const notes = new Set([
-    'ODS conversion keeps cell data, supported formulas, the look of numbers, merged cells, column widths and row heights. Other formatting and objects are omitted.',
+    'ODS conversion keeps cell data, supported formulas, the look of numbers, merged cells, hidden rows, columns and sheets, column widths and row heights. Other formatting and objects are omitted.',
+    ...pivotsLeftAsValues(book),
     ...replacedNotes(leaving.replaced, { sheets: book.sheets, others: changedNames }),
   ])
   const note = (message: string) => notes.add(message)
+  if (
+    book.sheets.some(
+      (sheet) =>
+        sheet.visibility !== 'visible' ||
+        [...sheet.rowSizes.values(), ...sheet.columnSizes.values()].some((size) => size.hidden),
+    )
+  )
+    note(hiddenKept)
   const names = new Set<string>()
   const defined =
     copy === 'numbers' ? undefined : writeOdsNames({ book, sheet: first }, note, (name) => names.add(name))
