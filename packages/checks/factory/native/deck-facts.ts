@@ -1,5 +1,6 @@
 import type { PlainElement } from '../../src/engines/plain-xml.ts'
 import { chartFacts } from './chart-facts.ts'
+import { buildFacts, diagramFacts, transitionFacts } from './motion-facts.ts'
 import {
   attribute,
   child,
@@ -61,6 +62,11 @@ function lettering(noted: Noted, place: string, body: PlainElement | undefined):
       face = child(one, 'r', 'rPr')
     noted.say(its + ' level', numberOf(attribute(child(one, 'pPr'), 'lvl')) ?? 0)
     noted.say(its + ' align', attribute(child(one, 'pPr'), 'algn'))
+    const count = child(one, 'pPr', 'buAutoNum')
+    noted.say(
+      its + ' numbers',
+      count === undefined ? undefined : attribute(count, 'type') + ' from ' + (attribute(count, 'startAt') ?? '1'),
+    )
     noted.say(
       its + ' size',
       numberOf(attribute(face, 'sz')) === undefined ? undefined : Number(attribute(face, 'sz')) / 100,
@@ -156,6 +162,7 @@ class Slide {
       if (kind === 'grpSp') noted.say(place + ' holds', this.shapes(noted, one, place).join(' | '))
       lettering(noted, place, child(one, 'txBody'))
       for (const its of every(kind === 'graphicFrame' ? one : undefined, 'tbl')) table(noted, place, its)
+      if (kind === 'graphicFrame') diagramFacts(noted, place, this.#file, this.#path, one)
       for (const its of every(kind === 'graphicFrame' ? one : undefined, 'chart')) {
         const target = this.#file.target(this.#path, attribute(its, 'id'))
         if (target !== undefined) chartFacts(noted, this.#file, target, this.#name + ' chart ' + ++this.#charts)
@@ -171,6 +178,7 @@ export function deckFacts(bytes: Uint8Array): Facts {
     deck = file.xml(main),
     slides = children(child(deck, 'sldIdLst'), 'sldId')
   noted.say('slides', slides.length)
+  noted.say('first slide number', numberOf(attribute(deck, 'firstSlideNum')) ?? 1)
   noted.say('width', points(attribute(child(deck, 'sldSz'), 'cx')))
   noted.say('height', points(attribute(child(deck, 'sldSz'), 'cy')))
   for (const [n, one] of slides.entries()) {
@@ -183,6 +191,8 @@ export function deckFacts(bytes: Uint8Array): Facts {
       name + ' order',
       new Slide(file, path, name).shapes(noted, child(root, 'cSld', 'spTree'), name).join(' | '),
     )
+    transitionFacts(noted, name, root)
+    buildFacts(noted, name, root)
     const layout = file.linked(path, 'slideLayout')[0]
     noted.say(name + ' layout', layout === undefined ? undefined : attribute(child(file.xml(layout), 'cSld'), 'name'))
     noted.say(name + ' background', colourOf(child(root, 'cSld', 'bg', 'bgPr', 'solidFill')))

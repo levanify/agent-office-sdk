@@ -1,15 +1,7 @@
-import { packFiles, unpackFiles } from '@office/ooxml'
 import type { Program } from '../programs.data.ts'
 import { deck, document, type Specimen, workbook } from '../specimen.ts'
+import { changed } from './changed-part.ts'
 
-function changed(bytes: Uint8Array, part: string, change: (text: string) => string): Uint8Array {
-  const files = new Map(unpackFiles(bytes)),
-    before = new TextDecoder().decode(files.get(part)),
-    after = change(before)
-  if (after === before) throw new Error('Nothing changed in ' + part)
-  files.set(part, new TextEncoder().encode(after))
-  return packFiles([...files].map(([path, its]) => ({ path, bytes: its, squeeze: true })))
-}
 const total = (): Uint8Array => workbook([{ edit: 'setCells', at: 'Sheet1!A1', values: [[1], [2], ['=A1+A2']] }])
 const page = (): Uint8Array => document([{ edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Harbour' }] }])
 const slide = (): Uint8Array => deck([{ edit: 'addSlide', layout: 'Title Only', title: 'Harbour' }])
