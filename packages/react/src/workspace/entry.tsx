@@ -7,16 +7,12 @@ import { Office } from '../connection/office.ts'
 import { openersFor, withExtensions } from './openers.ts'
 import { Workspace, type WorkspaceProps } from './workspace.tsx'
 
-export default function WorkspaceInside({
-  boardFrames,
-  contactTables,
-  pdfPages,
-  ...props
-}: WorkspaceProps & {
+export interface EntryProps extends WorkspaceProps {
   readonly boardFrames: boolean
   readonly contactTables: boolean
   readonly pdfPages: boolean
-}): ReactNode {
+}
+export function WorkspaceInside({ boardFrames, contactTables, pdfPages, ...props }: EntryProps): ReactNode {
   const host = useOffice()
   const door = (office: Office) => webDoor(office.settings.server, office.token)
   const additional: Extension[] = []

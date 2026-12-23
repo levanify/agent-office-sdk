@@ -1,35 +1,30 @@
-import { Activity, lazy, Suspense, useState, type ReactNode } from 'react'
+import { Activity, lazy, Suspense, useState, type ComponentType, type ReactNode } from 'react'
 import { IconPress, Press } from '@office/draw/editor'
 import type { Me } from '../connection/person-pages.ts'
 import type { Screen } from '../connection/office.ts'
+import { later } from '../controls/later.tsx'
 import { Nothing, Trouble, Waiting } from '../controls/loads.tsx'
 import { BinScreen, SharedScreen } from '../files/bin-screen.tsx'
-import { FilesScreen } from '../files/files-screen.tsx'
 import { SearchScreen } from '../files/search-screen.tsx'
+import { FilesScreen } from '../files/files-screen.tsx'
 import { standsBefore } from '../hooks/page.ts'
 import { useConnection, useOffice, useOfficeView } from '../hooks/use-office.ts'
 import { useStore } from '../hooks/use-store.ts'
 import { ApprovalQuestion, ApprovalScreen } from '../review/approval.tsx'
-import { DraftScreen } from '../review/draft-screen.tsx'
-import { report } from '../connection/failure.ts'
-import { OldPage } from './old-page.tsx'
 import { LeavingQuestion } from './leaving-question.tsx'
 import { Rail, SearchBox } from './rail.tsx'
-import { SettingsScreen } from './settings.tsx'
-import { ChooseOrganisation, SignIn } from './sign-in.tsx'
 import { TabStrip } from './tab-strip.tsx'
 
-const FileScreen = lazy(() =>
-  import('./file-screen.tsx')
-    .then(({ FileScreen }) => ({ default: FileScreen }))
-    .catch((error: unknown) => report(error, () => ({ default: OldPage }))),
-)
+const FileScreen = lazy(() => later(() => import('./file-screen.tsx').then((its) => its.FileScreen)))
+const SettingsScreen = lazy(() => later(() => import('./settings.tsx').then((its) => its.SettingsScreen)))
+const DraftScreen = lazy(() => later(() => import('../review/draft-screen.tsx').then((its) => its.DraftScreen)))
+const ChooseOrganisation = lazy(() => later(() => import('./sign-in.tsx').then((its) => its.ChooseOrganisation)))
 
 export interface WorkspaceProps {
   readonly files: boolean
-  readonly ownApp: boolean
+  readonly signIn: ComponentType<{ readonly again: boolean; readonly why: string | undefined }> | undefined
 }
-export function Workspace({ files, ownApp }: WorkspaceProps): ReactNode {
+export function Workspace({ files, signIn: SignIn }: WorkspaceProps): ReactNode {
   const { session } = useConnection(),
     office = useOffice(),
     signed = useStore(session)
@@ -43,10 +38,10 @@ export function Workspace({ files, ownApp }: WorkspaceProps): ReactNode {
         </div>
       )
     case 'in':
-      return <Kept me={signed.me} files={files} ownApp={ownApp} />
+      return <Kept me={signed.me} files={files} ownApp={SignIn !== undefined} />
     case 'unreachable':
       return (
-        <Kept me={signed.was} files={files} ownApp={ownApp}>
+        <Kept me={signed.was} files={files} ownApp={SignIn !== undefined}>
           <Nothing title="The server cannot be reached">
             <Trouble
               failure={signed.failure}
@@ -59,14 +54,16 @@ export function Workspace({ files, ownApp }: WorkspaceProps): ReactNode {
       )
     case 'choosing':
       return (
-        <Kept me={signed.was} files={files} ownApp={ownApp}>
-          <ChooseOrganisation arrival={signed.arrival} />
+        <Kept me={signed.was} files={files} ownApp={SignIn !== undefined}>
+          <Suspense fallback={<Waiting says="Getting your organisations" />}>
+            <ChooseOrganisation arrival={signed.arrival} />
+          </Suspense>
         </Kept>
       )
     case 'out':
       return (
-        <Kept me={signed.was} files={files} ownApp={ownApp}>
-          {ownApp ? (
+        <Kept me={signed.was} files={files} ownApp={SignIn !== undefined}>
+          {SignIn !== undefined ? (
             <SignIn again={signed.was !== undefined} why={signed.why} />
           ) : (
             <div className="ao-sign-in">
@@ -92,7 +89,12 @@ function Kept({
   files,
   ownApp,
   children,
-}: WorkspaceProps & { readonly me: Me | undefined; readonly children?: ReactNode }): ReactNode {
+}: {
+  readonly me: Me | undefined
+  readonly files: boolean
+  readonly ownApp: boolean
+  readonly children?: ReactNode
+}): ReactNode {
   const waits = children !== undefined
   return (
     <>
@@ -183,7 +185,9 @@ function Inside({
             <div className="ao-narrow-search">
               <SearchBox />
             </div>
-            <Shown screen={screen} me={me} />
+            <Suspense fallback={<Waiting says="Opening this page" lines={8} />}>
+              <Shown screen={screen} me={me} />
+            </Suspense>
           </div>
         ) : null}
       </main>
