@@ -13,17 +13,19 @@ export const calculationRecords = ({ mode, loops, loopCount, loopChange }: Calcu
   record(0x5f, words(1)),
 ]
 export function xlsCalculation(data: Biff, start: number) {
-  const found: { mode?: Calculation['mode']; loops?: boolean; loopCount?: number; loopChange?: number } = {}
+  const found = new Map<number, Biff>()
   for (const { type, body } of records(data, start, 16)) {
-    if (type === 0xd) {
-      const mode = body.word(0)
-      found.mode = mode === modes.manual ? 'manual' : mode === modes.autoNoTable ? 'autoNoTable' : 'auto'
-    } else if (type === 0xc) found.loopCount = body.word(0)
-    else if (type === 0x11) found.loops = body.word(0) !== 0
-    else if (type === 0x10) found.loopChange = body.number(0)
-    else if (type === 0x200) break
+    if (type === 0x200) break
+    if (type === 0xd || type === 0xc || type === 0x11 || type === 0x10) found.set(type, body)
   }
-  if ((found.loopCount ?? 1) < 1 || (found.loopCount ?? 1) > 32767 || (found.loopChange ?? 0) < 0)
-    badXls('Invalid calculation settings.')
-  return found
+  const mode = found.get(0xd)?.word(0) ?? modes.auto,
+    loopCount = found.get(0xc)?.word(0) ?? 100,
+    loopChange = found.get(0x10)?.number(0) ?? 0.001
+  if (loopCount < 1 || loopCount > 32767 || loopChange < 0) badXls('Invalid calculation settings.')
+  return {
+    mode: mode === modes.manual ? 'manual' : mode === modes.autoNoTable ? 'autoNoTable' : 'auto',
+    loops: (found.get(0x11)?.word(0) ?? 0) !== 0,
+    loopCount,
+    loopChange,
+  }
 }
