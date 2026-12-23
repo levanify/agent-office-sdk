@@ -68,6 +68,7 @@ export interface Opened {
 export interface ReadOptions {
   readonly title: string
   readonly zone: string
+  readonly known?: WorkbookReader
 }
 
 export function readWorkbook(
@@ -168,6 +169,7 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
     errors: richCells(file, metadata),
     date1904: calculation.date1904,
     formulas,
+    known: options.known,
   }
   const slices = new Map<SheetId, Sliced>(),
     people = new Map(file.related(file.workbook, 'person').flatMap((r) => [...peopleIn(file.tree(r.target))])),

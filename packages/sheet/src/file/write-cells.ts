@@ -1,7 +1,7 @@
 import { readXml, tagEnd, withAttributes, writeXml, type Element } from '@office/ooxml'
 import { columnLetters } from '../model/address.ts'
 import { pictureIn, shownValue, type Cell, type CellPicture } from '../model/cell.ts'
-import { rowKey, type ColumnKey, type RowKey, type SheetId } from '../model/ids.ts'
+import { columnKey, rowKey, type ColumnKey, type RowKey, type SheetId } from '../model/ids.ts'
 import type { LineSize } from '../model/sheet-parts.ts'
 import { sameSize } from './column-sizes.ts'
 import { OldCells, type OldRow } from './old-cells.ts'
@@ -157,6 +157,12 @@ function placedRows(
         was = here === undefined ? undefined : before.sheet.cellsIn(key),
         size = sheet.rowSizes.get(key),
         cells: PlacedCell[] = []
+      if (here !== undefined && was !== undefined && position === key && sheet.columns.untouched)
+        if (was === sheet.cellsIn(key) && sameSize(size, before.sheet.rowSizes.get(key)) && hasNumber(old, here)) {
+          const ends = lentEnds(was, here, old, (column, cell) => writing.leaving(sheet.id, position, column, cell) === cell)
+          if (ends !== undefined)
+            return [{ position, key, old: here, size, cells: ends, same: true, formulasMoved: false }]
+        }
       let formulasHere = 0,
         formulasMoved = false
       for (const [column, stands] of sheet.cellsIn(key) ?? []) {
@@ -186,7 +192,10 @@ function placedRows(
         sameSize(size, before.sheet.rowSizes.get(key)) &&
         cells.length === here.last - here.first &&
         cells.every((c, n) => c.index === here.first + n && c.at === old.column(c.index))
-      return [{ position, key, old: here, size, cells, same: whole, formulasMoved }]
+      const isCopied = whole && hasNumber(old, here)
+      return [
+        { position, key, old: here, size, cells: isCopied ? endsOf(cells) : cells, same: whole, formulasMoved },
+      ]
     })
   const dropped = [...old.rows.keys()].some(
     (n) =>
@@ -200,6 +209,27 @@ function placedRows(
   }
 }
 
+const hasNumber = ({ text }: OldCells, { from, tagTo }: OldRow): boolean => /\sr="/.test(text.slice(from, tagTo))
+function lentEnds(
+  cells: ReadonlyMap<ColumnKey, Cell>,
+  { first, last }: OldRow,
+  old: OldCells,
+  stays: (column: number, cell: Cell) => boolean,
+): readonly PlacedCell[] | undefined {
+  if (cells.size !== last - first) return undefined
+  for (let index = first; index < last; index++) {
+    const column = old.column(index),
+      cell = cells.get(columnKey(column))
+    if (cell === undefined || cell.formula !== undefined || !stays(column, cell)) return undefined
+  }
+  return [first, last - 1].flatMap((index) => {
+    const column = columnKey(old.column(index)),
+      cell = cells.get(column)
+    return cell === undefined ? [] : [{ at: column, column, cell, index }]
+  })
+}
+const endsOf = (cells: readonly PlacedCell[]): readonly PlacedCell[] =>
+  cells.filter((_, i) => i === 0 || i === cells.length - 1)
 function writeRow(
   { position, key, old: here, size, cells, same }: PlacedRow,
   text: string,
@@ -209,7 +239,7 @@ function writeRow(
   before: View,
   style: (n: number) => number,
 ): void {
-  if (same && here !== undefined && /\sr="/.test(text.slice(here.from, here.tagTo))) {
+  if (same && here !== undefined && hasNumber(old, here)) {
     out.keep(here.from, here.to)
     return
   }

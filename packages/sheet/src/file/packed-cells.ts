@@ -201,8 +201,7 @@ export function unpackCells(
       const marks = from.byte()
       column += from.count()
       if ((marks & has.style) > 0) style = from.count()
-      const here = { row, column },
-        typed = readScalar(marks & 7, from, texts),
+      const typed = readScalar(marks & 7, from, texts),
         r = rowKey(row),
         c = columnKey(column)
       if (marks % 128 === 0) {
@@ -221,7 +220,7 @@ export function unpackCells(
         continue
       }
       const rich = (marks & has.rich) === 0 ? undefined : riches.at(from.count()),
-        formula = (marks & has.formula) === 0 ? undefined : unpackFormula(from, here, texts, sheetNamed),
+        formula = (marks & has.formula) === 0 ? undefined : unpackFormula(from, { row, column }, texts, sheetNamed),
         result = (marks & has.result) === 0 ? undefined : unpackResult(from, texts)
       const spilledFrom =
         (marks & has.spilled) === 0

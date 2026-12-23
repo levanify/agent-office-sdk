@@ -3,7 +3,7 @@ import { columnLetters, quotedSheet } from '../model/address.ts'
 import { readerOfLoads } from '../calculator/excel-loads.ts'
 import { loadFormula } from '../calculator/formula-text.ts'
 import { doubtWords, shownValue, type Cell, type Doubt, type Formula, type Result, type Scalar } from '../model/cell.ts'
-import type { SheetId } from '../model/ids.ts'
+import type { ColumnKey, SheetId } from '../model/ids.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { affectedCells, cellAt, notCurrent, type Affected, type FormulaCell } from './affected-cells.ts'
 import { FormulaReads } from './formula-reads.ts'
@@ -121,7 +121,7 @@ export function whatLeaves(book: WorkbookReader, copy: Copy): Leaving {
   if (found === undefined)
     return {
       cell: (sheet, row, column, cell) =>
-        outside.has(cellAt(sheet, row, column)) ? valueOnly(cell, shownValue(cell)) : cell,
+        outside.size > 0 && outside.has(cellAt(sheet, row, column)) ? valueOnly(cell, shownValue(cell)) : cell,
       notes: new Map(),
       notCurrent: [],
       recalculate: false,
@@ -172,6 +172,10 @@ function notLoaded(book: WorkbookReader): ReadonlyMap<string, Replaced> {
   const loads = readerOfLoads()
   return formulasWhere(book, 'not loaded', (formula) => !loads(formula))
 }
+function hasFormulas(cells: ReadonlyMap<ColumnKey, Cell>): boolean {
+  for (const cell of cells.values()) if (cell.formula !== undefined) return true
+  return false
+}
 function formulasWhere(
   book: WorkbookReader,
   why: Replaced['why'],
@@ -179,7 +183,8 @@ function formulasWhere(
 ): ReadonlyMap<string, Replaced> {
   const found = new Map<string, Replaced>()
   for (const sheet of book.sheets)
-    for (const [rowKey, cells] of sheet.filledRows)
+    for (const [rowKey, cells] of sheet.filledRows) {
+      if (!hasFormulas(cells)) continue
       for (const [columnKey, cell] of cells) {
         if (cell.formula === undefined || !wanted(cell.formula, sheet)) continue
         const row = sheet.rows.positionOf(rowKey),
@@ -187,6 +192,7 @@ function formulasWhere(
         if (row !== undefined && column !== undefined)
           found.set(cellAt(sheet.id, row, column), { sheet: sheet.id, place: place(book, sheet.id, row, column), why })
       }
+    }
   return found
 }
 function listOf(

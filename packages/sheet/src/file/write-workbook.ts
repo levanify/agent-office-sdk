@@ -58,7 +58,7 @@ export function writeWorkbook(given: WorkbookReader, how: HowToWrite): Written {
       original === undefined
         ? blankPackage(normal, blankTheme(book.theme.colours, book.theme.major, book.theme.minor))
         : OfficePackage.open(original)
-  const base = readPackage(source, { title: book.title, zone: book.calculation.zone }),
+  const base = readPackage(source, { title: book.title, zone: book.calculation.zone, known: book }),
     data = chartDataIn(base.book),
     derived = how.copy === 'numbers' ? book : withChartData(book, leaving.cell, data.known)
   const writer = new WorkbookWriter(
