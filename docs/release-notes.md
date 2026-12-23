@@ -76,7 +76,7 @@ The tag is not signed, and there is no proof of where the files were built. `SHA
 
 ### Update and go back
 
-Make a backup first, then follow [Update](guide/run-it.md#update). You can go back one version without a backup.
+Make a backup first, then follow [Update](guide/run-it.md#update). You can go back one version without a backup. A file in which somebody used something that only the new version has may not open until you update again. Nothing in it is lost.
 
 ### Report a fault
 

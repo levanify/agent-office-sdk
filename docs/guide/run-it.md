@@ -165,7 +165,7 @@ If the new version does not work for you, go back without a backup, and nothing 
 ./start.sh
 ```
 
-The old version reads and edits the files as the new one has left them. A part of the app that only the new version has is gone until you update again. After that, update as before: run `./start.sh` in the new folder.
+The old version reads and edits the files as the new one has left them. A file in which somebody used something that only the new version has may not open until you update again. Nothing in it is lost. A part of the app that only the new version has is gone until you update again. After that, update as before: run `./start.sh` in the new folder.
 
 This works for **one version back**, the one that ran right before. We have a drill for it, `bun --no-env-file --no-install packaging/going-back.mjs`: the old version makes files, the new one edits them and makes more, the old one reads every state of all of them, edits and undoes, and then the new one does the same. To go back further, or if the old version does not start, restore the backup. Then the work since the backup is lost.
 

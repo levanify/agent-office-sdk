@@ -4,7 +4,7 @@ This is the list for the person who releases Sheets, Documents and Decks as a be
 
 ## What blocks a release today
 
-- **The rehearsal, types and lint must pass on the final commit.** The full test run was on 0cfaf8717, where all 2,178 test files passed. After it only documents, tests and the evidence check changed, and those tests ran again. The owner chose this on 23 December 2026 in place of a second full run.
+- **The rehearsal, types and lint must pass on the final commit.** The full test run was on 0cfaf8717, where all 2,178 test files passed. After it documents, tests and the evidence check changed, and one part of the product: one repair in how a version writes down what it has announced, so that the version before can start again. The changed tests and the start, backup and contract tests ran again. The owner chose this on 23 December 2026 in place of a second full run.
 - **The upload to GitHub** happens only after that. The owner approved the merge to `main` and a beta release on GitHub on the condition that everything required here passes.
 
 The release is called `0.1.0-beta.1`, the Git tag is `v0.1.0-beta.1` and the date is 24 December 2026. The packages, archives and images say `0.1.0`: this is its first beta. That number is then used up, and the next release gets a higher one. The names and the date are written into the files already. If the date changes, the commit changes, and steps 4 and 5 count again.
