@@ -1,0 +1,11 @@
+{
+  "id": "DO-61",
+  "kind": "red",
+  "build": "156ab1c2331f41fbd801883e3927d334ff355269",
+  "run": "bun run test --workers=1 packages/checks/src/documents/comparison-ends.test.ts",
+  "fixture": "Two documents whose ends differ, on the build before the last paragraph mark was left untracked, with the case as it is now.",
+  "expected": "+   \"ends\": [",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  {\n    \"accepted\": [\n      \"Revenue grew strongly across every region this year.\",\n    ],\n-   \"ends\": [],\n+   \"ends\": [\n+     \"w:body: Hiring starts again after the summer.\",\n+   ],\n    \"rejected\": [\n      \"Revenue grew strongly across every region this year.\",\n      \"Hiring starts again after the summer.\",\n    ],\n  }\n\n- Expected  - 1\n+ Received  + 3\n\n      at <anonymous> (packages/checks/src/documents/comparison-ends.test.ts:72:34)",
+  "file": "packages/checks/src/documents/comparison-ends.test.ts",
+  "title": "W01 leaves the last paragraph mark untracked when paragraphs are removed at the end [cap:DO-61]"
+}

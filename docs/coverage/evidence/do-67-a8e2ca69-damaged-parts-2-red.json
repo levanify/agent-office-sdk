@@ -1,0 +1,11 @@
+{
+  "id": "DO-67",
+  "kind": "red",
+  "build": "a8e2ca69c15ef4e989a00d58d0bc79d754c534e2",
+  "run": "bun run test --workers=1 packages/checks/src/engines/damaged-parts.test.ts",
+  "fixture": "Clean copies of a document with links to parts that they leave out, on the build that kept those links, with the case as it is now.",
+  "expected": "+     \"kind\": \"relation without target\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- []\n+ [\n+   {\n+     \"kind\": \"relation without target\",\n+     \"message\": \"The part uses a relation that it does not have\",\n+     \"part\": \"word/document.xml\",\n+     \"place\": \"r1f92izbxsm6y8t\",\n+   },\n+ ]\n\n- Expected  - 1\n+ Received  + 8\n\n      at <anonymous> (packages/checks/src/engines/damaged-parts.test.ts:97:31)",
+  "file": "packages/checks/src/engines/damaged-parts.test.ts",
+  "title": "F09 brings the picture of an outline into a clean copy with its link [cap:DO-67]"
+}

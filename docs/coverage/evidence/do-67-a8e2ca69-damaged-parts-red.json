@@ -1,0 +1,11 @@
+{
+  "id": "DO-67",
+  "kind": "red",
+  "build": "a8e2ca69c15ef4e989a00d58d0bc79d754c534e2",
+  "run": "bun run test --workers=1 packages/checks/src/engines/damaged-parts.test.ts",
+  "fixture": "Clean copies of a document with links to parts that they leave out, on the build that kept those links, with the case as it is now.",
+  "expected": "+     \"kind\": \"relation without target\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- []\n+ [\n+   {\n+     \"kind\": \"relation without target\",\n+     \"message\": \"word/charts/colors9.xml is not in the package\",\n+     \"part\": \"word/part1j3eg2vx7i0act.xml\",\n+     \"place\": \"rId2 chartColorStyle\",\n+   },\n+ ]\n\n- Expected  - 1\n+ Received  + 8\n\n      at <anonymous> (packages/checks/src/engines/damaged-parts.test.ts:82:31)",
+  "file": "packages/checks/src/engines/damaged-parts.test.ts",
+  "title": "F09 makes a clean copy without links to the chart colours that it leaves out [cap:DO-67]"
+}
