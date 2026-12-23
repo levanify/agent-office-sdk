@@ -38,7 +38,7 @@ function report() {
           { paragraph: 'Outlook', named: 'Heading 1', style: { startOnNewPage: true } },
         ],
       },
-      { edit: 'insertContents', where: 'start', to: 1 },
+      { edit: 'insertContents', where: 'start', from: 1, to: 1, title: 'Contents' },
     ]),
   )
   return file
@@ -84,5 +84,7 @@ it('W06 W08 draws a subject index without page numbers in the continuous layout 
   done(file.edit([{ edit: 'setSubjectIndex', at, levels: ['Income'] }]))
   const doc = openSnapshot(done(file.save()))
   expect(drawn(doc).text).toMatch(/Income\s+(\|)?2/)
-  expect(drawn(doc, 700)).toMatchObject({ text: expect.stringContaining('Income'), dots: 0, unknown: 1 })
+  const flow = drawn(doc, 700)
+  expect(flow.text).toContain('Income')
+  expect(flow).toMatchObject({ dots: 0, unknown: 1 })
 })
