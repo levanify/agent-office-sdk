@@ -113,6 +113,7 @@ function speakers(deck: DeckReader, slides: Pages, fonts: ParagraphCache): Pages
         return refuse('invalid', 'A speaker note line cannot fit on a page')
       start += lines.length
       sheets.push({
+        ...(first && page.sourceNumber !== undefined ? { sourceNumber: page.sourceNumber } : {}),
         title: label,
         width,
         height,
