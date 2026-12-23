@@ -1,0 +1,11 @@
+{
+  "id": "SH-55",
+  "kind": "red",
+  "build": "579becd036ce6699ac2f3e136f304c904cbc0473",
+  "run": "bun run test --workers=1 packages/checks/src/charts/newer-charts-shown.test.ts",
+  "fixture": "The charts, decks, documents or workbooks that the case makes, on the commit that held only the tests.",
+  "expected": "Received: \"\"",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"<cx:dataLabelHidden idx=\\\"1\\\"/>\"\nReceived: \"\"",
+  "file": "packages/checks/src/charts/newer-charts-shown.test.ts",
+  "title": "P11 keeps a label that was taken off one point away in a clean copy [cap:SH-55]"
+}

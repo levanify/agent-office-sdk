@@ -11,7 +11,9 @@
     "moved": "Rewritten in a new place, where a feature names it.",
     "worked-before": "Its tests describe what already worked. They were run on eight older builds: seven behaved correctly, and on the first build with decks they could not run. So no honest failing run exists.",
     "lost-link": "Names no feature. Changed because a formula without the workbook it reads now leaves as its last value. It runs in the main suites.",
-    "lost-sheet": "Names no feature. Changed because a workbook that names a sheet whose part is missing is now refused, so that its cells are not lost without a word. It runs in the main suites."
+    "lost-sheet": "Names no feature. Changed because a workbook that names a sheet whose part is missing is now refused, so that its cells are not lost without a word. It runs in the main suites.",
+    "chart-helper": "A helper of the chart tests, changed so that it knows the data of the new chart kinds. No new test imports it directly.",
+    "layout-only": "Only its layout and the place of one type import changed. Its cases and what they expect are the same."
   },
   "firstFailure": [
     {
@@ -111,6 +113,46 @@
       "path": "packages/checks/src/beside-chat/what-comes-back.test.ts",
       "digest": "c5797a5c92ca9615470d9cdcbce50b3affc70185276cfb7763e9730ede7bd9b0",
       "reason": "test"
+    },
+    {
+      "path": "packages/checks/src/charts/chart-chains.ts",
+      "digest": "5be8bfde81302197f03dab109fc8dae98b81a0e386a8fc171ec74f62856df8f9",
+      "reason": "chart-helper"
+    },
+    {
+      "path": "packages/checks/src/charts/chart-hosts.ts",
+      "digest": "5538415fff15989a0275a13c85f5c0b48ef7ceab16ca227f6ba145bbd3d55e27",
+      "reason": "chart-helper"
+    },
+    {
+      "path": "packages/checks/src/charts/choices.ts",
+      "digest": "ed17319c79219903e6501eef0b2e89081c1e1b0dd00a4cde8a6fbdb7830a104d",
+      "reason": "chart-helper"
+    },
+    {
+      "path": "packages/checks/src/charts/office-chains.ts",
+      "digest": "c8319d5a24f20759432ecf8cdd654f3c9c99e5ce86170a9ccec43383ebbb3de8",
+      "reason": "chart-helper"
+    },
+    {
+      "path": "packages/checks/src/charts/points-of-series.ts",
+      "digest": "16e2f8c607eea1d7e4f0284e87b2ab5421131653a26e22999dd8c3a5353753d9",
+      "reason": "chart-helper"
+    },
+    {
+      "path": "packages/checks/src/charts/random-charts.ts",
+      "digest": "288a18137d372171b131b36de9e44d8b3493af0cee223bf56a08182f5aaf3894",
+      "reason": "chart-helper"
+    },
+    {
+      "path": "packages/checks/src/charts/run-chain.ts",
+      "digest": "9140e8033c07ad07771a51fe4b59677d01a9c6c9c0590fff177979dd7635a5fd",
+      "reason": "chart-helper"
+    },
+    {
+      "path": "packages/checks/src/charts/uploaded-chains.ts",
+      "digest": "c0fd4a827f075bffc9cbb843f4d98e83228319b619099d2570fdef03e61ae23f",
+      "reason": "chart-helper"
     },
     {
       "path": "packages/checks/src/contracts/edit-counts.data.ts",
@@ -413,11 +455,6 @@
       "reason": "product"
     },
     {
-      "path": "packages/deck/src/model/pieces.ts",
-      "digest": "1b6a09f1f665651886405d926de7d514df882e117f688b4e4fed482e54bcdc3f",
-      "reason": "product"
-    },
-    {
       "path": "packages/deck/src/model/words.ts",
       "digest": "02eadd8f0e8bd4835150958bd7d51c312444c96c43ad466e6e50ff4f99c76013",
       "reason": "product"
@@ -435,11 +472,6 @@
     {
       "path": "packages/doc/src/file/odt-pages.ts",
       "digest": "bb89c1c5b85b7ccd637f1b586c84b6b054bb982ac9f49592a211873b179e5222",
-      "reason": "product"
-    },
-    {
-      "path": "packages/doc/src/model/doc.ts",
-      "digest": "d68cbe9552fa94e132d90c51ed7e6b680b3522bd58f86f260fbc781ba6a3bc46",
       "reason": "product"
     },
     {
@@ -473,9 +505,9 @@
       "reason": "product"
     },
     {
-      "path": "packages/draw/src/charts/looks.ts",
-      "digest": "c1233909d8e04e2fc9909b1e6994c549834fb2eda34049c2ec03e1b780ec1c29",
-      "reason": "product"
+      "path": "packages/draw/src/charts/label-colours.test.ts",
+      "digest": "0decdf1d92dd2b526181d38f616b0af13b730fd1257d4e7a9464ec4e194ff70b",
+      "reason": "layout-only"
     },
     {
       "path": "packages/draw/src/editor/look.css",
@@ -490,16 +522,6 @@
     {
       "path": "packages/draw/src/sdk/foreign-file.ts",
       "digest": "ab8eeb012621cd29866623cc9973afe263b599db9b88398fcec069425ed611a4",
-      "reason": "product"
-    },
-    {
-      "path": "packages/ooxml/src/allowed/drawing-names.ts",
-      "digest": "f2189890f56baafe0176562a36cc0065c9e01df0461e312e1850be7ab664337d",
-      "reason": "product"
-    },
-    {
-      "path": "packages/ooxml/src/allowed/known-names.data.ts",
-      "digest": "d1bf01092168bf1e1d7bbc57bbc92675c8b42ec14358dbff7abad8c9de028d77",
       "reason": "product"
     },
     {
