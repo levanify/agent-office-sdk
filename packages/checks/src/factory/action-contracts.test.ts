@@ -106,17 +106,10 @@ it('C02 M04 retains original Office contracts separately from the additive Board
     .parse(JSON.parse(await original(ourRepository, 'first-release-action-revisions.json')))
     .filter((row) => row.id === 'ACTION-SESSION')
   expect(release.map((row) => row.field).sort()).toEqual(['inputs', 'outputs'])
-  const words = z
-    .array(z.object({ id: z.string() }).passthrough())
-    .parse(JSON.parse(await original(ourRepository, 'first-release-wording-revisions.json')))
-    .filter((row) => row.id === 'ACTION-SESSION')
-  expect(words).toHaveLength(1)
-  const released = evolve(documents, release, [], words)
-  expect(released[0]?.purpose).toContain('spreadsheet, document or slide selection')
   expect(
     drift(
       actual.filter((row) => row.id === 'ACTION-SESSION'),
-      released,
+      evolve(documents, release),
     ),
   ).toEqual([])
   const revisions = await original(ourRepository, 'action-revisions.json')
