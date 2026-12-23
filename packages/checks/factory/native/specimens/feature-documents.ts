@@ -272,17 +272,15 @@ export const featureDocuments: readonly Specimen[] = [
     did: 'a locked form is filled in, and an unbound list stays as it was',
     edits: [
       [lines('Decision: ', 'Other: ')],
-      [
-        ...(['paragraph 1', 'paragraph 2'] as const).map((at) => ({
-          edit: 'control' as const,
-          at,
-          options: [
-            { value: 'new', label: 'Waiting' },
-            { value: 'ok', label: 'Approved' },
-          ],
-          selected: 'new',
-        })),
-      ],
+      (['paragraph 1', 'paragraph 2'] as const).map((at) => ({
+        edit: 'control' as const,
+        at,
+        options: [
+          { value: 'new', label: 'Waiting' },
+          { value: 'ok', label: 'Approved' },
+        ],
+        selected: 'new',
+      })),
       [{ edit: 'form', lockMode: 'forms', fields: [{ at: 'paragraph 1', binding: 'decision' }] }],
       [{ edit: 'control', at: 'paragraph 1', selected: 'ok' }],
     ],

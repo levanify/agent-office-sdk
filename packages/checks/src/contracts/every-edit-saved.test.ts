@@ -130,13 +130,18 @@ function withSameIds(context: Context): { readonly first: Context; readonly agai
     again: { ...context, ids: { next: () => given[repeated++] ?? context.ids.next() } },
   }
 }
+const lastValuesOfLostLinks = (shown: string): string =>
+  shown.replaceAll(
+    /\{"state":"calculated","value":([^,{}]+),"formula":"=\[1\]Plan![^"]*"\}/g,
+    '{"state":"typed","value":$1}',
+  )
 function leftInOffice<Reader, Writer extends Reader>(
   { shows, type, writes, reads }: InOffice<Reader, Writer>,
   reader: Reader,
 ): readonly string[] {
   const office = writes(reader)
   if (isRefusal(office)) return [`cannot leave as an Office file: ${office.message}`]
-  const shown = shows(reader),
+  const shown = lastValuesOfLostLinks(shows(reader)),
     faults = checkPackage(OfficePackage.open(office)),
     back = shows(new OpenArtifact(type, type.save(reads(office))).reader)
   return [
@@ -285,4 +290,19 @@ describe.each(kinds)('every edit of a %s, saved', (_, trials, run) => {
   it('A03 does the same when it is replayed, taken back, and done again in the file that was saved and opened', () => {
     expect(found.repeated).toEqual([])
   })
+})
+it('F05 leaves the last values of two formulas without their workbook link and every other formula as it is [cap:SH-73]', () => {
+  const [start] = trialsOfSheets().starts
+  if (start === undefined) throw new Error('No workbook to start from')
+  const book = new OpenArtifact(spreadsheet.type, start).reader,
+    left = leaveAsOffice(book, 'full', '2026-12-19T00:00:00Z')
+  if (isRefusal(left)) throw new Error(left.message)
+  const modelOf = (one: WorkbookReader): string =>
+    said(readSheet(one, { ...asked, what: 'content', place: "'Model'!A7:A9" }))
+  expect(modelOf(book)).toContain(
+    '[{"state":"calculated","value":7,"formula":"=[1]Plan!B2"}],[{"state":"calculated","value":21,"formula":"=[1]Plan!B2*B2"}],[{"state":"calculated","value":8,"formula":"=A7+1"}]',
+  )
+  expect(modelOf(readWorkbook(left.bytes, { title: 'Book', zone: 'UTC' }).book)).toContain(
+    '[{"state":"typed","value":7}],[{"state":"typed","value":21}],[{"state":"calculated","value":8,"formula":"=A7+1"}]',
+  )
 })

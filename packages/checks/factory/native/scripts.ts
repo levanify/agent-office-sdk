@@ -71,11 +71,15 @@ export const closeNamed: Readonly<Record<Program, string>> = {
 export const captureFile: Readonly<Record<Program, string>> = {
   Excel: `${words}
 on run argv
-  set {sourcePath, copyPath, paperPath} to items 1 thru 3 of argv
+  set {sourcePath, copyPath, paperPath, fileKey} to items 1 thru 4 of argv
   set allFacts to {}
   with timeout of 3600 seconds
     tell application id "com.microsoft.Excel"
-      open workbook workbook file name sourcePath update links do not update links add to mru false
+      if fileKey is "" then
+        open workbook workbook file name sourcePath update links do not update links add to mru false
+      else
+        open workbook workbook file name sourcePath update links do not update links add to mru false password fileKey
+      end if
       set myBook to workbook (my nameOf(sourcePath))
       set end of allFacts to my said("program version", version)
       set end of allFacts to my said("opened as", name of myBook)
@@ -83,8 +87,8 @@ on run argv
       repeat with eachN from 1 to count of worksheets of myBook
         calculate worksheet eachN of myBook
       end repeat
-      if (count of argv) > 3 then
-        repeat with eachOne in items 4 thru -1 of argv
+      if (count of argv) > 4 then
+        repeat with eachOne in items 5 thru -1 of argv
           set {sheetName, cellSpot} to my halves(eachOne as text)
           set end of allFacts to my said(eachOne & " shown", string value of range cellSpot of worksheet sheetName of myBook)
         end repeat
@@ -102,7 +106,7 @@ on run argv
 end run`,
   PowerPoint: `${words}
 on run argv
-  set {sourcePath, copyPath, paperPath} to items 1 thru 3 of argv
+  set {sourcePath, copyPath, paperPath, fileKey} to items 1 thru 4 of argv
   set allFacts to {}
   with timeout of 3600 seconds
     tell application id "com.microsoft.Powerpoint"
@@ -142,11 +146,15 @@ on run argv
 end run`,
   Word: `${words}
 on run argv
-  set {sourcePath, copyPath, paperPath} to items 1 thru 3 of argv
+  set {sourcePath, copyPath, paperPath, fileKey} to items 1 thru 4 of argv
   set allFacts to {}
   with timeout of 3600 seconds
     tell application id "com.microsoft.Word"
-      open file name sourcePath confirm conversions false add to recent files false
+      if fileKey is "" then
+        open file name sourcePath confirm conversions false add to recent files false
+      else
+        open file name sourcePath confirm conversions false add to recent files false password document fileKey
+      end if
       set myText to document (my nameOf(sourcePath))
       set end of allFacts to my said("program version", application version)
       set end of allFacts to my said("opened as", name of myText)
