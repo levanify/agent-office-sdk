@@ -153,6 +153,7 @@ export function Toolbar({ view }: Open): ReactNode {
             'goalSeek',
             'fixedArray',
             'sensitivity',
+            'report',
           ]),
           ...analysis('setScenario', 'Scenarios'),
           ...itemsOf(view, look, ['calculation', 'line', 'fixReferences', 'freeReferences', 'recalculate']),
