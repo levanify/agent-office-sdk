@@ -103,3 +103,23 @@ The danger of these five is closed, but not in the way that the example expects.
 | K26 | The server sends all changes in one order, and a browser that misses one loads what it missed. An answer can still come first, twice or after a refusal, and the last thing typed stays visible |
 | K35 | TypeScript has no type for bytes that cannot change, so the rule lets a field hold them. The state of a file and a recorded edit refuse them, and so does the top of a file |
 | K45 | The grid is one picture, and its copy for screen readers is one component, so no cell draws by itself. The check names every cell whose part of the picture or of the copy changed |
+
+## Word files after one small edit
+
+On 23 December 2026, `packages/checks/run/document-losses.mjs` tried 813 Word files: 812 public samples and one of ours. It made one edit at a time (new words, bold, a comment or a new paragraph), saved, opened the result again and took the edit back. It compared every part of the file that the edit had no reason to change.
+
+- **Result:** 788 files were opened and compared, with 3,414 saves and 2,626 edits taken back. One real loss was found and repaired: a change to one comment dropped the likes and exact times of all other Word comments.
+- **Refused with a reason, 23 files:** 13 are broken archives, 5 are locked with a password, and 5 are malformed or not Word files. In 11 of the opened files, Word protection stopped the edits.
+- **Not compared, 2 files:** one is a Word 97 file under another name. The other, `bug65649.docx`, went past the 2 GB limit of this check.
+- **Very long documents:** `bug65649.docx` is 475 KB but holds 12.6 MB of text XML. A server with its normal limits (2,048 MB and 60 seconds for one file) opened it in 9 seconds, then changed it and made Word copies. Its file worker used up to 1,240 MB. The server itself grew from about 190 to 600 MB when the file was changed. Another person kept editing a small document, and the slowest of those edits took 1.7 seconds. A file that needs more than the limit is refused with a reason.
+
+These changes happen on purpose and do not count as a loss:
+
+- The page numbers in a table of contents are worked out again after an edit, and also after it is taken back. Headings may keep a hidden bookmark that a contents line needs.
+- Pictures, headers and footers that nothing in the document uses are left out when it is saved after an edit.
+- New words in place of the whole text of a link, a field or a word with its pronunciation replace that object too.
+- A new paragraph at the end takes the place of an empty last paragraph.
+
+What stays open:
+
+- Eight samples from a test version of Word 2013 use an old name for the records of replies. Their replies appear as separate comments, and a change to any comment saves them that way. Released versions of Word do not use this name.
