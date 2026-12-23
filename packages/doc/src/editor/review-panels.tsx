@@ -64,15 +64,17 @@ const kinds = { insert: 'Added', delete: 'Deleted', 'move-from': 'Moved away', '
 export function ChangesPanel({ view }: Open): ReactNode {
   const all = useRead(view.host, ({ reader }) => trackedChanges(reader).map(({ number, kind, by, when: at, block, text }) => ({ number, kind, by, at, block: String(block), text }))), canEdit = usePart(view.followers, 'state', () => view.canEdit), [by, setBy] = useState<string>(everyone)
   const authors = [...new Set(all.map((c) => c.by))], author = authors.includes(by) ? by : everyone, shown = all.filter((c) => author === everyone || c.by === author), every = (accept: boolean): void => { view.edit([reviewChanges('all', accept, author === everyone ? undefined : author)], accept ? 'Accept the changes' : 'Refuse the changes') }
-  const selection = usePart(view.followers, 'state', () => JSON.stringify(view.over))
-  const here = wordsHere(view, false), selected = here.from !== here.to
-  const propose = (text: string): boolean => view.edit([setText(here.block, text, { from: here.from, to: here.to }, true)], 'Suggest a change')
+  const chosen = usePart(view.followers, 'state', () => JSON.stringify([view.over, wordsHere(view, false).words]))
+  const selected = usePart(view.followers, 'state', () => { const { from, to } = wordsHere(view, false); return from !== to })
+  const oneParagraph = usePart(view.followers, 'state', () => view.over.from.block === view.over.to.block)
+  const propose = (text: string): boolean => { const { block, from, to } = wordsHere(view, false); return view.edit([setText(block, text, { from, to }, true)], 'Suggest a change') }
   const suggestStyle = (style: { readonly bold: true } | { readonly italic: true }): void => {
-    view.edit([setTextStyle(here.block, style, { from: here.from, to: here.to }, undefined, true)], 'Suggest formatting')
+    const { block, from, to } = wordsHere(view, false)
+    view.edit([setTextStyle(block, style, { from, to }, undefined, true)], 'Suggest formatting')
   }
   const compose = !canEdit ? null : <Part title="Suggest a change">
-    {view.over.from.block !== view.over.to.block ? <p>Select text in one paragraph</p> : <>
-      <Writing key={selection + here.words} says={selected ? 'Replacement text' : 'Text to insert'} button={selected ? 'Suggest replacement' : 'Suggest insertion'} off={false} onSave={propose} />
+    {!oneParagraph ? <p>Select text in one paragraph</p> : <>
+      <Writing key={chosen} says={selected ? 'Replacement text' : 'Text to insert'} button={selected ? 'Suggest replacement' : 'Suggest insertion'} off={false} onSave={propose} />
       {selected ? <div className="ao-row">
         <Press says="Suggest bold" look="plain" onPress={() => { suggestStyle({ bold: true }) }} />
         <Press says="Suggest italics" look="plain" onPress={() => { suggestStyle({ italic: true }) }} />
