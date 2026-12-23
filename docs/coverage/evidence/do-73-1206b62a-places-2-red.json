@@ -1,0 +1,11 @@
+{
+  "id": "DO-73",
+  "kind": "red",
+  "build": "1206b62a3721531ef91a3e53d7c48af66b37de65",
+  "run": "bun run test --workers=1 packages/checks/src/documents/pdf-destinations.test.ts",
+  "fixture": "Contents, links and headings in the PDF of a document, on the build before they led to their place, with the case as it is now.",
+  "expected": "+   \"Page 1\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"Price\",\n+   \"Page 1\",\n+   \"Page 2\",\n  ]\n\n- Expected  - 1\n+ Received  + 2\n\n      at <anonymous> (packages/checks/src/documents/pdf-destinations.test.ts:73:52)",
+  "file": "packages/checks/src/documents/pdf-destinations.test.ts",
+  "title": "T14 keeps the hidden words of a heading out of the list of headings of a PDF [cap:DO-73]"
+}
