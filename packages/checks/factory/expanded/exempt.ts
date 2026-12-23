@@ -80,3 +80,20 @@ export function exemptions({ reasons, firstFailure, files, moved }: Exempt, seen
   }
   return { errors, firstFailure: spared, changedTest, paths }
 }
+
+export function refreshed(decision: Exempt, { claims, files, changed }: Seen): Exempt {
+  const linked = new Set(claims.flatMap(linkedIn)),
+    red = new Set(claims.filter(({ receipts }) => receipts.some(({ kind }) => kind === 'red')).map(({ id }) => id))
+  return {
+    ...decision,
+    firstFailure: decision.firstFailure
+      .filter(({ id }) => !red.has(id))
+      .map((one) => {
+        const tests = claims.find(({ id }) => id === one.id)?.tests ?? []
+        return { ...one, changedTest: one.changedTest || tests.some(({ file }) => changed.includes(file)) }
+      }),
+    files: decision.files
+      .filter(({ path }) => !linked.has(path) && changed.includes(path) && files.has(path))
+      .map((one) => ({ ...one, digest: files.get(one.path) ?? one.digest })),
+  }
+}
