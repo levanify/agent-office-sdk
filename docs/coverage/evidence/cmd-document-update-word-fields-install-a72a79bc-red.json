@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-UPDATE-WORD-FIELDS",
+  "kind": "red",
+  "build": "a72a79bc293b55daed69752d16a73e02c35b6696",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Fetch the published word field operation for an editor on a shared document. Check the returned command, permission and input schema.",
+  "expected": "Received value: \"invalid\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n",
+  "file": "packages/checks/src/server/word-field-clients.test.ts",
+  "title": "W09 T12 checks live Word field changes and refusals through an installed client [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]"
+}

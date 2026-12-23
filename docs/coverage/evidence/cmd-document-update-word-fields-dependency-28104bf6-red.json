@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-UPDATE-WORD-FIELDS",
+  "kind": "red",
+  "build": "28104bf6f31b42d945f1a8e8cdb7d7623c000a8c",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Prepare a REF cache refresh, then change its source paragraph before accepting the serialized edit.",
+  "expected": "\"refused\": \"changed_since\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"refusal\": {\n-     \"refused\": \"changed_since\",\n-   },\n+   \"edits\": [\n+     {\n+       \"edit\": \"updateWordFields\",\n+       \"recorded\": {\n+         \"count\": 1,\n+         \"steps\": [\n+           {\n+             \"kind\": \"instead\",\n+             \"of\": \"k_3\",\n+             \"was\": \"2r-s0khku-jyym17\",\n+             \"xml\": \"<w:p k=\"k_3\"><w:r><w:t>Ref</w:t></w:r><w:fldSimple w:instr=\" REF Sales \"><w:r><w:t>12</w:t></w:r></w:fldSimple></w:p>\",\n+           },\n+         ],\n+       },\n+       \"version\": 1,\n+     },\n+   ],\n+   \"moved\": 0,\n+   \"results\": undefined,\n+   \"resultsBefore\": undefined,\n+   \"touched\": [\n+     {\n+       \"what\": \"content\",\n+       \"writes\": \"k_3\",\n+     },\n+   ],\n+   \"undo\": [\n+     {\n+       \"edit\": \"putBack\",\n+       \"recorded\": {\n+         \"steps\": [\n+           {\n+             \"kind\": \"instead\",\n+             \"of\": \"k_3\",\n+             \"was\": \"2r-s0khku-jyym17\",\n+             \"xml\": \"<w:p k=\"k_3\"><w:r><w:t>Ref</w:t></w:r><w:fldSimple w:instr=\" REF Sales \"><w:r><w:t>15</w:t></w:r></w:fldSimple></w:p>\",\n+           },\n+         ],\n+       },\n+       \"version\": 1,\n+     },\n+   ],\n  }\n\n- Expected  - 3\n+ Received  + 42\n",
+  "file": "packages/checks/src/documents/refresh-history.test.ts",
+  "title": "W09 A05 refuses a prepared field refresh after its bookmarked dependency changes [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]"
+}

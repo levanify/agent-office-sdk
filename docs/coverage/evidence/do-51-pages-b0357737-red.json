@@ -1,0 +1,11 @@
+{
+  "id": "DO-51",
+  "kind": "red",
+  "build": "b0357737c7eb01eefb761f8af17439753683669c",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Repaginate PAGE, NUMPAGES and SECTIONPAGES, regenerate a standalone TOC and retain unsupported formatting.",
+  "expected": "A document has no edit called updateWordFields",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refusal\"\n\nReceived value: Refused {\n  refused: \"invalid\",\n  message: \"A document has no edit called updateWordFields\",\n  tryAgainIn: undefined,\n  old: [],\n}\n",
+  "file": "packages/checks/src/documents/word-fields.test.ts",
+  "title": "W06 W09 updates page counters at pagination and rebuilds a stale standalone contents field [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "DO-51",
+  "kind": "integration",
+  "build": "4d09d8181e7af8f7f95c5c4fb98618b043337b9d",
+  "run": "2026-12-23T02:54:03Z",
+  "fixture": "A shared two-paragraph Word document and a UTC date. Editor and read-only agents, viewer, commenter and unrelated tenant.",
+  "scope": "Discover field refresh, inspect the stored answer with role restrictions, reopen a DOCX, refuse stale changes and mixed modes, then check history, retries, undo and revoked access.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "63 matched",
+  "actual": "63 matched",
+  "path": "docs/coverage/evidence/do-51-4d09d818-observations.json",
+  "digest": "2dada8ccfa255491d49fa0d515926dc393ad307afc4406ac9e46a150a7bd7f31"
+}
