@@ -69,6 +69,43 @@ export const fieldDocuments: readonly Specimen[] = [
     ],
   },
   one({
+    name: 'diagram-in-text',
+    line: 'W01',
+    caps: ['DO-40'],
+    did: 'a diagram is drawn in a document, one item moves below another, and Word shows and keeps all items. The look of the diagram is not compared',
+    edits: [
+      [lines('Crew', 'After the crew')],
+      [
+        {
+          edit: 'diagram',
+          at: 'paragraph 1',
+          change: {
+            action: 'create',
+            width: 400,
+            height: 240,
+            layout: 'down',
+            nodes: [
+              { id: 1, parent: null, text: 'Captain' },
+              { id: 2, parent: 1, text: 'Engine' },
+              { id: 3, parent: 1, text: 'Bridge' },
+              { id: 4, parent: 1, text: 'Radio' },
+            ],
+          },
+        },
+      ],
+      [{ edit: 'diagram', at: 'picture 1', change: { action: 'move', id: 4, parent: 3, index: 0 } }],
+    ],
+    file: { 'document diagram 1': 'Bridge > Radio | Captain > Bridge | Captain > Engine' },
+    printed: {
+      pages: 1,
+      'page 1 says Captain': true,
+      'page 1 says Engine': true,
+      'page 1 says Bridge': true,
+      'page 1 says Radio': true,
+      'page 1 says After the crew': true,
+    },
+  }),
+  one({
     name: 'table-totals',
     line: 'W03',
     caps: ['DO-35'],
