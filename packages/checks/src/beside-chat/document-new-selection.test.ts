@@ -28,7 +28,7 @@ it('W07 changes the word that is chosen now after the tracked changes panel was 
       if (spot === undefined) throw new Error('No place for ' + word)
       await page.mouse.dblclick(spot.x, spot.y)
       await until(async () => {
-        await page.keyboard.press('Meta+c')
+        await page.keyboard.press('ControlOrMeta+c')
         return (await page.evaluate(() => navigator.clipboard.readText())).trim()
       }, word)
     }
