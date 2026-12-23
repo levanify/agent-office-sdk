@@ -27,12 +27,14 @@ export async function joinRuns(repository: string, folder: string, kind: Kind): 
   let commit: string | undefined
   for (const name of (await readdir(folder)).filter((one) => one.endsWith('.xml')).sort()) {
     const of = /^([a-f0-9]{40})-[\w-]+\.xml$/.exec(name)?.[1]
-    if (of === undefined) throw new Error(name + ' does not begin with a full commit and the name of a part')
-    if (commit !== undefined && of !== commit) throw new Error('The parts come from two commits')
+    if (of === undefined)
+      throw new Error(name + ' does not begin with a full commit and the name of a part', { cause: 'nameless part' })
+    if (commit !== undefined && of !== commit)
+      throw new Error('The parts come from two commits', { cause: 'two commits' })
     commit = of
     const { details, inventory } = nativeResults(await readFile(join(folder, name), 'utf8'), true)
     for (const file of Object.keys(inventory)) {
-      if (seen.has(file)) throw new Error(file + ' ran twice')
+      if (seen.has(file)) throw new Error(file + ' ran twice', { cause: 'ran twice' })
       seen.add(file)
     }
     tests.push(

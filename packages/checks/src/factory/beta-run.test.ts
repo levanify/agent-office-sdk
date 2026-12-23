@@ -44,19 +44,19 @@ it('M04 joins the parts of one full run and keeps each result', async () => {
 
 it('M04 refuses parts of two commits, a file that ran twice, an incomplete part and a nameless part', async () => {
   const { commit } = await codeNow(repo.folder)
-  const refused = async (name: string, xml: string, says: RegExp, of = commit) => {
+  const refused = async (name: string, xml: string, expected: object, of = commit) => {
     await rm(parts, { recursive: true, force: true })
     await mkdir(parts)
     await part(commit, 'a', report(cells))
     await part(of, name, xml)
-    await expect(joinRuns(repo.folder, parts, 'release')).rejects.toThrow(says)
+    await expect(joinRuns(repo.folder, parts, 'release')).rejects.toMatchObject(expected)
   }
-  await refused('b', report(largest), /two commits/, '0'.repeat(40))
-  await refused('b', report(cells), /ran twice/)
-  await refused('b', report(largest, title, 2), /Incomplete/)
+  await refused('b', report(largest), { cause: 'two commits' }, '0'.repeat(40))
+  await refused('b', report(cells), { cause: 'ran twice' })
+  await refused('b', report(largest, title, 2), { message: expect.stringContaining('Incomplete') })
   await writeFile(join(parts, 'later.xml'), report(largest))
   await rm(join(parts, `${commit}-b.xml`))
-  await expect(joinRuns(repo.folder, parts, 'release')).rejects.toThrow(/later.xml/)
+  await expect(joinRuns(repo.folder, parts, 'release')).rejects.toMatchObject({ cause: 'nameless part' })
 })
 
 it('M04 uses an earlier run only while nothing but claims and evidence changed since', async () => {

@@ -40,7 +40,14 @@ const before = new Map([
     [loose, hash('c')],
     [test, hash('e')],
   ])
-function check(change: object = {}, seen: { files?: Map<string, string>; claim?: object; changed?: string[] } = {}) {
+function check(
+  change: object = {},
+  seen: {
+    readonly files?: ReadonlyMap<string, string>
+    readonly claim?: object
+    readonly changed?: readonly string[]
+  } = {},
+) {
   const claims = [claim(seen.claim)],
     now = seen.files ?? files,
     changed = [old, code, moved, loose, test, ...(seen.changed ?? [])]
