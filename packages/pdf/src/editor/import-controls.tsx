@@ -36,11 +36,13 @@ function ReviewChanges({ host, revision, select }: Props): ReactNode {
   const [query, find] = useState('')
   const [replacement, replace] = useState('')
   const [sensitive, exact] = useState(false)
-  const [review, show] = useState<Review>()
-  const [cursor, begin] = useState<ReplaceQuery['from']>()
+  const [reviewed, show] = useState<Review>()
+  const [reached, begin] = useState<{ readonly revision: number; readonly from: ReplaceQuery['from'] }>()
   const [error, report] = useState<string>()
   const [busy, load] = useState(false)
   const ready = useRead(host, (v) => v.revision === revision && v.waiting === 0 && v.connected)
+  const review = reviewed?.plan.revision === revision ? reviewed : undefined
+  const cursor = reached?.revision === revision ? reached.from : undefined
   const clear = () => {
     report(undefined)
     show(undefined)
@@ -78,8 +80,8 @@ function ReviewChanges({ host, revision, select }: Props): ReactNode {
           { id: host.view().id, ...ask, ...(after === undefined ? {} : { after }) },
           preview,
         )
-        if (host.view().revision !== revision) return
-        if (reply.revision !== revision) throw Error('The PDF changed. Preview again.')
+        if (host.view().revision !== revision || reply.revision !== revision)
+          throw Error('The PDF changed. Preview again.')
         areas.push(...reply.objects.map((item) => item.pdf))
         if (areas.length > 1024) throw Error('Narrow the search.')
         after = reply.next
@@ -183,7 +185,7 @@ function ReviewChanges({ host, revision, select }: Props): ReactNode {
                       type="button"
                       onClick={() => {
                         clear()
-                        begin({ runId: item.runId, offset: item.end })
+                        begin({ revision, from: { runId: item.runId, offset: item.end } })
                       }}
                     >
                       Skip this match
@@ -332,7 +334,7 @@ export function ImportedText(props: Props): ReactNode {
       {open ? (
         <section className="pdf-story" aria-label="Imported PDF text">
           <Range key={revision + '/' + page} {...props} />
-          {canReplace ? <ReviewChanges key={revision} {...props} /> : null}
+          {canReplace ? <ReviewChanges {...props} /> : null}
         </section>
       ) : null}
     </>

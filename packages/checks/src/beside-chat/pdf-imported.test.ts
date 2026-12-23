@@ -33,6 +33,9 @@ it('L09 reviews imported PDF text with another reader, replaces next and all, an
     const field = (name: string) => page.getByRole('textbox', { name, exact: true })
     const original = (who: typeof page) => who.getByRole('textbox', { name: 'Imported run', exact: true })
     const shown = async (expected: string) => until(() => original(viewer).inputValue(), expected)
+    const shownToBoth = async (expected: string) => {
+      for (const who of [viewer, page]) await until(() => original(who).inputValue(), expected)
+    }
     for (const who of [page, viewer]) await button(who, 'Imported text').click()
     await shown('AB AB ab')
     expect(await original(viewer).isEditable()).toBe(false)
@@ -48,7 +51,7 @@ it('L09 reviews imported PDF text with another reader, replaces next and all, an
       .waitFor()
     await field('New characters').fill('XY')
     await button(page, 'Edit range').click()
-    await shown('XY AB ab')
+    await shownToBoth('XY AB ab')
     const preview = async (policy: string, replacement: string) => {
       await field('Find imported text').fill('AB')
       await field('Replace with').fill(replacement)
@@ -58,7 +61,7 @@ it('L09 reviews imported PDF text with another reader, replaces next and all, an
     await page.getByText('Page 1 · 3–5 · AB · Courier 10 pt · 12 pt wide', { exact: true }).waitFor()
     await page.getByRole('img', { name: 'Search match' }).waitFor()
     await button(page, 'Replace next').click()
-    await shown('XY CD ab')
+    await shownToBoth('XY CD ab')
     await preview('all', 'EF')
     await page.getByText('Page 1 · 6–8 · ab · Courier 10 pt · 12 pt wide', { exact: true }).waitFor()
     await page.getByText('Page 2 · 0–2 · AB · Courier 10 pt · 12 pt wide', { exact: true }).waitFor()

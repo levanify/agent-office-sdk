@@ -45,6 +45,7 @@ it('L09 keeps the author on the next PDF page during undo and redo while a reade
     await button(page, 'Insert text').click()
     await until(() => text(reader).inputValue(), 'Alpha')
     const first = await image()
+    await button(page, 'Save text').waitFor()
     await text(page).fill('Gamma')
     await button(page, 'Save text').click()
     await until(() => text(reader).inputValue(), 'Gamma')
