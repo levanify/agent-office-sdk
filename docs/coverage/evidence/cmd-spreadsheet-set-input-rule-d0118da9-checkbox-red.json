@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-SET-INPUT-RULE",
+  "kind": "red",
+  "build": "d0118da950591f27b97fa64563c1645acfff3b39",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/validation/typed-checkbox-red.xml ./packages/checks/src/engines/typed-checkbox.test.ts",
+  "fixture": "Store the numbers 2.5 and 0 as a checkbox pair and total the cells after each toggle.",
+  "expected": "rule.checked has to be string",
+  "actual": "Error: rule.checked has to be string. rule.unchecked has to be string",
+  "file": "packages/checks/src/engines/typed-checkbox.test.ts",
+  "title": "S25 stores number checkbox values, totals them after each toggle and keeps their type after undo and reopening [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+}

@@ -21,3 +21,14 @@ Write the pair as a list that Excel can offer. Keep the types in the ignorable m
 ## Rejected batches
 
 A batch with a refused checked paste changes nothing. Compare the complete exported workbook, every calculated result, the rules, the undo and redo history and the revision before and after refusal. Include earlier writes to values, formulas, rules and structure in the same batch, a rule added by the batch itself and dependent results on another sheet. The refusal names only failing cells of the paste. A later valid batch and its undo must be unaffected. Other people must receive nothing from the refused batch, and a retry of the same change must not commit it.
+
+## Results
+
+These checks passed for the revision in the evidence receipts.
+
+- Checked pastes judge formulas and dropdown sources against the proposed values. Refusals name only failing cells and restore the exported workbook, results, rules, history and revision.
+- Rules can be listed and inspected for one cell with bounds, choices, prompts, severity and current state. Viewers and commenters are refused. A read-only editor connection can inspect.
+- Text, number, logical and mixed checkbox pairs survive toggles, undo, copies and reopening in the engine. The rule form and grid were checked in Chromium with a number pair.
+- The installed SDK, HTTP and MCP returned the same results for 25 operations each. These include discovery, refusal, retry, undo, roles, another organisation, an exact stale revision and protection.
+
+A checked paste that contains formulas is still refused where a stop rule applies. Native Excel behavior for dropdowns, warnings and checkbox lists has not been checked. The hosted and native qualifications remain open, so these rows stay partial.

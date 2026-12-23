@@ -1,0 +1,14 @@
+{
+  "id": "SH-24",
+  "kind": "integration",
+  "build": "6f7dfe3bc857b9700ecbfe75a4209a119f16892e",
+  "run": "Bun 1.5.0 isolated input rule comparison fdb84d514589c4c4",
+  "fixture": "An orders sheet with a limit rule, a list from another sheet, a number checkbox and dependent totals.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared spreadsheet on a local Office server with a disposable isolated PostgreSQL database",
+  "scope": "Discover and inspect rules and checkbox states, refuse and retry a mixed batch, commit the corrected batch once, undo, roles, a read-only connection, another organisation, an exact stale revision and protection.",
+  "expected": "75 matched",
+  "actual": "75 matched",
+  "path": "docs/coverage/evidence/sh-24-6f7dfe3b-observations.json",
+  "digest": "27dd909ccb86bd00b69582e471dbcc930ede5bfdecf72cad0bb1df79045ee52d"
+}

@@ -1,0 +1,1479 @@
+{
+  "id": "SH-25",
+  "kind": "integration",
+  "build": "6f7dfe3bc857b9700ecbfe75a4209a119f16892e",
+  "run": "Bun 1.5.0 isolated input rule comparison fdb84d514589c4c4",
+  "fixture": "An orders sheet with a limit rule, a list from another sheet, a number checkbox and dependent totals.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover the rule addresses",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "list numbered rules",
+      "expected": [
+        [
+          "inputRule",
+          1,
+          "number",
+          [
+            "Sheet1!B2:B9"
+          ]
+        ],
+        [
+          "inputRule",
+          2,
+          "list",
+          [
+            "Sheet1!C2:C9"
+          ]
+        ],
+        [
+          "inputRule",
+          3,
+          "checkbox",
+          [
+            "Sheet1!D2:D9"
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "inputRule",
+          1,
+          "number",
+          [
+            "Sheet1!B2:B9"
+          ]
+        ],
+        [
+          "inputRule",
+          2,
+          "list",
+          [
+            "Sheet1!C2:C9"
+          ]
+        ],
+        [
+          "inputRule",
+          3,
+          "checkbox",
+          [
+            "Sheet1!D2:D9"
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "bounds, prompt and message in effect",
+      "expected": [
+        [
+          1,
+          20
+        ],
+        "fits",
+        "Within the limit",
+        "Above the limit"
+      ],
+      "actual": [
+        [
+          1,
+          20
+        ],
+        "fits",
+        "Within the limit",
+        "Above the limit"
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "choices from the other sheet",
+      "expected": [
+        "North",
+        "South"
+      ],
+      "actual": [
+        "North",
+        "South"
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "typed checkbox states",
+      "expected": [
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": true,
+          "state": "checked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "unchecked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "blank"
+        }
+      ],
+      "actual": [
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": true,
+          "state": "checked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "unchecked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "blank"
+        }
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "refuse the whole batch",
+      "expected": [
+        "invalid",
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        "invalid",
+        true,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry of a refused change stays refused",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no revision, value or calculation moved",
+      "expected": [
+        3,
+        [
+          [
+            2.5,
+            6
+          ],
+          [
+            null,
+            15
+          ]
+        ],
+        [
+          "South"
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          [
+            2.5,
+            6
+          ],
+          [
+            null,
+            15
+          ]
+        ],
+        [
+          "South"
+        ]
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "text that looks like the number",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commit the corrected batch once",
+      "expected": [
+        4,
+        4,
+        true,
+        [
+          [
+            5,
+            1
+          ],
+          [
+            null,
+            4
+          ]
+        ]
+      ],
+      "actual": [
+        4,
+        4,
+        true,
+        [
+          [
+            5,
+            1
+          ],
+          [
+            null,
+            4
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo restores sources and totals",
+      "expected": [
+        [
+          [
+            2.5,
+            6
+          ],
+          [
+            null,
+            15
+          ]
+        ],
+        [
+          "North",
+          "South"
+        ]
+      ],
+      "actual": [
+        [
+          [
+            2.5,
+            6
+          ],
+          [
+            null,
+            15
+          ]
+        ],
+        [
+          "North",
+          "South"
+        ]
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer cannot inspect rules",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer cannot inspect one cell",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer still sees checkbox states",
+      "expected": [
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": true,
+          "state": "checked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "unchecked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "blank"
+        }
+      ],
+      "actual": [
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": true,
+          "state": "checked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "unchecked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "blank"
+        }
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer cannot change a rule",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter cannot inspect rules",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter cannot inspect one cell",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter still sees checkbox states",
+      "expected": [
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": true,
+          "state": "checked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "unchecked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "blank"
+        }
+      ],
+      "actual": [
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": true,
+          "state": "checked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "unchecked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "blank"
+        }
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter cannot change a rule",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "a read-only editor connection can inspect",
+      "expected": [
+        "North",
+        "South"
+      ],
+      "actual": [
+        "North",
+        "South"
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "another organisation cannot find it",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "an exact stale toggle",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "a choice that a colleague removed",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "protection still guards the rules",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "protection keeps rules readable",
+      "expected": 3,
+      "actual": 3,
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover the rule addresses",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "list numbered rules",
+      "expected": [
+        [
+          "inputRule",
+          1,
+          "number",
+          [
+            "Sheet1!B2:B9"
+          ]
+        ],
+        [
+          "inputRule",
+          2,
+          "list",
+          [
+            "Sheet1!C2:C9"
+          ]
+        ],
+        [
+          "inputRule",
+          3,
+          "checkbox",
+          [
+            "Sheet1!D2:D9"
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "inputRule",
+          1,
+          "number",
+          [
+            "Sheet1!B2:B9"
+          ]
+        ],
+        [
+          "inputRule",
+          2,
+          "list",
+          [
+            "Sheet1!C2:C9"
+          ]
+        ],
+        [
+          "inputRule",
+          3,
+          "checkbox",
+          [
+            "Sheet1!D2:D9"
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "bounds, prompt and message in effect",
+      "expected": [
+        [
+          1,
+          20
+        ],
+        "fits",
+        "Within the limit",
+        "Above the limit"
+      ],
+      "actual": [
+        [
+          1,
+          20
+        ],
+        "fits",
+        "Within the limit",
+        "Above the limit"
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "choices from the other sheet",
+      "expected": [
+        "North",
+        "South"
+      ],
+      "actual": [
+        "North",
+        "South"
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "typed checkbox states",
+      "expected": [
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": true,
+          "state": "checked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "unchecked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "blank"
+        }
+      ],
+      "actual": [
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": true,
+          "state": "checked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "unchecked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "blank"
+        }
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "refuse the whole batch",
+      "expected": [
+        "invalid",
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        "invalid",
+        true,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry of a refused change stays refused",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "no revision, value or calculation moved",
+      "expected": [
+        3,
+        [
+          [
+            2.5,
+            6
+          ],
+          [
+            null,
+            15
+          ]
+        ],
+        [
+          "South"
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          [
+            2.5,
+            6
+          ],
+          [
+            null,
+            15
+          ]
+        ],
+        [
+          "South"
+        ]
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "text that looks like the number",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "commit the corrected batch once",
+      "expected": [
+        4,
+        4,
+        true,
+        [
+          [
+            5,
+            1
+          ],
+          [
+            null,
+            4
+          ]
+        ]
+      ],
+      "actual": [
+        4,
+        4,
+        true,
+        [
+          [
+            5,
+            1
+          ],
+          [
+            null,
+            4
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo restores sources and totals",
+      "expected": [
+        [
+          [
+            2.5,
+            6
+          ],
+          [
+            null,
+            15
+          ]
+        ],
+        [
+          "North",
+          "South"
+        ]
+      ],
+      "actual": [
+        [
+          [
+            2.5,
+            6
+          ],
+          [
+            null,
+            15
+          ]
+        ],
+        [
+          "North",
+          "South"
+        ]
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer cannot inspect rules",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer cannot inspect one cell",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer still sees checkbox states",
+      "expected": [
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": true,
+          "state": "checked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "unchecked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "blank"
+        }
+      ],
+      "actual": [
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": true,
+          "state": "checked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "unchecked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "blank"
+        }
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer cannot change a rule",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter cannot inspect rules",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter cannot inspect one cell",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter still sees checkbox states",
+      "expected": [
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": true,
+          "state": "checked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "unchecked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "blank"
+        }
+      ],
+      "actual": [
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": true,
+          "state": "checked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "unchecked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "blank"
+        }
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter cannot change a rule",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "a read-only editor connection can inspect",
+      "expected": [
+        "North",
+        "South"
+      ],
+      "actual": [
+        "North",
+        "South"
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "another organisation cannot find it",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "an exact stale toggle",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "a choice that a colleague removed",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "protection still guards the rules",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "http",
+      "operation": "protection keeps rules readable",
+      "expected": 3,
+      "actual": 3,
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover the rule addresses",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "list numbered rules",
+      "expected": [
+        [
+          "inputRule",
+          1,
+          "number",
+          [
+            "Sheet1!B2:B9"
+          ]
+        ],
+        [
+          "inputRule",
+          2,
+          "list",
+          [
+            "Sheet1!C2:C9"
+          ]
+        ],
+        [
+          "inputRule",
+          3,
+          "checkbox",
+          [
+            "Sheet1!D2:D9"
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "inputRule",
+          1,
+          "number",
+          [
+            "Sheet1!B2:B9"
+          ]
+        ],
+        [
+          "inputRule",
+          2,
+          "list",
+          [
+            "Sheet1!C2:C9"
+          ]
+        ],
+        [
+          "inputRule",
+          3,
+          "checkbox",
+          [
+            "Sheet1!D2:D9"
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "bounds, prompt and message in effect",
+      "expected": [
+        [
+          1,
+          20
+        ],
+        "fits",
+        "Within the limit",
+        "Above the limit"
+      ],
+      "actual": [
+        [
+          1,
+          20
+        ],
+        "fits",
+        "Within the limit",
+        "Above the limit"
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "choices from the other sheet",
+      "expected": [
+        "North",
+        "South"
+      ],
+      "actual": [
+        "North",
+        "South"
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "typed checkbox states",
+      "expected": [
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": true,
+          "state": "checked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "unchecked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "blank"
+        }
+      ],
+      "actual": [
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": true,
+          "state": "checked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "unchecked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "blank"
+        }
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "refuse the whole batch",
+      "expected": [
+        "invalid",
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        "invalid",
+        true,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry of a refused change stays refused",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no revision, value or calculation moved",
+      "expected": [
+        3,
+        [
+          [
+            2.5,
+            6
+          ],
+          [
+            null,
+            15
+          ]
+        ],
+        [
+          "South"
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          [
+            2.5,
+            6
+          ],
+          [
+            null,
+            15
+          ]
+        ],
+        [
+          "South"
+        ]
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "text that looks like the number",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commit the corrected batch once",
+      "expected": [
+        4,
+        4,
+        true,
+        [
+          [
+            5,
+            1
+          ],
+          [
+            null,
+            4
+          ]
+        ]
+      ],
+      "actual": [
+        4,
+        4,
+        true,
+        [
+          [
+            5,
+            1
+          ],
+          [
+            null,
+            4
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo restores sources and totals",
+      "expected": [
+        [
+          [
+            2.5,
+            6
+          ],
+          [
+            null,
+            15
+          ]
+        ],
+        [
+          "North",
+          "South"
+        ]
+      ],
+      "actual": [
+        [
+          [
+            2.5,
+            6
+          ],
+          [
+            null,
+            15
+          ]
+        ],
+        [
+          "North",
+          "South"
+        ]
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer cannot inspect rules",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer cannot inspect one cell",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer still sees checkbox states",
+      "expected": [
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": true,
+          "state": "checked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "unchecked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "blank"
+        }
+      ],
+      "actual": [
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": true,
+          "state": "checked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "unchecked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "blank"
+        }
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer cannot change a rule",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter cannot inspect rules",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter cannot inspect one cell",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter still sees checkbox states",
+      "expected": [
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": true,
+          "state": "checked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "unchecked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "blank"
+        }
+      ],
+      "actual": [
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": true,
+          "state": "checked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "unchecked"
+        },
+        {
+          "checked": 2.5,
+          "unchecked": 0,
+          "on": false,
+          "state": "blank"
+        }
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter cannot change a rule",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "a read-only editor connection can inspect",
+      "expected": [
+        "North",
+        "South"
+      ],
+      "actual": [
+        "North",
+        "South"
+      ],
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "another organisation cannot find it",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "an exact stale toggle",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "a choice that a colleague removed",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "protection still guards the rules",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "protection keeps rules readable",
+      "expected": 3,
+      "actual": 3,
+      "file": "packages/checks/src/server/input-rule-clients.test.ts",
+      "title": "S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    }
+  ]
+}
