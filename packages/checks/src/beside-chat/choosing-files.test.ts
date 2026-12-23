@@ -1,3 +1,4 @@
+import { ownList } from '@office/server'
 import type { Locator, Page } from 'playwright-core'
 import { expect, it } from 'vitest'
 import { sheetWith } from '../server/changed-in-office.ts'
@@ -61,7 +62,13 @@ it('U10 keeps the Sheets toolbar on one line and adds a picture from its Insert 
 }, 120_000)
 
 it('U10 asks for a file with our own button in a document, a deck and a sheet, never with the box of the browser [cap:WORK-K2]', async () => {
-  const site = await Site.open()
+  const list = await ownList(),
+    announced = {
+      ...list.announced,
+      'edit deck setBackground': '2026-12-20',
+      'edit deck setMedia': '2026-12-20',
+    }
+  const site = await Site.open({ announced: { ...list, announced } })
   try {
     const { boss, shared } = await site.found()
     const text = idIn(await boss.do('create', { type: 'document', title: 'Letter', in: shared }))
@@ -85,8 +92,10 @@ it('U10 asks for a file with our own button in a document, a deck and a sheet, n
     await page.getByRole('button', { name: /^Format \(/ }).click()
     await button(page, 'Picture as background').waitFor()
     expect(await boxes(page)).toBe(0)
-    for (const name of ['Picture as background', 'Add audio', 'Choose video poster', 'Add video'])
+    for (const name of ['Picture as background', 'Add audio', 'Choose video poster', 'Add video']) {
+      expect(await button(page, name).isEnabled({ timeout: 10_000 }), name).toBe(true)
       await picks(page, () => button(page, name).press('Enter'))
+    }
   } finally {
     await site.close()
   }
