@@ -1,7 +1,7 @@
 import { chromium } from 'playwright-core'
 import { expect, it } from 'vitest'
 
-it('M07 finds AAC sound in Chrome on a Mac and not on Linux, which is why GitHub leaves the movies with sound out', async () => {
+it('M07 finds AAC sound in Chrome on a Mac and not on Linux, which is why GitHub leaves the movies with sound out [cap:SL-65]', async () => {
   const server = Bun.serve({
       port: 0,
       hostname: '127.0.0.1',

@@ -1,0 +1,11 @@
+{
+  "id": "PD-12",
+  "kind": "red",
+  "build": "4c9bcf304718097965ec00070d33536620acf82b",
+  "run": "bun run test --workers=1 packages/checks/src/beside-chat/pdf-replace-beside-a-colleague.test.ts",
+  "fixture": "An invented PDF that the test makes, open in two browser tabs, on the commit that held only the test.",
+  "expected": "Expected: \"AB\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"AB\"\nReceived: \"\"",
+  "file": "packages/checks/src/beside-chat/pdf-replace-beside-a-colleague.test.ts",
+  "title": "L09 keeps what a person typed to find and replace in a PDF while a colleague edits it, and asks for a new preview [cap:PD-12] [cap:CMD-PDF-REPLACE-TEXT]"
+}
