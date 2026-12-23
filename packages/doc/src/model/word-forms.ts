@@ -18,23 +18,29 @@ interface Field {
   readonly binding: string
   readonly choice: WordChoice
 }
-interface Form {
+export interface Form {
   readonly mode: 'forms' | 'unsupported'
   readonly fields: readonly Field[]
 }
 const choiceTag = (p: Element) => valueOf(child(child(p, 'w:sdt'), 'w:sdtPr'), 'w:tag')
-function compatible(fields: readonly Field[]) {
+function compatible(fields: readonly Field[], alike: 'values' | 'values and selection') {
   const known = new Map<string, string>()
   for (const { binding, choice } of fields) {
-    const signature = JSON.stringify([choice.selected, choice.options.map((item) => item.value).toSorted()])
+    const signature = JSON.stringify([
+      alike === 'values' ? '' : choice.selected,
+      choice.options.map((item) => item.value).toSorted(),
+    ])
     if (known.has(binding) && known.get(binding) !== signature) return false
     known.set(binding, signature)
   }
   return true
 }
+const limits = ({ attributes: a }: Element) =>
+  isOn(a['w:enforcement'] ?? '0') && ((a['w:edit'] ?? 'none') !== 'none' || isOn(a['w:formatting'] ?? '0'))
+export const isRestricted = (doc: DocReader): boolean => settings(doc).some(limits)
 export function restrictedForm(doc: DocReader): Form | undefined {
   const protections = settings(doc)
-  const active = protections.find((e) => isOn(e.attributes['w:enforcement'] ?? '0'))
+  const active = protections.find(limits)
   if (!active) return
   const foreign = { mode: 'unsupported', fields: [] } as const
   if (
@@ -54,7 +60,7 @@ export function restrictedForm(doc: DocReader): Form | undefined {
     if (!choice || !binding.success || fields.length >= 100) return foreign
     fields.push({ block: b.id, binding: binding.data, choice })
   }
-  return fields.length > 0 && compatible(fields) ? { mode: 'forms', fields } : foreign
+  return fields.length > 0 && compatible(fields, 'values') ? { mode: 'forms', fields } : foreign
 }
 export function formRestrictions(doc: DocReader) {
   const form = restrictedForm(doc)
@@ -73,7 +79,13 @@ function bind(making: Making, id: BlockId, binding?: string) {
     ),
   )
 }
-const denied = () => refuse('not_allowed', 'This Word form accepts only the listed choices in its bound fields')
+const denied = ({ mode }: Form) =>
+  refuse(
+    'not_allowed',
+    mode === 'forms'
+      ? 'This Word form accepts only the listed choices in its bound fields'
+      : 'This file has Word protection that cannot be managed here, so its content stays as it is',
+  )
 export function setForm(
   making: Making,
   points: readonly { readonly at: string; readonly binding: string }[] | undefined,
@@ -106,42 +118,48 @@ export function setForm(
       return refuse('invalid', 'Choose each untagged dropdown once in the document body')
     fields.push({ block: p.id, binding, choice })
   }
-  if (!compatible(fields)) return refuse('invalid', 'A shared binding requires the same values and initial selection')
+  if (!compatible(fields, 'values and selection'))
+    return refuse('invalid', 'A shared binding requires the same values and initial selection')
   for (const f of fields) bind(making, f.block, f.binding)
   making.slot('settings', element(lock, { 'w:edit': 'forms', 'w:enforcement': '1' }))
   return making.steps([])
 }
 export function respond(making: Making, form: Form, id: BlockId, selected: string) {
   const binding = form.fields.find((f) => f.block === id)?.binding
-  if (!binding) return denied()
+  if (binding === undefined) return denied(form)
   for (const field of form.fields) {
     if (field.binding !== binding) continue
     const paragraph = making.now(field.block)
-    if (!paragraph) return denied()
+    if (!paragraph) return denied(form)
     const next = withChoice(paragraph, 'choice' + field.block, { selected })
     if (isRefusal(next)) return next
     making.change(field.block, () => next)
   }
   return making.steps([])
 }
-function validResponse(doc: DocReader, form: Form, steps: Steps): boolean {
+function validResponse(doc: DocReader, form: Form, { steps }: Steps, edit: 'control' | 'putBack'): boolean {
   const targets = new Map(form.fields.map((f) => [f.block, f]))
-  let binding: string | undefined, selected: string | undefined
-  for (const step of steps.steps) {
+  const answered = new Map<string, Set<string>>()
+  for (const step of steps) {
     if (step.kind !== 'instead') return false
     const field = targets.get(step.of),
-      prior = doc.find(step.of)
-    if (!field || !prior) return false
+      prior = doc.find(step.of),
+      given = doc.treeOf(step),
+      choice = choiceOf(given)
+    if (!field || !prior || !choice) return false
     targets.delete(step.of)
-    const choice = choiceOf(doc.treeOf(step))
-    if (!choice) return false
-    binding ??= field.binding
-    selected ??= choice.selected
-    if (field.binding !== binding || choice.selected !== selected) return false
-    const next = withChoice(prior, 'choice' + step.of, { selected })
-    if (isRefusal(next) || keptXml(next) !== step.xml) return false
+    const pick = (p: Element) => withChoice(p, 'choice' + step.of, { selected: choice.selected })
+    const next = pick(prior),
+      same = edit === 'putBack' ? pick(given) : given
+    if (isRefusal(next) || isRefusal(same) || keptXml(next) !== keptXml(same)) return false
+    answered.set(field.binding, (answered.get(field.binding) ?? new Set()).add(choice.selected))
   }
-  return binding !== undefined && ![...targets.values()].some((f) => f.binding === binding)
+  if (edit === 'putBack') return answered.size > 0
+  return (
+    answered.size === 1 &&
+    [...answered.values()].every((values) => values.size === 1) &&
+    ![...targets.values()].some((f) => answered.has(f.binding))
+  )
 }
 export function authorizeForms(
   doc: DocReader,
@@ -150,11 +168,8 @@ export function authorizeForms(
 ): Refusal | undefined {
   if (change.kind === 'settled') return
   const form = restrictedForm(doc)
-  const manages =
-    change.edit === 'form' ||
-    (change.edit === 'putBack' && change.touches.some((t) => 'writes' in t && t.writes.endsWith('/' + lock)))
-  if (manages) {
-    if (form?.mode === 'unsupported') return denied()
+  if (change.edit === 'form' || change.touches.some((t) => 'writes' in t && t.writes.endsWith('/' + lock))) {
+    if (form?.mode === 'unsupported') return denied(form)
     if (
       principal?.role !== 'owner' ||
       principal.via !== 'person' ||
@@ -171,7 +186,7 @@ export function authorizeForms(
     (principal.role !== 'editor' && principal.role !== 'owner') ||
     (change.edit !== 'control' && change.edit !== 'putBack')
   )
-    return denied()
+    return denied(form)
   const steps = Steps.safeParse(change.recorded)
-  return steps.success && validResponse(doc, form, steps.data) ? undefined : denied()
+  return steps.success && validResponse(doc, form, steps.data, change.edit) ? undefined : denied(form)
 }

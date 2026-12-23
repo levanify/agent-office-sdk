@@ -23,7 +23,6 @@ import { blockNumbered, PartPath } from '../model/ids.ts'
 import { contentTypes, relationTypes, type Part } from '../model/parts.ts'
 import { seated } from '../model/story.ts'
 import { hasChanges } from '../model/tracked.ts'
-import { isOn } from '../model/tree.ts'
 import { readComments } from './read-comments.ts'
 import { readOwnPart } from './own-part.ts'
 
@@ -154,15 +153,9 @@ function notesFor(pack: OfficePackage, doc: Doc, isStrict: boolean): readonly st
     notes.push('This file has text boxes. Plain Word text boxes with one run can be edited. Other text boxes are kept')
   if (names.has('dgm:relIds') && hasForeignHierarchy(doc))
     notes.push('This file has SmartArt. It is kept, and not drawn exactly')
-  const protection = settingsOf(doc, 'w:documentProtection')
-  if (
-    protection !== undefined &&
-    isOn(protection.attributes['w:enforcement'] ?? '0') &&
-    restrictedForm(doc)?.mode === 'unsupported'
-  )
+  if (restrictedForm(doc)?.mode === 'unsupported')
     notes.push(
       'This file has Word protection that cannot be managed here. The settings are preserved and editing is blocked',
     )
   return notes
 }
-const settingsOf = (doc: Doc, name: string): Element | undefined => child(doc.tree(doc.related('settings') ?? ''), name)

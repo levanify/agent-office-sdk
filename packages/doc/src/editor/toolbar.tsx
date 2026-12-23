@@ -8,6 +8,7 @@ import {
   isApple,
   usePart,
   usePartOfFile,
+  useRead,
   type MenuItem,
 } from '@office/draw/editor'
 import { makeList, restyle } from './command-edits.ts'
@@ -16,6 +17,7 @@ import { shownKeys } from './doc-keys.ts'
 import { cellNames, itemsOf } from './menu-choices.ts'
 import { bulletLooks, fontNames, fontSizes, highlights, lineSpacings, numberLooks } from './names.data.ts'
 import type { Open } from './panel-fields.tsx'
+import { isRestricted } from '../model/word-forms.ts'
 import { setParagraphStyle } from './raw-edits.ts'
 import { inkFor } from './style-names.ts'
 
@@ -237,13 +239,15 @@ const moved = [
 export function Toolbar({
   view,
   onInsert,
-}: Open & { readonly onInsert: (name: 'code' | 'equation' | 'bookmark' | 'control') => void }): ReactNode {
+}: Open & { readonly onInsert: (name: 'code' | 'equation' | 'bookmark' | 'control' | 'form') => void }): ReactNode {
   const look = usePart(view.followers, 'state', () => view.lookShown),
     outsideParagraph =
       look.where !== 'body' ||
       look.table !== undefined ||
       look.picture !== undefined ||
       view.over.from.block !== view.over.to.block,
+    restricted = usePart(view.followers, 'state', () => isRestricted(view.doc)),
+    owns = useRead(view.host, () => view.host.memberDirectory !== undefined),
     keep = (event: MouseEvent): void => {
       if (!(event.target instanceof HTMLSelectElement) && !(event.target instanceof HTMLInputElement))
         event.preventDefault()
@@ -294,8 +298,15 @@ export function Toolbar({
                 'special',
               ]),
               ...(view.can('control')
-                ? [{ says: 'Choice or status', off: outsideParagraph, onPress: () => onInsert('control') }]
+                ? [
+                    {
+                      says: 'Choice or status',
+                      off: outsideParagraph || restricted,
+                      onPress: () => onInsert('control'),
+                    },
+                  ]
                 : []),
+              ...(restricted || owns ? [{ says: 'Protected form', onPress: () => onInsert('form') }] : []),
               ...(view.can('bookmark')
                 ? [{ says: 'Bookmark', off: outsideParagraph, onPress: () => onInsert('bookmark') }]
                 : []),
