@@ -26,7 +26,7 @@
 .ao-at-point { position-area: none; margin: 0; }
 .ao-menu { min-width: 190px; display: none; flex-direction: column; }
 .ao-menu:popover-open { display: flex; }
-.ao-item { display: flex; align-items: center; gap: 10px; width: 100%; height: 30px; padding: 0 10px; border: 0; border-radius: var(--radius-s); background: transparent; text-align: start; }
+.ao-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 30px; padding: 4px 10px; border: 0; border-radius: var(--radius-s); background: transparent; text-align: start; }
 .ao-item:hover:not(:disabled), .ao-item:focus-visible { background: var(--hover); outline: none; }
 .ao-item:disabled { opacity: .4; }
 .ao-item[aria-pressed="true"], .ao-item[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); }
