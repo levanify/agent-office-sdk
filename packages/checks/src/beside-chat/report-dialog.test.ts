@@ -42,7 +42,7 @@ async function setup() {
       {
         edit: 'setInputRule',
         range: 'Sheet1!A1',
-        rule: { allow: 'number', is: 'at least', value: 0 },
+        rule: { allow: 'number', is: 'greaterThanOrEqual', value: 0 },
         whenWrong: { do: 'stop', text: 'Revenue is never negative' },
       },
     ])
