@@ -53,12 +53,14 @@ export function pageShape(properties: Element): PageShape {
     ...columnsIn(child(properties, 'w:cols'), room),
   }
 }
+export const hasOwnWidths = (cols: Element | undefined): boolean =>
+  child(cols, 'w:col') !== undefined && !isOn(cols?.attributes['w:equalWidth'] ?? '1')
 function columnsIn(cols: Element | undefined, room: number): Pick<PageShape, 'columns' | 'line'> {
   const count = Math.max(1, Math.min(45, wholeOf(cols?.attributes['w:num']) ?? 1)),
     space = points(cols, 'w:space') ?? 36,
     own = childrenOf(cols, 'w:col'),
     line = isOn(cols?.attributes['w:sep'] ?? '0')
-  if (own.length > 0 && !isOn(cols?.attributes['w:equalWidth'] ?? '1'))
+  if (hasOwnWidths(cols))
     return {
       columns: own.map((c) => ({
         width: lengthOf(c.attributes['w:w']) ?? room / own.length,
