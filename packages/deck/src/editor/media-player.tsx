@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { mediaPlayer, usePart } from '@office/draw/editor'
+import { mediaPlayer, usePart, useRead } from '@office/draw/editor'
 import type { Frame } from '@office/draw'
 import { mediaTrack, type Clip } from '../model/media.ts'
 import type { MediaTiming } from '../model/media-timing.ts'
@@ -111,16 +111,20 @@ export function SlideMedia({
   tracks,
 }: Open & { readonly entry: SlideEntry; readonly tracks: readonly MediaTiming[] }): ReactNode {
   const canEdit = usePart(view.followers, 'state', () => view.canEdit)
+  const page = usePart(view.followers, 'frame', () => view.shown.page(entry))
+  const clips = useRead(view.host, ({ reader }) =>
+    shapesOn(reader.tree(entry.path)).flatMap((shape) => {
+      const track = shape.hidden ? undefined : mediaTrack(reader, shape.element, tracks)
+      return track === undefined ? [] : [{ shape, track }]
+    }),
+  )
   if (!canEdit || tracks.length === 0) return null
-  const page = view.shown.page(entry)
   if (page === undefined) return null
   const bounds = '0 0 ' + view.deck.size.width + ' ' + view.deck.size.height
   const controls: ReactNode[] = []
-  for (const shape of shapesOn(view.deck.tree(entry.path))) {
+  for (const { shape, track } of clips) {
     const frame = page.spots.find((s) => s.id === shape.id)?.position
-    if (shape.hidden || frame === undefined) continue
-    const track = mediaTrack(view.deck, shape.element, tracks)
-    if (track === undefined) continue
+    if (frame === undefined) continue
     const index = controls.length
     controls.push(
       <TrackPlayer

@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react'
-import { Part, usePart } from '@office/draw/editor'
+import { Part, usePart, useRead } from '@office/draw/editor'
 import { anchorOf } from '../model/address.ts'
 import { connectionSites, endpoints } from '../model/connector-ports.ts'
 import { shapesOn } from '../model/shapes.ts'
@@ -11,9 +11,11 @@ export function ConnectorPanel({ view }: Open): ReactNode {
     canEdit,
   } = usePart(view.followers, 'state', () => view.look)
   const prefix = useId()
-  const page = view.page
+  const { page } = view
+  const shapes = useRead(view.host, ({ reader }) =>
+    shapesOn(page === undefined ? undefined : reader.tree(page.entry.path)),
+  )
   if (first === undefined || page === undefined) return null
-  const shapes = shapesOn(view.deck.tree(page.entry.path))
   const line = shapes.find((shape) => shape.id === first.id)
   if (line === undefined) return null
   const ends = endpoints(page.entry, shapes, line.shown, first.position)
