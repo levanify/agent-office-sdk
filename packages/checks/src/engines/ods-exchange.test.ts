@@ -168,3 +168,26 @@ it('F01 keeps the error that an ODS cell shows instead of opening it as empty te
     book.dispose()
   }
 })
+it('F01 writes the style part and the calculation settings that Excel asks for in an ODS file [cap:SH-79]', () => {
+  const book = open(input(bookData))
+  try {
+    for (const copy of ['full', 'numbers'] as const) {
+      const bytes = exported(book, copy),
+        files = unpackFiles(bytes),
+        text = (path: string) => textOfBytes(files.get(path) ?? new Uint8Array())
+      expect([...files.keys()]).toEqual(['mimetype', 'META-INF/manifest.xml', 'content.xml', 'styles.xml'])
+      expect(text('META-INF/manifest.xml')).toContain(
+        '<manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/>',
+      )
+      expect(text('styles.xml')).toMatch(
+        /^<\?xml [^>]*\?>\s*<office:document-styles [^>]*office:version="1\.3"[^>]*><office:styles\/><\/office:document-styles>\s*$/,
+      )
+      expect(text('content.xml')).toContain(
+        '<office:spreadsheet><table:calculation-settings table:use-regular-expressions="false"/><table:table ',
+      )
+      expect(read(open(bytes), "'Cash flow'!A1:C1")).toEqual([[3, 3, 6]])
+    }
+  } finally {
+    book.close()
+  }
+})
