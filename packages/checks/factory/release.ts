@@ -17,6 +17,8 @@ const { values, positionals } = parseArgs({
     run: { type: 'boolean', default: false },
     all: { type: 'boolean', default: false },
     workers: { type: 'string', default: '3' },
+    parts: { type: 'string' },
+    'speed-parts': { type: 'string' },
   },
 })
 const release = new Map(Object.entries(releases)).get(positionals[0] ?? ''),
@@ -25,7 +27,15 @@ const release = new Map(Object.entries(releases)).get(positionals[0] ?? ''),
     process.stdout.write(`${line}\n`)
   }
 if (positionals[0] === 'beta')
-  process.exit((await readyBeta(repository, { ...values, workers: Number(values.workers) }, say)) ? 0 : 1)
+  process.exit(
+    (await readyBeta(
+      repository,
+      { ...values, speedParts: values['speed-parts'], workers: Number(values.workers) },
+      say,
+    ))
+      ? 0
+      : 1,
+  )
 if (release === undefined) {
   process.stderr.write(
     `bun run ready <beta | ${Object.keys(releases).join(' | ')}> says what is proven for a release, what is not, and why. --run runs every test first, on the committed code. --all shows the proven lines too\n`,

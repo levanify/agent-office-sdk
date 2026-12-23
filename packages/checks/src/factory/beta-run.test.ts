@@ -26,7 +26,11 @@ const part = (commit: string, name: string, xml: string) => writeFile(join(parts
 it('M04 joins the parts of one full run and keeps each result', async () => {
   const code = await codeNow(repo.folder)
   await part(code.commit, 'a', report(cells))
-  await part(code.commit, 'b', report(largest, 'N05 finds', 1, '<failure type="AssertionError">AssertionError: no</failure>'))
+  await part(
+    code.commit,
+    'b',
+    report(largest, 'N05 finds', 1, '<failure type="AssertionError">AssertionError: no</failure>'),
+  )
   expect(await joinRuns(repo.folder, parts, 'release')).toBe(code.commit)
   expect(await runBehind(repo.folder, code, 'release')).toEqual({
     commit: code.commit,
