@@ -1,5 +1,23 @@
 import { z } from 'zod'
-import { actions, refuse, type ActionName } from '@office/core'
+import {
+  createReply,
+  decideAction,
+  deleteAction,
+  downloadReply,
+  editAction,
+  fetchReply,
+  mergeAction,
+  openAction,
+  refuse,
+  restoreAction,
+  searchAction,
+  sessionAction,
+  shareAction,
+  undoAction,
+  uploadAction,
+  type ActionName,
+  type actions,
+} from '@office/core'
 import { Lifetime } from '@office/draw/editor'
 import type { Answered, Asked, Door } from './door.ts'
 import { Failure, failureFrom, isUnreached, unreadable } from './failure.ts'
@@ -12,21 +30,38 @@ export type InputOf<Name extends ActionName> = Omit<z.input<Definition<Name>['in
 type Replies = { readonly [Name in ActionName]: z.output<Definition<Name>['reply']> }
 export type ReplyOf<Name extends ActionName> = Replies[Name]
 const replies: Readonly<{ readonly [Name in ActionName]: z.ZodType<Replies[Name]> }> = {
-  search: actions.search.reply,
-  fetch: actions.fetch.reply,
-  download: actions.download.reply,
-  open: actions.open.reply,
-  upload: actions.upload.reply,
-  create: actions.create.reply,
-  edit: actions.edit.reply,
-  undo: actions.undo.reply,
-  restore: actions.restore.reply,
-  merge: actions.merge.reply,
-  share: actions.share.reply,
-  delete: actions.delete.reply,
-  decide: actions.decide.reply,
-  session: actions.session.reply,
+  search: searchAction.reply,
+  fetch: fetchReply,
+  download: downloadReply,
+  open: openAction.reply,
+  upload: uploadAction.reply,
+  create: createReply,
+  edit: editAction.reply,
+  undo: undoAction.reply,
+  restore: restoreAction.reply,
+  merge: mergeAction.reply,
+  share: shareAction.reply,
+  delete: deleteAction.reply,
+  decide: decideAction.reply,
+  session: sessionAction.reply,
 }
+const onlyReads: Readonly<{ readonly [Name in ActionName]: Definition<Name>['kind'] extends 'reads' ? true : false }> =
+  {
+    search: true,
+    fetch: true,
+    download: true,
+    open: true,
+    upload: false,
+    create: false,
+    edit: false,
+    undo: false,
+    restore: false,
+    merge: false,
+    share: false,
+    delete: false,
+    decide: false,
+    session: false,
+  }
 
 const Refused = z.looseObject({
   refused: z.string().optional(),
@@ -103,8 +138,7 @@ export class Calls {
   readonly freshChangeId = (): string => `${this.#generation ?? 'g1'}-${freshId()}`
 
   async act<Name extends ActionName>(name: Name, input: InputOf<Name>, connection?: string): Promise<ReplyOf<Name>> {
-    const action = actions[name],
-      writes = action.kind !== 'reads'
+    const writes = !onlyReads[name]
     const asked = writes && input.changeId === undefined ? { ...input, changeId: this.freshChangeId() } : input
     return this.read(await this.#fitting(name, asked, connection), replies[name])
   }
@@ -114,7 +148,7 @@ export class Calls {
     reply: z.ZodType<Reply>,
     connection?: string,
   ): Promise<Reply> => {
-    if (!(action in actions)) throw new Failure('invalid', `There is no action called ${action}`)
+    if (!(action in replies)) throw new Failure('invalid', `There is no action called ${action}`)
     return this.read(await this.#fitting(action, input, connection), reply)
   }
   #ended(): Failure {
