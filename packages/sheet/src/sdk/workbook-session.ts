@@ -254,7 +254,7 @@ export class WorkbookFactory<Edit extends RawEdit> {
   ): Promise<WorkbookSession<Edit> | Refusal> {
     const opened = await unlocked(bytes, file, secrets)
     if (isRefusal(opened)) return opened
-    const read = arrive(opened, file.name)
+    const read = foreignFile(() => arrive(opened, file.name))
     return isRefusal(read)
       ? read
       : new WorkbookSession(this.#engine, read.snapshot, host, [encryptedNote, ...read.notes])
