@@ -64,7 +64,7 @@ describe('nested formulas', () => {
   })
   it('N07 matches text and numbers in conditions as Excel does', () => {
     const cells = { A1: 5, A2: '5', A3: 'five', A5: '', A6: 'Fiver', B1: 1, B2: 2, B3: 4, B4: 8, B5: 16, B6: 32 }
-    expect(['5', '"5"', '">4"', '"<>"', '""', '"f*"', '"five"', '"<>5"', '"="'].map((c) => result(`SUMIF(A1:A6,${c},B1:B6)`, cells))).toEqual([3, 3, 1, 55, 24, 36, 4, 62, 8])
+    expect(['5', '"5"', '">4"', '"<>"', '""', '"f*"', '"five"', '"<>5"', '"="'].map((c) => result(`SUMIF(A1:A6,${c},B1:B6)`, cells))).toEqual([3, 3, 1, 55, 24, 36, 4, 60, 8])
   })
   it('N22 lets INDEX work out its first input for every cell, also in an ordinary formula of an older file', () => {
     const plain = (formula: string): { readonly formula: string; readonly kind: 'plain' } => ({ formula, kind: 'plain' })

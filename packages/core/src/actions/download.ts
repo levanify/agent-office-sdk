@@ -1,3 +1,4 @@
+import { mergeJob, mergeOutput } from '../define/merge-job.ts'
 import { pdfJob, pdfOutput } from '../define/pdf-job.ts'
 import { delimitedOutput } from '../define/delimited.ts'
 import { z } from 'zod'
@@ -28,7 +29,14 @@ export const download = reads({
   role: 'viewer',
   does: 'Get a link to the Office file, a PDF, a picture, a CSV, a TSV, an ODS, XLS or XLSB copy of a spreadsheet, or a DOC, ODT, RTF or HTML copy of a document',
   order: 'as it stands in the file',
-  roles: { olderVersion: 'editor', original: 'editor', draft: 'editor', speakerNotes: 'editor', pdfJob: 'editor' },
+  roles: {
+    olderVersion: 'editor',
+    original: 'editor',
+    draft: 'editor',
+    speakerNotes: 'editor',
+    pdfJob: 'editor',
+    mergeJob: 'editor',
+  },
   input: taking({
     delimited: delimitedOutput
       .optional()
@@ -37,6 +45,7 @@ export const download = reads({
       ),
     id,
     pdfJob: pdfJob.optional(),
+    mergeJob: mergeJob.optional(),
     slides: slideOutput
       .optional()
       .describe('Deck only. PDF or a ZIP of up to 32 PNG or JPEG files. Use place instead for a single image.'),
@@ -81,7 +90,8 @@ export const download = reads({
   }),
   reply: giving({
     pdfOutput: pdfOutput.optional(),
-    status: word(['ready', 'waiting_for_approval']),
+    mergeOutput: mergeOutput.optional(),
+    status: word(['ready', 'waiting_for_approval', 'cancelled']),
     url: z.string().optional(),
     expires: z.string().optional(),
     approvalUrl: z.string().optional(),
@@ -120,9 +130,11 @@ export const download = reads({
         'notExact?',
         'notes?',
         'pdfOutput?',
+        'mergeOutput?',
         'next?',
       ],
       waiting_for_approval: ['approvalUrl'],
+      cancelled: [],
     }),
   ),
 })

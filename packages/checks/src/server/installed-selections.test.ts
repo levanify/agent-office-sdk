@@ -52,7 +52,7 @@ it('T16 E01 publishes only installed session controls to spreadsheet agents and 
 }, 120000)
 
 it('T16 E01 names only the session controls of the installed file types for all fifteen combinations [cap:SH-63] [cap:DO-57] [cap:ACTION-SESSION]', () => {
-  const selecting = new Set(['spreadsheet', 'document'])
+  const selecting = new Set(['spreadsheet', 'document', 'deck'])
   const variants = [
     ['deck', 'allowControl', 'pending'],
     ['pdf', 'pdf.navigate', 'matrix'],
@@ -66,6 +66,7 @@ it('T16 E01 names only the session controls of the installed file types for all 
     const reply = JSON.stringify(z.toJSONSchema(contract.reply))
     const canSelect = [...installed].some((name) => selecting.has(name))
     expect(input.includes('"baseRevision"'), 'selection').toBe(canSelect)
+    expect(input.split('"join"'), 'one join command').toHaveLength(canSelect ? 2 : 1)
     expect(reply.includes('"people"'), 'selection').toBe(canSelect)
     for (const [name, request, response] of variants) {
       expect(input.includes(JSON.stringify(request)), name).toBe(installed.has(name))

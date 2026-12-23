@@ -1,0 +1,11 @@
+{
+  "id": "SL-50",
+  "kind": "red",
+  "build": "4809302ad12ec700d4939d60cce8d26d3b97ea74",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl50-red.xml ./packages/checks/src/decks/show-settings.test.ts ./packages/checks/src/beside-chat/timed-playback.test.ts",
+  "fixture": "D12 D06 refuses a reversed, missing or wholly hidden range and an empty request without changing the deck [cap:SL-50] [cap:CMD-DECK-SET-SHOW]",
+  "expected": "expect(received).toBe(expected)\n\nExpected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true",
+  "file": "packages/checks/src/decks/show-settings.test.ts",
+  "title": "D12 D06 refuses a reversed, missing or wholly hidden range and an empty request without changing the deck [cap:SL-50] [cap:CMD-DECK-SET-SHOW]"
+}

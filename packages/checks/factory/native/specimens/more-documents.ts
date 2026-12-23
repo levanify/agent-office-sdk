@@ -1,29 +1,5 @@
-import type { DocumentEdit } from '@office/doc'
-import { type Claim, document, type Specimen } from '../specimen.ts'
-
-type Expected = Readonly<Record<string, string | number | boolean>>
-const add = (...blocks: Extract<DocumentEdit, { readonly edit: 'insertBlocks' }>['blocks']): DocumentEdit => ({
-  edit: 'insertBlocks',
-  where: 'end',
-  blocks,
-})
-const lines = (...all: readonly string[]): DocumentEdit => add(...all.map((paragraph) => ({ paragraph })))
-interface Made {
-  readonly name: string
-  readonly line: string
-  readonly did: string
-  readonly edits: readonly (readonly DocumentEdit[])[]
-  readonly file: Expected
-  readonly live?: Expected
-  readonly printed?: Expected
-  readonly also?: readonly Claim[]
-}
-const one = ({ name, line, did, edits, also = [], ...facts }: Made): Specimen => ({
-  name,
-  program: 'Word',
-  make: () => document(...edits),
-  claims: [{ line, did, ...facts }, ...also],
-})
+import type { Specimen } from '../specimen.ts'
+import { add, lines, one } from './written-documents.ts'
 
 export const moreDocuments: readonly Specimen[] = [
   one({
