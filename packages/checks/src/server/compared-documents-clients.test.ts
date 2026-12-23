@@ -76,7 +76,7 @@ async function exercise(
     [boss, { ...ask, comparedWith: book }, 'invalid'],
     [boss, { ...ask, comparedWith: 'up_nothing' }, 'not_found'],
   ] as const)
-    expect({ input, ...(await connect(who).act('fetch', input)) }).toMatchObject({ input, refused })
+    expect([input, await connect(who).act('fetch', input)]).toMatchObject([input, { refused }])
   for (const [who, input, refused] of [
     [viewer, wish, 'not_allowed'],
     [outsider, { type: 'document', title: 'Compared', from: own, comparedWith: right }, 'not_found'],
@@ -84,10 +84,10 @@ async function exercise(
     [boss, { type: 'document', title: 'Compared', in: shared, comparedWith: right }, 'invalid'],
     [boss, { ...wish, type: 'spreadsheet' }, 'invalid'],
   ] as const)
-    expect({ input, ...(await connect(who).act('create', { ...input, changeId: who.changeId() })) }).toMatchObject({
+    expect([input, await connect(who).act('create', { ...input, changeId: who.changeId() })]).toMatchObject([
       input,
-      refused,
-    })
+      { refused },
+    ])
   return id
 }
 
