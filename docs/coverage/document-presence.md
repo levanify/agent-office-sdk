@@ -38,3 +38,8 @@ Keep a caret beside the same word while another editor inserts paragraphs,
 types before it, splits its paragraph and deletes it. Repeat the agent
 session with the installed SDK, HTTP and MCP. Two browsers show the caret of
 the other editor beside its word while its own tab stays in the background.
+
+The first version of the session test let a viewer join the company after the
+agent had started. A change of access ends all live selections of a company,
+so that test could never pass. The tests now stand in `document-carets` and
+`document-selections`, and the people join first.
