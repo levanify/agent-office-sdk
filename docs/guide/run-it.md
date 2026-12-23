@@ -103,8 +103,8 @@ The largest workbook that can be changed is about one of these. A workbook with 
 | --- | --- | --- | --- |
 | 2 GB | 1 million numbers | 1 | 66, and 49 for one organisation |
 | 4 GB | 1.5 million numbers (measured) | 1 | 132, and 99 for one organisation (99 measured) |
-| 8 GB | 1.5 million numbers | 3, and 2 for one organisation | 265, and 199 for one organisation |
-| 16 GB | 1.5 million numbers | 7, and 5 for one organisation | 530, and 398 for one organisation |
+| 8 GB | 1.5 million numbers | 3, and 2 for one organisation | 265, and 198 for one organisation |
+| 16 GB | 1.5 million numbers | 7, and 5 for one organisation | 530, and 397 for one organisation |
 
 We measured only what the table says is measured, and calculated the rest.
 
