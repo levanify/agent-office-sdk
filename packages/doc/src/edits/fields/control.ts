@@ -16,7 +16,7 @@ export const control = defineEdit<DocReader, Doc>()({
     selected: OptionKey.nullable(),
     status: z.boolean().optional(),
   }),
-  says: 'Set a Word choice or status on a paragraph. Supply options to define values and labels. Select by value, or null to keep only its text.',
+  says: 'Set a Word choice or status by value. Options define values and labels. Null keeps only the text.',
   refuses: ['invalid', 'deleted', 'changed_since', 'not_allowed', 'unsupported'],
   resolve: (doc, args, context) => {
     const at = paragraphAt(doc, args.at)

@@ -16,7 +16,7 @@ export const bookmark = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'bookmark',
   input,
-  says: 'Add a named bookmark at a paragraph or range. Rename it and retarget links, or remove with null. For links use "bookmark Name".',
+  says: 'Name a paragraph or range. Rename it, or null to remove. Link to "bookmark Name".',
   refuses: ['invalid', 'deleted', 'changed_since', 'not_allowed', 'unsupported'],
   resolve: (doc, args, context) => {
     const { occupied, starts, targets } = targetsIn(doc)

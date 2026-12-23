@@ -25,7 +25,7 @@ export type DiagramChange = z.input<typeof input>['change']
 export const diagram = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'diagram',
-  says: 'Create a Word hierarchy at a paragraph. Add, move, promote, demote, rename or remove nodes at a picture address, or change the layout. Inspect diagram nodes with object at picture 1.',
+  says: 'Create a Word hierarchy at a paragraph, or change one at a picture address. Inspect with object at picture 1.',
   refuses: ['invalid', 'deleted', 'changed_since', 'not_allowed', 'unsupported'],
   input,
   resolve: (doc, { at, change }, context) => {
