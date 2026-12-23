@@ -11,7 +11,7 @@ const unreadable: Readonly<Record<string, readonly string[]>> = {
     'cryptoapi-proc2356.ppt',
     'ppt_with_png_encrypted.ppt',
   ],
-  'PowerPoint 95': ['pp40only.ppt'],
+  'PowerPoint 95': ['PPT95.ppt', 'pp40only.ppt'],
   'old or a locked': [
     'clusterfuzz-testcase-minimized-POIFuzzer-5681320547975168.ppt',
     'clusterfuzz-testcase-minimized-POIFuzzer-6411649193738240.ppt',
@@ -25,8 +25,6 @@ const unreadable: Readonly<Record<string, readonly string[]>> = {
     '62d2ecd89aeb715b07072d4f8a8734f4dbeb5c10.ppt',
     '6afff8111a22b118d1ed4eba5007c153de0b0ad7.ppt',
     '7ffe3cabb976ebc593dfe2f9461bdeac980a626c.ppt',
-    'PPT95.ppt',
-    'bug56240.ppt',
     'cf5f6fde99a8b3ea5a4946c258b7abad6f30b0c5.ppt',
     'clusterfuzz-testcase-minimized-POIHSLFFuzzer-4630915954114560.ppt',
     'clusterfuzz-testcase-minimized-POIHSLFFuzzer-6028723156746240.ppt',

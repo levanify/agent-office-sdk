@@ -86,9 +86,10 @@ class OldDeckWriter {
   }
   readonly #link = (number: number): string | undefined => {
     const target = this.#old.links.get(number)
-    return target === undefined || !/^(https?|mailto):/i.test(target)
-      ? undefined
-      : referenceTo(relationTypes.hyperlink, target.replace(/[\0-\x20]/g, ''), true)
+    if (target !== undefined && /^(https?|mailto):/i.test(target))
+      return referenceTo(relationTypes.hyperlink, target.replace(/[\0-\x20]/g, ''), true)
+    this.#notes.add('Links to slides, files and programs of this file were left out')
+    return undefined
   }
   #levels(master: OldMaster | undefined, type: number): readonly OldLevel[] {
     if (type === 4) return this.#old.otherText
@@ -336,6 +337,7 @@ class OldDeckWriter {
       applyChanges(this.#deck, { changes })
     })
     if (has.motion) this.#notes.add('Animations and transitions of this file were left out')
+    if (has.media) this.#notes.add('Sounds and films of this file were left out')
     if (has.macros) this.#notes.add('Macros of this file were left out')
     if (has.comments) this.#notes.add('Comments of this file were left out')
     const { deck, notes } = readDeck(writeDeck(this.#deck).bytes, this.#deck.title)
