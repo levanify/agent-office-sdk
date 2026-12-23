@@ -23,3 +23,35 @@ how a returned file finds its original.
 
 Reopening in Word stays open. Public files that other programs wrote were
 opened and written back in the audit.
+
+## DO-68 · DOC reader
+
+A Word 97–2003 `.doc` file opens as an ordinary document. The reader turns it
+into the same parts as a DOCX, so every read, edit, page and export works on
+it. The original file is never changed. An export gives DOCX.
+
+Kept: paragraphs with styles, fonts, colours, alignment, spacing, indents,
+borders, shading and tabs. Lists with their number formats and start values.
+Tables with merged cells, header rows and inner tables. Sections with page
+size, margins, columns, headers and footers. Footnotes, endnotes, comments
+with author and date, bookmarks, fields, tracked words, pictures and text
+boxes.
+
+The answer to an import names everything that was left out, such as macros,
+embedded objects, WordArt or drawn shapes without a counterpart.
+
+A `.doc` file is untrusted input.
+
+- The storage has bounds on entries, chains and sizes. A chain that loops or
+  leaves the file is refused.
+- Every table, page and property is read inside its own bounds. A damaged
+  property ends its list and never reads past it.
+- Files are at most 32 MB, 250,000 paragraphs and 64 MB for one unpacked
+  picture. Table and text box nesting end at a fixed depth.
+- Files with a password and files from Word 95 or earlier are refused with
+  advice. Macros and embedded programs are never run or kept.
+
+The reader follows the published [MS-DOC], [MS-ODRAW] and [MS-CFB] formats.
+The tests build their own file by hand and do not use the writer. A local run
+also opens public files that Word, LibreOffice and `textutil` wrote. Those
+files stay outside the repository.
