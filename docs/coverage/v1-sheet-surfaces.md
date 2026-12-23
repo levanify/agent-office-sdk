@@ -20,7 +20,7 @@ A key may be a formula or part of a spilled result. Compare its confirmed result
 
 ## SH-30 · Columns of formulas
 
-When an edit leaves every data row of a table column with the same formula, relative to its row, the table remembers it as the formula of that column. This also holds when a table is made from cells that already look so. A row that is added by typing below the table, or inserted into it, then receives the formula. Values typed into that column are kept. Undo forgets the formula again. The formula goes to XLSX as `calculatedColumnFormula`. A column with different formulas is not remembered.
+A table column goes on with its formula. Look at the five data rows nearest to a new row. When more than half of them hold the same formula, relative to its row, none of them is blank and none holds another formula, the new row receives that formula. This holds for a row that is added by typing below the table and for a row inserted into it, however the formulas came there: typed, filled, copied, or present before the table was made. A value typed over one of the formulas is kept and does not end the column. A column that an imported file already declares keeps working as it does. Undo takes the filled cells away with the change that caused them. XLSX states the formula as `calculatedColumnFormula` when the whole column follows the same rule.
 
 ## Acceptance
 
