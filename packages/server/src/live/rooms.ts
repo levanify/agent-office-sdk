@@ -14,16 +14,10 @@ import { request } from '../store/request.ts'
 import { freshId, type Database, type Entered, type Holder } from '../store/together/transaction.ts'
 import type { Change } from '@office/core'
 import { Connection, type Line } from './connection.ts'
+import type { Here } from './here.ts'
 import { SharedSelections } from './shared-selections.ts'
 import { Watcher, type Told } from './watcher.ts'
 
-interface At {
-  readonly artifact: string
-  readonly branch: string
-  readonly key: string
-  readonly id: string
-  readonly who: Entered
-}
 export interface NoHold {
   readonly refused: string
   readonly message: string
@@ -101,8 +95,12 @@ export class Rooms {
     return connection
   }
   saved({ key, change, held }: Saved): void {
-    this.selections.refresh(nameOfFile(key), held.file)
-    for (const connection of this.#in(nameOfFile(key))) connection.heard(change, held.file)
+    const room = nameOfFile(key),
+      there = this.#in(room),
+      selections = this.selections.refresh(room, held.file, change),
+      carets = there.map((connection) => connection.follows(change, held.file)).includes(true)
+    for (const connection of there) connection.heard(change, held.file)
+    if (selections || carets) this.#tell(room, undefined)
   }
   watcher(key: string, told: Told): Watcher {
     return new Watcher(this.#database, key, told)
@@ -199,11 +197,11 @@ export class Rooms {
       (held === undefined ? undefined : personOf(held))
     )
   }
-  tellPeople(here: At): void {
+  tellPeople(here: Here): void {
     this.#tell(roomOf(here), undefined)
   }
 
-  async hold(here: At, id: string, place: Place): Promise<NoHold | undefined> {
+  async hold(here: Here, id: string, place: Place): Promise<NoHold | undefined> {
     const answer = await this.work(
       here.key,
       here.artifact,
@@ -255,10 +253,10 @@ export class Rooms {
   takesOver(connection: Connection, id: string): void {
     for (const before of this.#every) if (before !== connection && before.here?.id === id) before.end()
   }
-  letGo(here: At, id: string): void {
+  letGo(here: Here, id: string): void {
     this.#letGo(roomOf(here), id)
   }
-  left(connection: Connection, here: At | undefined, at: number): void {
+  left(connection: Connection, here: Here | undefined, at: number): void {
     this.#every.delete(connection)
     if (here === undefined) return
     const name = roomOf(here),
@@ -354,7 +352,7 @@ export class Rooms {
     for (const connection of this.#in(room)) if (connection !== except) connection.tell({ kind: 'people', people })
   }
 }
-const roomOf = (at: At): string =>
+const roomOf = (at: Here): string =>
   nameOfFile({ organisation: at.who.organisation_id, artifact: at.artifact, branch: at.branch })
 const personOf = (hold: Hold): PersonHere => ({
   id: hold.person,

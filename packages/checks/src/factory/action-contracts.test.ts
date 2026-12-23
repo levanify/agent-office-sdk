@@ -84,10 +84,25 @@ it('C02 M04 retains original Office contracts separately from the additive Board
     'board.breakout',
   ])
     expect(breakout[0]?.purpose).toContain(purpose)
+  const documents = evolve(
+    breakout,
+    await original(ourRepository, 'document-presence-action-revisions.json'),
+    [],
+    await original(ourRepository, 'document-presence-wording-revisions.json'),
+  )
+  for (const purpose of [
+    'document.collapse',
+    'pdf.navigate',
+    'presentation',
+    'spreadsheet or document selection',
+    'board.brainstorm',
+    'board.breakout',
+  ])
+    expect(documents[0]?.purpose).toContain(purpose)
   expect(
     drift(
       actual.filter((row) => row.id === 'ACTION-SESSION'),
-      breakout,
+      documents,
     ),
   ).toEqual([])
   const revisions = await original(ourRepository, 'action-revisions.json')

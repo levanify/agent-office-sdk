@@ -8,6 +8,9 @@ declare module 'pdfkit' {
     readonly obj: { end(): void } | null
     embed(document: PDFDocument): void
   }
+  interface PdfEntry {
+    addItem(title: string, options?: { readonly top: number; readonly left: number }): PdfEntry
+  }
   interface PdfReference {
     readonly id: number
   }
@@ -32,7 +35,7 @@ declare module 'pdfkit' {
   export default class PDFDocument {
     constructor(options?: PdfOptions)
     readonly page: { readonly fonts: Record<string, PdfReference> }
-    readonly outline: { addItem(title: string): unknown }
+    readonly outline: PdfEntry
     readonly _font: EmbeddedFont
     on(event: 'data', hear: (part: Uint8Array) => void): this
     on(event: 'end', hear: () => void): this
@@ -69,6 +72,6 @@ declare module 'pdfkit' {
     image(picture: PdfImage, x: number, y: number, options: { readonly width: number; readonly height: number }): this
     link(x: number, y: number, width: number, height: number, to: string): this
     goTo(x: number, y: number, width: number, height: number, name: string): this
-    addNamedDestination(name: string): this
+    addNamedDestination(name: string, kind: 'XYZ', x: number, y: number, zoom: null): void
   }
 }

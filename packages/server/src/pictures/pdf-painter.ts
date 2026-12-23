@@ -3,6 +3,7 @@ import { coveredOf, mayOpen, type Cut, type FontBook, type Frame, type Instructi
 import type PDFDocument from 'pdfkit'
 import type { PdfColour, PdfImage } from 'pdfkit'
 import { inPdfKind, type ReadyPicture, type ReadyPictures } from './drawn-pictures.ts'
+import { innerName } from './pdf-places.ts'
 
 type Of<Kind extends Instruction['kind']> = Extract<Instruction, { readonly kind: Kind }>
 const short = (n: number): string => {
@@ -11,7 +12,6 @@ const short = (n: number): string => {
 }
 const hex = (n: number): string => n.toString(16).padStart(4, '0')
 export type Cutting = (picture: ReadyPicture, cut: Cut) => Uint8Array | undefined
-export const slideName = (number: number): string => `slide-${number}`
 const whole: Readonly<Cut> = { left: 0, top: 0, right: 0, bottom: 0 }
 
 const damaged = 'A damaged picture is left out of the PDF'
@@ -22,7 +22,7 @@ export class PdfPainter {
   readonly #opened = new Map<ReadyPicture, PdfImage | undefined>()
   readonly #notes = new Set<string>()
   readonly #cut: Cutting
-  readonly #hasSlide: (number: number) => boolean
+  readonly #leadsTo: (name: string) => boolean
   readonly #parts = new Map<ReadyPicture, Map<string, PdfImage | undefined>>()
   #around: ReadyPicture | undefined
   #alpha = 1
@@ -31,13 +31,13 @@ export class PdfPainter {
     fonts: FontBook,
     pictures: ReadyPictures,
     cut: Cutting,
-    hasSlide: (number: number) => boolean,
+    leadsTo: (name: string) => boolean,
   ) {
     this.#document = document
     this.#fonts = fonts
     this.#pictures = pictures
     this.#cut = cut
-    this.#hasSlide = hasSlide
+    this.#leadsTo = leadsTo
   }
   get notes(): ReadonlySet<string> {
     return this.#notes
@@ -72,9 +72,9 @@ export class PdfPainter {
     }
   }
   #link({ frame: { x, y, width, height }, to }: Of<'link'>): void {
-    const slide = Number(/^#(\d+)$/.exec(to)?.[1])
-    if (this.#hasSlide(slide)) this.#document.goTo(x, y, width, height, slideName(slide))
-    else if (mayOpen(to)) this.#document.link(x, y, width, height, to)
+    const name = innerName(to)
+    if (mayOpen(to)) this.#document.link(x, y, width, height, to)
+    else if (name !== undefined && this.#leadsTo(name)) this.#document.goTo(x, y, width, height, name)
   }
   #group({ matrix, opacity, inside }: Of<'group'>): void {
     const before = this.#alpha
