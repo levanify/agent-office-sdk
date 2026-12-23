@@ -13,7 +13,7 @@ import { readOdsCalculation } from './ods-calculation.ts'
 import { fromOpenError, fromOpenFormula, readOdsNames } from './ods-formulas.ts'
 import { badOds, odsDocument } from './ods-package.ts'
 import { ReadLines } from './ods-lines.ts'
-import { OdsLayout } from './read-ods-layout.ts'
+import { OdsLayout, OdsRoom } from './read-ods-layout.ts'
 import { ReadFormats } from './read-ods-formats.ts'
 
 function count(value: string | undefined, limit: number): number {
@@ -89,6 +89,16 @@ function columnRunsIn(table: Element): readonly ColumnRun[] {
   walk(table)
   return runs
 }
+function runAt(runs: readonly ColumnRun[], column: number): ColumnRun | undefined {
+  let low = 0,
+    high = runs.length
+  while (low < high) {
+    const middle = (low + high) >> 1
+    if ((runs[middle]?.to ?? 0) < column) low = middle + 1
+    else high = middle
+  }
+  return runs[low]
+}
 function scalar(item: Element): { readonly value: Scalar; readonly format?: string } {
   const a = item.attributes,
     type = a['office:value-type']
@@ -159,12 +169,13 @@ export function readOds(
     styles.set(format, made)
     return made
   }
+  const room = new OdsRoom()
   let left = 200_000,
     characters = 16_000_000
   for (const [index, table] of tables.entries()) {
     const sheet = sheets[index] ?? badOds('Missing worksheet')
     const columns = columnRunsIn(table),
-      layout = new OdsLayout(sheet, lines)
+      layout = new OdsLayout(sheet, lines, room)
     layout.columns(columns)
     let row = 1
     if (childrenOf(table, 'table:named-expressions').length > 0) notes.add('Sheet-local names were omitted.')
@@ -179,7 +190,7 @@ export function readOds(
           style =
             cell.attributes['table:style-name'] ??
             line.attributes['table:default-cell-style-name'] ??
-            columns.find((run) => column <= run.to)?.style,
+            runAt(columns, column)?.style,
           format = formats.codeOf(style) ?? usual,
           written = cell.attributes['table:formula'],
           literal = written === undefined ? undefined : fromOpenError(written),
