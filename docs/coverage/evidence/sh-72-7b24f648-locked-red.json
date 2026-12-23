@@ -1,0 +1,11 @@
+{
+  "id": "SH-72",
+  "kind": "red",
+  "build": "7b24f648db9f24f6e93871bc50b043a3ab719cfe",
+  "run": "bun run test --workers=1 packages/checks/src/engines/damaged-locked-import.test.ts",
+  "fixture": "An encrypted workbook, on the build before the product could open one.",
+  "expected": "Received: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false\n\n      at <anonymous> (packages/checks/src/engines/damaged-locked-import.test.ts:35:40)",
+  "file": "packages/checks/src/engines/damaged-locked-import.test.ts",
+  "title": "F04 refuses an encrypted workbook that is damaged inside as an answer and never as an exception [cap:SH-72]"
+}

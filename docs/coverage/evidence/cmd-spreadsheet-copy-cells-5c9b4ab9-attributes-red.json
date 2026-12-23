@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-COPY-CELLS",
+  "kind": "red",
+  "build": "5c9b4ab9528e4866b370e1b47d4cbd3abb42e9f5",
+  "run": "bun run test --workers=1 packages/checks/src/engines/pasted-attributes.test.ts",
+  "fixture": "Pasted looks and styles on a protected sheet.",
+  "expected": "+   \"not_allowed\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"done\",\n+   \"not_allowed\",\n    {\n-     \"locked\": false,\n+     \"locked\": true,\n      \"numberFormat\": \"0.00\",\n    },\n  ]\n\n- Expected  - 2\n+ Received  + 2\n\n      at <anonymous> (packages/checks/src/engines/pasted-attributes.test.ts:67:97)",
+  "file": "packages/checks/src/engines/pasted-attributes.test.ts",
+  "title": "S19 leaves an input cell open when a locked cell is pasted over it [cap:CMD-SPREADSHEET-COPY-CELLS]"
+}

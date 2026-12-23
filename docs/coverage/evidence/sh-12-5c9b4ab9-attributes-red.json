@@ -1,0 +1,11 @@
+{
+  "id": "SH-12",
+  "kind": "red",
+  "build": "5c9b4ab9528e4866b370e1b47d4cbd3abb42e9f5",
+  "run": "bun run test --workers=1 packages/checks/src/engines/pasted-attributes.test.ts",
+  "fixture": "Pasted looks and styles on a protected sheet.",
+  "expected": "Received: \"0.00\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"General\"\nReceived: \"0.00\"\n\n      at <anonymous> (packages/checks/src/engines/pasted-attributes.test.ts:55:40)",
+  "file": "packages/checks/src/engines/pasted-attributes.test.ts",
+  "title": "S07 keeps the display code of an open cell when the sheet does not let a paste format it [cap:SH-12]"
+}
