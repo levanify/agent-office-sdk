@@ -1,10 +1,12 @@
-# Draft release notes: the first beta
+# Release notes: the first beta
 
-**This is a draft. Nothing has been published.** Replace `VERSION`, `COMMIT` and the date on the day of the release. The full lists are in [release-1.md](release-1.md).
+The full lists are in [release-1.md](release-1.md).
 
 ---
 
-## Agent Office SDK VERSION (beta)
+## Agent Office SDK 0.1.0-beta.1
+
+24 December 2026, tag `v0.1.0-beta.1`
 
 Spreadsheets, documents and slide decks that people and agents edit together. You run the server on your own computer. It opens and saves Office files.
 
@@ -50,7 +52,9 @@ We recommend 4 GB for the server and 2 GB for each of the two processes that rea
 
 ### Install
 
-Download `office-VERSION-arm64.tar.gz` and `SHA256SUMS`, compare the checksum, and follow [Start it](guide/run-it.md#start-it). The packages are not on npm. [Put it in your app](guide/put-it-in-your-app.md) shows how to install the archives.
+Download `office-0.1.0-beta.1-arm64.tar.gz` and `SHA256SUMS`, compare the checksum, and follow [Start it](guide/run-it.md#start-it). The packages are not on npm. [Put it in your app](guide/put-it-in-your-app.md) shows how to install the archives.
+
+The tag is not signed, and there is no proof of where the files were built. `SHA256SUMS` shows whether a file arrived whole.
 
 ### Update and go back
 

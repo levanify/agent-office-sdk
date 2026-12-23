@@ -47,7 +47,7 @@ it('V01 packs every public module with declarations and dependency notices witho
     expect(code).toBe(0)
     expect(out.trim()).toBe('Packed 12 packages into packaging/dist/archives')
     for (const name of names) {
-      const archive = join(folder, 'packaging/dist/archives/office-' + name + '-0.1.0.tgz')
+      const archive = join(folder, 'packaging/dist/archives/office-' + name + '-0.1.0-beta.1.tgz')
       const entry = async (file: string): Promise<string> => (await run('tar', ['-xOf', archive, 'package/' + file])).stdout
       const card = z.object({ name: z.string(), engines: z.record(z.string(), z.string()), private: z.boolean() }).parse(JSON.parse(await entry('package.json')))
       expect(card).toEqual({ name: '@office/' + name, engines: { bun: '1.5.0' }, private: true })

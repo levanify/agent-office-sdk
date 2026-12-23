@@ -16,7 +16,7 @@ it('V01 exports and restores only the selected local server and tool images [cap
     await mkdir(join(cwd, 'packaging/dist'))
     await writeFile(join(cwd, 'LICENSE'), 'license')
     await writeFile(join(cwd, 'packaging/dist/THIRD-PARTY-LICENCES.txt'), 'notices')
-    const dist = join(cwd, 'packaging/dist'), first = join(dist, 'office-0.1.0-arm64.tar.gz')
+    const dist = join(cwd, 'packaging/dist'), first = join(dist, 'office-0.1.0-beta.1-arm64.tar.gz')
     await writeFile(first, 'existing')
     await writeFile(join(cwd, 'docker'), [
       '#!/bin/sh', 'set -eu', 'echo "$@" >> calls',
@@ -29,7 +29,7 @@ it('V01 exports and restores only the selected local server and tool images [cap
     await bundle('trial-01')
     const calls = await readFile(join(cwd, 'calls'), 'utf8')
     expect(calls.split('\n').find((line) => line.startsWith('image inspect') && line.includes('office-server:'))).toContain('office-server:trial-01')
-    expect(calls).not.toContain('0.1.0')
+    expect(calls).not.toContain('0.1.0-beta.1')
     expect(await readFile(first, 'utf8')).toBe('existing')
     const name = 'office-trial-01-arm64'
     await run('tar', ['-xzf', join(dist, name + '.tar.gz')], { cwd })

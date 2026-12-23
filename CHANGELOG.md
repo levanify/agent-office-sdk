@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.1.0-beta.1 (24 December 2026)
+
+The first beta. It is for Sheets, Documents and Decks. Boards, Contact tables and PDF editing are previews. The [release notes](docs/release-notes.md) have the limits.
+
+### Security
+
+- A file that comes back from the bin asks first when somebody who can open it may not see everything in it. Before, such a person could see a value from a file that they may not open. The public source before this version has this fault.
+
 ### Fixed
 
 - Clean copies of Word documents with a chart could fail to open in Word when the chart had its own style and colour parts, as Word usually writes them. Full copies were not affected.
@@ -27,4 +35,4 @@
 
 - SDK archives include the MIT license alongside third-party notices. The offline bundle also carries the project license.
 
-The project remains in developer preview. See the [release policy](RELEASING.md) and [known limitations](docs/status.md).
+The project is in beta. See the [release policy](RELEASING.md) and [known limitations](docs/status.md).

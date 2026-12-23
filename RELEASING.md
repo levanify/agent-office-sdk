@@ -1,6 +1,6 @@
 # Release policy
 
-**Current status — developer preview.** There is no production-qualified release. The version in a locally generated archive identifies a build format and does not indicate that a version has shipped.
+**Current status: beta.** The first beta is `0.1.0-beta.1` of 24 December 2026. There is no production-qualified release. The version in a locally generated archive does not show that it is the published one. Compare it with the published `SHA256SUMS`.
 
 ## Compatibility
 

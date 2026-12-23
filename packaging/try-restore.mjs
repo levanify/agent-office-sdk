@@ -7,7 +7,7 @@ import { holds, kinds, patiently, talkTo } from './talk.mjs'
 import { tried } from './tried.mjs'
 
 const [archive] = process.argv.slice(2)
-if (archive === undefined) { process.stderr.write('Give the archive that bundle.mjs made:\n  bun --no-env-file --no-install packaging/try-restore.mjs packaging/dist/office-0.1.0-arm64.tar.gz\n'); process.exit(2) }
+if (archive === undefined) { process.stderr.write('Give the archive that bundle.mjs made:\n  bun --no-env-file --no-install packaging/try-restore.mjs packaging/dist/office-0.1.0-beta.1-arm64.tar.gz\n'); process.exit(2) }
 const folder = await mkdtemp(join(tmpdir(), 'office-try-restore-')), { check, done } = tried(), password = randomBytes(18).toString('base64url'), places = []
 const wait = (ms) => new Promise((go) => setTimeout(go, ms))
 const run = (cwd, command, ...args) => new Promise((go) => { execFile(command, args, { cwd, maxBuffer: 1e8 }, (error, stdout, stderr) => { go({ code: error === null ? 0 : error.code, text: `${stdout}${stderr}`, stdout }) }) })
