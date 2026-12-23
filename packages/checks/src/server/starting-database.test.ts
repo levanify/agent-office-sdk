@@ -1,4 +1,6 @@
+import { execFile } from 'node:child_process'
 import { connect, createServer, type AddressInfo } from 'node:net'
+import { fileURLToPath } from 'node:url'
 import { CannotStart, startServer } from '@office/server'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { z } from 'zod'
@@ -69,4 +71,32 @@ it('V01 says in plain words at once that no database answers at an address [cap:
   const refused = startAt(door.port)
   await expect(refused).rejects.toBeInstanceOf(CannotStart)
   await expect(refused).rejects.toMatchObject({ message: saying('The database does not answer') })
+}, 60_000)
+it('V01 gives up on a database that never becomes ready with one plain line and a failing exit [cap:WORK-H4]', async () => {
+  const door = await listening(Infinity),
+    owner = new URL(place.database.owner)
+  owner.hostname = '127.0.0.1'
+  owner.port = String(door.port)
+  owner.password = ''
+  const env = {
+    PATH: process.env['PATH'],
+    OFFICE_DATABASE: owner.toString(),
+    OFFICE_DATABASE_PASSWORD: place.database.password,
+    OFFICE_FILES: place.folder,
+    OFFICE_ADDRESS: 'http://localhost:1',
+    OFFICE_PORT: '1',
+  }
+  const serve = fileURLToPath(new URL('../../../../app/src/server/serve.ts', import.meta.url))
+  try {
+    const ended = await new Promise<{ readonly code: unknown; readonly text: string }>((go) => {
+      execFile(process.execPath, [serve], { env, timeout: 50_000 }, (error, _out, text) => {
+        go({ code: error?.code, text })
+      })
+    })
+    expect(ended).toEqual({ code: 1, text: saying('Start the server again when the database is ready') })
+    expect(ended.text).not.toMatch(/^ +at /m)
+    expect(door.asked()).toBeGreaterThan(29)
+  } finally {
+    await door.stop()
+  }
 }, 60_000)
