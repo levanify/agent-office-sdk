@@ -151,5 +151,12 @@ that only code can show are still refused.
 On 23 December 2026 Excel for Mac 16.118 opened a copy without a repair
 message and showed the widths, heights, merged cells, number formats,
 formulas and error values as expected. LibreOffice kept a hidden row,
-column and sheet of a second copy. Excel has not opened a copy with
-hidden parts.
+column and sheet of a second copy.
+
+Excel first showed the hidden row of a copy and asked to repair a copy
+with a hidden sheet. One suspect per file found both causes. A hidden
+row needs a row style with a height, and a hidden sheet needs a table
+style that names a master page. A copy with both opened without a
+question: a hidden row, two hidden rows with values, four empty ones
+written as one, two rows hidden by a filter, a column, a sheet and
+merged cells.

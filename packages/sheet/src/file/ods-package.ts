@@ -13,6 +13,7 @@ import {
 } from '@office/ooxml'
 
 export const odsType = 'application/vnd.oasis.opendocument.spreadsheet'
+export const masterPage = 'mp1'
 export function badOds(why: string): never {
   throw new NotAnOfficeFile('ODS: ' + why)
 }
@@ -59,7 +60,15 @@ export function odsPackage(tables: readonly Element[], styles: readonly Element[
     element('office:automatic-styles', {}, styles),
     element('office:body', {}, [element('office:spreadsheet', {}, tables)]),
   ])
-  const shared = element('office:document-styles', names, [element('office:styles')])
+  const pages = styles.some((style) => style.attributes['style:master-page-name'] === masterPage)
+    ? [
+        element('office:automatic-styles', {}, [element('style:page-layout', { 'style:name': 'pm1' })]),
+        element('office:master-styles', {}, [
+          element('style:master-page', { 'style:name': masterPage, 'style:page-layout-name': 'pm1' }),
+        ]),
+      ]
+    : []
+  const shared = element('office:document-styles', names, [element('office:styles'), ...pages])
   return packOpenDocument(
     odsType,
     [

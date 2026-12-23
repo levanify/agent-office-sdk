@@ -1,4 +1,5 @@
 import { childrenOf, element, type Element } from '@office/ooxml'
+import { masterPage } from './ods-package.ts'
 import { columnPixels, shownOfPixels } from '../model/column-width.ts'
 
 type Line = 'row' | 'column'
@@ -28,7 +29,7 @@ const mostSize = { row: 409.5, column: 255 } as const
 
 const hiddenTable = 'TA1'
 const hiddenStyle = (): Element =>
-  element('style:style', { 'style:name': hiddenTable, 'style:family': 'table' }, [
+  element('style:style', { 'style:name': hiddenTable, 'style:family': 'table', 'style:master-page-name': masterPage }, [
     element('style:table-properties', { 'table:display': 'false' }),
   ])
 export const hiddenKept =
