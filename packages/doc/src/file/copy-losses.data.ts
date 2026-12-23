@@ -1,0 +1,106 @@
+export interface NamedLoss {
+  readonly says: string
+  readonly names: readonly string[]
+  readonly usual?: readonly string[]
+  readonly attributes?: readonly string[]
+  readonly fullOnly?: true
+}
+export const namedLosses: readonly NamedLoss[] = [
+  {
+    says: 'Text effects such as shadow, outline, emphasis marks and animation were left out.',
+    names: [
+      'w:outline',
+      'w:shadow',
+      'w:emboss',
+      'w:imprint',
+      'w:effect',
+      'w:em',
+      'w14:glow',
+      'w14:shadow',
+      'w14:reflection',
+      'w14:textOutline',
+      'w14:textFill',
+      'w14:scene3d',
+      'w14:props3d',
+    ],
+  },
+  { says: 'Phonetic guides above the text were left out.', names: ['w:ruby'] },
+  { says: 'Fitted and combined East Asian letters use their plain shape.', names: ['w:fitText', 'w:eastAsianLayout'] },
+  {
+    says: 'Form fields and content controls became plain text.',
+    names: [
+      'w:ffData',
+      'w:comboBox',
+      'w:dropDownList',
+      'w:date',
+      'w:text',
+      'w:richText',
+      'w:picture',
+      'w14:checkbox',
+      'w15:repeatingSection',
+    ],
+  },
+  { says: 'Check boxes of older forms were left out.', names: ['w:checkBox'] },
+  { says: 'Text frames and drop capitals were placed in the text.', names: ['w:framePr'] },
+  { says: 'Lines between and beside paragraphs were left out.', names: ['w:between', 'w:bar'] },
+  { says: 'Page borders were left out.', names: ['w:pgBorders'] },
+  { says: 'The page colour was left out.', names: ['w:background'] },
+  { says: 'Line numbers were left out.', names: ['w:lnNumType'] },
+  {
+    says: 'Page numbers use 1, 2, 3 and start at 1.',
+    names: ['w:pgNumType'],
+    attributes: ['w:fmt', 'w:start', 'w:chapStyle'],
+    usual: ['decimal'],
+  },
+  {
+    says: 'Notes are numbered 1, 2, 3 through the whole document.',
+    names: ['w:numFmt', 'w:numStart', 'w:numRestart'],
+    usual: ['decimal', '1', 'continuous'],
+  },
+  {
+    says: 'Notes with their own marks also have a number.',
+    names: ['w:footnoteReference', 'w:endnoteReference'],
+    attributes: ['w:customMarkFollows'],
+    usual: ['0', 'false', 'off'],
+  },
+  {
+    says: 'Mirrored margins and binding space were left out.',
+    names: ['w:mirrorMargins', 'w:bookFoldPrinting', 'w:bookFoldRevPrinting'],
+  },
+  {
+    says: 'Mirrored margins and binding space were left out.',
+    names: ['w:pgMar'],
+    attributes: ['w:gutter'],
+    usual: ['0'],
+  },
+  { says: 'Floating tables were placed between the paragraphs.', names: ['w:tblpPr'] },
+  { says: 'Table indents were left out.', names: ['w:tblInd'] },
+  { says: 'Gaps between table cells were left out.', names: ['w:tblCellSpacing'] },
+  { says: 'Tables that run from right to left now run from left to right.', names: ['w:bidiVisual'] },
+  { says: 'Table titles and descriptions were left out.', names: ['w:tblCaption', 'w:tblDescription'] },
+  { says: 'Turned cell text was set upright.', names: ['w:textDirection'], usual: ['lrTb', 'lr'] },
+  { says: 'Diagonal lines in table cells were left out.', names: ['w:tl2br', 'w:tr2bl'] },
+  { says: 'Picture bullets were changed to plain signs.', names: ['w:lvlPicBulletId'] },
+  { says: 'Files and documents inserted by reference were left out.', names: ['w:altChunk', 'w:subDoc'] },
+  { says: 'Embedded objects were left out. A stored picture of one may stay.', names: ['o:OLEObject', 'w:control'] },
+  {
+    says: 'Tracked changes were accepted.',
+    names: [
+      'w:ins',
+      'w:del',
+      'w:moveFrom',
+      'w:moveTo',
+      'w:rPrChange',
+      'w:pPrChange',
+      'w:tblPrChange',
+      'w:trPrChange',
+      'w:tcPrChange',
+      'w:sectPrChange',
+      'w:cellIns',
+      'w:cellDel',
+      'w:cellMerge',
+    ],
+    fullOnly: true,
+  },
+  { says: 'Hidden text was left out.', names: ['w:vanish'], fullOnly: true },
+]

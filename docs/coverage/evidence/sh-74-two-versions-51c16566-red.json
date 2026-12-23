@@ -1,0 +1,11 @@
+{
+  "id": "SH-74",
+  "kind": "red",
+  "build": "51c165660f05dbc84a4d27bb77bbc86fe7c73c7b",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/validation/legacy-open-red.xml ./packages/checks/src/engines/legacy-open.test.ts",
+  "fixture": "A BIFF8 workbook written byte by byte for this case holding a Book and a Workbook stream.",
+  "expected": "The Workbook stream opens.",
+  "actual": "Error: Cannot import this XLS file. Ambiguous workbook stream.",
+  "file": "packages/checks/src/engines/legacy-open.test.ts",
+  "title": "F02 opens the current half of a workbook that was saved for two versions of Excel [cap:SH-74]"
+}

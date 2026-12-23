@@ -116,7 +116,8 @@ export function combine(
       if (inside && value === null) return undefined
       const z = parsed(value)
       if ('error' in z) return z
-      if (suffix !== '' && z.suffix !== '' && z.suffix !== suffix) return failures.number
+      if (suffix !== '' && z.suffix !== '' && z.suffix !== suffix)
+        return operation === 'sum' || operation === 'product' ? failures.value : failures.number
       suffix ||= z.suffix
       const { real: x, imaginary: y } = z
       if (count++ === 0) {
@@ -174,17 +175,6 @@ function circle(desk: Desk, radians: number): Pair {
   if (Math.abs(radians) > 1_000_000) return desk.onlyExcelKnows()
   return unitCircle(radians)
 }
-function naturalPower(x: number, y: number, by: number): Pair {
-  let r = 1,
-    i = 0
-  for (let n = by; n > 0; n = Math.floor(n / 2)) {
-    if (n % 2 === 1) [r, i] = [r * x - i * y, r * y + i * x]
-    const next = x * x - y * y
-    y = 2 * x * y
-    x = next
-  }
-  return [r, i]
-}
 type Transform =
   | 'sqrt'
   | 'log'
@@ -229,19 +219,15 @@ export function transformed(desk: Desk, value: Scalar, op: Transform, by = 1): S
     case 'sqrt':
     case 'power': {
       if (x === 0 && y === 0) return op === 'sqrt' || by > 0 ? '0' : failures.number
-      if (op === 'power' && Number.isSafeInteger(by)) {
-        const base = by < 0 ? divided(1, 0, x, y) : ([x, y] as const)
-        return base === undefined ? failures.number : result(naturalPower(base[0], base[1], Math.abs(by)))
-      }
-      const length = modulus(x, y)
-      const { size, scale, ratio } = length
-      if (op === 'sqrt' || by === 0.5) {
-        const large = Math.sqrt(scale) * Math.sqrt((ratio + Math.abs(x) / scale) / 2),
-          small = Math.abs(y) / (2 * large)
-        return written(x < 0 ? small : large, (y < 0 ? -1 : 1) * (x < 0 ? large : small), unit)
-      }
-      const radius = Number.isFinite(size) ? power(size, by) : exponent(logModulus(length) * by),
-        [c, s] = circle(desk, by * angle(x, y))
+      const length = modulus(x, y),
+        { size, scale, ratio } = length,
+        isRoot = op === 'sqrt' || by === 0.5,
+        radius = isRoot
+          ? Math.sqrt(scale) * Math.sqrt(ratio)
+          : Number.isFinite(size)
+            ? power(size, by)
+            : exponent(logModulus(length) * by),
+        [c, s] = circle(desk, (isRoot ? 0.5 : by) * angle(x, y))
       return written(radius * c, radius * s, unit)
     }
     case 'ln':
