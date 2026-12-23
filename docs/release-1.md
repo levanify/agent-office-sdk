@@ -32,7 +32,7 @@ PDF export of a sheet, document or deck is part of version 1 and is not a previe
 | Protection | Protected sheets and workbooks, and rules for ranges |
 | Files | Opens XLSX, XLSM, XLTX, XLSB, XLS, ODS, CSV and TSV. Saves as an Excel file, XLSB, XLS, ODS, CSV, TSV and PDF. A copy in another format can lose things, and the download says what |
 
-An app that uses the spreadsheet SDK directly can open and save workbooks with a password.
+A workbook, document or deck with a password can be opened and saved by an app that uses the SDK directly. The app asks for the password itself. Our server and agents cannot do this.
 
 ## Documents
 
@@ -43,20 +43,20 @@ An app that uses the spreadsheet SDK directly can open and save workbooks with a
 | Tables and pictures | Tables with merged and nested cells, pictures, drawings, diagrams, charts, and a table that stays linked to a spreadsheet |
 | References | Table of contents, bookmarks, captions, cross-references, footnotes, endnotes, sources and a subject index |
 | Review | Comments. Tracked changes in a file can be accepted or rejected, and simple text changes can be suggested as tracked changes |
-| Reuse | Templates with named slots, one letter for each recipient, reusable parts, Word fields, and forms in which only some fields can be filled |
-| Files | Opens DOCX, DOCM, DOTX, DOTM and DOC. Saves as a Word file, DOC, ODT, RTF, HTML and PDF. A PDF can hold only chosen pages. A copy in another format can lose things, and the download says what |
+| Reuse | Templates with named slots, a Word file for each of up to 500 recipients in one ZIP, reusable parts, Word fields, and forms in which only some fields can be filled |
+| Files | Opens DOCX, DOCM, DOTX, DOTM, DOC and ODT. Saves as a Word file, DOC, ODT, RTF, HTML and PDF. A PDF can hold only chosen pages. A copy in another format can lose things, and the download says what |
 
 ## Decks
 
 | Part | Works here |
 | --- | --- |
 | Slides | Adding from the deck's own layouts, copying, ordering, hiding, sections, slide size, backgrounds, themes and master text |
-| Objects | Text, shapes, freehand lines, tables, pictures, diagrams, charts and bridges, grouping and aligning |
+| Objects | Text, shapes, freehand lines, tables, pictures, diagrams, charts and bridges, embedded Word, Excel and PowerPoint files, grouping and aligning |
 | Movement | Transitions, builds, motion paths and morph |
 | Sound and video | Adding and trimming clips, and recording narration after the person agrees |
 | Presenting | Presenter and audience windows, speaker notes, pointer and ink |
 | Accessibility | Descriptions of objects, and an order in which a screen reader reads them |
-| Files | Opens PPTX, POTX, PPSX, PPTM, POTM, PPSM and PPT. Saves as a PowerPoint file, PDF and pictures. A PDF can jump between slides. Handouts and speaker pages can be printed to PDF |
+| Files | Opens PPTX, POTX, PPSX, PPTM, POTM, PPSM and PPT. Saves as a PowerPoint file, PDF and pictures. A PDF can jump between slides. Handouts and speaker pages can be printed to PDF, and speaker pages keep the look of the deck's own notes |
 
 ## Preview
 
@@ -73,11 +73,11 @@ The previews are marked in the workspace, in what agents read, in `GET /v1/descr
 
 ## Still being built
 
-These belong to Sheets, Documents or Decks. This draft was checked against revision `01f629a41`, where we found no test that shows them. Move a line up only when its tests pass on the release candidate.
+These belong to Sheets, Documents or Decks. This draft was checked against revision `a450287e2`, where we found no test that shows them. Move a line up only when its tests pass on the release candidate.
 
-- **Sheets:** the last cases of removing duplicates and reading cell alignment.
+- **Sheets:** removing duplicates from only the chosen columns. Here it removes the whole row, and we refuse when that would touch cells outside the choice. Excel closes up the chosen columns.
 - **Documents:** a screen that compares two documents. An app can already compare them through the SDK.
-- **Decks:** a look of its own for the notes pages, embedded Office objects and export as a film.
+- **Decks:** export as a film.
 
 ## Left out of version 1
 
