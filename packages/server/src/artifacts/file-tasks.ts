@@ -31,6 +31,7 @@ import type {
   ReadPart,
   SearchEntry,
   Written,
+  WrittenFormat,
 } from './served-type.ts'
 export interface Paper {
   readonly name: string
@@ -130,7 +131,7 @@ export interface Tasks {
       readonly how: {
         readonly copy: Copy
         readonly delimited?: DelimitedOutput | undefined
-        readonly format: 'office' | 'csv' | 'tsv' | 'ods' | 'xls' | 'xlsb'
+        readonly format: WrittenFormat
         readonly place: string | undefined
       }
     },
