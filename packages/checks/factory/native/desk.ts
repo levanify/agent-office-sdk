@@ -1,8 +1,9 @@
 import { spawn, spawnSync } from 'node:child_process'
+import { scheduler } from 'node:timers/promises'
 import { z } from 'zod'
 import type { Desk, Ended, Papers, Running, Window } from './drive.ts'
 import { programs, type Program } from './programs.data.ts'
-import { captureFile, closeNamed, isRunning, openNames, windowList } from './scripts.data.ts'
+import { captureFile, closeNamed, openNames, windowList } from './scripts.ts'
 
 const osascript = '/usr/bin/osascript'
 const windows = z.array(z.object({ id: z.number(), title: z.string() }))
@@ -14,19 +15,11 @@ function told(script: string, given: readonly string[], language = 'AppleScript'
   if (status !== 0) throw new Error('The Mac did not answer: ' + stderr.trim())
   return stdout.replace(/\n$/, '')
 }
-export const runs = (program: Program): boolean => told(isRunning, [programs[program].id]) === 'true'
 export const windowsOf = (program: Program): readonly Window[] =>
   windows.parse(JSON.parse(told(windowList, [programs[program].owner], 'JavaScript')))
 
 function start(program: Program, papers: Papers, asked: readonly string[]): Running {
-  const child = spawn(osascript, [
-    '-e',
-    captureFile[program],
-    papers.source,
-    papers.saved,
-    papers.printed,
-    ...asked,
-  ])
+  const child = spawn(osascript, ['-e', captureFile[program], papers.source, papers.saved, papers.printed, ...asked])
   const out: Buffer[] = [],
     wrong: Buffer[] = []
   let ended: Ended | undefined
@@ -43,5 +36,5 @@ export const realDesk: Desk = {
   start,
   close: (program, name) => void told(closeNamed[program], [name]),
   now: () => performance.now(),
-  pause: (milliseconds) => new Promise((done) => setTimeout(done, milliseconds)),
+  pause: (milliseconds) => scheduler.wait(milliseconds),
 }

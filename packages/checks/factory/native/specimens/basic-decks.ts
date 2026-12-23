@@ -8,8 +8,19 @@ export const basicDecks: readonly Specimen[] = [
       deck(
         [{ edit: 'addSlide', layout: 'Title Only', title: 'Harbour review' }],
         [
-          { edit: 'addShape', slide: 'Slide 1', kind: 'rect', position: { x: 60, y: 140, width: 240, height: 80, rotation: 0, flipH: false, flipV: false }, text: 'North berth' },
-          { edit: 'addShape', slide: 'Slide 1', kind: 'ellipse', position: { x: 400, y: 140, width: 120, height: 60, rotation: 30, flipH: false, flipV: false } },
+          {
+            edit: 'addShape',
+            slide: 'Slide 1',
+            kind: 'rect',
+            position: { x: 60, y: 140, width: 240, height: 80, rotation: 0, flipH: false, flipV: false },
+            text: 'North berth',
+          },
+          {
+            edit: 'addShape',
+            slide: 'Slide 1',
+            kind: 'ellipse',
+            position: { x: 400, y: 140, width: 120, height: 60, rotation: 30, flipH: false, flipV: false },
+          },
         ],
       ),
     claims: [

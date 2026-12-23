@@ -1,41 +1,57 @@
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { expect, it } from 'vitest'
 import { fingerprint } from '../../factory/expanded/catalog.ts'
 import { references } from '../../factory/expanded/native.ts'
+import { sha } from '../../factory/native/digest.ts'
 import type { Desk, Ended, Papers, Window } from '../../factory/native/drive.ts'
-import { beforeOffice, byOffice, same } from '../../factory/native/judge.ts'
+import { beforeOffice, byOffice, caught, same } from '../../factory/native/judge.ts'
 import { receiptsFor } from '../../factory/native/receipts.ts'
+import { captureFile, closeNamed, openNames } from '../../factory/native/scripts.ts'
 import { askForAccess, captureAll } from '../../factory/native/session.ts'
 import { type Specimen, workbook } from '../../factory/native/specimen.ts'
-import { Store } from '../../factory/native/store.ts'
+import { Altered, Store } from '../../factory/native/store.ts'
 
 const limits = { each: 60_000, patience: 5_000 },
   quiet = { say: (): void => undefined },
   build = 'a'.repeat(40)
+const lengths: Readonly<Record<string, number>> = { second: 121, third: 122 }
 const totals = (length: number): Uint8Array =>
-  workbook([{ edit: 'setCells', at: 'Sheet1!A1', values: [['North', length], ['South', 95], ['Total', '=SUM(B1:B2)']] }])
-const specimen = (name: string, broken?: true): Specimen => ({
+  workbook([
+    {
+      edit: 'setCells',
+      at: 'Sheet1!A1',
+      values: [
+        ['North', length],
+        ['South', 95],
+        ['Total', '=SUM(B1:B2)'],
+      ],
+    },
+  ])
+const specimen = (name: string, trap?: 'damaged file'): Specimen => ({
   name,
   program: 'Excel',
-  make: () => totals(120),
-  claims: [{ line: 'S01', did: 'numbers and a total', file: { 'Sheet1!B3 value': 215 }, live: { 'Sheet1!B3 shown': 215 } }],
-  ...(broken === undefined ? {} : { broken }),
+  make: () => totals(lengths[name] ?? 120),
+  claims: [
+    { line: 'S01', did: 'numbers and a total', file: { 'Sheet1!B3 value': 215 }, live: { 'Sheet1!B3 shown': 215 } },
+  ],
+  ...(trap === undefined ? {} : { trap }),
 })
 interface Behaviour {
   readonly window?: string
   readonly hangs?: boolean
   readonly answer?: Ended
   readonly saves?: Uint8Array
+  readonly savesNothing?: boolean
 }
 class PretendOffice {
   #now = 0
   #next = 10
   #windows: readonly Window[] = [{ id: 1, title: 'Private plans' }]
   #open: readonly string[] = ['Private plans.xlsx']
-  readonly started: string[] = []
-  readonly closed: string[] = []
+  started: readonly string[] = []
+  closed: readonly string[] = []
   readonly #does: (papers: Papers) => Behaviour
   constructor(does: (papers: Papers) => Behaviour = () => ({})) {
     this.#does = does
@@ -47,12 +63,11 @@ class PretendOffice {
     windows: () => this.#windows,
     openNames: () => this.#open,
     start: (_program, papers) => {
-      const { window, hangs, answer, saves } = this.#does(papers)
-      this.started.push(basename(papers.source))
+      const { window, hangs, answer, saves, savesNothing = false } = this.#does(papers)
+      this.started = [...this.started, sha(readFileSync(papers.source))]
       this.#open = [...this.#open, basename(papers.source)]
       if (window !== undefined) this.#windows = [...this.#windows, { id: ++this.#next, title: window }]
-      if (saves === undefined) copyFileSync(papers.source, papers.saved)
-      else writeFileSync(papers.saved, saves)
+      if (!savesNothing) writeFileSync(papers.saved, saves ?? readFileSync(papers.source))
       const good: Ended = {
         code: 0,
         out: ['program version\u001F16.118', 'opened as\u001Fit', 'Sheet1!B3 shown\u001F215'].join('\u001E'),
@@ -61,7 +76,7 @@ class PretendOffice {
       return { ended: () => (hangs === true ? undefined : (answer ?? good)), stop: () => undefined }
     },
     close: (_program, name) => {
-      this.closed.push(name)
+      this.closed = [...this.closed, name]
       this.#open = this.#open.filter((one) => one !== name)
     },
     now: () => this.#now,
@@ -74,7 +89,7 @@ class PretendOffice {
 async function inFolder(work: (store: Store) => Promise<void>): Promise<void> {
   const folder = mkdtempSync(join(tmpdir(), 'captures-'))
   try {
-    await work(new Store(folder, 'own names'))
+    await work(new Store(folder))
   } finally {
     rmSync(folder, { recursive: true, force: true })
   }
@@ -98,7 +113,9 @@ it('M04 writes a receipt only when Office and our reader both show the expected 
     const files = receiptsFor(build, [{ capture: { ...capture, saved: fingerprint('another file') }, rows }])
     const path = 'docs/coverage/evidence/native/s01-excel-aaaaaaaa'
     expect([...files.keys()]).toEqual([path + '-cases.json', path + '.json'])
-    expect(references({ id: 'S01', build, expected: '3 matched' }, files.get(path + '-cases.json') ?? '')).toHaveLength(3)
+    expect(references({ id: 'S01', build, expected: '3 matched' }, files.get(path + '-cases.json') ?? '')).toHaveLength(
+      3,
+    )
 
     const wrong = byOffice(one, { saved: totals(121), live, pages: [] })
     expect(wrong.filter((row) => !same(row)).map(({ at, expected, actual }) => [at, expected, actual])).toEqual([
@@ -111,18 +128,21 @@ it('M04 writes a receipt only when Office and our reader both show the expected 
 
 it('M04 stops at a file access request and continues there after a person has answered', async () => {
   await inFolder(async (store) => {
-    const all = [specimen('first'), specimen('second'), specimen('third')]
-    const office = new PretendOffice(({ source }) => (source.includes('second') ? { window: 'Grant File Access', hangs: true } : {}))
+    const all = [specimen('first'), specimen('second'), specimen('third')],
+      [one, two, three] = all.map((each) => sha(each.make()))
+    const office = new PretendOffice(({ source }) =>
+      sha(readFileSync(source)) === two ? { window: 'Grant File Access', hangs: true } : {},
+    )
     const first = await captureAll(office.desk, store, all, limits, quiet)
     expect(first.stopped).toHaveLength(1)
-    expect(office.started.map((one) => one.split('-')[1])).toEqual(['first', 'second'])
+    expect(office.started).toEqual([one, two])
     const again = await captureAll(office.desk, store, all, limits, quiet)
-    expect(again.stopped[0]?.why).toContain('already shows a window')
+    expect(again.stopped).toHaveLength(1)
     expect(office.started).toHaveLength(2)
 
     const answered = new PretendOffice()
     expect((await captureAll(answered.desk, store, all, limits, quiet)).stopped).toEqual([])
-    expect(answered.started.map((one) => one.split('-')[1])).toEqual(['second', 'third'])
+    expect(answered.started).toEqual([two, three])
   })
 })
 
@@ -137,8 +157,15 @@ it('M04 recognises a repair question, a refusal and a program that never answers
   ] as const)
     await inFolder(async (store) => {
       const office = new PretendOffice(() => behaviour)
-      const { captures, stopped } = await captureAll(office.desk, store, [specimen('broken', true)], limits, quiet)
+      const { captures, stopped } = await captureAll(
+        office.desk,
+        store,
+        [specimen('broken', 'damaged file')],
+        limits,
+        quiet,
+      )
       expect(captures.get('Excel/broken')?.outcome.kind).toBe(kind)
+      expect(caught('damaged file', kind, [])).toBe(kind === 'dialog' || kind === 'refused')
       expect(stopped).toHaveLength(kind === 'refused' ? 0 : 1)
     })
 })
@@ -147,25 +174,32 @@ it('M04 leaves every document that it did not open alone', async () => {
   await inFolder(async (store) => {
     const office = new PretendOffice()
     await captureAll(office.desk, store, [specimen('one'), specimen('two')], limits, quiet)
-    expect(office.closed.every((name) => /^excel-(one|two)-[a-f0-9]{8}\.xlsx$/.test(name))).toBe(true)
+    expect(new Set(office.closed)).toEqual(new Set(['folder-check-1.xlsx']))
     expect(office.desk.openNames('Excel')).toEqual(['Private plans.xlsx'])
   })
 })
 
-it('M04 finds out whether access covers the folder or one file only', async () => {
+it('M04 does not take the copy of an earlier file for a new one', async () => {
   await inFolder(async (store) => {
-    const given = (name: string): Papers => {
-      const papers = store.papers(specimen(name), fingerprint(name))
-      store.lay(papers, totals(120))
-      return papers
-    }
-    const files = { first: given('first'), second: given('second') },
-      asked = { ...limits, person: 10_000 }
-    expect(await askForAccess(new PretendOffice().desk, 'Excel', files, asked, quiet)).toBe('the folder')
-    const only = new PretendOffice(({ source }) => (source.includes('second') ? { window: 'Open', hangs: true } : {}))
-    expect(await askForAccess(only.desk, 'Excel', files, asked, quiet)).toBe('one file')
-    const nobody = new PretendOffice(() => ({ window: 'Open', hangs: true }))
-    expect(await askForAccess(nobody.desk, 'Excel', files, asked, quiet)).toBe('nothing')
+    const first = await captureAll(new PretendOffice().desk, store, [specimen('first')], limits, quiet)
+    expect(first.captures.get('Excel/first')?.outcome.kind).toBe('saved')
+    const lazy = new PretendOffice(() => ({ savesNothing: true })),
+      { captures } = await captureAll(lazy.desk, store, [specimen('second')], limits, quiet)
+    expect(captures.get('Excel/second')?.outcome.kind).toBe('refused')
+  })
+})
+
+it('M04 is ready only when a second file needs no person any more', async () => {
+  await inFolder(async (store) => {
+    const asked = { ...limits, person: 10_000 },
+      ask = (office: PretendOffice) => askForAccess(office.desk, store, 'Excel', totals(120), asked, quiet)
+    expect(await ask(new PretendOffice())).toBe('ready')
+    let times = 0
+    expect(await ask(new PretendOffice(() => (++times === 2 ? { window: 'Open', hangs: true } : {})))).toEqual({
+      kind: 'access',
+      title: 'Open',
+    })
+    expect(await ask(new PretendOffice(() => ({ window: 'Open', hangs: true })))).toBe('nobody answered')
   })
 })
 
@@ -175,7 +209,34 @@ it('M04 refuses a saved copy that was changed after Office wrote it', async () =
       { captures } = await captureAll(new PretendOffice().desk, store, [one], limits, quiet),
       capture = captures.get('Excel/kept')
     if (capture === undefined) throw new Error('Nothing was kept')
-    expect(readFileSync(store.papers(one, capture.input).source)).toHaveLength(one.make().length)
-    expect(() => store.saved(one, { ...capture, saved: fingerprint('other') })).toThrow('changed after Office saved it')
+    expect(sha(store.saved(one, capture))).toBe(capture.saved)
+    expect(() => store.saved(one, { ...capture, saved: fingerprint('other') })).toThrow(Altered)
   })
+})
+
+it('M04 counts a trap as caught only when every wrong expectation differs in the saved file', async () => {
+  await inFolder(async (store) => {
+    const one: Specimen = {
+      ...specimen('wrong'),
+      claims: [{ line: 'M04', did: 'wrong on purpose', file: { 'Sheet1!B3 value': 1 } }],
+      trap: 'wrong expectation',
+    }
+    const kept = (await captureAll(new PretendOffice().desk, store, [one], limits, quiet)).captures.get('Excel/wrong')
+    if (kept?.outcome.kind !== 'saved') throw new Error('The pretend Office saved nothing')
+    const seen = { saved: store.saved(one, kept), live: kept.outcome.live, pages: [] },
+      right: Specimen = { ...one, claims: specimen('right').claims }
+    expect(caught('wrong expectation', 'saved', byOffice(one, seen))).toBe(true)
+    expect(caught('wrong expectation', 'saved', byOffice(right, seen))).toBe(false)
+    expect(caught('wrong expectation', 'refused', [])).toBe(false)
+  })
+})
+
+it('M04 names every script variable in two parts, so that no Office dictionary can take it over', () => {
+  const scripts = [...Object.values(captureFile), ...Object.values(openNames), ...Object.values(closeNamed)]
+  for (const script of scripts) {
+    const names = [...script.matchAll(/^\s*(?:set|repeat with) (\{[^}]+\}|\w+)(?= to | from | in )/gm)].flatMap(
+      (found) => (found[1] ?? '').replace(/[{}]/g, '').split(/,\s*/),
+    )
+    expect(names.filter((name) => !/^[a-z]+[A-Z]\w*$/.test(name))).toEqual([])
+  }
 })

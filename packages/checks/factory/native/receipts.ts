@@ -23,21 +23,46 @@ export function receiptsFor(build: string, all: readonly Proven[]): ReadonlyMap<
     lines = new Set(all.flatMap(({ rows }) => rows.map(({ line }) => line)))
   for (const line of [...lines].sort())
     for (const program of ['Excel', 'PowerPoint', 'Word'] as const) {
-      const own = all.filter(({ capture, rows }) => capture.program === program && rows.some((one) => one.line === line))
+      const own = all.filter(
+        ({ capture, rows }) => capture.program === program && rows.some((one) => one.line === line),
+      )
       if (own.length === 0) continue
       const receipt = receiptOf(build, line, program, own)
       if (receipt !== undefined) for (const [path, text] of receipt) files.set(path, text)
     }
   return files
 }
-function receiptOf(build: string, line: string, program: Program, own: readonly Proven[]): readonly (readonly [string, string])[] | undefined {
+function receiptOf(
+  build: string,
+  line: string,
+  program: Program,
+  own: readonly Proven[],
+): readonly (readonly [string, string])[] | undefined {
   const rows = own.flatMap(({ capture, rows }) =>
-    rows.filter((one) => one.line === line).map(({ fixture, at, operation, expected, actual }) => ({
-      fixture, input: capture.input, saved: capture.saved ?? '', at, operation, expected, actual,
-    })),
+    rows
+      .filter((one) => one.line === line)
+      .map(({ fixture, at, operation, expected, actual }) => ({
+        fixture,
+        input: capture.input,
+        saved: capture.saved ?? '',
+        at,
+        operation,
+        expected,
+        actual,
+      })),
   )
-  if (own.some(({ capture }) => capture.outcome.kind !== 'saved') || !own.every(({ rows }) => rows.filter((one) => one.line === line).every(same))) return undefined
-  const versions = [...new Set(own.flatMap(({ capture }) => (capture.outcome.kind === 'saved' ? [capture.outcome.live['program version'] ?? 'unknown'] : [])))]
+  if (
+    own.some(({ capture }) => capture.outcome.kind !== 'saved') ||
+    !own.every(({ rows }) => rows.filter((one) => one.line === line).every(same))
+  )
+    return undefined
+  const versions = [
+    ...new Set(
+      own.flatMap(({ capture }) =>
+        capture.outcome.kind === 'saved' ? [capture.outcome.live['program version'] ?? 'unknown'] : [],
+      ),
+    ),
+  ]
   const stem = evidence + [line, program, build.slice(0, 8)].join('-').toLowerCase(),
     body = JSON.stringify({ id: line, build, rows }, undefined, 2) + '\n',
     matched = rows.length + ' matched'

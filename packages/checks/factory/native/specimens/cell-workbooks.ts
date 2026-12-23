@@ -52,12 +52,29 @@ export const cellWorkbooks: readonly Specimen[] = [
     program: 'Excel',
     make: () => {
       const rows: readonly (readonly [number, string])[] = [
-        [1234567.891, '#,##0'], [1234567.891, '#,##0.0,,"m"'], [-1234.5, '#,##0.0;(#,##0.0)'], [0, '#,##0;(#,##0);"-"'], [0.1234, '0.0%'], [0.75, '# ?/?'],
-        [1234.5, '0.00E+00'], [46387, 'd mmm yyyy'], [46387, 'yyyy-mm-dd'], [0.5, 'h:mm AM/PM'], [1.5, '[h]:mm'], [-5, '[Red]0;[Blue]-0'], [7, '000'], [12.5, '0.0" km"'], [2.5, '0'],
+        [1234567.891, '#,##0'],
+        [1234567.891, '#,##0.0,,"m"'],
+        [-1234.5, '#,##0.0;(#,##0.0)'],
+        [0, '#,##0;(#,##0);"-"'],
+        [0.1234, '0.0%'],
+        [0.75, '# ?/?'],
+        [1234.5, '0.00E+00'],
+        [46387, 'd mmm yyyy'],
+        [46387, 'yyyy-mm-dd'],
+        [0.5, 'h:mm AM/PM'],
+        [1.5, '[h]:mm'],
+        [-5, '[Red]0;[Blue]-0'],
+        [7, '000'],
+        [12.5, '0.0" km"'],
+        [2.5, '0'],
       ]
       return workbook([
         { edit: 'setCells', at: 'Sheet1!A1', values: rows.map(([value]) => [value]) },
-        ...rows.map(([, numberFormat], n) => ({ edit: 'setStyle' as const, range: 'Sheet1!A' + (n + 1), numberFormat })),
+        ...rows.map(([, numberFormat], n) => ({
+          edit: 'setStyle' as const,
+          range: 'Sheet1!A' + (n + 1),
+          numberFormat,
+        })),
         { edit: 'setSize', columns: 'Sheet1!A:A', size: 160 },
       ])
     },
@@ -91,9 +108,28 @@ export const cellWorkbooks: readonly Specimen[] = [
     program: 'Excel',
     make: () =>
       workbook([
-        { edit: 'setCells', at: 'Sheet1!A1', values: [['Heading', 'Next'], ['A long note that wraps in its cell', 5], ['Turned', 6]] },
-        { edit: 'setStyle', range: 'Sheet1!A1', font: { bold: true, italic: true, size: 14, colour: '#174664', name: 'Arial' }, fill: '#E2F0FA', borders: { bottom: 'medium' } },
-        { edit: 'setStyle', range: 'Sheet1!B1', font: { colour: { theme: 'accent1' } }, fill: { theme: 'accent2', lighter: 0.6 } },
+        {
+          edit: 'setCells',
+          at: 'Sheet1!A1',
+          values: [
+            ['Heading', 'Next'],
+            ['A long note that wraps in its cell', 5],
+            ['Turned', 6],
+          ],
+        },
+        {
+          edit: 'setStyle',
+          range: 'Sheet1!A1',
+          font: { bold: true, italic: true, size: 14, colour: '#174664', name: 'Arial' },
+          fill: '#E2F0FA',
+          borders: { bottom: 'medium' },
+        },
+        {
+          edit: 'setStyle',
+          range: 'Sheet1!B1',
+          font: { colour: { theme: 'accent1' } },
+          fill: { theme: 'accent2', lighter: 0.6 },
+        },
         { edit: 'setStyle', range: 'Sheet1!A2', alignment: { wrap: true, down: 'top' } },
         { edit: 'setStyle', range: 'Sheet1!A3', alignment: { turn: 45, across: 'centre' } },
         { edit: 'setStyle', range: 'Sheet1!B2:B3', borders: { all: 'thin' }, numberFormat: '0.0' },
@@ -130,11 +166,24 @@ export const cellWorkbooks: readonly Specimen[] = [
     program: 'Excel',
     make: () =>
       workbook([
-        { edit: 'setCells', at: 'Sheet1!A1', values: [['Plan', null, null], [1, 2, 3], ['=A1&"!"', null, null]] },
+        {
+          edit: 'setCells',
+          at: 'Sheet1!A1',
+          values: [
+            ['Plan', null, null],
+            [1, 2, 3],
+            ['=A1&"!"', null, null],
+          ],
+        },
         { edit: 'mergeCells', range: 'Sheet1!A1:C1', how: 'merge' },
       ]),
     claims: [
-      { line: 'S29', did: 'a heading is merged over three cells', file: { 'Sheet1 merged': 'A1:C1', 'Sheet1!A1 value': 'Plan', 'Sheet1!A3 value': 'Plan!' }, live: { 'Sheet1!A1 shown': 'Plan' } },
+      {
+        line: 'S29',
+        did: 'a heading is merged over three cells',
+        file: { 'Sheet1 merged': 'A1:C1', 'Sheet1!A1 value': 'Plan', 'Sheet1!A3 value': 'Plan!' },
+        live: { 'Sheet1!A1 shown': 'Plan' },
+      },
     ],
   },
   {
@@ -142,7 +191,18 @@ export const cellWorkbooks: readonly Specimen[] = [
     program: 'Excel',
     make: () =>
       workbook([
-        { edit: 'setCells', at: 'Sheet1!A1', values: [[1, 1, 1], [2, 2, 2], [3, 3, 3], [4, 4, 4], [5, 5, 5], ['=SUM(A1:A5)', '=SUBTOTAL(109,B1:B5)', '=SUBTOTAL(9,C1:C5)']] },
+        {
+          edit: 'setCells',
+          at: 'Sheet1!A1',
+          values: [
+            [1, 1, 1],
+            [2, 2, 2],
+            [3, 3, 3],
+            [4, 4, 4],
+            [5, 5, 5],
+            ['=SUM(A1:A5)', '=SUBTOTAL(109,B1:B5)', '=SUBTOTAL(9,C1:C5)'],
+          ],
+        },
         { edit: 'setHidden', rows: 'Sheet1!2:2', hidden: true },
         { edit: 'setGroup', rows: 'Sheet1!3:4', level: 1, closed: false },
         { edit: 'setGroup', rows: 'Sheet1!4:4', level: 2, closed: false },

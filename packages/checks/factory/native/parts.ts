@@ -26,6 +26,7 @@ export function every(element: PlainElement | undefined, name: string): readonly
 }
 export const words = (element: PlainElement | undefined): string =>
   (element?.children ?? []).map((one) => (typeof one === 'string' ? one : words(one))).join('')
+export const textOr = <T>(text: string, otherwise: T): string | T => (text === '' ? otherwise : text)
 export const flag = (value: string | undefined): boolean => value === '1' || value === 'true' || value === 'on'
 export const setting = (element: PlainElement | undefined): boolean =>
   element !== undefined && !['0', 'false', 'off', 'none'].includes(attribute(element, 'val') ?? '1')

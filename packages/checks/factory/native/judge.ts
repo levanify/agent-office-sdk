@@ -1,3 +1,4 @@
+import type { Outcome } from './drive.ts'
 import { factsIn } from './facts.ts'
 import type { Facts, Scalar } from './parts.ts'
 import { type Claim, reopened, type Specimen } from './specimen.ts'
@@ -12,6 +13,16 @@ export interface Compared {
   readonly actual: Scalar
 }
 export const same = ({ expected, actual }: Pick<Compared, 'expected' | 'actual'>): boolean => expected === actual
+
+export function caught(
+  trap: NonNullable<Specimen['trap']>,
+  outcome: Outcome['kind'],
+  rows: readonly Compared[],
+): boolean {
+  if (trap === 'damaged file') return outcome === 'refused' || outcome === 'dialog'
+  if (outcome !== 'saved' || rows.length === 0) return false
+  return trap === 'false saved result' ? rows.every(same) : !rows.some(same)
+}
 
 const readAs = (expected: Scalar, said: string | undefined): Scalar =>
   said === undefined
@@ -46,10 +57,7 @@ function onPaper(key: string, pages: readonly string[]): Scalar {
   if (page === undefined || words === undefined) throw new Error('Nothing on paper is called ' + key)
   return (pages[Number(page) - 1] ?? '').replace(/\s+/g, ' ').includes(words)
 }
-export function byOffice(
-  specimen: Specimen,
-  { saved, live, pages }: Seen,
-): readonly Compared[] {
+export function byOffice(specimen: Specimen, { saved, live, pages }: Seen): readonly Compared[] {
   const read = factsIn[specimen.program],
     office = read(saved),
     ours = read(reopened(specimen.program, saved))

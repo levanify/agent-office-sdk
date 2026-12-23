@@ -1,5 +1,19 @@
 import type { PlainElement } from '../../src/engines/plain-xml.ts'
-import { attribute, child, children, colourOf, elements, every, local, type Noted, numberOf, type Package, setting, words } from './parts.ts'
+import {
+  attribute,
+  child,
+  children,
+  colourOf,
+  elements,
+  every,
+  local,
+  type Noted,
+  numberOf,
+  type Package,
+  setting,
+  words,
+  textOr,
+} from './parts.ts'
 
 const pointsIn = (cache: PlainElement | undefined): string =>
   children(cache, 'pt')
@@ -7,16 +21,16 @@ const pointsIn = (cache: PlainElement | undefined): string =>
     .join('; ')
 const sourceIn = (element: PlainElement | undefined): PlainElement | undefined => elements(element)[0]
 const cacheIn = (source: PlainElement | undefined): PlainElement | undefined =>
-  elements(source).find((one) => /Cache$/.test(local(one.name))) ??
-  (/Lit$/.test(local(source?.name ?? '')) ? source : undefined)
+  elements(source).find((one) => local(one.name).endsWith('Cache')) ??
+  (local(source?.name ?? '').endsWith('Lit') ? source : undefined)
 const value = (element: PlainElement | undefined, ...path: readonly string[]): string | undefined =>
   attribute(child(element, ...path), 'val')
 
 function series(noted: Noted, place: string, one: PlainElement): void {
   const name = child(one, 'tx'),
     reference = child(name, 'strRef')
-  noted.say(place + ' name', words(child(reference, 'strCache', 'pt', 'v')) || words(child(name, 'v')))
-  noted.say(place + ' name from', words(child(reference, 'f')) || undefined)
+  noted.say(place + ' name', textOr(words(child(reference, 'strCache', 'pt', 'v')), words(child(name, 'v'))))
+  noted.say(place + ' name from', textOr(words(child(reference, 'f')), undefined))
   for (const [part, says] of [
     ['cat', 'labels'],
     ['val', 'values'],
@@ -26,7 +40,7 @@ function series(noted: Noted, place: string, one: PlainElement): void {
   ] as const) {
     const source = sourceIn(child(one, part))
     if (source === undefined) continue
-    noted.say(place + ' ' + says + ' from', words(child(source, 'f')) || undefined)
+    noted.say(place + ' ' + says + ' from', textOr(words(child(source, 'f')), undefined))
     noted.say(place + ' ' + says, pointsIn(cacheIn(source)))
   }
   const look = child(one, 'spPr')
@@ -35,7 +49,7 @@ function series(noted: Noted, place: string, one: PlainElement): void {
   for (const point of children(one, 'dPt'))
     noted.say(place + ' point ' + value(point, 'idx') + ' fill', colourOf(child(point, 'spPr', 'solidFill')))
   for (const label of children(child(one, 'dLbls'), 'dLbl'))
-    noted.say(place + ' label ' + value(label, 'idx'), every(label, 't').map(words).join('') || 'shown')
+    noted.say(place + ' label ' + value(label, 'idx'), textOr(every(label, 't').map(words).join(''), 'shown'))
   noted.say(place + ' labels show value', child(one, 'dLbls', 'showVal') && setting(child(one, 'dLbls', 'showVal')))
   noted.say(place + ' trend', value(one, 'trendline', 'trendlineType'))
 }
@@ -50,16 +64,22 @@ function axis(noted: Noted, place: string, one: PlainElement): void {
   noted.say(place + ' format', attribute(child(one, 'numFmt'), 'formatCode'))
   noted.say(place + ' crosses', value(one, 'crosses') ?? value(one, 'crossesAt'))
   noted.say(place + ' units', value(one, 'dispUnits', 'builtInUnit'))
-  noted.say(place + ' title', every(child(one, 'title'), 't').map(words).join('') || undefined)
+  noted.say(place + ' title', textOr(every(child(one, 'title'), 't').map(words).join(''), undefined))
 }
 export function chartFacts(noted: Noted, file: Package, path: string, place: string): void {
   const chart = child(file.xml(path), 'chart'),
     area = child(chart, 'plotArea'),
-    groups = elements(area).filter((one) => /Chart$/.test(local(one.name))),
+    groups = elements(area).filter((one) => local(one.name).endsWith('Chart')),
     axes = elements(area).filter((one) => /^(cat|val|date|ser)Ax$/.test(local(one.name)))
   noted.say(place + ' kinds', groups.map((one) => local(one.name)).join(' '))
-  noted.say(place + ' title', every(child(chart, 'title'), 't').map(words).join('') || (child(chart, 'title') === undefined ? 'none' : 'automatic'))
-  noted.say(place + ' title from', words(child(chart, 'title', 'tx', 'strRef', 'f')) || undefined)
+  noted.say(
+    place + ' title',
+    textOr(
+      every(child(chart, 'title'), 't').map(words).join(''),
+      child(chart, 'title') === undefined ? 'none' : 'automatic',
+    ),
+  )
+  noted.say(place + ' title from', textOr(words(child(chart, 'title', 'tx', 'strRef', 'f')), undefined))
   noted.say(place + ' no title', setting(child(chart, 'autoTitleDeleted')))
   noted.say(place + ' legend', value(chart, 'legend', 'legendPos') ?? 'none')
   noted.say(place + ' table', child(area, 'dTable') !== undefined)
@@ -72,7 +92,12 @@ export function chartFacts(noted: Noted, file: Package, path: string, place: str
     noted.say(its + ' kind', local(group.name))
     noted.say(its + ' direction', value(group, 'barDir'))
     noted.say(its + ' grouping', value(group, 'grouping'))
-    noted.say(its + ' axis', children(group, 'axId').map((id) => axes.findIndex((ax) => value(ax, 'axId') === attribute(id, 'val')) + 1).join(' '))
+    noted.say(
+      its + ' axis',
+      children(group, 'axId')
+        .map((id) => axes.findIndex((ax) => value(ax, 'axId') === attribute(id, 'val')) + 1)
+        .join(' '),
+    )
     series(noted, its, one)
   }
   for (const [n, one] of axes.entries()) axis(noted, place + ' axis ' + (n + 1), one)

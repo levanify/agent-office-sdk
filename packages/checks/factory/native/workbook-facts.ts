@@ -1,13 +1,28 @@
 import type { PlainElement } from '../../src/engines/plain-xml.ts'
 import { chartFacts } from './chart-facts.ts'
-import { attribute, child, children, elements, every, type Facts, flag, local, Noted, numberOf, Package, words } from './parts.ts'
+import {
+  attribute,
+  child,
+  children,
+  elements,
+  every,
+  type Facts,
+  flag,
+  local,
+  Noted,
+  numberOf,
+  Package,
+  words,
+  textOr,
+} from './parts.ts'
 import { cellColour, Styles } from './style-facts.ts'
 
 const richText = (one: PlainElement | undefined): string => {
   const runs = children(one, 'r')
   return runs.length === 0 ? words(child(one, 't')) : runs.map((run) => words(child(run, 't'))).join('')
 }
-const columnName = (n: number): string => (n < 1 ? '' : columnName(Math.floor((n - 1) / 26)) + String.fromCharCode(65 + ((n - 1) % 26)))
+const columnName = (n: number): string =>
+  n < 1 ? '' : columnName(Math.floor((n - 1) / 26)) + String.fromCharCode(65 + ((n - 1) % 26))
 
 interface Place {
   readonly file: Package
@@ -36,9 +51,17 @@ function cells(noted: Noted, { sheet, name }: Place, shared: readonly string[], 
       if (kind === 'inlineStr') noted.say(place + ' value', richText(child(cell, 'is')))
       else if (raw !== undefined) {
         const text = words(raw)
-        noted.say(place + ' value', kind === 's' ? shared[Number(text)] : kind === 'b' ? text === '1' : kind === 'n' ? Number(text) : text)
+        noted.say(
+          place + ' value',
+          kind === 's' ? shared[Number(text)] : kind === 'b' ? text === '1' : kind === 'n' ? Number(text) : text,
+        )
       }
-      noted.say(place + ' kind', raw === undefined && kind !== 'inlineStr' ? 'empty' : { n: 'number', b: 'boolean', e: 'error' }[kind] ?? 'text')
+      noted.say(
+        place + ' kind',
+        raw === undefined && kind !== 'inlineStr'
+          ? 'empty'
+          : ({ n: 'number', b: 'boolean', e: 'error' }[kind] ?? 'text'),
+      )
       styles.say(noted, place, attribute(cell, 's'))
     }
   }
@@ -73,19 +96,39 @@ function print(noted: Noted, { sheet, name }: Place): void {
   noted.say(name + ' pages wide', fit ? (numberOf(attribute(page, 'fitToWidth')) ?? 1) : 'as many as needed')
   noted.say(name + ' pages tall', fit ? (numberOf(attribute(page, 'fitToHeight')) ?? 1) : 'as many as needed')
   noted.say(name + ' scale', numberOf(attribute(page, 'scale')))
-  noted.say(name + ' header', words(child(marks, 'oddHeader')) || undefined)
-  noted.say(name + ' footer', words(child(marks, 'oddFooter')) || undefined)
-  noted.say(name + ' row breaks', children(child(sheet, 'rowBreaks'), 'brk').map((one) => attribute(one, 'id')).join(' ') || undefined)
+  noted.say(name + ' header', textOr(words(child(marks, 'oddHeader')), undefined))
+  noted.say(name + ' footer', textOr(words(child(marks, 'oddFooter')), undefined))
+  noted.say(
+    name + ' row breaks',
+    textOr(
+      children(child(sheet, 'rowBreaks'), 'brk')
+        .map((one) => attribute(one, 'id'))
+        .join(' '),
+      undefined,
+    ),
+  )
 }
 function rules(noted: Noted, { sheet, name }: Place, styles: Styles): void {
-  noted.say(name + ' merged', children(child(sheet, 'mergeCells'), 'mergeCell').map((one) => attribute(one, 'ref') ?? '').sort().join(' ') || 'none')
+  noted.say(
+    name + ' merged',
+    textOr(
+      children(child(sheet, 'mergeCells'), 'mergeCell')
+        .map((one) => attribute(one, 'ref') ?? '')
+        .sort()
+        .join(' '),
+      'none',
+    ),
+  )
   for (const one of every(child(sheet, 'dataValidations'), 'dataValidation')) {
     const its = name + '!' + attribute(one, 'sqref') + ' input'
     noted.say(its + ' kind', attribute(one, 'type') ?? 'any')
     noted.say(its + ' test', attribute(one, 'operator') ?? 'between')
     noted.say(its + ' first', words(child(one, 'formula1')))
-    noted.say(its + ' second', words(child(one, 'formula2')) || undefined)
-    noted.say(its + ' when wrong', flag(attribute(one, 'showErrorMessage')) ? (attribute(one, 'errorStyle') ?? 'stop') : 'nothing')
+    noted.say(its + ' second', textOr(words(child(one, 'formula2')), undefined))
+    noted.say(
+      its + ' when wrong',
+      flag(attribute(one, 'showErrorMessage')) ? (attribute(one, 'errorStyle') ?? 'stop') : 'nothing',
+    )
     noted.say(its + ' text', attribute(one, 'error'))
   }
   for (const format of children(sheet, 'conditionalFormatting'))
@@ -93,13 +136,16 @@ function rules(noted: Noted, { sheet, name }: Place, styles: Styles): void {
       const its = name + '!' + attribute(format, 'sqref') + ' condition ' + attribute(one, 'priority')
       noted.say(its + ' kind', attribute(one, 'type'))
       noted.say(its + ' test', attribute(one, 'operator'))
-      noted.say(its + ' formula', children(one, 'formula').map(words).join(' and ') || undefined)
+      noted.say(its + ' formula', textOr(children(one, 'formula').map(words).join(' and '), undefined))
       noted.say(its + ' stops', flag(attribute(one, 'stopIfTrue')))
-      noted.say(its + ' look', styles.difference(attribute(one, 'dxfId')) || undefined)
+      noted.say(its + ' look', textOr(styles.difference(attribute(one, 'dxfId')), undefined))
     }
   const guard = child(sheet, 'sheetProtection')
   noted.say(name + ' protected', flag(attribute(guard, 'sheet')))
-  noted.say(name + ' password', guard !== undefined && (attribute(guard, 'hashValue') ?? attribute(guard, 'password')) !== undefined)
+  noted.say(
+    name + ' password',
+    guard !== undefined && (attribute(guard, 'hashValue') ?? attribute(guard, 'password')) !== undefined,
+  )
   noted.say(name + ' may format cells', guard !== undefined && attribute(guard, 'formatCells') === '0')
   noted.say(name + ' may insert rows', guard !== undefined && attribute(guard, 'insertRows') === '0')
   filter(noted, name, child(sheet, 'autoFilter'))
@@ -108,18 +154,25 @@ function filter(noted: Noted, place: string, one: PlainElement | undefined): voi
   noted.say(place + ' filter', attribute(one, 'ref'))
   for (const column of children(one, 'filterColumn')) {
     const values = every(column, 'filter').map((its) => attribute(its, 'val') ?? ''),
-      tests = every(column, 'customFilter').map((its) => (attribute(its, 'operator') ?? 'equal') + ' ' + attribute(its, 'val'))
+      tests = every(column, 'customFilter').map(
+        (its) => (attribute(its, 'operator') ?? 'equal') + ' ' + attribute(its, 'val'),
+      )
     noted.say(place + ' filter column ' + (Number(attribute(column, 'colId')) + 1), [...values, ...tests].join(' or '))
   }
 }
 function attached(noted: Noted, { file, path, sheet, name }: Place): void {
   for (const one of children(child(sheet, 'hyperlinks'), 'hyperlink'))
-    noted.say(name + '!' + attribute(one, 'ref') + ' link', file.target(path, attribute(one, 'id')) ?? '#' + attribute(one, 'location'))
+    noted.say(
+      name + '!' + attribute(one, 'ref') + ' link',
+      file.target(path, attribute(one, 'id')) ?? '#' + attribute(one, 'location'),
+    )
   for (const part of file.linked(path, 'comments'))
-    for (const one of every(file.xml(part), 'comment')) noted.say(name + '!' + attribute(one, 'ref') + ' note', richText(child(one, 'text')))
+    for (const one of every(file.xml(part), 'comment'))
+      noted.say(name + '!' + attribute(one, 'ref') + ' note', richText(child(one, 'text')))
   for (const part of file.linked(path, 'threadedComment'))
     for (const one of every(file.xml(part), 'threadedComment'))
-      if (attribute(one, 'parentId') === undefined) noted.say(name + '!' + attribute(one, 'ref') + ' comment', words(child(one, 'text')))
+      if (attribute(one, 'parentId') === undefined)
+        noted.say(name + '!' + attribute(one, 'ref') + ' comment', words(child(one, 'text')))
       else noted.say(name + '!' + attribute(one, 'ref') + ' reply', words(child(one, 'text')))
   for (const part of file.linked(path, 'table')) {
     const table = file.xml(part),
@@ -130,14 +183,20 @@ function attached(noted: Noted, { file, path, sheet, name }: Place): void {
     const all = children(child(table, 'tableColumns'), 'tableColumn')
     noted.say(its + ' columns', all.map((one) => attribute(one, 'name')).join(' | '))
     for (const one of all) {
-      noted.say(its + '[' + attribute(one, 'name') + '] formula', words(child(one, 'calculatedColumnFormula')) || undefined)
+      noted.say(
+        its + '[' + attribute(one, 'name') + '] formula',
+        textOr(words(child(one, 'calculatedColumnFormula')), undefined),
+      )
       noted.say(its + '[' + attribute(one, 'name') + '] total', attribute(one, 'totalsRowFunction'))
     }
     filter(noted, its, child(table, 'autoFilter'))
   }
   for (const group of every(sheet, 'sparklineGroup'))
     for (const one of every(group, 'sparkline'))
-      noted.say(name + '!' + words(child(one, 'sqref')) + ' sparkline', (attribute(group, 'type') ?? 'line') + ' of ' + words(child(one, 'f')))
+      noted.say(
+        name + '!' + words(child(one, 'sqref')) + ' sparkline',
+        (attribute(group, 'type') ?? 'line') + ' of ' + words(child(one, 'f')),
+      )
 }
 function drawn(noted: Noted, { file, path, name }: Place): void {
   let charts = 0
@@ -147,11 +206,12 @@ function drawn(noted: Noted, { file, path, name }: Place): void {
         its = name + '/' + attribute(known, 'name'),
         from = child(anchor, 'from'),
         to = child(anchor, 'to'),
-        corner = (at: PlainElement | undefined): string => columnName(Number(words(child(at, 'col'))) + 1) + (Number(words(child(at, 'row'))) + 1)
+        corner = (at: PlainElement | undefined): string =>
+          columnName(Number(words(child(at, 'col'))) + 1) + (Number(words(child(at, 'row'))) + 1)
       noted.say(its + ' from', from === undefined ? undefined : corner(from))
       noted.say(its + ' to', to === undefined ? undefined : corner(to))
       noted.say(its + ' kind', attribute(every(anchor, 'prstGeom')[0], 'prst'))
-      noted.say(its + ' text', every(anchor, 't').map(words).join('') || undefined)
+      noted.say(its + ' text', textOr(every(anchor, 't').map(words).join(''), undefined))
       for (const one of every(anchor, 'chart')) {
         const target = file.target(part, attribute(one, 'id'))
         if (target !== undefined) chartFacts(noted, file, target, name + ' chart ' + ++charts)

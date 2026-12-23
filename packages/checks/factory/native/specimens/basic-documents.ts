@@ -12,7 +12,16 @@ export const basicDocuments: readonly Specimen[] = [
           blocks: [
             { paragraph: 'Harbour review', named: 'Heading 1' },
             { paragraph: 'The harbour opened in 1912.' },
-            { table: { content: [['Berth', 'Length'], ['North', '120']], headingRows: 1, totalRow: false } },
+            {
+              table: {
+                content: [
+                  ['Berth', 'Length'],
+                  ['North', '120'],
+                ],
+                headingRows: 1,
+                totalRow: false,
+              },
+            },
           ],
         },
       ]),
@@ -20,7 +29,13 @@ export const basicDocuments: readonly Specimen[] = [
       {
         line: 'W03',
         did: 'a table with a heading row is added',
-        file: { 'table 1 rows': 2, 'table 1 columns': 2, 'table 1 heading rows': 1, 'table 1 A2 text': 'North', 'table 1 B2 text': '120' },
+        file: {
+          'table 1 rows': 2,
+          'table 1 columns': 2,
+          'table 1 heading rows': 1,
+          'table 1 A2 text': 'North',
+          'table 1 B2 text': '120',
+        },
       },
     ],
   },

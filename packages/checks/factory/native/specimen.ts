@@ -18,7 +18,7 @@ export interface Specimen {
   readonly program: Program
   readonly make: () => Uint8Array
   readonly claims: readonly Claim[]
-  readonly broken?: true
+  readonly trap?: 'damaged file' | 'wrong expectation' | 'false saved result'
 }
 export class Unmade extends Error {
   readonly refusal: Refusal
@@ -73,4 +73,6 @@ export function reopened(program: Program, bytes: Uint8Array): Uint8Array {
   }
 }
 export const shownIn = (specimen: Specimen): readonly string[] =>
-  specimen.claims.flatMap((claim) => Object.keys(claim.live ?? {}).flatMap((key) => (key.endsWith(' shown') ? [key.slice(0, -6)] : [])))
+  specimen.claims.flatMap((claim) =>
+    Object.keys(claim.live ?? {}).flatMap((key) => (key.endsWith(' shown') ? [key.slice(0, -6)] : [])),
+  )

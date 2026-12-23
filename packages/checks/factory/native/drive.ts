@@ -89,12 +89,17 @@ export async function capture(desk: Desk, { program, papers, asked, limit, patie
     await desk.pause(250)
   }
 }
-function after(desk: Desk, program: Program, papers: Papers, ended: Ended): Outcome {
+export function closeOwn(desk: Desk, program: Program, papers: Papers): void {
   const mine = [papers.source, papers.saved, papers.printed].map((path) => basename(path))
   for (const name of desk.openNames(program)) if (mine.includes(name)) desk.close(program, name)
+}
+function after(desk: Desk, program: Program, papers: Papers, ended: Ended): Outcome {
+  closeOwn(desk, program, papers)
   if (ended.code !== 0) return { kind: 'refused', says: ended.says.trim() }
   const live = readRecords(ended.out)
-  return live['opened as'] === undefined ? { kind: 'refused', says: 'It answered without opening the file' } : { kind: 'saved', live }
+  return live['opened as'] === undefined
+    ? { kind: 'refused', says: 'It answered without opening the file' }
+    : { kind: 'saved', live }
 }
 export const mayGoOn = (outcome: Outcome): boolean => outcome.kind === 'saved' || outcome.kind === 'refused'
 export const says = (program: Program, outcome: Outcome): string => {

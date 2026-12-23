@@ -1,6 +1,20 @@
 import type { PlainElement } from '../../src/engines/plain-xml.ts'
 import { chartFacts } from './chart-facts.ts'
-import { attribute, child, children, elements, every, type Facts, local, Noted, numberOf, Package, setting, words } from './parts.ts'
+import {
+  attribute,
+  child,
+  children,
+  elements,
+  every,
+  type Facts,
+  local,
+  Noted,
+  numberOf,
+  Package,
+  setting,
+  words,
+  textOr,
+} from './parts.ts'
 
 const twips = (text: string | undefined): number | undefined => {
   const value = numberOf(text)
@@ -13,7 +27,8 @@ export function written(one: PlainElement): string {
       if (name === 't') return words(its)
       if (name === 'tab') return local(one.name) === 'r' ? '\t' : ''
       if (name === 'br') return '\n'
-      if (['del', 'moveFrom', 'pPr', 'rPr', 'instrText', 'drawing', 'pict', 'AlternateContent'].includes(name)) return ''
+      if (['del', 'moveFrom', 'pPr', 'rPr', 'instrText', 'drawing', 'pict', 'AlternateContent'].includes(name))
+        return ''
       return written(its)
     })
     .join('')
@@ -33,19 +48,36 @@ class Story {
     noted.say(place + ' text', written(one))
     noted.say(place + ' style', style === undefined ? 'Normal' : (this.#styles.get(style) ?? style))
     noted.say(place + ' align', attribute(child(look, 'jc'), 'val') ?? 'start')
-    for (const [name, says] of [['keepNext', 'with next'], ['keepLines', 'lines together'], ['pageBreakBefore', 'on a new page']] as const)
+    for (const [name, says] of [
+      ['keepNext', 'with next'],
+      ['keepLines', 'lines together'],
+      ['pageBreakBefore', 'on a new page'],
+    ] as const)
       noted.say(place + ' ' + says, child(look, name) === undefined ? undefined : setting(child(look, name)))
     noted.say(place + ' space after', twips(attribute(child(look, 'spacing'), 'after')))
     noted.say(place + ' list level', numberOf(attribute(child(look, 'numPr', 'ilvl'), 'val')))
-    noted.say(place + ' in a list', child(look, 'numPr', 'numId') === undefined ? undefined : attribute(child(look, 'numPr', 'numId'), 'val') !== '0')
+    noted.say(
+      place + ' in a list',
+      child(look, 'numPr', 'numId') === undefined ? undefined : attribute(child(look, 'numPr', 'numId'), 'val') !== '0',
+    )
     const run = every(one, 'r').find((its) => child(its, 't') !== undefined),
       face = child(run, 'rPr')
     noted.say(place + ' bold', setting(child(face, 'b')))
     noted.say(place + ' italic', setting(child(face, 'i')))
-    noted.say(place + ' size', numberOf(attribute(child(face, 'sz'), 'val')) === undefined ? undefined : Number(attribute(child(face, 'sz'), 'val')) / 2)
+    noted.say(
+      place + ' size',
+      numberOf(attribute(child(face, 'sz'), 'val')) === undefined
+        ? undefined
+        : Number(attribute(child(face, 'sz'), 'val')) / 2,
+    )
     noted.say(place + ' colour', attribute(child(face, 'color'), 'val'))
     const link = every(one, 'hyperlink')[0]
-    noted.say(place + ' link', link === undefined ? undefined : (this.#file.target(this.#path, attribute(link, 'id')) ?? '#' + attribute(link, 'anchor')))
+    noted.say(
+      place + ' link',
+      link === undefined
+        ? undefined
+        : (this.#file.target(this.#path, attribute(link, 'id')) ?? '#' + attribute(link, 'anchor')),
+    )
   }
   table(noted: Noted, place: string, one: PlainElement): void {
     const rows = children(one, 'tr')
@@ -74,7 +106,8 @@ function section(noted: Noted, file: Package, main: string, place: string, one: 
   noted.say(place + ' width', twips(attribute(size, 'w')))
   noted.say(place + ' height', twips(attribute(size, 'h')))
   noted.say(place + ' direction', attribute(size, 'orient') ?? 'portrait')
-  for (const side of ['left', 'right', 'top', 'bottom']) noted.say(place + ' ' + side + ' margin', twips(attribute(margins, side)))
+  for (const side of ['left', 'right', 'top', 'bottom'])
+    noted.say(place + ' ' + side + ' margin', twips(attribute(margins, side)))
   noted.say(place + ' first page differs', setting(child(one, 'titlePg')))
   noted.say(place + ' begins', attribute(child(one, 'type'), 'val') ?? 'nextPage')
   noted.say(place + ' number look', attribute(child(one, 'pgNumType'), 'fmt') ?? 'decimal')
@@ -82,7 +115,10 @@ function section(noted: Noted, file: Package, main: string, place: string, one: 
   for (const kind of ['header', 'footer'])
     for (const reference of children(one, kind + 'Reference')) {
       const path = file.target(main, attribute(reference, 'id'))
-      noted.say(place + ' ' + kind + ' ' + (attribute(reference, 'type') ?? 'default'), path === undefined ? undefined : every(file.xml(path), 'p').map(written).join('\n'))
+      noted.say(
+        place + ' ' + kind + ' ' + (attribute(reference, 'type') ?? 'default'),
+        path === undefined ? undefined : every(file.xml(path), 'p').map(written).join('\n'),
+      )
     }
 }
 export function documentFacts(bytes: Uint8Array): Facts {
@@ -90,7 +126,12 @@ export function documentFacts(bytes: Uint8Array): Facts {
     noted = new Noted(),
     main = file.main(),
     body = child(file.xml(main), 'body'),
-    styles = new Map(children(file.xml(file.linked(main, 'styles')[0] ?? ''), 'style').map((one) => [attribute(one, 'styleId') ?? '', attribute(child(one, 'name'), 'val') ?? '']))
+    styles = new Map(
+      children(file.xml(file.linked(main, 'styles')[0] ?? ''), 'style').map((one) => [
+        attribute(one, 'styleId') ?? '',
+        attribute(child(one, 'name'), 'val') ?? '',
+      ]),
+    )
   const story = new Story(file, main, styles)
   let [paragraphs, tables, sections] = [0, 0, 0]
   for (const one of inOrder(body)) {
@@ -102,21 +143,69 @@ export function documentFacts(bytes: Uint8Array): Facts {
   noted.say('paragraphs', paragraphs)
   noted.say('tables', tables)
   noted.say('sections', sections)
-  noted.say('odd and even pages differ', setting(child(file.xml(file.linked(main, 'settings')[0] ?? ''), 'evenAndOddHeaders')))
-  for (const [kind, one] of [['footnote', 'footnotes'], ['endnote', 'endnotes']] as const) {
-    const notes = children(file.xml(file.linked(main, one)[0] ?? ''), kind).filter((note) => attribute(note, 'type') === undefined)
+  noted.say(
+    'odd and even pages differ',
+    setting(child(file.xml(file.linked(main, 'settings')[0] ?? ''), 'evenAndOddHeaders')),
+  )
+  for (const [kind, one] of [
+    ['footnote', 'footnotes'],
+    ['endnote', 'endnotes'],
+  ] as const) {
+    const notes = children(file.xml(file.linked(main, one)[0] ?? ''), kind).filter(
+      (note) => attribute(note, 'type') === undefined,
+    )
     noted.say(one, notes.length)
-    for (const [n, note] of notes.entries()) noted.say(kind + ' ' + (n + 1) + ' text', children(note, 'p').map(written).join('\n').trim())
+    for (const [n, note] of notes.entries())
+      noted.say(kind + ' ' + (n + 1) + ' text', children(note, 'p').map(written).join('\n').trim())
   }
-  for (const [name, says] of [['ins', 'insertions'], ['del', 'deletions'], ['moveFrom', 'moves away'], ['moveTo', 'moves here'], ['rPrChange', 'format changes']] as const) {
-    const all = every(body, name).filter((one) => attribute(one, 'author') !== undefined && (name === 'rPrChange' || every(one, 'r').length > 0))
+  for (const [name, says] of [
+    ['ins', 'insertions'],
+    ['del', 'deletions'],
+    ['moveFrom', 'moves away'],
+    ['moveTo', 'moves here'],
+    ['rPrChange', 'format changes'],
+  ] as const) {
+    const all = every(body, name).filter(
+      (one) => attribute(one, 'author') !== undefined && (name === 'rPrChange' || every(one, 'r').length > 0),
+    )
     noted.say(says, all.length)
-    noted.say(says + ' by', [...new Set(all.map((one) => attribute(one, 'author') ?? ''))].sort().join(' | ') || undefined)
+    noted.say(
+      says + ' by',
+      textOr([...new Set(all.map((one) => attribute(one, 'author') ?? ''))].sort().join(' | '), undefined),
+    )
   }
-  const codes = [...every(body, 'fldSimple').map((one) => attribute(one, 'instr') ?? ''), ...every(body, 'instrText').map(words)].map((one) => one.trim()).filter(Boolean)
-  noted.say('fields', codes.map((one) => one.split(/\s+/)[0]).sort().join(' ') || 'none')
-  noted.say('bookmarks', every(body, 'bookmarkStart').map((one) => attribute(one, 'name') ?? '').filter((one) => !one.startsWith('_')).sort().join(' ') || 'none')
-  for (const [n, one] of file.linked(main, 'comments').flatMap((path) => children(file.xml(path), 'comment')).entries()) noted.say('comment ' + (n + 1) + ' text', children(one, 'p').map(written).join('\n'))
+  const codes = [
+    ...every(body, 'fldSimple').map((one) => attribute(one, 'instr') ?? ''),
+    ...every(body, 'instrText').map(words),
+  ]
+    .map((one) => one.trim())
+    .filter(Boolean)
+  noted.say(
+    'fields',
+    textOr(
+      codes
+        .map((one) => one.split(/\s+/)[0] ?? '')
+        .sort()
+        .join(' '),
+      'none',
+    ),
+  )
+  noted.say(
+    'bookmarks',
+    textOr(
+      every(body, 'bookmarkStart')
+        .map((one) => attribute(one, 'name') ?? '')
+        .filter((one) => !one.startsWith('_'))
+        .sort()
+        .join(' '),
+      'none',
+    ),
+  )
+  for (const [n, one] of file
+    .linked(main, 'comments')
+    .flatMap((path) => children(file.xml(path), 'comment'))
+    .entries())
+    noted.say('comment ' + (n + 1) + ' text', children(one, 'p').map(written).join('\n'))
   noted.say('pictures', every(body, 'pic').length)
   let charts = 0
   for (const one of every(body, 'chart')) {
