@@ -137,6 +137,19 @@ on run argv
             end if
           end try
         end repeat
+        set factPlace to "Slide " & eachS
+        set slideMove to slide show transition of slide eachS of myDeck
+        set end of allFacts to my said(factPlace & " transition", entry effect of slideMove)
+        if advance on time of slideMove then set end of allFacts to my said(factPlace & " goes on after", advance time of slideMove)
+        set effectCount to count of effects of main sequence of timeline of slide eachS of myDeck
+        set end of allFacts to my said(factPlace & " effects", effectCount)
+        repeat with eachN from 1 to effectCount
+          set factPlace to "Slide " & eachS & " effect " & eachN
+          set end of allFacts to my said(factPlace & " shape", name of shape of effect eachN of main sequence of timeline of slide eachS of myDeck)
+          set end of allFacts to my said(factPlace & " kind", animation effect type of effect eachN of main sequence of timeline of slide eachS of myDeck)
+          set end of allFacts to my said(factPlace & " leaves", exit animation of effect eachN of main sequence of timeline of slide eachS of myDeck)
+          set end of allFacts to my said(factPlace & " lasts", round (1000 * (duration of timing of effect eachN of main sequence of timeline of slide eachS of myDeck)))
+        end repeat
       end repeat
       save myDeck in (POSIX file copyPath) as save as Open XML presentation
       save presentation (my nameOf(copyPath)) in (POSIX file paperPath) as save as PDF
