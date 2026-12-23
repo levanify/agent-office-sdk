@@ -161,9 +161,7 @@ export function oldFile({ slides, master = [], link, film = false, password = fa
       : [
           holding(1_033, [
             record(1_034, [long(1)]),
-            ...(link === undefined
-              ? []
-              : [holding(4_055, [record(4_051, [long(1)]), record(4_026, [wide(link)], 1)])]),
+            ...(link === undefined ? [] : [holding(4_055, [record(4_051, [long(1)]), record(4_026, [wide(link)], 1)])]),
             ...(film ? [holding(4_102, [])] : []),
           ]),
         ]),

@@ -39,7 +39,12 @@ export interface OldPresentation {
   readonly otherText: readonly OldLevel[]
   readonly masters: ReadonlyMap<number, OldMaster>
   readonly slides: readonly OldSlide[]
-  readonly has: { readonly macros: boolean; readonly comments: boolean; readonly motion: boolean; readonly media: boolean }
+  readonly has: {
+    readonly macros: boolean
+    readonly comments: boolean
+    readonly motion: boolean
+    readonly media: boolean
+  }
 }
 const encrypted = 0xf3d1c4df,
   mostSlides = 10_000,
@@ -190,7 +195,11 @@ const olderStreams: readonly string[] = ['PP40', 'PowerPoint 4.0'],
   newerHalf = 'PP97_DUALSTORAGE/'
 function newestOf(all: ReadonlyMap<string, Uint8Array>): ReadonlyMap<string, Uint8Array> {
   return all.has(newerHalf + 'PowerPoint Document')
-    ? new Map([...all].flatMap(([name, bytes]) => (name.startsWith(newerHalf) ? [[name.slice(newerHalf.length), bytes]] : [])))
+    ? new Map(
+        [...all].flatMap(([name, bytes]) =>
+          name.startsWith(newerHalf) ? [[name.slice(newerHalf.length), bytes]] : [],
+        ),
+      )
     : all
 }
 export function oldPresentation(all: ReadonlyMap<string, Uint8Array>): OldPresentation {
