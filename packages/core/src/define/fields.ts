@@ -26,6 +26,7 @@ import { shapeInspection } from './shape-inspection.ts'
 import { picturePlacement } from './picture-placement.ts'
 import { forms, giving, taking, word } from './action.ts'
 import { kinds } from './file-formats.ts'
+export { kinds }
 
 export const id = z.string().max(200).describe('An ID we gave you. Do not take it apart')
 export const version = z.int().nonnegative()
