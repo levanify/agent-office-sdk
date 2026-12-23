@@ -17,7 +17,7 @@ Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [releas
 - Compare the eleven features with Office that the owner released without it: five kinds of pivot table, three uses of passwords, macros in a workbook, macros and controls in a deck, usage rights for a deck.
 - Open a locked presentation in PowerPoint, and a Word file that our server locked in Word.
 - Try Office for Windows.
-- Compare captions, live references and protected forms with Word again (DO-47, DO-48 and DO-54). Only their dialogs changed after the beta.
+- Compare captions, live references, the index of a document and protected forms with Word again (DO-47, DO-48, DO-50 and DO-54). Only their dialogs changed after the beta.
 - Try Windows, Safari, Firefox, touch, screen readers and real internet traffic.
 - Check in a PowerPoint slide show that a path starts after a click on another shape. PowerPoint's scripting on the Mac cannot read this.
 - Compare the 214 functions that have no call in the comparison with Excel.
