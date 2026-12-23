@@ -24,7 +24,7 @@ function kindOf(type, validators = []) {
   if (type.startsWith('HexBinary')) return 'h'
   if (type.startsWith('DateTime')) return 'd'
   const said = validators.flatMap((v) => v.Arguments ?? []).filter((a) => a.Name === 'Pattern').map((a) => a.Value)
-  for (const [look, kind] of patterns) if (said.length > 0 && said.every((s) => look.test(s))) return kind
+  for (const [look, kind] of patterns) if (said.length > 0 && said.every((s) => look.test(s))) return kind === 'g' && validators.some((v) => v.Name === 'NumberValidator' && v.UnionId !== undefined) ? 'g.n' : kind
   return 't'
 }
 const known = new Map()
@@ -35,7 +35,7 @@ for (const t of types.values()) {
   if (!wanted.has(full.slice(0, Math.max(0, full.indexOf(':'))))) continue
   const kinds = known.get(full) ?? new Map()
   known.set(full, kinds)
-  const add = (key, kind) => { kinds.set(key, (kinds.get(key) ?? new Set()).add(kind)) }
+  const add = (key, kind) => { kinds.set(key, new Set([...(kinds.get(key) ?? []), ...kind.split('.')])) }
   for (const a of attributesOf(t)) add(named(a.QName), kindOf(a.Type, a.Validators))
   if (t.IsLeafText) add('#', 't')
 }
