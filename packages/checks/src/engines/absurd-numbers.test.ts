@@ -26,7 +26,15 @@ it.each([
   'F03 reads and edits a document with %s five billion columns without making room for them [cap:DO-30]',
   (_, plain, absurd) => {
     const session = documents.create('Plan', host())
-    done(session.edit([{ edit: 'insertBlocks', where: 'end', blocks: [{ table: { content: [['Cost', 'Price']] } }] }]))
+    done(
+      session.edit([
+        {
+          edit: 'insertBlocks',
+          where: 'end',
+          blocks: [{ table: { headingRows: 0, totalRow: false, content: [['Cost', 'Price']] } }],
+        },
+      ]),
+    )
     const pack = OfficePackage.open(done(session.exportOffice()).bytes),
       path = 'word/document.xml',
       text = (pack.text(path) ?? '').replaceAll(/<w:(tc|tr)Pr>.*?<\/w:\1Pr>/g, '')
