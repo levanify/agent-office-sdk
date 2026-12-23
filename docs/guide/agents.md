@@ -1,5 +1,7 @@
 # Agents
 
+**Beta.** Spreadsheets, documents and slide decks work and are tested here, but not every feature has been compared with Microsoft Office. Keep the original of every file that matters. [What version 1 has](../release-1.md) lists the rest.
+
 An agent works in the same files as people. It has the rights of the person who gave it a key, and never more. Each change has its name on it. `undo` takes back what it did to the content of files and to folders. Changes to who has access are taken back with `share`, a choice in a review can be made anew until the merge, and what is in a draft is changed in the draft.
 
 There are two doors to the same actions:

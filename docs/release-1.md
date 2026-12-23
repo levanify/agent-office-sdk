@@ -1,8 +1,10 @@
 # Version 1: what is in it
 
-**This is a draft. Version 1 is not released.** There is no version number, tag or date for it yet. The facts come from the code, the tests and [status.md](status.md) as they stood on 23 December 2026. Other work on Sheets, Documents and Decks was still going on that day. Check every line again before a release.
+**This is a draft. Version 1 is not released.** It will be released as a beta. There is no version number, tag or date for it yet. The facts come from the code, the tests and [status.md](status.md) as they stood on 23 December 2026. Other work on Sheets, Documents and Decks was still going on that day. Check every line again before a release.
 
-Version 1 is **Sheets, Documents and Decks**. People and agents work on the same files. Boards, Contact tables and PDF editing come along as previews.
+**Beta.** Spreadsheets, documents and slide decks work and are tested here, but not every feature has been compared with Microsoft Office. Keep the original of every file that matters.
+
+Version 1 is **Sheets, Documents and Decks**. People and agents work on the same files. Boards, Contact tables, PDF editing and the Office add-ins come along as previews.
 
 "Works here" below means that it is built and has tests in this repository. It does not mean that Excel, Word or PowerPoint has confirmed the result. See [known limits](#known-limits).
 
@@ -63,8 +65,9 @@ Preview means you can use it now, but it may change without our compatibility pr
 | **Boards** | In the workspace a board has no comments panel, and it downloads only as PowerPoint slides |
 | **Contact tables** | In the workspace they have no comments panel. They open and download only as a `.records` file |
 | **PDF editing** | In our check of 401 ordinary PDFs, 342 opened, and none of those could be displayed, searched or edited, because compressed page content is not supported |
+| **Excel and PowerPoint add-ins** | They run only as a local development pane, and installing the package does not add them to Office |
 
-The previews are marked in the workspace, in what agents read, in `GET /v1/description` and in the packages `@office/board`, `@office/table` and `@office/pdf`. A server has them only if its owner turns them on.
+The previews are marked in the workspace, in what agents read, in `GET /v1/description` and in the packages `@office/board`, `@office/table`, `@office/pdf` and `@office/office-addins`. A server has Boards, Contact tables and PDF editing only if its owner turns them on.
 
 ## Still being built
 
