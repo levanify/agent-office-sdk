@@ -108,7 +108,7 @@ export function readXlsb(bytes: Uint8Array, title: string) {
     return found[0] === undefined ? undefined : contents(parts, found[0], name)
   }
   const notes = new Set([
-    'XLSB conversion keeps values, number formats and supported formulas. Other formatting, layout, objects and scripts are omitted.',
+    'XLSB conversion keeps values, number formats, row heights, column widths, groups and supported formulas. Other formatting, objects and scripts are omitted.',
   ])
   const { tabs, sheets, date1904, engine, entries } = directory(data, relations)
   const strings = shared(optional('sharedStrings'))

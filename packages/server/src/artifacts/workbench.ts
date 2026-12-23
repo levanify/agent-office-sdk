@@ -1,3 +1,4 @@
+import { mergeFiles } from './merge-files.ts'
 import { pdfFiles } from './pdf-files.ts'
 import { isRefusal, placeFrom, refuse, type Place, type Refusal, type Role } from '@office/core'
 import type { Cut, GridCell, PictureCutter, SeenPart } from '@office/draw'
@@ -67,6 +68,11 @@ export class Workbench {
     begin: ({ type, from, now }) => this.#begin(type, from, now),
     save: ({ of }) => this.#opened(of).save(),
     pdfFiles: (input) => pdfFiles(input, (paper) => this.#opened(paper).save()),
+    mergeFiles: (input) =>
+      mergeFiles(input, this.#shown(input.of), {
+        open: (snapshot) => this.#type(input.of.type).open(snapshot),
+        withCuts: (run) => this.#withCuts(run),
+      }),
     send: async ({ of, role, editingAs }) => {
       const file = this.#opened(of)
       return file.clientSnapshot?.(role) ?? this.#withCuts((cut) => file.snapshotFor(role, cut, of.title, editingAs))
@@ -134,21 +140,21 @@ export class Workbench {
       const bytes = withoutSignature(made.bytes)
       return { ...made, bytes, links: this.#opened(of).linksShown('viewer', how.place), faults: faultsOfFile(bytes) }
     },
-    pdf: async ({ of, place, role, slides }) => {
+    pdf: async ({ of, place, role, slides, now, made: at }) => {
       const shown = await this.#asSeenBy(of, role)
       if (shown.type === 'pdf' && place === undefined && mayChange(role))
         return { bytes: shown.save(), notExact: [], links: [] }
-      const pages = shown.pages(place, of.title, slides)
+      const pages = shown.pages(place, of.title, slides, now)
       if (isRefusal(pages)) return pages
-      const made = (await this.#painter?.pdf(pages, of.title)) ?? noPictures()
+      const made = (await this.#painter?.pdf(pages, of.title, at)) ?? noPictures()
       return isRefusal(made)
         ? made
         : { bytes: made.bytes, notExact: made.notExact, links: this.#opened(of).linksShown(role, place) }
     },
-    picture: async ({ of, place, index, role, image, slides }) => {
+    picture: async ({ of, place, index, role, image, slides, now }) => {
       const file = this.#opened(of),
         shown = await this.#asSeenBy(of, role),
-        pages = shown.pages(place, of.title, slides)
+        pages = shown.pages(place, of.title, slides, now)
       if (isRefusal(pages)) return pages
       if (slides !== undefined && image !== undefined) {
         const render = this.#painter?.still

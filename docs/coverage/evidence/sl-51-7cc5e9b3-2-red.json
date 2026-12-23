@@ -1,0 +1,11 @@
+{
+  "id": "SL-51",
+  "kind": "red",
+  "build": "7cc5e9b3999ccdac8176ae89dcf7daada6de5af8",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl51-red-b.xml ./packages/checks/src/server/coedit-clients.test.ts",
+  "fixture": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]",
+  "expected": "expect(received).toEqual(expected)\n\n  [\n    \"http\",\n    \"join\",\n-   [\n-     \"selecting\",\n-     1,\n-     1,\n-     \"Slide 1/One\",\n-     [],\n-   ],\n+   \"unsupported\",\n  ]\n\n- Expected  - 7\n+ Received  + 1",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    \"http\",\n    \"join\",\n-   [\n-     \"selecting\",\n-     1,\n-     1,\n-     \"Slide 1/One\",\n-     [],\n-   ],\n+   \"unsupported\",\n  ]\n\n- Expected  - 7\n+ Received  + 1",
+  "file": "packages/checks/src/server/coedit-clients.test.ts",
+  "title": "E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]"
+}

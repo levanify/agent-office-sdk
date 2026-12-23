@@ -1,4 +1,4 @@
-import { indexLabels } from '../model/index-marks.ts'
+import { indexForWord, indexToFill } from '../model/index-marks.ts'
 import { canonicalXml, readXml, textOfBytes, type Element } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
 import { fieldSeats, saidBy, withResults } from '../model/field-results.ts'
@@ -8,7 +8,18 @@ import { fieldLocked, livePages, type PageOf, type CountersAt } from '../model/p
 import { idOf, isOn, sameTree, withoutIds } from '../model/tree.ts'
 
 export type { PageOf }
-export function pageNumbers(
+export interface Counted {
+  readonly pageOf?: PageOf
+  readonly countersAt?: CountersAt
+  readonly pageCount?: () => number
+}
+const pagesToFill =
+  (doc: DocReader) =>
+  (p: Element): Element =>
+    doc.holds(p).fields ? indexToFill(p) : p
+export const numbersIn = (doc: DocReader, { pageOf, countersAt, pageCount }: Counted): ((p: Element) => Element) =>
+  pageOf === undefined ? pagesToFill(doc) : pageNumbers(doc, pageOf, countersAt, pageCount)
+function pageNumbers(
   doc: DocReader,
   pageOf: PageOf,
   countersAt?: CountersAt,
@@ -26,8 +37,8 @@ export function pageNumbers(
   }
   return (p) => {
     if (!doc.holds(p).fields) return p
-    const labels = indexLabels(p, (seat) => live(seat, '?'))
-    if (labels !== undefined) return withResults(p, labels)
+    const index = indexForWord(p, (seat) => live(seat, '?'))
+    if (index !== undefined) return index
     const shown = new Map(
       fieldSeats(p).flatMap((f) => {
         const said = saidBy(f).trim()

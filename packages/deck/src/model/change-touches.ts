@@ -143,6 +143,8 @@ function touchesOfOne(deck: DeckReader, change: DeckChange): readonly Touch[] {
     case 'link':
     case 'source':
       return [{ writes: join(change.id), what: 'content' }]
+    case 'commentPlace':
+      return [{ writes: join('comments', change.id), what: 'content' }]
     case 'addPart':
       return isMedia(change.type)
         ? []

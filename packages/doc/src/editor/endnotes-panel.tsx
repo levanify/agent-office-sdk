@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { IconPress, Press, usePart, useRead } from '@office/draw/editor'
 import { endnotesIn } from '../model/address.ts'
 import { noteMarks } from '../model/footnote-numbers.ts'
+import { behindText, insertHere } from './caret-behind.ts'
 import { Empty, Part, Writing, type Open } from './panel-fields.tsx'
 import { endnote } from './raw-edits.ts'
 import { noteText } from './note-text.ts'
@@ -25,7 +26,7 @@ export function EndnotesPanel({ view }: Open): ReactNode {
           off={false}
           onSave={(text) => {
             const { block, at } = view.over.to
-            return view.edit([endnote(block, text, at)], 'Add an endnote')
+            return insertHere(view, [endnote(block, text, at)], 'Add an endnote', behindText(view, { block, at }))
           }}
         />
       ) : null}

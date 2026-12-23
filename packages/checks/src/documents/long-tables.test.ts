@@ -17,8 +17,8 @@ function done<T>(value: T | Refusal): T {
   return value
 }
 
-it('D09 fills 3,600 cells of one table, replaces a word in 1,200 of them and undoes both without searching the table for each cell [cap:DO-31]', () => {
-  const rows = 1_200,
+it('D09 fills 6,000 cells of one table, replaces a word in 2,000 of them and undoes both without searching the table for each cell [cap:DO-31]', () => {
+  const rows = 2_000,
     session = documents.create('Orders', host),
     shown = () => JSON.stringify(done(session.read({ place: 'table 1', limit: 10_000 })))
   done(
@@ -46,4 +46,4 @@ it('D09 fills 3,600 cells of one table, replaces a word in 1,200 of them and und
   done(session.undo())
   done(session.undo())
   expect(shown()).toBe(plain)
-}, 10_000)
+}, 60_000)

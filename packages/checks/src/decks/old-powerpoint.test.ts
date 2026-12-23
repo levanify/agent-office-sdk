@@ -1,5 +1,3 @@
-import { readdirSync, readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import { isRefusal } from '@office/core'
 import { notesOf, openSnapshot, read, readOffice, saveSnapshot, shapesOn, type DeckReader } from '@office/deck'
 import { checkPackage, OfficePackage } from '@office/ooxml'
@@ -7,10 +5,9 @@ import { describe, expect, it } from 'vitest'
 import { boldRed, oldFile, olderFile } from './ppt-file.ts'
 import { asFile, reopened, TryDeck } from './try-deck.ts'
 import { slidesIn } from './public-decks.ts'
+import { pptGroups, publicFile, publicPpt, readable, whyUnreadable } from './public-ppt.ts'
 
 const saying = (part: string): unknown => expect.stringContaining(part)
-const folder = fileURLToPath(new URL('../../../../reference/apache-poi/test-data/slideshow/', import.meta.url)),
-  bytesOf = (name: string): Uint8Array => new Uint8Array(readFileSync(folder + name))
 function opened(bytes: Uint8Array, name = 'Old.ppt'): { readonly deck: DeckReader; readonly notes: readonly string[] } {
   const arrived = readOffice(bytes, name)
   expect(isRefusal(arrived) ? arrived.message : 'opened', name).toBe('opened')
@@ -80,17 +77,25 @@ describe('PowerPoint 97 to 2003', () => {
       message: saying('password'),
     })
     expect(said(olderFile())).toMatchObject({ refused: 'invalid', message: saying('PowerPoint 95') })
-    for (let cut = 1_536; cut < whole.length - 4_096; cut += 509)
-      expect(said(whole.slice(0, cut))).toMatchObject({ refused: 'invalid' })
-    for (let at = 0; at < whole.length; at += 7) {
-      const broken = whole.slice()
-      broken[at] = (broken[at] ?? 0) ^ 0xff
-      const arrived = readOffice(broken, 'Old.ppt')
-      expect(isRefusal(arrived) ? arrived.refused : 'opened').toMatch(/^(invalid|opened)$/)
-    }
+    const cuts = Array.from({ length: 42 }, (_, n) => n * 61)
+    expect(cuts.at(-1)).toBeLessThan(whole.length - 512)
+    for (const cut of cuts) expect(said(whole.slice(0, cut)), `cut at ${cut}`).toMatchObject({ refused: 'invalid' })
   })
+  it.each([1, 2, 3, 4])(
+    'F04 opens a PPT file with one changed byte or says it is damaged, group %i of 4 [cap:SL-55]',
+    (group) => {
+      const whole = oldFile({ slides: [{ boxes: [] }] })
+      for (let at = (group - 1) * 7; at < whole.length; at += 28) {
+        const broken = whole.slice()
+        broken[at] = (broken[at] ?? 0) ^ 0xff
+        const arrived = readOffice(broken, 'Old.ppt')
+        expect(isRefusal(arrived) ? arrived.refused : 'opened', `byte ${at}`).toMatch(/^(invalid|opened)$/)
+      }
+    },
+  )
   it('F01 finds the same slides, words and pictures in a PPT and a PPTX of one public deck [cap:SL-55]', () => {
-    const pair = (name: string) => [opened(bytesOf(`${name}.ppt`)).deck, opened(bytesOf(`${name}.pptx`)).deck] as const
+    const pair = (name: string) =>
+      [opened(publicFile(`${name}.ppt`)).deck, opened(publicFile(`${name}.pptx`)).deck] as const
     for (const name of ['SampleShow', 'alterman_security', 'table_test']) {
       const [old, now] = pair(name)
       expect(wordsOf(old), name).toEqual(wordsOf(now))
@@ -102,36 +107,27 @@ describe('PowerPoint 97 to 2003', () => {
     )
     expect(old.slides.map((s) => notesOf(old, s.path))).toEqual(now.slides.map((s) => notesOf(now, s.path)))
   })
-  it('F07 opens every public PPT file soundly, edits it and opens it again, or says why not [cap:SL-55]', () => {
-    const refused = new Map<string, string>()
-    let count = 0
-    for (const name of readdirSync(folder).filter((n) => /\.ppt$/i.test(n))) {
-      const arrived = readOffice(bytesOf(name), name)
-      if (isRefusal(arrived)) {
-        refused.set(name, arrived.message)
-        continue
+  it.each(pptGroups)(
+    'F07 opens every public PPT file soundly, edits it and opens it again, or says why not, group %i of 13 [cap:SL-55]',
+    (_group, names) => {
+      for (const name of names) {
+        const arrived = readOffice(publicFile(name), name)
+        expect(isRefusal(arrived) ? arrived.message : 'opened', name).toContain(whyUnreadable(name))
+        if (isRefusal(arrived)) continue
+        const file = new TryDeck(arrived.snapshot),
+          slides = file.deck.slides.length
+        expect(checkPackage(OfficePackage.open(asFile(file.deck))), name).toEqual([])
+        file.does({ edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Added here' })
+        const again = reopened(file.deck),
+          words = wordsOf(again)
+        expect(words.at(-1), name).toEqual(['Added here'])
+        expect(again.slides.length, name).toBe(slides + 1)
+        expect(words.slice(0, slides), name).toEqual(wordsOf(openSnapshot(saveSnapshot(file.deck))).slice(0, slides))
       }
-      count++
-      const file = new TryDeck(arrived.snapshot),
-        slides = file.deck.slides.length
-      expect(checkPackage(OfficePackage.open(asFile(file.deck))), name).toEqual([])
-      file.does({
-        edit: 'addSlide',
-        layout: 'Title Only',
-        where: 'end',
-        title: 'Added here',
-      })
-      const again = reopened(file.deck)
-      expect(wordsOf(again).at(-1), name).toEqual(['Added here'])
-      expect(again.slides.length, name).toBe(slides + 1)
-      expect(wordsOf(again).slice(0, slides), name).toEqual(
-        wordsOf(openSnapshot(saveSnapshot(file.deck))).slice(0, slides),
-      )
-    }
-    expect(count).toBeGreaterThanOrEqual(113)
-    expect([...refused].filter(([name]) => name.startsWith('Password')).map(([, why]) => why)).toEqual(
-      Array.from({ length: 3 }, () => saying('has a password')),
-    )
-    expect([...refused.values()].every((why) => /password|damaged|PowerPoint/.test(why))).toBe(true)
+    },
+  )
+  it('F07 puts every public PPT file in one group and expects at least 114 of them to open [cap:SL-55]', () => {
+    expect(pptGroups.flatMap(([, names]) => names).sort()).toEqual(publicPpt)
+    expect(readable.length).toBeGreaterThanOrEqual(114)
   })
 })

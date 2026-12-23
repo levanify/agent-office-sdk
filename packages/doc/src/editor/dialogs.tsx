@@ -1,8 +1,9 @@
+import { behindText, insertHere } from './caret-behind.ts'
 import { ContentsDialog } from './contents-dialog.tsx'
 import { InsertHierarchy } from './hierarchy-panel.tsx'
 import { referenceTargets } from './reference-targets.ts'
 import { useState, type ReactNode } from 'react'
-import { Press, Question, usePart, useRead } from '@office/draw/editor'
+import { DropFiles, Press, Question, usePart, useRead } from '@office/draw/editor'
 import { InsertDrawing } from './drawing-panel.tsx'
 import { ChartCellsDialog, ChartDialog } from './chart-dialogs.tsx'
 import { breakHere } from './command-edits.ts'
@@ -34,27 +35,7 @@ function PictureDialog({ view }: Open): ReactNode {
       }}
       buttons={cancel(view)}
     >
-      <label
-        className="ao-drop-files"
-        onDragOver={(event) => {
-          event.preventDefault()
-        }}
-        onDrop={(event) => {
-          event.preventDefault()
-          take([...event.dataTransfer.files])
-        }}
-      >
-        <b>Choose a picture</b>
-        <span>or drop it here</span>
-        <input
-          type="file"
-          accept="image/*"
-          multiple={instead === undefined}
-          onChange={(event) => {
-            take([...(event.currentTarget.files ?? [])])
-          }}
-        />
-      </label>
+      <DropFiles says="Choose a picture" accept="image/*" many={instead === undefined} onFiles={take} />
       {instead === undefined ? <InsertDrawing view={view} /> : null}
       {instead === undefined ? <InsertHierarchy view={view} /> : null}
       <p className="ao-quiet">You can also drop pictures on the page, or paste them</p>
@@ -138,7 +119,7 @@ function FootnoteDialog({ view }: Open): ReactNode {
     go = (): void => {
       const { block, at } = view.over.to
       close(view)
-      view.edit([addFootnote(block, at, text.trim())], 'Add a footnote')
+      insertHere(view, [addFootnote(block, at, text.trim())], 'Add a footnote', behindText(view, { block, at }))
     }
   return (
     <Question

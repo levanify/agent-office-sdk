@@ -13,3 +13,7 @@ export function sheetNameProblem(name: string): BadName | undefined {
   if (name.toLowerCase() === 'history') return bad('Excel keeps the name History for itself')
   return undefined
 }
+export function unusableName(sheets: readonly { readonly name: string }[]): string | undefined {
+  const problem = sheets.map(({ name }) => sheetNameProblem(name)).find((found) => found !== undefined)
+  return problem === undefined ? undefined : `Rename the sheet before making this copy. ${problem.message}`
+}

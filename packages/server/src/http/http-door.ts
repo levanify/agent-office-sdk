@@ -43,12 +43,10 @@ export function httpDoor(doors: Doors, more: (app: Hono) => void): Hono {
     set('cross-origin-opener-policy', 'same-origin')
     set('cross-origin-resource-policy', origin === undefined ? 'same-origin' : 'cross-origin')
     if (doors.origin.startsWith('https:')) set('strict-transport-security', 'max-age=31536000; includeSubDomains')
+    c.res.headers.append('vary', 'Origin')
     if (origin === undefined || (!open && !isKnownOrigin(doors, origin))) return
     c.res.headers.set('access-control-allow-origin', open ? '*' : origin)
-    if (!open) {
-      c.res.headers.set('access-control-allow-credentials', 'true')
-      c.res.headers.append('vary', 'Origin')
-    }
+    if (!open) c.res.headers.set('access-control-allow-credentials', 'true')
     c.res.headers.set('access-control-allow-methods', 'GET, POST, PUT, DELETE, OPTIONS')
     c.res.headers.set(
       'access-control-allow-headers',

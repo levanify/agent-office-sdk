@@ -127,6 +127,7 @@ it('S25 chooses a value from the list of a cell after a held press on its arrow,
       await page.getByRole('menuitem', { name: value, exact: true }).click({ timeout: 5_000 })
       await until(() => cellsOf(boss, id, 'Sheet1!C2'), [[value]])
     }
+    expect(await cellsOf(boss, id, 'Sheet1!C2')).toEqual([['Plan']])
   } finally {
     await site.close()
   }

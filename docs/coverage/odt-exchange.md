@@ -56,6 +56,7 @@ tables with covered cells, notes, stored pictures, page layout, header
 and footer. Refuse documents whose Word settings enforce an editing
 restriction, because the copy would drop it. Refuse oversized output.
 Report every simplification. The same document must give equal bytes.
+The loss rules in rich-text-export.md apply to ODT copies too.
 
 ## Acceptance
 
@@ -96,15 +97,27 @@ The named style is now read once per paragraph. 2,000, 4,000, 8,000 and
 16,000 runs then read in 0.05 to 0.24 seconds, and each output took
 0.04 to 0.41. Existing clean DOCX copies used the same scan.
 
-A document with 60,000 distinct links still takes about 20 seconds to
-export. These observations on a busy machine are not performance
+At c20fd5630 all five cases on character styles, page variants,
+properties and links failed as assertions. The links case took 13.5
+seconds instead of at most five. A processor profile showed 21 of 24
+seconds in one place: each link searched the whole list of document
+relations for its target. The list now has an index by identity, made
+once. With 60,000 distinct links, reading the text fell from 24.4 to 0.4
+seconds. A complete copy takes 2.7 seconds as ODT, 2.0 as RTF and 2.0 as
+HTML. These observations on a busy machine are not performance
 qualification.
+
+At 40216a2e1 all five cases pass, with the six import and export cases
+and the many runs case. The local comparison was repeated and now also
+compares first and even page headers and footers. Of 640 documents, 611
+are equal. Three more differ only in empty first page regions, which the
+copy leaves out. The other 26 differ for the reasons above. One of these
+is new to the comparison: a first page header with an irregular table.
 
 ## Open
 
 - LibreOffice and Word opening, tab positions relative to indents.
 - Later page styles, text boxes in place, drawings and equations.
-- Service, agent and editor downloads.
 
 ## Upload through the service
 
@@ -120,7 +133,7 @@ A second upload with the same name makes another document. ODT carries
 no copy record, so it never enters the review of returned Word files.
 Refuse damaged files, encrypted files, another OpenDocument kind and an
 ODT sent as a deck or workbook. Never leave a partial document behind.
-The recognized ending joins the exact list after the four Word endings.
+The recognized ending appears once in the document list.
 
 Verify over HTTP and MCP, through the offline installed client and in
 the browser: upload, retry, read, edit, earlier revision, Word download,

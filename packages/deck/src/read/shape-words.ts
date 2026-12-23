@@ -53,7 +53,12 @@ export function chartWords(deck: DeckReader, slide: SlideEntry, shape: ShapeView
 export function lookOfShape(deck: DeckReader, slide: SlideEntry, shape: ShapeView): string {
   const files = shape.kind === 'chart' ? deck.charts.files(anchorOf({ slide, shape })) : undefined
   const diagram = shape.kind === 'kept' ? diagramParts(deck, slide, shape.shown) : undefined
-  return [numberedOn(deck, slide, shape.element), files?.xml, files?.overlay, diagram ? deck.tree(diagram.data) : undefined]
+  return [
+    numberedOn(deck, slide, shape.element),
+    files?.xml,
+    files?.overlay,
+    diagram ? deck.tree(diagram.data) : undefined,
+  ]
     .flatMap((e) => (e === undefined ? [] : [writeXml(withoutOwn(e), false)]))
     .join('\n')
 }

@@ -3,42 +3,25 @@ import { childrenOf, element, type Element } from '@office/ooxml'
 import { loadFormula, readFormula, storeFormula, writeFormula, type Where } from '../calculator/formula-text.ts'
 import { tokensIn, Unreadable, type Token } from '../calculator/formula-tokens.ts'
 import { quotedSheet } from '../model/address.ts'
-import type { Formula } from '../model/cell.ts'
+import type { ErrorCode, Formula } from '../model/cell.ts'
 import { whyBadName } from '../model/defined-name.ts'
 import type { DefinedName, WorkbookReader } from '../model/workbook.ts'
+import { renamedFunctions, sharedFunctions, vendorFunctions } from './ods-functions.data.ts'
 
-const supported: ReadonlySet<string> = new Set([
-  'SUM',
-  'AVERAGE',
-  'MIN',
-  'MAX',
-  'COUNT',
-  'COUNTA',
-  'IF',
-  'IFERROR',
-  'AND',
-  'OR',
-  'NOT',
-  'ABS',
-  'ROUND',
-  'ROUNDUP',
-  'ROUNDDOWN',
-  'MOD',
-  'INT',
-  'SQRT',
-  'POWER',
-  'TRUE',
-  'FALSE',
-  'LEN',
-  'LEFT',
-  'RIGHT',
-  'MID',
-  'UPPER',
-  'LOWER',
-  'TRIM',
-])
-const point = /^(?:\$?('(?:[^']|'')+'|[\p{L}\p{N}_.]+))?\.(\$?[A-Za-z]{1,3}\$?\d{1,7})$/u
-const address = /^\$?[A-Za-z]{1,3}\$?\d{1,7}(:\$?[A-Za-z]{1,3}\$?\d{1,7})?$/
+const vendor = 'COM.MICROSOFT.'
+const fromOpen: ReadonlyMap<string, string> = new Map([...renamedFunctions].map(([own, open]) => [open, own]))
+export const openFunction = (own: string): string | undefined =>
+  renamedFunctions.get(own) ?? (vendorFunctions.has(own) ? vendor + own : sharedFunctions.has(own) ? own : undefined)
+export function ownFunction(open: string): string | undefined {
+  const renamed = fromOpen.get(open)
+  if (renamed !== undefined) return renamed
+  if (!open.startsWith(vendor)) return sharedFunctions.has(open) ? open : undefined
+  const own = open.slice(vendor.length)
+  return vendorFunctions.has(own) ? own : undefined
+}
+const point = /^(?:\$?('(?:[^']|'')+'|[\p{L}\p{N}_.]+))?\.(\$?[A-Za-z]{1,3}\$?\d{1,7}|\$?[A-Za-z]{1,3}|\$?\d{1,7})$/u
+const address =
+  /^(?:\$?[A-Za-z]{1,3}\$?\d{1,7}(?::\$?[A-Za-z]{1,3}\$?\d{1,7})?|\$?[A-Za-z]{1,3}:\$?[A-Za-z]{1,3}|\$?\d{1,7}:\$?\d{1,7})$/
 function odsAddress(text: string, book: WorkbookReader): string | undefined {
   const [first = '', last, extra] = text.split(':')
   const a = point.exec(first),
@@ -47,7 +30,8 @@ function odsAddress(text: string, book: WorkbookReader): string | undefined {
   const word = a[1]
   const sheet = word?.startsWith("'") ? word.slice(1, -1).replaceAll("''", "'") : word
   if (sheet !== undefined && book.sheetNamed(sheet) === undefined) return undefined
-  return (sheet === undefined ? '' : quotedSheet(sheet) + '!') + a[2] + (b === undefined ? '' : ':' + b[2])
+  const spot = a[2] + (b === undefined ? '' : ':' + b[2])
+  return address.test(spot) ? (sheet === undefined ? '' : quotedSheet(sheet) + '!') + spot : undefined
 }
 const sheetPart = (name: string) => '$' + quotedSheet(name)
 function toAddress(token: Token): string | undefined {
@@ -67,7 +51,7 @@ function certified(token: Token, names: ReadonlySet<string>): boolean {
       return (
         token.sheet === undefined &&
         (token.called
-          ? supported.has(token.text)
+          ? openFunction(token.text) !== undefined
           : /^(true|false)$/i.test(token.text) || names.has(token.text.toLowerCase()))
       )
     case 'number':
@@ -92,7 +76,21 @@ function tokens(text: string): readonly Token[] {
     throw e
   }
 }
-export function fromOpenFormula(input: string, where: Where, names: ReadonlySet<string>): Formula | undefined {
+function ownNames(piece: string): string | undefined {
+  const called = /([A-Za-z_][\w.]*)(?=\s*\()/g,
+    isKnown = [...piece.matchAll(called)].every(([name]) => ownFunction(name.toUpperCase()) !== undefined)
+  return isKnown ? piece.replaceAll(called, (name) => ownFunction(name.toUpperCase()) ?? name) : undefined
+}
+const openErrors: ReadonlySet<ErrorCode> = new Set(['#DIV/0!', '#N/A', '#NAME?', '#NULL!', '#NUM!', '#REF!', '#VALUE!'])
+export const openError = (error: ErrorCode): string | undefined => (openErrors.has(error) ? `of:=${error}` : undefined)
+export const fromOpenError = (input: string): ErrorCode | undefined =>
+  [...openErrors].find((error) => openError(error) === input)
+export function fromOpenFormula(
+  input: string,
+  where: Where,
+  names: ReadonlySet<string>,
+  isMatrix: boolean,
+): Formula | undefined {
   if (!input.startsWith('of:=') || input.length > 8192) return undefined
   const pieces = input.slice(4).match(/"(?:[^"]|"")*"|\[[^[\]]+\]|[^"[\]]+/g)
   if (pieces === null || pieces.join('') !== input.slice(4)) return undefined
@@ -107,7 +105,9 @@ export function fromOpenFormula(input: string, where: Where, names: ReadonlySet<
     } else if (piece.startsWith('"')) source += piece
     else {
       if (/[!,{}']/u.test(piece)) return undefined
-      source += piece.replaceAll(';', ',')
+      const named = ownNames(piece)
+      if (named === undefined) return undefined
+      source += named.replaceAll(';', ',')
     }
   }
   const read = tokens(source)
@@ -118,16 +118,18 @@ export function fromOpenFormula(input: string, where: Where, names: ReadonlySet<
   )
     return undefined
   const formula = readFormula(source, where)
-  return isRefusal(formula) || formula.kind !== 'plain' ? undefined : formula
+  if (isRefusal(formula)) return undefined
+  return formula.kind === 'dynamic' && !isMatrix ? { ...formula, kind: 'plain' } : formula
 }
 export function openFormula(formula: Formula, where: Where, names: ReadonlySet<string>): string | undefined {
-  if (formula.kind !== 'plain') return undefined
+  if (formula.kind !== 'plain' && formula.kind !== 'dynamic') return undefined
   const items = tokens(writeFormula(formula, where))
   if (items.length === 0) return undefined
   let text = 'of:='
   for (const item of items) {
     if (item.kind === 'reference' || !certified(item, names)) return undefined
     if (item.kind === 'spot') text += '[' + toAddress(item) + ']'
+    else if (item.kind === 'word' && item.called) text += openFunction(item.text) ?? item.text
     else text += item.kind === 'mark' && item.text === ',' ? ';' : item.text
   }
   return text

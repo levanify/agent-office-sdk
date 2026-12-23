@@ -1,3 +1,4 @@
+import type { MergeInputs, MergeFiles } from './merge-files.ts'
 import type { PdfInputs, PdfFiles } from './pdf-files.ts'
 import type {
   DelimitedInput,
@@ -100,6 +101,7 @@ interface Task<Takes, Gives> {
 }
 export interface Tasks {
   readonly pdfFiles: Task<PdfInputs, PdfFiles>
+  readonly mergeFiles: Task<MergeInputs, MergeFiles>
   readonly begin: Task<{ readonly type: string; readonly from: Beginning; readonly now: string }, Begun>
   readonly save: Task<{ readonly of: Paper }, Uint8Array>
   readonly send: Task<
@@ -139,6 +141,8 @@ export interface Tasks {
   >
   readonly pdf: Task<
     {
+      readonly now: string
+      readonly made: Date
       readonly slides?: SlideOutput | undefined
       readonly of: Paper
       readonly place: string | undefined
@@ -148,6 +152,7 @@ export interface Tasks {
   >
   readonly picture: Task<
     {
+      readonly now: string
       readonly slides?: SlideOutput | undefined
       readonly of: Paper
       readonly place: string | undefined
@@ -217,6 +222,7 @@ export interface Painter {
   readonly pdf: (
     pages: Pages,
     title: string,
+    made?: Date,
   ) => Promise<{ readonly bytes: Uint8Array; readonly notExact: readonly string[] } | Refusal>
   readonly forChat: (
     pages: Pages,

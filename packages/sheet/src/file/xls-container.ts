@@ -20,13 +20,15 @@ export function workbookStream(bytes: Uint8Array): Uint8Array {
   )
     badXls('Unsupported compound storage layout.')
   const size = 1 << shift,
-    total = bytes.length / size - 1
-  if (!Number.isInteger(total) || bytes.length > 32 * 1024 * 1024) badXls('Truncated storage or over 32 MiB.')
+    total = Math.ceil(bytes.length / size) - 1
+  if (bytes.length > 32 * 1024 * 1024) badXls('The file is over 32 MiB.')
   const used = new Set<number>()
-  function sector(index: number) {
+  function sector(index: number, needed = size) {
     if (index >= total || used.has(index)) badXls('A sector is missing or reused.')
     used.add(index)
-    return (index + 1) * size
+    const from = (index + 1) * size
+    if (from + needed > bytes.length) badXls('Truncated storage.')
+    return from
   }
   const allocation: number[] = []
   const count = long(44)
@@ -48,8 +50,8 @@ export function workbookStream(bytes: Uint8Array): Uint8Array {
   function chain(index: number, length?: number) {
     const offsets: number[] = []
     while (index !== end) {
-      const from = sector(index)
-      offsets.push(from)
+      const needed = length === undefined ? size : Math.min(size, Math.max(0, length - offsets.length * size))
+      offsets.push(sector(index, needed))
       if (length === undefined && offsets.length * size > 512 * 1024) badXls('The file directory is too large.')
       index = allocation[index] ?? badXls('Incomplete stream chain.')
     }
@@ -65,7 +67,7 @@ export function workbookStream(bytes: Uint8Array): Uint8Array {
   if (directory[66] !== 5) badXls('Missing root directory.')
   const pending = [item(76)],
     visited = new Set<number>()
-  let selected: number | undefined
+  const found = new Map<string, number>()
   while (pending.length > 0) {
     const id = pending.pop()
     if (id === undefined || id === free) continue
@@ -80,10 +82,11 @@ export function workbookStream(bytes: Uint8Array): Uint8Array {
     const name = label.toLowerCase()
     if (name === 'encryptedpackage' || name === 'encryptioninfo') badXls('Encrypted files cannot be converted.')
     if (name === 'workbook' || name === 'book') {
-      if (selected !== undefined || directory[at + 66] !== 2) badXls('Ambiguous workbook stream.')
-      selected = at
+      if (found.has(name) || directory[at + 66] !== 2) badXls('Ambiguous workbook stream.')
+      found.set(name, at)
     }
   }
+  const selected = found.get('workbook') ?? found.get('book')
   if (selected === undefined) badXls('No workbook stream.')
   const length = item(selected + 120),
     first = item(selected + 116)

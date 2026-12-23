@@ -1,5 +1,7 @@
 import { useId, type MouseEvent, type ReactNode } from 'react'
 import { Said } from './choice.tsx'
+import { FileField, type FileWish } from './choose-files.tsx'
+import { askBeside } from './hooks/ask-beside.ts'
 import { Icon, type IconName } from './icon.tsx'
 
 export interface MenuItem {
@@ -14,6 +16,10 @@ export interface MenuItem {
   readonly until?: number
   readonly tag?: string | undefined
 }
+export interface MenuFiles extends FileWish {
+  readonly lineAbove?: boolean
+}
+export type MenuEntry = MenuItem | MenuFiles
 interface Opened {
   readonly says: string
   readonly icon?: IconName
@@ -50,9 +56,29 @@ export function Over({ says, icon, shown, off, children, look }: Opened): ReactN
 const closeAround = (event: MouseEvent<HTMLElement>): void => {
   event.currentTarget.closest<HTMLElement>('[popover]')?.hidePopover()
 }
-export function MenuItems({ items }: { readonly items: readonly MenuItem[] }): ReactNode {
-  return items.map((item) => (
-    <div key={item.says} role="none" data-until={item.until}>
+function FilesEntry({ item: { lineAbove, ...wish } }: { readonly item: MenuFiles }): ReactNode {
+  return (
+    <div role="none">
+      {lineAbove === true ? <div className="ao-line" role="separator" /> : null}
+      <button
+        type="button"
+        role="menuitem"
+        className="ao-item"
+        disabled={wish.off}
+        onClick={(event) => {
+          closeAround(event)
+          askBeside(event.currentTarget)
+        }}
+      >
+        {wish.says}
+      </button>
+      <FileField {...wish} />
+    </div>
+  )
+}
+function ItemEntry({ item }: { readonly item: MenuItem }): ReactNode {
+  return (
+    <div role="none" data-until={item.until}>
       {item.lineAbove === true ? <div className="ao-line" role="separator" /> : null}
       <button
         type="button"
@@ -74,7 +100,12 @@ export function MenuItems({ items }: { readonly items: readonly MenuItem[] }): R
         {item.keys === undefined ? null : <kbd>{item.keys}</kbd>}
       </button>
     </div>
-  ))
+  )
+}
+export function MenuItems({ items }: { readonly items: readonly MenuEntry[] }): ReactNode {
+  return items.map((item) =>
+    'onFiles' in item ? <FilesEntry key={item.says} item={item} /> : <ItemEntry key={item.says} item={item} />,
+  )
 }
 export function Menu({
   says,
@@ -83,7 +114,7 @@ export function Menu({
   off,
   items,
   look,
-}: Omit<Opened, 'children'> & { readonly items: readonly MenuItem[] }): ReactNode {
+}: Omit<Opened, 'children'> & { readonly items: readonly MenuEntry[] }): ReactNode {
   const id = useId()
   return (
     <>

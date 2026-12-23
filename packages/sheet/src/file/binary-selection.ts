@@ -1,6 +1,7 @@
 import { refuse } from '@office/core'
 import { shownValue, type Cell } from '../model/cell.ts'
 import { pivotsOn } from '../model/pivot-status.ts'
+import { unusableName } from '../model/sheet-name.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { whatLeaves, type Copy } from './what-leaves.ts'
 export interface Positioned {
@@ -28,6 +29,8 @@ export function binarySelection(book: WorkbookReader, copy: Copy, place: string 
     )
   )
     return refuse('unsupported', `${format} conversion cannot preserve hidden data or access protections`)
+  const named = unusableName(sheets)
+  if (named !== undefined) return refuse('unsupported', named)
   const styles = new Set<number>()
   const tabs: Positioned[][] = []
   let left = 200000,

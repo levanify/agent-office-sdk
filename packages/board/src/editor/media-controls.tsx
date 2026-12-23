@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import type { FileHost } from '@office/core'
 import { pictureSize } from '@office/draw'
-import { Press } from '@office/draw/editor'
+import { ChooseFiles, Press } from '@office/draw/editor'
 import type { BoardReader } from '../model/frame.ts'
 import { byteLimit, type Sample } from '../model/media.ts'
 import type { Controls, WorldFrame } from './frame-properties.tsx'
@@ -62,20 +62,15 @@ export function AddMedia({ host, revision, center, issue, brush, ink, can, send 
   return (
     <>
       {can('insertPicture') ? (
-        <label className="ao-press ao-choose-file" data-look="plain">
-          {sending ? 'Sending picture' : 'Insert picture'}
-          <input
-            aria-label="Insert picture"
-            type="file"
-            disabled={sending}
-            accept="image/png,image/jpeg,image/gif,image/bmp"
-            onChange={(event) => {
-              const [image] = event.currentTarget.files ?? []
-              event.currentTarget.value = ''
-              if (image) add(image)
-            }}
-          />
-        </label>
+        <ChooseFiles
+          says="Insert picture"
+          shown={sending ? 'Sending picture' : 'Insert picture'}
+          accept="image/png,image/jpeg,image/gif,image/bmp"
+          off={sending}
+          onFiles={([image]) => {
+            if (image !== undefined) add(image)
+          }}
+        />
       ) : null}
       {can('drawStroke') ? (
         <Press

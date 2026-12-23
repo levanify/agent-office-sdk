@@ -2,7 +2,7 @@ import { element, type Element } from '@office/ooxml'
 import { ids, numberIn, flagIn, type OldProperties } from './ppt-properties.ts'
 import type { OldFrame, OldShape } from './ppt-shapes.ts'
 import { fillOf, lineOf, type OldInk } from './ppt-ink.ts'
-import type { OldText } from './ppt-text.ts'
+import { piecesIn, type OldText } from './ppt-text.ts'
 import type { OldLevel } from './ppt-styles.ts'
 import { outlinePath } from './ppt-outline.ts'
 import { shapeNames } from './ppt-shape-names.data.ts'
@@ -23,6 +23,7 @@ export interface SheetSetting {
   readonly picture: (index: number) => string | undefined
   readonly link: (number: number) => string | undefined
   readonly note: (text: string) => void
+  readonly take: (pieces: number) => void
   readonly forLayout: boolean
 }
 const textBox = 202,
@@ -78,6 +79,9 @@ const kindName = (shape: OldShape, holder: Holder | undefined): string =>
             ? 'Text'
             : 'Shape'
 
+const weightOf = (text: OldText | undefined): number =>
+  text?.paragraphs.reduce((sum, { runs }) => sum + 1 + runs.reduce((all, run) => all + piecesIn(run.text), 0), 0) ?? 0
+
 export class ShapeWriter {
   readonly #setting: SheetSetting
   #number = 1
@@ -85,10 +89,13 @@ export class ShapeWriter {
     this.#setting = setting
   }
   readonly write = (shape: OldShape): readonly Element[] => {
+    this.#setting.take(1 + weightOf(shape.text))
     const { own } = shape,
       { masterShape } = this.#setting,
       above = masterShape(shape.master),
       all = [own, ...(above === undefined ? [] : [above.own])]
+    if (flagIn(all, ids.shadowFlags, 2) === true || flagIn(all, ids.depthFlags, 8) === true)
+      this.#setting.note('Shadows and 3-D looks of this file were left out')
     if (shape.inside !== undefined) return this.#group(shape, all)
     const picture = numberIn([own], ids.picture),
       relation = picture === undefined || picture === 0 ? undefined : this.#setting.picture(picture)

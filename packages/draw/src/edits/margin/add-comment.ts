@@ -38,7 +38,7 @@ export const addComment = defineEdit<HasMargin, WritesMargin>()({
   }),
   refuses: ['deleted', 'in_the_way', 'changed_since'],
   resolve: (file, { at, text, notify = [] }, context) => {
-    const anchor = file.anchorFor(at),
+    const anchor = (file.commentAnchorFor ?? file.anchorFor)(at),
       words = anchor === undefined ? undefined : file.wordsAt?.(anchor),
       who = signed(context),
       told = notify.map((id) => PersonId.safeParse(id))

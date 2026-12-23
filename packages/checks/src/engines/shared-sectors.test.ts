@@ -1,5 +1,5 @@
 import { isRefusal } from '@office/core'
-import { workbooks } from '@office/sheet'
+import { passwordEncryption, workbooks } from '@office/sheet'
 import { expect, it } from 'vitest'
 import { flatCompound } from './compound-bytes.ts'
 
@@ -12,7 +12,7 @@ const host = {
     upload: () => undefined,
   }),
 }
-const keys = { crypto: globalThis.crypto, password: () => Promise.resolve('secret') }
+const provider = passwordEncryption({ crypto: globalThis.crypto, password: () => Promise.resolve('secret') })
 function oneChainInEveryPart(parts: number, size: number): Uint8Array {
   const stubs = Array.from({ length: parts }, (_, i): readonly [string, Uint8Array] => [`Part${i}`, new Uint8Array()]),
     file = Buffer.from(flatCompound(new Map([['A', new Uint8Array(size)], ...stubs]))),
@@ -22,11 +22,10 @@ function oneChainInEveryPart(parts: number, size: number): Uint8Array {
   return file
 }
 it('F04 refuses a locked file whose parts all claim the same bytes before it copies them [cap:SH-72]', async () => {
-  const answer = await workbooks.importEncrypted(
-    oneChainInEveryPart(3, 8192),
-    { name: 'Report.xlsx', key: 'vault/report' },
-    host,
-    keys,
-  )
+  const answer = await workbooks.openProtected(oneChainInEveryPart(3, 8192), host, {
+    name: 'Report.xlsx',
+    key: 'vault/report',
+    provider,
+  })
   expect(isRefusal(answer) ? answer.refused : 'opened').toBe('invalid')
 })

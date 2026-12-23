@@ -13,11 +13,11 @@ import { emptyDeck } from './empty-deck.ts'
 import { readDeck, type OpenedDeck } from './read-deck.ts'
 import { pageSize } from './template.data.ts'
 import { writeDeck } from './write-deck.ts'
-import { damaged } from './ppt-records.ts'
+import { damaged, Room } from './ppt-records.ts'
 import { fillOf, OldInk, themeColours } from './ppt-ink.ts'
 import { oldPresentation, type OldMaster, type OldPresentation, type OldSlide } from './ppt-presentation.ts'
 import type { OldProperties } from './ppt-properties.ts'
-import { pictureAt } from './ppt-pictures.ts'
+import type { OldPicture } from './ppt-pictures.ts'
 import type { OldShape } from './ppt-shapes.ts'
 import type { OldLevel } from './ppt-styles.ts'
 import { ShapeWriter, type Holder, type SheetSetting } from './ppt-shape-xml.ts'
@@ -63,7 +63,9 @@ class OldDeckWriter {
   readonly #deck: Deck
   readonly #theme: readonly string[]
   readonly #notes = new Set<string>()
-  readonly #pictures = new Map<number, string | undefined>()
+  readonly #pictures = new Map<OldPicture, string>()
+  readonly #masterShapes = new Map<OldMaster, ReadonlyMap<number, OldShape>>()
+  readonly #room = new Room()
   readonly #layouts = new Map<number, { readonly path: string; readonly holders: ReadonlyMap<string, Holder> }>()
   #names = 0
   constructor(old: OldPresentation, title: string) {
@@ -72,47 +74,61 @@ class OldDeckWriter {
     this.#theme = themeColours([...old.masters.values()].find((m) => m.colours !== undefined)?.colours)
   }
   readonly #picture = (index: number): string | undefined => {
-    if (!this.#pictures.has(index)) {
-      const entry = this.#old.pictures[index - 1],
-        picture = entry === undefined ? undefined : pictureAt(entry, this.#old.pictureBytes),
-        path = `ppt/media/old-${index}.${picture?.ending ?? ''}`
-      if (picture !== undefined) this.#deck.putPart(path, bytesPart(pictureTypes[picture.ending], picture.bytes))
-      this.#pictures.set(index, picture === undefined ? undefined : referenceTo(relationTypes.image, path))
-    }
-    return this.#pictures.get(index)
+    const picture = this.#old.pictures.at(index)
+    if (picture === undefined) return undefined
+    const known = this.#pictures.get(picture)
+    if (known !== undefined) return known
+    const path = `ppt/media/old-${index}.${picture.ending}`,
+      relation = referenceTo(relationTypes.image, path)
+    this.#deck.putPart(path, bytesPart(pictureTypes[picture.ending], picture.bytes))
+    this.#pictures.set(picture, relation)
+    return relation
   }
   readonly #link = (number: number): string | undefined => {
     const target = this.#old.links.get(number)
-    return target === undefined || !/^(https?|mailto):/i.test(target)
-      ? undefined
-      : referenceTo(relationTypes.hyperlink, target.replace(/[\0-\x20]/g, ''), true)
+    if (target !== undefined && /^(https?|mailto):/i.test(target))
+      return referenceTo(relationTypes.hyperlink, target.replace(/[\0-\x20]/g, ''), true)
+    this.#notes.add('Links to slides, files and programs of this file were left out')
+    return undefined
   }
   #levels(master: OldMaster | undefined, type: number): readonly OldLevel[] {
     if (type === 4) return this.#old.otherText
-    for (const kind of styleAbove.get(type) ?? [type]) {
-      const own = master?.styles.get(kind)
-      if (own !== undefined && own.length > 0) return own
+    const seen = new Set<OldMaster>()
+    for (let one = master; one !== undefined && !seen.has(one); one = this.#old.masters.get(one.above)) {
+      seen.add(one)
+      for (const kind of styleAbove.get(type) ?? [type]) {
+        const own = one.styles.get(kind)
+        if (own !== undefined && own.length > 0) return own
+      }
     }
-    const above = master === undefined ? undefined : this.#old.masters.get(master.above)
-    return above === undefined || above === master ? this.#old.otherText : this.#levels(above, type)
+    return this.#old.otherText
+  }
+  #shapesOf(master: OldMaster | undefined): ReadonlyMap<number, OldShape> | undefined {
+    if (master === undefined) return undefined
+    const known = this.#masterShapes.get(master)
+    if (known !== undefined) return known
+    const shapes = new Map(flat(master.drawing.shapes).map((s) => [s.number, s]))
+    this.#masterShapes.set(master, shapes)
+    return shapes
   }
   #setting(
     master: OldMaster | undefined,
     ink: OldInk,
     more: Pick<SheetSetting, 'holderOf' | 'forLayout' | 'foot'>,
   ): SheetSetting {
-    const shapes = new Map(flat(master?.drawing.shapes ?? []).map((s) => [s.number, s]))
+    const shapes = this.#shapesOf(master)
     return {
       ink,
       ...more,
       fonts: this.#old.fonts,
       levelsFor: (type) => this.#levels(master, type),
-      masterShape: (number) => (number === undefined ? undefined : shapes.get(number)),
+      masterShape: (number) => (number === undefined ? undefined : shapes?.get(number)),
       picture: this.#picture,
       link: this.#link,
       note: (text) => {
         this.#notes.add(text)
       },
+      take: this.#room.take,
     }
   }
   #background(own: OldProperties | undefined, ink: OldInk): Element | undefined {
@@ -202,8 +218,8 @@ class OldDeckWriter {
         ...(foot?.number === true ? [0x08] : []),
         ...(foot?.footer === true ? [0x09] : []),
       ],
-      below = (master?.drawing.shapes ?? []).filter(
-        (s) => s.placeholder !== undefined && wanted.includes(s.placeholder) && !there.has(s.placeholder),
+      below = wanted.flatMap((foot) =>
+        there.has(foot) ? [] : (master?.drawing.shapes.find((s) => s.placeholder === foot) ?? []),
       )
     const shapes = [...own, ...below].flatMap(writer.write),
       sameInk = slide.follows.colours || colours?.join() === master?.colours?.join(),
@@ -321,6 +337,7 @@ class OldDeckWriter {
       applyChanges(this.#deck, { changes })
     })
     if (has.motion) this.#notes.add('Animations and transitions of this file were left out')
+    if (has.media) this.#notes.add('Sounds and films of this file were left out')
     if (has.macros) this.#notes.add('Macros of this file were left out')
     if (has.comments) this.#notes.add('Comments of this file were left out')
     const { deck, notes } = readDeck(writeDeck(this.#deck).bytes, this.#deck.title)

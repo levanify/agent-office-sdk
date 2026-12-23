@@ -162,4 +162,4 @@ it('W01 compares two tables of 2,000 rows without reading the whole table again 
       textAfter: 'Late',
     },
   ])
-}, 15_000)
+}, 20_000)

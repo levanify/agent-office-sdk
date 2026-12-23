@@ -20,6 +20,7 @@ import {
   type DeckReader,
   type ShapeView,
 } from '@office/deck'
+import { filesToEmbed } from './files-to-embed.ts'
 
 export const picture = new Uint8Array(
   Buffer.from(
@@ -82,7 +83,8 @@ export class TryDeck {
     authorName: 'Ann',
     now: '2026-12-19T09:00:00.000Z',
     upload: (id) =>
-      id === 'u_gone'
+      filesToEmbed.get(id) ??
+      (id === 'u_gone'
         ? undefined
         : id === 'u_audio'
           ? syntheticWave()
@@ -94,7 +96,7 @@ export class TryDeck {
                 ? externalMovie()
                 : id === 'u_poster'
                   ? moviePoster
-                  : picture,
+                  : picture),
     linked: (id, address) =>
       this.#linked === undefined
         ? undefined
@@ -220,10 +222,15 @@ export const reopened = (deck: DeckReader): Deck => readDeck(asFile(deck), 'agai
 export function partsWith(bytes: Uint8Array, text: string): readonly string[] {
   return [...unpackFiles(bytes)].filter(([, part]) => textOfBytes(part).includes(text)).map(([path]) => path)
 }
-export function onItsSlides(deck: DeckReader): unknown {
+export const onItsSlides = (deck: DeckReader): unknown => deck.slides.map((s) => [s, deck.tree(s.path)])
+export function onSavedSlides(deck: DeckReader): unknown {
+  const saved = reopened(deck)
+  return [deck.slides, saved.slides.map((s) => [s.id, saved.tree(s.path)])]
+}
+export function marginOf(deck: DeckReader): unknown {
   const { links, sources, comments } = deck.margin,
     sorted = (all: readonly unknown[]): readonly string[] => all.map((x) => JSON.stringify(x)).sort()
-  return { slides: deck.slides.map((s) => [s, deck.tree(s.path)]), margin: [links, sources, comments].map(sorted) }
+  return [links, sources, comments].map(sorted)
 }
 export const idsAndNames = (deck: DeckReader): string =>
   JSON.stringify(deck.slides.map((s) => [s.id, shapesOn(deck.tree(s.path)).map((x) => [x.id, x.name])]))

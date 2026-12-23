@@ -1,11 +1,25 @@
 import type { ReactNode } from 'react'
 import { textInShape } from '../model/shape-text.ts'
-import { Menu, Amount, ChartPanel, Chosen, Empty, Part, Press, usePart, useRead, WritingBox } from '@office/draw/editor'
+import {
+  Menu,
+  Amount,
+  ChartPanel,
+  ChooseFiles,
+  Chosen,
+  Empty,
+  Part,
+  Press,
+  usePart,
+  useRead,
+  WritingBox,
+  type MenuEntry,
+} from '@office/draw/editor'
 import { ChartCells } from './chart-cells.tsx'
 import { isStill, type Open } from './panel-fields.tsx'
 import { oneCell } from './states/choosing.ts'
 import { freeName } from './new-sheet.ts'
 import { moveChartToSheet, addShape, addPicture, placeOnSheet } from './raw-edits.ts'
+import type { SheetView } from './sheet-view.ts'
 
 function uploadPicture(
   { view }: Open,
@@ -25,33 +39,19 @@ function uploadPicture(
       view.edit([addPicture(target, upload, description, inCell)], label, begun)
     }, report)
 }
-export function PictureFile({
-  view,
-  off,
-  replace,
-  inCell,
-}: Open & { readonly off: boolean; readonly replace?: string; readonly inCell?: boolean }): ReactNode {
-  const label = inCell === true ? 'Add picture in cell' : replace === undefined ? 'Add picture' : 'Replace picture'
-  return (
-    <label className="ao-press ao-choose-file" data-look="plain" data-off={off ? 'yes' : undefined}>
-      {label}
-      <input
-        type="file"
-        accept="image/png,image/jpeg,image/gif,image/bmp"
-        disabled={off}
-        onChange={(event) => {
-          const [file] = event.currentTarget.files ?? []
-          event.currentTarget.value = ''
-          if (file !== undefined)
-            uploadPicture({ view }, file, label, {
-              inCell: inCell === true,
-              ...(replace === undefined ? {} : { replace }),
-            })
-        }}
-      />
-    </label>
-  )
-}
+const pictureKinds = 'image/png,image/jpeg,image/gif,image/bmp'
+export const pictureEntries = (view: SheetView, off: boolean): readonly MenuEntry[] =>
+  [false, true].map((inCell) => {
+    const says = inCell ? 'Add picture in cell' : 'Add picture'
+    return {
+      says,
+      off,
+      accept: pictureKinds,
+      onFiles: ([file]) => {
+        if (file !== undefined) uploadPicture({ view }, file, says, { inCell })
+      },
+    }
+  })
 const shapes = [
   ['rect', 'Rectangle'],
   ['roundRect', 'Rounded rectangle'],
@@ -173,7 +173,16 @@ function PlacePart({ view, off }: Open & { readonly off: boolean }): ReactNode {
           view.edit([placeOnSheet(id, { description })], 'Describe a drawing')
         }
       />
-      {chosen.drawing.kind === 'picture' ? <PictureFile view={view} off={off} replace={id} /> : null}
+      {chosen.drawing.kind === 'picture' ? (
+        <ChooseFiles
+          says="Replace picture"
+          accept={pictureKinds}
+          off={off}
+          onFiles={([file]) => {
+            if (file !== undefined) uploadPicture({ view }, file, 'Replace picture', { replace: id })
+          }}
+        />
+      ) : null}
       <div className="ao-sides">
         <Press
           says="Delete"

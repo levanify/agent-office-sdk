@@ -1,7 +1,7 @@
 import { skippedSlide } from '../model/slide-visibility.ts'
 import { timingOf } from '../model/transition.ts'
 import { isRefusal, type Refusal } from '@office/core'
-import { anchorOf, shapeAddress, slideAddress } from '../model/address.ts'
+import { anchorOf, shapeAddresses, slideAddress } from '../model/address.ts'
 import type { DeckReader } from '../model/deck.ts'
 import { layoutsOf, surroundings } from '../model/inherit.ts'
 import { ownPosition } from '../model/moving.ts'
@@ -49,7 +49,13 @@ function slideEntry(deck: DeckReader, slide: SlideEntry): OutlineEntry {
     title: `${title === '' ? 'No title' : shorter(title, 200)}${more.length === 0 ? '' : ` (${more.join(', ')})`}`,
   }
 }
-function shapeEntry(deck: DeckReader, slide: SlideEntry, shape: ShapeView, original: boolean): OutlineEntry {
+function shapeEntry(
+  deck: DeckReader,
+  slide: SlideEntry,
+  shape: ShapeView,
+  original: boolean,
+  addressFor: (shape: ShapeView) => string,
+): OutlineEntry {
   const size =
       shape.kind === 'table'
         ? ` with ${tableRows(shape).length} rows and ${tableRows(shape)[0]?.length ?? 0} columns`
@@ -57,7 +63,7 @@ function shapeEntry(deck: DeckReader, slide: SlideEntry, shape: ShapeView, origi
     words = shape.kind === 'table' ? '' : shorter(wordsOf(deck, slide, shape, original)),
     place = positionInWords(deck, slide, shape)
   return {
-    place: shapeAddress(deck, slide, shape),
+    place: addressFor(shape),
     id: anchorOf({ slide, shape }),
     title: `${kindInWords(shape)}${size}${shape.hidden ? ', hidden' : ''}${place === '' ? '' : `, at ${place}`}${words === '' ? '' : `: ${words}`}`,
   }
@@ -81,10 +87,11 @@ export function outlineOf(
   }
   const at = found(deck, place)
   if (isRefusal(at)) return at
+  const addressFor = shapeAddresses(deck, at.slide)
   return at.shape === undefined
     ? [
         slideEntry(deck, at.slide),
-        ...shapesOn(deck.tree(at.slide.path)).map((shape) => shapeEntry(deck, at.slide, shape, original)),
+        ...shapesOn(deck.tree(at.slide.path)).map((shape) => shapeEntry(deck, at.slide, shape, original, addressFor)),
       ]
-    : [shapeEntry(deck, at.slide, at.shape, original)]
+    : [shapeEntry(deck, at.slide, at.shape, original, addressFor)]
 }

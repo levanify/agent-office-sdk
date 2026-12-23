@@ -22,7 +22,8 @@ import { keptParts, originalFile, readPackage, type Opened } from './read-workbo
 import { SharedTexts } from './shared-texts.ts'
 import { headingNames, tableMeaning } from './tables.ts'
 import { threadsOn } from './threaded-comments.ts'
-import { whatLeaves, type Copy, type Leaving, type NotCurrent } from './what-leaves.ts'
+import { loadableRules } from './loadable-rules.ts'
+import { replacedNotes, whatLeaves, type Copy, type Leaving, type NotCurrent } from './what-leaves.ts'
 import { writeCells } from './write-cells.ts'
 import { writeEverybody, writeSheetComments } from './write-comments.ts'
 import { touchProperties, withSpilling, writeTitle } from './write-properties.ts'
@@ -47,8 +48,9 @@ export interface Written {
   readonly notCurrent: readonly NotCurrent[]
 }
 
-export function writeWorkbook(book: WorkbookReader, how: HowToWrite): Written {
-  const leaving = whatLeaves(book, how.copy),
+export function writeWorkbook(given: WorkbookReader, how: HowToWrite): Written {
+  const { book, names, rules } = loadableRules(given),
+    leaving = whatLeaves(book, how.copy),
     clean = how.copy === 'clean' || how.copy === 'numbers',
     original = clean ? undefined : book.keptPart(originalFile)
   const normal = book.styles[0] ?? plainStyle(),
@@ -69,7 +71,10 @@ export function writeWorkbook(book: WorkbookReader, how: HowToWrite): Written {
   )
   const changed = writer.write(clean)
   const bytes = changed === undefined && original !== undefined ? original : (changed ?? source.save(1))
-  const notes = packageReview(book, base.file, bytes, clean)
+  const notes = [
+    ...replacedNotes(leaving.replaced, { sheets: book.sheets, others: [...names, ...rules] }),
+    ...packageReview(book, base.file, bytes, clean),
+  ]
   return {
     bytes,
     ...(notes.length === 0 ? {} : { notes }),

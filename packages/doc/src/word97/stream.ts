@@ -14,17 +14,30 @@ export class Stream {
   get length(): number {
     return this.bytes.length
   }
-  readonly holds = (at: number, length: number): boolean => at >= 0 && length >= 0 && at + length <= this.bytes.length
+  holds(at: number, length: number): boolean {
+    return at >= 0 && length >= 0 && at + length <= this.bytes.length
+  }
   #at(at: number, length: number): number {
     return Number.isInteger(at) && this.holds(at, length) ? at : damaged()
   }
-  readonly byte = (at: number): number => this.#view.getUint8(this.#at(at, 1))
-  readonly word = (at: number): number => this.#view.getUint16(this.#at(at, 2), true)
-  readonly short = (at: number): number => this.#view.getInt16(this.#at(at, 2), true)
-  readonly long = (at: number): number => this.#view.getUint32(this.#at(at, 4), true)
-  readonly integer = (at: number): number => this.#view.getInt32(this.#at(at, 4), true)
-  readonly part = (at: number, length: number): Stream =>
-    new Stream(this.bytes.subarray(this.#at(at, length), at + length))
+  byte(at: number): number {
+    return this.#view.getUint8(this.#at(at, 1))
+  }
+  word(at: number): number {
+    return this.#view.getUint16(this.#at(at, 2), true)
+  }
+  short(at: number): number {
+    return this.#view.getInt16(this.#at(at, 2), true)
+  }
+  long(at: number): number {
+    return this.#view.getUint32(this.#at(at, 4), true)
+  }
+  integer(at: number): number {
+    return this.#view.getInt32(this.#at(at, 4), true)
+  }
+  part(at: number, length: number): Stream {
+    return new Stream(this.bytes.subarray(this.#at(at, length), at + length))
+  }
   text(at: number, letters: number): string {
     this.#at(at, letters * 2)
     let out = ''

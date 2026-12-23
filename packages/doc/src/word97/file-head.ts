@@ -1,5 +1,6 @@
 import { NotAnOfficeFile } from '@office/ooxml'
 import { detailsPart } from './file-details.ts'
+import { ReadingRoom } from './reading-room.ts'
 import { damaged, nothing, Stream } from './stream.ts'
 
 const places = {
@@ -48,6 +49,7 @@ export const stories = [
 export type StoryName = (typeof stories)[number]
 
 export interface OldFile {
+  readonly room: ReadingRoom
   readonly main: Stream
   readonly data: Stream
   readonly details: Stream
@@ -86,6 +88,7 @@ export function openHead(streams: ReadonlyMap<string, Uint8Array>): OldFile {
   }
   const length = (index: number): number => main.long(longs + 12 + 4 * index)
   return {
+    room: new ReadingRoom(),
     main,
     data: named('Data') ?? nothing(),
     details: named(detailsPart) ?? nothing(),

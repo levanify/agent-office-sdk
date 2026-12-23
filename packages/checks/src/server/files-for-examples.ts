@@ -106,6 +106,14 @@ const spreadsheet: Prepared = {
     removeSource: [{ edit: 'citeSource', at: 'Revenue!B9', web }],
   },
 }
+const words = {
+    edit: 'addSlide',
+    layout: 'Title and Content',
+    where: 'start',
+    title: 'Points',
+    texts: ['First point\nSecond point'],
+  },
+  last = { edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Next' }
 const deck: Prepared = {
   type: 'deck',
   edits: [
@@ -153,6 +161,18 @@ const deck: Prepared = {
   before: {
     updateLinks: [
       { edit: 'linkTo', at: 'Slide 1/Title 1', part: { find: '12%' }, artifact: 'a_1', address: 'Model!C12' },
+    ],
+    moveParagraphs: [words],
+    applyProofing: [words],
+    setShow: [last, last],
+    copyFormat: [
+      last,
+      ...['ellipse', 'rect'].map((kind, i) => ({
+        edit: 'addShape',
+        slide: 'Slide 3',
+        kind,
+        position: { x: 60 + 200 * i, y: 300, width: 100, height: 60 },
+      })),
     ],
     setSeries: [{ edit: 'setChartData', chart: 'Slide 1/Chart 1', data: withMargin }],
     removeLink: [
