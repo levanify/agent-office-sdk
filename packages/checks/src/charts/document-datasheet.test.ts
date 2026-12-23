@@ -64,6 +64,7 @@ function valuesFor(kind: ChartKind, value: number) {
   }
 }
 it('H03 H09 changes the underlying numbers in every Word chart family and reopens each embedded workbook [cap:DO-41]', () => {
+  expect(chartKinds).toHaveLength(27)
   for (const kind of chartKinds) {
     const work = chartIn.text({ kind, data: valuesFor(kind, 37), title: 'Sales by segment' })
     const type = work.says().kind
