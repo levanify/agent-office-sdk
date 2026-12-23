@@ -3,12 +3,13 @@ import { isPreview, type ArtifactKind } from '../packages/core/src/public.ts'
 interface Described {
   readonly says: string
   readonly kind?: ArtifactKind
+  readonly preview?: true
 }
 const packages: Readonly<Record<string, Described>> = {
   board: { says: 'Boards, frames, media and diagrams', kind: 'board' },
   table: { says: 'Relational tables and workflows', kind: 'records' },
   pdf: { says: 'PDF reading and editing', kind: 'pdf' },
-  'office-addins': { says: 'Excel and PowerPoint host adapters' },
+  'office-addins': { says: 'Excel and PowerPoint host adapters', preview: true },
   core: { says: 'Edits, changes, undo and the actions of Agent Office' },
   ooxml: { says: 'Reads and writes the parts of Office files' },
   draw: { says: 'Fonts, text, shapes and charts' },
@@ -19,8 +20,8 @@ const packages: Readonly<Record<string, Described>> = {
   react: { says: 'The workspace as a React component' },
 }
 export const about: Readonly<Record<string, string>> = Object.fromEntries(
-  Object.entries(packages).map(([name, { says, kind }]) => [
+  Object.entries(packages).map(([name, { says, kind, preview }]) => [
     name,
-    kind !== undefined && isPreview(kind) ? 'Preview: ' + says : says,
+    (preview === true || (kind !== undefined && isPreview(kind)) ? 'Preview: ' : 'Beta: ') + says,
   ]),
 )

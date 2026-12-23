@@ -6,7 +6,9 @@ import type { Formatted } from './formatted.ts'
 import type { Losses } from './losses.ts'
 import type { Marks, Reach } from './notes-and-marks.ts'
 import { paragraphProperties, tablePlace } from './paragraph-look.ts'
-import type { Boxed, PicturesAndBoxes, Words } from './pictures-and-boxes.ts'
+import type { ReadingRoom } from './reading-room.ts'
+import type { Floating } from './drawn-shapes.ts'
+import type { PicturesAndBoxes, Words } from './pictures-and-boxes.ts'
 import { characterStyle, runLook, type Names, type RunLook } from './run-look.ts'
 import { markLook, RunWriter } from './story-runs.ts'
 import { toggledIn, type OldStyle } from './style-sheet.ts'
@@ -16,11 +18,12 @@ export interface StorySource {
   readonly text: string
   readonly runs: readonly Formatted[]
   readonly paragraphs: readonly Formatted[]
+  readonly room: ReadingRoom
   readonly styles: ReadonlyMap<number, OldStyle>
   readonly names: Names
   readonly lists: ReadonlySet<number>
   readonly marks: Marks
-  readonly floating: ReadonlyMap<number, Boxed>
+  readonly floating: ReadonlyMap<number, Floating>
   readonly pictures: PicturesAndBoxes
   readonly losses: Losses
   readonly words: Words
@@ -29,7 +32,7 @@ export interface StorySource {
 class Telling {
   readonly #fields: ReadonlyMap<number, FieldPart>
   readonly noteKind: 'footnote' | 'endnote' | undefined
-  #codes: readonly boolean[] = []
+  readonly #codes: boolean[] = []
   #pending: readonly Element[] = []
   constructor(fields: ReadonlyMap<number, FieldPart>, noteKind: 'footnote' | 'endnote' | undefined) {
     this.#fields = fields
@@ -48,12 +51,12 @@ class Telling {
   }
   fieldAt(at: number): FieldPart | undefined {
     const field = this.#fields.get(at)
-    if (field === 'begin') this.#codes = [...this.#codes, true]
-    else if (field === 'separate') this.#codes = [...this.#codes.slice(0, -1), false]
+    if (field === 'separate') this.#codes.pop()
+    if (field === 'begin' || field === 'separate') this.#codes.push(field === 'begin')
     return field
   }
   leave(): void {
-    this.#codes = this.#codes.slice(0, -1)
+    this.#codes.pop()
   }
 }
 export type SectionAt = (paragraphEnd: number) => Element | undefined
@@ -69,6 +72,7 @@ export function storyBlocks(
   for (let i = firstOver(source.paragraphs, from); i < source.paragraphs.length; i++) {
     const paragraph = source.paragraphs[i]
     if (paragraph === undefined || paragraph.from >= to) break
+    source.room.steps(10)
     const end = Math.min(paragraph.to, to),
       place = tablePlace(paragraph.settings),
       isCellMark = source.text.charCodeAt(end - 1) === 7 && place.depth > 0
@@ -121,6 +125,7 @@ function paragraphOf(
   for (let i = firstOver(source.runs, from); i < source.runs.length; i++) {
     const run = source.runs[i]
     if (run === undefined || run.from >= end) break
+    source.room.steps(10 + run.settings.length + (Math.min(end, run.to) - Math.max(from, run.from)) / 4)
     look = runLook(
       run.settings,
       names,

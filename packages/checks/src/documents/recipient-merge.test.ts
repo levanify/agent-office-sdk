@@ -1,9 +1,10 @@
-import { doc, readDocument } from '@office/doc'
+import { doc, readDocument, saveSnapshot } from '@office/doc'
 import * as documents from '@office/doc'
 import { OfficePackage, textOfBytes } from '@office/ooxml'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
 import { contextFrom, did, openedFrom } from './sample-document.ts'
+import { documentWith } from './tracked-document.ts'
 
 type Merge = (
   template: Uint8Array,
@@ -103,4 +104,24 @@ it('W01 refuses a filled template, no recipients and too many recipients [cap:DO
     .parse(merged(file.save(), [{ values: ben }]))
   expect(held.message).toMatch(/client/)
   expect(merged(doc.empty('Plain'), [{ values: {} }])).toMatchObject({ refused: 'invalid' })
+})
+it('W01 names the braces that no value can fill before it makes a recipient file [cap:DO-55]', () => {
+  const withText = (paragraph: string): Uint8Array => {
+    const file = openedFrom(doc.empty('Letter'))
+    did(file, [{ edit: 'insertBlocks', where: 'end', blocks: [{ paragraph }] }], contextFrom('t'))
+    return file.save()
+  }
+  const refused = (file: Uint8Array): string =>
+    z
+      .object({ refused: z.literal('invalid'), message: z.string() })
+      .parse(merged(file, [{ values: { client: 'Ada' } }])).message
+  const long = `{{${'a'.repeat(33)}}}`
+  for (const braces of ['{{First Name}}', '{{ client }}', '{{client-id}}', '{{1st}}', long])
+    expect(refused(withText(`Dear {{client}} ${braces}`))).toContain(`"${braces}"`)
+  const boxed = documentWith(
+    `<w:p><w:r><w:t>Dear {{client}}</w:t></w:r><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="1270000" cy="635000"/><wp:docPr id="5" name="Box"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:cNvSpPr txBox="1"/><wps:spPr/><wps:txbx><w:txbxContent><w:p><w:r><w:t>For {{cl</w:t></w:r><w:r><w:t>ient}}</w:t></w:r></w:p></w:txbxContent></wps:txbx><wps:bodyPr/></wps:wsp></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`,
+  )
+  expect(refused(saveSnapshot(readDocument(boxed, 'Box').doc))).toMatch(/"\{\{client\}\}".*text box.*paragraph 1/)
+  const [copy] = Copies.parse(merged(withText('Dear {{client}} {a} {{}} }}{{'), [{ values: { client: 'Ada' } }]))
+  expect(texts(copy?.file)).toContain('Dear Ada {a} {{}} }}{{')
 })

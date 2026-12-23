@@ -25,7 +25,7 @@ type Asking =
   | { readonly kind: 'move'; readonly entries: readonly Entry[] }
 
 export function FolderInside({ path }: { readonly path: readonly Entry[] }): ReactNode {
-  const { library, prepare, follow, say, finished } = useConnection(),
+  const { library, prepare, follow, say, sayMoved, finished } = useConnection(),
     office = useOffice(),
     me = useMe(),
     [space] = path,
@@ -68,13 +68,14 @@ export function FolderInside({ path }: { readonly path: readonly Entry[] }): Rea
         await finished(entry.id)
         outcomes = [...outcomes, await library.remove(entry)]
       }
-      follow(outcomes, () => {
+      follow(outcomes, (changes) => {
         for (const entry of entries) office.close(entry.id)
         setChosen(new Set())
-        say(
+        sayMoved(
           entries.length === 1
             ? `Moved "${entries[0]?.title ?? ''}" to the bin`
             : `Moved ${entries.length} items to the bin`,
+          changes,
         )
       })
     })

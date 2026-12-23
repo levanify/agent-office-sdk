@@ -99,6 +99,7 @@ export function GridArea({ view, id }: Open & { readonly id: string }): ReactNod
         onPointerDown={pointer.down}
         onPointerMove={pointer.move}
         onPointerUp={pointer.up}
+        onClick={pointer.clicked}
         onPointerCancel={pointer.lost}
         onLostPointerCapture={pointer.lost}
         onPointerLeave={pointer.left}

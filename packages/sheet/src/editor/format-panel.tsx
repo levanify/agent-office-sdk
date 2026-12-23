@@ -50,6 +50,7 @@ function TextSelection({ view, at, text }: Open & { readonly at: string; readonl
       <label className="ao-stack">
         Select the text to format
         <textarea
+          className="ao-input"
           readOnly
           rows={3}
           value={text}

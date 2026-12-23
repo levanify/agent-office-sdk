@@ -1,9 +1,18 @@
 import { isRefusal } from '@office/core'
-import { changeFor, differences, openSnapshot, read, snapshotFor } from '@office/deck'
+import { changeFor, differences, openSnapshot, read, snapshotFor, type DeckReader } from '@office/deck'
 import type { Turns } from '../long-runs/turns.ts'
 import { FaultsSince, leaked } from './chain-rules.ts'
 import { Dice, nextEdit } from './random-edits.ts'
-import { asFile, idsAndNames, onItsSlides, reopened, TryDeck, type LinkedNumber } from './try-deck.ts'
+import {
+  asFile,
+  idsAndNames,
+  marginOf,
+  onItsSlides,
+  onSavedSlides,
+  reopened,
+  TryDeck,
+  type LinkedNumber,
+} from './try-deck.ts'
 import { bothOrders, withoutTheFirst } from './two-authors.ts'
 
 type Next = typeof nextEdit
@@ -12,14 +21,26 @@ export interface DeckRan {
   readonly refused: number
   readonly wrong: string | undefined
 }
-const textOf = (file: TryDeck): string =>
-  JSON.stringify(
-    read(file.deck, { what: 'content', place: undefined, after: undefined, limit: 10_000, role: 'viewer' }),
-    (key, value: unknown) => (key === 'marks' ? undefined : value),
-  )
+const textWithout =
+  (...left: readonly string[]) =>
+  (file: TryDeck): string =>
+    JSON.stringify(
+      read(file.deck, { what: 'content', place: undefined, after: undefined, limit: 10_000, role: 'viewer' }),
+      (key, value: unknown) => (left.includes(key) ? undefined : value),
+    )
+const textOf = textWithout('marks'),
+  textBesidePictures = textWithout('marks', 'picture')
+export function withCutPictures(file: TryDeck): TryDeck {
+  const copy = new TryDeck(snapshotFor(file.deck, 'viewer'))
+  return textBesidePictures(copy) === textBesidePictures(file) ? copy : file
+}
 const same = (a: Uint8Array, b: Uint8Array): boolean => Buffer.compare(a, b) === 0,
   text = (value: unknown): string => JSON.stringify(value)
 const numberAt = (step: number): LinkedNumber => ({ number: step, shown: `${step}.0`, mark: `q|${step}` })
+
+const holdsTheSame = (a: DeckReader, b: DeckReader): boolean =>
+  text(marginOf(a)) === text(marginOf(b)) &&
+  (text(onItsSlides(a)) === text(onItsSlides(b)) || text(onSavedSlides(a)) === text(onSavedSlides(b)))
 
 function readNotes(file: TryDeck): void {
   for (const { path, id } of file.deck.slides) {
@@ -137,8 +158,7 @@ export function runTakenBack(turns: Turns, length: number, start: Uint8Array, ne
       wrong = (why: string): DeckRan => ({ done, refused, wrong: why })
     if (isRefusal(alone)) return wrong(`What the other did since does not stand alone: ${alone.message}`)
     if (faults.length > 0) return wrong(`The deck has faults: ${faults.slice(0, 3).join('. ')}`)
-    if (text(onItsSlides(left)) !== text(onItsSlides(alone)))
-      return wrong('Taking back the first leaves something else than the second alone')
+    if (!holdsTheSame(left, alone)) return wrong('Taking back the first leaves something else than the second alone')
     if (dice.to(2) === 0) file.tries(asked)
   }
   return { done, refused, wrong: undefined }

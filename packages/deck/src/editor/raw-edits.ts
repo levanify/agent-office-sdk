@@ -279,6 +279,10 @@ export const setMedia = (
     readonly position?: Box
   },
 ): RawEdit => ({ edit: 'setMedia', at, ...options })
+export const setObject = (
+  at: string,
+  options: { readonly upload?: string; readonly preview?: string; readonly name?: string },
+): RawEdit => ({ edit: 'setObject', at, ...options })
 export const setBuilds = (
   slide: string,
   motion: { readonly builds: readonly BuildInput[] } | { readonly paths: readonly PathInput[] },

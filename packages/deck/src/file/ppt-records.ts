@@ -3,6 +3,14 @@ import { NotAnOfficeFile } from '@office/ooxml'
 export const damaged = (why: string): NotAnOfficeFile =>
   new NotAnOfficeFile(`This PowerPoint 97–2003 file is damaged, so we cannot read it. ${why}`)
 
+const mostPieces = 500_000
+export class Room {
+  #left = mostPieces
+  readonly take = (pieces: number): void => {
+    this.#left -= pieces
+    if (this.#left < 0) throw new NotAnOfficeFile('This PowerPoint file has too many shapes and words to open')
+  }
+}
 export interface OldRecord {
   readonly type: number
   readonly version: number

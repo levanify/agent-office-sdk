@@ -27,7 +27,8 @@ text and say so. Refuse output above 64,000,000 bytes.
 Write 7-bit RTF with font, colour, style and list tables. Encode every
 character outside printable ASCII as a signed 16-bit Unicode escape.
 Escape braces and backslashes, including inside field instructions.
-Store GIF pictures as a reported loss, since RTF has no GIF form.
+RTF has no GIF form, so store the first frame of a GIF picture as PNG.
+Report a GIF that cannot be read.
 
 ## HTML
 
@@ -68,9 +69,10 @@ properties. No Word opening was run.
 ## Open
 
 - Word and browser opening beyond the macOS preview.
-- Different cell padding within one RTF row, GIF in RTF.
-- Table indents, language, right-to-left runs and character styles.
-- Service, agent, download and editor surfaces.
+- Different cell padding within one RTF row.
+- Table indents, spelling language in RTF, and character style names.
+- Headers and footers of later sections.
+- A cut for hosts without a picture painter.
 
 ## Headers, footers and title
 
@@ -84,3 +86,34 @@ the notes, inside header and footer elements. When the first page has
 its own header, use that one. Take the usual footer. Keep page numbers
 as the stored text. Say that they appear once, and say when other
 variants were left out. Leave out an empty region.
+
+## Nothing lost without a note
+
+These rules hold for ODT, RTF and HTML copies.
+
+A cropped picture shows its cropped part. The host cuts it, as it does
+for clean Word copies. A host that cannot cut leaves the place empty and
+says so. Never write the part that was cropped away.
+
+Keep the text of text boxes after the paragraph that holds them. Keep
+every picture of a group, stored pictures of older Word drawings, the
+link of a picture and the font of a symbol.
+
+Everything else in the text, headers, footers, notes or used styles that
+a copy cannot carry is named once in the notes. This covers text
+effects, phonetic guides, form fields, fields that no longer update,
+frames, borders between paragraphs, page borders, page colour, line
+numbers, page and note numbering, note marks, floating, indented or
+right-to-left tables, turned cell text, diagonal cell lines, picture
+frames and effects, embedded objects and inserted files. A full copy
+also names accepted changes, hidden text, macros and embedded fonts. A
+clean copy does not, because its reader may not know that they exist.
+
+Kerning, ligatures, hyphenation, line grids and similar fine layout stay
+under the general note that layout is approximate.
+
+All four cases of copy-losses.test.ts failed first: the cropped picture
+was a blank one, the text box was missing and no note named the losses.
+A local comparison then looked for every word of 639 DOCX files in their
+ODT copies. 627 kept all of them. Eleven miss only headers or footers of
+later sections, and one misses a phonetic guide. The notes name both.

@@ -26,6 +26,12 @@ a stale edit, repeat exports, undo and redo, viewer permissions,
 tenant isolation, and Office import and export. Keep native Excel
 print comparison, measured performance and release evidence open.
 
+A date or time code in a header or footer prints the moment of the
+request, taken from the clock of the server or of the SDK host. The
+server uses the time zone of the workspace, or UTC when it has none.
+The text has the short form that a cell with the workbook's short
+date or time format shows. Two exports at the same moment are equal.
+
 ## Evidence
 
 Specification f25a8f3a7 preceded SDK failures f55111398 and service

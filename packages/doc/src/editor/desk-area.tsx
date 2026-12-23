@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Icon, LinkCard, OtherCarets, Press, WritingField, usePart } from '@office/draw/editor'
+import { Icon, LinkCard, OtherCarets, Press, WritingField, leavesMenu, usePart } from '@office/draw/editor'
 import { readBlockId } from '../model/ids.ts'
 import { DeskPointer } from './desk-pointer.ts'
 import { pressed } from './doc-keys.ts'
@@ -27,7 +27,7 @@ function Writes({ view }: Open): ReactNode {
         writer={writer}
         says={picture === undefined ? target : 'Picture'}
         mayWrite={canEdit}
-        onKeys={(event) => pressed(view, event)}
+        onKeys={(event) => !leavesMenu(event) && pressed(view, event)}
       />
       {link === undefined || x === undefined || y === undefined ? null : (
         <LinkCard link={link} at={{ x, y }} onOver={typeOverLink} onKeep={keepLink} />

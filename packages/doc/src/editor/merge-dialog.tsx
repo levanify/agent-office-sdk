@@ -2,7 +2,7 @@ import { actions } from '@office/core'
 import { Press, Question, usePart, useRead } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
 import { z } from 'zod'
-import { templateIn } from '../model/template-slots.ts'
+import { templateIn, unfillable } from '../model/template-slots.ts'
 import { Chosen, Entry, type Open } from './panel-fields.tsx'
 import { recipientsIn } from './recipient-rows.ts'
 
@@ -26,11 +26,11 @@ export function MergeDialog({ view, close }: Open & { readonly close: () => void
     revision = useRead(host, (file) => file.revision),
     canEdit = usePart(view.followers, 'state', () => view.canEdit),
     title = useRead(host, (file) => file.title),
-    [original] = useState(() => ({ revision, template: templateIn(view.doc) })),
+    [original] = useState(() => ({ revision, template: templateIn(view.doc), lost: unfillable(view.doc) })),
     [form, setForm] = useState({ text: '', by: '', name: title }),
     [step, go] = useState<Step>({ kind: 'editing' }),
     { columns, rows, problem } = recipientsIn(form.text, original.template),
-    wrong = original.template.problems[0]?.says ?? problem,
+    wrong = (original.template.problems[0] ?? original.lost[0])?.says ?? problem,
     stale = original.revision !== revision || !canEdit,
     column = columns.indexOf(form.by),
     labels = rows.map(({ cells }) => cells[column < 0 ? 0 : column] ?? ''),
@@ -48,17 +48,24 @@ export function MergeDialog({ view, close }: Open & { readonly close: () => void
           ? { kind: 'failed', requestId, wish, says: wordsOf(error) }
           : now,
       )
-    const finish = (reply: Made): void =>
-      go((now) => (now.kind === 'making' && now.requestId === requestId ? { kind: 'done', reply } : now))
     const mergeJob = {
-      action: 'document.mailMerge',
+      action: 'document.mailMerge' as const,
       requestId,
       revision: original.revision,
       name: form.name.trim() === '' ? title : form.name,
       recipients: rows.map(({ values }, i) => ({ values, ...(column < 0 ? {} : { name: labels[i] ?? '' }) })),
     }
     go({ kind: 'making', requestId, wish })
-    await host.ask('download', { id: host.view().id, format: 'office', mergeJob }, made).then(finish, report)
+    try {
+      const reply = await host.ask(
+        'download',
+        { id: host.view().id, format: 'office', mergeJob },
+        made,
+      )
+      go((now) => (now.kind === 'making' && now.requestId === requestId ? { kind: 'done', reply } : now))
+    } catch (error) {
+      report(error)
+    }
   }
   const stop = async (): Promise<void> => {
     if (step.kind !== 'making') return

@@ -1,0 +1,11 @@
+{
+  "id": "SH-75",
+  "kind": "red",
+  "build": "51c165660f05dbc84a4d27bb77bbc86fe7c73c7b",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/validation/exchange-settings-red.xml ./packages/checks/src/engines/exchange-settings.test.ts",
+  "fixture": "A sheet whose name Excel does not allow.",
+  "expected": "The copy is refused with advice and works after a new name.",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"refused\": \"unsupported\",\n+   \"bytes\": Uint8Array [\n+     208,\n+     207,\n+     17,\n+     224,\n+     161,\n+     177,\n+     26,\n+     225,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     62,\n+     0,\n+     3,\n+     0,\n+     254,\n+     255,\n+     9,\n+     0,\n+     6,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     1,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     0,\n+     16,\n+     0,\n+     0,\n+     254,\n+     255,\n+     255,\n+     255,\n+     0,\n+     0,\n+     0,\n+     0,\n+     254,\n+     255,\n+     255,\n+     255,\n+     0,\n+     0,\n+     0,\n+     0,\n+     9,\n+     0,\n+     0,\n+     0,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+     255,\n+   ",
+  "file": "packages/checks/src/engines/exchange-settings.test.ts",
+  "title": "F01 refuses a copy whose sheet name could not be opened again and works after a new name [cap:SH-75][cap:SH-79]"
+}

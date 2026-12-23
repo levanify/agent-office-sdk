@@ -3,6 +3,7 @@ import { Press, Question, useRead, usePart } from '@office/draw/editor'
 import { fieldsFor } from '../model/word-fields.ts'
 import { datePictures, instructions } from '../model/word-expressions.ts'
 import { idOf } from '../model/tree.ts'
+import { behindDate, insertHere } from './caret-behind.ts'
 import { Chosen, type Open } from './panel-fields.tsx'
 import { updateWordFields } from './raw-edits.ts'
 
@@ -29,7 +30,8 @@ export function WordFieldsDialog({ view, close }: Open & { readonly close: () =>
   const [kind, setKind] = useState<'all' | Kind>('all')
   const [policy, setPolicy] = useState<'supported' | 'requireAll'>('supported')
   const [picture, setPicture] = useState<Picture>('yyyy-MM-dd')
-  const stale = original.revision !== revision || !canEdit
+  const [waits, setWaits] = useState(false)
+  const stale = original.revision !== revision || !canEdit || waits
   const rows = original.rows.filter(
     (row) => (scope === 'body' || row.selected) && (kind === 'all' || kind === row.name),
   )
@@ -39,19 +41,20 @@ export function WordFieldsDialog({ view, close }: Open & { readonly close: () =>
     close()
     view.edit([updateWordFields(input)], says)
   }
+  const addDate = (): void => {
+    if (!view.canEdit || view.host.view().revision !== original.revision) return
+    setWaits(true)
+    const edit = updateWordFields({ at: original.at, insertDate: picture })
+    if (!insertHere(view, [edit], 'Add date', behindDate(view, original.at), close)) close()
+  }
   return (
     <Question
       title="Word fields"
       onLeave={close}
       buttons={
         <>
-          <Press says="Cancel" look="plain" onPress={close} />
-          <Press
-            says="Add date"
-            look="plain"
-            off={stale}
-            onPress={() => submit({ at: original.at, insertDate: picture }, 'Add date')}
-          />
+          <Press says="Cancel" look="plain" off={waits} onPress={close} />
+          <Press says="Add date" look="plain" off={stale} onPress={addDate} />
           <Press
             says="Refresh fields"
             look="main"

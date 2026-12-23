@@ -135,10 +135,6 @@ function inspect(book: WorkbookReader, sheet: SheetReader, stored: Pivot): Inspe
     return { report, info: { ...current, nativeProblem: 'Native shared filters are not available' } }
   if (pivot.dateWindow !== undefined || pivot.filter !== undefined || pivot.showAs !== undefined)
     return { report, info: { ...current, nativeProblem: 'Native filters and derived measures are not available' } }
-  if (pivot.rowDates !== undefined || pivot.columnDates !== undefined)
-    return { report, info: { ...current, nativeProblem: 'Native date groups are not available' } }
-  if (pivot.rowOrder !== undefined)
-    return { report, info: { ...current, nativeProblem: 'Native subtotal ordering is not available' } }
   if (count < 1) return { report, info: { ...current, nativeProblem: 'The table has no data rows' } }
   if (count * table.columns.length > mostCacheCells)
     return { report, info: { ...current, nativeProblem: 'The source exceeds 500,000 cache cells' } }

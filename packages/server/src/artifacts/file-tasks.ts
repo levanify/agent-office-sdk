@@ -141,6 +141,8 @@ export interface Tasks {
   >
   readonly pdf: Task<
     {
+      readonly now: string
+      readonly made: Date
       readonly slides?: SlideOutput | undefined
       readonly of: Paper
       readonly place: string | undefined
@@ -150,6 +152,7 @@ export interface Tasks {
   >
   readonly picture: Task<
     {
+      readonly now: string
       readonly slides?: SlideOutput | undefined
       readonly of: Paper
       readonly place: string | undefined
@@ -219,6 +222,7 @@ export interface Painter {
   readonly pdf: (
     pages: Pages,
     title: string,
+    made?: Date,
   ) => Promise<{ readonly bytes: Uint8Array; readonly notExact: readonly string[] } | Refusal>
   readonly forChat: (
     pages: Pages,

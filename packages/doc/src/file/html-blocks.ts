@@ -5,16 +5,19 @@ import type { ListLevel } from '../model/numbering.ts'
 import { finishedParagraph, type ParagraphFormat } from '../model/paragraph-format.ts'
 import { finishedRun, type RunFormat } from '../model/run-format.ts'
 import { changedCss, cssOf, cssText, lineCss, paragraphCss, pt, runCss, textCss, type HtmlLook } from './html-looks.ts'
+import { otherScripts, usesOtherFont } from './script-fonts.ts'
 import { seatsOf } from './story-grid.ts'
 import { groupedLists, ListCounts, type ListedParagraph, type ListNode, type StoryList } from './story-lists.ts'
 import type {
   StoryBlock,
   StoryCell,
+  StoryField,
   StoryNote,
   StoryParagraph,
   StoryPicture,
   StoryPiece,
   StoryTable,
+  StoryText,
 } from './story-parts.ts'
 
 interface NamedClass {
@@ -26,6 +29,8 @@ interface NamedClass {
 export interface HtmlBlockHost {
   readonly formatting: Formatting
   readonly room: (length: number) => boolean
+  readonly note: (text: string) => void
+  readonly language: string | undefined
 }
 const types: ReadonlyMap<string, string> = new Map([
   ['decimal', '1'],
@@ -40,6 +45,8 @@ const signs: ReadonlyMap<string, string> = new Map([
   ['\uF0D8', '➢'],
   ['\uF0FC', '✔'],
 ])
+export const webLanguage = (said: string | undefined): string | undefined =>
+  said !== undefined && /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(said) ? said : undefined
 const place = (name: string): string => `place-${name.replaceAll(/\s/g, '_')}`
 export class HtmlBlocks {
   readonly #host: HtmlBlockHost
@@ -47,6 +54,7 @@ export class HtmlBlocks {
   readonly #looks = new Map<RunFormat, HtmlLook>()
   readonly #counts = new ListCounts()
   readonly #notes: Element[] = []
+  readonly #kinds = new Set<StoryNote['kind']>()
   constructor(host: HtmlBlockHost) {
     this.#host = host
   }
@@ -83,6 +91,8 @@ export class HtmlBlocks {
     return made
   }
   #paragraph(p: StoryParagraph, left: number, isInTable: boolean): Element {
+    if (p.style !== undefined && !p.style.standard && !/^heading \d$/i.test(p.style.name))
+      this.#host.note('Style names are not kept. Their look stays.')
     const named = this.#classOf(p.style?.id),
       base = this.#look(p.look),
       isListed = p.label !== undefined,
@@ -164,15 +174,27 @@ export class HtmlBlocks {
         const nodes = piece.text
           .split('\n')
           .flatMap((line, i): readonly Node[] => [...(i === 0 ? [] : [element('br')]), ...(line === '' ? [] : [line])])
-        const style = cssOf({ ...changedCss(this.#look(piece.look), base), ...runCss(piece.look) })
-        return style === undefined ? nodes : [element('span', { style }, nodes)]
+        this.#tell(piece)
+        const style = cssOf({ ...changedCss(this.#look(piece.look), base), ...runCss(piece.look) }),
+          spoken = webLanguage(piece.look.language),
+          lang = spoken === this.#host.language ? undefined : spoken
+        return style === undefined && lang === undefined ? nodes : [element('span', { style, lang }, nodes)]
       }
       case 'picture':
         return this.#picture(piece)
       case 'footnote':
       case 'endnote':
+        this.#kinds.add(piece.kind)
+        if (this.#kinds.size > 1) this.#host.note('Footnotes and endnotes share one list at the end of the HTML page.')
         return [this.#note(piece)]
     }
+  }
+  #tell(piece: StoryText | StoryField): void {
+    const { note } = this.#host
+    if (piece.kind !== 'text') note('Page numbers keep the last number that was shown.')
+    else if (usesOtherFont(piece)) note(otherScripts)
+    if (piece.text.includes('\t')) note('Tabs use fixed steps instead of their own stops.')
+    if (piece.style !== undefined) note('Style names are not kept. Their look stays.')
   }
   #note({ blocks }: StoryNote): Element {
     const number = this.#notes.length + 1,

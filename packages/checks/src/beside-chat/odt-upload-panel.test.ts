@@ -1,3 +1,6 @@
+import { Buffer } from 'node:buffer'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { fileFormats, fileKindForName } from '@office/core'
 import { OfficePackage } from '@office/ooxml'
 import { joinedTypes } from '@office/server'
@@ -11,6 +14,7 @@ import { overMcp } from '../server/over-mcp.ts'
 import { agentOf, company, good, idIn, joins, numberIn, type Caller } from '../server/test-office.ts'
 import { Site } from './site.ts'
 
+const pictures = process.env['PICTURES']
 const plan = odtFixture({
   body: `${story}<x:p>Checked<d:annotation><x:p>private remark</x:p></d:annotation></x:p>`,
 })
@@ -134,13 +138,25 @@ it('F01 U10 uploads an ODT file in the browser, says what was left out and opens
     await chooser.setFiles([{ name: 'Launch.odt', mimeType: kind, buffer: Buffer.from(plan) }])
     await expect.poll(() => page.getByText('Launch.odt: Comments were left out.').count(), { timeout: 20_000 }).toBe(1)
     await page.getByRole('button', { name: 'Launch', description: 'Rename', exact: true }).waitFor()
-    await page.getByText('Launch plan').first().waitFor()
+    const field = page.getByRole('textbox', { name: 'Document', exact: true }),
+      id = new URL(page.url()).pathname.split('/').at(-1) ?? ''
+    await field.waitFor()
+    expect(await textsOf(boss, id)).toEqual(launch)
+    await field.focus()
+    await field.press('ControlOrMeta+End')
+    await expect.poll(() => field.inputValue()).toBe('Checked')
+    if (pictures !== undefined) await page.screenshot({ path: join(pictures, 'odt-upload.png') })
+    await page.keyboard.type(' twice')
+    await expect.poll(() => textsOf(boss, id), { timeout: 20_000 }).toContain('Checked twice')
     await page.getByRole('button', { name: 'Download', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'The file as it was uploaded' }).click()
+    await expect.poll(() => page.getByText('without what was changed here since').count(), { timeout: 20_000 }).toBe(1)
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('menuitem', { name: 'The file as it was uploaded' }).click(),
+      page.getByRole('button', { name: 'Download it anyway' }).click(),
     ])
     expect(download.suggestedFilename()).toBe('Launch.odt')
+    expect(Buffer.compare(await readFile(await download.path()), Buffer.from(plan))).toBe(0)
     expect(problems).toEqual([])
   } finally {
     await site.close()

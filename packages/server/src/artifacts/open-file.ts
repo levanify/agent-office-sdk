@@ -84,7 +84,7 @@ export interface OpenFile {
   }) => Written | Refusal
   readonly read: (ask: ReadAsk) => ReadPart | Refusal
   readonly searchEntries: () => readonly SearchEntry[]
-  readonly pages: (place: string | undefined, title: string, slides?: SlideOutput) => Pages | Refusal
+  readonly pages: (place: string | undefined, title: string, slides?: SlideOutput, now?: string) => Pages | Refusal
   readonly seen: (place: string | undefined) => SeenPart | Refusal
   readonly placeOf: (address: string) => Place | undefined
   readonly selectionAt: (address: string) => Place | Refusal | undefined
@@ -258,7 +258,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
           const kind = format.toUpperCase()
           if (type.convert === undefined) return refuse('invalid', `Only a document can be downloaded as ${kind}`)
           return how.place === undefined
-            ? type.convert(file.reader, format, how.copy)
+            ? type.convert(file.reader, format, how)
             : refuse('invalid', `A ${kind} copy holds the whole document. Leave out place`)
         }
         if (format === 'xls' || format === 'xlsb') {
@@ -274,8 +274,9 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
       },
       read: (ask) => type.read(file.reader, ask),
       searchEntries: () => type.searchEntries(file.reader),
-      pages: (place, title, slides) =>
-        type.pages?.(file.reader, place, title, slides) ?? refuse('unsupported', `A ${type.name} has no page provider`),
+      pages: (place, title, slides, now) =>
+        type.pages?.(file.reader, place, title, slides, now) ??
+        refuse('unsupported', `A ${type.name} has no page provider`),
       seen: (place) =>
         type.seen?.(file.reader, place) ?? refuse('unsupported', `A ${type.name} cannot be shown inside a chat yet`),
       placeOf: (address) => type.placeOf(file.reader, address),

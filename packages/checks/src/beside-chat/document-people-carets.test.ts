@@ -22,8 +22,11 @@ it('E05 E01 draws the caret of another editor beside its word while others type 
       }
     await watching.page.getByRole('textbox', { name: 'Document', exact: true }).waitFor()
     await field.focus()
-    await field.press('ControlOrMeta+End')
+    await field.press('ControlOrMeta+Home')
     await caret.waitFor()
+    const top = await place()
+    await field.press('ControlOrMeta+End')
+    await expect.poll(async () => (await place()).y, { timeout: 8000 }).toBeGreaterThan(top.y + 10)
     expect(await caret.textContent()).toMatch(/^mia/i)
     await watching.page.bringToFront()
     const start = await place()

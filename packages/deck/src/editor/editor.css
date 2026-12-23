@@ -50,11 +50,6 @@
 .ao-deck .ao-tools { gap: 2px; flex-wrap: wrap; }
 .ao-deck .ao-tools > :first-child { margin-inline-end: 0; }
 .ao-deck .ao-tools .ao-press[data-look="plain"] { height: 28px; padding: 0 9px; margin: 2px 4px 2px 0; }
-.ao-deck .ao-choose-file { align-self: start; height: 28px; padding: 0 9px; overflow: hidden; }
-.ao-deck .ao-choose-file:hover { background: var(--hover); }
-.ao-deck .ao-choose-file[data-off="yes"] { opacity: .38; }
-.ao-deck .ao-choose-file input, .ao-deck .ao-drop-files input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.ao-deck .ao-choose-file:has(:focus-visible), .ao-deck .ao-drop-files:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
 .ao-present { position: fixed; z-index: 50; inset: 0; background: #000; cursor: none; outline: none !important; }
 .ao-present canvas { display: block; width: 100%; height: 100%; }
 .ao-present p { margin: 0; padding-top: 12px; text-align: center; color: #9aa1b2; }

@@ -20,9 +20,11 @@ export function pagesOf(
   const plex = plexIn(file.table(part), size),
     start = storyStart(file, name),
     end = start + file.lengths[name]
+  let read = start
   return Array.from({ length: plex.count }, (_, i) => {
-    const from = start + (plex.at[i] ?? 0)
-    return { from: Math.min(end, from), to: Math.min(end, Math.max(from, start + (plex.at[i + 1] ?? 0))) }
+    const from = Math.min(end, Math.max(read, start + (plex.at[i] ?? 0)))
+    read = Math.min(end, Math.max(from, start + (plex.at[i + 1] ?? 0)))
+    return { from, to: read }
   })
 }
 export interface NoteMark {

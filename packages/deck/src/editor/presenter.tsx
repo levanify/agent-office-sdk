@@ -278,6 +278,7 @@ export function Presenter({
         <label>
           Jump to slide
           <select
+            className="ao-choice ao-boxed"
             value={state.slide}
             onChange={(event) => {
               session.send({ action: 'jump', revision: state.revision, slide: event.currentTarget.value })
