@@ -119,13 +119,11 @@ export class Caller {
     if (lines.length > 0)
       await this.edit(
         id,
-        [...lines]
-          .reverse()
-          .map((l) => ({
-            edit: 'insertLine',
-            after: 'start',
-            line: typeof l === 'number' ? { number: l } : { text: l },
-          })),
+        [...lines].reverse().map((l) => ({
+          edit: 'insertLine',
+          after: 'start',
+          line: typeof l === 'number' ? { number: l } : { text: l },
+        })),
       )
     return id
   }
