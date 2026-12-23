@@ -117,3 +117,12 @@ Excel for Mac 16.118 loses digits in these calculations. We keep the mathematica
 | A fractional power of a negative number in a power series | `SERIESSUM(-4,0.5,2,2)` | 0 | #NUM! |
 
 Two characters depend on the computer: `CODE("€")` is 219 and `CHAR(128)` is Ä in Excel for Mac. Ours are 128 and €, the character set of Windows. Excel for Windows was not checked.
+
+## Typing that meets another change
+
+A typed change is checked against the paragraph as it was when the person began. If another change to the same paragraph is saved first, the typed change is refused, even when the words would still fit. The editor then shows the whole typed text. In Documents the person can type it again or copy it, in Sheets type it again, and in Decks copy it from the question. Decks and Sheets ask once the person has left the text box or the cell.
+
+- This also happens with the person's own insert when the server has to do it, such as a date or a number from a spreadsheet, because it does not wait in the same line as typed changes. The two dialogs that add these stay open until the server has answered, so nobody can type in between.
+- It also happens when an agent changes a paragraph just before the first key. The paragraph is held for the person only from that key on.
+
+`packages/checks/src/beside-chat/typing-meets-change.test.ts` checks that the words are kept.
