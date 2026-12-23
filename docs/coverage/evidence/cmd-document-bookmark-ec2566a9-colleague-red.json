@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-BOOKMARK",
+  "kind": "red",
+  "build": "ec2566a9a4cf0bc411e935ace270f9ecac1d3b3e",
+  "run": "bun run test --workers=1 packages/checks/src/beside-chat/marks-and-choices-beside-a-colleague.test.ts",
+  "fixture": "An invented document in a browser. The dialog Bookmarks was open with new words in it when a colleague changed another paragraph. The button Add bookmark was off and stayed off. On the commit before the repair.",
+  "expected": "Expected: true",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\nExpected: true\nReceived: false",
+  "file": "packages/checks/src/beside-chat/marks-and-choices-beside-a-colleague.test.ts",
+  "title": "W01 adds a bookmark after a colleague changed another paragraph, and refuses when the words in its own paragraph moved [cap:DO-46] [cap:CMD-DOCUMENT-BOOKMARK]"
+}

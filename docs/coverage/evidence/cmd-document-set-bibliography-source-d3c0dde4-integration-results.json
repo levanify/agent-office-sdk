@@ -1,0 +1,1173 @@
+{
+ "id": "CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE",
+ "build": "d3c0dde419ccdd49f86d762162fea0c0116e4103",
+ "run": "Bun test run of publication-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/publication-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 checks live publication changes and refusals through an installed client [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "sdk",
+   "operation": "discover",
+   "expected": [
+    "document.setBibliographySource",
+    "editor",
+    "allowed",
+    "denied",
+    true
+   ],
+   "actual": [
+    "document.setBibliographySource",
+    "editor",
+    "allowed",
+    "denied",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "http",
+   "operation": "discover",
+   "expected": [
+    "document.setBibliographySource",
+    "editor",
+    "allowed",
+    "denied",
+    true
+   ],
+   "actual": [
+    "document.setBibliographySource",
+    "editor",
+    "allowed",
+    "denied",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "mcp",
+   "operation": "discover",
+   "expected": [
+    "document.setBibliographySource",
+    "editor",
+    "allowed",
+    "denied",
+    true
+   ],
+   "actual": [
+    "document.setBibliographySource",
+    "editor",
+    "allowed",
+    "denied",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 checks live publication changes and refusals through an installed client [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "sdk",
+   "operation": "different tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "http",
+   "operation": "different tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "mcp",
+   "operation": "different tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 checks live publication changes and refusals through an installed client [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "sdk",
+   "operation": "source keys",
+   "expected": [
+    [
+     "report",
+     "audit"
+    ],
+    [
+     "report"
+    ]
+   ],
+   "actual": [
+    [
+     "report",
+     "audit"
+    ],
+    [
+     "report"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "http",
+   "operation": "source keys",
+   "expected": [
+    [
+     "report",
+     "audit"
+    ],
+    [
+     "report"
+    ]
+   ],
+   "actual": [
+    [
+     "report",
+     "audit"
+    ],
+    [
+     "report"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "mcp",
+   "operation": "source keys",
+   "expected": [
+    [
+     "report",
+     "audit"
+    ],
+    [
+     "report"
+    ]
+   ],
+   "actual": [
+    [
+     "report",
+     "audit"
+    ],
+    [
+     "report"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 checks live publication changes and refusals through an installed client [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "sdk",
+   "operation": "publication records",
+   "expected": [
+    {
+     "key": "report",
+     "author": "K. Lee",
+     "title": "Results",
+     "year": 2026,
+     "style": "author-year",
+     "url": "https://example.org/report"
+    },
+    {
+     "key": "audit",
+     "author": "A. Ng",
+     "title": "Audit",
+     "year": 2025,
+     "style": "key"
+    }
+   ],
+   "actual": [
+    {
+     "key": "report",
+     "author": "K. Lee",
+     "title": "Results",
+     "year": 2026,
+     "url": "https://example.org/report",
+     "style": "author-year"
+    },
+    {
+     "key": "audit",
+     "author": "A. Ng",
+     "title": "Audit",
+     "year": 2025,
+     "style": "key"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "http",
+   "operation": "publication records",
+   "expected": [
+    {
+     "key": "report",
+     "author": "K. Lee",
+     "title": "Results",
+     "year": 2026,
+     "style": "author-year",
+     "url": "https://example.org/report"
+    },
+    {
+     "key": "audit",
+     "author": "A. Ng",
+     "title": "Audit",
+     "year": 2025,
+     "style": "key"
+    }
+   ],
+   "actual": [
+    {
+     "key": "report",
+     "author": "K. Lee",
+     "title": "Results",
+     "year": 2026,
+     "url": "https://example.org/report",
+     "style": "author-year"
+    },
+    {
+     "key": "audit",
+     "author": "A. Ng",
+     "title": "Audit",
+     "year": 2025,
+     "style": "key"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "mcp",
+   "operation": "publication records",
+   "expected": [
+    {
+     "key": "report",
+     "author": "K. Lee",
+     "title": "Results",
+     "year": 2026,
+     "style": "author-year",
+     "url": "https://example.org/report"
+    },
+    {
+     "key": "audit",
+     "author": "A. Ng",
+     "title": "Audit",
+     "year": 2025,
+     "style": "key"
+    }
+   ],
+   "actual": [
+    {
+     "key": "report",
+     "author": "K. Lee",
+     "title": "Results",
+     "year": 2026,
+     "url": "https://example.org/report",
+     "style": "author-year"
+    },
+    {
+     "key": "audit",
+     "author": "A. Ng",
+     "title": "Audit",
+     "year": 2025,
+     "style": "key"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 checks live publication changes and refusals through an installed client [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "sdk",
+   "operation": "viewer removal denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "http",
+   "operation": "viewer removal denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "mcp",
+   "operation": "viewer removal denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 checks live publication changes and refusals through an installed client [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "sdk",
+   "operation": "commenter removal denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "http",
+   "operation": "commenter removal denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "mcp",
+   "operation": "commenter removal denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 checks live publication changes and refusals through an installed client [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "sdk",
+   "operation": "read-only delegation denied",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "http",
+   "operation": "read-only delegation denied",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "mcp",
+   "operation": "read-only delegation denied",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 checks live publication changes and refusals through an installed client [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "sdk",
+   "operation": "paragraph inspection",
+   "expected": [
+    "report",
+    "audit"
+   ],
+   "actual": [
+    "report",
+    "audit"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "http",
+   "operation": "paragraph inspection",
+   "expected": [
+    "report",
+    "audit"
+   ],
+   "actual": [
+    "report",
+    "audit"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "mcp",
+   "operation": "paragraph inspection",
+   "expected": [
+    "report",
+    "audit"
+   ],
+   "actual": [
+    "report",
+    "audit"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 checks live publication changes and refusals through an installed client [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "sdk",
+   "operation": "publication inspection",
+   "expected": [
+    {
+     "key": "report",
+     "author": "K. Lee",
+     "title": "Results",
+     "year": 2026,
+     "style": "author-year",
+     "url": "https://example.org/report"
+    }
+   ],
+   "actual": [
+    {
+     "key": "report",
+     "author": "K. Lee",
+     "title": "Results",
+     "year": 2026,
+     "url": "https://example.org/report",
+     "style": "author-year"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "http",
+   "operation": "publication inspection",
+   "expected": [
+    {
+     "key": "report",
+     "author": "K. Lee",
+     "title": "Results",
+     "year": 2026,
+     "style": "author-year",
+     "url": "https://example.org/report"
+    }
+   ],
+   "actual": [
+    {
+     "key": "report",
+     "author": "K. Lee",
+     "title": "Results",
+     "year": 2026,
+     "url": "https://example.org/report",
+     "style": "author-year"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "mcp",
+   "operation": "publication inspection",
+   "expected": [
+    {
+     "key": "report",
+     "author": "K. Lee",
+     "title": "Results",
+     "year": 2026,
+     "style": "author-year",
+     "url": "https://example.org/report"
+    }
+   ],
+   "actual": [
+    {
+     "key": "report",
+     "author": "K. Lee",
+     "title": "Results",
+     "year": 2026,
+     "url": "https://example.org/report",
+     "style": "author-year"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 checks live publication changes and refusals through an installed client [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "sdk",
+   "operation": "mixed input",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "http",
+   "operation": "mixed input",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "mcp",
+   "operation": "mixed input",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 checks live publication changes and refusals through an installed client [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "sdk",
+   "operation": "atomic missing source",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "http",
+   "operation": "atomic missing source",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "mcp",
+   "operation": "atomic missing source",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 checks live publication changes and refusals through an installed client [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "sdk",
+   "operation": "unchanged after refusals",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "http",
+   "operation": "unchanged after refusals",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "mcp",
+   "operation": "unchanged after refusals",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 checks live publication changes and refusals through an installed client [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "sdk",
+   "operation": "stale removal",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "http",
+   "operation": "stale removal",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "mcp",
+   "operation": "stale removal",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 checks live publication changes and refusals through an installed client [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "sdk",
+   "operation": "updated markers",
+   "expected": [
+    "Sales. (B. Chan, 2026) [audit]",
+    "Costs. (B. Chan, 2026)"
+   ],
+   "actual": [
+    "Sales. (B. Chan, 2026) [audit]",
+    "Costs. (B. Chan, 2026)"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "http",
+   "operation": "updated markers",
+   "expected": [
+    "Sales. (B. Chan, 2026) [audit]",
+    "Costs. (B. Chan, 2026)"
+   ],
+   "actual": [
+    "Sales. (B. Chan, 2026) [audit]",
+    "Costs. (B. Chan, 2026)"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "mcp",
+   "operation": "updated markers",
+   "expected": [
+    "Sales. (B. Chan, 2026) [audit]",
+    "Costs. (B. Chan, 2026)"
+   ],
+   "actual": [
+    "Sales. (B. Chan, 2026) [audit]",
+    "Costs. (B. Chan, 2026)"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 checks live publication changes and refusals through an installed client [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "sdk",
+   "operation": "DOCX reopen",
+   "expected": [
+    {
+     "key": "report",
+     "author": "B. Chan",
+     "title": "Final",
+     "year": 2026,
+     "style": "author-year",
+     "url": "https://example.org/report"
+    },
+    {
+     "key": "audit",
+     "author": "A. Ng",
+     "title": "Audit",
+     "year": 2025,
+     "style": "key"
+    }
+   ],
+   "actual": [
+    {
+     "key": "report",
+     "author": "B. Chan",
+     "title": "Final",
+     "year": 2026,
+     "url": "https://example.org/report",
+     "style": "author-year"
+    },
+    {
+     "key": "audit",
+     "author": "A. Ng",
+     "title": "Audit",
+     "year": 2025,
+     "style": "key"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "http",
+   "operation": "DOCX reopen",
+   "expected": [
+    {
+     "key": "report",
+     "author": "B. Chan",
+     "title": "Final",
+     "year": 2026,
+     "style": "author-year",
+     "url": "https://example.org/report"
+    },
+    {
+     "key": "audit",
+     "author": "A. Ng",
+     "title": "Audit",
+     "year": 2025,
+     "style": "key"
+    }
+   ],
+   "actual": [
+    {
+     "key": "report",
+     "author": "B. Chan",
+     "title": "Final",
+     "year": 2026,
+     "url": "https://example.org/report",
+     "style": "author-year"
+    },
+    {
+     "key": "audit",
+     "author": "A. Ng",
+     "title": "Audit",
+     "year": 2025,
+     "style": "key"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "mcp",
+   "operation": "DOCX reopen",
+   "expected": [
+    {
+     "key": "report",
+     "author": "B. Chan",
+     "title": "Final",
+     "year": 2026,
+     "style": "author-year",
+     "url": "https://example.org/report"
+    },
+    {
+     "key": "audit",
+     "author": "A. Ng",
+     "title": "Audit",
+     "year": 2025,
+     "style": "key"
+    }
+   ],
+   "actual": [
+    {
+     "key": "report",
+     "author": "B. Chan",
+     "title": "Final",
+     "year": 2026,
+     "url": "https://example.org/report",
+     "style": "author-year"
+    },
+    {
+     "key": "audit",
+     "author": "A. Ng",
+     "title": "Audit",
+     "year": 2025,
+     "style": "key"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 checks live publication changes and refusals through an installed client [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "sdk",
+   "operation": "retry once",
+   "expected": [
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "http",
+   "operation": "retry once",
+   "expected": [
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "mcp",
+   "operation": "retry once",
+   "expected": [
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 checks live publication changes and refusals through an installed client [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "sdk",
+   "operation": "remaining words",
+   "expected": [
+    "Sales. [audit]",
+    "Costs.",
+    "References",
+    "[audit] A. Ng (2025). Audit"
+   ],
+   "actual": [
+    "Sales. [audit]",
+    "Costs.",
+    "References",
+    "[audit] A. Ng (2025). Audit"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "http",
+   "operation": "remaining words",
+   "expected": [
+    "Sales. [audit]",
+    "Costs.",
+    "References",
+    "[audit] A. Ng (2025). Audit"
+   ],
+   "actual": [
+    "Sales. [audit]",
+    "Costs.",
+    "References",
+    "[audit] A. Ng (2025). Audit"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "mcp",
+   "operation": "remaining words",
+   "expected": [
+    "Sales. [audit]",
+    "Costs.",
+    "References",
+    "[audit] A. Ng (2025). Audit"
+   ],
+   "actual": [
+    "Sales. [audit]",
+    "Costs.",
+    "References",
+    "[audit] A. Ng (2025). Audit"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 checks live publication changes and refusals through an installed client [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "sdk",
+   "operation": "remaining records",
+   "expected": [
+    {
+     "key": "audit",
+     "author": "A. Ng",
+     "title": "Audit",
+     "year": 2025,
+     "style": "key"
+    }
+   ],
+   "actual": [
+    {
+     "key": "audit",
+     "author": "A. Ng",
+     "title": "Audit",
+     "year": 2025,
+     "style": "key"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "http",
+   "operation": "remaining records",
+   "expected": [
+    {
+     "key": "audit",
+     "author": "A. Ng",
+     "title": "Audit",
+     "year": 2025,
+     "style": "key"
+    }
+   ],
+   "actual": [
+    {
+     "key": "audit",
+     "author": "A. Ng",
+     "title": "Audit",
+     "year": 2025,
+     "style": "key"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "mcp",
+   "operation": "remaining records",
+   "expected": [
+    {
+     "key": "audit",
+     "author": "A. Ng",
+     "title": "Audit",
+     "year": 2025,
+     "style": "key"
+    }
+   ],
+   "actual": [
+    {
+     "key": "audit",
+     "author": "A. Ng",
+     "title": "Audit",
+     "year": 2025,
+     "style": "key"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 checks live publication changes and refusals through an installed client [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "sdk",
+   "operation": "attributed once",
+   "expected": [
+    1,
+    true,
+    true
+   ],
+   "actual": [
+    1,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "http",
+   "operation": "attributed once",
+   "expected": [
+    1,
+    true,
+    true
+   ],
+   "actual": [
+    1,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "mcp",
+   "operation": "attributed once",
+   "expected": [
+    1,
+    true,
+    true
+   ],
+   "actual": [
+    1,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 checks live publication changes and refusals through an installed client [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "sdk",
+   "operation": "undo restores records",
+   "expected": [
+    {
+     "key": "report",
+     "author": "B. Chan",
+     "title": "Final",
+     "year": 2026,
+     "style": "author-year",
+     "url": "https://example.org/report"
+    },
+    {
+     "key": "audit",
+     "author": "A. Ng",
+     "title": "Audit",
+     "year": 2025,
+     "style": "key"
+    }
+   ],
+   "actual": [
+    {
+     "key": "report",
+     "author": "B. Chan",
+     "title": "Final",
+     "year": 2026,
+     "url": "https://example.org/report",
+     "style": "author-year"
+    },
+    {
+     "key": "audit",
+     "author": "A. Ng",
+     "title": "Audit",
+     "year": 2025,
+     "style": "key"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "http",
+   "operation": "undo restores records",
+   "expected": [
+    {
+     "key": "report",
+     "author": "B. Chan",
+     "title": "Final",
+     "year": 2026,
+     "style": "author-year",
+     "url": "https://example.org/report"
+    },
+    {
+     "key": "audit",
+     "author": "A. Ng",
+     "title": "Audit",
+     "year": 2025,
+     "style": "key"
+    }
+   ],
+   "actual": [
+    {
+     "key": "report",
+     "author": "B. Chan",
+     "title": "Final",
+     "year": 2026,
+     "url": "https://example.org/report",
+     "style": "author-year"
+    },
+    {
+     "key": "audit",
+     "author": "A. Ng",
+     "title": "Audit",
+     "year": 2025,
+     "style": "key"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "mcp",
+   "operation": "undo restores records",
+   "expected": [
+    {
+     "key": "report",
+     "author": "B. Chan",
+     "title": "Final",
+     "year": 2026,
+     "style": "author-year",
+     "url": "https://example.org/report"
+    },
+    {
+     "key": "audit",
+     "author": "A. Ng",
+     "title": "Audit",
+     "year": 2025,
+     "style": "key"
+    }
+   ],
+   "actual": [
+    {
+     "key": "report",
+     "author": "B. Chan",
+     "title": "Final",
+     "year": 2026,
+     "url": "https://example.org/report",
+     "style": "author-year"
+    },
+    {
+     "key": "audit",
+     "author": "A. Ng",
+     "title": "Audit",
+     "year": 2025,
+     "style": "key"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 checks live publication changes and refusals through an installed client [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "sdk",
+   "operation": "undo restores citations",
+   "expected": [
+    [
+     "report",
+     "audit"
+    ],
+    [
+     "report"
+    ]
+   ],
+   "actual": [
+    [
+     "report",
+     "audit"
+    ],
+    [
+     "report"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "http",
+   "operation": "undo restores citations",
+   "expected": [
+    [
+     "report",
+     "audit"
+    ],
+    [
+     "report"
+    ]
+   ],
+   "actual": [
+    [
+     "report",
+     "audit"
+    ],
+    [
+     "report"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "mcp",
+   "operation": "undo restores citations",
+   "expected": [
+    [
+     "report",
+     "audit"
+    ],
+    [
+     "report"
+    ]
+   ],
+   "actual": [
+    [
+     "report",
+     "audit"
+    ],
+    [
+     "report"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 checks live publication changes and refusals through an installed client [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "sdk",
+   "operation": "revoked after prepare",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "http",
+   "operation": "revoked after prepare",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/publication-clients.test.ts",
+   "title": "W01 T12 compares publication discovery, edits, access and undo over HTTP and MCP [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]",
+   "surface": "mcp",
+   "operation": "revoked after prepare",
+   "expected": "not_found",
+   "actual": "not_found"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "DO-56",
+  "kind": "integration",
+  "build": "d3c0dde419ccdd49f86d762162fea0c0116e4103",
+  "run": "Bun test run of template-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/template-clients.test.ts",
+  "scope": "22 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "66 matched",
+  "actual": "66 matched",
+  "path": "docs/coverage/evidence/do-56-d3c0dde4-integration-results.json",
+  "digest": "13aeb4ce8bb61d9d04123ab1521927d82d40f79031d2fb42bc03e5eb9d277870"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "DO-56",
+  "kind": "red",
+  "build": "6019619b049eaab8fdf205e3290f6d6c4b0343c7",
+  "run": "bun run test --workers=1 packages/checks/src/beside-chat/document-dialogs-beside-a-colleague.test.ts",
+  "fixture": "An invented document in a browser. The dialog Template data was open with new words in it when a colleague changed another paragraph. The button Fill was off and stayed off. On the commit before the repair.",
+  "expected": "Expected: true",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\nExpected: true\nReceived: false",
+  "file": "packages/checks/src/beside-chat/document-dialogs-beside-a-colleague.test.ts",
+  "title": "W01 fills template data after a colleague changed another paragraph, and refuses with the words kept when the slot itself is gone [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+}

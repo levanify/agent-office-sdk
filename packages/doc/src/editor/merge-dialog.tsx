@@ -1,8 +1,10 @@
 import { actions } from '@office/core'
-import { Press, Question, usePart, useRead } from '@office/draw/editor'
+import { Press, Question, useRead } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
 import { z } from 'zod'
-import { templateIn, unfillable } from '../model/template-slots.ts'
+import type { DocReader } from '../model/doc.ts'
+import { fieldsOf, templateIn, unfillable } from '../model/template-slots.ts'
+import { same, useCanEdit, useDocumentNow } from './answers-to-fields.ts'
 import { Chosen, Entry, type Open } from './panel-fields.tsx'
 import { recipientsIn } from './recipient-rows.ts'
 
@@ -20,18 +22,26 @@ type Step =
   | { readonly kind: 'editing' | 'stopping' }
   | { readonly kind: 'making' | 'failed'; readonly requestId: string; readonly wish: string; readonly says?: string }
   | { readonly kind: 'done'; readonly reply: Made }
+function readTemplate(doc: DocReader) {
+  const template = templateIn(doc),
+    asks = [
+      template.slots.map(({ slot, filled, within }) => ({ slot, filled, within })),
+      template.sections.map((s) => ({ name: s.name, rows: s.rows, fields: fieldsOf(s).map((f) => f.slot) })),
+    ]
+  return { template, asks, problem: (template.problems[0] ?? unfillable(doc)[0])?.says }
+}
 const wordsOf = (error: unknown): string => (error instanceof Error ? error.message : 'The files could not be made')
 export function MergeDialog({ view, close }: Open & { readonly close: () => void }): ReactNode {
   const { host } = view,
-    revision = useRead(host, (file) => file.revision),
-    canEdit = usePart(view.followers, 'state', () => view.canEdit),
+    canEdit = useCanEdit(view),
+    now = useDocumentNow(view, readTemplate),
     title = useRead(host, (file) => file.title),
-    [original] = useState(() => ({ revision, template: templateIn(view.doc), lost: unfillable(view.doc) })),
+    [asked] = useState(now.asks),
     [form, setForm] = useState({ text: '', by: '', name: title }),
     [step, go] = useState<Step>({ kind: 'editing' }),
-    { columns, rows, problem } = recipientsIn(form.text, original.template),
-    wrong = (original.template.problems[0] ?? original.lost[0])?.says ?? problem,
-    stale = original.revision !== revision || !canEdit,
+    { columns, rows, problem } = recipientsIn(form.text, now.template),
+    wrong = now.problem ?? problem,
+    stale = !canEdit || !same(asked, now.asks),
     column = columns.indexOf(form.by),
     labels = rows.map(({ cells }) => cells[column < 0 ? 0 : column] ?? ''),
     busy = step.kind === 'making' || step.kind === 'stopping'
@@ -40,7 +50,8 @@ export function MergeDialog({ view, close }: Open & { readonly close: () => void
     go({ kind: 'editing' })
   }
   const make = async (): Promise<void> => {
-    const wish = JSON.stringify(form),
+    const { revision } = host.view(),
+      wish = JSON.stringify({ ...form, revision }),
       requestId = step.kind === 'failed' && step.wish === wish ? step.requestId : crypto.randomUUID()
     const report = (error: unknown): void =>
       go((now) =>
@@ -51,7 +62,7 @@ export function MergeDialog({ view, close }: Open & { readonly close: () => void
     const mergeJob = {
       action: 'document.mailMerge' as const,
       requestId,
-      revision: original.revision,
+      revision,
       name: form.name.trim() === '' ? title : form.name,
       recipients: rows.map(({ values }, i) => ({ values, ...(column < 0 ? {} : { name: labels[i] ?? '' }) })),
     }
@@ -76,7 +87,7 @@ export function MergeDialog({ view, close }: Open & { readonly close: () => void
       report(error)
     }
   }
-  const { slots, sections } = original.template
+  const { slots, sections } = now.template
   return (
     <Question
       title="Merge recipients"

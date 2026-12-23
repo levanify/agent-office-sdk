@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-POPULATE",
+  "kind": "integration",
+  "build": "d3c0dde419ccdd49f86d762162fea0c0116e4103",
+  "run": "Bun test run of template-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/template-clients.test.ts",
+  "scope": "22 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "66 matched",
+  "actual": "66 matched",
+  "path": "docs/coverage/evidence/cmd-document-populate-d3c0dde4-integration-results.json",
+  "digest": "9e0fac6b2c158d3eea0c2bbe4d0ef4473a7da7b75874f238f53db2ace99505e4"
+}
