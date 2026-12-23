@@ -131,3 +131,35 @@ it('W01 compares rows and cells, marks uncertain pairs and names content it did 
   const repeated = api.documents.compare(written([risk, risk, opening]), written([opening, risk]), ['words'])
   expect(repeated.differences.some((d) => d.uncertain === true)).toBe(true)
 })
+it('W01 compares two tables of 2,000 rows without reading the whole table again for every cell [cap:DO-61]', () => {
+  const listed = (changed: number) =>
+      written(
+        [opening],
+        [
+          {
+            edit: 'insertBlocks',
+            where: 'end',
+            blocks: [
+              {
+                table: {
+                  headingRows: 0,
+                  totalRow: false,
+                  content: Array.from({ length: 2_000 }, (_, i) => [`Order ${i}`, i === changed ? 'Late' : 'Paid']),
+                },
+              },
+            ],
+          },
+        ],
+      ),
+    { differences } = api.documents.compare(listed(-1), listed(1_500), ['words'])
+  expect(differences).toEqual([
+    {
+      category: 'words',
+      change: 'changed',
+      left: 'table 1 B1501',
+      right: 'table 1 B1501',
+      textBefore: 'Paid',
+      textAfter: 'Late',
+    },
+  ])
+}, 15_000)

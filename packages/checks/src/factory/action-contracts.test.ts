@@ -99,10 +99,17 @@ it('C02 M04 retains original Office contracts separately from the additive Board
     'board.breakout',
   ])
     expect(documents[0]?.purpose).toContain(purpose)
+  const release = z
+    .array(
+      z.strictObject({ id: z.string(), field: z.enum(['inputs', 'outputs']), prior: z.string(), current: z.string() }),
+    )
+    .parse(JSON.parse(await original(ourRepository, 'first-release-action-revisions.json')))
+    .filter((row) => row.id === 'ACTION-SESSION')
+  expect(release.map((row) => row.field).sort()).toEqual(['inputs', 'outputs'])
   expect(
     drift(
       actual.filter((row) => row.id === 'ACTION-SESSION'),
-      documents,
+      evolve(documents, release),
     ),
   ).toEqual([])
   const revisions = await original(ourRepository, 'action-revisions.json')
@@ -176,7 +183,19 @@ it('C02 M04 retains original Office contracts separately from the additive Board
   expect(book[0]?.purpose).toBe(
     'Get a link to the Office file, a PDF, a picture, a CSV, a TSV, an ODS workbook or an Excel XLS or XLSB copy',
   )
-  expect(current).toEqual(book[0])
+  const copies = evolve(
+    book,
+    await original(ourRepository, 'document-copies-action-revisions.json'),
+    [],
+    await original(ourRepository, 'document-copies-wording-revisions.json'),
+  )
+  expect(copies[0]?.inputs).toBe(
+    'viewer request under schema bf1a5ec6d3aae8bf7993ea164876b36d4bf1307ab0bcbb698c7dc60772744fd0',
+  )
+  expect(copies[0]?.purpose).toBe(
+    'Get a link to the Office file, a PDF, a picture, a CSV, a TSV, an ODS, XLS or XLSB copy of a spreadsheet, or a DOC, ODT, RTF or HTML copy of a document',
+  )
+  expect(current).toEqual(copies[0])
   expect(current?.outputs).toEqual(extended?.outputs)
 })
 

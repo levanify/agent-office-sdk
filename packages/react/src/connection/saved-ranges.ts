@@ -4,7 +4,7 @@ import type { Scope, Shelf } from './resource.ts'
 import type { Wire } from './wire.ts'
 
 type Shown = NonNullable<ReplyOf<'fetch'>['cells']>[number][number]
-interface Range {
+export interface Range {
   readonly range: string
   readonly rows: readonly {
     readonly key: string
