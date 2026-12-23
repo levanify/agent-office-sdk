@@ -54,6 +54,7 @@ import { setBackground } from './edits/slides/set-background.ts'
 import { setFooter } from './edits/slides/set-footer.ts'
 import { setPrintMaster } from './edits/slides/set-print-master.ts'
 import { setNotes } from './edits/slides/set-notes.ts'
+import { setShow } from './edits/slides/set-show.ts'
 import { setSlide } from './edits/slides/set-slide.ts'
 import { addTable } from './edits/tables/add-table.ts'
 import { deleteTableColumns } from './edits/tables/delete-table-columns.ts'
@@ -97,6 +98,7 @@ const registered = [
   setFooter,
   setNotes,
   setPrintMaster,
+  setShow,
   setSlide,
   addTable,
   deleteTableColumns,
