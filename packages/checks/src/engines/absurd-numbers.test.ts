@@ -23,7 +23,7 @@ it.each([
   ['a cell across', '<w:tc>', '<w:tc><w:tcPr><w:gridSpan w:val="5000000000"/></w:tcPr>'],
   ['a row after', '<w:tr>', '<w:tr><w:trPr><w:gridBefore w:val="5000000000"/></w:trPr>'],
 ])(
-  'F03 reads and edits a document with %s five billion columns without making room for them [cap:DO-30]',
+  'F03 reads and edits a document with %s five billion columns without making room for them',
   (_, plain, absurd) => {
     const session = documents.create('Plan', host())
     done(

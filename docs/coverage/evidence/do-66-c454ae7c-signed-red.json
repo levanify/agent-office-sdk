@@ -1,0 +1,11 @@
+{
+  "id": "DO-66",
+  "kind": "red",
+  "build": "c454ae7c44805e5225dbd7425ab0537bb0c01dc0",
+  "run": "bun run test --workers=1 packages/checks/src/server/document-signatures.test.ts",
+  "fixture": "A signed document that arrives, leaves and changes, on the build before the state of a signature was told, with the case as it is now.",
+  "expected": "Received: [ \"This file is digitally signed. An edit breaks the signature\", \"This file has tracked changes. Pages show it as if all were accepted\" ]",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"Digital signature of \\\"Mira Signer\\\", dated 2026-03-04. The file has not changed since. This does not prove who holds the certificate\"\nReceived: [ \"This file is digitally signed. An edit breaks the signature\", \"This file has tracked changes. Pages show it as if all were accepted\" ]\n\n      at <anonymous> (packages/checks/src/server/document-signatures.test.ts:45:19)",
+  "file": "packages/checks/src/server/document-signatures.test.ts",
+  "title": "F10 F01 says that the signature matches, ends it with the first agreed change and marks the changed copy [cap:DO-66]"
+}

@@ -8,11 +8,5 @@
     "id": "CMD-DECK-SET-POSITION",
     "prior": "Moves, resizes, turns or flips shapes. Lines that are connected to them follow. A picture keeps its proportions when only one size is given",
     "current": "Moves, resizes, turns or flips shapes. Lines that are connected to them follow. Use connectorPorts alone to reconnect a line. A picture keeps its proportions when only one size is given"
-  },
-  {
-    "id": "CMD-DECK-SET-POSITION",
-    "field": "outputs",
-    "prior": "Change only resolved deck targets. Compare the stored revision and undo. Check refusals deleted, not_allowed, unsupported",
-    "current": "Change only resolved deck targets. Compare the stored revision and undo. Check refusals deleted, not_allowed, unsupported, invalid"
   }
 ]

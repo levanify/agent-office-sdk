@@ -200,7 +200,7 @@ describe('spreadsheets worked out in workers', () => {
     },
     60_000,
   )
-  it('T14 gives the file back as it was uploaded although no worker can check it, and says so', async () => {
+  it('T14 gives the file back as it was uploaded although no worker can check it, and says so [cap:WORK-H1]', async () => {
     const inner = fileWorkers(fontFolder, () => undefined, { secondsToStart: 300 }),
       port = await portFor(place)
     const run: typeof inner.run = async (name, takes, whose) =>

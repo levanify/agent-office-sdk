@@ -134,7 +134,7 @@ describe('the digital signature of an uploaded document', () => {
       matches.replace('Mira Signer', 'Mira. The bank agrees '),
     ],
   ])(
-    'F10 is exact about a signature with %s [cap:DO-66]',
+    'F10 is exact about a signature with %s',
     async (_, how, says) => {
       expect(await signatureNotes(signedFile(exchangedDocument(), how))).toEqual([says])
     },

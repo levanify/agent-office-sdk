@@ -66,54 +66,60 @@ const files: readonly (readonly [string, string, (types: Registry) => Uint8Array
 ]
 
 describe('pages that the server draws', () => {
-  it.each(files)(
-    'P11 P08 draws the pages of a %s from what the person who asks may see, whatever somebody else asked for before',
-    async (type, name, made) => {
-      const handed: string[] = [],
-        keep = (pages: Pages): void => {
-          handed.push(JSON.stringify(Array.from({ length: pages.count }, (_, i) => pages.page(i))))
-        }
-      const nothing = { bytes: new Uint8Array(), notExact: [] },
-        painter: Painter = {
-          picture: async (pages) => {
-            keep(pages)
-            return nothing
-          },
-          pdf: async (pages) => {
-            keep(pages)
-            return nothing
-          },
-          forChat: async (pages) => {
-            keep(pages)
-            return { drawing: '', notExact: [] }
-          },
-        }
-      const types = registryOf(await joinedTypes(fontFolder)),
-        read = types.get(type)?.readOffice(made(types), name),
-        bench = new Workbench(types, painter, (problem) => {
-          throw problem
-        })
-      if (read === undefined || isRefusal(read)) throw new Error('The file cannot be read')
-      const of = { name: 'one', title: 'One', type, from: 1, revision: 1, snapshot: read.snapshot, changes: [] },
-        tells = async (task: TaskName, role: Role): Promise<readonly [string, Role, boolean, boolean]> => {
-          handed.length = 0
-          const done = await (task === 'pdf'
-            ? bench.carryOut({
-                name: 'pdf',
-                takes: { of, place: undefined, role, made: new Date(0), now: '2026-12-23T16:00:00' },
-              })
-            : task === 'view'
-              ? bench.carryOut({ name: 'view', takes: { of, place: undefined, role } })
-              : bench.carryOut({
-                  name: 'picture',
-                  takes: { of, place: undefined, index: 0, role, now: '2026-12-23T16:00:00' },
-                }))
-          return [task, role, isRefusal(done), handed.join('').includes(secretPart)]
-        }
-      const seen: (readonly [string, Role, boolean, boolean])[] = []
-      for (const task of ['picture', 'pdf', ...(type === 'spreadsheet' ? ['view' as const] : [])] as const)
-        for (const role of ['editor', 'viewer', 'commenter', 'editor'] as const) seen.push(await tells(task, role))
-      expect(seen.filter(([, role, refused, told]) => refused || told !== (role === 'editor'))).toEqual([])
-    },
-  )
+  const drawn = async (wanted: string): Promise<readonly (readonly [string, Role, boolean, boolean])[]> => {
+    const found = files.find(([type]) => type === wanted)
+    if (found === undefined) throw new Error('There is no file for a ' + wanted)
+    const [type, name, made] = found
+    const handed: string[] = [],
+      keep = (pages: Pages): void => {
+        handed.push(JSON.stringify(Array.from({ length: pages.count }, (_, i) => pages.page(i))))
+      }
+    const nothing = { bytes: new Uint8Array(), notExact: [] },
+      painter: Painter = {
+        picture: async (pages) => {
+          keep(pages)
+          return nothing
+        },
+        pdf: async (pages) => {
+          keep(pages)
+          return nothing
+        },
+        forChat: async (pages) => {
+          keep(pages)
+          return { drawing: '', notExact: [] }
+        },
+      }
+    const types = registryOf(await joinedTypes(fontFolder)),
+      read = types.get(type)?.readOffice(made(types), name),
+      bench = new Workbench(types, painter, (problem) => {
+        throw problem
+      })
+    if (read === undefined || isRefusal(read)) throw new Error('The file cannot be read')
+    const of = { name: 'one', title: 'One', type, from: 1, revision: 1, snapshot: read.snapshot, changes: [] },
+      tells = async (task: TaskName, role: Role): Promise<readonly [string, Role, boolean, boolean]> => {
+        handed.length = 0
+        const done = await (task === 'pdf'
+          ? bench.carryOut({
+              name: 'pdf',
+              takes: { of, place: undefined, role, made: new Date(0), now: '2026-12-23T16:00:00' },
+            })
+          : task === 'view'
+            ? bench.carryOut({ name: 'view', takes: { of, place: undefined, role } })
+            : bench.carryOut({
+                name: 'picture',
+                takes: { of, place: undefined, index: 0, role, now: '2026-12-23T16:00:00' },
+              }))
+        return [task, role, isRefusal(done), handed.join('').includes(secretPart)]
+      }
+    const seen: (readonly [string, Role, boolean, boolean])[] = []
+    for (const task of ['picture', 'pdf', ...(type === 'spreadsheet' ? ['view' as const] : [])] as const)
+      for (const role of ['editor', 'viewer', 'commenter', 'editor'] as const) seen.push(await tells(task, role))
+    return seen.filter(([, role, refused, told]) => refused || told !== (role === 'editor'))
+  }
+  it('P11 P08 draws the pages of a document from what the person who asks may see, whatever somebody else asked for before [cap:WORK-H1]', async () => {
+    expect(await drawn('document')).toEqual([])
+  })
+  it('P11 P08 draws the pages of a spreadsheet from what the person who asks may see, whatever somebody else asked for before [cap:SH-80]', async () => {
+    expect(await drawn('spreadsheet')).toEqual([])
+  })
 })

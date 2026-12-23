@@ -18,7 +18,7 @@ function buildersIn(repository: string, files: ReadonlySet<string>): ReadonlySet
         const source = readFileSync(join(repository, path), 'utf8')
         if (
           fingerprint(source) !== fixture.digest ||
-          /vitest|bun:test|node:test|\b(?:test|it|describe)\b(?!-)/.test(source)
+          /vitest|bun:test|node:test|\b(?:test|it|describe)\b/.test(source)
         )
           continue
         const suite = readFileSync(join(repository, file), 'utf8')

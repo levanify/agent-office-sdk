@@ -197,7 +197,7 @@ const grown: readonly (readonly [string, Fields, Fields])[] = [
   ],
 ]
 it.each(grown)(
-  'C09 lets a released client read a later %s while the server refuses to send it unpublished [cap:GATE-527]',
+  'C09 lets a released client read a later %s while the server refuses to send it unpublished',
   async (_name, now, next) => {
     const contract = new Contract()
     const read = (reply: Fields): Promise<unknown> => actionClient(async () => reply).act('fetch', { id: 'f_1' })

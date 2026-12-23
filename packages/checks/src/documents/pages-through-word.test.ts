@@ -89,7 +89,7 @@ function convertedText(format: 'odt' | 'rtf' | 'html', bytes: Uint8Array): strin
   return text.replace(/<[^>]*>/g, '')
 }
 it.each(['odt', 'rtf', 'html'] as const)(
-  'W06 writes the page of a reference into a converted copy, and says so when the pages are unknown: %s [cap:DO-48] [cap:DO-71]',
+  'W06 writes the page of a reference into a converted copy, and says so when the pages are unknown: %s',
   (format) => {
     const file = made(reference).reader,
       known = good(convertDocument(file, format, { copy: 'full', pageOf: () => '3' })),

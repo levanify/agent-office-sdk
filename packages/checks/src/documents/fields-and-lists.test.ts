@@ -69,6 +69,13 @@ describe('fields, lists and merged cells', () => {
     expect(pagesOf(file.reader)[0]).toContain('See: 7')
     expect(saved(file.reader)).toContain('>7<')
   })
+  it('W09 writes two references to one place with the same page and asks Word to refresh neither [cap:DO-48]', () => {
+    const file = withField(simple('PAGEREF Target', '1') + complex('PAGEREF Target', '1'))
+    did(file, pushed, contextFrom('f'))
+    const xml = saved(file.reader)
+    expect(xml.match(/>2</g)).toHaveLength(2)
+    expect(xml).not.toContain('w:dirty')
+  })
   it('F01 changes no page number in a file that nobody has edited', () => {
     expect(saved(withField(simple('PAGEREF Target', '9')).reader)).toContain('>9<')
   })

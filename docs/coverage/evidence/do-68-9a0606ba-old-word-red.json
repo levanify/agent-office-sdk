@@ -1,0 +1,11 @@
+{
+  "id": "DO-68",
+  "kind": "red",
+  "build": "9a0606ba44dc0ac9d32ff6558c9475274f3448a1",
+  "run": "bun run test --workers=1 packages/checks/src/documents/old-word-import.test.ts",
+  "fixture": "A Word 97 document with text, tables, notes and hostile variants, on the build before the product could open one, with the case as it is now.",
+  "expected": "+   \"This is an old or a locked Office file. Save it as a current one without a password\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"This file has tracked changes. Pages show it as if all were accepted\",\n-   \"Track Changes is on in this file, but changes made here are saved without marks\",\n+   \"This is an old or a locked Office file. Save it as a current one without a password\",\n  ]\n\n- Expected  - 2\n+ Received  + 1\n\n      at <anonymous> (packages/checks/src/documents/old-word-import.test.ts:29:17)",
+  "file": "packages/checks/src/documents/old-word-import.test.ts",
+  "title": "F01 F04 opens a Word 97 document with its text, headings, lists, tables, fields and sections [cap:DO-68]"
+}
