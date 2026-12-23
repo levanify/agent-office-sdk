@@ -72,7 +72,6 @@ Read [the expanded standard](docs/coverage/standard.md) before adding behavior. 
 | A case builder needs a current registered value import. Orphaned, changed and runnable modules stay visible. | `runtime/discovery.ts`, `registered-builders.test.ts`, `fixture-collection.test.ts` |
 | Verify each first failure against an actual prior specification, an isolated test commit and subsequent implementation. | `expanded/history.ts`, `history-proof.test.ts` |
 | Preserve each accepted red receipt even when another case proves the same ID. | `expanded/proof.ts`, `first-failures.json`, `retained-failures.test.ts` |
-| Check each reviewed fixture against both Git revisions. Keep all repeated assertions, exclude aborted setups and verify the exact later URL assertions. | `reviewed-runs.data.ts`, `history.ts`, `draft-history.test.ts`, `focus-amendment.test.ts`, `permission-history.test.ts` |
 | Publish session tools and their input and response fields only for installed providers. | `sessionFor`, `installed-selections.test.ts`, `pdf-tools.test.ts`, `document-tools.test.ts` |
 | Reserve native drawing numbers from the entire imported slide and each newly created group member. | `shapeNumbers`, `imported-numbers.test.ts`, `timeline-authors.test.ts` |
 | Use the same command in every workstream and run the compiler printed in the embedding guide. | [Shared workstation](docs/coordination/README.md#shared-workstation), `runtime-ci.test.ts` |

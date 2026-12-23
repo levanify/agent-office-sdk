@@ -1,4 +1,14 @@
-import { bytesOf, Cursor, kinds, narrowText, ofKind, recordsIn, wideText, type OldRecord } from './ppt-records.ts'
+import {
+  bytesOf,
+  Cursor,
+  kinds,
+  narrowText,
+  ofKind,
+  recordsIn,
+  wideText,
+  type OldRecord,
+  type Room,
+} from './ppt-records.ts'
 import { letterLook, paragraphLook, type OldLetterLook, type OldParagraphLook } from './ppt-styles.ts'
 
 export type OldField = 'slidenum' | 'datetime1' | 'footer'
@@ -72,15 +82,22 @@ function stretches(record: OldRecord | undefined, length: number) {
   }
   return { paragraphs, letters }
 }
-export function textOf(block: readonly OldRecord[]): OldText | undefined {
+const lettersInPiece = 100
+export function piecesIn(text: string): number {
+  let ends = 0
+  for (let at = 0; at < text.length; at++) if (text[at] === paragraphEnd || text[at] === '\v') ends++
+  return 1 + ends + Math.floor(text.length / lettersInPiece)
+}
+export function textOf(block: readonly OldRecord[], room: Room): OldText | undefined {
   const [header] = block,
     wide = ofKind(block, kinds.textWide),
     narrow = ofKind(block, kinds.textNarrow)
   if (header === undefined) return undefined
   const text = wide !== undefined ? wideText(wide.data) : narrow === undefined ? '' : narrowText(narrow.data),
     type = bytesOf(header)[0] ?? 4
+  room.take(piecesIn(text))
   const { paragraphs, letters } = stretches(ofKind(block, kinds.textStyle), text.length),
-    links = linksIn(block),
+    links = linksIn(block).toSorted((a, b) => a.from - b.from),
     fields = new Map(
       block.flatMap((r) => {
         const field = fieldKinds.get(r.type)
@@ -89,15 +106,22 @@ export function textOf(block: readonly OldRecord[]): OldText | undefined {
     )
   const cuts = new Set([...letters.map((l) => l.to), ...links.flatMap((l) => [l.from, l.to])])
   for (const at of fields.keys()) cuts.add(at).add(at + 1)
+  room.take(cuts.size)
   const sorted = [...cuts].filter((at) => at > 0 && at < text.length).sort((a, b) => a - b),
     found: OldParagraph[] = []
   let from = 0,
     cut = 0,
     letter = 0,
-    paragraph = 0
+    paragraph = 0,
+    near = 0
   const lookAt = (at: number): OldLetterLook => {
     while (letter < letters.length - 1 && (letters[letter]?.to ?? 0) <= at) letter++
     return letters[letter]?.look ?? {}
+  }
+  const linkAt = (at: number): number | undefined => {
+    while (near < links.length && (links[near]?.to ?? 0) <= at) near++
+    const link = links[near]
+    return link !== undefined && link.from <= at ? link.link : undefined
   }
   for (const line of text.split(paragraphEnd)) {
     const end = from + line.length,
@@ -109,7 +133,7 @@ export function textOf(block: readonly OldRecord[]): OldText | undefined {
       runs.push({
         text: text.slice(at, to),
         look: lookAt(at),
-        link: links.find((l) => l.from <= at && at < l.to)?.link,
+        link: linkAt(at),
         field: fields.get(at),
       })
       at = to

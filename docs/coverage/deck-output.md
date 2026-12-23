@@ -14,7 +14,9 @@ A picture that the deck shows is in the PDF too. That holds for every sound PNG:
 
 A presenter who marked a word in bold or wrote a list in PowerPoint reads the same on paper. A notes page prints the words of the notes with their look: bold, italic, colour, size, lists, indents and links. What the notes leave open comes from the notes master and its theme, as in PowerPoint. Notes that say nothing about their look use the text of that master. Long notes still run on to further pages, and no line is lost or printed twice. A notes page has the background of the notes master, so light words stay readable.
 
-Slides, handouts, the choice of slides, hidden slides and the rule that only an editor gets notes stay as they are. Reading the notes as text gives the same words as before.
+A handout shows two, three, four, six or nine slides on a sheet, the sheets that PowerPoint offers too. Four, six and nine fill rows from left to right. Three stand below each other on the left, each beside empty lines to write on, because that is the sheet that people hand out to take notes. A place without a slide has no lines. The handout master takes the same numbers, and a deck keeps its choice when it is saved, undone or opened again. The number of the slide stays under each slide.
+
+Slides, the choice of slides, hidden slides and the rule that only an editor gets notes stay as they are. Reading the notes as text gives the same words as before.
 
 ## SL-62 · The masters that a deck brought along
 

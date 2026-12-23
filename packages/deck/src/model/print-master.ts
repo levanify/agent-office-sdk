@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { at, child, element, elementsOf, isElement, withChildren, type Element } from '@office/ooxml'
 import type { DeckReader } from './deck.ts'
 import { placeholderType } from './inherit.ts'
@@ -8,10 +9,27 @@ import { mapTree, shapeElements, treeRoot } from './shape-tree.ts'
 import { bodyText, bodyWith, paragraphsOf } from './text-body.ts'
 
 export type PrintKind = 'notes' | 'handout'
+export const handoutSlots = z.literal([2, 3, 4, 6, 9])
+export type HandoutSlots = z.infer<typeof handoutSlots>
+interface HandoutGrid {
+  readonly columns: number
+  readonly rows: number
+  readonly lined?: true
+}
+export const handoutGrids: Readonly<Record<HandoutSlots, HandoutGrid>> = {
+  2: { columns: 1, rows: 2 },
+  3: { columns: 2, rows: 3, lined: true },
+  4: { columns: 2, rows: 2 },
+  6: { columns: 2, rows: 3 },
+  9: { columns: 3, rows: 3 },
+}
+export function handoutCell({ columns, lined }: HandoutGrid, slot: number): readonly [column: number, row: number] {
+  return lined === true ? [0, slot] : [slot % columns, Math.floor(slot / columns)]
+}
 interface Written {
   readonly header: string
   readonly footer: string
-  readonly slots?: number
+  readonly slots?: HandoutSlots
 }
 export interface PrintFields extends Written {
   readonly date?: string
@@ -54,7 +72,7 @@ export function printMaster(deck: DeckReader, kind: PrintKind): PrintFields {
   const path = masterPath(deck, kind),
     tree = path === undefined ? undefined : deck.tree(path),
     slots = shapeElements(treeRoot(tree)).filter((s) => name(s).startsWith(preview)).length
-  return { ...fieldsOn(tree), ...(kind === 'handout' ? { slots: slots === 2 || slots === 6 ? slots : 4 } : {}) }
+  return { ...fieldsOn(tree), ...(kind === 'handout' ? { slots: handoutSlots.safeParse(slots).data ?? 4 } : {}) }
 }
 export function notesFields(deck: DeckReader, slidePath: string, master: PrintFields): PrintFields {
   const path = deck.related(slidePath, 'notesSlide'),
@@ -87,11 +105,12 @@ export function filledMaster(master: Element, fields: Written): Element {
     write(header, fields.header)
     write(footer, fields.footer)
     if (fields.slots !== undefined) {
-      const columns = fields.slots === 2 ? 1 : 2,
-        w = 486 / columns,
-        h = 630 / (fields.slots / columns)
+      const grid = handoutGrids[fields.slots],
+        w = 486 / grid.columns,
+        h = 630 / grid.rows
       for (let i = 0; i < fields.slots; i++) {
-        const at: Place = [32 + (i % columns) * w, 50 + Math.floor(i / columns) * h, w - 10, h - 10]
+        const [column, row] = handoutCell(grid, i),
+          at: Place = [32 + column * w, 50 + row * h, w - 10, h - 10]
         extra.push(masterBox(++id, preview + (i + 1), 'sldImg', id, at, undefined))
       }
     }
