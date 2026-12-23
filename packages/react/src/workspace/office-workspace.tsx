@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ReactNode } from 'react'
-import { later } from '../controls/later.tsx'
+import { later } from './old-page.tsx'
 import { useAddress } from '../hooks/use-address.ts'
 import { useOffice, useStaysOpen } from '../hooks/use-office.ts'
 
