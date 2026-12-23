@@ -6,7 +6,7 @@ import {
   canonicalXml,
   elementsOf,
   everyElement,
-  readXml,
+  readIfWhole,
   textOfBytes,
   withAttributes,
   withChildren,
@@ -25,7 +25,7 @@ import { acceptAll, settled } from '../model/tracked.ts'
 import { isSeparator, noteMarks, unusedEdges } from '../model/what-is-drawn.ts'
 import { corePart, coreProperties } from './core-properties.ts'
 import { pathForAll, relationForAll } from './names-in-copies.ts'
-import { pruned, reached } from './pruned-parts.ts'
+import { joined, pruned, reached } from './pruned-parts.ts'
 import { allUses, shownStory } from './shown-blocks.ts'
 import { keptLooks, shownNumbering, shownSettings, shownStyles } from './shown-styles.ts'
 
@@ -50,6 +50,7 @@ export interface CopyAsked {
 export interface Copied {
   readonly parts: ReadonlyMap<string, Part>
   readonly uncut: ReadonlySet<string>
+  readonly unreadable: readonly string[]
 }
 class CleanCopy {
   readonly #doc: DocReader
@@ -60,6 +61,7 @@ class CleanCopy {
   readonly #uses: Uses[] = []
   readonly #hierarchies = new Map<string, Element>()
   readonly out = new Map<string, Part>()
+  readonly leftOut = new Map<string, string>()
   constructor(doc: DocReader, trees: ReadonlyMap<string, Element>, { use, cut }: CopyAsked) {
     this.#doc = doc
     this.#trees = trees
@@ -136,7 +138,7 @@ class CleanCopy {
     }
     const root =
         this.#trees.get(path) ??
-        (part.content.kind === 'bytes' ? readXml(canonicalXml(textOfBytes(part.content.bytes))) : undefined),
+        (part.content.kind === 'bytes' ? readIfWhole(canonicalXml(textOfBytes(part.content.bytes))) : undefined),
       { known, pictures, links } = this.#opened(part)
     const named = (e: Element): Element => {
       const refers = pictured.has(e.name) ? [] : Object.entries(e.attributes).filter(([name]) => name.startsWith('r:')),
@@ -151,7 +153,8 @@ class CleanCopy {
       return next === e && children.every((c, i) => c === e.children[i]) ? e : withChildren(next, children)
     }
     const tree = root === undefined ? undefined : this.#names.clean(pictures(named(withoutUnseenTitles(change(root)))))
-    if (tree !== undefined) this.#put(path, part, links, tree)
+    if (tree === undefined) this.leftOut.set(pathForAll(path), path)
+    else this.#put(path, part, links, tree)
   }
   get uses(): Uses {
     return allUses(this.#uses)
@@ -254,5 +257,10 @@ export function cleanCopy(doc: DocReader, trees: ReadonlyMap<string, Element>, a
   out.set('docProps/core.xml', corePart(coreProperties(asked.title ?? doc.title)))
   const used = pruned(out, new Set(out.keys())),
     seen = reached(used)
-  return { parts: new Map([...used].filter(([path]) => seen.has(path))), uncut: copy.uncut }
+  const { parts, missing } = joined(new Map([...used].filter(([path]) => seen.has(path))))
+  return {
+    parts,
+    uncut: copy.uncut,
+    unreadable: [...copy.leftOut].flatMap(([target, path]) => (missing.has(target) ? [path] : [])),
+  }
 }

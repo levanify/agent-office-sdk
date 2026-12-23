@@ -5,6 +5,8 @@
 ### Fixed
 
 - The first start of a new local installation no longer fails with "the database system is starting up". The local database counts as ready only when it answers over the network, and the server waits up to 30 seconds for a database that is still starting. After this update, the next local start makes the database container anew once. Its data stay.
+- Words that could not be saved in a document or on a slide now come back whole. Before, the question "That text could not be saved" could leave out letters that the new word shared with the old one, and typing one emoji over another could send half a character. This was an old fault, present since the first public source.
+- The next words typed after inserting a number, note, reference, citation, date or equation in a document now stand behind it. Before, they could stand in front. The dialogs for a date and for a number from a spreadsheet stay open until the server has answered.
 
 ### Added
 

@@ -5,7 +5,7 @@ import {
   childrenOf,
   element,
   elementsOf,
-  readXml,
+  readIfWhole,
   textOf,
   textOfBytes,
   writeXml,
@@ -76,7 +76,6 @@ export function hasOtherProperties(doc: DocReader): boolean {
   const path = doc.part('')?.relations.find((r) => r.type === relationTypes.core)?.target,
     content = path === undefined ? undefined : doc.part(path)?.content
   if (content?.kind !== 'bytes') return false
-  return elementsOf(readXml(canonicalXml(textOfBytes(content.bytes)))).some(
-    (e) => !kept.has(e.name) && textOf(e).trim() !== '',
-  )
+  const root = readIfWhole(canonicalXml(textOfBytes(content.bytes)))
+  return root === undefined || elementsOf(root).some((e) => !kept.has(e.name) && textOf(e).trim() !== '')
 }

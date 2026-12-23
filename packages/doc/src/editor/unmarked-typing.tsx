@@ -3,6 +3,7 @@ import { Icon, usePart, useRead } from '@office/draw/editor'
 import { tracksChanges } from '../model/unmarked-changes.ts'
 import type { Open } from './panel-fields.tsx'
 
+const says = 'Track Changes is on, but typing here is not marked'
 function useUnmarked({ view }: Open): boolean {
   const canEdit = usePart(view.followers, 'state', () => view.canEdit),
     tracks = useRead(view.host, ({ reader }) => tracksChanges(reader))
@@ -12,14 +13,15 @@ export function UnmarkedTyping({ view }: Open): ReactNode {
   return useUnmarked({ view }) ? (
     <button
       type="button"
-      className="ao-status-word"
+      className="ao-status-word ao-doc-unmarked"
       data-kind="warn"
+      aria-label={says}
       onClick={() => {
         if (view.panel !== 'changes') view.openPanel('changes')
       }}
     >
       <Icon name="warning" />
-      Track Changes is on, but typing here is not marked
+      <span>{says}</span>
     </button>
   ) : null
 }

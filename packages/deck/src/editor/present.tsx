@@ -5,7 +5,7 @@ import { BuildPlayer } from './build-player.tsx'
 import { timingOf, transitionLength } from '../model/transition.ts'
 import type { NavigationAction } from '../model/navigation.ts'
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
-import { Lifetime, slideTransition, fullScreen, takeKeys, usePart } from '@office/draw/editor'
+import { Lifetime, slideTransition, fullScreen, takeKeys, usePart, useRead } from '@office/draw/editor'
 import { PlaybackLinks } from './playback-links.tsx'
 import type { DeckView } from './deck-view.ts'
 import { nextShown, presentedOn } from './presenting.ts'
@@ -35,7 +35,9 @@ function Show({ view, slide }: { readonly view: DeckView; readonly slide: string
     ),
     number = usePart(view.followers, 'state', () => view.deck.slides.findIndex((s) => s.id === slide) + 1)
   const currentSlide = view.deck.slides[number - 1]
-  const tree = currentSlide === undefined ? undefined : view.deck.tree(currentSlide.path)
+  const tree = useRead(view.host, ({ reader }) =>
+    currentSlide === undefined ? undefined : reader.tree(currentSlide.path),
+  )
   const timeline = timelineOn(tree)
   const builds = timeline?.steps ?? [],
     paths = timeline?.paths ?? []

@@ -27,10 +27,14 @@ it('U10 D10 embeds a file, saves it byte for byte, puts a changed file back and 
     const [download] = await Promise.all([page.waitForEvent('download'), save.click({ timeout: 8000 })])
     expect(download.suggestedFilename()).toBe('Budget.xlsx')
     expect(new Uint8Array(await readFile(await download.path()))).toEqual(first)
+    const second = fileToEmbed('docx', 'Dear reader')
     await region
       .getByLabel('Replace the file', { exact: true })
-      .setInputFiles({ name: 'Letter.docx', ...buffer(fileToEmbed('docx', 'Dear reader')) })
+      .setInputFiles({ name: 'Letter.docx', ...buffer(second) })
     await until(facts, expect.stringContaining('document'), 12)
+    await region.getByText(/^Word document/).waitFor({ timeout: 8000 })
+    const [changed] = await Promise.all([page.waitForEvent('download'), save.click({ timeout: 8000 })])
+    expect(new Uint8Array(await readFile(await changed.path()))).toEqual(second)
     await region
       .getByLabel('Replace the file', { exact: true })
       .setInputFiles({ name: 'Macro.xlsx', ...buffer(fileToEmbed('xlsx', 'Budget', true)) })
