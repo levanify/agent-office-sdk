@@ -5,8 +5,8 @@ Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [releas
 ## First
 
 - Do a full test run on the last commit of the next release, so that `bun run ready beta` can say "beta: ready". For this beta it was on `0cfaf8717`.
-- PDF preview: after "Replace next", "Preview all" sometimes shows no list. The test failed twice in a group and passed alone. The cause is not proven. Write a failing test, then repair.
-- Repair the test D08 in `warp-text.test.ts`. It reads the place of the cursor as soon as it has moved far enough, which can be one key press too early on a busy computer. It then clicks one letter before the right place. The program was right.
+- Repair the test W01 in `document-fragments.test.ts`. It reloads the page after "Save fragment" before the change is surely on the server, so the fragment can be missing on a busy computer. Read the revision before the click, and wait until the server has another one before the page loads again. Do it when the first failures of DO-53 and CMD-DOCUMENT-BUILDING-BLOCK are recorded again, because they are tied to the content of this file.
+- Look into the test D11 D12 in `audio-track.test.ts`, line 140. On GitHub it once read 1757 ms where the clip ends at 1750. The cause is not known. The player pauses and goes to the exact end in one step (`packages/draw/src/editor/hooks/media-player.ts`), so the test cannot have read the time between the two. Find out whether the browser reports the end late or the player stays 7 ms behind it. The file holds the recorded first failures of SL-42, SL-44 and CMD-DECK-SET-MEDIA.
 - Correct the note in a downloaded workbook for a formula that Excel cannot load. It gives the wrong reason: "it could hide the missing number".
 - Correct the answer to an agent that sends somebody else's `request` with an edit. It says to leave the request out, but an edit needs one.
 - CI: name the Compose project in the last step, so that it removes only its own containers.
@@ -50,6 +50,7 @@ Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [releas
 
 ## Documents
 
+- Keep dialogs usable while a colleague works. When anybody changes anything in the document, ten dialogs switch off their save button and ask you to reopen them, and what you typed is gone. The four worst first: fill in form (`form-dialog.tsx`), template data (`template-dialog.tsx`), merge recipients (`merge-dialog.tsx`) and publications (`reference-dialogs.tsx`). Then protect form (`form-dialog.tsx`), index entries (`subject-dialog.tsx`), Word fields (`word-fields-dialog.tsx`), fragments (`fragments-dialog.tsx`), choices (`choice-dialog.tsx`) and bookmarks (`bookmark-dialog.tsx`), all in `packages/doc/src/editor`. Compare only the part that the dialog uses, in one shared way, and not the version of the whole document. Found by reading the code, not tried.
 - Mark typed text when Track Changes is switched on in the file.
 - Make very long tables faster. With 4,000 rows, shading all cells took 7.8 seconds on an earlier build.
 - Fill slots such as `{{Client}}` in text boxes in a mail merge, and name braces that `populate` cannot fill.
@@ -110,6 +111,7 @@ Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [releas
 - Boards: a comments panel, and more formats than PowerPoint slides.
 - Contact tables: a comments panel, and more formats than `.records`.
 - PDF editing: read compressed page content. None of the ordinary PDFs that we tried can be displayed, searched or edited yet.
+- PDF editing and Boards: keep what somebody has typed when a colleague changes the file. These places empty their fields at every change, because the panel is made again for each revision. In this order: form values, text boxes, search words, then bookmark titles, the range of imported text, page labels, watermark, header and footer, blank page size, the names and page lists for combining and splitting files, and the label of a connector on a board. Keep the draft above the part that is made again, as `review-controls.tsx` does, and say that the file has changed. Found by reading the code, not tried.
 - Excel and PowerPoint add-ins: install them in Office. They run only as a local development pane.
 - Let the container turn on Boards, Contact tables and PDF editing.
 - Try the editors inside other chat apps.

@@ -62,7 +62,11 @@ it('D08 selects and replaces the middle of curved slide text and resets its path
     await page.keyboard.press('F2')
     await page.keyboard.press('Home')
     const start = await point()
-    for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight')
+    for (let i = 0; i < 5; i++) {
+      const from = await point()
+      await page.keyboard.press('ArrowRight')
+      await until(async () => (await point()).x > from.x, true, 5)
+    }
     await until(async () => (await point()).x > start.x + 20, true, 5)
     const middle = await point()
     expect(middle.y).toBeLessThan(start.y - 3)
