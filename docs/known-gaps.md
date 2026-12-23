@@ -175,3 +175,9 @@ What stays open:
 ## Known limits
 
 - A DATE or TIME field in a document prints the date that was saved last, not the date of today, and no note says so. Update the fields to change it.
+- Very long tables in a document are slow. In a table with 4,000 rows and 12,000 cells, shading all cells took 7.8 seconds and replacing text in them took 4.1 seconds on the Mac that we test on.
+- Old Word files (DOC) have limits, so that one file cannot hold up the server. A file that repeats its parts far too often is refused, also when nobody meant harm. Fields inside more than 100 other fields stay as plain text, and a text box or shape that the file uses twice appears once.
+- A slot such as `{{Client}}` in a text box is not filled by a mail merge. The merge names the slot and does not start, so no letter goes out with it. `populate` with `requireAll` does not name braces that it cannot fill, such as `{{First Name}}`.
+- A signature check says that parts were left out whenever the signer did not list every part, also when the listed parts are sound. It compares the IDs and types of links with exact upper and lower case. The standard ignores case, so it can call a rare sound file changed. We tried 12 files that other programs signed.
+- When a checked paste is refused, the message lists every cell that fails. For 4,000 cells it has about 55,000 characters.
+- A Word file with a damaged chart opens, but there is no clean copy of it. The message names the damaged part. The full copy and the file as it was uploaded can still be downloaded.

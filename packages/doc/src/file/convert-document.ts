@@ -7,7 +7,7 @@ import { lossesIn } from './copy-losses.ts'
 import { hasOtherProperties } from './core-properties.ts'
 import { toOldWord } from '../word97/writing/to-old-word.ts'
 import { odtType } from './odt-package.ts'
-import { notCurrent, type NotCurrent } from './office-file.ts'
+import { notCurrent, staysOut, type NotCurrent } from './office-file.ts'
 import { pagesNote } from './refresh-marks.ts'
 import { numbersIn } from './page-numbers.ts'
 import { shownDoc } from './shown-doc.ts'
@@ -66,7 +66,9 @@ const tooLarge = (format: ConvertedFormat): Refusal =>
   refuse('too_large', `This document is too large for ${format === 'doc' ? 'a' : 'an'} ${format.toUpperCase()} copy`)
 function word97Copy(doc: DocReader, choice: WriteChoice): Converted | Refusal {
   const written = writeDocument(doc, choice),
-    pack = OfficePackage.open(written.bytes),
+    refused = staysOut(written.unreadable)
+  if (refused !== undefined) return refused
+  const pack = OfficePackage.open(written.bytes),
     { bytes, notes } = toOldWord(pack),
     isEmpty = (path: string): boolean => path.endsWith('.png') && isEmptyPicture(pack.bytes(path) ?? new Uint8Array())
   if (bytes.length > largest) return tooLarge('doc')

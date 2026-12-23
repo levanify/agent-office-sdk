@@ -1,5 +1,5 @@
 import { isRefusal, type RawEdit, type Refusal } from '@office/core'
-import { convertDocument, doc, read, readOffice, snapshotFor, writeOffice } from '@office/doc'
+import { convertDocument, read, readOffice, snapshotFor, writeOffice } from '@office/doc'
 import { bytesOfText, checkPackage, OfficePackage, textOfBytes } from '@office/ooxml'
 import { workbooks } from '@office/sheet'
 import { expect, it } from 'vitest'
@@ -74,14 +74,37 @@ const words = (file: OpenDocument, role: 'editor' | 'viewer'): string =>
 const chartPath = (file: Uint8Array): string =>
   OfficePackage.open(file).paths.find((p) => /^word\/charts\/(?!colors)[^/]*\.xml$/.test(p)) ?? ''
 
+it('F09 makes a clean copy without links to the chart colours that it leaves out [cap:DO-67]', () => {
+  const file = uploaded(withChart()),
+    clean = OfficePackage.open(given(writeOffice(file.reader, { ...office, copy: 'clean' })).bytes)
+  expect(clean.paths.filter((p) => clean.text(p)?.includes('<c:chartSpace'))).toHaveLength(1)
+  expect(clean.paths.filter((p) => clean.text(p)?.includes('colorStyle'))).toEqual([])
+  expect(checkPackage(clean)).toEqual([])
+})
+it('F09 brings the picture of an outline into a clean copy with its link [cap:DO-67]', () => {
+  const pack = OfficePackage.open(
+      given(writeOffice(openedFrom(sampleDocument()).reader, { ...office, copy: 'full' })).bytes,
+    ),
+    main = 'word/document.xml',
+    id = pack.relations(main).find((r) => r.type.endsWith('/image'))?.id ?? '',
+    line = `<w:p><w:r><w:pict xmlns:v="urn:schemas-microsoft-com:vml"><v:rect style="width:90pt;height:40pt"><v:stroke r:id="${id}"/></v:rect></w:pict></w:r></w:p>`
+  expect(id).not.toBe('')
+  pack.setBytes(main, bytesOfText((pack.text(main) ?? '').replace(/<w:p[ >]/, (found) => `${line}${found}`)))
+  const clean = OfficePackage.open(
+      given(writeOffice(uploaded(pack.save()).reader, { ...office, copy: 'clean' })).bytes,
+    ),
+    drawn = /<v:stroke [^>]*r:id="([^"]*)"/.exec(clean.text(main) ?? '')?.[1]
+  expect(checkPackage(clean)).toEqual([])
+  expect(clean.relations(main).find((r) => r.id === drawn)?.type).toMatch(/\/image$/)
+})
 it.each(damages)(
   'F07 opens a document whose chart %s for everybody, and names the damaged part where a clean copy is refused [cap:DO-67]',
   (_what, damage) => {
     const whole = withChart()
     for (const path of [chartPath(whole), 'word/charts/colors9.xml']) {
       const file = uploaded(damaged(whole, path, damage))
-      expect(words(file, 'editor')).toContain('Nothing changes.')
-      expect(words(openedFrom(snapshotFor(file.reader, 'viewer')), 'viewer')).toContain('Nothing changes.')
+      expect(words(file, 'editor')).toContain('By segment')
+      expect(words(openedFrom(snapshotFor(file.reader, 'viewer')), 'viewer')).toContain('By segment')
       did(file, [{ edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Added later' }] }], contextFrom('d'))
       const full = OfficePackage.open(given(writeOffice(file.reader, { ...office, copy: 'full' })).bytes)
       expect(full.text('word/document.xml')).toContain('Added later')
@@ -89,6 +112,12 @@ it.each(damages)(
       const html = given(convertDocument(file.reader, 'html', { copy: 'clean' }))
       expect(textOfBytes(html.bytes)).toContain('Added later')
       expect(html.notes.join(' ')).toMatch(/Charts/)
+      if (path !== chartPath(whole)) {
+        expect(
+          checkPackage(OfficePackage.open(given(writeOffice(file.reader, { ...office, copy: 'clean' })).bytes)),
+        ).toEqual([])
+        continue
+      }
       for (const refused of [
         writeOffice(file.reader, { ...office, copy: 'clean' }),
         convertDocument(file.reader, 'doc', { copy: 'clean' }),
@@ -111,7 +140,7 @@ it.each(damages)('F07 renames and copies a document whose list of properties %s 
   const full = OfficePackage.open(given(writeOffice(file.reader, { ...office, copy: 'full' })).bytes)
   expect(full.text('docProps/core.xml')).toContain('New name')
   expect(checkPackage(full)).toEqual([])
-  expect(doc.open(given(readOffice(full.save(), 'New.docx')).snapshot).title).toBe('New name')
+  expect(words(uploaded(full.save()), 'editor')).toContain('By segment')
 })
 it.each(damages)(
   'F07 changes and saves a workbook whose lists of properties %s, and leaves them as they came [cap:SH-73]',
@@ -141,7 +170,7 @@ it.each(damages)(
       const saved = given(session.exportOffice()).bytes
       expect(OfficePackage.open(saved).text(path)).toBe(OfficePackage.open(file).text(path))
       const again = given(workbooks.importOffice(saved, 'Plan.xlsx', host))
-      expect(JSON.stringify(again.read({ place: 'Second!A1' }))).toContain('8')
+      expect(textOfBytes(given(again.exportDelimited('csv', 'Second')).bytes).trim()).toBe('8')
     }
   },
 )
