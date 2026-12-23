@@ -1,11 +1,11 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import type { Where } from '../calculator/formula-text.ts'
-import { shownValue, type Cell, type Scalar } from '../model/cell.ts'
+import { pictureIn, shownValue, type Cell, type Scalar } from '../model/cell.ts'
 import { binarySelection } from './binary-selection.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { builtInFormats } from './number-formats.data.ts'
 import type { Left } from './office-file.ts'
-import type { Copy } from './what-leaves.ts'
+import { picturesLeftOut, type Copy } from './what-leaves.ts'
 import { compoundFile, joinXls, long, numberBytes, record, stringRecords, unicode, words } from './xls-binary.ts'
 import { xlsNameTable, nameRecord } from './xls-names.ts'
 import { errorByte, formulaBytes } from './xls-tokens.ts'
@@ -111,6 +111,7 @@ export function leaveAsXls(book: WorkbookReader, copy: Copy, place?: string): Le
     for (const { row, column, cell: source } of checked.tabs[index] ?? []) {
       const cell = leaving.cell(sheet.id, row, column, source)
       let value = shownValue(cell)
+      if (pictureIn(cell) !== undefined) notes.add(picturesLeftOut)
       if (value === null && cell.formula !== undefined)
         return refuse('unconfirmed', 'Calculate formulas before exporting XLS')
       let tokens = cell.formula === undefined ? undefined : encoded(cell.formula, { book, sheet, row, column })
