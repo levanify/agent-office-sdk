@@ -134,20 +134,35 @@ it('F04 keeps markup in text and links inert in RTF and HTML copies [cap:DO-71]'
     session.dispose()
   }
 })
-it('F06 reports the content that an RTF or HTML copy cannot carry [cap:DO-71]', () => {
-  const gif = 'GIF89a\u0001\0\u0001\0\0\0\0,\0\0\0\0\u0001\0\u0001\0\0\u0002\u0002D\u0001\0;'
-  const session = open({
+const gif = 'GIF89a\u0001\0\u0001\0\0\0\0,\0\0\0\0\u0001\0\u0001\0\0\u0002\u0002D\u0001\0;'
+const withBadge = (picture: string) =>
+  open({
     body: '<x:p>Badge <g:frame v:width="1in" v:height="1in"><g:image l:href="Pictures/badge.gif"/></g:frame></x:p>',
-    files: [['Pictures/badge.gif', gif]],
+    files: [['Pictures/badge.gif', picture]],
   })
+it('F05 keeps a readable GIF picture in RTF as a PNG picture and in HTML as it is [cap:DO-71]', () => {
+  const session = withBadge(gif)
   try {
-    const rtf = written(session, 'rtf')
-    expect(rtfWords(readRtf(rtf.bytes), 'pict')).toEqual([])
-    expect(rtf.notes.join('\n')).toMatch(/GIF/)
+    const rtf = written(session, 'rtf'),
+      tree = readRtf(rtf.bytes)
+    expect([rtfWords(tree, 'pict').length, rtfWords(tree, 'pngblip').length]).toEqual([1, 1])
+    expect(rtf.notes).toContain('GIF pictures were stored as still PNG pictures.')
     const html = written(session, 'html')
     expect(all(page(html.bytes), 'img')[0]?.attributes['src']).toMatch(/^data:image\/gif;base64,R0lG/)
-    expect(html.notes.join('\n')).not.toMatch(/GIF/)
-    expect(new Set(html.notes).size).toBe(html.notes.length)
+    expect(html.notes.join('\n')).not.toMatch(/GIF|unreadable/)
+  } finally {
+    session.dispose()
+  }
+})
+it('F06 reports the content that an RTF or HTML copy cannot carry [cap:DO-71]', () => {
+  const session = withBadge(gif.slice(0, 13))
+  try {
+    for (const format of ['rtf', 'html'] as const) {
+      const { notes } = written(session, format)
+      expect(notes).toContain('A cropped or unreadable picture could not be shown here, so its place is empty.')
+      expect(notes.join('\n')).not.toMatch(/GIF/)
+      expect(new Set(notes).size).toBe(notes.length)
+    }
   } finally {
     session.dispose()
   }

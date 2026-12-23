@@ -140,21 +140,21 @@ export class Workbench {
       const bytes = withoutSignature(made.bytes)
       return { ...made, bytes, links: this.#opened(of).linksShown('viewer', how.place), faults: faultsOfFile(bytes) }
     },
-    pdf: async ({ of, place, role, slides }) => {
+    pdf: async ({ of, place, role, slides, now, made: at }) => {
       const shown = await this.#asSeenBy(of, role)
       if (shown.type === 'pdf' && place === undefined && mayChange(role))
         return { bytes: shown.save(), notExact: [], links: [] }
-      const pages = shown.pages(place, of.title, slides)
+      const pages = shown.pages(place, of.title, slides, now)
       if (isRefusal(pages)) return pages
-      const made = (await this.#painter?.pdf(pages, of.title)) ?? noPictures()
+      const made = (await this.#painter?.pdf(pages, of.title, at)) ?? noPictures()
       return isRefusal(made)
         ? made
         : { bytes: made.bytes, notExact: made.notExact, links: this.#opened(of).linksShown(role, place) }
     },
-    picture: async ({ of, place, index, role, image, slides }) => {
+    picture: async ({ of, place, index, role, image, slides, now }) => {
       const file = this.#opened(of),
         shown = await this.#asSeenBy(of, role),
-        pages = shown.pages(place, of.title, slides)
+        pages = shown.pages(place, of.title, slides, now)
       if (isRefusal(pages)) return pages
       if (slides !== undefined && image !== undefined) {
         const render = this.#painter?.still

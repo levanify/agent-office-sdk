@@ -57,7 +57,6 @@
 .ao-detail-layout button { padding:4px 8px; border:1px solid var(--line); border-radius:6px; cursor:pointer; }
 .ao-detail-layout button:disabled { cursor:default; opacity:.45; }
 .ao-record-scan { margin-top:8px; padding:10px 12px; background:var(--desk); border-radius:8px; }
-.ao-record-scan input { display:block; margin-block:8px; width:100%; font:inherit; }
 .ao-record-view > .ao-grid-tools { overflow-x:auto; flex-shrink:0; white-space:nowrap; }
 .ao-record-colors fieldset { min-width:0; margin:10px 0; border:1px solid var(--line); border-radius:8px; overflow-wrap:anywhere; }
 .ao-record-colors fieldset button { border-radius:5px; border:1px solid var(--line); padding:4px 6px; cursor:pointer; }

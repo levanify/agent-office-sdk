@@ -1,6 +1,7 @@
 import { inflated } from '@office/ooxml'
 import type { OldFile } from './file-head.ts'
 import { drawnKinds, recordAt, recordsIn, type DrawnRecord } from './drawn-records.ts'
+import type { ReadingRoom } from './reading-room.ts'
 import type { Stream } from './stream.ts'
 
 export interface StoredPicture {
@@ -53,7 +54,7 @@ function withPlacing(body: Uint8Array, bounds: Stream): Uint8Array {
   out.set(body, 22)
   return out
 }
-function pictureIn({ kind, extra, body }: DrawnRecord): StoredPicture | undefined {
+function pictureIn({ kind, extra, body }: DrawnRecord, room: ReadingRoom): StoredPicture | undefined {
   const about = kinds.get(kind)
   if (about === undefined) return undefined
   const from = about.twoMarks.includes(extra) ? 32 : 16,
@@ -62,18 +63,22 @@ function pictureIn({ kind, extra, body }: DrawnRecord): StoredPicture | undefine
     if (!body.holds(from + 1, 1)) return undefined
     const { bytes } = body.part(from + 1, body.length - from - 1),
       whole = ending === 'bmp' ? withBitmapHead(bytes) : bytes
+    room.picture(bytes.length)
     return whole === undefined ? undefined : { bytes: whole, ending, type }
   }
   if (!body.holds(from, 34)) return undefined
   const size = body.long(from),
-    packed = body.part(from + 34, Math.min(body.long(from + 28), body.length - from - 34)).bytes,
-    plain = body.byte(from + 32) === 0 ? (size > mostUnpacked ? undefined : inflated(packed, size)) : packed
+    isPacked = body.byte(from + 32) === 0,
+    packed = body.part(from + 34, Math.min(body.long(from + 28), body.length - from - 34)).bytes
+  if (isPacked && size > mostUnpacked) return undefined
+  room.picture(isPacked ? size : packed.length)
+  const plain = isPacked ? inflated(packed, size) : packed
   if (plain === undefined) return undefined
   return { bytes: ending === 'wmf' ? withPlacing(plain, body.part(from + 4, 16)) : plain, ending, type }
 }
-export function firstPicture(records: readonly DrawnRecord[], file: OldFile): StoredPicture | undefined {
+function firstPicture(records: readonly DrawnRecord[], file: OldFile): StoredPicture | undefined {
   for (const record of records) {
-    const found = record.kind === drawnKinds.stored ? storedIn(record.body, file) : pictureIn(record)
+    const found = record.kind === drawnKinds.stored ? storedIn(record.body, file) : pictureIn(record, file.room)
     if (found !== undefined) return found
   }
   return undefined
@@ -82,16 +87,17 @@ function storedIn(body: Stream, file: OldFile): StoredPicture | undefined {
   if (!body.holds(0, 36)) return undefined
   const from = 36 + body.byte(33),
     here = recordAt(body, from),
-    inside = here === undefined ? undefined : pictureIn(here)
+    inside = here === undefined ? undefined : pictureIn(here, file.room)
   if (inside !== undefined) return inside
   const at = body.long(28),
     away = at === 0xffffffff ? undefined : recordAt(file.main, at)
-  return away === undefined ? undefined : pictureIn(away)
+  return away === undefined ? undefined : pictureIn(away, file.room)
 }
 export class PictureStore {
   readonly #file: OldFile
   readonly #entries: readonly DrawnRecord[]
   readonly #known = new Map<number, StoredPicture | undefined>()
+  readonly #inline = new Map<number, StoredPicture | undefined>()
   constructor(file: OldFile, folder: Stream | undefined) {
     this.#file = file
     this.#entries =
@@ -100,6 +106,10 @@ export class PictureStore {
         : recordsIn(folder)
             .filter((r) => r.kind === drawnKinds.store)
             .flatMap((r) => recordsIn(r.body))
+  }
+  inline(at: number, records: Stream): StoredPicture | undefined {
+    if (!this.#inline.has(at)) this.#inline.set(at, firstPicture(recordsIn(records), this.#file))
+    return this.#inline.get(at)
   }
   at(number: number): StoredPicture | undefined {
     if (!this.#known.has(number)) {

@@ -14,16 +14,20 @@ export function loadableRules(book: WorkbookReader): Loadable {
   const changedNames = new Set<string>(),
     changedRules = new Set<string>()
   const repairing =
-    (changed: Set<string>) =>
+    (changed: (where: string) => void) =>
     (formula: StoredFormula, where: string): StoredFormula => {
       const before = loadFormula(formula),
         after = asExcelLoads(before)
       if (after === before) return formula
-      changed.add(where)
+      changed(where)
       return storeFormula(after)
     }
-  const name = repairing(changedNames),
-    rule = repairing(changedRules)
+  const name = repairing((where) => {
+      changedNames.add(where)
+    }),
+    rule = repairing((where) => {
+      changedRules.add(where)
+    })
   const names = book.names.map((n) => ({ ...n, means: name(n.means, `the name ${n.name}`) })),
     sheets = book.sheets.map((sheet) => {
       const size = changedRules.size,
