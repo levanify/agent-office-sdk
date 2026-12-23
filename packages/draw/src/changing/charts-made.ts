@@ -8,7 +8,8 @@ import { saveChart, storedChart } from '../charts/chart-files.ts'
 import { keyNamed } from '../charts/find-in-chart.ts'
 import type { ChartSeat, HasCharts } from '../charts/has-charts.ts'
 import { withReadableLabels } from '../charts/label-colours.ts'
-import { allChartKinds, newChart } from '../charts/new-chart.ts'
+import { chartKinds } from '../charts/chart-kinds.data.ts'
+import { newChart } from '../charts/new-chart.ts'
 import { Link, LinkId } from '../model/margin.ts'
 import { WholeChartSource, gather } from './chart-source.ts'
 import { linksOf, newLinks, type ChartHere, type ChartReason } from './chart-step.ts'
@@ -27,7 +28,7 @@ export const ChartMade = z.strictObject({
     ])
     .optional()
     .describe('Static count or upper bounds. Column or Pareto combo.'),
-  kind: z.enum(allChartKinds).describe('Gauge data is one series: value, minimum, starts of further bands, maximum'),
+  kind: z.enum(chartKinds).describe('Gauge data is one series: value, minimum, starts of further bands, maximum'),
   data: WholeChartSource,
   title: z.string().max(2_000).optional().describe('What the chart shows'),
   name: ChartName.optional(),

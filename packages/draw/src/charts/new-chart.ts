@@ -1,7 +1,8 @@
 import { isRefusal, refuse, some, type Refusal } from '@office/core'
 import { element, type Element } from '@office/ooxml'
 import { drawnAs, rowsOf, seriesOf, type Chart, type Wrong } from './chart.ts'
-import { stockKinds, stockNamed } from './chart-spec.ts'
+import { stockNamed } from './chart-spec.ts'
+import { kindData, type ChartKind } from './chart-kinds.data.ts'
 import type { Axes, ChartSpec, Finance, GroupKind, Line, Plot, Rows, Source, Stack } from './chart-spec.ts'
 import {
   chartTitle,
@@ -30,31 +31,6 @@ import { withFill, withLine, words } from './looks.ts'
 import { checkedData, isNumber, type NewData, type NewTable } from './new-data.ts'
 import { newGroup, newLine, newDots, endNames } from './new-series.ts'
 
-export const chartKinds = [
-  'column',
-  'stacked_column',
-  'percent_column',
-  'bar',
-  'stacked_bar',
-  'percent_bar',
-  'line',
-  'area',
-  'stacked_area',
-  'percent_area',
-  'pie',
-  'doughnut',
-  'scatter',
-  'bubble',
-  'radar',
-  'filled_radar',
-  'combo',
-  'bridge',
-  'football_field',
-  'stacked_with_totals',
-  'growth_line',
-] as const
-export const allChartKinds = [...chartKinds, 'gauge', ...stockKinds] as const
-export type ChartKind = (typeof allChartKinds)[number]
 export interface NewChart {
   readonly kind: ChartKind
   readonly data: NewData
@@ -291,7 +267,7 @@ export function newChart(wanted: NewChart, house: House): Chart | Refusal<Wrong>
     counter = countFrom(0),
     title = wanted.title?.trim()
   if (isRefusal(data)) return data
-  const dotted = wanted.kind === 'scatter' || wanted.kind === 'bubble'
+  const dotted = kindData[wanted.kind] === 'points' || kindData[wanted.kind] === 'sized_points'
   if (dotted !== (data.kind === 'dots'))
     return refuse(
       'invalid',
