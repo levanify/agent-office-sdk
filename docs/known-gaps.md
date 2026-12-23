@@ -130,6 +130,7 @@ These 33 workbooks were left out of the last round in Excel, because the beta co
 - A sensitivity table whose input cells were deleted keeps its old numbers in our editor, marked as out of date. Excel shows `#REF!`.
 - After "reject all" in a comparison, Word can keep one empty paragraph at the end, and a named field that only the second document has as an empty field. Pictures, notes, headers and footers that only the first document has are not in the comparison, and its notes say so.
 - An ODS copy keeps values, supported formulas, number formats, merged cells, column widths and row heights. Other formatting and objects are left out, and the notes of the copy say so.
+- "Hide the formula" on a protected sheet is a rule for the screen, not a secret. The file holds the formula, and agents, the SDK and downloads show it.
 - Our structure check covers DOCX, XLSX and PPTX. DOC, XLS, XLSB, ODT, ODS and RTF have no such check before a download.
 
 ### Pivots in downloaded copies

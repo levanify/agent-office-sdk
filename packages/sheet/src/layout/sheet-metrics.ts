@@ -9,6 +9,7 @@ import { drawnObject } from './drawings.ts'
 import { DrawnObjects } from './drawn-objects.ts'
 import { RowPictures } from './row-pictures.ts'
 import { CellMedia } from './cell-media.ts'
+import { ShownFormulas } from './shown-formulas.ts'
 import { CellPictures } from './cell-pictures.ts'
 import { PictureLooks } from './picture-looks.ts'
 import { Dress } from './dress.ts'
@@ -23,6 +24,7 @@ export class SheetMetrics {
   readonly looks: CellLooks
   readonly dress: Dress
   readonly pictures: CellPictures
+  readonly formulas: ShownFormulas
   readonly rowPictures = new RowPictures()
   readonly objects = new DrawnObjects((drawing, frame, previous) => drawnObject(drawing, frame, this, previous))
   readonly pictureLooks = new PictureLooks()
@@ -39,6 +41,7 @@ export class SheetMetrics {
     this.#answers = new FormulaAnswers(book)
     this.dress = new Dress(book, sheet, this.looks, ask ?? this.#answers.ask)
     this.pictures = new CellPictures(this.looks, new CellMedia(book), () => ({ zeros: sheet.parts.view.zeros }))
+    this.formulas = new ShownFormulas(book, sheet)
     this.digit = this.looks.digitOf(book.style(0).font)
     this.#columns = this.#measureColumns()
     this.#merges = new Merges(sheet)
