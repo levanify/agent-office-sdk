@@ -6,7 +6,7 @@ import { barSpacing, isError, stackOf, type Blanks } from './chart-scales.ts'
 import type { Asked } from './draw-data-labels.ts'
 import type { LookPainter } from './paint-looks.ts'
 import { strokeOf } from './paint-looks.ts'
-import { at, type PlotSpace, type Side } from './plot-space.ts'
+import { at, type PlotSpace, type Side } from './plot-place.ts'
 import { looksOf } from './point-looks.ts'
 import { themeShade } from './theme-colours.ts'
 

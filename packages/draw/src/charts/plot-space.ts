@@ -6,49 +6,14 @@ import { valueOf } from './assembled.ts'
 import { builtInUnits } from './chart-rules.data.ts'
 import { linesOf } from './chart.ts'
 import type { Axes, Axis, ChartSpec, Title } from './chart-spec.ts'
+import type { DrawnAxis, PlotSpace, Side } from './plot-place.ts'
 import { errorExtent } from './series-analysis.ts'
-import {
-  blanksOf,
-  categoriesOf,
-  dotAt,
-  isPercent,
-  unitNames,
-  valueExtent,
-  type Categories,
-  type Dot,
-} from './chart-scales.ts'
+import { blanksOf, categoriesOf, dotAt, isPercent, unitNames, valueExtent, type Dot } from './chart-scales.ts'
 import { formatOf, shown } from './formats-of-values.ts'
-import type { ChartWords, WordStyle, Written } from './chart-words.ts'
+import type { ChartWords, WordStyle } from './chart-words.ts'
 import { reach } from './chart-words.ts'
 import { extentOf, numberScale, type Room, type Scale } from './scale.ts'
 
-export interface DrawnAxis {
-  readonly axis: Axis
-  readonly horizontal: boolean
-  readonly stands: number
-  readonly ticks: readonly number[]
-  readonly minor: readonly number[]
-  readonly band: LabelBand
-  readonly end: 'low' | 'high'
-  readonly labelsAt: number
-  readonly clear: number
-  readonly title: { readonly written: Written; readonly turn: number; readonly layout: Element | undefined } | undefined
-  readonly unit: Written | undefined
-  readonly between: boolean
-}
-export interface Side {
-  readonly categories: Categories | undefined
-  readonly across: Scale | undefined
-  readonly scale: Scale
-  readonly x: DrawnAxis
-  readonly y: DrawnAxis
-}
-export interface PlotSpace {
-  readonly frame: Frame
-  readonly flat: boolean
-  readonly first: Side
-  readonly second: Side | undefined
-}
 export const tickLength = 4
 const gapToLabels = 4,
   gapToTitle = 4
@@ -417,11 +382,3 @@ export class SpacePlanner {
 }
 const unitWord = (n: number): string => [...builtInUnits].find(([size]) => size === n)?.[1] ?? ''
 export const firstFormat = (spec: ChartSpec): string | undefined => linesOf(spec)[0]?.values.format
-export const at = (
-  { frame, flat }: PlotSpace,
-  along: number,
-  up: number,
-): { readonly x: number; readonly y: number } =>
-  flat
-    ? { x: frame.x + up * frame.width, y: frame.y + frame.height - along * frame.height }
-    : { x: frame.x + along * frame.width, y: frame.y + frame.height - up * frame.height }

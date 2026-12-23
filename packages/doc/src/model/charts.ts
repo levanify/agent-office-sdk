@@ -1,9 +1,6 @@
 import { Amount, UserText, isRefusal, refuse, type Context, type Place, type Refusal } from '@office/core'
 import {
-  chartChoice,
-  chartGraphic,
   chartPartKind,
-  insteadOfChart,
   overlayId,
   withWorkbookPointer,
   workbookPointerOf,
@@ -24,30 +21,32 @@ import {
   element,
   elementsOf,
   isElement,
-  mapElements,
   readXml,
   textOfBytes,
   withAttributes,
   withChildren,
   writeXml,
   type Element,
-  type Node,
   type Relation,
 } from '@office/ooxml'
 import { picturesIn, readSpot, writeSpot, type Picture } from './address.ts'
+import {
+  holdingChart,
+  inlineChart,
+  keptStanding,
+  standingIn,
+  withDrawing,
+  type Standing,
+} from './chart-in-paragraph.ts'
 import { idsIn, withIds, withTargets } from './chart-relations.ts'
 import type { Doc, DocReader } from './doc.ts'
-import { hashOf, readBlockId, type BlockId } from './ids.ts'
+import { hashOf, type BlockId } from './ids.ts'
 import { roomAt } from './measures.ts'
-import { namespaces } from './parts.ts'
 import { gapPlace, holderOf } from './places.ts'
-import { emu } from './picture-drawing.ts'
 import { drawingAt } from './picture-tree.ts'
-import { keptXml, readKept } from './steps.ts'
-import { fresh, newBlockId, seatAt, seatBefore, type Seat, type Where } from './targets.ts'
+import { fresh, newBlockId, seatAt, seatBefore, type Where } from './targets.ts'
 import { chartIn, emuPerPoint, firstElement, idOf, withId, wholeOf } from './tree.ts'
 
-const chartNames = 'http://schemas.openxmlformats.org/drawingml/2006/chart'
 const beside = {
   workbook: {
     element: 'c:externalData',
@@ -127,45 +126,6 @@ function unnamed(doc: DocReader, path: string, chart: Element): readonly Relatio
   return (doc.part(path)?.relations ?? []).filter(
     (r) => !r.external && !named.has(r.id) && doc.part(r.target)?.relations.length === 0,
   )
-}
-
-interface Standing {
-  readonly seat: Seat
-  readonly paragraph: Element
-}
-const keptStanding = ({ seat, paragraph }: Standing) =>
-  keptXml(element('seat', { inside: seat.inside, after: seat.after ?? undefined }, [paragraph]))
-function standingIn(seat: ChartSeat): Standing | undefined {
-  const kept = seat.kept === undefined ? undefined : readKept(seat.kept),
-    inside = readBlockId(kept?.attributes['inside']),
-    [paragraph] = kept === undefined ? [] : elementsOf(kept)
-  return inside === undefined || paragraph === undefined
-    ? undefined
-    : { seat: { inside, after: readBlockId(kept?.attributes['after']) ?? null }, paragraph }
-}
-interface Inline {
-  readonly number: string
-  readonly name: string
-  readonly width: number
-  readonly height: number
-  readonly relation: string
-}
-function inlineChart({ number, name, width, height, relation }: Inline): Element {
-  return element('w:r', {}, [
-    element('w:drawing', {}, [
-      element('wp:inline', { distT: 0, distB: 0, distL: 0, distR: 0 }, [
-        element('wp:extent', { cx: emu(width), cy: emu(height) }),
-        element('wp:effectExtent', { l: 0, t: 0, r: 0, b: 0 }),
-        element('wp:docPr', { id: number, name }),
-        element('wp:cNvGraphicFramePr'),
-        element('a:graphic', { 'xmlns:a': namespaces.a }, [
-          element('a:graphicData', { uri: chartNames }, [
-            element('c:chart', { 'xmlns:c': chartNames, 'r:id': relation }),
-          ]),
-        ]),
-      ]),
-    ]),
-  ])
 }
 
 function seenCharts(doc: DocReader): ChartReader<Where> {
@@ -350,9 +310,10 @@ function writtenCharts(doc: Doc): ChartWriter<Where> {
         doc.putPart(target, { type: b.content, relations: [], content: { kind: 'bytes', bytes: b.bytes } })
         relations.set(`rIdBeside${i + 1}`, { id: `rIdBeside${i + 1}`, type: b.relation, target, external: false })
       }
-    const done = withIds(xml, [...relations.values()], old)
+    const done = withIds(xml, [...relations.values()], old),
+      kind = chartPartKind(done.tree)
     doc.putPart(path, {
-      type: chartPartKind(done.tree).content,
+      type: part !== undefined && old !== undefined && chartPartKind(old) === kind ? part.type : kind.content,
       relations: done.relations,
       content: { kind: 'bytes', bytes: xmlBytes(done.tree) },
     })
@@ -413,29 +374,6 @@ function writtenCharts(doc: Doc): ChartWriter<Where> {
     },
   }
 }
-function withDrawing(e: Element, drawing: Element, next: Element | undefined): Element {
-  return withChildren(
-    e,
-    e.children.flatMap((c): readonly Node[] => {
-      if (!isElement(c)) return [c]
-      const whole =
-        c === drawing ||
-        (c.name === 'mc:AlternateContent' &&
-          elementsOf(c).some((branch) => branch.name === 'mc:Choice' && branch.children.includes(drawing)))
-      return whole ? (next === undefined ? [] : [next]) : [withDrawing(c, drawing, next)]
-    }),
-  )
-}
-const holdingChart = (paragraph: Element, drawing: Element, chart: Element, relation: string): Element =>
-  withDrawing(
-    paragraph,
-    drawing,
-    chartChoice(
-      chart,
-      mapElements(drawing, (e) => (e.name === 'a:graphicData' ? chartGraphic(chart, relation) : e)),
-      element('w:t', {}, [insteadOfChart]),
-    ),
-  )
 const isLastIn = (doc: DocReader, block: BlockId): boolean => {
   const holder = doc.storyOf(block)?.pathTo(block).at(-2)
   return holder?.name === 'w:tc' && elementsOf(holder).filter((e) => idOf(e) !== undefined).length === 1

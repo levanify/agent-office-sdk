@@ -109,7 +109,9 @@ export class WorkbookDrawings {
       was = before === undefined ? undefined : chartToWrite(this.#base.book, before),
       out = this.#out
     if (now === undefined || now.text === was?.text) return
-    const type = now.text.startsWith('<cx:chartSpace') ? contentTypes.chartEx : contentTypes.chart
+    const isNewer = (text: string): boolean => text.startsWith('<cx:chartSpace'),
+      usual = isNewer(now.text) ? contentTypes.chartEx : contentTypes.chart,
+      type = was !== undefined && isNewer(was.text) === isNewer(now.text) ? (out.contentType(part) ?? usual) : usual
     const links: DrawingLinks = {
       relate: (kind, target, external) => out.relate(part, kind, target, external),
       partFor: () => undefined,

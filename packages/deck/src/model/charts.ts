@@ -238,9 +238,10 @@ export class DeckCharts implements ChartWriter<string> {
         pointerIn(child(before, 'c:userShapes')?.attributes['r:id']) ?? referenceTo(relationTypes.chartShapes, at),
       )
     } else if (old.overlay !== undefined) deck.putPart(old.overlay, undefined)
-    const { content } = chartPartKind(xml),
+    const kind = chartPartKind(xml),
+      { content } = kind,
       part = deck.part(path)
-    if (part !== undefined && part.type !== content) {
+    if (part !== undefined && before !== undefined && chartPartKind(before) !== kind) {
       deck.putPart(path, { ...withTree(part, xml), type: content })
       return
     }
