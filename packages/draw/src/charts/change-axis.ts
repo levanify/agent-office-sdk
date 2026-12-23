@@ -57,6 +57,7 @@ const numbersOnly: readonly (keyof AxisChange)[] = ['least', 'most', 'every', 'm
 export function withAxis(chart: Chart, which: AxisName, change: AxisChange, house: House, retitled: (title: Title, text: string) => Title): Chart | Refusal<Wrong> {
   const { spec } = chart, { plot } = spec
   if (plot.kind === 'pie' || plot.kind === 'rings') return refuse('not_that_kind', 'A pie has no axes')
+  if (plot.kind === 'blocks') return refuse('not_that_kind', `A ${plot.drawn} has no axes to change`)
   const second = which === 'second_values' || which === 'second_labels', axes = second ? (plot.kind === 'axes' ? plot.second : undefined) : plot.first, name: 'x' | 'y' = which === 'labels' || which === 'x' || which === 'second_labels' ? 'x' : 'y'
   if (axes === undefined) return refuse('not_that_kind', 'This chart has no second axis. Move a series to it first')
   const axis = axes[name], wrong = axis.kind === 'labels' ? numbersOnly.find((field) => change[field] !== undefined && change[field] !== null) : undefined
@@ -68,7 +69,7 @@ export function withAxis(chart: Chart, which: AxisName, change: AxisChange, hous
 }
 export function leftOutOnLog(chart: Chart): number {
   const { plot } = chart.spec
-  if (plot.kind === 'pie' || plot.kind === 'rings') return 0
+  if (plot.kind === 'pie' || plot.kind === 'rings' || plot.kind === 'blocks') return 0
   const isBelow = (v: number | string | null | undefined, log: number | undefined): boolean => log !== undefined && typeof v === 'number' && v <= 0
   return plot.kind === 'dots' ? plot.series.reduce((sum, s) => sum + s.keys.filter((_, i) => isBelow(s.x.values[i], plot.first.x.log) || isBelow(s.y.values[i], plot.first.y.log)).length, 0)
     : plot.groups.reduce((sum, g) => sum + g.series.reduce((n, s) => n + s.values.values.filter((v) => isBelow(v, (g.on === 'second' ? plot.second : plot.first)?.y.log)).length, 0), 0)

@@ -44,7 +44,7 @@ export function memoryElement(spec: ChartSpec): Element | undefined {
   const usualSeries = usualNext(spec).series, usualRow = usualNext(spec).row
   const counts = spec.nextSeries === usualSeries && spec.nextRow === usualRow ? [] : [element('ao:next', { series: spec.nextSeries, row: spec.nextRow })]
   const straights = spec.straights.map((s) => element('ao:straight', { series: s.series, averageOf: s.averageOf }))
-  const { plot } = spec, looks = (plot.kind === 'pie' ? [plot.shown, ...plot.notShown] : plot.kind === 'rings' ? plot.series : []).flatMap(({ number, before }) => (before === undefined ? [] : [element('ao:look', { series: number, kind: before.drawn, smooth: before.smooth }, [before.look, before.marker])]))
+  const { plot } = spec, looks = (plot.kind === 'pie' ? [plot.shown, ...plot.notShown] : plot.kind === 'rings' || plot.kind === 'blocks' ? plot.series : []).flatMap(({ number, before }) => (before === undefined ? [] : [element('ao:look', { series: number, kind: before.drawn, smooth: before.smooth }, [before.look, before.marker])]))
   const pareto = spec.pareto === undefined ? [] : [element('ao:pareto', { threshold: spec.pareto.threshold })]
   const pin = plot.kind === 'pie' || plot.kind === 'rings' ? plot.pin : undefined
   const closed = plot.kind === 'rings' && plot.hole === 0 ? [element('ao:closedCentre')] : []

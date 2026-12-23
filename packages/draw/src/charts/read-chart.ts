@@ -8,6 +8,7 @@ import type { Axes, ChartSpec, Group, GroupKind, Legend, Line, Plot, Rows } from
 import { extension, putExtension, undeclared } from './extensions.ts'
 import { financeHolds, straightHolds } from './finance-data.ts'
 import { largest } from './largest.ts'
+import { readBlocks } from './read-blocks.ts'
 import { readMemory, usualNext, type Memory } from './memory.ts'
 import { axisElements, axisId, readAxis, readTitle } from './read-axis.ts'
 import { Doubts, readLabels, readNumbers } from './read-data.ts'
@@ -241,12 +242,8 @@ function legendIn(e: Element | undefined, plot: Plot): Legend | undefined {
 
 export function readChart(root: Element): OpenedChart {
   const kept = (why: string): OpenedChart => ({ kind: 'kept', why })
-  if (root.name !== 'c:chartSpace')
-    return kept(
-      root.name === 'cx:chartSpace'
-        ? 'It is one of the newer kinds that Office 2016 added'
-        : 'It is not a chart that we know',
-    )
+  if (root.name === 'cx:chartSpace') return readBlocks(root)
+  if (root.name !== 'c:chartSpace') return kept('It is not a chart that we know')
   const { tree: said, prefixes, clash } = undeclared(root)
   if (clash) return kept('Its file uses one short name for two things')
   const doughnut = child(child(child(said, 'c:chart'), 'c:plotArea'), 'c:doughnutChart')

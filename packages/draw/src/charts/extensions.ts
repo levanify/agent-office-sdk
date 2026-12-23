@@ -31,15 +31,16 @@ export function prefixesUsed(tree: Element, skips: (e: Element) => boolean = () 
   look(tree)
   return used
 }
-const isExtension = (e: Element): boolean => e.name === 'c:ext'
+const isExtension = (e: Element): boolean => e.name === 'c:ext' || e.name === 'cx:ext'
 export function declared(tree: Element, extra: readonly (readonly [string, string])[]): Element {
   const known = new Map<string, string>([...always, ['ao', ourNamespace], ...extra]), fixed = new Set(always.map(([prefix]) => prefix))
   const named = (used: ReadonlySet<string>): Element['attributes'] => Object.fromEntries([...used].filter((prefix) => !fixed.has(prefix)).sort().flatMap((prefix): readonly (readonly [string, string])[] => {
     const uri = known.get(prefix) ?? namespaceOf(prefix)
     return uri === undefined ? [] : [[`xmlns:${prefix}`, uri]]
   }))
+  const root = prefixOf(tree.name), within = (used: ReadonlySet<string>): Element['attributes'] => named(new Set([...used].filter((prefix) => prefix !== root)))
   const inside = (e: Element): Element => {
-    const children = e.children.map((c) => (typeof c === 'string' ? c : isExtension(c) ? { ...c, attributes: { ...c.attributes, ...named(prefixesUsed(c)) } } : inside(c)))
+    const children = e.children.map((c) => (typeof c === 'string' ? c : isExtension(c) ? { ...c, attributes: { ...c.attributes, ...within(prefixesUsed(c)) } } : inside(c)))
     return children.some((c, i) => c !== e.children[i]) ? { ...e, children } : e
   }
   return { ...inside(tree), attributes: { ...Object.fromEntries(always.map(([prefix, uri]) => [`xmlns:${prefix}`, uri])), ...named(prefixesUsed(tree, isExtension)), ...tree.attributes } }

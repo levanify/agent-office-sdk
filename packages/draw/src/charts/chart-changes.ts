@@ -6,7 +6,7 @@ import { base64, fromBase64 } from './base64.ts'
 import { Packed, type ChartFiles } from './chart-files.ts'
 import { carryingNames } from './extensions.ts'
 import { kindRules } from './chart-rules.data.ts'
-import { byPlace, byRow, marksGone, rowsIn, type RowsOfSeries } from './marks-by-row.ts'
+import { byPlace, byRow, marksGone, onlySeries, rowsIn, type RowsOfSeries } from './marks-by-row.ts'
 
 const Piece = record({ at: UserText, xml: KeptXml.optional() })
 type Piece = z.infer<typeof Piece>
@@ -15,15 +15,15 @@ export type ChartChange = z.infer<typeof ChartChange>
 
 const whole = 'chart'
 const seriesOrder = (group: string): string | undefined => Object.values(kindRules).find((rule) => rule.element === group)?.series
-const axes: ReadonlySet<string> = new Set(['c:catAx', 'c:dateAx', 'c:valAx']), numbered: ReadonlySet<string> = new Set(['c:dPt', 'c:dLbl', 'c:legendEntry', 'c:ser'])
-const opened = (name: string): boolean => name === 'c:chartSpace' || name === 'c:chart' || name === 'c:plotArea' || name === 'c:ser' || name === 'c:dLbls' || axes.has(name) || seriesOrder(name) !== undefined
-const fixed = (name: string): boolean => name === 'c:chart' || name === 'c:plotArea' || name === 'c:ser' || axes.has(name) || seriesOrder(name) !== undefined
+const axes: ReadonlySet<string> = new Set(['c:catAx', 'c:dateAx', 'c:valAx']), numbered: ReadonlySet<string> = new Set(['c:dPt', 'c:dLbl', 'c:legendEntry', 'c:ser']), marked: ReadonlySet<string> = new Set(['cx:dataPt', 'cx:dataLabel', 'cx:dataLabelHidden']), newerFrame: ReadonlySet<string> = new Set(['cx:chart', 'cx:plotArea', 'cx:plotAreaRegion', 'cx:series'])
+const opened = (name: string): boolean => name === 'c:chartSpace' || name === 'c:chart' || name === 'c:plotArea' || name === 'c:ser' || name === 'c:dLbls' || name === 'cx:dataLabels' || newerFrame.has(name) || axes.has(name) || seriesOrder(name) !== undefined
+const fixed = (name: string): boolean => name === 'c:chart' || newerFrame.has(name) || name === 'c:plotArea' || name === 'c:ser' || axes.has(name) || seriesOrder(name) !== undefined
 
 interface Keyed { readonly key: string; readonly e: Element }
 function keyed(parent: Element): readonly Keyed[] {
   const seen = new Map<string, number>()
   return elementsOf(parent).map((e) => {
-    const own = numbered.has(e.name) ? attribute(child(e, 'c:idx'), 'val') : axes.has(e.name) ? attribute(child(e, 'c:axId'), 'val') : undefined, name = own === undefined ? e.name : `${e.name}:${own}`, times = seen.get(name) ?? 0
+    const own = numbered.has(e.name) ? attribute(child(e, 'c:idx'), 'val') : marked.has(e.name) ? attribute(e, 'idx') : axes.has(e.name) ? attribute(child(e, 'c:axId'), 'val') : undefined, name = own === undefined ? e.name : `${e.name}:${own}`, times = seen.get(name) ?? 0
     seen.set(name, times + 1)
     return { e, key: times === 0 ? name : `${name}:again${times}` }
   })
@@ -59,7 +59,7 @@ function piecesBetween(before: Element, after: Element): readonly Piece[] {
 }
 
 const rankIn = (parent: string, group: string | undefined): readonly string[] => orderOf(parent === 'c:ser' ? seriesOrder(group ?? '') ?? 'bar series' : parent)
-const numberOf = (e: Element): number => Number(attribute(child(e, 'c:idx'), 'val') ?? 0)
+const numberOf = (e: Element): number => Number((marked.has(e.name) ? attribute(e, 'idx') : attribute(child(e, 'c:idx'), 'val')) ?? 0)
 function placed(parent: Element, added: readonly Element[], group: string | undefined): Element {
   if (added.length === 0) return parent
   const order = parent.name === 'c:plotArea' ? ['c:dTable', 'c:spPr', 'c:extLst'] : rankIn(parent.name, group), ranks = new Map(order.map((name, i) => [name, i])), rank = (e: Element): number => ranks.get(e.name) ?? -1
@@ -109,9 +109,9 @@ function placedAgain(tree: Element, pieces: readonly Piece[]): Element {
   const next = pieced(tree, pieces)
   return byPlace(next.tree, next.rows, pieces.some((p) => p.at === whole || seriesIn(p.at) !== undefined))
 }
-const seriesIn = (at: string): string | undefined => at.split('/').find((part) => part.startsWith('c:ser:'))?.slice('c:ser:'.length)
+const seriesIn = (at: string): string | undefined => at.split('/').includes('cx:series') ? onlySeries : at.split('/').find((part) => part.startsWith('c:ser:'))?.slice('c:ser:'.length)
 export function marksLostRow(files: ChartFiles, change: ChartChange): boolean {
-  const put = change.xml.flatMap((p) => { const series = seriesIn(p.at); return series === undefined || p.xml === undefined || !/\/c:(?:dPt|dLbls?)\b/.test(p.at) ? [] : [{ series, xml: p.xml }] })
+  const put = change.xml.flatMap((p) => { const series = seriesIn(p.at); return series === undefined || p.xml === undefined || !/\/(?:c:(?:dPt|dLbls?)|cx:data(?:Pt|Labels?|LabelHidden))\b/.test(p.at) ? [] : [{ series, xml: p.xml }] })
   if (put.length === 0) return false
   const { tree } = pieced(files.xml, change.xml)
   return put.some((p) => marksGone(tree, p.series, readXml(p.xml)))
@@ -125,7 +125,7 @@ export function withChange(files: ChartFiles, change: ChartChange): ChartFiles {
 }
 export const isNothing = (change: ChartChange): boolean => change.xml.length === 0 && change.gone.length === 0 && change.workbook === undefined && change.overlay === undefined
 export interface Reach { readonly at: string; readonly what: 'content' | 'format' }
-const content = /(^|\/)c:(title|tx|cat|val|xVal|yVal|bubbleSize|idx|order|externalData)$/
+const content = /(^|\/)c:(title|tx|cat|val|xVal|yVal|bubbleSize|idx|order|externalData)$|(^|\/)cx:(title|tx|chartData)$/
 export function reachOf(change: ChartChange): readonly Reach[] {
   const pieces = change.xml.flatMap((p): readonly Reach[] => (p.at === whole ? [{ at: '', what: 'content' }, { at: '', what: 'format' }] : [{ at: p.at, what: content.test(p.at) ? 'content' : 'format' }]))
   return [...pieces, ...(change.workbook === undefined && !change.gone.includes(UserText.parse('workbook')) ? [] : [{ at: 'workbook', what: 'content' } as const]), ...(change.overlay === undefined && !change.gone.includes(UserText.parse('overlay')) ? [] : [{ at: 'overlay', what: 'content' } as const])]

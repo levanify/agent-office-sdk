@@ -30,7 +30,9 @@ export function asDots(spec: ChartSpec, change: KindChange, source: Source): Cha
           : 'dots'
         : plot.kind === 'axes'
           ? drawnAs(plot.groups.find((g) => g.series.some((s) => s.number === number)) ?? plot.groups[0])
-          : plot.kind
+          : plot.kind === 'blocks'
+            ? plot.drawn
+            : plot.kind
   const lost = wouldLose(
     old.flatMap((s) => lostPieces(s, drawn)),
     change.mayLose,

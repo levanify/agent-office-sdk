@@ -8,7 +8,7 @@ function oneTable(plot: Plot): Plot {
   switch (plot.kind) {
     case 'axes': return { ...plot, groups: each(plot.groups, (g) => ({ ...g, series: each(g.series, shared) })) }
     case 'pie': return { ...plot, shown: shared(plot.shown), notShown: plot.notShown.map(shared) }
-    case 'rings': return { ...plot, series: each(plot.series, shared) }
+    case 'rings': case 'blocks': return { ...plot, series: each(plot.series, shared) }
     case 'dots': return plot
   }
 }

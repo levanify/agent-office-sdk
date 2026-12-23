@@ -213,6 +213,7 @@ export function withData(chart: Chart, raw: NewData, house: House, source: Sourc
         plot.kind === 'pie' ? { ...plot, rows: all.rows, shown, notShown } : { ...plot, rows: all.rows, series: lines },
     })
   }
+  if (plot.kind === 'blocks') return settled({ ...base, plot: { ...plot, rows: all.rows, series: first } })
   const groups = grouped(spec, plot, all)
   if (groups === undefined) return refuse('no_numbers', 'A chart needs at least one series')
   const axes = axesAfter(plot, groups),

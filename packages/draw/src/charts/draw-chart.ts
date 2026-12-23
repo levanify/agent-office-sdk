@@ -13,6 +13,7 @@ import { alignedLabels, LabelPainter, type ReadyLabel } from './draw-data-labels
 import { legendFor } from './draw-legend.ts'
 import { drawAreas, drawDots, drawLines } from './draw-lines.ts'
 import { drawRound } from './draw-pies.ts'
+import { drawBlocks } from './draw-blocks.ts'
 import { drawRadar } from './draw-radar.ts'
 import { tableFor } from './draw-table.ts'
 import { ChartWords } from './chart-words.ts'
@@ -176,6 +177,10 @@ function drawPlot(chart: Chart, whole: Frame, area: Frame, pens: Pens): Pick<Dra
       )
     return { instructions: [...drawn.instructions, ...drawn.labels], targets: chartTargets(spec, [drawn], area) }
   }
+  if (plot.kind === 'blocks') {
+    const drawn = drawBlocks(spec, plot, area, pens)
+    return { instructions: drawn.instructions, targets: chartTargets(spec, [drawn], area) }
+  }
   if (plot.kind === 'axes' && isRound(plot.groups[0])) {
     const given = manualFrame(spec.layout, whole),
       inner = given !== undefined && valueOf(child(spec.layout, 'c:manualLayout'), 'c:layoutTarget') === 'inner',
@@ -218,7 +223,7 @@ function drawPlot(chart: Chart, whole: Frame, area: Frame, pens: Pens): Pick<Dra
   }
 }
 function trendsOf(plot: Plot, space: PlotSpace, blanks: Blanks): readonly Trended[] {
-  if (plot.kind === 'pie' || plot.kind === 'rings') return []
+  if (plot.kind === 'pie' || plot.kind === 'rings' || plot.kind === 'blocks') return []
   if (plot.kind === 'dots') {
     const { across, scale } = space.first
     return plot.series.map((s) => ({

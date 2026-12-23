@@ -20,7 +20,7 @@ export function withoutPlaces(plot: Plot): Plot {
     case 'dots': return { ...plot, series: each(plot.series, bareDots) }
     case 'axes': return { ...plot, rows: { ...plot.rows, labels: { ...plot.rows.labels, from: undefined } }, groups: each(plot.groups, (g) => ({ ...g, series: each(g.series, bareLine) })) }
     case 'pie': return { ...plot, rows: { ...plot.rows, labels: { ...plot.rows.labels, from: undefined } }, shown: bareLine(plot.shown), notShown: plot.notShown.map(bareLine) }
-    case 'rings': return { ...plot, rows: { ...plot.rows, labels: { ...plot.rows.labels, from: undefined } }, series: each(plot.series, bareLine) }
+    case 'rings': case 'blocks': return { ...plot, rows: { ...plot.rows, labels: { ...plot.rows.labels, from: undefined } }, series: each(plot.series, bareLine) }
   }
 }
 const placesOf = (s: Line | Dots): readonly (string | undefined)[] => [s.name?.from, s.labels?.cells?.from, ...('keys' in s ? [s.x.from, s.y.from, s.size?.from] : [s.values.from])]

@@ -8,6 +8,7 @@ import { memoryElement } from './memory.ts'
 import { holdsWords, layoutOf, type SeriesRefs } from './table-layout.ts'
 import { axesElements, joinedTo, titleElement } from './write-axis.ts'
 import { labelData, nameData, numberData, textData } from './write-data.ts'
+import { writeBlocks } from './write-blocks.ts'
 import { cellTexts, labelElement, ownTexts } from './write-labels.ts'
 
 interface Writing {
@@ -123,6 +124,8 @@ function plotElements(spec: ChartSpec, writing: Writing): readonly Element[] {
       ])
       return [joinedGroup(group, 'first'), ...axesElements(plot.first, 'first')]
     }
+    case 'blocks':
+      return []
     case 'pie':
     case 'rings': {
       const rule = plot.kind === 'pie' ? kindRules.pie : kindRules.rings
@@ -164,8 +167,9 @@ function legendElement(legend: Legend, order: ReadonlyMap<number, number>): Elem
 const blankWords: Readonly<Record<ChartSpec['blanks'], string>> = { gap: 'gap', zero: 'zero', joined: 'span' }
 
 export function writeChart(chart: Chart): Element {
-  const { spec } = chart,
-    order = new Map(seriesOf(spec).map((s, i) => [s.number, i])),
+  const { spec } = chart
+  if (spec.plot.kind === 'blocks') return writeBlocks(spec, spec.plot)
+  const order = new Map(seriesOf(spec).map((s, i) => [s.number, i])),
     layout = spec.source.kind === 'table' ? layoutOf(spec, spec.source) : undefined
   const writing: Writing = { refs: layout?.series, labels: layout?.labels, order }
   const plotArea = element('c:plotArea', {}, [

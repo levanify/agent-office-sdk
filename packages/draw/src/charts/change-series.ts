@@ -97,6 +97,8 @@ export function withSeries(chart: Chart, added: NewSeries, place: SeriesPlace, s
           : { ...plot, series: [...plot.series, line] },
     })
   }
+  if (plot.kind === 'blocks')
+    return refuse('kinds_cannot_mix', `A ${plot.drawn} shows one series. Change the kind of the chart first`)
   const derived = derivedNumbers(spec),
     usual =
       plot.groups.findLast(
@@ -290,7 +292,8 @@ export function plotWithout(plot: Plot, number: number): Plot | undefined {
       const [shown, ...notShown] = lines
       return { ...plot, shown, notShown }
     }
-    case 'rings': {
+    case 'rings':
+    case 'blocks': {
       const series = some(plot.series.filter(keeps))
       return series === undefined ? undefined : { ...plot, series }
     }
@@ -359,7 +362,8 @@ export function withSeriesAt(
         const [shown, ...notShown] = lines
         return { ...plot, shown, notShown }
       }
-      case 'rings': {
+      case 'rings':
+      case 'blocks': {
         const series = some(moved(plot.series, number, to, derived))
         return series === undefined ? undefined : { ...plot, series }
       }

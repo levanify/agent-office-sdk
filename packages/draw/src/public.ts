@@ -165,7 +165,7 @@ export {
 } from './changing/chart-step.ts'
 export { changeMargin, MarginChange, marginTouches } from './changing/margin-changes.ts'
 export { At, linksAt, linksThere, noPlace } from './changing/margin-asks.ts'
-export { chartKinds, type ChartKind } from './charts/new-chart.ts'
+export { allChartKinds as chartKinds, type ChartKind } from './charts/new-chart.ts'
 export { plainChartKinds } from './charts/change-kind.ts'
 export { changeBetween, isNothing } from './charts/chart-changes.ts'
 export { errorRanges } from './charts/series-analysis.ts'
@@ -181,6 +181,15 @@ export {
   type PartBeside,
 } from './charts/chart-files.ts'
 export type { OpenedChart } from './charts/read-chart.ts'
+export {
+  chartChoice,
+  chartGraphic,
+  chartGraphicNames,
+  chartPartKind,
+  insteadOfChart,
+  withWorkbookPointer,
+  workbookPointerOf,
+} from './charts/chart-graphic.ts'
 export { openNewerChart, openNewerText, savedNumbersOnly } from './charts/newer-charts.ts'
 export type { Chart } from './charts/chart.ts'
 export type { Value as ChartValue } from './charts/chart-spec.ts'

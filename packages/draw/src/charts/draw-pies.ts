@@ -13,8 +13,9 @@ import { isDark, themeShade } from './theme-colours.ts'
 import { flatFill } from './paint-looks.ts'
 
 type Round = Extract<Plot, { readonly kind: 'pie' | 'rings' }>
-interface Slice { readonly series: Line; readonly row: number; readonly key: number; readonly from: number; readonly sweep: number; readonly share: number; readonly x: number; readonly y: number; readonly inner: number; readonly outer: number }
-function slicePath({ x, y, inner, outer, from, sweep }: Slice): string {
+export interface Arc { readonly from: number; readonly sweep: number; readonly x: number; readonly y: number; readonly inner: number; readonly outer: number }
+interface Slice extends Arc { readonly series: Line; readonly row: number; readonly key: number; readonly share: number }
+export function slicePath({ x, y, inner, outer, from, sweep }: Arc): string {
   const start = from - 90, c = cosine(start), s = sine(start), whole = sweep >= 359.999, turn = whole ? 359.99 : sweep, arc = arcFrom(x + c * outer, y + s * outer, outer, outer, start, turn)
   if (inner === 0) return whole ? `M${x + c * outer} ${y + s * outer}${arc.path}Z` : `M${x} ${y}L${x + c * outer} ${y + s * outer}${arc.path}Z`
   const end = start + turn, back = arcFrom(x + cosine(end) * inner, y + sine(end) * inner, inner, inner, end, -turn)

@@ -1,6 +1,7 @@
 import { isRefusal, refuse, some, type Refusal } from '@office/core'
 import { element, type Element } from '@office/ooxml'
 import { drawnAs, seriesOf, type Chart, type Wrong } from './chart.ts'
+import { blockKinds } from './chart-spec.ts'
 import type { Axes, ChartSpec, Finance, GroupKind, Line, Plot, Rows, Source, Stack } from './chart-spec.ts'
 import {
   chartTitle,
@@ -17,6 +18,8 @@ import {
   withNiceFormat,
   type House,
 } from './defaults.ts'
+import { blockKindOf } from './block-rules.ts'
+import { newBlocks, usualBlockLabels } from './new-blocks.ts'
 import { bridge, countFrom, footballField, totalLine, type Counter, type FinanceParts } from './finance-chart.ts'
 import { newArrow } from './growth-arrow.ts'
 import { settled } from './derived.ts'
@@ -48,7 +51,8 @@ export const chartKinds = [
   'stacked_with_totals',
   'growth_line',
 ] as const
-export type ChartKind = (typeof chartKinds)[number]
+export const allChartKinds = [...chartKinds, ...blockKinds] as const
+export type ChartKind = (typeof allChartKinds)[number]
 export interface NewChart {
   readonly kind: ChartKind
   readonly data: NewData
@@ -99,6 +103,13 @@ function tablePlot(
   const [group, stack] = plainKinds[kind] ?? ['column', 'none'],
     drawn = drawnAs({ kind: group, stack }),
     flat = group === 'bar'
+  const block = blockKindOf(kind)
+  if (block !== undefined) {
+    const lines = some(data.series.map((s) => newLine(s, counter.take(), block, usualBlockLabels(block, size))))
+    return lines === undefined
+      ? refuse('no_numbers', 'A chart needs at least one series')
+      : { legend: 'none', plot: newBlocks(block, rows, lines) }
+  }
   if (kind === 'pie' || kind === 'doughnut') {
     const round = kind === 'pie' ? 'pie' : 'rings',
       labels =

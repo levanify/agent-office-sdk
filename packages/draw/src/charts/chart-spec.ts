@@ -113,6 +113,8 @@ export const flatKinds = ['area', 'column', 'bar', 'line'] as const
 export const roundKinds = ['radar', 'filled_radar'] as const
 export const groupKinds = [...flatKinds, ...roundKinds] as const
 export type GroupKind = (typeof groupKinds)[number]
+export const blockKinds = ['funnel', 'treemap', 'sunburst'] as const
+export type BlockKind = (typeof blockKinds)[number]
 export type Stack = 'none' | 'stacked' | 'percent'
 export interface Group {
   readonly kind: GroupKind
@@ -210,6 +212,14 @@ export type Plot =
       readonly turned: number
       readonly pin?: SlicePin | undefined
       readonly varied: boolean
+      readonly kept: readonly Element[]
+    }
+  | {
+      readonly kind: 'blocks'
+      readonly drawn: BlockKind
+      readonly rows: Rows
+      readonly series: NonEmpty<Line>
+      readonly shell: Element
       readonly kept: readonly Element[]
     }
 

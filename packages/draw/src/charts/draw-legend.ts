@@ -3,6 +3,7 @@ import { rectangle } from '../text/draw-line.ts'
 import { valueOf } from './assembled.ts'
 import { marksPoints, ruleOf } from './chart.ts'
 import type { ChartSpec, Dots, Line, Plot } from './chart-spec.ts'
+import { branchesIn, varyingIn } from './block-tree.ts'
 import type { ChartWords, Written } from './chart-words.ts'
 import { nameOf, shownSeries } from './find-in-chart.ts'
 import { labelTextsOf } from './formats-of-values.ts'
@@ -38,7 +39,7 @@ export function keyFor(
     lined =
       stroked ||
       (plot.kind === 'dots' && !plot.sized && hasLine(s.look, plot.style !== 'lineMarker' || s.look !== undefined)),
-    painted = looksOf(s, plot.kind === 'pie' || plot.kind === 'rings' ? plot.varied : false, looks.theme),
+    painted = looksOf(s, varyingIn(plot), looks.theme),
     keys = 'keys' in s ? s.keys : plot.kind === 'dots' ? [] : plot.rows.keys
   const point =
       row === undefined
@@ -89,6 +90,11 @@ function entriesOf(spec: ChartSpec, words: ChartWords, looks: LookPainter, width
             : [{ ...keyFor(spec, one, looks, row), written: write(text === '' ? String(row + 1) : text) }],
         )
   }
+  if (plot.kind === 'blocks' && plot.drawn !== 'funnel')
+    return branchesIn(plot).all.map(({ name, firstRow }) => ({
+      ...keyFor(spec, plot.series[0], looks, firstRow),
+      written: write(name),
+    }))
   const listed = shownSeries(spec),
     side = legend?.side === 'right' || legend?.side === 'left' || legend?.side === 'corner',
     [first] = plot.kind === 'axes' ? plot.groups : [],

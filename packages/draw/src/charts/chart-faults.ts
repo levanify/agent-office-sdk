@@ -12,6 +12,7 @@ import {
 import type { ChartFiles } from './chart-files.ts'
 import { orderOf, standsOnce } from './assembled.ts'
 import { besideDeleted, eitherOr, orders } from './element-order.data.ts'
+import { blockFaults } from './block-faults.ts'
 import { agree, readWorkbook } from './embedded-workbook.ts'
 import { largest } from './largest.ts'
 import { cellsIn } from './table-place.ts'
@@ -121,7 +122,22 @@ function* dataFaults(ser: Element, cell: ReturnType<typeof readWorkbook> | undef
       yield 'A style belongs to a point that is gone'
   }
 }
+const readBackFaults = (xml: Element): readonly string[] =>
+  writeXml(readXml(writeXml(xml, false)), false) === writeXml(xml, false)
+    ? []
+    : ['The XML does not read back as it was']
 export function faultsIn(files: ChartFiles, embedded: boolean): readonly string[] {
+  if (files.xml.name === 'cx:chartSpace') {
+    const book = embedded && files.workbook !== undefined ? readWorkbook(files.workbook) : undefined
+    return [
+      ...new Set([
+        ...orderFaults(files.xml, ''),
+        ...(embedded && book === undefined ? ['There is no workbook'] : []),
+        ...blockFaults(files.xml, book),
+        ...readBackFaults(files.xml),
+      ]),
+    ]
+  }
   const plot = child(child(files.xml, 'c:chart'), 'c:plotArea'),
     inside = plot === undefined ? [] : elementsOf(plot),
     groups = inside.filter((e) => seriesOrders.has(e.name)),
@@ -152,8 +168,7 @@ export function faultsIn(files: ChartFiles, embedded: boolean): readonly string[
     if (!groups.some((g) => childrenOf(g, 'c:axId').some((a) => attribute(a, 'val') === id)))
       found.push('An axis belongs to no series')
   for (const s of series) found.push(...dataFaults(s, cell))
-  if (writeXml(readXml(writeXml(files.xml, false)), false) !== writeXml(files.xml, false))
-    found.push('The XML does not read back as it was')
+  found.push(...readBackFaults(files.xml))
   if ((files.overlay === undefined) !== (child(files.xml, 'c:userShapes') === undefined))
     found.push('The drawing on the chart has no part, or no pointer')
   return [...new Set(found)]

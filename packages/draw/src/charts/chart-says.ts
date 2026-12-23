@@ -33,17 +33,19 @@ const words = (spec: ChartSpec): string => {
       ? 'doughnut'
       : plot.kind === 'pie'
         ? 'pie'
-        : [
-            ...new Set(
-              plot.groups.map((g) =>
-                g.stack === 'percent'
-                  ? `100% ${drawnAs(g)}`
-                  : g.stack === 'stacked' && g.kind !== 'column' && g.kind !== 'bar'
-                    ? `stacked ${g.kind}`
-                    : drawnAs(g).replace('_', ' '),
+        : plot.kind === 'blocks'
+          ? plot.drawn
+          : [
+              ...new Set(
+                plot.groups.map((g) =>
+                  g.stack === 'percent'
+                    ? `100% ${drawnAs(g)}`
+                    : g.stack === 'stacked' && g.kind !== 'column' && g.kind !== 'bar'
+                      ? `stacked ${g.kind}`
+                      : drawnAs(g).replace('_', ' '),
+                ),
               ),
-            ),
-          ].join(' and ')
+            ].join(' and ')
 }
 const told = (s: Line | Dots, i: number, from1904: boolean): string => {
   const data = 'keys' in s ? s.y : s.values

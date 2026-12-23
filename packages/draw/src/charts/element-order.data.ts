@@ -26,6 +26,23 @@ export const orders: Readonly<Record<string, string>> = {
     'c:idx c:order c:tx c:spPr c:marker c:dPt* c:dLbls c:trendline* c:errBars* c:xVal c:yVal c:smooth c:extLst',
   'bubble series':
     'c:idx c:order c:tx c:spPr c:invertIfNegative c:dPt* c:dLbls c:trendline* c:errBars* c:xVal c:yVal c:bubbleSize c:bubble3D c:extLst',
+  'block series': 'c:idx c:order c:tx c:spPr c:dPt* c:dLbls c:cat c:val',
+  'cx:chartSpace': 'cx:chartData cx:chart cx:spPr cx:txPr cx:clrMapOvr cx:fmtOvrs cx:printSettings cx:extLst',
+  'cx:chartData': 'cx:externalData cx:data* cx:extLst',
+  'cx:data': 'cx:strDim* cx:numDim* cx:extLst',
+  'cx:strDim': 'cx:f cx:nf cx:lvl*',
+  'cx:numDim': 'cx:f cx:nf cx:lvl*',
+  'cx:chart': 'cx:title cx:plotArea cx:legend cx:extLst',
+  'cx:title': 'cx:tx cx:spPr cx:txPr cx:offset cx:extLst',
+  'cx:legend': 'cx:spPr cx:txPr cx:offset cx:extLst',
+  'cx:plotArea': 'cx:plotAreaRegion cx:axis* cx:spPr cx:extLst',
+  'cx:plotAreaRegion': 'cx:plotSurface cx:series* cx:extLst',
+  'cx:plotSurface': 'cx:spPr cx:extLst',
+  'cx:series':
+    'cx:tx cx:spPr cx:valueColors cx:valueColorPositions cx:dataPt* cx:dataLabels cx:dataId cx:layoutPr cx:axisId* cx:extLst',
+  'cx:dataPt': 'cx:spPr cx:extLst',
+  'cx:dataLabels': 'cx:numFmt cx:spPr cx:txPr cx:visibility cx:separator cx:dataLabel* cx:dataLabelHidden* cx:extLst',
+  'cx:dataLabel': 'cx:numFmt cx:spPr cx:txPr cx:visibility cx:separator cx:extLst',
   'c:catAx':
     'c:axId c:scaling c:delete c:axPos c:majorGridlines c:minorGridlines c:title c:numFmt c:majorTickMark c:minorTickMark c:tickLblPos c:spPr c:txPr c:crossAx c:crosses c:crossesAt c:auto c:lblAlgn c:lblOffset c:tickLblSkip c:tickMarkSkip c:noMultiLvlLbl c:extLst',
   'c:dateAx':

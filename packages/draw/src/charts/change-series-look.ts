@@ -214,6 +214,8 @@ export const changedSeries = (
       return { ...plot, shown: one(plot.shown, 'pie'), notShown: plot.notShown.map((s) => one(s, 'pie')) }
     case 'rings':
       return { ...plot, series: each(plot.series, (s) => one(s, 'rings')) }
+    case 'blocks':
+      return { ...plot, series: each(plot.series, (s) => one(s, plot.drawn)) }
   }
 }
 export function withSeriesLook(chart: Chart, number: number, change: SeriesLook, house: House): Chart | Refusal<Wrong> {

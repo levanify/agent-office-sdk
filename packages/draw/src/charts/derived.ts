@@ -2,22 +2,25 @@ import { aligned } from './slice-pin.ts'
 import { each, some, type NonEmpty, type Refusal } from '@office/core'
 import { attribute, child, type Element } from '@office/ooxml'
 import { linesOf, makeChart, rowsOf, seriesOf, type Chart, type Wrong } from './chart.ts'
-import type { Axes, ChartSpec, Data, Dots, Group, Labels, Line, Plot, Value } from './chart-spec.ts'
+import type { Axes, ChartSpec, Data, Dots, Group, Labels, Line, Plot, Rows, Value } from './chart-spec.ts'
 import { stackedLines, straightHolds, straightValue, totalValues } from './finance-data.ts'
 import { arrowAgain } from './growth-arrow.ts'
 import { uris } from './chart-rules.data.ts'
-import { movedFormats, type Formats } from './formats-of-values.ts'
+import { labelTextsOf, movedFormats, type Formats } from './formats-of-values.ts'
 import { putExtension } from './extensions.ts'
 import { usualNext } from './memory.ts'
 import { cellsReadIn, readsCells } from './read-data.ts'
 
 const inUse = (labels: Labels | undefined, keys: ReadonlySet<number>): Labels | undefined => (labels === undefined || labels.points.every((p) => keys.has(p.key)) ? labels : { ...labels, points: labels.points.filter((p) => keys.has(p.key)) })
 const fitted = <S extends Line | Dots>(s: S, keys: ReadonlySet<number>): S => ({ ...s, points: s.points.every((p) => keys.has(p.key)) ? s.points : s.points.filter((p) => keys.has(p.key)), labels: inUse(s.labels, keys) })
-function cleanPlot(plot: Plot): Plot {
+const withTextLabels = (rows: Rows, from1904: boolean): Rows => (rows.labels.kind !== 'numbers' ? rows : { ...rows, labels: { kind: 'text', levels: [rows.keys.map((_, i) => labelTextsOf(rows.labels, i, from1904))], from: rows.labels.from } })
+const plainNumbers = (data: Data): Data => ({ ...data, formats: undefined, values: data.values.map((v) => (typeof v === 'number' ? v : null)) })
+function cleanPlot(plot: Plot, from1904: boolean): Plot {
   switch (plot.kind) {
     case 'dots': return { ...plot, series: each(plot.series, (s) => fitted(s, new Set(s.keys))) }
     case 'pie': { const keys = new Set(plot.rows.keys); return { ...plot, shown: fitted(plot.shown, keys), notShown: plot.notShown.map((s) => fitted(s, keys)) } }
     case 'rings': { const keys = new Set(plot.rows.keys); return { ...plot, series: each(plot.series, (s) => fitted(s, keys)) } }
+    case 'blocks': { const keys = new Set(plot.rows.keys); return { ...plot, rows: withTextLabels(plot.rows, from1904), series: each(plot.series, (s) => ({ ...fitted(s, keys), values: plainNumbers(s.values) })) } }
     case 'axes': {
       const keys = new Set(plot.rows.keys), groups = each(plot.groups, (g) => ({ ...g, series: each(g.series, (s) => fitted(s, keys)) })), second = groups.some((g) => g.on === 'second')
       return { ...plot, groups, second: second ? plot.second : undefined }
@@ -29,7 +32,7 @@ const recomputed = (lines: NonEmpty<Group>, number: number, values: readonly Val
 export function settled(spec: ChartSpec): Chart | Refusal<Wrong> {
   const numbers = new Set(seriesOf(spec).map((s) => s.number)), straights = spec.straights.filter((s) => numbers.has(s.series)).map((s) => (s.averageOf === undefined || numbers.has(s.averageOf) ? s : { series: s.series }))
   const finance = (spec.finance?.kind === 'stacked_totals' && !numbers.has(spec.finance.total)) || (spec.finance?.kind === 'growth' && !(numbers.has(spec.finance.series) && numbers.has(spec.finance.arrow))) ? undefined : spec.finance
-  let plot = cleanPlot(spec.plot)
+  let plot = cleanPlot(spec.plot, spec.from1904)
   if (plot.kind === 'pie' || plot.kind === 'rings') plot = aligned(plot)
   if (plot.kind === 'axes') {
     const count = plot.rows.keys.length

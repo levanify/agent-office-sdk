@@ -10,7 +10,10 @@ import { fromZero, withPlot } from './from-zero.ts'
 import { newGroup, newLine } from './new-series.ts'
 import { words } from './looks.ts'
 import { largest } from './largest.ts'
-import { onAxes, sharedX, wouldLose, type KindChange } from './kind-options.ts'
+import { carriesMore } from './block-shell.ts'
+import { blockKindOf } from './block-rules.ts'
+import { asBlocks } from './new-blocks.ts'
+import { drawnFor, onAxes, sharedX, wouldLose, type KindChange } from './kind-options.ts'
 import { asDots } from './to-points.ts'
 
 export { plainChartKinds } from './kind-options.ts'
@@ -74,12 +77,15 @@ export function withKind(chart: Chart, change: KindChange, house: House, source:
     return chart
   if (spec.finance?.kind === 'growth' && change.kind === 'line') return chart
   if (plot.kind === 'dots') return fromDots(spec, plot, change, house, source)
-  const drawn: Drawn =
-      to === undefined ? (change.kind === 'pie' ? 'pie' : 'rings') : drawnAs({ kind: to[0], stack: to[1] }),
+  if (plot.kind === 'blocks' && plot.drawn === change.kind) return chart
+  const drawn = drawnFor(change.kind),
     derived = new Set([...derivedNumbers(spec)].filter((n) => !spec.straights.some((s) => s.series === n)))
   const lines = some(plainLines(spec, derived)),
     lost = wouldLose(
-      (lines ?? []).flatMap((l) => lostPieces(l, drawn)),
+      [
+        ...(lines ?? []).flatMap((l) => lostPieces(l, drawn)),
+        ...(plot.kind === 'blocks' && carriesMore(plot.shell) ? ['newer content from Office'] : []),
+      ],
       change.mayLose,
     )
   if (lines === undefined) return refuse('no_numbers', 'A chart needs at least one series')
@@ -90,13 +96,15 @@ export function withKind(chart: Chart, change: KindChange, house: House, source:
       : [],
   )
   const was = (l: Line): Drawn =>
-      plot.kind === 'axes' ? (homes.get(l.number) ?? 'column') : plot.kind === 'pie' ? 'pie' : 'rings',
+      plot.kind === 'axes' ? (homes.get(l.number) ?? 'column') : plot.kind === 'blocks' ? plot.drawn : plot.kind,
     next = each(lines, (l) => styledFor(l, was(l), drawn)),
     common = {
       ...spec,
       finance: undefined,
       source: spec.finance === undefined || spec.finance.kind === 'growth' ? spec.source : source,
     }
+  const block = blockKindOf(change.kind)
+  if (block !== undefined) return settled(asBlocks(common, block, plot.rows, next, house.size - 1))
   if (to === undefined) {
     const shownLabels =
       next[0].labels?.shows.length === undefined || next[0].labels.shows.length === 0
@@ -118,8 +126,8 @@ export function withKind(chart: Chart, change: KindChange, house: House, source:
       [shown, ...notShown] = slices
     const round = {
       rows: plot.rows,
-      turned: plot.kind === 'axes' ? 0 : plot.turned,
-      pin: plot.kind === 'axes' ? undefined : plot.pin,
+      turned: plot.kind === 'pie' || plot.kind === 'rings' ? plot.turned : 0,
+      pin: plot.kind === 'pie' || plot.kind === 'rings' ? plot.pin : undefined,
       varied: true,
       kept: [],
     }
@@ -237,7 +245,7 @@ function fromDots(
   const [first] = plot.series,
     shared = sharedX(plot),
     to = onAxes[change.kind],
-    drawn: Drawn = to === undefined ? (change.kind === 'pie' ? 'pie' : 'rings') : drawnAs({ kind: to[0], stack: to[1] })
+    drawn = drawnFor(change.kind)
   const given = change.labels,
     count = largest(plot.series.map((s) => s.y.values.length)),
     lost = wouldLose(

@@ -8,12 +8,13 @@ import { shadeOf, type ChartTheme, type Shade } from './theme-colours.ts'
 export const seriesShade = (number: number, theme: ChartTheme): Shade => shadeOf(solid(seriesColour(number)), theme) ?? { colour: '#000000', opacity: 1 }
 export interface PointLook { readonly look: Element | undefined; readonly usual: Shade; readonly marker: Element | undefined; readonly apart: number }
 export interface SeriesLooks { readonly usual: Shade; readonly point: (key: number, row: number) => PointLook }
-export function looksOf(s: Line | Dots, varied: boolean, theme: ChartTheme): SeriesLooks {
+export type Varying = boolean | readonly number[]
+export function looksOf(s: Line | Dots, varied: Varying, theme: ChartTheme): SeriesLooks {
   const usual = seriesShade(s.number, theme), points = new Map(s.points.map((p) => [p.key, p.parts])), all = Number(s.kept.find((e) => e.name === 'c:explosion')?.attributes['val'] ?? 0)
   return {
     usual, point: (key, row) => {
       const parts = points.get(key), apart = parts?.find((e) => e.name === 'c:explosion')
-      return { look: parts?.find((e) => e.name === 'c:spPr') ?? s.look, usual: varied ? seriesShade(row, theme) : usual, marker: parts?.find((e) => e.name === 'c:marker') ?? s.marker, apart: apart === undefined ? all : Number(apart.attributes['val'] ?? 0) }
+      return { look: parts?.find((e) => e.name === 'c:spPr') ?? s.look, usual: varied === false ? usual : seriesShade(varied === true ? row : varied[row] ?? row, theme), marker: parts?.find((e) => e.name === 'c:marker') ?? s.marker, apart: apart === undefined ? all : Number(apart.attributes['val'] ?? 0) }
     },
   }
 }

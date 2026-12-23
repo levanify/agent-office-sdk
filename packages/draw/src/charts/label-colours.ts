@@ -8,7 +8,8 @@ import { settled } from './derived.ts'
 import { quiet, type House } from './defaults.ts'
 import { solid, withWords, type ThemeColour } from './looks.ts'
 import { flatFill } from './paint-looks.ts'
-import { looksOf } from './point-looks.ts'
+import { varyingIn } from './block-tree.ts'
+import { looksOf, type Varying } from './point-looks.ts'
 import { shadeOf, themeShade, type ChartTheme, type Shade } from './theme-colours.ts'
 
 const level = (hex: string): number => {
@@ -35,6 +36,8 @@ function isInside({ place }: Labels, drawn: Drawn): boolean {
   switch (drawn) {
     case 'area':
     case 'rings':
+    case 'treemap':
+    case 'sunburst':
       return true
     case 'line':
     case 'dots':
@@ -48,6 +51,7 @@ function isInside({ place }: Labels, drawn: Drawn): boolean {
     case 'bar':
     case 'bubble':
     case 'pie':
+    case 'funnel':
       return place === 'centre' || place === 'inside_end' || place === 'inside_base'
   }
 }
@@ -55,7 +59,7 @@ type Series = Line | Dots
 interface Seen {
   readonly series: Series
   readonly drawn: Drawn
-  readonly varied: boolean
+  readonly varied: Varying
   readonly keys: readonly number[]
   readonly asked?: boolean
 }
@@ -74,7 +78,7 @@ function groundsOf({ series, drawn, varied, keys }: Seen, labels: Labels, behind
     own = new Set(series.points.map((p) => p.key))
   return {
     usual: flatFill(series.look, theme, looks.usual) ?? behind,
-    points: keys.flatMap((key, row) => (varied || own.has(key) ? [[key, fill(key, row)] as const] : [])),
+    points: keys.flatMap((key, row) => (varied !== false || own.has(key) ? [[key, fill(key, row)] as const] : [])),
   }
 }
 function tinted(seen: Seen, labels: Labels, behind: Shade, theme: ChartTheme): Labels {
@@ -86,7 +90,7 @@ function tinted(seen: Seen, labels: Labels, behind: Shade, theme: ChartTheme): L
   const others = labels.points.filter((p) => p.gone === true || p.tint === undefined),
     written = now === undefined ? (inside ? undefined : shadeOf(solid(quiet), theme)) : shadeOf(now, theme),
     kept = (ground: Shade): boolean => written !== undefined && apart(written, ground) >= readable
-  const grounds = points.length === 0 || !seen.varied ? [usual] : points.map(([, shade]) => shade),
+  const grounds = points.length === 0 || seen.varied === false ? [usual] : points.map(([, shade]) => shade),
     best = (ground: Shade): LabelTint => (can('light1', ground) ? 'light1' : 'dark1'),
     keeps = grounds.some(kept) && grounds.filter(kept).length * 2 >= grounds.length
   const main = grounds.filter((g) => best(g) === 'light1').length * 2 >= grounds.length ? 'light1' : 'dark1',
@@ -123,6 +127,13 @@ function seenIn({ spec: { plot } }: Chart): readonly Seen[] {
       return [{ series: plot.shown, drawn: 'pie', varied: plot.varied, keys: plot.rows.keys }]
     case 'rings':
       return plot.series.map((series) => ({ series, drawn: 'rings', varied: plot.varied, keys: plot.rows.keys }))
+    case 'blocks':
+      return plot.series.map((series) => ({
+        series,
+        drawn: plot.drawn,
+        varied: varyingIn(plot),
+        keys: plot.rows.keys,
+      }))
   }
 }
 export function withReadableLabels(next: Chart, before: Chart | undefined, house: House): Chart {
@@ -145,7 +156,7 @@ export function withReadableLabels(next: Chart, before: Chart | undefined, house
       same(old.series.look, look) &&
       same(old.series.points, points) &&
       old.drawn === drawn &&
-      (!varied || same(old.keys, keys))
+      (varied === false || same(old.keys, keys))
     )
       return []
     const colour = chosenColour(labels.words),

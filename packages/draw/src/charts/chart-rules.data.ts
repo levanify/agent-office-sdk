@@ -1,4 +1,4 @@
-import type { LabelContent, LabelPlace } from './chart-spec.ts'
+import type { BlockKind, LabelContent, LabelPlace } from './chart-spec.ts'
 
 export type Drawn =
   | 'area'
@@ -13,6 +13,7 @@ export type Drawn =
   | 'rings'
   | 'radar'
   | 'filled_radar'
+  | BlockKind
 export interface KindRule {
   readonly element: string
   readonly series: string
@@ -149,6 +150,36 @@ export const kindRules: Readonly<Record<Drawn, KindRule>> = {
     places: nowhere,
     usual: undefined,
     shows: round,
+    marker: false,
+    smooth: false,
+    stroked: false,
+  },
+  funnel: {
+    element: 'cx:series',
+    series: 'block series',
+    places: outside,
+    usual: 'centre',
+    shows: ['value', 'category', 'series'],
+    marker: false,
+    smooth: false,
+    stroked: false,
+  },
+  treemap: {
+    element: 'cx:series',
+    series: 'block series',
+    places: inside,
+    usual: 'inside_end',
+    shows: ['value', 'category', 'series'],
+    marker: false,
+    smooth: false,
+    stroked: false,
+  },
+  sunburst: {
+    element: 'cx:series',
+    series: 'block series',
+    places: inside,
+    usual: 'centre',
+    shows: ['value', 'category', 'series'],
     marker: false,
     smooth: false,
     stroked: false,

@@ -62,12 +62,13 @@ export const markerOf = (symbol: string, size: number, colour: Colour): Element 
   ])
 export const noMarker = (): Element => element('c:marker', {}, [value('c:symbol', 'none')])
 const sliceLook = (): Element => withLine(undefined, { colour: { theme: 'light1' }, width: 1 })
+export const ownColours: ReadonlySet<Drawn> = new Set<Drawn>(['pie', 'rings', 'treemap', 'sunburst'])
 export const seriesLook = (drawn: Drawn, number: number, colour: Colour = seriesColour(number)): Element =>
   kindRules[drawn].stroked
     ? drawnLine(colour)
     : drawn === 'dots'
       ? withLine(undefined, { colour: 'none' })
-      : drawn === 'pie' || drawn === 'rings'
+      : ownColours.has(drawn)
         ? sliceLook()
         : filled(colour)
 export const seriesKept = (drawn: Drawn): readonly Element[] =>

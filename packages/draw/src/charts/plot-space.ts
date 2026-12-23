@@ -50,7 +50,7 @@ export class SpacePlanner {
   }
   #sides(frame: Frame): PlotSpace {
     const { plot } = this.#spec, flat = plot.kind === 'axes' && plot.groups.some((g) => g.kind === 'bar'), second = plot.kind === 'axes' ? plot.second : undefined
-    if (plot.kind === 'pie' || plot.kind === 'rings') throw new Error('A pie has no axes')
+    if (plot.kind !== 'axes' && plot.kind !== 'dots') throw new Error('This kind has no axes')
     return { frame, flat, first: this.#side(plot.first, 'first', frame, flat), second: second === undefined ? undefined : this.#side(second, 'second', frame, flat) }
   }
   #line(style: WordStyle): number { return this.#words.write('Ag', style).height }
@@ -65,7 +65,7 @@ export class SpacePlanner {
       const x = this.#number(axes.x, across, true, along, xStyle, xFormat, this.#stands(axes.x, scale), axes.y), y = this.#number(axes.y, scale, false, up, yStyle, yFormat, this.#stands(axes.y, across), axes.x)
       return { categories: undefined, across, scale, x, y }
     }
-    if (plot.kind !== 'axes') throw new Error('A pie has no axes')
+    if (plot.kind !== 'axes') throw new Error('This kind has no axes')
     const percent = isPercent(plot, on), own = plot.groups.find((g) => g.on === on)?.series[0].values.format, format = percent && axes.y.format?.linked !== false ? '0%' : formatOf(axes.y.format, own)
     const scale = numberScale(axes.y, { extent: valueExtent(plot, on, axes.y.log !== undefined, blanks), percent, apart: false }, this.#room(axes.y, flat, up, yStyle, format)), line = this.#line(xStyle), categories = categoriesOf(this.#spec, axes, plot.rows.keys.length, flat ? along / line : along / (xStyle.size * 4))
     const stands = this.#stands(axes.x, scale), depth = size(flat, this.#whole) * (flat ? 0.4 : 0.3)

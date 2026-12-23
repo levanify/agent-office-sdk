@@ -13,7 +13,7 @@ import { themeShade } from './theme-colours.ts'
 export interface Mark { readonly region?: Frame | { readonly x: number; readonly y: number; readonly radius: number; readonly sector?: Sector }; readonly series: number; readonly row: number; readonly place: (place: string) => Asked; readonly usual: string }
 export interface Drawn { readonly instructions: readonly Instruction[]; readonly marks: readonly Mark[] }
 const space = 3, unseen = 1e-6, nothing = { from: 0, to: 0 } as const
-function barLabel({ x, y, width, height }: Frame, flat: boolean, forward: boolean, place: string): Asked {
+export function barLabel({ x, y, width, height }: Frame, flat: boolean, forward: boolean, place: string): Asked {
   const middleX = x + width / 2, middleY = y + height / 2
   if (place === 'ctr') return { x: middleX, y: middleY, across: 'middle', down: 'middle' }
   const outside = place !== 'inEnd' && place !== 'inBase', end = place !== 'inBase'

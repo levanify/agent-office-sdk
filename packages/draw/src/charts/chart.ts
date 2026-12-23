@@ -1,6 +1,7 @@
 import { refuse, type Refusal } from '@office/core'
 import { wrongNumber, type Element } from '@office/ooxml'
 import { faultIn, value } from './assembled.ts'
+import { blocksFault } from './block-rules.ts'
 import { kindRules, limits, type Drawn, type KindRule } from './chart-rules.data.ts'
 import {
   roundKinds,
@@ -53,7 +54,7 @@ export const linesOf = (spec: HasPlot): readonly Line[] => {
     ? plot.groups.flatMap((g) => g.series)
     : plot.kind === 'pie'
       ? [plot.shown, ...plot.notShown]
-      : plot.kind === 'rings'
+      : plot.kind === 'rings' || plot.kind === 'blocks'
         ? plot.series
         : []
 }
@@ -200,6 +201,13 @@ function plotFault(spec: ChartSpec): Refusal<Wrong> | undefined {
   if (rows.keys.some((k) => !Number.isInteger(k) || k < 0)) return bad('A row has a key that cannot be')
   if (rows.labels.levels.some((level) => level.length > rows.keys.length))
     return refuse('different_lengths', 'There are more labels than rows')
+  if (plot.kind === 'blocks') {
+    const rule = kindRules[plot.drawn]
+    return (
+      blocksFault(spec, plot, rule) ??
+      plot.series.map((s) => lineFault(s, rule, rows, keys)).find((fault) => fault !== undefined)
+    )
+  }
   if (plot.kind !== 'axes') {
     const rule = plot.kind === 'pie' ? kindRules.pie : kindRules.rings
     if (

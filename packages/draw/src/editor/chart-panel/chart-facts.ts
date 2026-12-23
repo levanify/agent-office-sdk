@@ -217,6 +217,7 @@ const axisFacts = (a: Axis): AxisFacts => ({
 
 function kindOf({ plot }: Chart['spec']): string {
   if (plot.kind === 'dots') return plot.sized ? 'bubble' : 'scatter'
+  if (plot.kind === 'blocks') return plot.drawn
   if (plot.kind !== 'axes') return plot.kind === 'pie' ? 'pie' : 'doughnut'
   const [g] = plot.groups,
     name = `${g.stack === 'none' ? '' : `${g.stack}_`}${g.kind}`

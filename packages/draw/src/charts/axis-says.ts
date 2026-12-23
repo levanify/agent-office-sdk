@@ -8,7 +8,7 @@ const usualRoom = 8
 interface Measured { readonly name: string; readonly axis: Axis; readonly seen: Extent | undefined; readonly percent: boolean; readonly apart: boolean; readonly filled: boolean; readonly format: string | undefined }
 function measuredIn(spec: ChartSpec): readonly Measured[] {
   const { plot } = spec, blanks = blanksOf(spec)
-  if (plot.kind === 'pie' || plot.kind === 'rings') return []
+  if (plot.kind === 'pie' || plot.kind === 'rings' || plot.kind === 'blocks') return []
   if (plot.kind === 'dots') {
     const spots = plot.series.flatMap((s) => s.keys.flatMap((_, i) => { const dot = dotAt(s, i, blanks); return typeof dot === 'string' ? [] : [dot] })), [one] = plot.series
     return [{ name: 'x axis', axis: plot.first.x, seen: extentOf(spots.map((d) => d.x)), format: one.x.format }, { name: 'y axis', axis: plot.first.y, seen: extentOf(spots.map((d) => d.y)), format: one.y.format }].map((m) => ({ ...m, percent: false, apart: true, filled: false }))

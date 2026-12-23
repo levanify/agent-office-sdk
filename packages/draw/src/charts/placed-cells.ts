@@ -5,6 +5,7 @@ import { financeAgain } from './change-finance.ts'
 import { dotsOf, linesOf, makeChart, rowsOf, type Chart } from './chart.ts'
 import type { ChartSpec, Data, Dots, Labels, Line, Name, Plot, RowLabels, Title, Value } from './chart-spec.ts'
 import { settled } from './derived.ts'
+import { emptied } from './emptied-chart.ts'
 import { withNothingCut, withPlot } from './from-zero.ts'
 import type { CellBlock } from './has-charts.ts'
 import { withNiceFormat, type House } from './defaults.ts'
@@ -259,38 +260,6 @@ function titled(spec: ChartSpec, placed: Placed): ChartSpec {
         : plot
   return { ...spec, title: placed.title(spec.title), plot: next }
 }
-const without = (s: Line): Line => ({
-  ...s,
-  values: { ...s.values, values: s.values.values.map(() => null) },
-  labels: undefined,
-})
-function emptied(spec: ChartSpec): ChartSpec {
-  const { plot } = spec
-  switch (plot.kind) {
-    case 'axes':
-      return {
-        ...spec,
-        finance: undefined,
-        plot: { ...plot, groups: each(plot.groups, (g) => ({ ...g, series: each(g.series, without) })) },
-      }
-    case 'dots':
-      return {
-        ...spec,
-        plot: {
-          ...plot,
-          series: each(plot.series, (s) => ({
-            ...s,
-            y: { ...s.y, values: s.y.values.map(() => null) },
-            labels: undefined,
-          })),
-        },
-      }
-    case 'pie':
-      return { ...spec, plot: { ...plot, shown: without(plot.shown), notShown: plot.notShown.map(without) } }
-    case 'rings':
-      return { ...spec, plot: { ...plot, series: each(plot.series, without) } }
-  }
-}
 
 export function withCells(chart: Chart, cells: CellsAt, house: House, opening = false): FromCells {
   const placed = new Placed(cells),
@@ -356,6 +325,7 @@ export function withCells(chart: Chart, cells: CellsAt, house: House, opening = 
         settled({ ...next, plot: { ...plot, rows: now, shown: line(plot.shown), notShown: plot.notShown.map(line) } }),
       )
     case 'rings':
+    case 'blocks':
       return done(settled({ ...next, plot: { ...plot, rows: now, series: each(plot.series, line) } }))
     case 'axes': {
       const groups = each(plot.groups, (g) => ({ ...g, series: each(g.series, line) }))

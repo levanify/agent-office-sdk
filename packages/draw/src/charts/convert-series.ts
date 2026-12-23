@@ -3,7 +3,7 @@ import { orderOf, standsOnce, valueOf } from './assembled.ts'
 import type { Drawn, KindRule } from './chart-rules.data.ts'
 import { kindRules } from './chart-rules.data.ts'
 import { groupKinds, type Dots, type GroupKind, type Labels, type Line, type PointStyle } from './chart-spec.ts'
-import { noMarker, seriesKept, seriesLook } from './defaults.ts'
+import { noMarker, ownColours, seriesKept, seriesLook } from './defaults.ts'
 import { pulled, put } from './assembled.ts'
 import { solid, type Colour } from './looks.ts'
 
@@ -90,7 +90,7 @@ function pointsFor(points: readonly PointStyle[], from: Drawn, to: Drawn): reado
   })
 }
 type Styled = Omit<Line, 'values' | 'ownLabels'>
-const isRound = (drawn: Drawn): boolean => drawn === 'pie' || drawn === 'rings'
+const isRound = (drawn: Drawn): boolean => ownColours.has(drawn)
 const plainKind = (drawn: Drawn): GroupKind | undefined =>
   groupKinds.find(
     (kind) => kind === drawn || (kind === 'column' && kindRules[drawn].series === kindRules.column.series),

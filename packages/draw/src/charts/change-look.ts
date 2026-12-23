@@ -8,6 +8,7 @@ import { kindRules } from './chart-rules.data.ts'
 import type { ChartSpec, Legend, Name, Plot, SlicePin } from './chart-spec.ts'
 import { chartTitle, faint, legendAt, type House } from './defaults.ts'
 import { settled } from './derived.ts'
+import { branchesIn } from './block-tree.ts'
 import { titleWith } from './change-axis.ts'
 import { richText, withFill, withLine, withWords, words, type Colour, type WordChange } from './looks.ts'
 import { changedSeries, labelsWith, withSeriesLook, type LabelChange } from './change-series-look.ts'
@@ -182,6 +183,8 @@ export function withStyle(
     return refuse('not_that_kind', 'Only a doughnut has a hole')
   if (change.turned !== undefined && !round) return refuse('not_that_kind', 'Only a pie or a doughnut can be turned')
   if (change.gridlines !== undefined && round) return refuse('not_that_kind', 'A pie has no gridlines')
+  if (spec.plot.kind === 'blocks' && (change.gridlines !== undefined || change.blanks !== undefined))
+    return refuse('not_that_kind', `A ${spec.plot.drawn} has no gridlines, and a blank in it counts as nothing`)
   let { plot } = spec
   if (change.bubbleSize !== undefined || change.bubbleScale !== undefined) {
     if (plot.kind !== 'dots' || !plot.sized) return refuse('not_that_kind', 'Only a bubble chart has bubble sizes')
@@ -242,6 +245,15 @@ export function withStyle(
           house,
         )
     return next
+  }
+  if (spec.plot.kind === 'blocks' && spec.plot.drawn !== 'funnel') {
+    const { rows, series } = spec.plot,
+      { byRow } = branchesIn(spec.plot),
+      points = rows.keys.flatMap((key, row) => {
+        const colour = colours[byRow[row] ?? -1]
+        return colour === undefined ? [] : [{ key, colour }]
+      })
+    return isRefusal(next) ? next : withSeriesLook(next, series[0].number, { points }, house)
   }
   for (const [i, number] of shown.entries()) {
     const colour = colours[i]
