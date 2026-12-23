@@ -48,8 +48,8 @@ export function worksheetLayout(data: Biff, start: number, limit: number | undef
       sheet.putRowSize(key, hidden)
     } else if (type === 0x7d && (body.word(8) & 1) !== 0) {
       const first = body.word(0),
-        last = Math.min(body.word(2), 255)
-      if (first > last || body.word(2) > 256) badXls('Invalid column range.')
+        last = body.word(2)
+      if (first > last || last >= 256) badXls('Invalid column range.')
       axes += last - first + 1
       if (axes > 65536) badXls('Too many column definitions.')
       for (let i = first; i <= last; i++) {
