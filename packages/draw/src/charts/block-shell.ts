@@ -35,7 +35,7 @@ export function newShell(kind: BlockKind): Element {
     series = element('cx:series', { layoutId: kind, uniqueId: '{00000000-0000-4000-8000-000000000001}' }, [
       element('cx:dataId', { val: 0 }),
       ...layout,
-      ...(kind === 'funnel' ? [element('cx:axisId', { val: 1 })] : []),
+      ...(kind === 'funnel' ? [element('cx:axisId', {}, ['1'])] : []),
     ]),
     axis = element('cx:axis', { id: 1 }, [element('cx:catScaling', { gapWidth: 0.06 }), element('cx:tickLabels')])
   return element('cx:chartSpace', {}, [

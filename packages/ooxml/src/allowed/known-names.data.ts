@@ -14,6 +14,8 @@ export const knownSpaces: ReadonlyMap<string, string> = new Map([
   ['c16r3', 'http://schemas.microsoft.com/office/drawing/2017/03/chart'],
   ['cdr', 'http://schemas.openxmlformats.org/drawingml/2006/chartDrawing'],
   ['cx', 'http://schemas.microsoft.com/office/drawing/2014/chartex'],
+  ['cx1', 'http://schemas.microsoft.com/office/drawing/2015/9/8/chartex'],
+  ['cx2', 'http://schemas.microsoft.com/office/drawing/2015/10/21/chartex'],
   ['dgm', 'http://schemas.openxmlformats.org/drawingml/2006/diagram'],
   ['dsp', 'http://schemas.microsoft.com/office/drawing/2008/diagram'],
   ['m', 'http://schemas.openxmlformats.org/officeDocument/2006/math'],

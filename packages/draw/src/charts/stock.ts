@@ -8,7 +8,9 @@ import { stockNamed, type Axes, type Axis, type ChartSpec, type Data, type Group
 import type { Name, RowLabels, StockKind, Value } from './chart-spec.ts'
 import { stockAxes, showsDates } from './defaults.ts'
 import { labelTextsOf, shownAt } from './formats-of-values.ts'
+import type { CellBlock } from './has-charts.ts'
 import { largest } from './largest.ts'
+import { tableFrom, type SeriesIn } from './table-from-cells.ts'
 import type { NewTable } from './new-data.ts'
 
 type Role = 'open' | 'high' | 'low' | 'close'
@@ -33,6 +35,16 @@ function roleSaid({ name }: Named, letters: boolean): Role | undefined {
       (role) => roleWords[role].some((w) => words.includes(w)) || (letters && text === role.slice(0, 1)),
     )
   return found.length === 1 ? found[0] : undefined
+}
+export function stockDirection(kind: StockKind, block: CellBlock): SeriesIn | undefined {
+  const ways = (['columns', 'rows'] as const).flatMap((way) => {
+    const { data } = tableFrom(block, way),
+      series = data.kind === 'table' ? data.series : []
+    return isRefusal(inStockOrder(kind, series))
+      ? []
+      : [{ way, named: series.every((s) => roleSaid(s, true) !== undefined) }]
+  })
+  return (ways.find((w) => w.named) ?? ways[0])?.way
 }
 export function inStockOrder<S extends Named>(kind: StockKind, series: readonly S[]): NonEmpty<S> | Refusal<Wrong> {
   const wanted = roles[kind],

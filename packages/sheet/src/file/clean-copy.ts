@@ -19,7 +19,7 @@ import {
 } from '@office/ooxml'
 import { pictureIn, type Cell, type StoredFormula } from '../model/cell.ts'
 import type { ColumnKey, RowKey } from '../model/ids.ts'
-import { chartHeld, chartNow } from '../calculator/chart-cells.ts'
+import { chartHeld, chartNow, withoutHiddenNames } from '../calculator/chart-cells.ts'
 import { loadFormula } from '../calculator/formula-text.ts'
 import { tokensIn, Unreadable } from '../calculator/formula-tokens.ts'
 import { FormatRule, InputRule, Table, type Drawing, type SheetParts } from '../model/sheet-parts.ts'
@@ -160,7 +160,9 @@ function cleanDrawing(drawing: Drawing, book: WorkbookReader, pictures: ShownPic
         now === undefined
           ? (drawing.chart ?? (bytes === undefined ? undefined : textOfBytes(bytes)))
           : chartHeld(now.files).chart
-    return text === undefined ? [] : [{ ...rest, ...said, chart: keptOf(cleanChart(readXml(text))) }]
+    return text === undefined
+      ? []
+      : [{ ...rest, ...said, chart: keptOf(cleanChart(readXml(withoutHiddenNames(text, book)))) }]
   }
   if (drawing.kind === 'picture')
     return bytes === undefined

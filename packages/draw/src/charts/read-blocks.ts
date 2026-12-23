@@ -150,7 +150,7 @@ function readLegend(e: Element | undefined): Legend | undefined {
     kept: [],
   }
 }
-function readLine({ series, numbers, drawn }: Found, rows: Rows, looks: Memory['looks']): Line {
+function readLine({ series, numbers, drawn }: Found, rows: Rows, { looks, errors }: Memory): Line {
   const name = child(child(series, 'cx:tx'), 'cx:txData'),
     number = Number(attribute(series, 'formatIdx') ?? 0),
     count = rows.keys.length
@@ -159,7 +159,9 @@ function readLine({ series, numbers, drawn }: Found, rows: Rows, looks: Memory['
     number: own,
     name: name === undefined ? undefined : { text: textOf(child(name, 'cx:v')), from: cellsOf(name) },
     values: {
-      values: (levelsIn(numbers, count)[0] ?? Array.from({ length: count }, () => null)).map(asNumber),
+      values: (levelsIn(numbers, count)[0] ?? Array.from({ length: count }, () => null)).map(
+        (v, i) => asNumber(v) ?? errors.get(i) ?? null,
+      ),
       from: cellsOf(numbers),
       format: attribute(child(numbers, 'cx:lvl'), 'formatCode') ?? 'General',
     },
@@ -209,7 +211,7 @@ export function readBlocks(root: Element): OpenedBlocks {
       kind: 'blocks',
       drawn: found.drawn,
       rows,
-      series: [readLine(found, rows, memory.looks)],
+      series: [readLine(found, rows, memory)],
       shell: shellOf(tree),
       kept: [],
     },

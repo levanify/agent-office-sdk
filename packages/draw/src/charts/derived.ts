@@ -1,3 +1,4 @@
+import { onlyNumbers } from './table-from-cells.ts'
 import { aligned } from './slice-pin.ts'
 import { each, some, type NonEmpty, type Refusal } from '@office/core'
 import { attribute, child, type Element } from '@office/ooxml'
@@ -34,7 +35,7 @@ const withTextLabels = (rows: Rows, from1904: boolean): Rows =>
 const plainNumbers = (data: Data): Data => ({
   ...data,
   formats: undefined,
-  values: data.values.map((v) => (typeof v === 'number' ? v : null)),
+  values: onlyNumbers(data.values),
 })
 function cleanPlot(plot: Plot, from1904: boolean): Plot {
   switch (plot.kind) {

@@ -124,11 +124,11 @@ export const chartDecisions: Readonly<NameDecisions> = {
 }
 export const newChartDecisions: Readonly<NameDecisions> = {
   copied:
-    'cx:aggregation cx:axis cx:axisId cx:binCount cx:binSize cx:binning cx:catScaling cx:chart cx:chartData cx:chartSpace cx:clrMapOvr cx:data cx:dataId cx:dataLabel cx:dataLabels cx:dataPt cx:ext cx:extLst cx:extremeValue cx:f cx:fmtOvr cx:fmtOvrs cx:geography cx:idx cx:layoutPr cx:legend cx:lvl cx:majorGridlines cx:majorTickMarks ' +
+    'cx:aggregation cx:axis cx:axisId cx:binCount cx:binSize cx:binning cx:catScaling cx:chart cx:chartData cx:chartSpace cx:clrMapOvr cx:data cx:dataId cx:dataLabel cx:dataLabelHidden cx:dataLabels cx:dataPt cx:ext cx:extLst cx:extremeValue cx:f cx:fmtOvr cx:fmtOvrs cx:geography cx:idx cx:layoutPr cx:legend cx:lvl cx:majorGridlines cx:majorTickMarks ' +
     'cx:max cx:maxColor cx:mid cx:midColor cx:min cx:minColor cx:minorGridlines cx:minorTickMarks cx:numDim cx:numFmt cx:number cx:offset cx:parentLabelLayout cx:percent cx:plotArea cx:plotAreaRegion cx:plotSurface cx:pt cx:regionLabelLayout cx:rich cx:separator cx:series cx:spPr cx:statistics cx:strDim cx:subtotals cx:tickLabels ' +
     'cx:title cx:tx cx:txData cx:txPr cx:units cx:unitsLabel cx:v cx:valScaling cx:valueColorPositions cx:valueColors cx:visibility',
   leftOut:
-    'cx:address cx:binary cx:clear cx:copyright cx:copyrights cx:dataLabelHidden cx:entityType cx:evenFooter cx:evenHeader cx:externalData cx:firstFooter cx:firstHeader cx:geoCache cx:geoChildEntities cx:geoChildEntitiesQuery cx:geoChildEntitiesQueryResult cx:geoChildEntitiesQueryResults cx:geoChildTypes cx:geoData ' +
+    'cx:address cx:binary cx:clear cx:copyright cx:copyrights cx:entityType cx:evenFooter cx:evenHeader cx:externalData cx:firstFooter cx:firstHeader cx:geoCache cx:geoChildEntities cx:geoChildEntitiesQuery cx:geoChildEntitiesQueryResult cx:geoChildEntitiesQueryResults cx:geoChildTypes cx:geoData ' +
     'cx:geoDataEntityQuery cx:geoDataEntityQueryResult cx:geoDataEntityQueryResults cx:geoDataPointQuery cx:geoDataPointToEntityQuery cx:geoDataPointToEntityQueryResult cx:geoDataPointToEntityQueryResults cx:geoEntity cx:geoHierarchyEntity cx:geoLocation cx:geoLocationQuery cx:geoLocationQueryResult cx:geoLocationQueryResults ' +
     'cx:geoLocations cx:geoParentEntitiesQuery cx:geoParentEntitiesQueryResult cx:geoParentEntitiesQueryResults cx:geoParentEntity cx:geoPolygon cx:geoPolygons cx:headerFooter cx:nf cx:oddFooter cx:oddHeader cx:openxmlsdk_49BECFFA_3B03_4D13_8272_D6CCB22579E3 cx:pageMargins cx:pageSetup cx:printSettings',
   texts: {

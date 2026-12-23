@@ -3,7 +3,7 @@ import { rankedCategories } from '../../charts/pareto.ts'
 import { defineEdit, isRefusal } from '@office/core'
 import { numbersFault } from '../../charts/block-rules.ts'
 import { withData } from '../../charts/change-data.ts'
-import { stockData } from '../../charts/stock.ts'
+import { stockData, stockKindOf } from '../../charts/stock.ts'
 import { chartReasons } from '../../charts/chart.ts'
 import type { HasCharts, WritesCharts } from '../../charts/has-charts.ts'
 import { WholeChartSource, gather } from '../../changing/chart-source.ts'
@@ -21,7 +21,7 @@ export const setChartData = defineEdit<HasCharts, WritesCharts>()({
   resolve: (file, input, context) => {
     const found = chartAt(file, input.chart)
     if (isRefusal(found)) return found
-    const gathered = gather(file.charts, context, input.data, found.at)
+    const gathered = gather(file.charts, context, input.data, found.at, stockKindOf(found.chart.spec))
     if (isRefusal(gathered)) return gathered
     const original = dataOf(found),
       pareto = original.spec.pareto

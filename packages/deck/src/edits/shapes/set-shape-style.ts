@@ -42,7 +42,7 @@ export const setShapeStyle = defineEdit<DeckReader, Deck>()({
     if (!drawn && !pictureOnly && look.textBox === undefined && look.description === undefined)
       return refuse('invalid', 'Say what should change: fill, line, shadow, textBox or description')
     for (const { slide, shape } of shapes) {
-      if (shape.element.name === 'mc:AlternateContent' || shape.element.name === 'p:contentPart')
+      if (shape.kind === 'kept' && ['mc:AlternateContent', 'p:contentPart'].includes(shape.element.name))
         return refuse('unsupported', `"${shape.name}" is kept as it is and cannot be restyled`)
       if (pictureOnly && shape.kind !== 'picture') return refuse('invalid', 'Apply picture effects only to pictures')
       if (shape.kind === 'picture' && conflictingEffect(shape.element, look, look.shadow !== undefined))

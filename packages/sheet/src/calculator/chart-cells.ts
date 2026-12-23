@@ -98,17 +98,19 @@ function plotted(book: WorkbookReader, parts: readonly FormulaPart[]): readonly 
   return all.length === 0 || all.length < found.length ? undefined : all
 }
 const chartName = /^_xlchart\.v\d+\.\d+$/
+export const isChartName = (name: string): boolean => chartName.test(name)
+const hiddenName = (book: WorkbookReader, text: string): StoredFormula | undefined =>
+  isChartName(text) ? book.names.find((n) => n.sheet === undefined && n.name === text)?.means : undefined
+export const withoutHiddenNames = (text: string, book: WorkbookReader): string =>
+  withReferences(text, (said) => hiddenName(book, said)?.text ?? said)
 export function plottedBy(book: WorkbookReader, text: string): readonly Plotted[] | undefined {
   const { parts } = loadFormula(storedText(text)),
     said =
       parts.length === 1 && typeof parts[0] === 'string'
         ? /^(?:\[0\]|'((?:[^']|'')+)'|([^'!]+))!([^!]+)$/.exec(parts[0])
         : null
-  const hidden =
-    said === null && parts.length === 1 && typeof parts[0] === 'string' && chartName.test(parts[0])
-      ? book.names.find((n) => n.sheet === undefined && n.name === parts[0])
-      : undefined
-  if (hidden !== undefined) return plotted(book, loadFormula(hidden.means).parts)
+  const hidden = hiddenName(book, text)
+  if (hidden !== undefined) return plotted(book, loadFormula(hidden).parts)
   if (said === null) return plotted(book, parts)
   const on = book.sheetNamed((said[1] ?? said[2] ?? '').replaceAll("''", "'"))?.id,
     wanted = said[3]?.toLowerCase(),

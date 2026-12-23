@@ -1,6 +1,6 @@
 import { quadrants } from './slice-pin.ts'
 import { attribute, child, element, elementsOf, type Element } from '@office/ooxml'
-import { uris } from './chart-rules.data.ts'
+import { errorTexts, uris } from './chart-rules.data.ts'
 import {
   groupKinds,
   isStock,
@@ -126,10 +126,17 @@ export function memoryElement(spec: ChartSpec): Element | undefined {
           ),
         )
       : []
+  const errors =
+    plot.kind === 'blocks'
+      ? plot.series[0].values.values.flatMap((v, at) =>
+          typeof v === 'string' && errorTexts.has(v) ? [element('ao:error', { at, is: v })] : [],
+        )
+      : []
   const alignment = spec.alignClusterLabels === true ? [element('ao:alignClusterLabels')] : []
   const all = [
     ...alignment,
     ...policies,
+    ...errors,
     ...closed,
     ...(pin === undefined ? [] : [element('ao:slicePin', { ...pin })]),
     ...pareto,
@@ -163,6 +170,7 @@ export interface Memory {
   readonly lineBlanks: ReadonlyMap<number, LineBlanks>
   readonly alignClusterLabels: boolean
   readonly closedCentre: boolean
+  readonly errors: ReadonlyMap<number, string>
   readonly pin: SlicePin | undefined
   readonly pareto: ChartSpec['pareto']
   readonly next: { readonly series: number; readonly row: number } | undefined
@@ -198,6 +206,12 @@ export function readMemory(ext: Element | undefined): Memory {
     ),
     alignClusterLabels: child(held, 'ao:alignClusterLabels') !== undefined,
     closedCentre: child(held, 'ao:closedCentre') !== undefined,
+    errors: new Map(
+      all.flatMap((e): readonly (readonly [number, string])[] => {
+        const said = e.name === 'ao:error' ? attribute(e, 'is') : undefined
+        return said !== undefined && errorTexts.has(said) ? [[Number(attribute(e, 'at')), said]] : []
+      }),
+    ),
     pin:
       endAt !== undefined && Number.isSafeInteger(ring) && ring >= 0 && Number.isSafeInteger(key) && key >= 0
         ? { series: ring, key, endAt }

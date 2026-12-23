@@ -38,7 +38,11 @@ function dataElement(shell: Element, plot: Blocks, labels: string | undefined, v
           ]),
       element('cx:numDim', { type: sizeWord(drawn) }, [
         ...cells('cx:numDim', values),
-        level(line.values.values, count, { formatCode: line.values.format ?? 'General' }),
+        level(
+          line.values.values.map((v) => (typeof v === 'number' ? v : null)),
+          count,
+          { formatCode: line.values.format ?? 'General' },
+        ),
       ]),
     ],
   )

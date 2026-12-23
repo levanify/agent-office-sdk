@@ -11,10 +11,11 @@ import {
   UserText,
 } from '@office/core'
 import type { Wrong } from '../charts/chart.ts'
-import type { Data, RowLabels, Value } from '../charts/chart-spec.ts'
+import type { Data, RowLabels, StockKind, Value } from '../charts/chart-spec.ts'
 import type { CellBlock, ChartReader } from '../charts/has-charts.ts'
 import { withoutNumbers, type Cells, type NewData, type NewDots, type NewSeries } from '../charts/new-data.ts'
 import { formatsOf } from '../charts/formats-of-values.ts'
+import { stockDirection } from '../charts/stock.ts'
 import { cellText, onlyNumbers, tableFrom } from '../charts/table-from-cells.ts'
 import { Link, LinkFeeds, LinkId } from '../model/margin.ts'
 
@@ -269,7 +270,13 @@ function labelsFrom(to: Gathering, source: ChartSource): RowLabels | Stopped {
     : { kind: 'text', levels: [inner.texts], from: inner.from }
 }
 const texts = (values: readonly Value[]): number => values.filter((v) => typeof v === 'string' && v !== '').length
-export function gather(charts: ChartReader, context: Context, source: ChartSource, at: UserText): Gathered | Stopped {
+export function gather(
+  charts: ChartReader,
+  context: Context,
+  source: ChartSource,
+  at: UserText,
+  stock?: StockKind,
+): Gathered | Stopped {
   const to = new Gathering(charts, context, source, at),
     ways = [source.range, source.series, source.points].filter((x) => x !== undefined).length
   let ignored = 0
@@ -293,7 +300,8 @@ export function gather(charts: ChartReader, context: Context, source: ChartSourc
   if (source.range !== undefined) {
     const block = to.block(source.range)
     if (isRefusal(block)) return block
-    const read = tableFrom(block, source.seriesIn, source.range)
+    const way = source.seriesIn ?? (stock === undefined ? undefined : stockDirection(stock, block)),
+      read = tableFrom(block, way, source.range)
     ignored = read.textsIgnored
     if (read.data.series.length === 0) return withoutNumbers([{ cells: { address: source.range, waits: false } }])
     const { series } = read.data,

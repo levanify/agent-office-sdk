@@ -6,7 +6,7 @@ import {
   drawChart,
   isHiddenObject,
   oldPictureLook,
-  openChart,
+  openToDraw,
   chartGraphicNames,
   type Frame,
   type Instruction,
@@ -158,7 +158,8 @@ function picture(inside: Element, width: number, height: number, work: LayoutWor
 function chart(inside: Element, width: number, height: number, work: LayoutWork): InlineObject {
   const relation = work.doc.relation(work.path, inside.attributes['r:id']),
     xml = relation === undefined ? undefined : work.doc.chart(relation.target),
-    opened = xml?.name !== 'c:chartSpace' ? undefined : openChart({ xml })
+    found = xml === undefined ? undefined : openToDraw(xml),
+    opened = found?.opened
   if (opened === undefined || opened.kind === 'kept')
     return standIn(
       'Chart',
@@ -176,7 +177,7 @@ function chart(inside: Element, width: number, height: number, work: LayoutWork)
   return {
     width,
     height,
-    notExact,
+    notExact: [...notExact, ...(found?.notes ?? [])],
     draw: (x, y) => [{ kind: 'group', matrix: [1, 0, 0, 1, x, y], inside: instructions }],
   }
 }

@@ -1,5 +1,6 @@
+import { KeptXml } from '@office/core'
 import { LinkId, SourceId } from '@office/draw'
-import { followedChart } from '../calculator/chart-cells.ts'
+import { followedChart, isChartName, withoutHiddenNames } from '../calculator/chart-cells.ts'
 import { loadFormula, storeFormula } from '../calculator/formula-text.ts'
 import { Axis } from '../model/axis.ts'
 import { bindSheet } from '../calculator/formula-tokens.ts'
@@ -81,7 +82,8 @@ export function copySheet(
     drawings: parts.drawings.map((d, i) => {
       const copy = DrawingId.parse(`g_${seed}${i}`)
       copies.set(d.id, copy)
-      return { ...followedChart(d, kept), id: copy }
+      const own = d.chart === undefined ? d : { ...d, chart: KeptXml.parse(withoutHiddenNames(d.chart, book)) }
+      return { ...followedChart(own, kept), id: copy }
     }),
     pivots: parts.pivots?.map(({ chart, filtersFrom, ...pivot }) => {
       const local = pivot.source === from
@@ -138,6 +140,7 @@ export function copySheet(
     const formula = loadFormula(n.means)
     return n.sheet === from ||
       (n.sheet === undefined &&
+        !isChartName(n.name) &&
         there(formula) &&
         !book.names.some((o) => o.sheet === from && o.name.toLowerCase() === n.name.toLowerCase()))
       ? [{ ...n, sheet: id, means: storeFormula(own(formula)) }]

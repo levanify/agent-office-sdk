@@ -196,7 +196,7 @@ export {
   withWorkbookPointer,
   workbookPointerOf,
 } from './charts/chart-graphic.ts'
-export { openNewerChart, openNewerText, savedNumbersOnly } from './charts/newer-charts.ts'
+export { openNewerText, openToDraw, savedNumbersOnly } from './charts/newer-charts.ts'
 export type { Chart } from './charts/chart.ts'
 export type { Value as ChartValue } from './charts/chart-spec.ts'
 export { ChartColour } from './charts/looks.ts'
