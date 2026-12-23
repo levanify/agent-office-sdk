@@ -104,6 +104,20 @@ The danger of these five is closed, but not in the way that the example expects.
 | K35 | TypeScript has no type for bytes that cannot change, so the rule lets a field hold them. The state of a file and a recorded edit refuse them, and so does the top of a file |
 | K45 | The grid is one picture, and its copy for screen readers is one component, so no cell draws by itself. The check names every cell whose part of the picture or of the copy changed |
 
+## Where our numbers differ from Excel on purpose
+
+Excel for Mac 16.118 loses digits in these calculations. We keep the mathematically right number, so a result can differ from Excel. Each example was calculated in both.
+
+| Kind | Example | Excel | Ours |
+| --- | --- | --- | --- |
+| Spread of numbers near 100 trillion that differ by about 1 (AVEDEV, DEVSQ, VARA, VARPA, STDEVA, STDEVPA) | `DEVSQ(100000000000000,100000000000001,100000000000003)` | 4.666748046875 | 4.66666666666667 |
+| Shape of numbers near 1E-250 or 1E250 (SKEW, SKEW.P, KURT) | `SKEW(1E-250,2E-250,3E-250,9E-250)` | #DIV/0! | 1.69638679932913 |
+| Confidence with an extremely small probability (CONFIDENCE, CONFIDENCE.NORM) | `CONFIDENCE.NORM(1E-20,2,4.5)` | #NUM! | 9.33604484923406 |
+| Inverse distributions with a probability next to 1 (F.INV, T.INV, BETA.INV) | `T.INV(0.999999999999999,1)` | 318564507734592 | 318309886183790 |
+| A fractional power of a negative number in a power series | `SERIESSUM(-4,0.5,2,2)` | 0 | #NUM! |
+
+Two characters depend on the computer: `CODE("€")` is 219 and `CHAR(128)` is Ä in Excel for Mac. Ours are 128 and €, the character set of Windows. Excel for Windows was not checked.
+
 ## Word files after one small edit
 
 On 23 December 2026, `packages/checks/run/document-losses.mjs` tried 813 Word files: 812 public samples and one of ours. It made one edit at a time (new words, bold, a comment or a new paragraph), saved, opened the result again and took the edit back. It compared every part of the file that the edit had no reason to change.
@@ -127,3 +141,7 @@ What stays open:
 
 - Typing in a file that has Track Changes switched on is saved without marks. The editor, the answers for agents and a changed Word download all say so, and the setting stays in the file. "Suggest a change" makes a marked change.
 - Eight samples from a test version of Word 2013 use an old name for the records of replies. Their replies appear as separate comments, and a change to any comment saves them that way. Released versions of Word do not use this name.
+
+## Known limits
+
+- A DATE or TIME field in a document prints the date that was saved last, not the date of today, and no note says so. Update the fields to change it.

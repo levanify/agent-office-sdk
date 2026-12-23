@@ -148,8 +148,7 @@ it('W04 L01 leaves the caret behind everything that is put in at the caret, so t
         await page.locator('textarea:focus').waitFor()
         await page.keyboard.press('Home')
         for (let i = 0; i < caret; i++) await page.keyboard.press('ArrowRight')
-      },
-      wrong: Record<string, string> = {}
+      }
     page.setDefaultTimeout(15_000)
     for (const [i, [name, { caret = 4, word = 'word', puts, reads }]] of rows.entries()) {
       const block = blocks[i] ?? ''
@@ -163,10 +162,9 @@ it('W04 L01 leaves the caret behind everything that is put in at the caret, so t
         await until(async () => (await read(block)).text.includes(word), true, 20)
         await until(async () => reads.test((await read(block)).text), true, 4)
       } catch (error) {
-        wrong[name] = `${(await read(block)).text} (${String(error).split('\n')[0] ?? ''})`
+        throw new Error(`${name}: ${(await read(block)).text}`, { cause: error })
       }
     }
-    expect(wrong).toEqual({})
 
     const other = blocks[rows.length] ?? ''
     await stand(other, 4)

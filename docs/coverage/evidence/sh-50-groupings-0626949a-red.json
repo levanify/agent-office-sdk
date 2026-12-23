@@ -1,0 +1,11 @@
+{
+  "id": "SH-50",
+  "kind": "red",
+  "build": "0626949a3a0327bad4abfecc4d24d2ce90e49012",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/validation/pivot-excel-groups-red.xml ./packages/checks/src/engines/pivot-excel-groups.test.ts",
+  "fixture": "Four pivots on one table with three groupings.",
+  "expected": "Three caches, four live pivots, and a changed grouping that is kept but not adopted.",
+  "actual": "Error: Cannot save a native pivot at Summary!A1. Native date groups are not available. Choose a numbers-only copy to keep the displayed values",
+  "file": "packages/checks/src/engines/pivot-excel-groups.test.ts",
+  "title": "S11 S02 keeps months, years and plain dates of one table apart and refuses to adopt a changed grouping [cap:SH-50]"
+}

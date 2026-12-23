@@ -1,8 +1,10 @@
 # Version 1: what is in it
 
-**This is a draft. Version 1 is not released.** There is no version number, tag or date for it yet. The facts come from the code, the tests and [status.md](status.md) as they stood on 23 December 2026. Other work on Sheets, Documents and Decks was still going on that day. Check every line again before a release.
+**This is a draft. Version 1 is not released.** It will be released as a beta. There is no version number, tag or date for it yet. The facts come from the code, the tests and [status.md](status.md) as they stood on 23 December 2026. Other work on Sheets, Documents and Decks was still going on that day. Check every line again before a release.
 
-Version 1 is **Sheets, Documents and Decks**. People and agents work on the same files. Boards, Contact tables and PDF editing come along as previews.
+**Beta.** Spreadsheets, documents and slide decks work and are tested here, but not every feature has been compared with Microsoft Office. Keep the original of every file that matters.
+
+Version 1 is **Sheets, Documents and Decks**. People and agents work on the same files. Boards, Contact tables, PDF editing and the Office add-ins come along as previews.
 
 "Works here" below means that it is built and has tests in this repository. It does not mean that Excel, Word or PowerPoint has confirmed the result. See [known limits](#known-limits).
 
@@ -26,33 +28,49 @@ PDF export of a sheet, document or deck is part of version 1 and is not a previe
 | Look | Fonts, fills, borders, number formats, conditional formats, groups, frozen panes, page setup |
 | Formulas | 483 functions, array formulas, named functions, circular references when the file turns them on, goal seek, scenarios and sensitivity tables |
 | Data | Tables, pivot tables with slicers and drill-down, links to other workbooks |
-| Drawings | Charts, sparklines, shapes and pictures |
+| Drawings | Charts, sparklines, shapes, and pictures over the cells or inside one |
 | Protection | Protected sheets and workbooks, and rules for ranges |
 | Files | Opens XLSX, XLSM, XLTX, XLSB, XLS, ODS, CSV and TSV. Saves as an Excel file, XLSB, XLS, ODS, CSV, TSV and PDF. A copy in another format can lose things, and the download says what |
 
-An app that uses the spreadsheet SDK directly can open and save workbooks with a password.
+A workbook, document or deck with a password can be opened and saved by an app that uses the SDK directly. The app asks for the password itself. Our server and agents cannot do this.
 
 ## Documents
 
 | Part | Works here |
 | --- | --- |
 | Text | Headings and named styles, lists and tasks, links, equations, code samples, spelling suggestions, finding and replacing |
-| Pages | Sections, columns, headers, footers, page and line numbers, page breaks, watermarks |
+| Pages | Sections, columns of the same or different widths, headers, footers, page and line numbers, page breaks, watermarks |
 | Tables and pictures | Tables with merged and nested cells, pictures, drawings, diagrams, charts, and a table that stays linked to a spreadsheet |
 | References | Table of contents, bookmarks, captions, cross-references, footnotes, endnotes, sources and a subject index |
 | Review | Comments. Tracked changes in a file can be accepted or rejected, and simple text changes can be suggested as tracked changes |
-| Files | Opens DOCX, DOCM, DOTX and DOTM. Saves as a Word file and PDF |
+| Reuse | Templates with named slots, a Word file for each of up to 500 recipients in one ZIP, reusable parts, Word fields, and forms in which only some fields can be filled |
+| Files | Opens DOCX, DOCM, DOTX, DOTM, DOC and ODT. Saves as a Word file, DOC, ODT, RTF, HTML and PDF. A PDF can hold only chosen pages. A copy in another format can lose things, and the download says what |
 
 ## Decks
 
 | Part | Works here |
 | --- | --- |
 | Slides | Adding from the deck's own layouts, copying, ordering, hiding, sections, slide size, backgrounds, themes and master text |
-| Objects | Text, shapes, freehand lines, tables, pictures, diagrams, charts and bridges, grouping and aligning |
+| Objects | Text, shapes, freehand lines, tables, pictures, diagrams, charts and bridges, embedded Word, Excel and PowerPoint files, grouping and aligning |
 | Movement | Transitions, builds, motion paths and morph |
 | Sound and video | Adding and trimming clips, and recording narration after the person agrees |
 | Presenting | Presenter and audience windows, speaker notes, pointer and ink |
-| Files | Opens PPTX, POTX, PPSX, PPTM, POTM and PPSM. Saves as a PowerPoint file, PDF and pictures. Handouts and speaker pages can be printed to PDF |
+| Accessibility | Descriptions of objects, and an order in which a screen reader reads them |
+| Files | Opens PPTX, POTX, PPSX, PPTM, POTM, PPSM and [old PPT files](#old-powerpoint-files). Saves as a PowerPoint file, PDF and pictures. A PDF can jump between slides. Handouts and speaker pages can be printed to PDF, and speaker pages keep the look of the deck's own notes |
+
+### Old PowerPoint files
+
+A PPT file from PowerPoint 97 to 2003 becomes a new deck. The PPT file itself stays as it was, and the deck downloads as PPTX, not as PPT. After the upload, a message names what was lost.
+
+| What happens | To what |
+| --- | --- |
+| **Kept** | Slides in their order and size, hidden slides, automatic advance times, shapes, lines, groups, text with its look, bullets, links to web pages and e-mail addresses, pictures, master backgrounds and drawings, descriptions of shapes and pictures |
+| **Simpler** | Embedded objects and charts become pictures. Tables become groups of boxes and lines. Speaker notes become plain text. A shape that PPTX does not have becomes a rectangle |
+| **Left out** | Animations and transitions, sounds and films, macros, comments, links to slides, files and programs, shadows and 3-D looks, and pictures that cannot be read, such as those in old Macintosh formats |
+
+The message does not mention tables and the look of speaker notes. Check those yourself.
+
+These files do not open, and the message says why: files with a password, files from PowerPoint 95 or older, and damaged files. A file that was saved for PowerPoint 95 and 97 together does open. Of 147 public test files, 114 open. Of the other 33, 5 have a password, 2 are from PowerPoint 95 or older, and 26 are damaged. Most of the damaged ones were made to break programs.
 
 ## Preview
 
@@ -63,18 +81,17 @@ Preview means you can use it now, but it may change without our compatibility pr
 | **Boards** | In the workspace a board has no comments panel, and it downloads only as PowerPoint slides |
 | **Contact tables** | In the workspace they have no comments panel. They open and download only as a `.records` file |
 | **PDF editing** | In our check of 401 ordinary PDFs, 342 opened, and none of those could be displayed, searched or edited, because compressed page content is not supported |
+| **Excel and PowerPoint add-ins** | They run only as a local development pane, and installing the package does not add them to Office |
 
-The previews are marked in the workspace, in what agents read, in `GET /v1/description` and in the packages `@office/board`, `@office/table` and `@office/pdf`. A server has them only if its owner turns them on.
+The previews are marked in the workspace, in what agents read, in `GET /v1/description` and in the packages `@office/board`, `@office/table`, `@office/pdf` and `@office/office-addins`. A server has Boards, Contact tables and PDF editing only if its owner turns them on.
 
 ## Still being built
 
-These belong to Sheets, Documents or Decks. Work on them was going on when this draft was written, or had no recorded evidence in the ledger. Move a line up only when its tests pass on the release candidate.
+These belong to Sheets, Documents or Decks. This draft was checked against revision `a450287e2`, where we found no test that shows them. Move a line up only when its tests pass on the release candidate.
 
-- **Sheets:** pictures that live inside a cell, and the last cases of removing duplicates and reading cell alignment.
-- **Documents:** printing chosen pages, links and headings inside a PDF, columns of different widths, tab stops that a person places, and mail merge, form protection, Word fields, reusable parts and the comparison of two documents.
-- **Documents in other formats:** DOC, ODT, RTF and HTML files. The workspace does not take them today.
-- **Decks:** notes pages with their own look, jumps between slides in a PDF, descriptions and reading order for screen readers, embedded Office objects and export as a film.
-- **Contracts:** 12 contract checks fail on the revision this draft was written on. Another branch repairs them.
+- **Sheets:** removing duplicates from only the chosen columns. Here it removes the whole row, and we refuse when that would touch cells outside the choice. Excel closes up the chosen columns.
+- **Documents:** a screen that compares two documents. An app can already compare them through the SDK.
+- **Decks:** export as a film.
 
 ## Left out of version 1
 

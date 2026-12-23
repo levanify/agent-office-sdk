@@ -61,6 +61,11 @@ describe('charts whose bars are worked out', () => {
     expect(helper === undefined ? 0 : [...helper.filledRows.values()].flatMap((r) => [...r.values()]).filter((c) => c.formula !== undefined && c.result === undefined).length).toBe(0)
     expect(valueAt(outside, "'Chart data'!F7")).toBe(100)
   })
+  it('S18 keeps the lock of the workbook when it writes the sheet for its charts [cap:SH-70]', () => {
+    const book = fourCharts()
+    change(book, 'protectWorkbook', { on: true, allowed: [] })
+    expect(partIn(written(book).bytes, 'xl/workbook.xml')).toContain('lockStructure="1"')
+  })
   it('H09 comes back as the same charts, and an unchanged file stays the same file', () => {
     const book = fourCharts(), bytes = written(book).bytes, { book: again, notes } = readWorkbook(bytes, { title: 'Plan', zone: 'UTC' })
     expect([again.sheets.map((s) => s.name), notes, kinds(again)]).toEqual([['Sheet1'], [], ['bridge', 'football_field', 'stacked_totals', 'growth', undefined]])

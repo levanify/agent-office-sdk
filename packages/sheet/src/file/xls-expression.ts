@@ -13,10 +13,20 @@ interface Tables {
   readonly names: readonly (string | undefined)[]
   readonly lost: (reason: string) => undefined
 }
+interface Term {
+  readonly text: string
+  readonly rank: number
+}
+const signed = 6,
+  percent = 7,
+  whole = 8
+const ranks = [3, 3, 4, 4, 5, 2, 1, 1, 1, 1, 1, 1] as const
+const atLeast = (rank: number, term: Term): string => (term.rank < rank ? `(${term.text})` : term.text)
 export function xlsFormula(bytes: Uint8Array, where: Where, tables: Tables): Formula | undefined {
   const data = new Biff(bytes),
-    stack: string[] = []
+    stack: Term[] = []
   const pop = () => stack.pop() ?? badXls('Incomplete expression.')
+  const push = (text: string, rank = whole) => stack.push({ text, rank })
   let at = 0
   let areas: 'value' | 'other' | undefined
   function byte() {
@@ -47,7 +57,8 @@ export function xlsFormula(bytes: Uint8Array, where: Where, tables: Tables): For
   }
   function apply(name: string, count: number) {
     if (count > stack.length) badXls('Missing function arguments.')
-    stack.push(name + '(' + stack.splice(stack.length - count).join(',') + ')')
+    const given = stack.splice(stack.length - count).map((term) => term.text)
+    push(name + '(' + given.join(',') + ')')
   }
   if (bytes.length > 2048) return tables.lost('oversized formula')
   while (at < bytes.length) {
@@ -59,28 +70,30 @@ export function xlsFormula(bytes: Uint8Array, where: Where, tables: Tables): For
     if (token >= 3 && token <= 14) {
       const right = pop(),
         left = pop()
-      stack.push('(' + left + xlsOperators[token - 3] + right + ')')
-    } else if (token === 18 || token === 19) stack.push((token === 18 ? '+' : '-') + '(' + pop() + ')')
-    else if (token === 20) stack.push('(' + pop() + ')%')
-    else if (token === 21) stack.push('(' + pop() + ')')
-    else if (token === 22) stack.push('')
+      const rank = ranks[token - 3] ?? whole
+      push(atLeast(rank, left) + xlsOperators[token - 3] + atLeast(rank + 1, right), rank)
+    } else if (token === 18 || token === 19) push((token === 18 ? '+' : '-') + atLeast(signed, pop()), signed)
+    else if (token === 20) push(atLeast(percent, pop()) + '%', percent)
+    else if (token === 21) push('(' + pop().text + ')')
+    else if (token === 22) push('')
     else if (token === 23) {
       const count = binary ? word() : byte(),
         wide = binary || (byte() & 1) === 1
       const text = data.text(at, count, wide)
       at += count * (wide ? 2 : 1)
       if (!text.isWellFormed()) badXls('Invalid literal in formula.')
-      stack.push('"' + text.replaceAll('"', '""') + '"')
+      push('"' + text.replaceAll('"', '""') + '"')
     } else if (token === 25) {
       const flags = byte()
       word()
       if (flags === 16) apply('SUM', 1)
       else if (![0, 1, 2, 8, 32, 64, 65].includes(flags)) return unsupported()
-    } else if (token === 28) stack.push(xlsErrors.get(byte()) ?? badXls('Invalid formula error.'))
-    else if (token === 29) stack.push(byte() === 0 ? 'FALSE' : 'TRUE')
-    else if (token === 30) stack.push(String(word()))
+    } else if (token === 28) push(xlsErrors.get(byte()) ?? badXls('Invalid formula error.'))
+    else if (token === 29) push(byte() === 0 ? 'FALSE' : 'TRUE')
+    else if (token === 30) push(String(word()))
     else if (token === 31) {
-      stack.push(String(data.number(at)))
+      const value = data.number(at)
+      push(String(value), value < 0 || Object.is(value, -0) ? signed : whole)
       at += 8
     } else if (token === 33 || token === 34) {
       const count = token === 34 ? byte() : undefined,
@@ -94,7 +107,7 @@ export function xlsFormula(bytes: Uint8Array, where: Where, tables: Tables): For
       const name = tables.names[data.long(at) - 1]
       at += 4
       if (name === undefined) return unsupported()
-      stack.push(name)
+      push(name)
     } else if (tables.shared && (token === 44 || token === 45)) {
       const relative = (r: number, c: number) => {
         const row = (c & 0x8000) !== 0 ? ((where.row ?? 1) - 1 + r) & maxRow : r
@@ -102,26 +115,26 @@ export function xlsFormula(bytes: Uint8Array, where: Where, tables: Tables): For
         return address(row, column)
       }
       const first = rowIndex()
-      if (token === 44) stack.push(relative(first, word()))
+      if (token === 44) push(relative(first, word()))
       else {
         const last = rowIndex()
-        stack.push(relative(first, word()) + ':' + relative(last, word()))
+        push(relative(first, word()) + ':' + relative(last, word()))
       }
     } else if (token === 36 || token === 37 || token === 58 || token === 59) {
       const sheet = token >= 58 ? tables.sheets[word()] : ''
       if (sheet === undefined) return unsupported()
       const start = sheet === '' ? '' : quotedSheet(sheet) + '!'
-      if (token === 36 || token === 58) stack.push(start + address(rowIndex(), word()))
+      if (token === 36 || token === 58) push(start + address(rowIndex(), word()))
       else {
         const row = rowIndex(),
           last = rowIndex()
-        stack.push(start + address(row, word()) + ':' + address(last, word()))
+        push(start + address(row, word()) + ':' + address(last, word()))
       }
     } else return unsupported()
-    if ((stack.at(-1)?.length ?? 0) > 8192 || stack.length > 256) return tables.lost('large formula')
+    if ((stack.at(-1)?.text.length ?? 0) > 8192 || stack.length > 256) return tables.lost('large formula')
   }
   if (stack.length !== 1) badXls('Invalid formula stack.')
-  const expression = pop()
+  const expression = pop().text
   let depth = 0
   for (const char of expression) {
     if (char === '(' && ++depth > 96) return tables.lost('deep formula')

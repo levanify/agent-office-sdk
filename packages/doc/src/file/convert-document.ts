@@ -1,8 +1,10 @@
 import { refuse, type Refusal } from '@office/core'
+import { isEmptyPicture } from '@office/draw'
 import { child, OfficePackage } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
 import { isOn } from '../model/tree.ts'
 import { onceEdited } from '../model/unmarked-changes.ts'
+import { lossesIn } from './copy-losses.ts'
 import { hasOtherProperties } from './core-properties.ts'
 import { toOldWord } from '../word97/writing/to-old-word.ts'
 import { odtType } from './odt-package.ts'
@@ -11,6 +13,7 @@ import { pagesNote } from './refresh-marks.ts'
 import { numbersIn } from './page-numbers.ts'
 import { shownDoc } from './shown-doc.ts'
 import type { WrittenStory } from './story-parts.ts'
+import { uncutPicture } from './story-pictures.ts'
 import { writeDocument, type WriteChoice } from './write-document.ts'
 import { writeHtml } from './write-html.ts'
 import { writeOdt } from './write-odt.ts'
@@ -65,7 +68,9 @@ const tooLarge = (format: ConvertedFormat): Refusal =>
   refuse('too_large', `This document is too large for ${format === 'doc' ? 'a' : 'an'} ${format.toUpperCase()} copy`)
 function word97Copy(doc: DocReader, choice: WriteChoice): Converted | Refusal {
   const written = writeDocument(doc, choice),
-    { bytes, notes } = toOldWord(OfficePackage.open(written.bytes))
+    pack = OfficePackage.open(written.bytes),
+    { bytes, notes } = toOldWord(pack),
+    isEmpty = (path: string): boolean => path.endsWith('.png') && isEmptyPicture(pack.bytes(path) ?? new Uint8Array())
   if (bytes.length > largest) return tooLarge('doc')
   return {
     bytes,
@@ -73,6 +78,7 @@ function word97Copy(doc: DocReader, choice: WriteChoice): Converted | Refusal {
     ending: 'doc',
     notes: [
       'DOC copies keep text, styles, lists, tables, notes and pictures. Layout is approximate.',
+      ...(pack.paths.some(isEmpty) ? [uncutPicture] : []),
       ...(written.unknownPages ? [pagesNote] : []),
       ...notes,
     ],
@@ -93,9 +99,10 @@ export function convertDocument(
       notes.add(text)
     },
     { type, says, write } = writerOf(format),
-    { doc: shown } = shownDoc(doc, { comments: false }),
+    { doc: shown } = shownDoc(doc, { comments: false, cut: choice.cut }),
     bytes = write(shown, new StoryReader(shown, note, numbersIn(shown, choice)).read(), note)
   if (bytes === undefined) return tooLarge(format)
+  for (const loss of lossesIn(doc, shown, choice.copy === 'full')) note(loss)
   if (hasOtherProperties(doc)) note('Only the title was kept from the document properties.')
   if (choice.copy === 'full' && doc.margin.comments.length > 0) note('Comments are left out')
   note(says)

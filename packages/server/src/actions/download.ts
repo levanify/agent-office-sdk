@@ -15,7 +15,7 @@ import { notCurrentLinks } from '../artifacts/linked-numbers.ts'
 import type { Copy, NotCurrent, PlacedLink } from '../artifacts/served-type.ts'
 import { doubtsToConfirm, listOfDoubts, type Doubt } from '../artifacts/doubt-list.ts'
 import { whyNotGiven } from '../artifacts/sound-file.ts'
-import { asOfToday, tellHistory } from '../artifacts/save.ts'
+import { asOfToday, tellHistory, zonedNow } from '../artifacts/save.ts'
 import { artifact } from '../store/artifact.ts'
 import { export_ } from '../store/export.ts'
 import { freshId, freshKey, printOf } from '../store/together/transaction.ts'
@@ -110,7 +110,8 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       revision,
     }
   }
-  const gather = async () => ({ ...(await shownPaper(work, about, revision)), title })
+  const gather = async () => ({ ...(await shownPaper(work, about, revision)), title }),
+    clock = () => zonedNow(work, row.workspace_id)
   if (format === 'records') {
     if (type.name !== 'records' || place !== undefined || input.numbersOnly)
       return refuse('invalid', 'Download a whole contact base without place or numbersOnly')
@@ -160,7 +161,7 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
   }
   if (format === 'pdf') {
     const printed = await work.apart('pdf', role, async () => ({
-      takes: { of: await gather(), place, role, slides: input.slides },
+      takes: { of: await gather(), place, role, slides: input.slides, made: work.world.now(), now: await clock() },
       revision,
     }))
     return isRefusal(printed)
@@ -178,7 +179,7 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       ? { format, width: input.width }
       : undefined
   const drawn = await work.apart('picture', role, async () => ({
-    takes: { of: await gather(), place, index: 0, role, image, slides: input.slides },
+    takes: { of: await gather(), place, index: 0, role, image, slides: input.slides, now: await clock() },
     revision,
   }))
   return isRefusal(drawn)

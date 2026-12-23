@@ -4,7 +4,7 @@
   <Version>0.1.0.0</Version>
   <ProviderName>Agent Office</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
-  <DisplayName DefaultValue="Agent Office PowerPoint (development)"/>
+  <DisplayName DefaultValue="Agent Office PowerPoint (preview)"/>
   <Description DefaultValue="Inspect slide shapes and refresh a selected image fill."/>
   <Hosts><Host Name="Presentation"/></Hosts>
   <Requirements><Sets><Set Name="PowerPointApi" MinVersion="1.5"/></Sets></Requirements>

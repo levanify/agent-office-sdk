@@ -94,6 +94,8 @@ export class ShapeWriter {
       { masterShape } = this.#setting,
       above = masterShape(shape.master),
       all = [own, ...(above === undefined ? [] : [above.own])]
+    if (flagIn(all, ids.shadowFlags, 2) === true || flagIn(all, ids.depthFlags, 8) === true)
+      this.#setting.note('Shadows and 3-D looks of this file were left out')
     if (shape.inside !== undefined) return this.#group(shape, all)
     const picture = numberIn([own], ids.picture),
       relation = picture === undefined || picture === 0 ? undefined : this.#setting.picture(picture)

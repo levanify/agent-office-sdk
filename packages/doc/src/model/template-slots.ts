@@ -1,8 +1,9 @@
-import { child, elementsOf, type Element } from '@office/ooxml'
+import { child, elementsOf, everyElement, type Element } from '@office/ooxml'
 import type { DocReader } from './doc.ts'
 import { paragraphsIn } from './flow.ts'
 import { fragmentsIn, kinds, textsOf } from './fragments.ts'
 import { eachOf, sectionsIn, strayMarks, templateOf, type Kind, type Problem, type Section } from './sections.ts'
+import { writtenIn } from './placeholders.ts'
 import { slotsIn, type SlotFound } from './slots.ts'
 import { addressOfBlock } from './targets.ts'
 import { idOf } from './tree.ts'
@@ -82,6 +83,27 @@ export function templateIn(doc: DocReader): Template {
   }
   return { slots: order.flatMap((x) => (x.is === 'slot' ? [x] : [])), sections, problems, order }
 }
+const bracesIn = (p: Element): readonly { readonly said: string; readonly at: number }[] =>
+  [...writtenIn(p).text.matchAll(/\{\{[^{}]*[^{}\s][^{}]*\}\}/g)].map(({ 0: said, index }) => ({ said, at: index }))
+function unfillableIn(p: Element): readonly Problem[] {
+  const read = new Set(slotsIn(p).map((s) => s.from)),
+    marks = strayMarks(p),
+    boxed = [...everyElement(p)].flatMap((e) => (e.name === 'w:txbxContent' ? [...paragraphsIn(elementsOf(e))] : []))
+  return [
+    ...bracesIn(p)
+      .filter(({ said, at }) => !read.has(at) && !marks.includes(said))
+      .map(({ said }) => ({
+        at: p,
+        says: `"${said.slice(0, 80)}" is no slot. Write 1 to 32 letters, digits or _ between the braces, and start with a letter`,
+      })),
+    ...boxed.flatMap(bracesIn).map(({ said }) => ({
+      at: p,
+      says: `"${said.slice(0, 80)}" stands in a text box, where no slot is filled. Move it out of the box`,
+    })),
+  ]
+}
+export const unfillable = (doc: DocReader): readonly Problem[] =>
+  doc.stories.flatMap((story) => [...paragraphsIn(story.blocks)].flatMap(unfillableIn))
 const rowLines = (row: Element): readonly Element[] =>
   elementsOf(row).flatMap((c) => (c.name === 'w:tc' ? [...paragraphsIn(elementsOf(c))] : []))
 export const fieldsOf = (section: Pick<Section, 'template'>) =>
