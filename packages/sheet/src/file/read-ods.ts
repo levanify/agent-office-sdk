@@ -9,6 +9,7 @@ import { CellStyle, plainStyle } from '../model/style.ts'
 import { Sheet } from '../model/workbook.ts'
 import { dateIn } from './csv-values.ts'
 import { emptyWorkbook } from './empty-workbook.ts'
+import { readOdsCalculation } from './ods-calculation.ts'
 import { fromOpenFormula, readOdsNames } from './ods-formulas.ts'
 import { badOds, odsBody } from './ods-package.ts'
 
@@ -88,6 +89,7 @@ export function readOds(
     return new Sheet(SheetId.parse('w_' + (index + 1)), name, emptyParts())
   })
   book.putSheets(sheets)
+  book.putCalculation(readOdsCalculation(body, book.calculation))
   const first = sheets[0] ?? badOds('Missing first worksheet')
   const notes = new Set([
     'ODS conversion keeps cell data and supported formulas. Presentation, objects, scripts and advanced formatting are omitted.',

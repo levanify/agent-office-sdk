@@ -1,7 +1,7 @@
 import { LineSize } from '../model/sheet-parts.ts'
 import type { Sheet } from '../model/workbook.ts'
 import { badXls } from './xls-container.ts'
-import { records, type Biff } from './xls-records.ts'
+import { formulaRecords, records, type Biff } from './xls-records.ts'
 
 interface Group {
   readonly firstRow: number
@@ -57,7 +57,7 @@ export function worksheetLayout(data: Biff, start: number, limit: number | undef
         sheet.putColumnSize(key, hidden)
       }
     } else if (type === 0x225 && (body.word(0) & 2) !== 0) badXls('The default row height hides all rows.')
-    anchor = type === 6 ? body : undefined
+    anchor = formulaRecords.has(type) ? body : undefined
   }
   return (body: Biff, row: number, column: number): Uint8Array | undefined => {
     if (body.byte(22) !== 1 || body.word(20) !== 5) return undefined

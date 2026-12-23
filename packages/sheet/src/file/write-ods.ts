@@ -3,8 +3,10 @@ import { NumberFormats } from '@office/draw'
 import { element, type Element, type Node } from '@office/ooxml'
 import { shownValue, type Scalar } from '../model/cell.ts'
 import { pivotsOn } from '../model/pivot-status.ts'
+import { unusableName } from '../model/sheet-name.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { dateIn } from './csv-values.ts'
+import { odsCalculation } from './ods-calculation.ts'
 import { openFormula, writeOdsNames } from './ods-formulas.ts'
 import { odsPackage, odsType } from './ods-package.ts'
 import type { Left } from './office-file.ts'
@@ -106,6 +108,8 @@ export function leaveAsOds(book: WorkbookReader, copy: Copy): Left | Refusal {
     )
   )
     return refuse('unsupported', 'ODS conversion cannot preserve hidden or protected ranges and sheets')
+  const named = unusableName(book.sheets)
+  if (named !== undefined) return refuse('unsupported', named)
   const leaving = whatLeaves(book, copy)
   if (
     leaving.notCurrent.length > 0 ||
@@ -120,7 +124,7 @@ export function leaveAsOds(book: WorkbookReader, copy: Copy): Left | Refusal {
   const defined =
     copy === 'numbers' ? undefined : writeOdsNames({ book, sheet: first }, note, (name) => names.add(name))
   const formats = new NumberFormats({ date1904: book.calculation.date1904 })
-  const tables: Element[] = []
+  const tables: Element[] = [...odsCalculation(book.calculation)]
   let remaining = 200_000,
     characters = 16_000_000
   for (const sheet of book.sheets) {
