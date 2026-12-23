@@ -14,4 +14,4 @@ A workbook that nobody changed here downloads as the exact bytes that were uploa
 
 ## SH-73 · A missing sheet is never an empty sheet
 
-A workbook that names a sheet whose part, or whose link to that part, is missing is refused before a file is created. Opening it with an empty sheet would lose the cells without a word, and the next download would make that loss permanent. The message says that the cells of a sheet are missing and how to repair the file.
+A workbook that names a sheet whose part, or whose link to that part, is missing is refused before a file is created. Opening it with an empty sheet would lose the cells without a word, and the next download would make that loss permanent. The message says that the cells of a sheet are missing and how to repair the file. A module sheet from an old Excel has a name and an empty link. It never had cells, so its workbook opens.

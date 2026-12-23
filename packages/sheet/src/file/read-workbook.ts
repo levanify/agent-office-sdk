@@ -173,10 +173,15 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
     people = new Map(file.related(file.workbook, 'person').flatMap((r) => [...peopleIn(file.tree(r.target))])),
     comments: Comment[] = [],
     inside: string[] = []
+  const named = new Map(sheets.map((sheet, i) => [sheet.id, attribute(entries[i], 'r:id')]))
   for (const sheet of sheets) readTables(file, sheet, formulas, styles)
   for (const [i, sheet] of sheets.entries()) {
     const text = sheet.part === undefined ? undefined : file.text(sheet.part)
-    if (sheet.part === undefined || text === undefined) continue
+    if (sheet.part === undefined && named.get(sheet.id) === '') continue
+    if (sheet.part === undefined || text === undefined)
+      throw new NotAnOfficeFile(
+        'The cells of a sheet are missing from this file. Open it in Excel, let Excel repair it, and save it again',
+      )
     const sliced = slicesOf(text)
     slices.set(sheet.id, sliced)
     for (const comment of readParts(file, sliced, sheet, i + 1, { formulas, names, styles, theme, people }))
