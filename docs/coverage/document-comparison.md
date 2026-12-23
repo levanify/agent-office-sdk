@@ -41,6 +41,9 @@ alone. The person who compares is the author.
   table with other columns is replaced as a whole.
 - Headers, footers and notes that both documents have are compared too.
   A header or footer that only the right one has is tracked as added.
+- The last paragraph mark of the body, a header, a footer, a note or a
+  cell is never tracked, because Word cannot remove it. The paragraph
+  before it carries the change instead.
 - Changes that were still tracked in either document are accepted first,
   as Word does.
 
