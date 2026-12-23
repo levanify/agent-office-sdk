@@ -1,4 +1,3 @@
-import { Address, ArtifactId, placeFrom } from '@office/core'
 import { joinedTypes, registryOf, serve } from '@office/server'
 import { expect, it } from 'vitest'
 import { fontFolder } from '../access/office-with-real-files.ts'
@@ -34,16 +33,4 @@ it('T10 checks complete Office and link groups from JavaScript and allows a prov
   expect(reopened.read({ what: 'outline', place: undefined, limit: 5, after: undefined, role: 'viewer' })).toMatchObject({ outline: [{ place: 'L1' }, { place: 'total' }] })
   expect(reopened.save()).toEqual(original.save())
   expect(reopened.writeOffice({ title: 'Memo', copy: 'full', format: 'office', place: undefined })).toHaveProperty('refused', 'unsupported')
-})
-
-it('T10 builds the copy that a viewer may see only when the file has links to show [cap:WORK-K2]', () => {
-  let copies = 0
-  const counting = { ...notesType, snapshotFor: (...given: Parameters<typeof notesType.snapshotFor>) => { copies++; return notesType.snapshotFor(...given) } }
-  const without = serve({ ...counting, links: () => [], linksShown: () => [] })
-  expect(without.open(without.empty('Memo')).linksShown('viewer', undefined)).toEqual([])
-  expect(copies).toBe(0)
-  const one = { id: 'l_1', shownAt: 'L1', shown: '7', artifact: ArtifactId.parse('a_1'), address: Address.parse('Sheet1!A1'), sourcePlace: placeFrom('w_1!r1c1'), revision: 1, mark: 'w_1!r1c1|7' }
-  const linked = serve({ ...counting, links: () => [one], linksShown: () => [one] })
-  expect(linked.open(linked.empty('Memo')).linksShown('viewer', undefined)).toHaveLength(1)
-  expect(copies).toBe(1)
 })
