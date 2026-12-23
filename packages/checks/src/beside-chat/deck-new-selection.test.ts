@@ -5,7 +5,7 @@ import { agentOf, idIn, listIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
 
-it('D13 D06 changes the object that is chosen now after a panel was opened for another object [cap:SL-52] [cap:SL-37]', async () => {
+it('D06 changes the object that is chosen now after a panel was opened for another object [cap:SL-52] [cap:SL-37]', async () => {
   const site = await Site.open()
   try {
     const { boss, shared } = await site.found()

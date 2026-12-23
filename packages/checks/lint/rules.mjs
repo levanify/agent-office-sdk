@@ -866,7 +866,9 @@ export const rules = [
         return
       const name = said(n.expression)
       if (
-        /^(use[A-Z]\w*|cancel|itemsOf|presentedOn|morphArrival|view\.can|view\.host\.canDo)$/.test(name) ||
+        /^(use[A-Z]\w*|cancel|itemsOf|presentedOn|morphArrival|pictureEntries|view\.can|view\.host\.canDo)$/.test(
+          name,
+        ) ||
         (name === 'view.host.view' && ts.isPropertyAccessExpression(n.parent) && n.parent.name.text === 'id')
       )
         return
