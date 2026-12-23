@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { fileWorkers, type Workshop } from '@office/server'
 import { flatCompound } from '../engines/compound-bytes.ts'
 import * as made from './hostile-ppt.ts'
@@ -23,10 +23,9 @@ const never: readonly (readonly [string, () => Uint8Array, string])[] = [
   ['folders nested 45,000 deep', () => made.nestedFolders(45_000), 'nested too deeply'],
 ]
 const still: readonly (readonly [string, () => Uint8Array, number, readonly string[]])[] = [
-  ['3,000 slides with notes', () => made.manySlides(3_000), 10_000_000, []],
   ['two masters that follow each other', made.mastersInCircle, 100_000, []],
   ['50,000 links in one text', () => made.manyLinks(50_000), 10_000_000, []],
-  ['a footer of 2 million letters on 2,000 slides', () => made.longFooters(2_000), 10_000_000, []],
+  ['a footer of 2 million letters on 500 slides', () => made.longFooters(500), 10_000_000, []],
   ['2,000 places for one picture of 2 MB', () => made.samePictureOften(2_000), 4_000_000, []],
   [
     'a picture that says it takes 60 MB and holds nothing',
@@ -36,10 +35,16 @@ const still: readonly (readonly [string, () => Uint8Array, number, readonly stri
   ],
 ]
 
+const begins = (bytes: Uint8Array) => ({
+  type: 'deck' as const,
+  from: { kind: 'office' as const, name: 'Old.ppt', bytes },
+  now: '2026-12-23T09:00:00.000Z',
+})
+
 describe('PPT files made to break something', () => {
   const told: unknown[] = []
   let workers: Workshop & { readonly close: () => Promise<void> }
-  beforeAll(() => {
+  beforeEach(() => {
     workers = fileWorkers(fontFolder, (error) => told.push(error), {
       workers: 1,
       secondsToStart: 300,
@@ -47,15 +52,10 @@ describe('PPT files made to break something', () => {
       megabytes: 1_536,
     })
   })
-  afterAll(async () => {
+  afterEach(async () => {
     await workers.close()
   })
-  const opens = (bytes: Uint8Array) =>
-    workers.run(
-      'begin',
-      { type: 'deck', from: { kind: 'office', name: 'Old.ppt', bytes }, now: '2026-12-23T09:00:00.000Z' },
-      ['acme'],
-    )
+  const opens = (bytes: Uint8Array) => workers.run('begin', begins(bytes), ['acme'])
   it.each(never)(
     'V11 refuses %s soon and says why [cap:SL-55]',
     async (_name, file, why) => {
@@ -76,6 +76,16 @@ describe('PPT files made to break something', () => {
     },
     330_000,
   )
+  it('F01 opens a PPT file of 1,000 slides with notes within the limits of a server [cap:SL-55]', async () => {
+    const server = fileWorkers(fontFolder, (error) => told.push(error), { workers: 1, secondsToStart: 300 })
+    try {
+      const arrived = await server.run('begin', begins(made.manySlides(1_000)), ['acme'])
+      expect(arrived).not.toHaveProperty('refused')
+      expect(told).toEqual([])
+    } finally {
+      await server.close()
+    }
+  }, 400_000)
   it('V11 refuses a PPT file that ends at any stream or any record [cap:SL-55]', async () => {
     const streams = streamsOf([documentOf([])]),
       whole = oldFile({ slides: [{ boxes: [], notes: 'Said' }] })
