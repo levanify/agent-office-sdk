@@ -198,7 +198,7 @@ describe('a file in the browser', () => {
     expect(shown(viewer, 'a')).toBe(1)
     viewer.close()
   })
-  it('T06 E15 gives back what was typed when the server says that the file is too large to change', async () => {
+  it('T06 E15 gives back what was typed when the server says that the file is too large to change [cap:WORK-L1]', async () => {
     const server = new SmallServer(),
       file = await open(server, 'ana')
     await ready(file)
@@ -241,7 +241,7 @@ describe('a file in the browser', () => {
     await until(() => shown(file, 'q') === undefined, 'and can be undone')
     file.close()
   })
-  it('T06 L01 asks the server again by itself when it says that it has no memory at the moment', async () => {
+  it('T06 L01 asks the server again by itself when it says that it has no memory at the moment [cap:WORK-L1]', async () => {
     const server = new SmallServer(),
       file = await open(server, 'ana')
     await ready(file)
@@ -254,7 +254,7 @@ describe('a file in the browser', () => {
     expect(server.changes).toHaveLength(1)
     file.close()
   })
-  it('T06 L01 saves an edit once although the server saved it and then asked six times to try again', async () => {
+  it('T06 L01 saves an edit once although the server saved it and then asked six times to try again [cap:WORK-L1]', async () => {
     const server = new SmallServer(),
       file = await open(server, 'ana')
     await ready(file)

@@ -62,7 +62,7 @@ export class ReportRun {
       draft = host.begin({ place, was: '', finish: () => undefined, refused: over, saved: over })
     const writes = changes.map(({ at, value }) => setCells(at, [[value]], true)),
       edits = allowed === undefined ? writes : writes.map((edit) => ({ ...edit, [allowed]: true })),
-      message = view.request([...edits, recalculate()], says, { draft })
+      message = view.request([...edits, recalculate(false)], says, { draft })
     if (message !== undefined) {
       over({ reason: 'refused', message, by: undefined })
       return

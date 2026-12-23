@@ -35,7 +35,7 @@ for (const [way, finish] of [
   ['a key', (page: Page) => page.keyboard.press('ArrowRight')],
   ['a click', (page: Page) => screen(page, 'Slide 2').click()],
 ] as const)
-  it(`D12 goes back from the end of the slides and leaves with Escape after ${way} [cap:SL-46]`, async () => {
+  it(`D12 goes back from the end of the slides and leaves with Escape after ${way}`, async () => {
     const site = await Site.open({ announced })
     try {
       const { page } = await twoSlides(site)

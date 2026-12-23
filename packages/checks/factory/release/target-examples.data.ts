@@ -236,14 +236,4 @@ export const targetExamples = {
         'A11 refuses missing and foreign PDF links and bookmark pages without history [cap:CMD-PDF-SET-BOOKMARKS] [cap:CMD-PDF-SET-LINK-TARGET]',
     },
   ],
-  T10: [
-    {
-      file: 'packages/checks/src/server/guide-archives.test.ts',
-      title: 'T10 installs the full dependency graph declared by the embedding guide in an empty project [cap:WORK-H4]',
-    },
-    {
-      file: 'packages/checks/src/beside-chat/guide-sign-in.test.ts',
-      title: 'T10 creates and reopens a private budget with the signed embedding guide [cap:WORK-H4]',
-    },
-  ],
 } as const

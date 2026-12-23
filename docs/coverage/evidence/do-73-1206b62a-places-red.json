@@ -1,0 +1,11 @@
+{
+  "id": "DO-73",
+  "kind": "red",
+  "build": "1206b62a3721531ef91a3e53d7c48af66b37de65",
+  "run": "bun run test --workers=1 packages/checks/src/documents/pdf-destinations.test.ts",
+  "fixture": "Contents, links and headings in the PDF of a document, on the build before they led to their place, with the case as it is now.",
+  "expected": "-     \"page\": 1,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- [\n-   {\n-     \"page\": 1,\n-     \"to\": \"page 2\",\n-     \"words\": \"Results entry\",\n-   },\n-   {\n-     \"page\": 1,\n-     \"to\": \"page 3\",\n-     \"words\": \"Costs entry\",\n-   },\n-   {\n-     \"page\": 1,\n-     \"to\": \"page 3\",\n-     \"words\": \"Costs 2026\",\n-   },\n-   {\n-     \"page\": 1,\n-     \"to\": \"https://example.com/filing\",\n-     \"words\": \"Filing\",\n-   },\n- ]\n+ []\n\n- Expected  - 22\n+ Received  + 1\n\n      at <anonymous> (packages/checks/src/documents/pdf-destinations.test.ts:45:24)",
+  "file": "packages/checks/src/documents/pdf-destinations.test.ts",
+  "title": "T14 jumps from contents, bookmark links and references to their page and lists headings by level [cap:DO-73]"
+}

@@ -3,11 +3,5 @@
     "id": "CMD-DECK-REPLACE-TEXT",
     "prior": "Replace styled text on selected or all slides. Use setNotes for notes.",
     "current": "Replace text in shapes and cells, preserving styles. Speaker notes require includeNotes."
-  },
-  {
-    "id": "CMD-DECK-REPLACE-TEXT",
-    "field": "outputs",
-    "prior": "Change only resolved deck targets. Compare the stored revision and undo. Check refusals deleted",
-    "current": "Change only resolved deck targets. Compare the stored revision and undo. Check refusals deleted, invalid"
   }
 ]

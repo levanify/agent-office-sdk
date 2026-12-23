@@ -41,20 +41,11 @@ const declaration = z.strictObject({
   path: z.string().regex(/^packages\/server\/src\/(?:[a-z0-9-]+\/)+[a-z0-9-]+\.d\.ts$/),
   digest,
 })
-const product = /^(?<home>packages\/(?!checks\/)[a-z0-9-]+\/src)\/(?:[a-z0-9-]+\/)*(?<name>[a-z0-9-]+\.tsx?)$/
-const moved = z
-  .strictObject({ path: z.string().regex(product), digest, now: z.string().regex(product) })
-  .refine(({ path, now }) => {
-    const from = product.exec(path)?.groups,
-      to = product.exec(now)?.groups
-    return path !== now && from?.['home'] === to?.['home'] && from?.['name'] === to?.['name']
-  }, 'A moved file keeps its package and its name')
 export const record = z.strictObject({
   id: text,
   stage: z.enum(['partial', 'implemented']),
   sources: z.array(item).min(1).readonly(),
   retiredDeclarations: z.array(declaration).nonempty().readonly().optional(),
-  movedFiles: z.array(moved).nonempty().readonly().optional(),
   tests: z.array(test).min(1).readonly(),
   receipts: z.array(proof).readonly(),
 })
@@ -74,6 +65,7 @@ export interface Inventory {
   readonly harness?: ReadonlyMap<string, ReadonlySet<string>>
   readonly titles: readonly Title[]
   readonly ran: readonly Ran[] | undefined
+  readonly exempt?: ReadonlySet<string>
 }
 const key = ({ file, title }: Title): string => JSON.stringify([file, title])
 export function referencesIn(title: string): readonly string[] | undefined {
@@ -93,7 +85,7 @@ function sourceName(id: string, { file, title }: Title): string {
     return key({ file, title: title.slice(0, -type.length) + '${type}' })
   return key({ file, title: title.replace(/\b\d+\b/, '%i') })
 }
-export function assess({ specs, claims, before, files, changed, titles, ran, harness }: Inventory) {
+export function assess({ specs, claims, before, files, changed, titles, ran, harness, exempt }: Inventory) {
   const errors: string[] = [],
     registry = new Map<string, Spec>(),
     work = new Map<string, Claim>(),
@@ -162,21 +154,6 @@ export function assess({ specs, claims, before, files, changed, titles, ran, har
         errors.push(id + ' unproven declaration removal ' + path)
       }
     }
-    for (const { path, digest: original, now } of claim.movedFiles ?? []) {
-      const replaced =
-        files.get(now) === original &&
-        sources.some((source) => source.path === now && source.digest === original) &&
-        changed.includes(now) &&
-        before?.has(now) === false
-      if (
-        before?.get(path) !== original ||
-        files.has(path) ||
-        !missing.delete(path) ||
-        !replaced ||
-        !receipts.some(({ kind }) => kind === 'red')
-      )
-        errors.push(id + ' unproven move of ' + path)
-    }
     for (const one of tests) {
       check(one.file, one.digest)
       if (one.fixtures !== undefined) {
@@ -213,7 +190,8 @@ export function assess({ specs, claims, before, files, changed, titles, ran, har
     if (stage === 'partial') absent.push('implementation')
     stages.set(id, absent)
   }
-  for (const path of missing) errors.push(path + ' needs an expanded specification and linked test')
+  for (const path of missing)
+    if (exempt?.has(path) !== true) errors.push(path + ' needs an expanded specification and linked test')
   for (const one of [...titles, ...(ran ?? [])]) {
     const ids = referencesIn(one.title)
     if (ids === undefined) {

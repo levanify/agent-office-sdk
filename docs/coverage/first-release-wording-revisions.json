@@ -13,11 +13,5 @@
     "id": "CMD-SPREADSHEET-ADD-PICTURE",
     "prior": "Add an uploaded PNG, JPEG, GIF or BMP over a cell or replace an existing picture at the same size and position",
     "current": "Add an uploaded PNG, JPEG, GIF or BMP over or inside a cell, or replace an existing picture at the same size and position"
-  },
-  {
-    "id": "CMD-SPREADSHEET-ADD-PICTURE",
-    "field": "outputs",
-    "prior": "Change only resolved spreadsheet targets. Compare the stored revision and undo. Check refusals deleted, not_allowed, exists",
-    "current": "Change only resolved spreadsheet targets. Compare the stored revision and undo. Check refusals deleted, not_allowed, exists, part_of_array, part_of_sensitivity, covered, pivot, linked, unsupported, unconfirmed, missing_number"
   }
 ]

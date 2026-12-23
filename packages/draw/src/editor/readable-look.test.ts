@@ -19,7 +19,7 @@ const contrast = (ink: string, under: string): number => {
   return (bright + 0.05) / (dark + 0.05)
 }
 
-it('U07 every ink of our look can be read on every surface that carries it', () => {
+it('U07 every ink of our look can be read on every surface that carries it [cap:WORK-K4]', () => {
   const pairs = [
     ...['--ink', '--ink-2', '--ink-3'].flatMap((ink) => ['--paper', '--desk', '--hover'].map((under) => [ink, under])),
     ...['--accent', '--bad', '--good', '--warn'].flatMap((ink) =>
@@ -31,7 +31,7 @@ it('U07 every ink of our look can be read on every surface that carries it', () 
     [],
   )
 })
-it('U07 a main button turns with the colours that a page gives us, and every question has the paper of the page', () => {
+it('U07 a main button turns with the colours that a page gives us, and every question has the paper of the page [cap:WORK-K4]', () => {
   const rule = (selector: string): string => look.split('\n').find((line) => line.startsWith(selector + ' {')) ?? ''
   expect(rule('.ao-press[data-look="main"]')).toMatch(/background: var\(--ink\); color: var\(--paper\)/)
   expect(rule('.ao-press[data-look="main"]:hover:not(:disabled)')).not.toMatch(/#/)

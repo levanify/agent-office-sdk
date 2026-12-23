@@ -188,3 +188,20 @@ it('T12 waits with a report while there is no connection and keeps the typed inp
     await site.close()
   }
 }, 120_000)
+it('T12 leaves random numbers of the workbook alone when a report runs [cap:SH-83]', async () => {
+  const { site, boss, id, http } = await marginReport()
+  try {
+    await http.edit(id, [{ edit: 'setCells', at: 'Report!E1', values: [['=RAND()']] }])
+    const { page } = await site.as(boss, '/files/' + id),
+      { dialog, run } = await openReport(page),
+      drawn = await cellsIn(http, id, 'Report!E1')
+    expect(drawn).toEqual([[expect.any(Number)]])
+    await dialog.getByLabel('Revenue').fill('1600')
+    await run.click({ timeout: 8000 })
+    await dialog.waitFor({ state: 'detached', timeout: 15000 })
+    await until(() => cellsIn(http, id, 'Report!A1'), [[800]])
+    expect(await cellsIn(http, id, 'Report!E1')).toEqual(drawn)
+  } finally {
+    await site.close()
+  }
+}, 120_000)

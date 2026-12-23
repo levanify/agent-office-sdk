@@ -1,0 +1,11 @@
+{
+  "id": "DO-64",
+  "kind": "red",
+  "build": "9e4c5d3b0afb1503af4446fb7e186196070ae4c6",
+  "run": "bun run test --workers=1 packages/checks/src/server/document-role-first.test.ts",
+  "fixture": "A new document with one paragraph, on 8866c0607, the last build before roles were checked first. The comparison was written after the product change and run on that older build.",
+  "expected": "Received: \"invalid\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected: \"not_allowed\"\nReceived: \"invalid\"\n\n      at <anonymous> (packages/checks/src/server/document-role-first.test.ts:16:51)",
+  "file": "packages/checks/src/server/document-role-first.test.ts",
+  "title": "P05 P10 checks the role of a commenter before looking for the text to delete in a document [cap:DO-64]"
+}

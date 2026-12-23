@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-SET-STYLE",
+  "kind": "red",
+  "build": "5c9b4ab9528e4866b370e1b47d4cbd3abb42e9f5",
+  "run": "bun run test --workers=1 packages/checks/src/engines/pasted-attributes.test.ts",
+  "fixture": "Pasted looks and styles on a protected sheet.",
+  "expected": "+   \"done\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"not_allowed\",\n+   \"done\",\n    \"done\",\n    {\n-     \"locked\": true,\n+     \"locked\": false,\n      \"numberFormat\": \"0.0\",\n    },\n  ]\n\n- Expected  - 2\n+ Received  + 2\n\n      at <anonymous> (packages/checks/src/engines/pasted-attributes.test.ts:46:6)",
+  "file": "packages/checks/src/engines/pasted-attributes.test.ts",
+  "title": "S07 changes a number format on a protected sheet that allows it, but not the lock of a cell [cap:CMD-SPREADSHEET-SET-STYLE]"
+}

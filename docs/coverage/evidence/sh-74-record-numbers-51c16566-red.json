@@ -3,8 +3,8 @@
   "kind": "red",
   "build": "51c165660f05dbc84a4d27bb77bbc86fe7c73c7b",
   "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/validation/legacy-open-red.xml ./packages/checks/src/engines/legacy-open.test.ts",
-  "fixture": "A BIFF8 workbook written byte by byte for this case with formulas under records 0x06, 0x206 and 0x406.",
-  "expected": "All three formula cells keep their values and formulas and calculate again.",
+  "fixture": "A BIFF8 workbook written byte by byte for this case with formulas under records 0x06, 0x206 and 0x406. Expected: All three formula cells keep their values and formulas and calculate again.",
+  "expected": "-     42,",
   "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    [\n      21,\n      42,\n-     42,\n-     \"yes\",\n+     undefined,\n+     undefined,\n    ],\n  ]\n\n- Expected  - 2\n+ Received  + 2",
   "file": "packages/checks/src/engines/legacy-open.test.ts",
   "title": "F02 keeps the formulas that an older program stored under its own record numbers [cap:SH-74]"

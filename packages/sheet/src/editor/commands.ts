@@ -31,7 +31,7 @@ import {
   toggleFilter,
 } from './command-edits.ts'
 import { copyFrom, pasteHere } from './copying.ts'
-import { recalculate } from './raw-edits.ts'
+import { calculateAgain } from './calculate-again.ts'
 import type { SheetView } from './sheet-view.ts'
 import { fieldOf } from './states/sheet-editor.ts'
 
@@ -347,7 +347,7 @@ export const commands = {
     says: 'Calculate again',
     needs: 'recalculate',
     keys: ['F9'],
-    run: (v: SheetView) => v.edit([recalculate()], 'Calculate again'),
+    run: calculateAgain,
   },
   fixReferences: {
     says: 'Fix the references with $',

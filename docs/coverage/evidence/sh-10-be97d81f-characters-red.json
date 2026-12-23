@@ -1,0 +1,11 @@
+{
+  "id": "SH-10",
+  "kind": "red",
+  "build": "be97d81f19fdf21c5ebb018038f04ff7097796c9",
+  "run": "bun run test --workers=1 packages/checks/src/engines/whole-characters.test.ts",
+  "fixture": "Style for a part of one character.",
+  "expected": "+     \"styled\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    [\n      \"a letter with an accent\",\n-     \"invalid\",\n-     \"invalid\",\n+     \"styled\",\n+     \"styled\",\n      \"styled\",\n      [\n        [\n-         \"ab\",\n-         false,\n-       ],\n-       [\n-         \"é\",\n+         \"abécd\",\n          true,\n-       ],\n-       [\n-         \"cd\",\n-         false,\n        ],\n      ],\n    ],\n    [\n      \"a family\",\n-     \"invalid\",\n-     \"invalid\",\n+     \"styled\",\n+     \"styled\",\n      \"styled\",\n      [\n        [\n-         \"ab\",\n-         false,\n-       ],\n-       [\n-         \"👨‍👩‍👧\",\n+         \"ab👨‍👩‍👧cd\",\n          true,\n-       ],\n-       [\n-         \"cd\",\n-         false,\n        ],\n      ],\n    ],\n    [\n      \"a flag\",\n-     \"invalid\",\n-     \"invalid\",\n+     \"styled\",\n+     \"styled\",\n      \"styled\",\n      [\n        [\n-         \"ab\",\n-         false,\n-       ],\n-       [\n-         \"🇸🇬\",\n+         \"ab🇸🇬cd\",\n          true,\n-       ],\n-       [\n-         \"cd\",\n-         false,\n        ],\n      ],\n    ],\n    [\n      \"a skin tone\",\n-     \"invalid\",\n-     \"invalid\",\n+     \"styled\",\n+     \"styled\",\n      \"styled\",\n      [\n        [\n-         \"ab\",\n-         false,\n-       ],\n-       [\n-         \"👍🏽\",\n+         \"ab👍🏽cd\",\n          true,\n-       ],\n-       [\n-         \"cd\",\n-         false,\n        ],\n      ],\n    ],\n  ]\n\n- Expected  - 44\n+ Received  + 12\n\n      at <anonymous> (packages/checks/src/engines/whole-characters.test.ts:43:19)",
+  "file": "packages/checks/src/engines/whole-characters.test.ts",
+  "title": "S07 styles whole characters and refuses a part of one [cap:SH-10] [cap:CMD-SPREADSHEET-SET-TEXT-STYLE]"
+}

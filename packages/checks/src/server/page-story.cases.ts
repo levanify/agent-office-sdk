@@ -1,9 +1,13 @@
+import { isRefusal, type Refusal } from '@office/core'
 import { shelfContext } from '@office/draw'
 import { openPdf } from '@office/pdf'
-import { good } from './test-office.ts'
 
+function made<T>(result: T | Refusal): T {
+  if (isRefusal(result)) throw Error(result.message)
+  return result
+}
 export function pageStory(blank: Uint8Array) {
-  const draft = good(good(openPdf(blank)).edit('editor', shelfContext()))
+  const draft = made(made(openPdf(blank)).edit('editor', shelfContext()))
   const result = draft.setTextBox({
     revision: 0,
     page: 1,
@@ -12,5 +16,5 @@ export function pageStory(blank: Uint8Array) {
     text: 'Alpha\nBeta',
   })
   if (typeof result !== 'number') throw Error(result.message)
-  return Buffer.from(good(draft.save()))
+  return Buffer.from(made(draft.save()))
 }

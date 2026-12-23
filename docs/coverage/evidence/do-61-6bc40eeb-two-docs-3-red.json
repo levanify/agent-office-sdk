@@ -1,0 +1,11 @@
+{
+  "id": "DO-61",
+  "kind": "red",
+  "build": "6bc40eeb2fdee0b0abb78723ed6c0d2440d477ed",
+  "run": "bun run test --workers=1 packages/doc/src/returned/compare-documents.test.ts",
+  "fixture": "Two separately written documents, on the build before the product could compare them, with the case as it is now.",
+  "expected": "Received: [ \"create\", \"open\", \"importOffice\", \"openProtected\" ]",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"compare\"\nReceived: [ \"create\", \"open\", \"importOffice\", \"openProtected\" ]\n\n      at ready (packages/doc/src/returned/compare-documents.test.ts:13:38)\n      at <anonymous> (packages/doc/src/returned/compare-documents.test.ts:79:3)",
+  "file": "packages/doc/src/returned/compare-documents.test.ts",
+  "title": "W01 compares rows and cells, marks uncertain pairs and names content it did not compare [cap:DO-61]"
+}

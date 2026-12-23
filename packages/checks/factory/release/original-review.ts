@@ -266,7 +266,7 @@ const reviews: ReadonlyMap<string, Review> = new Map<string, Review>([
       },
     ],
   ],
-  ['T10', targetExamples.T10],
+  ['T10', 'Verify guide-only onboarding from an empty project with independent sign-in'],
   [
     'T11',
     [
