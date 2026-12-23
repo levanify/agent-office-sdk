@@ -226,8 +226,8 @@ export const inspectedObjects = z
         .describe('Saved document fragment at @fragments. Insert it with buildingBlock and every listed parameter.'),
       slot: giving({
         name: z.string(),
-        type: z.enum(['text', 'number', 'date', 'rows']),
-        state: z.enum(['empty', 'filled', 'blank', 'invalid']),
+        type: word(['text', 'number', 'date', 'rows']),
+        state: word(['empty', 'filled', 'blank', 'invalid']),
         optional: z.boolean().optional(),
         format: z.string().optional(),
         section: z.string().optional(),
