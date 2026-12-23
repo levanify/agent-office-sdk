@@ -15,6 +15,8 @@ export const chartKindNames: Readonly<Record<ChartKind, string>> = {
   doughnut: 'Ring',
   radar: 'Radar',
   filled_radar: 'Filled radar',
+  candlestick: 'Candlestick',
+  high_low_close: 'High, low and close',
   scatter: 'Points',
   bubble: 'Bubbles',
   combo: 'Columns with a line',
@@ -47,4 +49,23 @@ export const firstNumbers = {
   },
   points: { points: [{ name: 'Series 1', x: [1, 2, 3, 4], y: [4, 7, 5, 9] }] },
   bubbles: { points: [{ name: 'Series 1', x: [1, 2, 3, 4], y: [4, 7, 5, 9], size: [10, 24, 16, 30] }] },
+  candlestick: {
+    labels: [46_027, 46_028, 46_029, 46_030, 46_031],
+    labelFormat: 'd mmm',
+    series: [
+      { name: 'Open', values: [100, 104, 103, 108, 106] },
+      { name: 'High', values: [106, 107, 110, 111, 109] },
+      { name: 'Low', values: [98, 101, 102, 104, 103] },
+      { name: 'Close', values: [104, 103, 108, 106, 108] },
+    ],
+  },
+  high_low_close: {
+    labels: [46_027, 46_028, 46_029, 46_030, 46_031],
+    labelFormat: 'd mmm',
+    series: [
+      { name: 'High', values: [106, 107, 110, 111, 109] },
+      { name: 'Low', values: [98, 101, 102, 104, 103] },
+      { name: 'Close', values: [104, 103, 108, 106, 108] },
+    ],
+  },
 } as const

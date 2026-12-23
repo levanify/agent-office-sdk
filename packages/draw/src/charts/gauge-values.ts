@@ -38,6 +38,16 @@ export function gaugeFault({ values }: Data): Refusal<'needs_data' | 'bad_limits
     ? refuse('bad_limits', `From the minimum to the maximum, each number has to be larger than the last. ${order}`)
     : undefined
 }
+export const gaugeGiven = (
+  series: readonly { readonly values: Data }[],
+): ReturnType<typeof gaugeFault> | Refusal<'not_that_kind'> => {
+  const [first] = series
+  return series.length > 1
+    ? refuse('not_that_kind', `A gauge takes one series. ${order}`)
+    : first === undefined
+      ? undefined
+      : gaugeFault(first.values)
+}
 export function gaugeValues(dial: Data): GaugeValues {
   const count = dial.values.length,
     last = count - 1,

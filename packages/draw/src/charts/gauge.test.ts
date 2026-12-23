@@ -152,18 +152,22 @@ describe('gauges', () => {
     ['limits the wrong way round', dial(5, 10, 0), 'bad_limits'],
     ['bands out of order', dial(5, 0, 80, 50, 100), 'bad_limits'],
     ['a missing limit', dial(5, 0, null), 'bad_limits'],
+    [
+      'a second series',
+      {
+        labels: ['Score', 'Least', 'Most'],
+        series: [
+          { name: 'Now', values: [5, 0, 10] },
+          { name: 'Before', values: [4, 0, 10] },
+        ],
+      },
+      'not_that_kind',
+    ],
     ['no maximum', { labels: ['Score', 'Least'], series: [{ name: 'Score', values: [5, 0] }] }, 'needs_data'],
   ])('H01 refuses %s in words that say what to give [cap:SH-55]', (_, data, reason) => {
     const { ready } = asked(data)
     expect(isRefusal(ready) ? ready.refused : 'made').toBe(reason)
     expect(isRefusal(ready) ? ready.message : '').toMatch(/minimum/)
-  })
-  it('H01 says so when it was given more than the one series it can show [cap:SH-55]', () => {
-    const { labels, series } = dial(40, 0, 100),
-      shelf = made({ labels, series: [...series, { name: 'Last year', values: [30, 0, 100] }] })
-    expect(chartSays(chartOf(shelf)).notes).toEqual(['A gauge shows one series. 1 more was left out'])
-    expect(run(shelf, setChartData, { data: dial(45, 0, 100) })).toBeUndefined()
-    expect(chartSays(chartOf(shelf)).notes).toEqual([])
   })
   it('H04 moves the indicator with a new value, keeps the colours, and can be undone [cap:SH-55]', () => {
     const shelf = made(banded(25)),

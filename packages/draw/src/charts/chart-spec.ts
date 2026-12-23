@@ -111,7 +111,11 @@ export interface Dots extends AnySeries {
 
 export const flatKinds = ['area', 'column', 'bar', 'line'] as const
 export const roundKinds = ['radar', 'filled_radar'] as const
-export const groupKinds = [...flatKinds, ...roundKinds] as const
+export const stockKinds = ['candlestick', 'high_low_close'] as const
+export type StockKind = (typeof stockKinds)[number]
+export const stockNamed = (kind: string): StockKind | undefined => stockKinds.find((stock) => stock === kind)
+export const isStock = (kind: string): boolean => stockNamed(kind) !== undefined
+export const groupKinds = [...flatKinds, ...roundKinds, ...stockKinds] as const
 export type GroupKind = (typeof groupKinds)[number]
 export type Stack = 'none' | 'stacked' | 'percent'
 export interface Group {
@@ -247,7 +251,6 @@ export type Finance =
       readonly kind: 'gauge'
       readonly dial: Data
       readonly parts: Readonly<Record<'text' | 'limits' | 'bands' | 'value', number>>
-      readonly leftOut?: number | undefined
     }
   | { readonly kind: 'stacked_totals'; readonly total: number }
   | {

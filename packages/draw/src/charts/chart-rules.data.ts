@@ -13,6 +13,8 @@ export type Drawn =
   | 'rings'
   | 'radar'
   | 'filled_radar'
+  | 'candlestick'
+  | 'high_low_close'
 export interface KindRule {
   readonly element: string
   readonly series: string
@@ -31,6 +33,17 @@ const around: readonly LabelPlace[] = ['above', 'below', 'left', 'right', 'centr
   outside: readonly LabelPlace[] = ['outside_end', 'centre', 'inside_end', 'inside_base']
 const nowhere: readonly LabelPlace[] = [],
   aroundPie: readonly LabelPlace[] = ['best', 'centre', 'inside_end', 'outside_end']
+
+const stock: Readonly<KindRule> = {
+  element: 'c:stockChart',
+  series: 'line series',
+  places: around,
+  usual: 'right',
+  shows: plain,
+  marker: true,
+  smooth: true,
+  stroked: true,
+}
 
 export const kindRules: Readonly<Record<Drawn, KindRule>> = {
   area: {
@@ -143,6 +156,8 @@ export const kindRules: Readonly<Record<Drawn, KindRule>> = {
     smooth: false,
     stroked: false,
   },
+  candlestick: stock,
+  high_low_close: stock,
   rings: {
     element: 'c:doughnutChart',
     series: 'pie series',

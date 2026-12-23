@@ -3,7 +3,9 @@ import { wrongNumber, type Element } from '@office/ooxml'
 import { faultIn, value } from './assembled.ts'
 import { kindRules, limits, type Drawn, type KindRule } from './chart-rules.data.ts'
 import {
+  isStock,
   roundKinds,
+  stockNamed,
   type Axes,
   type Axis,
   type ChartSpec,
@@ -13,6 +15,7 @@ import {
   type Line,
   type PointStyle,
   type Rows,
+  type StockKind,
 } from './chart-spec.ts'
 
 export const chartReasons = [
@@ -66,13 +69,23 @@ export const drawnAs = (group: Pick<Group, 'kind' | 'stack'>): Drawn =>
   group.stack !== 'none' && (group.kind === 'column' || group.kind === 'bar') ? `stacked ${group.kind}` : group.kind
 export const isRound = (group: Pick<Group, 'kind'>): boolean => roundKinds.some((kind) => kind === group.kind)
 export const standAlone = (kind: Group['kind']): string | undefined =>
-  kind === 'bar' ? 'Horizontal bars' : roundKinds.some((round) => round === kind) ? 'A radar chart' : undefined
+  kind === 'bar'
+    ? 'Horizontal bars'
+    : isStock(kind)
+      ? 'A stock chart'
+      : roundKinds.some((round) => round === kind)
+        ? 'A radar chart'
+        : undefined
+export const stockSeries: Readonly<Record<StockKind, string>> = {
+  candlestick: 'A candlestick chart has exactly four series, in this order: open, high, low and close',
+  high_low_close: 'A high-low-close chart has exactly three series, in this order: high, low and close',
+}
 const radarStyle = (group: Group): string | undefined =>
   group.kept.find((e) => e.name === 'c:radarStyle')?.attributes['val']
 export const marksPoints = (group: Group): boolean =>
   group.kind === 'radar'
     ? radarStyle(group) === 'marker'
-    : group.kept.find((e) => e.name === 'c:marker')?.attributes['val'] === '1'
+    : isStock(group.kind) || group.kept.find((e) => e.name === 'c:marker')?.attributes['val'] === '1'
 export const ruleOf = (group: Pick<Group, 'kind' | 'stack'>): KindRule => kindRules[drawnAs(group)]
 
 const fits = (name: string, n: number | undefined): boolean =>
@@ -221,6 +234,15 @@ function plotFault(spec: ChartSpec): Refusal<Wrong> | undefined {
     const alone = standAlone(g.kind)
     if (alone !== undefined && plot.groups.some((other) => other.kind !== g.kind))
       return refuse('kinds_cannot_mix', `${alone} cannot share a chart with another kind`)
+    const stock = stockNamed(g.kind)
+    if (stock !== undefined) {
+      const has = (name: string): boolean => g.kept.some((e) => e.name === name)
+      if (plot.groups.length > 1 || g.on !== 'first' || g.stack !== 'none')
+        return refuse('kinds_cannot_mix', 'A stock chart has only one axis of numbers, and no stacks')
+      if (g.series.length !== (g.kind === 'candlestick' ? 4 : 3)) return bad(stockSeries[stock])
+      if (!has('c:hiLowLines') || has('c:upDownBars') !== (g.kind === 'candlestick'))
+        return bad('The parts of a stock chart do not fit its kind')
+    }
     if (!isRound(g)) continue
     if (plot.groups.length > 1) return refuse('kinds_cannot_mix', 'A radar chart has only one axis of numbers')
     if (g.stack !== 'none' || plot.first.x.kind !== 'labels' || spec.table !== undefined)

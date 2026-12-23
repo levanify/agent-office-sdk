@@ -33,12 +33,7 @@ export function financeAgain(
     [first, second, third] = data.series
   const rows: Rows = { keys: data.keys, labels: data.labels }
   if (finance.kind === 'gauge' && first !== undefined)
-    return data.series.length > 1
-      ? refuse(
-          'not_that_kind',
-          'A gauge takes one series: the value, the minimum, where each further band starts, then the maximum',
-        )
-      : gaugeAgain({ ...spec, source, nextRow: data.nextRow }, { ...finance, dial: first.values }, rows, house)
+    return gaugeAgain({ ...spec, source, nextRow: data.nextRow }, { ...finance, dial: first.values }, rows, house)
   if (plot.kind !== 'axes' || finance.kind === 'gauge' || first === undefined)
     return refuse('no_numbers', 'There are no numbers to draw')
   const moved = { ...spec, source, nextRow: data.nextRow, plot: { ...plot, rows } }

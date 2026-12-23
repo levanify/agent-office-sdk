@@ -3,6 +3,7 @@ import { attribute, child, element, elementsOf, type Element } from '@office/oox
 import { uris } from './chart-rules.data.ts'
 import {
   groupKinds,
+  isStock,
   lineBlanks,
   type LineBlanks,
   type ChartSpec,
@@ -63,9 +64,7 @@ function financeElement(f: Finance): Element {
         numbers('middle', f.middle),
       ])
     case 'gauge':
-      return element('ao:finance', { kind: f.kind, parts: named(f.parts), leftOut: f.leftOut }, [
-        numbers('dial', f.dial),
-      ])
+      return element('ao:finance', { kind: f.kind, parts: named(f.parts) }, [numbers('dial', f.dial)])
     case 'stacked_totals':
       return element('ao:finance', { kind: f.kind, parts: named({ total: f.total }) })
     case 'growth':
@@ -98,16 +97,23 @@ export function memoryElement(spec: ChartSpec): Element | undefined {
       : [element('ao:next', { series: spec.nextSeries, row: spec.nextRow })]
   const straights = spec.straights.map((s) => element('ao:straight', { series: s.series, averageOf: s.averageOf }))
   const { plot } = spec,
-    looks = (plot.kind === 'pie' ? [plot.shown, ...plot.notShown] : plot.kind === 'rings' ? plot.series : []).flatMap(
-      ({ number, before }) =>
-        before === undefined
-          ? []
-          : [
-              element('ao:look', { series: number, kind: before.drawn, smooth: before.smooth }, [
-                before.look,
-                before.marker,
-              ]),
-            ],
+    looks = (
+      plot.kind === 'pie'
+        ? [plot.shown, ...plot.notShown]
+        : plot.kind === 'rings'
+          ? plot.series
+          : plot.kind === 'axes'
+            ? plot.groups.flatMap((g) => (isStock(g.kind) ? g.series : []))
+            : []
+    ).flatMap(({ number, before }) =>
+      before === undefined
+        ? []
+        : [
+            element('ao:look', { series: number, kind: before.drawn, smooth: before.smooth }, [
+              before.look,
+              before.marker,
+            ]),
+          ],
     )
   const pareto = spec.pareto === undefined ? [] : [element('ao:pareto', { threshold: spec.pareto.threshold })]
   const pin = plot.kind === 'pie' || plot.kind === 'rings' ? plot.pin : undefined
@@ -278,15 +284,13 @@ function readFinance(
           }
     }
     case 'gauge': {
-      const dial = data(child(e, 'ao:dial')),
-        leftOut = Number(e.attributes['leftOut'])
+      const dial = data(child(e, 'ao:dial'))
       return dial === undefined
         ? undefined
         : {
             kind: 'gauge',
             dial,
             parts: { text: part('text'), limits: part('limits'), bands: part('bands'), value: part('value') },
-            leftOut: Number.isSafeInteger(leftOut) && leftOut > 0 ? leftOut : undefined,
           }
     }
     case 'stacked_totals':

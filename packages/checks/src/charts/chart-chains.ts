@@ -17,6 +17,7 @@ import {
   setFinanceParts,
   setSeries,
   shownSeries,
+  stockKinds,
   type ChartFiles,
 } from '@office/draw'
 import type { z } from 'zod'
@@ -65,6 +66,29 @@ const colour = (c: Choices): z.infer<typeof ChartColour> =>
       c.one(['#1F3864', '#C00000']),
     ]),
   )
+function stockData(c: Choices, kind: 'candlestick' | 'high_low_close', count: number): Data {
+  const days = Array.from({ length: count }, () => {
+      const low = c.whole(1, 400) / c.one([1, 8]),
+        high = low + c.whole(0, 40),
+        inside = (): number => c.whole(0, high - low) + low
+      return { open: inside(), high, low, close: inside() }
+    }),
+    prices = (role: 'open' | 'high' | 'low' | 'close'): (number | null)[] =>
+      days.map((day, i) => (i > 0 && c.chance(0.06) ? null : day[role])),
+    dates = Array.from({ length: count }, (_, i) => 45_292 + i),
+    dated = c.chance(0.5),
+    series = [
+      ...(kind === 'candlestick' ? [{ name: 'Open', values: prices('open') }] : []),
+      { name: 'High', values: prices('high') },
+      { name: 'Low', values: prices('low') },
+      { name: 'Close', values: prices('close') },
+    ]
+  return {
+    labels: dated ? (c.chance(0.3) ? dates.toReversed() : dates) : labels(c, count),
+    labelFormat: dated ? 'd mmm yy' : undefined,
+    series: c.chance(0.3) ? series.toReversed() : series,
+  }
+}
 export function dataFor(c: Choices, kind: ChartKind | undefined, count = c.whole(2, 7)): Data {
   if (kind === 'scatter' || kind === 'bubble')
     return {
@@ -95,6 +119,7 @@ export function dataFor(c: Choices, kind: ChartKind | undefined, count = c.whole
       ]
     return { labels: labels(c, values.length), series: [{ name: 'Score', values }] }
   }
+  if (kind === 'candlestick' || kind === 'high_low_close') return stockData(c, kind, count)
   const dated = c.chance(0.15),
     levels = c.chance(0.15)
   return {
@@ -198,7 +223,7 @@ export function nextStep(
           ? 'football_field'
           : spec.finance?.kind === 'gauge'
             ? 'gauge'
-            : 'column'
+            : (stockKinds.find((kind) => spec.plot.kind === 'axes' && spec.plot.groups[0].kind === kind) ?? 'column')
   switch (c.whole(0, 13)) {
     case 0:
       return {

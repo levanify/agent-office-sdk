@@ -32,6 +32,17 @@ function valuesFor(kind: ChartKind, value: number) {
           { name: 'High', values: [87, 90, 98] },
         ],
       }
+    case 'candlestick':
+    case 'high_low_close':
+      return {
+        labels,
+        series: [
+          ...(kind === 'candlestick' ? [{ name: 'Open', values: [25, value, 80] }] : []),
+          { name: 'High', values: [90, 91, 98] },
+          { name: 'Low', values: [4, 7, 28] },
+          { name: 'Close', values: [30, value, 60] },
+        ],
+      }
     case 'area':
     case 'bar':
     case 'column':

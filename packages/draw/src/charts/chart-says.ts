@@ -41,7 +41,7 @@ const words = (spec: ChartSpec): string => {
                   ? `100% ${drawnAs(g)}`
                   : g.stack === 'stacked' && g.kind !== 'column' && g.kind !== 'bar'
                     ? `stacked ${g.kind}`
-                    : drawnAs(g).replace('_', ' '),
+                    : drawnAs(g).replaceAll('_', ' '),
               ),
             ),
           ].join(' and ')
@@ -149,7 +149,7 @@ function notesOn(
     }
   }
   if (finance?.kind === 'gauge') {
-    const { dial, leftOut = 0 } = finance,
+    const { dial } = finance,
       { outside } = gaugeValues(dial),
       fault = gaugeFault(dial)
     if (fault !== undefined) notes.push(`The gauge draws nothing. ${fault.message}`)
@@ -157,7 +157,6 @@ function notesOn(
       notes.push(
         `The value ${shownAt(dial, 0, spec.from1904)} is outside the limits, so the indicator stops at the ${outside}`,
       )
-    if (leftOut > 0) notes.push(`A gauge shows one series. ${leftOut} more ${leftOut === 1 ? 'was' : 'were'} left out`)
   }
   if (finance?.kind === 'growth') {
     const ends = growthFrom(spec, finance)

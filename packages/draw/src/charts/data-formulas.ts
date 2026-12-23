@@ -32,7 +32,7 @@ class Block {
       this.#sources +
       plan.labels.length +
       plan.given.length +
-      (plan.about.kind === 'growth' ? 7 : plan.about.kind === 'gauge' && plan.about.leftOut !== undefined ? 1 : 0) +
+      (plan.about.kind === 'growth' ? 7 : 0) +
       plan.averages.length
   }
   get first(): number {
@@ -84,7 +84,6 @@ class Block {
         says(g.name),
       ]),
       ...(kind.kind === 'growth' ? this.#growthRows(kind) : []),
-      ...(kind.kind === 'gauge' && kind.leftOut !== undefined ? [[says(titles.leftOut), { value: kind.leftOut }]] : []),
       ...averages.map((a) => [
         says(titles.average),
         {

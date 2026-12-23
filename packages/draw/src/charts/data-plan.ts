@@ -33,7 +33,7 @@ export type PlanKind =
       readonly to: number
       readonly periods: number | undefined
     }
-  | { readonly kind: 'gauge'; readonly leftOut: number | undefined }
+  | { readonly kind: 'gauge' }
   | { readonly kind: 'averages' }
 export interface Average {
   readonly name: string
@@ -126,7 +126,7 @@ const aboutOf = (spec: ChartSpec, finance: Finance | undefined, given: readonly 
     case 'football_field':
       return { kind: 'football_field', middle: finance.middle !== undefined }
     case 'gauge':
-      return { kind: 'gauge', leftOut: finance.leftOut }
+      return { kind: 'gauge' }
     case 'stacked_totals': {
       const stacked = new Set(
         spec.plot.kind === 'axes'

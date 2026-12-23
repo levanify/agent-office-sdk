@@ -21,6 +21,7 @@ import { asColourElement, markerPainted, paintedWith } from './convert-series.ts
 import { markerOf, noMarker, plainLabels, seriesColour, seriesKept, type House } from './defaults.ts'
 import { settled } from './derived.ts'
 import { withGaugeLook } from './gauge.ts'
+import { stockKindOf } from './stock.ts'
 import { richText, withLine, withWords, words, type Colour, type DashName, type WordChange } from './looks.ts'
 
 export interface LabelChange {
@@ -230,6 +231,16 @@ export function withSeriesLook(chart: Chart, number: number, change: SeriesLook,
       ))
   )
     return refuse('not_that_kind', 'Only an unstacked line can override missing values')
+  if (
+    stockKindOf(spec) !== undefined &&
+    [change.colour, change.width, change.dash, change.smooth === false ? undefined : change.smooth].some(
+      (one) => one !== undefined,
+    )
+  )
+    return refuse(
+      'not_that_kind',
+      'The series of a stock chart have no line of their own. Use setChartStyle with "colours" for the rising and falling rows or for the mark at the close',
+    )
   const plot = changedSeries(spec, number, (s, drawn) => {
     const rule = kindRules[drawn],
       symbols = change.markers !== undefined || change.markerSize !== undefined

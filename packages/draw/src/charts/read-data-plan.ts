@@ -103,7 +103,7 @@ export function readBlock(at: CellsShown, top: number): ReadBlock | undefined {
       case 'football_field':
         return { kind, middle: numbers.length > 2 }
       case 'gauge':
-        return { kind, leftOut: about.get(titles.leftOut) }
+        return { kind }
       case 'stacked_totals':
         return { kind, stacked: numbers.flatMap((s, i) => (s.title === titles.stacked ? [i] : [])) }
       case 'growth':

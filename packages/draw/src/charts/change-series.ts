@@ -1,7 +1,8 @@
 import { each, isRefusal, refuse, some, type Refusal } from '@office/core'
-import { drawnAs, ruleOf, seriesOf, standAlone, type Chart, type Wrong } from './chart.ts'
+import { drawnAs, ruleOf, seriesOf, standAlone, stockSeries, type Chart, type Wrong } from './chart.ts'
 import {
   groupKinds,
+  stockNamed,
   type ChartSpec,
   type Dots,
   type Group,
@@ -341,6 +342,8 @@ export function withSeriesAt(
   const { number, to } = move
   if (derived.has(number))
     return refuse('not_that_kind', 'That series belongs to the finance chart, and keeps its place')
+  const stock = plot.kind === 'axes' ? stockNamed(plot.groups[0].kind) : undefined
+  if (stock !== undefined) return refuse('not_that_kind', stockSeries[stock])
   const placed = (): Plot | undefined => {
     switch (plot.kind) {
       case 'axes': {

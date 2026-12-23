@@ -313,7 +313,7 @@ function financeOf(
       const part = (name: GaugePart): number => number({ is: 'gauge', part: name }),
         parts = { text: part('text'), limits: part('limits'), bands: part('bands'), value: part('value') }
       return whole(parts, hasBands(plan.count) ? '' : 'bands')
-        ? { kind: 'gauge', dial: dataOf(given[0]), parts, leftOut: about.leftOut }
+        ? { kind: 'gauge', dial: dataOf(given[0]), parts }
         : 'incomplete'
     }
     case 'stacked_totals': {

@@ -66,7 +66,7 @@ export function gaugeRings(
       row > 1 ? hidden(key) : painted('value', before.keys[row], key, row === 0 ? seriesColour(0) : faint),
     )
   return {
-    finance: { kind: 'gauge', dial: given, parts, leftOut: old?.leftOut },
+    finance: { kind: 'gauge', dial: given, parts },
     series: [
       ring(
         'text',

@@ -4,6 +4,7 @@ import { attribute, child, childrenOf, elementsOf, withWholeNumbers, type Elemen
 import { isOn, numberIn, others, ranked, valueOf } from './assembled.ts'
 import { kindRules, uris } from './chart-rules.data.ts'
 import { makeChart, seriesOf, type Chart } from './chart.ts'
+import { isStock } from './chart-spec.ts'
 import type { Axes, ChartSpec, Group, GroupKind, Legend, Line, Plot, Rows } from './chart-spec.ts'
 import { extension, putExtension, undeclared } from './extensions.ts'
 import { financeHolds, straightHolds } from './finance-data.ts'
@@ -12,6 +13,7 @@ import { readMemory, usualNext, type Memory } from './memory.ts'
 import { axisElements, axisId, readAxis, readTitle } from './read-axis.ts'
 import { Doubts, readLabels, readNumbers } from './read-data.ts'
 import { pointCount, rawSeries, readDots, readLine } from './read-series.ts'
+import { strangeStock } from './stock.ts'
 import { asTable } from './table-place.ts'
 import { noLabels } from './write-labels.ts'
 
@@ -25,10 +27,9 @@ const notEdited: ReadonlyMap<string, string> = new Map([
   ['c:bar3DChart', '3-D bars'],
   ['c:surfaceChart', 'a surface'],
   ['c:surface3DChart', 'a 3-D surface'],
-  ['c:stockChart', 'a stock chart'],
   ['c:ofPieChart', 'a pie with a second pie'],
 ])
-const plain = ['c:areaChart', 'c:barChart', 'c:lineChart', 'c:radarChart'] as const
+const plain = ['c:areaChart', 'c:barChart', 'c:lineChart', 'c:radarChart', 'c:stockChart'] as const
 const taken = [
   'c:ser',
   'c:axId',
@@ -109,9 +110,13 @@ function axesPlot(groups: readonly Element[], plotArea: Element, memory: Memory,
                 ? valueOf(g, 'c:radarStyle') === 'filled'
                   ? 'filled_radar'
                   : 'radar'
-                : direction === 'bar'
-                  ? 'bar'
-                  : 'column'
+                : g.name === 'c:stockChart'
+                  ? child(g, 'c:upDownBars') === undefined
+                    ? 'high_low_close'
+                    : 'candlestick'
+                  : direction === 'bar'
+                    ? 'bar'
+                    : 'column'
       const word = valueOf(g, 'c:grouping'),
         series = some(
           rawSeries(g, doubts).map((s) => {
@@ -120,6 +125,7 @@ function axesPlot(groups: readonly Element[], plotArea: Element, memory: Memory,
               kind === 'line' && word !== 'stacked' && word !== 'percentStacked'
                 ? memory.lineBlanks.get(s.number)
                 : undefined
+            if (isStock(kind)) return { ...line, before: memory.looks.get(s.number) }
             return policy === undefined ? line : { ...line, lineBlanks: policy }
           }),
         )
@@ -166,6 +172,8 @@ function plotIn(plotArea: Element, memory: Memory, doubts: Doubts): Plot | undef
     group = groups[0]
   if (strange !== undefined) return doubts.add(`It is ${notEdited.get(strange.name) ?? 'a kind that we do not edit'}`)
   if (group === undefined) return doubts.add('It has no series')
+  const stock = strangeStock(groups)
+  if (stock !== undefined) return doubts.add(stock)
   if (groups.every((g) => plain.some((name) => name === g.name))) return axesPlot(groups, plotArea, memory, doubts)
   if (groups.length > 1) return doubts.add('It mixes kinds that we do not edit together')
   const { kept, shared } = keptPieces(group),

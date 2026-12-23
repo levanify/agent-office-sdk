@@ -92,6 +92,22 @@ export function colourElement(c: Colour): Element {
         : []
   return element('a:schemeClr', { val: inFile.get(c.theme) ?? c.theme }, change)
 }
+export function solidColour(look: Element | undefined): Colour | undefined {
+  const fill = child(look, 'a:solidFill'),
+    fixed = attribute(child(fill, 'a:srgbClr'), 'val'),
+    scheme = child(fill, 'a:schemeClr'),
+    named = themeNamed(attribute(scheme, 'val') ?? ''),
+    theme = themeColours.find((t) => t === named),
+    share = (name: string): number | undefined => {
+      const said = attribute(child(scheme, name), 'val')
+      return said === undefined ? undefined : Number(said) / 100_000
+    },
+    light = share('a:lumOff'),
+    dark = share('a:lumMod')
+  if (fixed !== undefined) return `#${fixed}`
+  if (theme === undefined) return undefined
+  return light !== undefined ? { theme, lighter: light } : dark !== undefined ? { theme, darker: 1 - dark } : { theme }
+}
 export const solid = (c: Colour): Element => element('a:solidFill', {}, [colourElement(c)])
 const none = (): Element => element('a:noFill')
 const emptyLook = (): Element => element('c:spPr')

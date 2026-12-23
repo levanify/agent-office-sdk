@@ -51,7 +51,6 @@ export const titles = {
   rate: 'Growth a year',
   lift: 'Arrow stands above by',
   average: 'Average',
-  leftOut: 'Series left out',
 } as const
 const longestCode = 200
 export const withCode = (cell: string, code: string | undefined): string =>

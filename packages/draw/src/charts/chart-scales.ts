@@ -4,6 +4,7 @@ import { calendarOf } from '../locale/number-format.ts'
 import { child } from '@office/ooxml'
 import { valueOf } from './assembled.ts'
 import { uris } from './chart-rules.data.ts'
+import { isStock } from './chart-spec.ts'
 import type { Axes, Axis, ChartSpec, Data, Dots, Group, LineBlanks, Plot } from './chart-spec.ts'
 import { extensionIn } from './extensions.ts'
 import { bounded, extentOf, type Extent } from './scale.ts'
@@ -51,6 +52,7 @@ export function missingIn(
   line?: LineBlanks,
 ): Missing {
   if (kind === 'column' || kind === 'bar') return shown === 'zero' && (stacked || !failed) ? 'zero' : 'gap'
+  if (isStock(kind)) return 'gap'
   if (stacked) return 'zero'
   if (kind === 'filled_radar') return 'zero'
   if (kind === 'area') return shown === 'gap' ? 'gap' : 'zero'
@@ -88,7 +90,11 @@ export function stackOf(
   const bars = group.kind === 'column' || group.kind === 'bar',
     out = new Map<number, (Stacked | 'gap' | 'joined')[]>(group.series.map((s) => [s.number, []]))
   for (let i = 0; i < count; i++) {
-    if ((stack !== undefined && incomplete(stack, i)) || zeroBase(group, i)) {
+    if (
+      (stack !== undefined && incomplete(stack, i)) ||
+      (isStock(group.kind) && incomplete(group, i)) ||
+      zeroBase(group, i)
+    ) {
       for (const points of out.values()) points.push('gap')
       continue
     }
