@@ -1,0 +1,11 @@
+{
+  "id": "DO-68",
+  "kind": "red",
+  "build": "9a0606ba44dc0ac9d32ff6558c9475274f3448a1",
+  "run": "bun run test --workers=1 packages/checks/src/documents/old-word-import.test.ts",
+  "fixture": "A Word 97 document with text, tables, notes and hostile variants, on the build before the product could open one, with the case as it is now.",
+  "expected": "-   \"opened\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    \"invalid\",\n-   \"opened\",\n  ]\n\n- Expected  - 1\n+ Received  + 0\n\n      at <anonymous> (packages/checks/src/documents/old-word-import.test.ts:132:31)",
+  "file": "packages/checks/src/documents/old-word-import.test.ts",
+  "title": "F01 P05 answers for every changed byte pattern in the control tables of a Word 97 file [cap:DO-68]"
+}

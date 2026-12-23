@@ -1,0 +1,11 @@
+{
+  "id": "SL-61",
+  "kind": "red",
+  "build": "22d7013ddf5d407884b5af24fc4f2ca72e7f5380",
+  "run": "bun run test --workers=1 packages/checks/src/decks/printed-masters.test.ts",
+  "fixture": "Printed notes and headers of a deck, on the build before they kept their look, with the case as it is now.",
+  "expected": "Received: \"Slide 1|Say it slowly|Then pause\"",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"•\"\nReceived: \"Slide 1|Say it slowly|Then pause\"\n\n      at <anonymous> (packages/checks/src/decks/printed-masters.test.ts:53:23)",
+  "file": "packages/checks/src/decks/printed-masters.test.ts",
+  "title": "R01 prints speaker notes with their bold words, lists, colours and sizes [cap:SL-61]"
+}
