@@ -2,7 +2,7 @@ import { analysisOf } from './series-analysis.ts'
 import { axisNotes, missingNotes } from './axis-says.ts'
 import { leftOutOnLog } from './change-axis.ts'
 import type { Chart } from './chart.ts'
-import { barSpacing, percentageBase } from './chart-scales.ts'
+import { percentageBase } from './chart-scales.ts'
 import { clustered, drawnAs } from './chart.ts'
 import type { ChartSpec, Dots, Line } from './chart-spec.ts'
 import { clusterSpacing } from './defaults.ts'
@@ -94,12 +94,6 @@ function notesOn(
     if (base !== undefined) notes.push(`100% on the value axis represents ${base}`)
     if (spec.alignClusterLabels === true && plot.groups.some(clustered))
       notes.push('Outside labels align by cluster · Office positions them individually')
-    for (const group of plot.groups) {
-      if (original || !clustered(group)) continue
-      const { gap, overlap } = barSpacing(group)
-      if (gap === clusterSpacing.gap && overlap === clusterSpacing.overlap) continue
-      notes.push(`Clustered ${group.kind}s on the ${group.on} axis · gap ${gap}% · overlap ${overlap}%`)
-    }
   }
   const below = leftOutOnLog(chart)
   notes.push(...missingNotes(spec, list), ...axisNotes(spec))
