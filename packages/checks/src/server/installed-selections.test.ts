@@ -66,6 +66,7 @@ it('T16 E01 names only the session controls of the installed file types for all 
     const reply = JSON.stringify(z.toJSONSchema(contract.reply))
     const canSelect = [...installed].some((name) => selecting.has(name))
     expect(input.includes('"baseRevision"'), 'selection').toBe(canSelect)
+    expect(input.split('"join"'), 'one join command').toHaveLength(canSelect ? 2 : 1)
     expect(reply.includes('"people"'), 'selection').toBe(canSelect)
     for (const [name, request, response] of variants) {
       expect(input.includes(JSON.stringify(request)), name).toBe(installed.has(name))
