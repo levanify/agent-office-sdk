@@ -33,7 +33,8 @@ Save this as `package.json`:
     "@office/deck": "file:archives/office-deck-0.1.0.tgz",
     "@office/doc": "file:archives/office-doc-0.1.0.tgz",
     "@office/board": "file:archives/office-board-0.1.0.tgz",
-    "@office/table": "file:archives/office-table-0.1.0.tgz"
+    "@office/table": "file:archives/office-table-0.1.0.tgz",
+    "@office/pdf": "file:archives/office-pdf-0.1.0.tgz"
   },
   "private": true,
   "type": "module",
