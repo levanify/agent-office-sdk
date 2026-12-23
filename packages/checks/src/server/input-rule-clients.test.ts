@@ -264,13 +264,12 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     await files.close()
   }
 }
-const markers = '[cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]'
-it(`S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client ${markers}`, async () => {
+it('S25 T13 inspects rules, checks typed values and rolls back a refused batch through the installed client [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]', async () => {
   await withInstalledClient(async (connect) => {
     expect(await compare('sdk', connect)).not.toHaveLength(0)
   })
 }, 120_000)
-it(`S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP ${markers}`, async () => {
+it('S25 T13 inspects rules, checks typed values and rolls back a refused batch over HTTP and MCP [cap:SH-24] [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]', async () => {
   const http = await compare('http', (who, origin) =>
     actionClient((name, body) => overHttp(who, origin).caller.send(name, body)),
   )
