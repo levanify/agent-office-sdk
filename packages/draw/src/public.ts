@@ -166,7 +166,7 @@ export {
 export { changeMargin, MarginChange, marginTouches } from './changing/margin-changes.ts'
 export { At, linksAt, linksThere, noPlace } from './changing/margin-asks.ts'
 export { chartKinds, type ChartKind } from './charts/chart-kinds.data.ts'
-export { stockKinds } from './charts/chart-spec.ts'
+export { isStock, stockKinds } from './charts/chart-spec.ts'
 export { plainChartKinds } from './charts/change-kind.ts'
 export { changeBetween, isNothing } from './charts/chart-changes.ts'
 export { errorRanges } from './charts/series-analysis.ts'

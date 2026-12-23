@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { chartKindNames, Chosen, Entry, Press, Question, usePart, usePartOfFile } from '@office/draw/editor'
-import { chartKinds, validBins } from '@office/draw'
+import { chartKinds, isStock, validBins } from '@office/draw'
 import { columnLetters, readSpot, writeBox } from '../model/address.ts'
 import { boxIn } from '../model/boxes.ts'
 import { shownValue } from '../model/cell.ts'
@@ -183,9 +183,10 @@ export function ChartDialog({ view }: Open): ReactNode {
     [range, setRange] = useState(() => writeBox(box)),
     [kind, setKind] = useState<ChartKindName | 'histogram' | 'pareto' | 'box'>('column'),
     [title, setTitle] = useState(''),
-    [series, setSeries] = useState<'columns' | 'rows'>(() =>
-      box.toColumn - box.fromColumn >= box.toRow - box.fromRow ? 'rows' : 'columns',
-    )
+    [picked, setPicked] = useState<'columns' | 'rows' | 'found'>('found'),
+    prices = isStock(kind),
+    guess = box.toColumn - box.fromColumn >= box.toRow - box.fromRow ? 'rows' : 'columns',
+    series = picked === 'found' && !prices ? guess : picked
   const numbers = usePartOfFile(view.host, () =>
     Array.from({ length: Math.min(200, box.toRow - box.fromRow + 1) }, (_, r) => box.fromRow + r).some((row) =>
       Array.from({ length: Math.min(50, box.toColumn - box.fromColumn + 1) }, (_, c) => box.fromColumn + c).some(
@@ -220,7 +221,7 @@ export function ChartDialog({ view }: Open): ReactNode {
               title.trim(),
               bins,
             )
-          : addChart(on, kind, { range: source, seriesIn: series }, title.trim())
+          : addChart(on, kind, { range: source, ...(series === 'found' ? {} : { seriesIn: series }) }, title.trim())
     close(view)
     if (view.drawings.making([edit], 'Add a chart') && view.panel !== 'drawing') view.openPanel('drawing')
   }
@@ -298,10 +299,11 @@ export function ChartDialog({ view }: Open): ReactNode {
             says="Each series is in"
             value={series}
             options={[
+              ...(prices ? [{ value: 'found' as const, says: 'Found from the headings' }] : []),
               { value: 'rows', says: 'A row' },
               { value: 'columns', says: 'A column' },
             ]}
-            onChoose={setSeries}
+            onChoose={setPicked}
           />
         )}
         <Entry says="Title" value={title} hint="Revenue grew every year" onChange={setTitle} />
