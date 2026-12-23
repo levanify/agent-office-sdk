@@ -1,3 +1,4 @@
+import { pivotsLeftAsValues } from './pivots-left-as-values.ts'
 import { readXlsb } from './read-xlsb.ts'
 import { readXls } from './read-xls.ts'
 import { readOds } from './read-ods.ts'
@@ -106,12 +107,12 @@ export function leaveAsOffice(
         if (pivot.state !== 'current')
           return refuse(
             'unconfirmed',
-            `Refresh or remove the pivot at ${pivot.at} before exporting, or choose a numbers-only copy`,
+            `Refresh or remove the pivot at ${pivot.at} before exporting, or choose a clean or numbers-only copy to keep the values it shows now`,
           )
         if (pivot.nativeProblem !== undefined)
           return refuse(
             'unsupported',
-            `Cannot save a native pivot at ${pivot.at}. ${pivot.nativeProblem}. Choose a numbers-only copy to keep the displayed values`,
+            `Cannot save a native pivot at ${pivot.at}. ${pivot.nativeProblem}. Choose a clean copy to keep its values and the other formulas, or a numbers-only copy to keep values only`,
           )
       }
     }
@@ -135,9 +136,11 @@ export function leaveAsCsv(
   const pictures = [...(book.sheet(sheet)?.filledRows.values() ?? [])].some((cells) =>
     [...cells.values()].some((cell) => pictureIn(cell) !== undefined),
   )
+  const own = book.sheet(sheet),
+    notes = [...(own === undefined ? [] : pivotsLeftAsValues(book, [own])), ...(pictures ? [picturesLeftOut] : [])]
   try {
     return {
-      ...(pictures ? { notes: [picturesLeftOut] } : {}),
+      ...(notes.length === 0 ? {} : { notes }),
       bytes: delimitedBytes(`\uFEFF${writeCsv(book, sheet, format === 'tsv' ? '\t' : ',', settings)}`, encoding),
       type: (format === 'tsv' ? 'text/tab-separated-values' : 'text/csv') + '; charset=' + encoding,
       ending: format,
