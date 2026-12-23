@@ -1,0 +1,14 @@
+{
+  "id": "CMD-RECORDS-RENAME-OPTION",
+  "kind": "integration",
+  "build": "376ec9af5c5afeb3247bab3627147bee3624d5a8",
+  "run": "Bun test run of scalar-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/scalar-clients.test.ts",
+  "scope": "26 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "78 matched",
+  "actual": "78 matched",
+  "path": "docs/coverage/evidence/cmd-records-rename-option-376ec9af-integration-results.json",
+  "digest": "bb60d925ae7ae1f2886987afc2e6db90460aa3f17cf0acbb31b2d6d30a396817"
+}
