@@ -3,4 +3,8 @@
 .ao :where([hidden]) { display: none; }
 .ao :where([draggable="true"]) { -webkit-user-drag: element; user-select: none; }
 .ao :where([draggable="false"]) { -webkit-user-drag: none; }
+.ao :where([contenteditable]:not([contenteditable="false"])) { overflow-wrap: break-word; -webkit-line-break: after-white-space; }
+.ao :where(textarea[wrap="off"]) { white-space: pre; overflow-wrap: normal; }
+.ao :where(:is(img, video, iframe, object, input)[width]) { width: attr(width px); }
+.ao :where(:is(img, video, iframe, object, input)[height]) { height: attr(height px); }
 .ao :where(svg) { box-sizing: content-box; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; opacity: 1; font: inherit; text-indent: 0; letter-spacing: inherit; word-spacing: inherit; }
