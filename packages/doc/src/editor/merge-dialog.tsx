@@ -48,27 +48,17 @@ export function MergeDialog({ view, close }: Open & { readonly close: () => void
           ? { kind: 'failed', requestId, wish, says: wordsOf(error) }
           : now,
       )
-    go({ kind: 'making', requestId, wish })
-    try {
-      const reply = await host.ask(
-        'download',
-        {
-          id: host.view().id,
-          format: 'office',
-          mergeJob: {
-            action: 'document.mailMerge',
-            requestId,
-            revision: original.revision,
-            name: form.name.trim() === '' ? title : form.name,
-            recipients: rows.map(({ values }, i) => ({ values, ...(column < 0 ? {} : { name: labels[i] ?? '' }) })),
-          },
-        },
-        made,
-      )
+    const finish = (reply: Made): void =>
       go((now) => (now.kind === 'making' && now.requestId === requestId ? { kind: 'done', reply } : now))
-    } catch (error) {
-      report(error)
+    const mergeJob = {
+      action: 'document.mailMerge',
+      requestId,
+      revision: original.revision,
+      name: form.name.trim() === '' ? title : form.name,
+      recipients: rows.map(({ values }, i) => ({ values, ...(column < 0 ? {} : { name: labels[i] ?? '' }) })),
     }
+    go({ kind: 'making', requestId, wish })
+    await host.ask('download', { id: host.view().id, format: 'office', mergeJob }, made).then(finish, report)
   }
   const stop = async (): Promise<void> => {
     if (step.kind !== 'making') return
