@@ -89,7 +89,7 @@ it('M01 drops the likes of a deleted Word comment and keeps those of the other o
   expect(left.linked).toEqual(linked)
   expect(left.durable).toHaveLength(1)
   expect(left.likes).toHaveLength(1)
-  for (const comment of [...file.reader.margin.comments])
+  for (const comment of file.reader.margin.comments)
     did(file, [{ edit: 'deleteComment', comment: comment.id }], contextFrom('e', comment.by))
   expect(details(writeDocument(file.reader).bytes)).toEqual({ linked: [], durable: [], likes: [] })
 })
