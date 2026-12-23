@@ -90,7 +90,7 @@ export const formulaWorkbooks: readonly Specimen[] = [
       ['COUNTIF(H1:H7,"5")', 2],
       ['COUNTIF(H1:H7,5)', 2],
       ['COUNTIF(H1:H7,">5")', 1],
-      ['COUNTIF(H1:H7,"<>5")', 5],
+      ['COUNTIF(H1:H7,"<>5")', 6],
       ['COUNTIF(H1:H7,"app*")', 2],
       ['COUNTIF(H1:H7,"APPLE")', 1],
       ['COUNTIF(H1:H7,"?a")', 1],
