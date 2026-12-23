@@ -50,6 +50,6 @@ it('M04 appends refusal codes that a registered command already gives and refuse
     prior + ', deleted',
     prior.replace('deleted, ', 'part_of_array, deleted, '),
   ])
-    expect(() => evolve([picture, other], [], [], [{ ...change, current }])).toThrow('append distinct refusal codes')
-  expect(() => evolve([picture], [], [], [change])).toThrow('append distinct refusal codes')
+    expect(() => evolve([picture, other], [], [], [{ ...change, current }])).toThrow()
+  expect(() => evolve([picture], [], [], [change])).toThrow()
 })

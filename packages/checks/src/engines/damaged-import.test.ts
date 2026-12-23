@@ -53,9 +53,8 @@ it.each(cases)(
       text = pack.text(path) ?? ''
     expect(text).toMatch(good)
     pack.setBytes(path, new TextEncoder().encode(text.replace(good, bad)))
-    expect(open(pack.save())).toMatchObject({
-      refused: 'invalid',
-      message: expect.stringMatching(/could not read this file/),
-    })
+    const answer = open(pack.save())
+    expect(answer).toHaveProperty('refused', 'invalid')
+    expect(answer).toHaveProperty('message', expect.stringMatching(/could not read this file/))
   },
 )

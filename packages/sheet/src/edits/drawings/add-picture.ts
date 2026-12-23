@@ -5,7 +5,7 @@ import { CellAddress } from '../../changing/inputs.ts'
 import { cornerAt, drawingAt, freeName, units } from '../../changing/placing-drawings.ts'
 import { PictureBytes } from '../../changing/step.ts'
 import { saysNo } from '../../changing/refusing.ts'
-import { whyNotWrite, whyProtected, writeReasons } from '../../changing/writing.ts'
+import { whyNotWrite, whyProtected } from '../../changing/writing.ts'
 import { growTables, putWrites } from '../../changing/put-writes.ts'
 import { Arriving } from '../../changing/table-growth.ts'
 import { coming, Touches } from '../../changing/touching.ts'
@@ -18,6 +18,19 @@ import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
 const size = z.number().min(4).max(20_000).optional()
+const addingReasons = [
+  'deleted',
+  'not_allowed',
+  'exists',
+  'part_of_array',
+  'part_of_sensitivity',
+  'covered',
+  'pivot',
+  'linked',
+  'unsupported',
+  'unconfirmed',
+  'missing_number',
+] as const
 const OverCells = record({
   sheet: SheetId,
   path: UserText,
@@ -43,7 +56,7 @@ export const addPicture = defineEdit<WorkbookReader, Workbook>()({
     inCell: z.boolean().optional().describe('Put it inside the cell, so that it moves and sorts with it'),
   }),
   stored: z.union([OverCells, InCell]),
-  refuses: ['deleted', 'not_allowed', 'exists', ...writeReasons.slice(2)],
+  refuses: addingReasons,
   resolve: (book, input, context) => {
     const { upload, at, replace } = input
     if ((at === undefined) === (replace === undefined))
