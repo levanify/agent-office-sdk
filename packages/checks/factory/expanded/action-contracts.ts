@@ -22,13 +22,12 @@ const reviewedText = z.union([
   wordingChange,
   wordingChange.extend({ id: z.string().startsWith('CMD-'), field: z.literal('outputs') }),
 ])
-const marker = 'Check refusals '
-const codesOf = (outputs: string): readonly string[] => outputs.split(marker)[1]?.split(', ') ?? []
-function addedRefusals(prior: string, current: string, registered: ReadonlySet<string>): boolean {
+function addedRefusals(prior: string, current: string): boolean {
+  const marker = 'Check refusals '
   const priorCodes = prior.split(marker)[1]
   if (priorCodes === undefined || !current.startsWith(prior + ', ')) return false
   const codes = current.slice(prior.length - priorCodes.length).split(', ')
-  return new Set(codes).size === codes.length && codes.every((code) => registered.has(code))
+  return new Set(codes).size === codes.length && codes.every((code) => reasons.some((reason) => reason === code))
 }
 const parse = <T extends z.ZodType>(schema: T, value: unknown): z.output<T> =>
   typeof value === 'string' ? schema.parse(JSON.parse(value)) : schema.parse(value)
@@ -44,8 +43,7 @@ export function evolve(
     ...parse(z.array(revision), changes).map((change) => ({ ...change, family: 'Lifecycle' })),
     ...parse(z.array(editRevision), edits).map((change) => ({ ...change, family: 'Command' })),
   ]
-  const seen = new Set<string>(),
-    registered = new Set<string>([...reasons, ...initial.flatMap((row) => codesOf(row.outputs))])
+  const seen = new Set<string>()
   if (entries.size !== initial.length) throw Error('Duplicate source specification')
   for (const { id, field, prior, current, family } of revisions) {
     const row = entries.get(id)
@@ -60,7 +58,7 @@ export function evolve(
     const { id, prior, current } = change
     const row = entries.get(id)
     if ('field' in change) {
-      if (row?.family !== 'Command' || row.outputs !== prior || !addedRefusals(prior, current, registered))
+      if (row?.family !== 'Command' || row.outputs !== prior || !addedRefusals(prior, current))
         throw Error(id + ' preserve the previous output and append distinct refusal codes')
       entries.set(id, { ...row, outputs: current })
       continue
