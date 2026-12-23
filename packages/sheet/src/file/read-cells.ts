@@ -44,7 +44,7 @@ export function readRowSize(tag: string): LineSize | undefined {
     hidden,
     level,
     folded,
-    ...(size === undefined ? {} : { size }),
+    ...(size === undefined ? {} : { size, ...(tagFlag(tag, 'customHeight') ? {} : { measured: true }) }),
     ...(style === undefined ? {} : { style }),
   })
 }
