@@ -1,6 +1,6 @@
 import { duplicateKeys, refuse, type DuplicateKeys, type Refusal } from '@office/core'
 import { columnPosition, type Box } from './address.ts'
-import { shownValue } from './cell.ts'
+import { pictureIn, shownValue } from './cell.ts'
 import type { ColumnKey, RowKey } from './ids.ts'
 import type { SheetReader } from './workbook.ts'
 
@@ -45,8 +45,10 @@ export function duplicateRows(sheet: SheetReader, box: Box, options: DuplicateKe
           'invalid',
           'Calculate the workbook first. The key in row ' + row + ' is out of date, may be old or has no result yet',
         )
-      const value = shownValue(cell)
-      values.push(!matchCase && typeof value === 'string' ? value.toLowerCase() : value)
+      const value = shownValue(cell),
+        picture = pictureIn(cell)?.part
+      if (picture !== undefined) values.push({ picture })
+      else values.push(!matchCase && typeof value === 'string' ? value.toLowerCase() : value)
     }
     const key = JSON.stringify(values),
       same = kept.get(key)

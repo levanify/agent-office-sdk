@@ -11,7 +11,7 @@ import { agentOf, company, good, idIn, joins, type Caller } from './test-office.
 type Edits = readonly WorkbookEdit[]
 type Fields = { readonly place: string; readonly [field: string]: unknown }
 export interface Reader {
-  readonly values: (place: string) => Promise<unknown>
+  readonly values: (place: string) => Promise<readonly (readonly unknown[])[]>
   readonly shown: (place: string) => Promise<unknown>
   readonly formulas: (place: string) => Promise<unknown>
   readonly cells: (place: string) => Promise<readonly (readonly CellReply[])[]>

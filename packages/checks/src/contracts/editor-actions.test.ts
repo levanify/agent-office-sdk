@@ -76,7 +76,7 @@ async function exercise<R, W extends R>(
 }
 it('T12 maps every Sheets command and exercises the public workbook edits after reopen [cap:ACTION-EDIT] [cap:ACTION-FETCH] [cap:ACTION-UNDO]', async () => {
   expect(await exercise('sheet', sheetActions, sheetControls, players.spreadsheet, trialsOfSheets())).toEqual([
-    104,
+    105,
     editCounts.spreadsheet,
   ])
 }, 30000)
@@ -87,14 +87,10 @@ it('T12 maps every Decks command and exercises the public slide edits after reop
   ])
 }, 30000)
 it('T12 maps every Docs command and exercises the public document edits after reopen [cap:ACTION-EDIT] [cap:ACTION-FETCH] [cap:ACTION-UNDO]', async () => {
-<<<<<<< HEAD
-  expect(await exercise('doc', docActions, docControls, players.document, trialsOfDocuments())).toEqual([77, 63])
-=======
   expect(await exercise('doc', docActions, docControls, players.document, trialsOfDocuments())).toEqual([
     77,
     editCounts.document,
   ])
->>>>>>> 15517d351
 }, 30000)
 it('T12 rejects missing routes, unsupported controls and screen exclusions that hide file edits [cap:ACTION-EDIT]', async () => {
   const trees = new SourceTrees()

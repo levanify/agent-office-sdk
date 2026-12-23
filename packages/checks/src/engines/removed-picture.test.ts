@@ -1,6 +1,6 @@
 import { isRefusal, type Refusal } from '@office/core'
 import { checkPackage, OfficePackage } from '@office/ooxml'
-import { workbooks } from '@office/sheet'
+import { workbooks, type WorkbookEdit } from '@office/sheet'
 import { expect, it } from 'vitest'
 import { picture } from '../decks/try-deck.ts'
 
@@ -20,13 +20,14 @@ function done<T>(value: T | Refusal): T {
   if (isRefusal(value)) throw new Error(value.message)
   return value
 }
-const add = { edit: 'addPicture', at: 'Second!B2', upload: 'logo', description: 'Logo', name: 'Logo' }
+const add: WorkbookEdit = { edit: 'addPicture', at: 'Second!B2', upload: 'logo', description: 'Logo', name: 'Logo' }
+const removals: readonly (readonly [WorkbookEdit, number])[] = [
+  [{ edit: 'deleteSheet', sheet: 'Second' }, 0],
+  [{ edit: 'deleteShapes', shapes: ['Second!Logo'] }, 0],
+  [{ ...add, at: undefined, replace: 'Second!Logo' }, 1],
+]
 it('F04 writes no picture that the workbook shows nowhere after its sheet or its drawing is deleted [cap:SH-14]', () => {
-  for (const [remove, left] of [
-    [{ edit: 'deleteSheet', sheet: 'Second' }, 0],
-    [{ edit: 'deleteShapes', shapes: ['Second!Logo'] }, 0],
-    [{ ...add, at: undefined, replace: 'Second!Logo' }, 1],
-  ] as const) {
+  for (const [remove, left] of removals) {
     const book = workbooks.create('Pictures', host())
     try {
       done(book.edit([{ edit: 'addSheet', name: 'Second' }, add]))

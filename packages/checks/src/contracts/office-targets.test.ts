@@ -119,7 +119,7 @@ function missing(kind: Kind, edit: RawEdit, field: string): RawEdit {
   }
   return { ...edit, [field]: selection[field] ?? (Array.isArray(edit[field]) ? [absent] : absent) }
 }
-const addressed = (kind: Kind): number => editCounts[kind] - selections[kind].whole.length
+const addressed = (kind: Kind): number => editCounts[kind] - (selections[kind]['whole'] ?? []).length
 function run<R extends { readonly margin: { readonly links: readonly { readonly id: string }[] } }, W extends R>(
   kind: Kind,
   { type, settle }: { readonly type: ArtifactType<string, R, W>; readonly settle: SettleContext },

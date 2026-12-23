@@ -1676,6 +1676,7 @@
     {"id": "CMD-DECK-SET-PARAGRAPH-STYLE", "primary": "charts", "contributors": ["main", "sheets", "addins", "platform"]},
     {"id": "CMD-DECK-SET-TEXT-STYLE", "primary": "charts", "contributors": ["main", "sheets", "addins", "platform"]},
     {"id": "CMD-DECK-SET-MEDIA", "primary": "charts", "contributors": ["main", "sheets", "addins", "platform"]},
+    {"id": "CMD-DECK-SET-SHOW", "primary": "charts", "contributors": ["main", "sheets", "addins", "platform"]},
     {"id": "CMD-DECK-ADD-INK", "primary": "charts", "contributors": ["main", "sheets", "addins", "platform"]},
     {"id": "CMD-DECK-SET-BUILDS", "primary": "charts", "contributors": ["main", "sheets", "addins", "platform"]},
     {"id": "CMD-DECK-APPLY-PROOFING", "primary": "charts", "contributors": ["main", "sheets", "addins", "platform"]},

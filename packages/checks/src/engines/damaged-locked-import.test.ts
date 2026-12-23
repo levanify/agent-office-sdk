@@ -44,7 +44,8 @@ it('F04 refuses an encrypted workbook that is damaged inside as an answer and ne
       crypto: globalThis.crypto,
       password: () => Promise.resolve(password),
     })
-  expect(answer).toMatchObject({ refused: 'invalid', message: expect.stringMatching(/could not read this file/) })
+  expect(answer).toHaveProperty('refused', 'invalid')
+  expect(answer).toHaveProperty('message', expect.stringMatching(/could not read this file/))
 }, 60_000)
 it('F04 refuses a protected document that is damaged inside as an answer and never as an exception [cap:DO-67]', async () => {
   const session = documents.create('Plan', host())
