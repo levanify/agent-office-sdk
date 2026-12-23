@@ -106,6 +106,7 @@ it('S17 never shows, reads out, finds or opens a hidden formula on a protected s
     await page.keyboard.press('ControlOrMeta+v')
     await saved(page)
     await look('paste')
+    await page.getByText(/^C2 6/).waitFor({ state: 'attached', timeout: 8_000 })
     expect(seen).toEqual([])
   } finally {
     await site.close()

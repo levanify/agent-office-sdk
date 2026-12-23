@@ -1,7 +1,7 @@
 import type { Lifetime, Stop } from '@office/draw/editor'
 import { columnLetters } from '../model/address.ts'
 import { pictureIn, shownValue } from '../model/cell.ts'
-import { wordsOfCell } from './cell-words.ts'
+import { wordsSeen } from './cell-words.ts'
 import { reasonsAt } from './explaining.ts'
 import type { SheetView } from './sheet-view.ts'
 import { boxOfPick, currentPick, isInside } from './states/choosing.ts'
@@ -41,7 +41,7 @@ function saysChoice(view: SheetView): string {
   const { active } = view.state.choice,
     box = boxOfPick(currentPick(view.state.choice)),
     text = shownText(view, active.row, active.column),
-    formula = wordsOfCell(view.book, view.sheet, active),
+    formula = wordsSeen(view.book, view.sheet, active) ?? '',
     size = `${box.toRow - box.fromRow + 1} rows and ${box.toColumn - box.fromColumn + 1} columns chosen. `
   return `${box.fromRow === box.toRow && box.fromColumn === box.toColumn ? '' : size}${columnLetters(active.column)}${active.row} ${text === '' ? 'empty' : text}${formula.startsWith('=') ? `, formula ${formula}` : ''}${reasonsAt(
     view,

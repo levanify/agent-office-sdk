@@ -1,13 +1,12 @@
 import { writeFormula } from '../calculator/formula-text.ts'
 import type { Cell } from '../model/cell.ts'
+import { hidesFormula } from '../model/hidden-formula.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 
 interface Written {
   readonly text: string
   readonly cell: Cell
 }
-export const hidesFormula = (book: WorkbookReader, sheet: SheetReader, cell: Cell): boolean =>
-  sheet.parts.protection !== null && book.style(cell.style).hidden
 export class ShownFormulas {
   readonly #book: WorkbookReader
   readonly #sheet: SheetReader
@@ -18,7 +17,7 @@ export class ShownFormulas {
   }
   readonly textAt = (cell: Cell | undefined, row: number, column: number): string | undefined => {
     if (cell?.formula === undefined || !this.#sheet.parts.view.formulas) return undefined
-    if (hidesFormula(this.#book, this.#sheet, cell)) return undefined
+    if (hidesFormula(this.#book, this.#sheet, cell.style)) return undefined
     const text = writeFormula(cell.formula, { book: this.#book, sheet: this.#sheet, row, column })
     return text.startsWith('=') ? text : '=' + text
   }

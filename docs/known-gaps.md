@@ -121,7 +121,7 @@ These 33 workbooks were left out of the last round in Excel, because the beta co
 - A copy made without a page layout shows `?` for the page numbers of references. The notes of the copy say so.
 - A formula that reads another workbook becomes its last value when the file has no link to that workbook. The notes name the cells.
 - An ODS copy keeps no column widths and no merged cells. A long number or date can show as `#####` until the column is made wider.
-- "Hide the formula" on a protected sheet is a rule for the screen, not a secret. The file holds the formula, and agents, the SDK, downloads and a copy pasted into a cell without that mark show it.
+- "Hide the formula" on a protected sheet is a rule for the screen, not a secret. The file holds the formula, and agents, the SDK and downloads show it.
 - Our structure check covers DOCX, XLSX and PPTX. DOC, XLS, XLSB, ODT, ODS and RTF have no such check before a download.
 
 ## Built in another way
