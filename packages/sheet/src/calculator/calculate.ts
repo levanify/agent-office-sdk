@@ -207,7 +207,9 @@ export class Calculator {
     this.#unsure = []
     this.#restart = false
     this.#differing.clear()
-    this.#workings = new Workings(this.#book, this.#evaluation, this.#readsLines, this.#workings.desk)
+    const { cells: before, desk } = this.#workings
+    before.close()
+    this.#workings = new Workings(this.#book, this.#evaluation, this.#readsLines, desk)
     const { calculating, orphans } = this.#workings
     for (const node of calculating) if (reliant.has(node.name)) node.relies = true
     this.#evaluation.starts = this.#startingValues()
