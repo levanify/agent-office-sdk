@@ -96,7 +96,7 @@ export function formulaBytes(
       case 'value':
         return outer.lists && !takesLists.has(name) && isMany(input) ? undefined : inner
       case 'single':
-        return outer.lists && isMany(input) ? undefined : cell
+        return outer.as !== 'value' && isMany(input) ? undefined : cell
       case 'array':
         return name === 'MODE' && !direct && isMany(input) ? undefined : list
       case 'listed':
