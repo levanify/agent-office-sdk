@@ -213,12 +213,12 @@ it(
 )
 it(
   'A04 follows every addressed document command after insertion [cap:ACTION-EDIT]',
-  () => expect(run('document', players.document, trialsOfDocuments(), 'insert')).toBe(59),
+  () => expect(run('document', players.document, trialsOfDocuments(), 'insert')).toBe(62),
   30000,
 )
 it(
   'A11 refuses missing and foreign document targets without mutation [cap:ACTION-EDIT]',
-  () => expect(run('document', players.document, trialsOfDocuments(), 'reject')).toBe(59),
+  () => expect(run('document', players.document, trialsOfDocuments(), 'reject')).toBe(62),
   30000,
 )
 it('A04 keeps the first section boundary on the original slide through PPTX after a peer insertion [cap:CMD-DECK-SET-SLIDE]', () => {
