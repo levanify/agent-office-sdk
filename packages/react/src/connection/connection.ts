@@ -8,6 +8,7 @@ import { Following, type ToApprove } from './following.ts'
 import { Library, type Extension, outcomeOf, type Outcome } from './library.ts'
 import type { Office } from './office.ts'
 import { LibraryLine } from './library-line.ts'
+import { lockedCopy } from './locked-files.ts'
 import { Papers } from './papers.ts'
 import {
   PersonPages,
@@ -53,6 +54,7 @@ export class Connection<E extends Extension = never> {
       pages: connection.pages,
       session: connection.session,
       papers: connection.papers,
+      lockedCopy: (url: string, password: string) => lockedCopy(connection.calls, url, password),
       people: connection.people,
       planAndUse: connection.planAndUse,
       keys: connection.keys,
