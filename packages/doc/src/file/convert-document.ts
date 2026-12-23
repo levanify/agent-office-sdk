@@ -2,6 +2,7 @@ import { refuse, type Refusal } from '@office/core'
 import { child, OfficePackage } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
 import { isOn } from '../model/tree.ts'
+import { onceEdited } from '../model/unmarked-changes.ts'
 import { hasOtherProperties } from './core-properties.ts'
 import { toOldWord } from '../word97/writing/to-old-word.ts'
 import { odtType } from './odt-package.ts'
@@ -23,6 +24,7 @@ export interface Converted {
   readonly type: string
   readonly ending: ConvertedFormat
   readonly notes: readonly string[]
+  readonly onceEdited?: readonly string[]
   readonly notCurrent: readonly NotCurrent[]
 }
 interface Writer {
@@ -74,6 +76,7 @@ function word97Copy(doc: DocReader, choice: WriteChoice): Converted | Refusal {
       ...(written.unknownPages ? [pagesNote] : []),
       ...notes,
     ],
+    ...onceEdited(doc),
     notCurrent: notCurrent(choice.copy === 'full' ? doc : shownDoc(doc, { comments: false }).doc),
   }
 }

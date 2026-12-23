@@ -11,14 +11,7 @@ import { read, type DocumentPart } from './read/read-part.ts'
 import { documentSelections } from './read/document-selections.ts'
 import { documentPages } from './layout/document-pages.ts'
 import { copiesForRecipients, mergeProblem, type Recipient, type RecipientCopy } from './sdk/recipient-copies.ts'
-import {
-  type Context,
-  type EditCommand,
-  type Refusal,
-  type SessionHost,
-  defineType,
-  editThrough,
-} from '@office/core'
+import { type Context, type EditCommand, type Refusal, type SessionHost, defineType, editThrough } from '@office/core'
 import { OfficeFactory, deleteComment, editComment, putMarginBack, replyToComment, resolveComment } from '@office/draw'
 import type { FileProtection, FontBook } from '@office/draw'
 export { passwordEncryption, type FileProtection, type OfficeEncryption, type ProtectionRequest } from '@office/draw'
@@ -202,6 +195,7 @@ export { changeFor, copy, guarded, signedBy, snapshotFor, type CopyOf, type Guar
 export { fitsNoMore, type TooBig } from './read/fits-no-more.ts'
 export { links, linksShown, type LinkIn } from './read/links-in.ts'
 export { withoutNumbers } from './model/lost-numbers.ts'
+export { leftUnmarked, unmarkedNotes } from './model/unmarked-changes.ts'
 export { markOf } from './read/marks.ts'
 export type { OutlineEntry, PageNumbers } from './read/outline.ts'
 export { placeOf, shownAt } from './read/places.ts'

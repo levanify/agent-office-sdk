@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { OfficePackage } from '@office/ooxml'
+import type { Reply } from '@office/server'
 import { given, inOffice, openFiles, sendBack, type Files } from './changed-in-office.ts'
-import { good, idIn, type Reply } from './test-office.ts'
+import { good, idIn } from './test-office.ts'
 
 const notice = 'Track Changes is on in this file, but changes made here are saved without marks'
 const settings = 'word/settings.xml'

@@ -96,6 +96,7 @@ These belong to Sheets, Documents or Decks. Work on them was going on when this 
 - **Pages can break in other places than in Word.** Page numbers in a table of contents come from our own layout.
 - **Files with a password** are refused by the server and for agents.
 - **A formula that reads another workbook** is left out of a download, and the download says so.
+- **Track Changes** does not mark what you type here, even when it is switched on in the Word file. We say so in the editor and with the download. Use "Suggest a change" for a change that a reviewer should see marked.
 - **Text boxes** in an uploaded document cannot be edited.
 - **Chinese, Japanese and Korean text** is kept, but we bring no font for it.
 - **Sheets that run from right to left** are drawn from left to right.

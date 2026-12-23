@@ -5,6 +5,7 @@ import { read } from '../read/read-part.ts'
 import type { StatisticsScope } from '../read/statistics.ts'
 import { run } from './commands.ts'
 import type { Open } from './panel-fields.tsx'
+import { UnmarkedTyping } from './unmarked-typing.tsx'
 
 const many = (count: number, one: string, more: string): string =>
   `${new Intl.NumberFormat('en').format(count)} ${count === 1 ? one : more}`
@@ -139,6 +140,7 @@ export function StatusLine({ view }: Open): ReactNode {
           {many(old, 'linked number has', 'linked numbers have')} changed
         </button>
       ) : null}
+      <UnmarkedTyping view={view} />
       <WordCount view={view} />
       <button
         type="button"

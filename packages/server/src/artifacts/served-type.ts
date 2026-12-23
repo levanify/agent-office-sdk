@@ -170,6 +170,7 @@ export type DocumentCopy = 'doc' | 'odt' | 'rtf' | 'html'
 export type WrittenFormat = 'office' | 'csv' | 'tsv' | 'ods' | 'xls' | 'xlsb' | DocumentCopy
 export interface Written {
   readonly notes?: readonly string[]
+  readonly onceEdited?: readonly string[]
   readonly notExact?: readonly string[]
   readonly bytes: Uint8Array
   readonly type: string
