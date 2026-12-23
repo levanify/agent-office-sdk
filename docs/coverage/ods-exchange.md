@@ -132,3 +132,24 @@ A copy carries the iteration switch, step count and largest difference of a circ
 A cell keeps its number format in both directions: percentages, amounts with their symbol, grouping and scale, scientific numbers, fractions, dates, times, elapsed times, colours, and sections for negative, zero, text or a stated condition. The saved text of a cell is the text that a person saw. On import the format comes from the cell, its row, its column or a parent style, also when it is stored apart from the content. A time of day is read as a fraction of a day and a malformed one refuses the file. A format without an equal in the other file is dropped with a notice and the value stays.
 
 A formula stays live when both files define the function in the same way. OpenDocument has its own names for some of them, and newer functions carry the name of their vendor. A function that shares a name but not a meaning, such as CEILING for negative numbers or FINV, is never taken for the other. References to text that hold an address, results that spill, and functions unknown to OpenDocument stay as their last value with a notice. Whole rows and columns are references like any other. A file with criteria or lookups says that wildcards are in use, because its readers otherwise take them for ordinary characters.
+
+## Layout and hidden parts
+
+An ODS copy keeps column widths, row heights and merged cells, and an
+ODS file from another program brings them in. A value under merged
+cells stays. Automatic row heights are not taken over. Merged cells
+that overlap or leave the sheet are refused.
+
+Hidden rows, columns and sheets stay hidden in both directions. Rows
+that another program filtered or folded become hidden rows. A note on
+opening and on saving says that their content stays in the file and
+that anyone who opens it can show them. More than 100,000 hidden rows
+in one run are shown, with a note. A file that hides every sheet opens
+with its sheets shown. Protected sheets, a locked structure and sheets
+that only code can show are still refused.
+
+On 23 December 2026 Excel for Mac 16.118 opened a copy without a repair
+message and showed the widths, heights, merged cells, number formats,
+formulas and error values as expected. LibreOffice kept a hidden row,
+column and sheet of a second copy. Excel has not opened a copy with
+hidden parts.

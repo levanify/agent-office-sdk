@@ -2,6 +2,7 @@ import type { DialogName } from './sheet-view.ts'
 import { DuplicateDialog, SplitDialog, SortDialog } from './row-dialogs.tsx'
 import { SparklineDialog } from './sparkline-dialog.tsx'
 import { PersonalDialog } from './personal-dialog.tsx'
+import { ReportDialog } from './report-dialog.tsx'
 import { useState, type ReactNode } from 'react'
 import { Chosen, Entry, Press, Question, Tick, usePart, useRead } from '@office/draw/editor'
 import { addressOfBox } from './command-edits.ts'
@@ -253,6 +254,8 @@ function Dialog({ view, name }: Open & { readonly name: DialogName }): ReactNode
       return <PasteDialog view={view} />
     case 'size':
       return <SizeDialog view={view} />
+    case 'report':
+      return <ReportDialog view={view} />
     case 'goalSeek':
       return <GoalDialog view={view} />
     case 'link':
