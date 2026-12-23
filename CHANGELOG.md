@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- On Linux, a server that had once used much memory itself refused every file, also a small one. Each file worker now looks only at its own memory. 0.1.0-beta.1 has this fault.
+
 ## 0.1.0-beta.1 (24 December 2026)
 
 The first beta. It is for Sheets, Documents and Decks. Boards, Contact tables, PDF editing and the Office add-ins are previews. The [release notes](docs/release-notes.md) have the limits.
