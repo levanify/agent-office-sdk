@@ -1,0 +1,5 @@
+[
+  { "id": "SH-47-EXT", "under": "SH-47", "parts": ["linked workbook after a refresh"] },
+  { "id": "SH-60-EXT", "under": "SH-60", "parts": ["fitted line on a second axis", "paired error bars"] },
+  { "id": "DO-51-EXT", "under": "DO-51", "parts": ["REF field", "SEQ field", "IF field"] }
+]

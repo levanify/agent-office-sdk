@@ -6,6 +6,8 @@ import { codeNow, runAll } from './all-tests.ts'
 import { joinRuns, runBehind } from './beta-run.ts'
 import { betaReport, readBeta } from './beta.ts'
 import { betaFeatures, claimsAt, officeComparisons } from './beta-scope.ts'
+import { comparedUnder, readUnder } from './compared-under.ts'
+import { officeRows } from './office-rows.ts'
 
 interface Asked {
   readonly run: boolean
@@ -29,27 +31,45 @@ export async function readyBeta(
     code = await codeNow(repository),
     full = await runBehind(repository, code, 'release'),
     lost = full === undefined ? [] : missingCases(expected, inventoryOf(full.tests))
-  const { errors, proven, exempt, missing, ready } = betaReport(decision, {
+  const office = await officeComparisons(repository, claims, (error) => {
+    say('An Office comparison does not count: ' + String(error))
+  })
+  const { errors, proven, exempt, ...first } = betaReport(decision, {
     features,
     claims,
     ran: full?.tests,
     speed: (await runBehind(repository, code, 'speed'))?.tests,
-    office: await officeComparisons(repository, claims, (error) => {
-      say('An Office comparison does not count: ' + String(error))
-    }),
+    office,
   })
+  const extra = comparedUnder(
+      readUnder(await readFile(join(repository, 'docs/coverage/compared-under.json'), 'utf8')),
+      {
+        missing: first.missing,
+        receipts: await officeRows(
+          repository,
+          claims.filter(({ id }) => office.has(id)),
+        ),
+        build: full?.commit,
+      },
+    ),
+    { missing } = extra,
+    passes = full?.tests.every(({ state }) => state === 'passed') === true,
+    ready = passes && errors.length === 0 && extra.errors.length === 0 && missing.length === 0
   say(
     `Beta of Sheets, Documents and Decks: ${features.length} features on ${code.commit.slice(0, 7)}${code.isClean ? '' : ' with changes that are not committed'}`,
   )
   if (full !== undefined) say(`Tests ran on ${full.commit.slice(0, 7)}`)
   for (const [file = '', ...path] of lost) say(`  did not run  ${path.join(' > ')} in ${file}`)
   for (const one of full?.tests ?? []) if (one.state !== 'passed') say(`  ${one.state}  "${one.title}" in ${one.file}`)
-  for (const error of errors) say('The beta decision is wrong: ' + error)
+  for (const error of [...errors, ...extra.errors]) say('The beta decision is wrong: ' + error)
   for (const { id, proof, why } of missing) say(`  missing  ${id}  ${proof}. ${why}`)
   if (all) for (const { id, proof, why } of exempt) say(`  exempt  ${id}  ${proof}. ${why}`)
+  for (const { id, under } of extra.compared) say(`  compared under ${under}  ${id}  office`)
   if (all) for (const { id, proof } of proven) say(`  proven  ${id}  ${proof}`)
   for (const { proof, why } of decision.notAsked) say(`Not asked of the beta: ${proof}. ${why}`)
-  say(`Proven ${proven.length}, exempt ${exempt.length}, missing ${missing.length}. An exemption is not a proof`)
+  say(
+    `Proven ${proven.length}, exempt ${exempt.length}, compared under another feature ${extra.compared.length}, missing ${missing.length}. An exemption is not a proof`,
+  )
   say(`\nbeta: ${ready && lost.length === 0 && code.isClean ? 'ready' : 'not ready'}`)
   return ready && lost.length === 0 && code.isClean
 }
