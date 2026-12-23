@@ -4,6 +4,7 @@ import { TableStylePanel } from './table-style-panel.tsx'
 import { TableGridPanel } from './table-grid-panel.tsx'
 import { InsertModelView, ModelViewPanel } from './model-view-panel.tsx'
 import { MediaPanel } from './media-panel.tsx'
+import { ObjectPanel } from './object-panel.tsx'
 import { BuildPanel } from './build-panel.tsx'
 import { NavigationPanel } from './navigation-panel.tsx'
 import type { ReactNode } from 'react'
@@ -46,6 +47,7 @@ function Format({ view }: Open): ReactNode {
         <InsertModelView view={view} />
         <SlidePanel view={view} />
         <MediaPanel view={view} />
+        <ObjectPanel view={view} />
         <BuildPanel view={view} />
       </>
     )
@@ -61,6 +63,7 @@ function Format({ view }: Open): ReactNode {
       {first.kind === 'shape' ? <PathPanel key={first.id} view={view} /> : null}
       {first.kind === 'kept' ? <ModelViewPanel view={view} /> : null}
       {first.kind === 'kept' ? <DiagramPanel view={view} /> : null}
+      {first.kind === 'kept' ? <ObjectPanel key={'object/' + first.id} view={view} /> : null}
       {first.kind === 'table' ? <TableGridPanel key={first.id} view={view} /> : null}
       {first.kind === 'table' ? <TablePanel view={view} /> : null}
       {first.kind === 'table' ? <TableStylePanel key={'style/' + first.id} view={view} /> : null}

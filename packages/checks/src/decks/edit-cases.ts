@@ -19,6 +19,14 @@ export const everyEdit: readonly EditCase[] = [
       { at: 'Slide 1', upload: 'u_video', poster: 'u_poster', name: 'Clip' },
     ],
   },
+  {
+    edit: 'setObject',
+    proves: 'D10',
+    inputs: [
+      { at: 'Slide 1', upload: 'u_workbook', name: 'Budget' },
+      { at: 'Slide 2', upload: 'u_letter', preview: 'u_poster' },
+    ],
+  },
   { edit: 'rename', proves: 'E01', inputs: [{ title: 'Näme & <more>' }] },
   {
     edit: 'addPicture',

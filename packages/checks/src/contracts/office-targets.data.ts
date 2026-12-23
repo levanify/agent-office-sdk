@@ -137,6 +137,7 @@ export const selections: Readonly<Record<Kind, Fields>> = {
     at: [
       'addPicture',
       'setMedia',
+      'setObject',
       'setHyperlink',
       'setParagraphStyle',
       'moveParagraphs',
