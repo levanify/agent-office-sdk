@@ -40,6 +40,10 @@ People work in these files at the same time as you. Every change you make has yo
 - An Office copy of a draft cannot come back into the draft. To go on in Office, merge first and then download the file.
 - `share`, `delete` and a CSV with old numbers wait for a person. Give them the `approvalUrl` that you get back. After the yes, call `download` again.
 
+## Previews
+
+Boards, contact tables and PDF editing are previews. They can be used now, but they may change without the compatibility promise, and important files do not belong in them yet. Tell the person before you make one. The text of `create` lists the known limits of those that this server has. A PDF that you `download` from a spreadsheet, deck or document is not a preview.
+
 ## Show it to the person
 
 - `open` with the `place` that your answer is about shows the file in the chat, where the chat app can do that, and gives a `url` in any case. Call it once when there is something to see. What is shown follows later changes by itself.

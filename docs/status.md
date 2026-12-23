@@ -38,13 +38,27 @@ The 073f720 local packages passed 70 smoke, 21 restore and 5 guide cases. Later 
 
 The full check at 80968ee passed 6,571 of 6,574 tests. All three affected suites passed after fixes. The [verification record](coverage/README.md) lists subsequent fixes and focused checks for deck downloads, chart calculations, new sheet edits and workbook search. Release remains on hold pending an integrated run, contract review, Office validation and the remaining scope.
 
+## Version 1 and previews
+
+Version 1 is Sheets, Documents and Decks. It is not released. [release-1.md](release-1.md) is the draft of its release notes. Exporting one of the three to PDF is part of version 1 and is not a preview.
+
+Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet.
+
+| Preview | Known limits |
+| --- | --- |
+| Boards | In the workspace a board has no comments panel, and it downloads only as PowerPoint slides |
+| Contact tables | In the workspace they have no comments panel. They open and download only as a `.records` file |
+| PDF editing | In our check of 401 ordinary PDFs, 342 opened, and none of those could be displayed, searched or edited, because compressed page content is not supported |
+
+A server has a preview only if its owner turns it on. See [the settings](guide/run-it.md#settings-for-previews).
+
 ## What you can do with it today
 
 | Part | What works |
 | --- | --- |
 | Spreadsheets, decks and documents | Open, edit, comment, undo, compare versions, work in drafts and merge them. Save as Office files, PDF and pictures |
 | Many people at once | Everybody sees changes while they are made. A place is held while somebody types in it. If two people change the same number, a person decides. An agent can suggest, and decides if a person asks it to |
-| Agents | 13 tools over MCP, and the same 13 over HTTP. An agent reads, edits, searches, traces and downloads. Sharing and deleting wait for a person |
+| Agents | 14 tools over MCP, and the same 14 over HTTP. An agent reads, edits, searches, traces and downloads. Sharing and deleting wait for a person |
 | Linked numbers | A number in a deck, document or other spreadsheet knows its source cell, and follows it when rows are inserted, sorted or moved. A changed or missing source is shown |
 | Access | Each file has its own access. Organisations are kept apart by the database itself |
 | Your own application | React parts for the editors beside a chat, or the whole page in a frame. See [the guide](guide/put-it-in-your-app.md) |
@@ -97,10 +111,9 @@ The large edit check measured 267 ms of work for 5,000 independent formulas and 
 - A connection to a payment company, and the sending of letters.
 - Storing files in a service such as S3. They lie in a folder.
 - Sites, and sharing between organisations. Both are planned for later.
-- Adding a picture to a spreadsheet. Pictures that a file brings along are kept and drawn.
 - Structural edits in workbooks with macros. Other edits work.
 - Files with a password in the hosted service and for agents. They are refused with a message. Apps that embed the spreadsheet SDK can open and save them.
-- Writing tracked changes into documents. Those in a file are kept and shown.
+- Writing every change to a document as a tracked change. Simple text changes can be. Fields and changes over several paragraphs cannot.
 - Editing text inside a text box of an uploaded document.
 - A font for Chinese, Japanese and Korean. Such text is kept, and drawn only if the computer has a font.
 - Sheets that run from right to left are drawn from left to right.
