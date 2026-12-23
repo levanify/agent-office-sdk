@@ -48,6 +48,9 @@ The other eight needed no change to the product.
 - SH-28: non-breaking spaces stay, as with `TRIM`. Text copied from web pages often holds them.
 - SH-30: a formula that names a column its table lacks is written and shows `#REF!`. Excel refuses it. A formula that names a missing table is refused.
 - SH-43: `CONVERT(100,"C","F")` holds 211.99999999999997 and shows 212.
+- A formula of an Excel add-in keeps its last result. When an input changes, also through `TODAY()`, the result is marked as out of date. A downloaded full copy then holds `#N/A` there and in the cells that depend on it, and leaves out formulas that could hide the error. The [plan](../implementation-plan.md) says why.
+- That copy is more careful than the editor. A lookup whose table holds such a cell, or an `OFFSET` that could point at one, leaves as `#N/A` even where the editor knows its number. The list before the download names each of these cells.
+- A formula of an add-in can be kept and moved with its sheet, but a range that holds one cannot be copied or filled.
 
 ## Comparisons written after the product
 
@@ -74,13 +77,6 @@ SH-15 is the weakest of them. Tabs that a chart fills did not exist then, so a s
 `packages/server/src/contract/announced.json` decides which edits a server mentions. An edit that no release has announced is carried out, but agents do not find it. On 23 December that held for 42 edits: 13 of Sheets, 11 of Documents and 18 of Decks. They include `addPicture`, `addShape`, `setTextStyle` and `splitText`, which SH-10, SH-14, SH-15 and SH-27 need.
 
 A name is announced by the second of two releases with different days. `finished-edits.test.ts` therefore asks which edits the next release would still leave out. An edit may stay out only when `held-back.data.ts` names it and says why.
-
-## Known limits
-
-- SH-30: a formula that names a column its table lacks shows `#REF!`.
-- SH-14: a formula that reads a cell with a picture shows `#VALUE!`.
-- A formula of an Excel add-in keeps its last result. When an input changes, also through `TODAY()`, the result is marked as out of date. A downloaded full copy then holds `#N/A` there and in the cells that depend on it, and leaves out formulas that could hide the error. The [plan](../implementation-plan.md) says why.
-- Such a formula can be kept and moved with its sheet, but a range that holds one cannot be copied or filled.
 
 ## Outside this audit
 
