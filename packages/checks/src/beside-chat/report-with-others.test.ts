@@ -7,17 +7,20 @@ it('T12 asks before a report replaces a value that a colleague changed while the
   const { site, boss, id, http, mcp } = await marginReport()
   try {
     const { page, problems } = await site.as(boss, '/files/' + id),
-      { dialog, run } = await openReport(page),
+      { dialog, check, run, results } = await openReport(page),
       revenue = dialog.getByLabel('Revenue'),
       asked = dialog.getByRole('alert').getByText('Revenue changed in the workbook', { exact: false }),
       colleague = async (value: number) => {
         await mcp.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[value]] }])
       }
     await revenue.fill('1600')
+    await check.click({ timeout: 8000 })
+    await until(async () => (await results())[0], ['Margin', '400', '800'])
     expect(await run.isDisabled()).toBe(false)
     await colleague(1300)
     await until(() => run.isDisabled(), true, 15)
     expect(await asked.textContent()).toContain('1300')
+    expect((await results())[0]).toEqual(['Margin', '500', 'Not checked'])
     await dialog.getByRole('button', { name: 'Use 1300' }).click({ timeout: 8000 })
     expect([await revenue.inputValue(), await asked.count(), await run.isDisabled()]).toEqual(['1300', 0, true])
 
@@ -91,6 +94,70 @@ it('T12 keeps a value that a colleague saved while the report was run without a 
       .first()
       .waitFor({ timeout: 45000 })
     expect(await cellsIn(http, id, 'Sheet1!A1')).toEqual([[1350]])
+  } finally {
+    await site.close()
+  }
+}, 120_000)
+it('T12 names an input that became a formula or lost its name and lets the rest run [cap:SH-83]', async () => {
+  const { site, boss, id, http, mcp } = await marginReport()
+  try {
+    const { page, problems } = await site.as(boss, '/files/' + id),
+      { dialog, run } = await openReport(page),
+      alert = (text: string) => dialog.getByRole('alert').getByText(text, { exact: false })
+    await dialog.getByLabel('Revenue').fill('1600')
+    await dialog.getByLabel('Cost').fill('700')
+    await dialog.getByLabel('Region').fill('South')
+    await mcp.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['=600+700']] }])
+    await alert('Revenue holds a formula now').waitFor({ timeout: 15000 })
+    await mcp.edit(id, [{ edit: 'deleteName', name: 'Cost' }])
+    await alert('Cost is no longer the name of one cell').waitFor({ timeout: 15000 })
+    expect(await run.isDisabled()).toBe(true)
+    await dialog.getByRole('button', { name: 'Leave out Revenue' }).click({ timeout: 8000 })
+    await dialog.getByRole('button', { name: 'Leave out Cost' }).click({ timeout: 8000 })
+    await run.click({ timeout: 8000 })
+    await until(
+      () => cellsIn(http, id, 'Sheet1!A1:B2'),
+      [
+        [1300, 800],
+        ['South', 5],
+      ],
+    )
+    expect(problems).toEqual([])
+  } finally {
+    await site.close()
+  }
+}, 120_000)
+it('T12 keeps every typed input after a refusal, then runs once with one undo [cap:SH-83]', async () => {
+  const { site, boss, id, http, mcp } = await marginReport()
+  try {
+    const { page, problems } = await site.as(boss, '/files/' + id),
+      { dialog, run } = await openReport(page),
+      typed = () => Promise.all(['Revenue', 'Region'].map((name) => dialog.getByLabel(name).inputValue())),
+      before = [
+        [1200, 810],
+        ['North', 5],
+      ]
+    await dialog.getByLabel('Revenue').fill('1600')
+    await dialog.getByLabel('Region').fill('South')
+    await mcp.edit(id, [{ edit: 'protectSheet', sheet: 'Sheet1', on: true, editable: 'Sheet1!A1:B1' }])
+    await mcp.edit(id, [{ edit: 'setCells', at: 'Sheet1!B1', values: [[810]] }])
+    await until(() => dialog.getByLabel('Cost').inputValue(), '810', 15)
+    await run.click({ timeout: 8000 })
+    await until(() => dialog.getByRole('alert').count(), 1, 15)
+    expect(await dialog.getByRole('alert').innerText()).toMatch(/protected|locked/i)
+    expect(await typed()).toEqual(['1600', 'South'])
+    expect(await cellsIn(http, id, 'Sheet1!A1:B2')).toEqual(before)
+
+    await dialog.getByLabel('Region').fill('North')
+    const revision = Number((await mcp.read(id))['revision'])
+    await run.click({ timeout: 8000 })
+    await dialog.waitFor({ state: 'detached', timeout: 15000 })
+    await until(() => cellsIn(http, id, 'Report!A1:C1'), [[790, 0.49375, 'North region']])
+    expect((await mcp.read(id))['revision']).toBe(revision + 1)
+    await saved(page)
+    await page.keyboard.press('ControlOrMeta+z')
+    await until(() => cellsIn(http, id, 'Sheet1!A1:B2'), before)
+    expect(problems).toEqual([])
   } finally {
     await site.close()
   }
