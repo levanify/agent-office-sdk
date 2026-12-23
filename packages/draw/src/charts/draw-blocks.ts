@@ -58,8 +58,8 @@ class BlockDrawing {
     const { look, usual } = this.#look(from),
       { theme } = this.#pens.looks,
       fill = dark ? undefined : flatFill(look, theme, usual),
-      tint =
-        row === undefined ? own?.points.find((p) => p.key === (this.#plot.rows.keys[from] ?? from))?.tint : undefined
+      first = row === undefined ? own?.points.find((p) => p.key === (this.#plot.rows.keys[from] ?? from)) : undefined,
+      tint = first === undefined || first.gone === true ? undefined : first.tint
     return this.#pens.labels.ready(
       {
         series: this.#line,

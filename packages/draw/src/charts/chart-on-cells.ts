@@ -62,7 +62,7 @@ export function onCells({ spec }: Chart, planned: Planned, refOf: ColumnAt): Cha
     roles = rolesOf(spec, planned),
     columns = columnsOf(plan),
     rows = rowsOf(spec)
-  if (plot.kind === 'dots' || plot.kind === 'pie' || rows === undefined) return undefined
+  if (plot.kind === 'dots' || plot.kind === 'pie' || plot.kind === 'blocks' || rows === undefined) return undefined
   const keys = rows.keys.map((_, i) => i),
     place = new Map(rows.keys.map((key, i) => [key, i])),
     column = (role: Role): string => {
@@ -159,7 +159,7 @@ export function fromCells(
     lines = linesOf(spec),
     rows = rowsOf(spec),
     at = (from: string | undefined): number | undefined => (from === undefined ? undefined : columnNamed(from))
-  if (plot.kind === 'dots' || plot.kind === 'pie' || rows === undefined) return undefined
+  if (plot.kind === 'dots' || plot.kind === 'pie' || plot.kind === 'blocks' || rows === undefined) return undefined
   const stacked = new Set(
     (plot.kind === 'axes' ? plot.groups : [])
       .filter((g) => g.stack === 'stacked' && g.kind !== 'line')
