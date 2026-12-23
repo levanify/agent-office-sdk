@@ -315,11 +315,20 @@ export const deckControls = {
   model: ['setModelView'],
   notes: ['setNotes'],
   mekko: ['addMekko'],
+  presenterInk: ['addInk'],
+  narration: ['setMedia'],
   charts: chartPanel,
 } as const satisfies Decisions<DeckEdit['edit']>
 export const docControls = {
   charts: chartPanel,
   subject: ['setSubjectIndex'],
+<<<<<<< HEAD
   fields: ['updateWordFields'],
   fragments: ['buildingBlock'],
+=======
+  equation: ['equation'],
+  endnotes: ['endnote'],
+  bookmark: ['bookmark'],
+  choice: ['control'],
+>>>>>>> 15517d351
 } as const satisfies Decisions<DocumentEdit['edit']>
