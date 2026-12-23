@@ -71,3 +71,16 @@ properties. No Word opening was run.
 - Different cell padding within one RTF row, GIF in RTF.
 - Table indents, language, right-to-left runs and character styles.
 - Service, agent, download and editor surfaces.
+
+## Headers, footers and title
+
+RTF keeps the first page and even page variants of the header and
+footer. It turns on facing pages only when the document does, and the
+title page only when the document does. The document title goes into the
+information group. No author goes with it.
+
+HTML has one page. Put the header above the text and the footer after
+the notes, inside header and footer elements. When the first page has
+its own header, use that one. Take the usual footer. Keep page numbers
+as the stored text. Say that they appear once, and say when other
+variants were left out. Leave out an empty region.
