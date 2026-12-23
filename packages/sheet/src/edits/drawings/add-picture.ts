@@ -43,7 +43,7 @@ export const addPicture = defineEdit<WorkbookReader, Workbook>()({
     inCell: z.boolean().optional().describe('Put it inside the cell, so that it moves and sorts with it'),
   }),
   stored: z.union([OverCells, InCell]),
-  refuses: [...writeReasons, 'exists'],
+  refuses: ['deleted', 'not_allowed', 'exists', ...writeReasons.slice(2)],
   resolve: (book, input, context) => {
     const { upload, at, replace } = input
     if ((at === undefined) === (replace === undefined))
