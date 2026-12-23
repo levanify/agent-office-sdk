@@ -14,3 +14,10 @@ export async function placesOf(who: Caller, id: string): Promise<Readonly<Record
     ]),
   )
 }
+export async function groupOn(who: Caller, id: string): Promise<string> {
+  const { deck } = readDeck(await given(who, id)),
+    [slide] = deck.slides,
+    group = slide === undefined ? undefined : shapesOn(deck.tree(slide.path)).find((s) => s.kind === 'group')
+  if (group === undefined) throw new Error('No shapes are grouped on the first slide')
+  return `Slide 1/${group.name}`
+}
