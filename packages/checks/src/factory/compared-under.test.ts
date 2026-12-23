@@ -21,7 +21,7 @@ const all = [
 const under = (receipts: readonly OfficeRows[], named: unknown = list, build: string | undefined = frozen) =>
   comparedUnder(readUnder(JSON.stringify(named)), { missing, receipts, build })
 
-it('M04 counts an extra part as compared under its main feature, apart from proven and exempt [cap:WORK-G1]', () => {
+it('M04 counts an extra part as compared under its main feature, apart from proven and exempt', () => {
   const { compared, errors, missing: left } = under(all)
   expect(errors).toEqual([])
   expect(compared.map(({ id, under: main }) => [id, main])).toEqual([
@@ -32,13 +32,13 @@ it('M04 counts an extra part as compared under its main feature, apart from prov
   expect(left).toEqual([{ id: 'SH-47-EXT', proof: 'speed', why: 'Did not run' }])
 })
 
-it('M04 keeps an extra part missing when the comparison of the main feature does not name all of it [cap:WORK-G1]', () => {
+it('M04 keeps an extra part missing when the comparison of the main feature does not name all of it', () => {
   const { compared, missing: left } = under([...all.slice(0, 2), receipt('DO-51', ['A REF field', 'A SEQ field'])])
   expect(compared.map(({ id }) => id)).toEqual(['SH-47-EXT', 'SH-60-EXT'])
   expect(left.find(({ id }) => id === 'DO-51-EXT')?.why).toContain('IF field')
 })
 
-it('M04 refuses a fourth name, another main feature and a main feature without a receipt of the frozen commit [cap:WORK-G1]', () => {
+it('M04 refuses a fourth name, another main feature and a main feature without a receipt of the frozen commit', () => {
   const fourth = { id: 'SL-64-EXT', under: 'SL-64', parts: ['a picture'] }
   expect(under(all, [...list, fourth]).errors.join('\n')).toContain('SL-64-EXT')
   expect(under(all, [{ ...list[0], under: 'SH-60' }, ...list.slice(1)]).errors.join('\n')).toContain('SH-47-EXT')
