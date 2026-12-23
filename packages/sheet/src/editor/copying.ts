@@ -170,13 +170,14 @@ export function pasteClip(view: SheetView, clip: Clip, how: PasteHow, since = vi
     pick = currentPick(view.state.choice),
     target = boxOfPick(pick),
     from = copied !== undefined && clipIn(clip.html) === copied.id ? view.book.sheet(copied.sheet) : undefined
-  if (
-    copied === undefined ||
-    from === undefined ||
-    (!copied.cut &&
-      copied.cells.some((cell) => cell?.formula !== undefined && hidesFormula(view.book, from, cell.style)))
-  ) {
+  if (copied === undefined || from === undefined) {
     pasteOutside(view, clip, target, how, since)
+    return
+  }
+  const hides = (cell: Cell | undefined): boolean =>
+    cell?.formula !== undefined && hidesFormula(view.book, from, cell.style)
+  if (!copied.cut && how.what !== 'formats' && copied.cells.some(hides)) {
+    pasteOutside(view, clip, target, { ...how, what: 'values' }, since)
     return
   }
   const source = currentPick(choiceOfKeys(from, copied.keys)),
