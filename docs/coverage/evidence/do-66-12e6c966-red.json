@@ -1,0 +1,11 @@
+{
+  "id": "DO-66",
+  "kind": "red",
+  "build": "12e6c9660c155c223c2d685fe9314a99804a5cd6",
+  "run": "bun test --isolate --parallel=1 --timeout=180000 --reporter=junit --reporter-outfile=.local/v1doc/do66-red.xml ./packages/checks/src/server/document-signatures.test.ts",
+  "fixture": "packages/checks/src/server/document-signatures.test.ts",
+  "expected": "Digital signature of",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"Digital signature of \\\"Mira Signer\\\", dated 2026-03-04. The file has not changed since. This does not prove who holds the certificate\"\nReceived: [ \"This file is digitally signed. An edit breaks the signature\", \"This file has tracked changes. Pages show it as if all were accepted\" ]\n\n      at packages/checks/src/server/document-signatures.test.ts:45:19",
+  "file": "packages/checks/src/server/document-signatures.test.ts",
+  "title": "F10 F01 says that the signature matches, ends it with the first agreed change and marks the changed copy [cap:DO-66]"
+}

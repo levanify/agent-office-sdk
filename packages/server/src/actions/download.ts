@@ -35,6 +35,8 @@ interface Made {
   readonly revision: number
   readonly notExact?: readonly string[]
 }
+const noSignatureHere = 'The file is digitally signed, but this copy is not',
+  signatureEnded = 'The digital signature that this file came with has ended. This copy is not signed'
 const ofADraft =
   'This is a copy of a draft. If somebody changes it and uploads it, it becomes a new file, and no change of this one. To go on in Office, merge the draft first, and then download the file'
 const asUploaded =
@@ -43,6 +45,7 @@ const forTheAddIn =
   'This copy keeps all formulas. Refresh it in Excel with the add-in. On a computer without the add-in, a number in it can be wrong without looking wrong'
 const mostNotes = 200,
   mostWarnings = 100_000
+const documentCopies: ReadonlySet<Input['format']> = new Set(['doc', 'odt', 'rtf', 'html'])
 function whyNotToRefresh(
   { who }: Call,
   { role, type }: About,
@@ -86,8 +89,15 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       revision: 0,
     }))
     if (isRefusal(arrived)) return arrived
+    const bytes = await work.world.files.get(work.asking.organisation, path),
+      signatures =
+        row.signature === 'none'
+          ? undefined
+          : await work.apart('signatures', row.id, () => Promise.resolve({ takes: { bytes }, revision: 0 }))
+    if (isRefusal(signatures)) return signatures
     return {
-      bytes: await work.world.files.get(work.asking.organisation, path),
+      bytes,
+      ...(signatures === undefined ? {} : { notes: signatures.made }),
       type: 'application/octet-stream',
       name: isAsSigned ? `${title}.${arrived.made.ending}` : (name ?? `${row.title}.${type.endings[0] ?? 'bin'}`),
       notCurrent: arrived.made.notCurrent.map(({ place: at, state, lastKnown }) => ({
@@ -114,14 +124,9 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       revision: sent.revision,
     }
   }
-  if (
-    format === 'office' ||
-    format === 'csv' ||
-    format === 'tsv' ||
-    format === 'ods' ||
-    format === 'xls' ||
-    format === 'xlsb'
-  ) {
+  if (format !== 'pdf' && format !== 'png' && format !== 'jpeg') {
+    if (documentCopies.has(format) && row.type !== 'document')
+      return refuse('invalid', 'Only a document can be downloaded as ' + format.toUpperCase())
     if ((format === 'xls' || format === 'xlsb') && row.type !== 'spreadsheet')
       return refuse('invalid', 'Only a workbook can be downloaded as ' + format.toUpperCase())
     if (format === 'ods' && row.type !== 'spreadsheet')
@@ -139,7 +144,15 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       format !== 'office' || type.cameBack === undefined || its !== undefined
         ? written.made.bytes
         : await markedCopy(work, { artifact: row.id, revision: written.revision, copy }, written.made.bytes)
-    return { ...written.made, bytes, name: `${title}.${written.made.ending}`, revision: written.revision }
+    return {
+      ...written.made,
+      bytes,
+      name: `${title}.${written.made.ending}`,
+      revision: written.revision,
+      ...(format === 'office' && row.signature !== 'none'
+        ? { notes: [row.signature === 'holds' ? noSignatureHere : signatureEnded] }
+        : {}),
+    }
   }
   if (format === 'pdf') {
     const printed = await work.apart('pdf', role, async () => ({
@@ -264,7 +277,10 @@ export const download = (inspections = new Shelf<Inspection>({ entries: 100, wei
         old: readonly Doubt[] = [...linked.moved, ...made.notCurrent.map(doubtOf)],
         { revision, notExact = [] } = made
       if (
-        (input.format === 'ods' || input.format === 'xls' || input.format === 'xlsb') &&
+        (input.format === 'ods' ||
+          input.format === 'xls' ||
+          input.format === 'xlsb' ||
+          documentCopies.has(input.format)) &&
         (old.length > 0 || linked.notCheckable > 0)
       )
         return refuse(

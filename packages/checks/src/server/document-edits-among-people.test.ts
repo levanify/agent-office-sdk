@@ -21,6 +21,7 @@ const beside: Beside = {
     'insertBreak',
     'setHeaderFooter',
     'addFootnote',
+    'endnote',
     'addCaption',
     'insertContents',
     'linkTo',
