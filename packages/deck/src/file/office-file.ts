@@ -1,9 +1,10 @@
 import type { PictureCutter } from '@office/draw'
 import { refuse, type Refusal } from '@office/core'
-import { BrokenXml, NotAnOfficeFile } from '@office/ooxml'
+import { BrokenXml, isCompound, NotAnOfficeFile, readCompound } from '@office/ooxml'
 import type { DeckReader } from '../model/deck.ts'
 import type { TextFit } from '../model/read-body.ts'
-import { readDeck } from './read-deck.ts'
+import { readDeck, type OpenedDeck } from './read-deck.ts'
+import { readPpt } from './read-ppt.ts'
 import { saveSnapshot } from './snapshot.ts'
 import { formOf, usualForm, type DeckForm } from '../model/deck-forms.ts'
 import { writeDeck } from './write-deck.ts'
@@ -24,9 +25,13 @@ export interface Left {
   readonly notCurrent: readonly NotCurrent[]
 }
 
+function opened(bytes: Uint8Array, title: string): OpenedDeck {
+  const streams = isCompound(bytes) ? readCompound(bytes) : undefined
+  return streams === undefined || streams.has('EncryptedPackage') ? readDeck(bytes, title) : readPpt(streams, title)
+}
 export function readOffice(bytes: Uint8Array, name: string): Arrived | Refusal {
   try {
-    const { deck, notes } = readDeck(bytes, name.replace(/\.[^.]+$/, ''))
+    const { deck, notes } = opened(bytes, name.replace(/\.[^.]+$/, ''))
     return { snapshot: saveSnapshot(deck), notes }
   } catch (problem) {
     if (problem instanceof NotAnOfficeFile) return refuse('invalid', problem.message)
