@@ -429,3 +429,30 @@ still match, and 1,846 of 1,862 forced recalculations, as before.
 The encrypted workbook stays refused. XLS copies still
 carry no dimensions. Outline levels, automatic height and native Excel
 opening remain open.
+
+## SH-78 · groups, measured heights and legacy dimensions
+
+Rows and columns can be grouped up to seven levels deep. XLS and XLSB
+copies write the level of every row and column, the mark on a folded
+summary line, the deepest level of the sheet and whether the summary
+sits above or left of its details. Reading either format restores the
+same groups. A folded group from a file can be opened again, which
+shows its rows or columns. A row or column with a level and no chosen
+size keeps the default size of its sheet. Copies that would hide rows
+or columns are still refused, so a folded group must be opened first.
+
+Excel stores a height for each row, also when that height was measured
+from the cell text and nobody chose it. Keep the two apart. A measured
+height keeps its value in XLSX, XLSB and XLS copies and stays unmarked,
+so that Excel continues to fit the row to its text. A height chosen by
+hand is marked as chosen. Setting a height by hand marks a measured row
+as chosen, and undo returns the measured height without a mark.
+
+XLS copies carry the default row height and column width, chosen row
+heights and column widths, and groups. Heights are twentieths of a
+point and widths are 1/256 of a character, as in XLSB. An XLS sheet
+ends at row 65,536 and column 256. Sizes after that edge are left out
+and named in the notes. Heights over 409.5 points and widths over 255
+characters are refused, as are malformed records on reading. The
+default width in an XLS file may be given in whole characters or in
+exact units. The exact units win when both are present.
