@@ -88,6 +88,29 @@ export const presentationDecisions: Readonly<NameDecisions> = {
     'p15:prstTrans/prst': /^[a-z]{1,32}$/i,
   },
 }
-export const presentationPrefixes = ['p', 'p14', 'p15'] as const
+const oneSign = /^.{0,2}$/su
+const formulaDecisions: Readonly<NameDecisions> = {
+  copied:
+    'm:acc m:accPr m:aln m:alnScr m:argPr m:argSz m:bar m:barPr m:baseJc m:begChr m:borderBox m:borderBoxPr m:box m:boxPr m:brk m:cGp m:cGpRule m:cSp m:chr m:count m:ctrlPr m:d m:dPr m:deg m:degHide m:den m:diff m:e m:endChr m:eqArr m:eqArrPr m:f m:fName m:fPr m:func m:funcPr m:groupChr m:groupChrPr m:grow m:hideBot m:hideLeft m:hideRight m:hideTop ' +
+    'm:jc m:lim m:limLoc m:limLow m:limLowPr m:limUpp m:limUppPr m:lit m:m m:mPr m:maxDist m:mc m:mcJc m:mcPr m:mcs m:mr m:nary m:naryPr m:noBreak m:nor m:num m:oMath m:oMathPara m:oMathParaPr m:objDist m:opEmu m:phant m:phantPr m:plcHide m:pos m:r m:rPr m:rSp m:rSpRule m:rad m:radPr m:sPre m:sPrePr m:sSub m:sSubPr m:sSubSup m:sSubSupPr m:sSup m:sSupPr ' +
+    'm:scr m:sepChr m:show m:shp m:strikeBLTR m:strikeH m:strikeTLBR m:strikeV m:sty m:sub m:subHide m:sup m:supHide m:t m:transp m:type m:vertJc m:zeroAsc m:zeroDesc m:zeroWid',
+  leftOut:
+    'm:brkBin m:brkBinSub m:defJc m:dispDef m:intLim m:interSp m:intraSp m:lMargin m:mathFont m:mathPr m:naryLim m:postSp m:preSp m:rMargin m:smallFrac m:wrapIndent m:wrapRight',
+  texts: {
+    'm:t/#': 'as it stands',
+    'm:begChr/m:val': oneSign,
+    'm:chr/m:val': oneSign,
+    'm:endChr/m:val': oneSign,
+    'm:sepChr/m:val': oneSign,
+  },
+}
+export const presentationPrefixes = ['p', 'p14', 'p15', 'm'] as const
 export const allowedInDecks = (): AllowedNames =>
-  new AllowedNames([presentationDecisions, chartDecisions, newChartDecisions, diagramDecisions, drawingDecisions])
+  new AllowedNames([
+    presentationDecisions,
+    formulaDecisions,
+    chartDecisions,
+    newChartDecisions,
+    diagramDecisions,
+    drawingDecisions,
+  ])

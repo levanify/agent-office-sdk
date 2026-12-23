@@ -22,6 +22,7 @@ export interface Left {
   readonly bytes: Uint8Array
   readonly type: string
   readonly ending: string
+  readonly notes?: readonly string[]
   readonly notCurrent: readonly NotCurrent[]
 }
 
@@ -71,9 +72,11 @@ export function writeOffice(
 ): Left | Refusal {
   if (format !== 'office') return refuse('invalid', 'A deck cannot be a csv or tsv file. Ask for office, pdf or png')
   const full = copy === 'full',
-    { type, ending } = whole(full, formOf(deck.part(deck.main)?.type ?? '') ?? usualForm)
+    { type, ending } = whole(full, formOf(deck.part(deck.main)?.type ?? '') ?? usualForm),
+    { bytes, notes } = writeDeck(deck, { copy: full ? 'full' : 'clean', fits, cut, title })
   return {
-    bytes: writeDeck(deck, { copy: full ? 'full' : 'clean', fits, cut, title }).bytes,
+    bytes,
+    ...(notes.length === 0 ? {} : { notes }),
     type,
     ending,
     notCurrent: notCurrent(deck),

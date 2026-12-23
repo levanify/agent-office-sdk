@@ -20,7 +20,7 @@ import { kindOfRelation, readReference, referenceTo, relationTypes, type PartRel
 import { aboutShape, isShape, shownChoice } from './shape-tree.ts'
 import { withoutUnseen } from './shown-shapes.ts'
 import { targetsOf } from './main-part.ts'
-import { onlyWordsOf, withoutUnseenWords } from './unseen-words.ts'
+import { hasWords, onlyWordsOf, withoutUnseenWords, wordsOfItems } from './unseen-words.ts'
 import { formOf } from './deck-forms.ts'
 import { timedPiece, timingOf } from './transition.ts'
 import { allowedInDecks } from './presentation-names.ts'
@@ -67,14 +67,20 @@ function drawnOfTwo(e: Element): Element {
   const shown = shownChoice(e),
     choice =
       shown === undefined ? undefined : elementsOf(e).find((c) => c.name === 'mc:Choice' && c.children.includes(shown))
-  return shown === undefined
-    ? e
-    : choice === undefined
-      ? standIn(e, shown)
-      : withChildren(e, [withChildren(choice, [shown])])
+  if (shown === undefined) return e
+  if (choice === undefined) return standIn(e, shown)
+  const fallback = [...everyElement(shown)].some((x) => x.name === 'm:t') ? child(e, 'mc:Fallback') : undefined
+  return withChildren(e, [
+    withChildren(choice, [shown]),
+    ...(fallback === undefined ? [] : [onlyWordsOf(fallback, shown)]),
+  ])
 }
 const isEmptyExtension = (e: Element): boolean =>
   e.name.endsWith(':ext') && e.attributes['uri'] !== undefined && elementsOf(e).length === 0
+const isEmptyFormula = (e: Element): boolean =>
+  (e.name === 'm:oMath' && elementsOf(e).length === 0) ||
+  (e.name === 'm:oMathPara' && child(e, 'm:oMath') === undefined) ||
+  (e.name === 'a14:m' && elementsOf(e).length === 0)
 const isUnknownChoice = (e: Element): boolean => e.name === 'mc:Choice' && (e.attributes['Requires'] ?? '') === ''
 function pruned(e: Element): Element {
   const children = e.children.flatMap((c): readonly Node[] => {
@@ -83,6 +89,7 @@ function pruned(e: Element): Element {
       empty = elementsOf(next).length === 0
     return isEmptyExtension(next) ||
       isUnknownChoice(next) ||
+      isEmptyFormula(next) ||
       (empty && (next.name.endsWith(':extLst') || next.name === 'mc:AlternateContent'))
       ? []
       : [next]
@@ -105,6 +112,7 @@ export class CleanCopy {
   readonly #pictures: ShownPictures
   readonly #names = allowedInDecks()
   readonly #designs: ReadonlySet<string>
+  readonly #undrawn = new Set<string>()
   constructor(deck: DeckReader, cut?: PictureCutter) {
     this.#deck = deck
     this.#pictures = new ShownPictures('ppt/media', cut)
@@ -121,6 +129,7 @@ export class CleanCopy {
   get pictures(): ShownPictures['made'] {
     return this.#pictures.made
   }
+  readonly isUndrawnDiagram = (path: string): boolean => this.#undrawn.has(path)
   readonly #mayGo = (path: string, type: string): boolean =>
     designKinds.has(kindOfRelation(type)) ? this.#designs.has(path) : allowed.test(this.#deck.part(path)?.type ?? '')
   readonly #bytes = (value: string): Uint8Array | undefined => {
@@ -158,23 +167,27 @@ export class CleanCopy {
   }
 
   #drawn(whole: Element, path: string): Element {
-    if (this.#deck.part(path)?.type.endsWith(diagramData) === true)
-      return onlyWordsOf(whole, this.#drawingOf(path, whole))
+    if (this.#deck.part(path)?.type.endsWith(diagramData) === true) return this.#diagram(whole, path)
     const tree = withShapes.has(whole.name)
       ? withoutUnseenWords(withoutUnseen(whole, this.#deck.size), this.#deck, path)
       : whole
     return this.#resolved(tree.name === 'p:sld' ? putSlidePiece(tree, 'name', element('piece')) : tree, path)[0] ?? tree
   }
-  #drawingOf(path: string, data: Element): Element | undefined {
+  #diagram(data: Element, path: string): Element {
     const wanted = modelOf(data)?.attributes['relId']
+    let around: string | undefined
     for (const slide of this.#deck.paths) {
       const part = this.#deck.part(slide)
       if (part === undefined || !targetsOf(part).includes(path)) continue
+      around ??= slide
       const drawings = part.relations.filter((r) => kindOfRelation(r.type) === 'diagramDrawing'),
-        found = drawings.find((r) => r.id === wanted) ?? (drawings.length === 1 ? drawings[0] : undefined)
-      if (found !== undefined) return this.#deck.tree(found.target)
+        found = drawings.find((r) => r.id === wanted) ?? (drawings.length === 1 ? drawings[0] : undefined),
+        drawn = found === undefined ? undefined : this.#deck.tree(found.target)
+      if (drawn !== undefined && hasWords(drawn)) return onlyWordsOf(data, drawn)
     }
-    return undefined
+    const kept = wordsOfItems(data, this.#deck, around)
+    if (hasWords(kept)) this.#undrawn.add(path)
+    return kept
   }
   #resolved(e: Element, path: string): readonly Element[] {
     if (e.name === 'mc:AlternateContent' && elementsOf(e).some((c) => elementsOf(c).some(isShape))) {

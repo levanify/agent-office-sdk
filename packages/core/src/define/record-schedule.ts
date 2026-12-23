@@ -55,5 +55,5 @@ export const recordSchedule = giving({
   days: z.int().positive().max(366),
   entries: z.array(entry).readonly(),
   edits: z.array(fieldChange).max(1000).readonly().optional(),
-})
+}).describe('Preview, may change. A Contact table over time.')
 export type RecordSchedule = Readonly<z.infer<typeof recordSchedule>>
