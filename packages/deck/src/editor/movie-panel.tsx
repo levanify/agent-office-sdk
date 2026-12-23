@@ -53,9 +53,9 @@ export function MoviePanel({ view }: Open): ReactNode {
       ) : (
         <Press says="Save as a movie" off={!fits} onPress={start} />
       )}
-      <p ref={job.mount} role="status" aria-label="Movie status">
+      <div ref={job.mount} role="status" aria-label="Movie status">
         {state.step === 'idle' ? state.said : ''}
-      </p>
+      </div>
     </Part>
   )
 }
