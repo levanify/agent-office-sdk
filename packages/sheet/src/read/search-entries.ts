@@ -10,14 +10,19 @@ function searchable(cell: Cell): string | number | undefined {
   const value = shownValue(cell)
   return (typeof value === 'string' && value.trim() !== '') || (typeof value === 'number' && cell.formula === undefined && cell.spilledFrom === undefined) ? value : undefined
 }
+function hasWords(line: ReadonlyMap<unknown, Cell>): boolean {
+  for (const cell of line.values()) if (typeof searchable(cell) === 'string') return true
+  return false
+}
 export function searchEntries(book: WorkbookReader): readonly Entry[] {
   const found: Entry[] = []
   for (const sheet of book.sheets) {
     const rows: { readonly at: number; readonly entry: Entry }[] = []
     for (const [row, line] of sheet.filledRows) {
-      const at = sheet.rows.positionOf(row), words = [...line].flatMap(([column, cell]) => { const value = searchable(cell); return value === undefined ? [] : [{ column: sheet.columns.positionOf(column) ?? 0, value }] }).sort((a, b) => a.column - b.column), says = words.some((w) => typeof w.value === 'string')
+      if (!hasWords(line)) continue
+      const at = sheet.rows.positionOf(row), words = [...line].flatMap(([column, cell]) => { const value = searchable(cell); return value === undefined ? [] : [{ column: sheet.columns.positionOf(column) ?? 0, value }] }).sort((a, b) => a.column - b.column)
       const [first] = words, last = words.at(-1)
-      if (!says || at === undefined || first === undefined || last === undefined) continue
+      if (at === undefined || first === undefined || last === undefined) continue
       const box = { fromRow: at, toRow: at, fromColumn: first.column, toColumn: last.column }
       rows.push({ at, entry: { place: placeOfRows(sheet.id, row), shownAt: boxName({ sheet, box, whole: 'cells' }), title: sheet.name, text: words.map((w) => w.value).join(' | ').slice(0, longest), role: 'viewer' } })
     }
