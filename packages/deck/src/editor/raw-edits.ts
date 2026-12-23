@@ -4,6 +4,7 @@ import type { PathInput } from '../model/motion-path.ts'
 import type { BuildInput } from '../model/builds.ts'
 import type { NavigationAction } from '../model/navigation.ts'
 import type { MorphMatch } from '../model/pair-shapes.ts'
+import type { SlideRange } from '../model/slide-show.ts'
 import type { SlideTiming } from '../model/transition.ts'
 import type { RawEdit } from '@office/core'
 import type { Mekko } from '@office/draw'
@@ -116,6 +117,10 @@ export const setSlide = (
     readonly section?: string | null
   },
 ): RawEdit => ({ edit: 'setSlide', slide, ...to })
+export const setShow = (to: { readonly loop?: boolean; readonly slides?: SlideRange | null }): RawEdit => ({
+  edit: 'setShow',
+  ...to,
+})
 export const setBackground = (slides: readonly string[], background: unknown): RawEdit => ({
   edit: 'setBackground',
   slides,

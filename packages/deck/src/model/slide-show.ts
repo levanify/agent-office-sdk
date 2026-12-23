@@ -45,10 +45,18 @@ export function showOf(deck: DeckReader): ShowSettings {
 const isVisible = (deck: DeckReader, slide: SlideEntry): boolean => deck.tree(slide.path)?.attributes['show'] !== '0'
 export const visibleWithin = (deck: DeckReader, { from, to }: SlideRange): readonly SlideEntry[] =>
   deck.slides.slice(from - 1, to).filter((slide) => isVisible(deck, slide))
-export function slidesOfShow(deck: DeckReader): readonly SlideEntry[] {
-  const { slides } = showOf(deck),
-    chosen = slides === undefined ? [] : visibleWithin(deck, slides)
-  return chosen.length > 0 ? chosen : deck.slides.filter((slide) => isVisible(deck, slide))
+function rangeInUse(deck: DeckReader): SlideRange | undefined {
+  const { slides } = showOf(deck)
+  return slides === undefined || visibleWithin(deck, slides).length === 0 ? undefined : slides
+}
+export const slidesOfShow = (deck: DeckReader): readonly SlideEntry[] =>
+  visibleWithin(deck, rangeInUse(deck) ?? { from: 1, to: deck.slides.length })
+export function startOfShow(deck: DeckReader, chosen: string): string {
+  const range = rangeInUse(deck),
+    number = deck.slides.findIndex((slide) => slide.id === chosen) + 1
+  return range === undefined || (number >= range.from && number <= range.to)
+    ? chosen
+    : (slidesOfShow(deck)[0]?.id ?? chosen)
 }
 export function showInWords(deck: DeckReader): string {
   const { loop, slides } = showOf(deck),

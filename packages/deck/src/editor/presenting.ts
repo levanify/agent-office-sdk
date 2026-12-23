@@ -1,15 +1,18 @@
 import type { BuildPlayback } from './build-playback.ts'
 import { PagePainter } from '@office/draw'
 import { takeKeys, Lifetime, surfaceOf, watchSize } from '@office/draw/editor'
+import { showOf, slidesOfShow } from '../model/slide-show.ts'
 import type { DeckView } from './deck-view.ts'
 
-const isHidden = (view: DeckView, path: string): boolean => view.deck.tree(path)?.attributes['show'] === '0'
 export function nextShown(view: DeckView, from: string, by: number): string | undefined {
   const { slides } = view.deck,
+    show = slidesOfShow(view.deck),
+    visible = new Set(show.map((s) => s.id)),
     at = slides.findIndex((s) => s.id === from),
     all = by > 0 ? slides.slice(at + 1) : slides.slice(0, Math.max(0, at)).reverse(),
-    shown = all.filter((s) => !isHidden(view, s.path))
-  return Number.isFinite(by) ? shown[Math.abs(by) - 1]?.id : shown.at(-1)?.id
+    shown = all.filter((s) => visible.has(s.id))
+  if (!Number.isFinite(by)) return shown.at(-1)?.id
+  return shown[Math.abs(by) - 1]?.id ?? (by > 0 && showOf(view.deck).loop ? show[0]?.id : undefined)
 }
 export const presentedOn =
   (view: DeckView, slide: string, clock?: BuildPlayback) =>
