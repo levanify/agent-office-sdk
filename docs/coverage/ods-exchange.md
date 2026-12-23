@@ -122,3 +122,13 @@ both formula and numbers-only ODS copies, with no download link.
 The focused case passed in 4.12 seconds, alongside strict server types
 and test lint and formatting. This covers the installed action client.
 Separate complete distribution and release checks remain outstanding.
+
+## SH-79 · Calculation settings and sheet names
+
+A copy carries the iteration switch, step count and largest difference of a circular model, and whether numbers calculate as shown. An import reads the same settings and refuses values outside the limits of the workbook. ODS has no place for the calculation mode. A sheet name that Excel does not allow is refused with the advice to rename it.
+
+## SH-79 · Number formats and functions
+
+A cell keeps its number format in both directions: percentages, amounts with their symbol, grouping and scale, scientific numbers, fractions, dates, times, elapsed times, colours, and sections for negative, zero, text or a stated condition. The saved text of a cell is the text that a person saw. On import the format comes from the cell, its row, its column or a parent style, also when it is stored apart from the content. A time of day is read as a fraction of a day and a malformed one refuses the file. A format without an equal in the other file is dropped with a notice and the value stays.
+
+A formula stays live when both files define the function in the same way. OpenDocument has its own names for some of them, and newer functions carry the name of their vendor. A function that shares a name but not a meaning, such as CEILING for negative numbers or FINV, is never taken for the other. References to text that hold an address, results that spill, and functions unknown to OpenDocument stay as their last value with a notice. Whole rows and columns are references like any other. A file with criteria or lookups says that wildcards are in use, because its readers otherwise take them for ordinary characters.

@@ -1,5 +1,6 @@
 import { badXls } from './xls-container.ts'
 
+export const formulaRecords: ReadonlySet<number> = new Set([6, 0x206, 0x406])
 export class Biff {
   readonly #view: DataView
   readonly bytes: Uint8Array
@@ -43,15 +44,20 @@ export function* records(data: Biff, start: number, kind: number, limit = data.b
   const opening = record(data, start, limit)
   if (opening.type !== 0x809 || opening.body.word(0) !== 0x600 || opening.body.word(2) !== kind)
     badXls('Expected an Excel 97–2003 (BIFF8) worksheet or workbook.')
-  let at = opening.end
+  let at = opening.end,
+    nested = 0
   while (at < limit) {
     const { type, body, end } = record(data, at, limit)
     at = end
+    if (nested > 0 || type === 0x809) {
+      if (type === 0x809 && ++nested > 8) badXls('Too many nested charts.')
+      if (type === 0xa) nested--
+      continue
+    }
     if (type === 0xa) return
     if (type === 0x2f) badXls('Encrypted workbooks cannot be converted.')
     if ((type === 0x12 || type === 0x19 || type === 0x63 || type === 0xdd) && body.word(0) !== 0)
       badXls('Protected sheets and workbooks cannot be converted.')
-    if (type === 0x809) badXls('Embedded substreams are not supported.')
     const chunks: Biff[] = [body]
     if (type === 0xfc || type === 0x207) {
       while (at + 4 <= limit && data.word(at) === 0x3c) {

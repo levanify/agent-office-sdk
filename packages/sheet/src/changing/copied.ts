@@ -179,7 +179,7 @@ function combined(
   from: OneCell,
   to: OneCell,
   by: Sum,
-): Content | undefined | Refusal<'unsupported'> {
+): Content | undefined | Refusal<'invalid' | 'unsupported'> {
   const value = values.value(from.sheet, from.spot) ?? 0,
     target = to.sheet.cell(to.spot.row, to.spot.column)
   if (typeof value !== 'number') return undefined
@@ -219,7 +219,7 @@ function turnedContent(
   spot: Spot,
   turn: Turn,
   shift: Shift,
-): Content | Refusal<'unsupported'> {
+): Content | Refusal<'invalid' | 'unsupported'> {
   const { from, to } = shift
   if (cell?.formula === undefined || cell.formula.kind === 'data_table') return shiftedContent(book, cell, spot, shift)
   const parts = cell.formula.parts.map((part): FormulaPart => {

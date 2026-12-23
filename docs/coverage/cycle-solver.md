@@ -42,3 +42,7 @@ types passed. Twelve proof records checked against 248 files.
 Reports describe the most recent live evaluation. They are not written
 as native Office evidence. The combined schema and release checks,
 including SH-65, BO-01 and RT-01, remain outstanding.
+
+## SH-45 · Settings in other file formats
+
+The switch, the limits and the working circle survive an exchange through XLS and ODS as well as XLSX. A person who changes an input in the copy gets a new converged answer and no circular reference error.

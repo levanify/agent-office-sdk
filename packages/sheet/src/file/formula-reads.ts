@@ -8,7 +8,8 @@ import type { Box } from '../model/address.ts'
 import type { Formula, Reference } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { DefinedName, SheetReader, WorkbookReader } from '../model/workbook.ts'
-import { changesWithTime, firstFunctions, movingReads } from './excel-functions.data.ts'
+import { firstFunctions } from '../calculator/first-functions.data.ts'
+import { changesWithTime, movingReads } from './excel-functions.data.ts'
 import { boxIn } from './places.ts'
 
 export interface SheetBox extends Box {
