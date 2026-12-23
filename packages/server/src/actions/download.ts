@@ -1,4 +1,4 @@
-import { asUploaded, forTheAddIn, noSignatureHere, ofADraft, signatureEnded } from './download-notes.ts'
+import { asUploaded, forTheAddIn, noSignatureHere, ofADraft, shortened, signatureEnded } from './download-notes.ts'
 import { asItArrived, type Made } from './original-file.ts'
 import { tooLargeToWrite } from './too-large.ts'
 import { doubtOf, pageOf, type Inspection } from './download-warnings.ts'
@@ -106,7 +106,7 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
     const signature = format === 'office' && row.signature !== 'none'
     const notes = [
       ...(signature ? [row.signature === 'holds' ? noSignatureHere : signatureEnded] : []),
-      ...(signature && row.type !== 'deck' ? [] : (written.made.notes ?? [])),
+      ...(written.made.notes ?? []),
       ...(written.revision > 0 ? (written.made.onceEdited ?? []) : []),
     ]
     return {
@@ -326,7 +326,7 @@ export const download = (inspections = new Shelf<Inspection>({ entries: 100, wei
             : input.format === 'office' && branch !== 'main' && opened.type.cameBack !== undefined
               ? [ofADraft]
               : []
-      const notes = [...instructions, ...(made.notes ?? [])]
+      const notes = shortened([...instructions, ...(made.notes ?? [])])
       const issued = await give(made.bytes, made.name, made.type)
       if (!issued) return refuse('changed_since', 'Read the current files before exporting')
       const body = {

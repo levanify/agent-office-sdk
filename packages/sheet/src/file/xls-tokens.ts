@@ -1,7 +1,10 @@
+import { takeAt, takesOne } from '../calculator/call.ts'
 import { boxOfReference } from '../calculator/formula-reference.ts'
+import { givesBlock } from '../calculator/formula-shape.ts'
 import { writeFormula, type Where } from '../calculator/formula-text.ts'
 import { Unreadable } from '../calculator/formula-tokens.ts'
 import { tokensOf, treeFrom, type Tree } from '../calculator/formula-tree.ts'
+import { functionNamed } from '../calculator/function-list.ts'
 import type { ErrorCode, Formula, Reference, Scalar } from '../model/cell.ts'
 import type { SheetReader } from '../model/workbook.ts'
 import { whyBadName } from '../model/defined-name.ts'
@@ -113,6 +116,22 @@ function inputClass(name: string, index: number): Operand {
   if (['SUMXMY2', 'SUMX2MY2', 'SUMX2PY2', 'INTERCEPT', 'SLOPE'].includes(name)) return 'array'
   return referenceInput(name, index) ? 'reference' : 'value'
 }
+const isDirect = (t: Tree): boolean =>
+  t.kind === 'reference' || t.kind === 'name' || (t.kind === 'group' && isDirect(t.of))
+function givesReference(t: Tree): boolean {
+  if (t.kind === 'group' || t.kind === 'plus') return givesReference(t.of)
+  if (t.kind !== 'call') return isDirect(t)
+  const f = functionNamed(t.name)
+  return (
+    f?.gives === 'range' &&
+    (!f.takes.some(isLater) || t.inputs.some((input, i) => isLater(takeAt(f, i)) && givesReference(input)))
+  )
+}
+const isLater = (take: string): boolean => take.startsWith('later')
+function takesWhole(name: string, index: number): boolean {
+  const f = functionNamed(name)
+  return f === undefined || !(takesOne(f, index) || isLater(takeAt(f, index)))
+}
 export function formulaBytes(
   formula: Formula,
   where: Where,
@@ -129,6 +148,10 @@ export function formulaBytes(
     throw error
   }
   const references = formula.parts.filter((p) => typeof p !== 'string')
+  const keepsWhole = (input: Tree, operand: Operand): boolean =>
+    isDirect(input)
+      ? operand !== 'value'
+      : !givesReference(input) && !givesBlock(input, where.book, where.sheet, references)
   function emit(t: Tree, depth: number, operand: Operand = 'value'): Uint8Array | undefined {
     if (t.kind === 'omitted') return token(22)
     if (t.kind === 'value') return literal(t.value, version === 12)
@@ -163,7 +186,9 @@ export function formulaBytes(
     if (fn === undefined || (fn[1] !== undefined && t.inputs.length !== fn[1])) return undefined
     const parts: Uint8Array[] = []
     for (const [index, input] of t.inputs.entries()) {
-      const bytes = emit(input, depth + 1, inputClass(name, index))
+      const operand = inputClass(name, index)
+      if (takesWhole(name, index) && !keepsWhole(input, operand)) return undefined
+      const bytes = emit(input, depth + 1, operand)
       if (bytes === undefined) return undefined
       parts.push(bytes)
     }
