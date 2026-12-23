@@ -18,14 +18,14 @@ function damaged(why: string): never {
 interface Sectors {
   readonly count: number
   readonly size: number
+  readonly used: Set<number>
   readonly at: (sector: number) => Uint8Array
 }
 function follow(first: number, links: readonly number[], sectors: Sectors, length?: number): Uint8Array {
-  const found: number[] = [],
-    seen = new Set<number>()
+  const found: number[] = []
   for (let sector = first; sector !== endOfChain; sector = links[sector] ?? damaged('A part of it is missing')) {
-    if (sector >= sectors.count || seen.has(sector)) damaged('A part of it is missing or used twice')
-    seen.add(sector)
+    if (sector >= sectors.count || sectors.used.has(sector)) damaged('A part of it is missing or used twice')
+    sectors.used.add(sector)
     found.push(sector)
   }
   if (length !== undefined && found.length < Math.ceil(length / sectors.size)) damaged('A part has the wrong size')
@@ -53,7 +53,7 @@ export function readCompound(bytes: Uint8Array): ReadonlyMap<string, Uint8Array>
   if ((size !== 512 && size !== 4096) || view.getUint16(32, true) !== 6 || long(56) !== smallest)
     damaged('Its container has an unknown layout')
   const count = Math.ceil(bytes.length / size) - 1,
-    sectors: Sectors = { count, size, at: (n) => wholeSector(bytes.subarray((n + 1) * size, (n + 2) * size), size) },
+    sectors: Sectors = { count, size, used: new Set(), at: (n) => wholeSector(bytes.subarray((n + 1) * size, (n + 2) * size), size) },
     tables: number[] = [],
     wanted = long(44)
   if (wanted === 0 || wanted > count) damaged('Its container has an impossible size')
@@ -81,6 +81,7 @@ export function readCompound(bytes: Uint8Array): ReadonlyMap<string, Uint8Array>
     smallSectors: Sectors = {
       count: Math.floor(small.length / smallSector),
       size: smallSector,
+      used: new Set(),
       at: (n) => small.subarray(n * smallSector, (n + 1) * smallSector),
     }
   const waiting: { readonly entry: number; readonly folder: string }[] = [
