@@ -17,7 +17,7 @@ export const orders: Readonly<Record<string, string>> = {
   'area series':
     'c:idx c:order c:tx c:spPr c:pictureOptions c:dPt* c:dLbls c:trendline* c:errBars* c:cat c:val c:extLst',
   'radar series': 'c:idx c:order c:tx c:spPr c:marker c:dPt* c:dLbls c:cat c:val c:extLst',
-  'filled radar series': 'c:idx c:order c:tx c:spPr c:dPt* c:dLbls c:cat c:val c:extLst',
+  'filled radar series': 'c:idx c:order c:tx c:spPr c:marker c:dPt* c:dLbls c:cat c:val c:extLst',
   'line series':
     'c:idx c:order c:tx c:spPr c:marker c:dPt* c:dLbls c:trendline* c:errBars c:cat c:val c:smooth c:extLst',
   'bar series':

@@ -100,10 +100,12 @@ function titleElement(shell: Element | undefined, title: Title): Element {
 const sides: Readonly<Record<Legend['side'], string>> = { right: 'r', left: 'l', top: 't', bottom: 'b', corner: 'r' }
 const legendElement = (shell: Element | undefined, legend: Legend): Element => {
   const own = shell ?? element('cx:legend'),
-    align = attribute(own, 'align')
+    pos = sides[legend.side],
+    before = attribute(own, 'pos') === pos ? attribute(own, 'align') : undefined,
+    align = pos === 'r' && before === 'min' ? undefined : before
   return withAttributes(rebuilt(own, [], [renamed(legend.look, 'cx:spPr'), renamed(legend.words, 'cx:txPr')]), {
-    pos: sides[legend.side],
-    align: legend.side === 'corner' ? 'min' : align === undefined || align === 'min' ? 'ctr' : align,
+    pos,
+    align: legend.side === 'corner' ? 'min' : (align ?? 'ctr'),
     overlay: legend.overlay,
   })
 }

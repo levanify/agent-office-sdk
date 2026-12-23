@@ -32,6 +32,7 @@ export function keyFor(
   s: Line | Dots,
   looks: LookPainter,
   row?: number,
+  painted = looksOf(s, varyingIn(spec.plot), looks.theme),
 ): Pick<Entry, 'key' | 'lined'> {
   const { plot } = spec,
     group = groupOf(plot, s),
@@ -39,7 +40,6 @@ export function keyFor(
     lined =
       stroked ||
       (plot.kind === 'dots' && !plot.sized && hasLine(s.look, plot.style !== 'lineMarker' || s.look !== undefined)),
-    painted = looksOf(s, varyingIn(plot), looks.theme),
     keys = 'keys' in s ? s.keys : plot.kind === 'dots' ? [] : plot.rows.keys
   const point =
       row === undefined
@@ -90,11 +90,14 @@ function entriesOf(spec: ChartSpec, words: ChartWords, looks: LookPainter, width
             : [{ ...keyFor(spec, one, looks, row), written: write(text === '' ? String(row + 1) : text) }],
         )
   }
-  if (plot.kind === 'blocks' && plot.drawn !== 'funnel')
-    return branchesIn(plot).all.map(({ name, firstRow }) => ({
-      ...keyFor(spec, plot.series[0], looks, firstRow),
+  if (plot.kind === 'blocks' && plot.drawn !== 'funnel') {
+    const { all, byRow } = branchesIn(plot),
+      painted = looksOf(plot.series[0], byRow, looks.theme)
+    return all.map(({ name, firstRow }) => ({
+      ...keyFor(spec, plot.series[0], looks, firstRow, painted),
       written: write(name),
     }))
+  }
   const listed = shownSeries(spec),
     side = legend?.side === 'right' || legend?.side === 'left' || legend?.side === 'corner',
     [first] = plot.kind === 'axes' ? plot.groups : [],

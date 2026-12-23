@@ -1,6 +1,7 @@
 import { refuse, type Refusal } from '@office/core'
 import { wrongNumber, type Element } from '@office/ooxml'
 import { faultIn, value } from './assembled.ts'
+import { orders } from './element-order.data.ts'
 import { blocksFault } from './block-rules.ts'
 import { kindRules, limits, type Drawn, type KindRule } from './chart-rules.data.ts'
 import {
@@ -118,7 +119,8 @@ function pointFault(points: readonly PointStyle[], keys: ReadonlySet<number>): R
   return fault === undefined ? undefined : bad(fault)
 }
 function seriesFault(s: Line | Dots, rule: KindRule, keys: ReadonlySet<number>): Refusal<Wrong> | undefined {
-  if (s.marker !== undefined && !rule.marker) return bad('Only lines and scatter points have markers')
+  if (s.marker !== undefined && orders[rule.series]?.split(' ').includes('c:marker') !== true)
+    return bad('Only lines and scatter points have markers')
   if (s.smooth && !rule.smooth) return bad('Only lines can be smooth')
   if (s.name !== undefined && s.name.from === undefined && s.name.text === '') return bad('A name cannot be blank')
   const fault = faultIn(rule.series, s.kept),

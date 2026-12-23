@@ -20,7 +20,7 @@ import {
   withNiceFormat,
   type House,
 } from './defaults.ts'
-import { blockKindOf } from './block-rules.ts'
+import { blockKindOf, numbersFault } from './block-rules.ts'
 import { newBlocks, usualBlockLabels } from './new-blocks.ts'
 import { bridge, countFrom, footballField, totalLine, type Counter, type FinanceParts } from './finance-chart.ts'
 import { gaugeLegend, gaugeRings } from './gauge.ts'
@@ -88,9 +88,9 @@ function tablePlot(
   const block = blockKindOf(kind)
   if (block !== undefined) {
     const lines = some(data.series.map((s) => newLine(s, counter.take(), block, usualBlockLabels(block, size))))
-    return lines === undefined
-      ? refuse('no_numbers', 'A chart needs at least one series')
-      : { legend: 'none', plot: newBlocks(block, rows, lines) }
+    if (lines === undefined) return refuse('no_numbers', 'A chart needs at least one series')
+    const plot = newBlocks(block, rows, lines)
+    return numbersFault({ plot }) ?? { legend: 'none', plot }
   }
   if (kind === 'pie' || kind === 'doughnut') {
     const round = kind === 'pie' ? 'pie' : 'rings',

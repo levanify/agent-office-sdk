@@ -8,11 +8,12 @@ import { limits } from './chart-rules.data.ts'
 import { makeChart, type Chart } from './chart.ts'
 import type { BlockKind, ChartSpec, Legend, Line, Rows, Title, Value } from './chart-spec.ts'
 import { makeTitle } from './defaults.ts'
+import { largest } from './largest.ts'
 import { undeclared } from './extensions.ts'
 import { orders } from './element-order.data.ts'
 import { paragraphsOf, richText } from './looks.ts'
 import { readMemory, usualNext, type Memory } from './memory.ts'
-import { asTable } from './table-place.ts'
+import { asTable, cellsIn } from './table-place.ts'
 
 export type OpenedBlocks =
   { readonly kind: 'editable'; readonly chart: Chart } | { readonly kind: 'kept'; readonly why: string }
@@ -81,7 +82,16 @@ const cellsOf = (dim: Element | undefined): string | undefined => {
   const from = child(dim, 'cx:f')
   return from === undefined ? undefined : textOf(from)
 }
-function countOf({ numbers, texts }: Found): number | undefined {
+function placesIn({ numbers, series }: Found): number {
+  const cells = cellsIn(cellsOf(numbers)),
+    styled = childrenOf(series, 'cx:dataPt').map((p) => Number(attribute(p, 'idx')) + 1),
+    long = cells === undefined ? 1 : Math.max(cells.lastRow - cells.row, cells.lastColumn - cells.column) + 1
+  return largest([long, ...styled])
+}
+function countOf(found: Found, followed: boolean): number | undefined {
+  const { numbers, texts } = found
+  if (followed && childrenOf(numbers, 'cx:lvl').length === 0 && cellsOf(numbers) !== undefined)
+    return Math.min(limits.points, placesIn(found))
   const levels = [...childrenOf(numbers, 'cx:lvl'), ...childrenOf(texts, 'cx:lvl')],
     counts = levels.map((lvl) => Number(attribute(lvl, 'ptCount'))),
     last = levels.flatMap((lvl) => childrenOf(lvl, 'cx:pt').map((p) => Number(attribute(p, 'idx')) + 1)),
@@ -179,12 +189,15 @@ export function readBlocks(root: Element): OpenedBlocks {
   if (clash) return kept('Its file uses one short name for two things')
   const found = foundIn(tree),
     strange = found === undefined ? undefined : strangeIn(tree, found),
-    count = found === undefined ? undefined : countOf(found)
+    pointer = workbookPointer(child(child(tree, 'cx:chartData'), 'cx:externalData')),
+    count = found === undefined ? undefined : countOf(found, pointer.length === 0)
   if (found === undefined) return kept(newerKind)
   if (strange !== undefined) return kept(`Its file holds something that we do not edit: ${strange}`)
   if (count === undefined || count === 0) return kept('Its file holds no saved numbers')
   const memory = readMemory(ourExtension(tree)),
-    levels = levelsIn(found.texts, count),
+    held = levelsIn(found.texts, count),
+    levels =
+      held.length === 0 && cellsOf(found.texts) !== undefined ? [Array.from({ length: count }, () => null)] : held,
     rows: Rows = {
       keys: memory.rows(count),
       labels:
@@ -201,7 +214,6 @@ export function readBlocks(root: Element): OpenedBlocks {
       kept: [],
     },
     usual = usualNext({ plot }),
-    pointer = workbookPointer(child(child(tree, 'cx:chartData'), 'cx:externalData')),
     title = readTitle(child(found.chart, 'cx:title'))
   const spec: ChartSpec = {
     plot,

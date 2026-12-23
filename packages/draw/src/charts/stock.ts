@@ -191,7 +191,11 @@ export function stockNotes(spec: ChartSpec, group: Group): readonly string[] {
     ...(impossible === undefined ? [] : [`${impossible}. The chart draws the numbers as they are`]),
   ]
 }
-export function stockColours(group: Group, [first, second]: readonly Colour[]): Group {
+export function stockColours(group: Group, wanted: readonly Colour[]): Group {
+  const now = coloursOf(group),
+    [first, second] = wanted.map((colour, i) =>
+      JSON.stringify(colour) === JSON.stringify(now[i]?.colour) ? undefined : colour,
+    )
   const painted = (e: Element, colour: Colour | undefined): Element =>
     colour === undefined ? e : put(e.name, e, withFill(child(e, 'c:spPr'), colour))
   if (group.kind === 'high_low_close') {
@@ -223,8 +227,10 @@ export interface StockColour {
 export function stockColoursIn(spec: ChartSpec): readonly StockColour[] | undefined {
   const kind = stockKindOf(spec),
     group = spec.plot.kind === 'axes' ? spec.plot.groups[0] : undefined
-  if (kind === undefined || group === undefined) return undefined
-  if (kind === 'high_low_close') {
+  return kind === undefined || group === undefined ? undefined : coloursOf(group)
+}
+function coloursOf(group: Group): readonly StockColour[] {
+  if (group.kind === 'high_low_close') {
     const mark = solidColour(child(group.series.at(-1)?.marker, 'c:spPr'))
     return [{ says: 'Mark at the close', colour: mark ?? { theme: 'dark1' } }]
   }

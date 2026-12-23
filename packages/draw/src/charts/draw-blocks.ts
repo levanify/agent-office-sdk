@@ -41,10 +41,12 @@ class BlockDrawing {
   readonly #line: Line
   readonly #pens: BlockPens
   readonly #painted: SeriesLooks
+  readonly #paths: readonly (readonly string[])[]
   constructor(plot: Blocks, pens: BlockPens) {
     this.#plot = plot
     this.#line = plot.series[0]
     this.#pens = pens
+    this.#paths = plot.drawn === 'funnel' ? pathsOf(plot.rows) : []
     this.#painted = looksOf(this.#line, varyingIn(plot), pens.looks.theme)
   }
   #look(row: number): PointLook {
@@ -100,7 +102,7 @@ class BlockDrawing {
       { words, labels } = this.#pens,
       style: WordStyle = words.style(axis.words),
       names = axis.shown
-        ? pathsOf(rows).map((path) => words.write(path.join(' '), style, area.width * widestLabels, 'right'))
+        ? this.#paths.map((path) => words.write(path.join(' '), style, area.width * widestLabels, 'right'))
         : [],
       aside = names.length === 0 ? 0 : largest(names.map((n) => n.width)) + 2 * pad,
       room = { ...area, x: area.x + aside, width: area.width - aside }
@@ -114,7 +116,7 @@ class BlockDrawing {
       if (wide <= 0) continue
       instructions.push(...this.#filled(rectangle(frame.x, frame.y, frame.width, frame.height), frame, row))
       marks.push(this.#mark(row, frame))
-      const inside = this.#label({ name: pathsOf(rows)[row]?.at(-1) ?? '', value, row }, row, this.#line.labels, false)
+      const inside = this.#label({ name: this.#paths[row]?.at(-1) ?? '', value, row }, row, this.#line.labels, false)
       if (inside === undefined || inside.written.height > slot) continue
       const fits = inside.written.width + 2 * pad <= wide,
         place = fits ? inside.place : 'outEnd',
@@ -129,7 +131,7 @@ class BlockDrawing {
     const { labels } = this.#line,
       own = labels?.look === undefined && labels !== undefined
     return this.#label(
-      { name: pathsOf(this.#plot.rows)[row]?.at(-1) ?? '', value, row },
+      { name: this.#paths[row]?.at(-1) ?? '', value, row },
       row,
       own ? { ...labels, words: withWords(labels.words, { colour: quiet }) } : labels,
       true,

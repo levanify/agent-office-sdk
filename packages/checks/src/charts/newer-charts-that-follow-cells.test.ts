@@ -6,7 +6,7 @@ const made = (kind: string): ChartAtWork => chartIn.sheet({ kind, data: { range:
 const cell = (work: ChartAtWork, at: string, value: number): void => {
   work.run('setCells', { at: `Sheet1!${at}`, values: [[value]] })
 }
-const numbers = (work: ChartAtWork): unknown => work.says().rows?.map((row) => row.at(-1))
+const numbers = (work: ChartAtWork): unknown => work.says().rows.map((row) => row.at(-1))
 const labels = (work: ChartAtWork): boolean => {
   const pack = work.pack(),
     path = pack.paths.find((p) => /\/charts\/chart[^/]*\.xml$/.test(p)) ?? ''

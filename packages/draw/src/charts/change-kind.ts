@@ -2,7 +2,7 @@ import { each, isRefusal, refuse, some, type Refusal } from '@office/core'
 import { element } from '@office/ooxml'
 import { drawnAs, isRound, linesOf, standAlone, type Chart, type Wrong } from './chart.ts'
 import type { Drawn } from './chart-rules.data.ts'
-import { isStock, stockNamed } from './chart-spec.ts'
+import { isStock, roundKinds, stockNamed } from './chart-spec.ts'
 import type { Axes, Axis, ChartSpec, Data, Line, Plot, RowLabels, Rows, Source } from './chart-spec.ts'
 import { lostPieces, styledFor } from './convert-series.ts'
 import { legendAt, plainLabels, radarAxes, usualAxes, type House } from './defaults.ts'
@@ -13,7 +13,7 @@ import { inStockOrder, stockAxesFrom, stockFault } from './stock.ts'
 import { words } from './looks.ts'
 import { largest } from './largest.ts'
 import { carriesMore } from './block-shell.ts'
-import { blockKindOf } from './block-rules.ts'
+import { blockKindOf, numbersFault } from './block-rules.ts'
 import { asBlocks } from './new-blocks.ts'
 import { drawnFor, onAxes, sharedX, wouldLose, type KindChange } from './kind-options.ts'
 import { asDots } from './to-points.ts'
@@ -70,6 +70,8 @@ const asPercent = (axes: Axes, percent: boolean, was: boolean, format: string | 
         },
       }
 
+const lacksTable = (kind: KindChange['kind']): boolean =>
+  blockKindOf(kind) !== undefined || roundKinds.some((round) => round === kind)
 export function withKind(chart: Chart, change: KindChange, house: House, source: Source): Chart | Refusal<Wrong> {
   const { spec } = chart,
     { plot } = spec,
@@ -91,6 +93,7 @@ export function withKind(chart: Chart, change: KindChange, house: House, source:
       [
         ...(lines ?? []).flatMap((l) => lostPieces(l, drawn)),
         ...(plot.kind === 'blocks' && carriesMore(plot.shell) ? ['newer content from Office'] : []),
+        ...(spec.table !== undefined && lacksTable(change.kind) ? ['The table of its data'] : []),
       ],
       change.mayLose,
     )
@@ -117,7 +120,10 @@ export function withKind(chart: Chart, change: KindChange, house: House, source:
       source: spec.finance === undefined || spec.finance.kind === 'growth' ? spec.source : source,
     }
   const block = blockKindOf(change.kind)
-  if (block !== undefined) return settled(asBlocks(common, block, plot.rows, next, house.size - 1))
+  if (block !== undefined) {
+    const blocks = asBlocks(common, block, plot.rows, next, house.size - 1)
+    return numbersFault(blocks) ?? settled(blocks)
+  }
   if (to === undefined) {
     const shownLabels =
       next[0].labels?.shows.length === undefined || next[0].labels.shows.length === 0

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { rankedCategories } from '../../charts/pareto.ts'
 import { defineEdit, isRefusal } from '@office/core'
+import { numbersFault } from '../../charts/block-rules.ts'
 import { withData } from '../../charts/change-data.ts'
 import { stockData } from '../../charts/stock.ts'
 import { chartReasons } from '../../charts/chart.ts'
@@ -34,9 +35,11 @@ export const setChartData = defineEdit<HasCharts, WritesCharts>()({
     const data = pareto === undefined ? keyed : rankedCategories(keyed, pareto)
     if (isRefusal(data)) return data
     const next = withData(original, data, found.house, found.source)
-    return isRefusal(next)
-      ? next
-      : chartStep(found, next, [...oldLinks(file, found.at), ...newLinks(links)], 'all_numbers')
+    if (isRefusal(next)) return next
+    return (
+      numbersFault(next.spec) ??
+      chartStep(found, next, [...oldLinks(file, found.at), ...newLinks(links)], 'all_numbers')
+    )
   },
   example: {
     chart: 'Slide 1/Chart 1',
