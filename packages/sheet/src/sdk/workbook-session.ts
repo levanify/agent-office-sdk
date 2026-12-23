@@ -22,7 +22,7 @@ import {
   type RawEdit,
   type Refusal,
 } from '@office/core'
-import { linkStatus, type LinkStatus, type FontBook, type Pages } from '@office/draw'
+import { foreignFile, linkStatus, type LinkStatus, type FontBook, type Pages } from '@office/draw'
 import { scenariosOn, type ScenarioInfo } from '../model/scenario-status.ts'
 import { pivotsOn, type PivotInfo } from '../model/pivot-status.ts'
 import type { CellValue } from '../changing/inputs.ts'
@@ -243,7 +243,7 @@ export class WorkbookFactory<Edit extends RawEdit> {
     host: WorkbookHost,
     settings?: DelimitedInput,
   ): WorkbookSession<Edit> | Refusal {
-    const read = arrive(bytes, name, settings)
+    const read = foreignFile(() => arrive(bytes, name, settings))
     return isRefusal(read) ? read : new WorkbookSession(this.#engine, read.snapshot, host, read.notes)
   }
   async importEncrypted<Key>(

@@ -185,6 +185,14 @@ export const commands = {
         'Clear cells',
       ),
   },
+  cleanSpaces: {
+    says: 'Clean up spaces',
+    run: (v: SheetView) =>
+      v.edit(
+        addressesOf(v).map((range) => clearCells(range, 'spaces')),
+        'Clean up spaces',
+      ),
+  },
   clearFormats: {
     says: 'Clear formats',
     run: (v: SheetView) =>

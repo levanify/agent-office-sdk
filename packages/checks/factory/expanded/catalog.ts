@@ -216,6 +216,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'rooms-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'binary-book-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'saved-forms-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'document-presence-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
@@ -268,6 +269,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'rooms-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'binary-book-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'saved-forms-wording-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'document-presence-wording-revisions.json'))),
     ],
   )
   const errors = drift(

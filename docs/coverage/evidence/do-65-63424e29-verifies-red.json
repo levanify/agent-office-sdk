@@ -1,0 +1,11 @@
+{
+  "id": "DO-65",
+  "kind": "red",
+  "build": "63424e297e67a872abcba069e3e5389e68187999",
+  "run": "Bun 1.5.0 isolated JUnit do65-files-red",
+  "fixture": "Look for the protected file entry on the public Word document API",
+  "expected": "openProtected",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"openProtected\"\nReceived: [ \"create\", \"open\", \"importOffice\" ]\n\n      at packages/doc/src/layout/protected-files.test.ts:82:34\n",
+  "file": "packages/doc/src/layout/protected-files.test.ts",
+  "title": "F04 returns protected bytes only after they restore the captured revision [cap:DO-65]"
+}

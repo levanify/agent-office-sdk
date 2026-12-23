@@ -25,12 +25,13 @@ const print = (...parts: readonly unknown[]): string =>
     .digest('hex')
     .slice(0, 24)
 const read = {
-  spreadsheet: (book: WorkbookReader) =>
+  spreadsheet: (book: WorkbookReader, historyDisplay?: Display) =>
     print(
       book.sheets.map((s) =>
         whats.map((what) => {
           const part = readSheet(book, {
             ...asked,
+            historyDisplay,
             what,
             place: what === 'content' ? `'${s.name.replaceAll("'", "''")}'!A1:AZ400` : undefined,
           })
@@ -114,7 +115,7 @@ export function historiesNow(): Histories {
 }
 const JsonSafe = z.unknown().transform((value) => Histories.parse(JSON.parse(JSON.stringify(value))))
 export const historyProblems = (was: Histories, display?: Display): readonly string[] => [
-  ...problems(players.spreadsheet, was.spreadsheet),
+  ...problems(players.spreadsheet, was.spreadsheet, display),
   ...problems(players.deck, was.deck, display),
   ...problems(players.document, was.document, display),
 ]

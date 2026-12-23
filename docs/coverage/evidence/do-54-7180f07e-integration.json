@@ -1,0 +1,14 @@
+{
+  "id": "DO-54",
+  "build": "7180f07e1695f7cb870dcaf531ab6bcc1197db49",
+  "kind": "integration",
+  "fixture": "Three dropdowns in a shared document, two bound together, with an agent, viewer and another organization",
+  "run": "Bun 1.5.0 isolated DO-54 7180f07e1695f7cb",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Refuse management by an agent, inspect access, fill paired fields, refuse fixed content and invalid or stale values, retry, undo, hide choices from viewers, refuse copies and resume editing after the owner stops protection.",
+  "expected": "54 matched",
+  "actual": "54 matched",
+  "path": "docs/coverage/evidence/do-54-7180f07e-observations.json",
+  "digest": "0d97b0bee8c06fb11c9bb3ee3994069e4ee015592624b52ed46a8e788867d63a"
+}
