@@ -179,7 +179,9 @@ export function readOds(
       layout = new OdsLayout(sheet, lines, room)
     layout.columns(columns)
     let row = 1
-    if (childrenOf(table, 'table:named-expressions').length > 0) notes.add('Sheet-local names were omitted.')
+    const own = childrenOf(table, 'table:named-expressions').flatMap(elementsOf),
+      reachable = names.difference(new Set(own.map((name) => name.attributes['table:name']?.toLowerCase())))
+    if (own.length > 0) notes.add('Sheet-local names were omitted.')
     for (const { line, hidden } of rows(table)) {
       const height = count(line.attributes['table:number-rows-repeated'], mostRows - row + 1)
       const run = { from: row, to: row + height - 1, line: line.attributes['table:style-name'], hidden }
@@ -206,7 +208,7 @@ export function readOds(
           const formula =
             expression === undefined || spans === 'many'
               ? undefined
-              : fromOpenFormula(expression, { book, sheet, row, column }, names, spans === 'one')
+              : fromOpenFormula(expression, { book, sheet, row, column }, reachable, spans === 'one')
           if (expression !== undefined && formula === undefined) {
             if (value === null) badOds('An unsupported formula has no cached value')
             notes.add('Unsupported formulas were converted to cached values and will not update.')
