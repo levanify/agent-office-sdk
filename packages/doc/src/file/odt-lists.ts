@@ -7,7 +7,8 @@ import { length, runProperties } from './odt-looks.ts'
 import type { OdtStyles } from './odt-styles.ts'
 import { badOdt } from './odt-package.ts'
 
-const step = 18
+const step = 18,
+  mostLists = 30_000
 const formats: ReadonlyMap<string, string> = new Map([
   ['1', 'decimal'],
   ['a', 'lowerLetter'],
@@ -43,6 +44,7 @@ export class OdtLists {
   readonly #abstracts: Element[] = []
   readonly #numbers: Element[] = []
   readonly #outline: Element | undefined
+  readonly #numbersHeading: readonly boolean[]
   #outlineUse: ListUse | undefined
   constructor(root: Element | undefined, styles: OdtStyles, note: (text: string) => void) {
     const common = child(root, 'office:styles')
@@ -50,6 +52,11 @@ export class OdtLists {
     this.#note = note
     this.#common = new Map(childrenOf(common, 'text:list-style').map((e) => [e.attributes['style:name'] ?? '', e]))
     this.#outline = child(common, 'text:outline-style')
+    const levels = this.#outline === undefined ? [] : elementsOf(this.#outline)
+    this.#numbersHeading = Array.from({ length: 9 }, (_, level) => {
+      const own = levels.find((e) => e.attributes['text:level'] === String(level + 1))
+      return (own?.attributes['style:num-format'] ?? '') !== ''
+    })
   }
   use(name: string, own: ReadonlyMap<string, Element>, scope: string): ListUse {
     const automatic = own.get(name),
@@ -64,10 +71,7 @@ export class OdtLists {
     return this.#defined.get(use.style)?.levels.get(level)?.left ?? step * (level + 1)
   }
   heading(level: number): string | undefined {
-    const own = elementsOf(this.#outline ?? element('none')).find(
-      (e) => e.attributes['text:level'] === String(level + 1),
-    )
-    if (own === undefined || (own.attributes['style:num-format'] ?? '') === '') return undefined
+    if (!this.#numbersHeading[level]) return undefined
     if (this.#outlineUse === undefined) {
       this.#define('outline', this.#outline)
       this.#outlineUse = this.#number('outline', new Map())
@@ -80,6 +84,7 @@ export class OdtLists {
       : element('w:numbering', declared('w'), [...this.#abstracts, ...this.#numbers])
   }
   #number(style: string, starts: ReadonlyMap<number, number>): ListUse {
+    if (this.#numbers.length === mostLists) badOdt('Too many lists')
     const number = String(this.#numbers.length + 1)
     this.#numbers.push(listUse(number, this.#defined.get(style)?.id ?? '1', starts))
     return { number, style }

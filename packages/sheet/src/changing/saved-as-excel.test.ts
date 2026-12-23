@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { bytesOfText, OfficePackage } from '@office/ooxml'
 import { faultsIn, formulaAt, madeFile, opened, partIn, reopened, valueAt, written } from '../file/made-file.ts'
 import { openSnapshot, saveSnapshot } from '../file/snapshot.ts'
+import { formulasLeftAt, heldAsValues, withValuesAt } from '../returned/lost-link-cells.ts'
 import { everyEdit } from './every-edit.data.ts'
 import { atNine, calculated, contextOf, done, openSheet, type OpenSheet } from './on-the-rich-workbook.ts'
 import { seenText } from './seen-text.ts'
 
-const rich = calculated(), asExcel = saveSnapshot(reopened(openSnapshot(rich)))
+const rich = calculated(), asExcel = saveSnapshot(reopened(openSnapshot(rich))), withoutTheirWorkbook = ['Model!A7', 'Model!A8']
 const ask = (file: OpenSheet, edit: string, input: Readonly<Record<string, unknown>>): ReturnType<OpenSheet['request']> => file.request([{ edit, ...input }], contextOf(), atNine)
 const refusedFor = (file: OpenSheet, edit: string, input: Readonly<Record<string, unknown>>): string => { const tried = ask(file, edit, input); return 'refusal' in tried ? `${tried.refusal.refused}: ${tried.refusal.message}` : 'done' }
 
@@ -15,9 +16,11 @@ describe('a spreadsheet that was edited and saved as an Excel file', () => {
     for (const input of inputs) for (const from of [rich, asExcel]) {
       const file = openSheet(from), tried = ask(file, edit, input)
       if ('refusal' in tried) { expect(from).toBe(asExcel); continue }
-      const { bytes } = written(file.reader)
+      const { bytes, notes = [] } = written(file.reader), before = openSnapshot(from), after = openSnapshot(file.save()), held = heldAsValues(before, before, after)
+      expect(held).toHaveLength(formulasLeftAt(before, withoutTheirWorkbook, after))
+      for (const { place } of held) expect(notes.join(' ')).toContain(place)
       expect(faultsIn(bytes)).toEqual([])
-      expect(seenText(opened(bytes))).toBe(seenText(file.reader))
+      expect(seenText(opened(bytes))).toBe(seenText(withValuesAt(after, held)))
     }
   })
 })

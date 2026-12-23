@@ -11,7 +11,9 @@ import { areaOf } from './places.ts'
 const usualWidth = 8.43,
   wholeSheet = 1_000,
   mostLines = 100_000,
-  mostMerges = 200_000
+  mostMerges = 200_000,
+  mostSizes = 2_000_000,
+  mostMergedColumns = 4_000_000
 const lineOf = (size: number | undefined, hidden: boolean): LineSize =>
   LineSize.parse({
     ...(size === undefined ? {} : { size: Amount.parse(size) }),
@@ -19,6 +21,18 @@ const lineOf = (size: number | undefined, hidden: boolean): LineSize =>
     level: Amount.parse(0),
     folded: false,
   })
+export class OdsRoom {
+  #sizes = mostSizes
+  #merged = mostMergedColumns
+  sizes(count: number): void {
+    this.#sizes -= count
+    if (this.#sizes < 0) badOds('Too many row heights and column widths')
+  }
+  merged(columns: number): void {
+    this.#merged -= columns
+    if (this.#merged < 0) badOds('The merged cells cover too many columns')
+  }
+}
 export interface SizedRun {
   readonly from: number
   readonly to: number
@@ -28,12 +42,14 @@ export interface SizedRun {
 export class OdsLayout {
   readonly #sheet: Sheet
   readonly #lines: ReadLines
+  readonly #room: OdsRoom
   readonly #merges: Box[] = []
   #hides = false
   readonly #takenTo = new Map<number, number>()
-  constructor(sheet: Sheet, lines: ReadLines) {
+  constructor(sheet: Sheet, lines: ReadLines, room: OdsRoom) {
     this.#sheet = sheet
     this.#lines = lines
+    this.#room = room
   }
   get hides(): boolean {
     return this.#hides
@@ -50,14 +66,17 @@ export class OdsLayout {
     if (rest !== undefined) this.#sheet.putPart('standardWidth', Amount.parse(standard))
     this.#hides ||= sized.some((run) => run.hidden)
     for (const { from, to, size, hidden } of sized)
-      if (hidden || (size !== undefined && size !== standard))
+      if (hidden || (size !== undefined && size !== standard)) {
+        this.#room.sizes(to - from + 1)
         for (let at = from; at <= to; at++) this.#sheet.putColumnSize(columnKey(at), lineOf(size, hidden))
+      }
   }
   row({ from, to, line, hidden }: SizedRun): 'kept' | 'shown' {
     const size = this.#lines.sizeOf('row', line)
     this.#hides ||= hidden
     if (size === undefined && !hidden) return 'kept'
     if (to - from >= mostLines) return hidden ? 'shown' : 'kept'
+    this.#room.sizes(to - from + 1)
     for (let at = from; at <= to; at++) this.#sheet.putRowSize(rowKey(at), lineOf(size, hidden))
     return 'kept'
   }
@@ -66,6 +85,7 @@ export class OdsLayout {
       down = spanned(attributes['table:number-rows-spanned'], mostRows - row + 1)
     if (name !== 'table:table-cell' || across * down === 1) return
     if (this.#merges.length === mostMerges) badOds('Too many merged cells')
+    this.#room.merged(across)
     for (let at = column; at < column + across; at++) {
       if ((this.#takenTo.get(at) ?? 0) >= row) badOds('Merged cells overlap')
       this.#takenTo.set(at, row + down - 1)
