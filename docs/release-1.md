@@ -1,6 +1,6 @@
 # Version 1: what is in it
 
-**This is a draft. Version 1 is not released.** It will be released as a beta. There is no version number, tag or date for it yet. The facts come from the code, the tests and [status.md](status.md) as they stood on 23 December 2026. Other work on Sheets, Documents and Decks was still going on that day. Check every line again before a release.
+This page describes the first beta, `v0.1.0-beta.1` of 24 December 2026. The files say `0.1.0`. The facts come from the code and the tests as they stood on 23 December 2026. The [release notes](release-notes.md) say how to install it.
 
 **Beta.** Spreadsheets, documents and slide decks work and are tested here, but not every feature has been compared with Microsoft Office. Keep the original of every file that matters.
 
@@ -24,15 +24,16 @@ PDF export of a sheet, document or deck is part of version 1 and is not a previe
 
 | Part | Works here |
 | --- | --- |
-| Cells | Typing, filling, sorting, filtering, finding and replacing, merging, splitting text, limits on input, notes and comments |
+| Cells | Typing, filling, sorting, filtering also by a typed date, finding and replacing, merging, splitting text, limits on input, tick boxes in cells, notes and comments |
 | Look | Fonts, fills, borders, number formats, conditional formats, groups, frozen panes, page setup |
-| Formulas | 483 functions, array formulas, named functions, circular references when the file turns them on, goal seek, scenarios and sensitivity tables |
+| Formulas | 483 functions, array formulas, named functions, circular references when the file turns them on, goal seek, scenarios and sensitivity tables. The View menu shows formulas in place of results |
+| Reports | A form that is built from the names in the workbook. It changes 1 to 64 inputs, shows the new results first and then writes them as one change with one undo. It keeps no recipes and has no schedule |
 | Data | Tables, pivot tables with slicers and drill-down, links to other workbooks |
 | Drawings | Charts, sparklines, shapes, and pictures over the cells or inside one |
 | Protection | Protected sheets and workbooks, and rules for ranges |
-| Files | Opens XLSX, XLSM, XLTX, XLSB, XLS, ODS, CSV and TSV. Saves as an Excel file, XLSB, XLS, ODS, CSV, TSV and PDF. A copy in another format can lose things, and the download says what |
+| Files | Opens XLSX, XLSM, XLTX, XLSB, XLS, ODS, CSV and TSV. Saves as an Excel file, XLSB, XLS, ODS, CSV, TSV and PDF. Hidden rows, columns and sheets stay hidden in ODS. A copy in another format can lose things, and the download says what |
 
-A workbook, document or deck with a password can be opened and saved by an app that uses the SDK directly. The app asks for the password itself. Our server and agents cannot do this.
+**Passwords.** A person can upload a workbook, document or deck that is locked with a password, and download an Excel, Word or PowerPoint file with one. The app asks for the password. An agent cannot give one, and passes on the address of the page where the person types it. After the upload the file on the server is no longer locked. Apps that use the SDK directly can open and save such files too.
 
 ## Documents
 
@@ -42,7 +43,7 @@ A workbook, document or deck with a password can be opened and saved by an app t
 | Pages | Sections, columns of the same or different widths, headers, footers, page and line numbers, page breaks, watermarks |
 | Tables and pictures | Tables with merged and nested cells, pictures, drawings, diagrams, charts, and a table that stays linked to a spreadsheet |
 | References | Table of contents, bookmarks, captions, cross-references, footnotes, endnotes, sources and a subject index |
-| Review | Comments. Tracked changes in a file can be accepted or rejected, and simple text changes can be suggested as tracked changes |
+| Review | Comments. Tracked changes in a file can be accepted or rejected, and simple text changes can be suggested as tracked changes. Two separate documents can be compared, and the result is a new document with the differences as tracked changes |
 | Reuse | Templates with named slots, a Word file for each of up to 500 recipients in one ZIP, reusable parts, Word fields, and forms in which only some fields can be filled |
 | Files | Opens DOCX, DOCM, DOTX, DOTM, DOC and ODT. Saves as a Word file, DOC, ODT, RTF, HTML and PDF. A PDF can hold only chosen pages. A copy in another format can lose things, and the download says what |
 
@@ -54,6 +55,7 @@ A workbook, document or deck with a password can be opened and saved by an app t
 | Objects | Text, shapes, freehand lines, tables, pictures, diagrams, charts and bridges, embedded Word, Excel and PowerPoint files, grouping and aligning |
 | Movement | Transitions, builds, motion paths and morph |
 | Sound and video | Adding and trimming clips, and recording narration after the person agrees |
+| Movies | Saving a deck as an MP4 file of up to 30 minutes, with its transitions, builds and automatic sound. The browser makes it, an agent cannot. Tried in Chrome only |
 | Presenting | Presenter and audience windows, speaker notes, pointer and ink |
 | Accessibility | Descriptions of objects, and an order in which a screen reader reads them |
 | Files | Opens PPTX, POTX, PPSX, PPTM, POTM, PPSM and [old PPT files](#old-powerpoint-files). Saves as a PowerPoint file, PDF and pictures. A PDF can jump between slides. Handouts and speaker pages can be printed to PDF, and speaker pages keep the look of the deck's own notes |
@@ -85,43 +87,42 @@ Preview means you can use it now, but it may change without our compatibility pr
 
 The previews are marked in the workspace, in what agents read, in `GET /v1/description` and in the packages `@office/board`, `@office/table`, `@office/pdf` and `@office/office-addins`. A server has Boards, Contact tables and PDF editing only if its owner turns them on.
 
-## Still being built
-
-These belong to Sheets, Documents or Decks. This draft was checked against revision `a450287e2`, where we found no test that shows them. Move a line up only when its tests pass on the release candidate.
-
-- **Sheets:** removing duplicates from only the chosen columns. Here it removes the whole row, and we refuse when that would touch cells outside the choice. Excel closes up the chosen columns.
-- **Documents:** a screen that compares two documents. An app can already compare them through the SDK.
-- **Decks:** export as a film.
-
 ## Left out of version 1
 
-- **Macros.** They stay in the file and never run. A workbook with macros cannot have rows, columns or sheets added or removed.
+- **Running macros.** They stay in the file and never run. A workbook with buttons, form controls, embedded objects or old macro sheets cannot have rows or columns inserted or removed, and we say so when somebody tries. Macros alone do not prevent it.
+- **Removing duplicates from only the chosen columns.** Here it removes the whole row, and we refuse when that would touch cells outside the choice. Excel closes up the chosen columns.
+- **Saved report recipes and reports on a schedule.**
 - **A hosted service.** You run the server yourself.
 - **Payment.** Plans exist in the code, but no payment company is connected.
 - **Letters.** The server sends no email.
 - **Use inside other chat apps.** We have not tried it in any app but our own example.
 - **Automatic bug fixing.** The tools exist, but the drill with real agents has not been done.
-- **Packages on npm.** You build them from the source.
+- **Packages on npm.** You install them from the archives of the release or build them from the source.
 - **Sharing between organisations,** and sites.
 - **A dark look, and other languages than English** in the workspace.
 
 ## Known limits
 
-- **Office has not confirmed most of it.** Excel, Word and PowerPoint for Mac opened a few sample files. In the last customer check, 71 of the 241 original capabilities still needed a comparison with real Office, and 84 still needed the owner's review.
-- **Some files do not open.** In the last public set, 463 of 496 workbooks, 695 of 718 documents and 345 of 362 decks opened.
-- **Some results differ from Excel.** In the last broad comparison, 222 of 15,756 calls disagreed. Check important numbers.
-- **Pages can break in other places than in Word.** Page numbers in a table of contents come from our own layout.
-- **Files with a password** are refused by the server and for agents.
+- **Office has not confirmed most of it.** Excel, Word and PowerPoint for Mac 16.118 opened our test files without a repair, and what we compared in them matched. [known-gaps.md](known-gaps.md#what-real-office-has-opened-and-compared) lists the files, what was compared and what was not. Most of this ran on earlier commits of 23 December. Office for Windows was not tried.
+- **Not every proof is there.** The beta needs a test that passes for each feature. Office or speed was checked only where it matters most, and [beta-proof.json](coverage/beta-proof.json) lists the features without that and why. 14 parts, among them watched cells, the slide jump menu and reusable text blocks, are built and tested but share their record of proof with another feature. The stricter check for a release to customers has not passed.
+- **Some files do not open.** In our public test files on 20 December, 463 of 496 workbooks, 695 of 718 documents and 345 of 362 decks opened.
+- **Some results differ from Excel.** On 23 December we compared 16,601 calls of 269 functions with Excel for Mac, and 3 of them differ. This was with the character set of the Mac. With our normal setting, which is that of Windows, 59 more calls of CHAR and CODE differ. 214 functions have no call in this comparison. [known-gaps.md](known-gaps.md#where-our-numbers-differ-from-excel-on-purpose) has examples. Check important numbers.
+- **Very large workbooks cannot be changed.** The limit is about 1.5 million numbers, 240,000 simple formulas or 750,000 short texts on a server with 4 GB, and more memory does not raise it. A larger one can be downloaded as it was uploaded. [Memory and large files](guide/run-it.md#memory-and-large-files) has the rest.
+- **A file that needs too much memory or time is refused.** One that ran out of memory is tried once more at most, so that other people can go on.
+- **Pages can break in other places than in Word.** Page numbers in a table of contents come from our own layout. Where the screen shows a document without pages, a new table of contents lists only the titles.
+- **No locked presentation** has been opened in PowerPoint, and no Word file that our server locked has been opened in Word.
+- **A comparison of two documents** marks changed words, not changed formatting. Pictures, notes, headers and footers that only the first document has are left out, and its notes say so.
+- **A movie** has not been compared with one from PowerPoint. Clips and paths that wait for a click stay still in it.
 - **A workbook with formulas of an Excel add-in,** such as FactSet, can download with `#N/A` where a number may depend on an old add-in result, even where the editor still shows that number, and the list before the download names each of these cells.
-- **A formula that reads another workbook** is left out of a download, and the download says so.
+- **A formula that reads another workbook** stays in an Excel copy only while the file has its link to that workbook and the number is up to date. Otherwise the last number or `#N/A` stands in its place, and the download names the cell.
 - **Track Changes** does not mark what you type here, even when it is switched on in the Word file. We say so in the editor and with the download. Use "Suggest a change" for a change that a reviewer should see marked.
-- **Text boxes** in an uploaded document cannot be edited.
+- **Text boxes** in an uploaded document can be edited only when they are plain and all their text has the same look. The others stay as they are.
 - **Chinese, Japanese and Korean text** is kept, but we bring no font for it.
 - **Sheets that run from right to left** are drawn from left to right.
 - **Page breaks of a sheet** are only shown in the editor, and set through the SDK or an agent. The View menu shows the breaks and print areas that were set, not where a full page ends by itself.
 - **Some sheet commands say nothing when there is nothing to do:** ungrouping without a group, freezing at A1, cleaning up spaces, and changing the `$` in references.
 - **Hidden slides and rows are not secret.** Viewers can receive or find them.
 - **Not tried:** Windows, Safari, Firefox, touch, screen readers and real internet traffic.
-- **Speed** missed its own targets in some runs. [status.md](status.md#where-it-does-not-reach-its-own-limits) has the numbers. Large private models of ours open in 2 to 10 seconds in the engine, measured once each, without the server and the browser.
+- **Speed** missed its own targets in some runs. [status.md](status.md#where-it-does-not-reach-its-own-limits) has the numbers.
 
 Keep the original of every file you upload.
