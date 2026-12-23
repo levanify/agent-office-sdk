@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-SET-MEDIA",
+  "kind": "integration",
+  "build": "d3c0dde419ccdd49f86d762162fea0c0116e4103",
+  "run": "Bun test run of media-clients.test.ts, movie-clients.test.ts, narration-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/media-clients.test.ts, packages/checks/src/server/movie-clients.test.ts, packages/checks/src/server/narration-clients.test.ts",
+  "scope": "99 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "297 matched",
+  "actual": "297 matched",
+  "path": "docs/coverage/evidence/cmd-deck-set-media-d3c0dde4-integration-results.json",
+  "digest": "20c31928593d65a49cc4d934acfe501c08bdc725bc0b1e75f045b3381a6efa34"
+}

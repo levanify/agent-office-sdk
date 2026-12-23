@@ -1,0 +1,14 @@
+{
+  "id": "SL-45",
+  "kind": "integration",
+  "build": "d3c0dde419ccdd49f86d762162fea0c0116e4103",
+  "run": "Bun test run of narration-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/narration-clients.test.ts",
+  "scope": "33 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "99 matched",
+  "actual": "99 matched",
+  "path": "docs/coverage/evidence/sl-45-d3c0dde4-integration-results.json",
+  "digest": "6136258ba12565c19d09b0dde8bd6b7a1080697c25f0d8eef872e9b2d1ba535b"
+}

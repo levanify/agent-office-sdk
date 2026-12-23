@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE",
+  "kind": "integration",
+  "build": "d3c0dde419ccdd49f86d762162fea0c0116e4103",
+  "run": "Bun test run of publication-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/publication-clients.test.ts",
+  "scope": "22 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "66 matched",
+  "actual": "66 matched",
+  "path": "docs/coverage/evidence/cmd-document-set-bibliography-source-d3c0dde4-integration-results.json",
+  "digest": "da6e19c8e2217a87b83dc7a8431d13fd67ef0c32b8a5289be450921f4729bb74"
+}

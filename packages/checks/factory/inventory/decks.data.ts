@@ -124,7 +124,7 @@ export const decks: readonly Entry[] = [
     id: 'SL-65',
     name: 'Movie render',
     edits: [],
-    without: { saved: 'makes a copy', undone: 'makes a copy', refused: 'open' },
+    without: { saved: 'makes a copy', undone: 'makes a copy' },
   },
   { id: 'SL-66', name: 'Alt text and reading sequence', edits: [], without: { undone: 'open', refused: 'open' } },
 ]

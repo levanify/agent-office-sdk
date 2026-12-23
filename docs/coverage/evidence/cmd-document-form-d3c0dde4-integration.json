@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-FORM",
+  "kind": "integration",
+  "build": "d3c0dde419ccdd49f86d762162fea0c0116e4103",
+  "run": "Bun test run of form-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/form-clients.test.ts",
+  "scope": "18 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "54 matched",
+  "actual": "54 matched",
+  "path": "docs/coverage/evidence/cmd-document-form-d3c0dde4-integration-results.json",
+  "digest": "dd862eb9734fae37eb04a5d6ba1850cff74320f59552feabf53576831e49a60f"
+}
