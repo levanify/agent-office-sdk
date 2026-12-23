@@ -1,0 +1,110 @@
+import { expect, it } from 'vitest'
+import { z } from 'zod'
+import { idIn, listIn } from '../server/test-office.ts'
+import { until } from './hands.ts'
+import { Site } from './site.ts'
+
+it('D13 D06 changes the object that is chosen now after a panel was opened for another object [cap:SL-52] [cap:SL-37]', async () => {
+  const site = await Site.open()
+  try {
+    const { boss, shared } = await site.found()
+    const id = idIn(await boss.do('create', { type: 'deck', title: 'Chosen now', in: shared }))
+    const box = (slide: string, name: string, x: number) => ({
+      edit: 'addShape',
+      slide,
+      kind: 'rect',
+      name,
+      position: { x, y: 60, width: 160, height: 90 },
+    })
+    await boss.edit(id, [
+      { edit: 'addSlide', layout: 'Blank', where: 'end' },
+      { edit: 'addSlide', layout: 'Blank', where: 'end' },
+      box('Slide 1', 'One', 40),
+      box('Slide 1', 'Two', 400),
+      box('Slide 2', 'Three', 40),
+    ])
+    const comments = async () =>
+      listIn(await boss.do('fetch', { id, what: 'comments' }), 'comments', z.object({ place: z.string() })).map(
+        (c) => c.place,
+      )
+    const { page } = await site.as(boss, '/files/' + id, { width: 1440, height: 900 })
+    const strip = page.getByRole('listbox', { name: 'Slides' })
+    const canvas = page.locator('.ao-slide-scroll').first()
+    const chooseOn = async (slide: string, tabs: number) => {
+      await strip.getByRole('option', { name: slide, exact: true }).click({ timeout: 12_000 })
+      await canvas.click()
+      for (let i = 0; i < tabs; i++) await page.keyboard.press('Tab')
+    }
+    const comment = async (on: string, text: string) => {
+      await page.getByText('Comment on ' + on, { exact: true }).waitFor({ timeout: 8_000 })
+      await page.getByRole('textbox', { name: 'Write a comment', exact: true }).fill(text)
+      await page.getByRole('button', { name: 'Comment', exact: true }).last().click()
+    }
+    await chooseOn('Slide 1', 1)
+    await page.keyboard.press('ControlOrMeta+Alt+m')
+    await comment('One', 'First')
+    await until(comments, ['Slide 1/One'], 12)
+    await chooseOn('Slide 1', 2)
+    await comment('Two', 'Second')
+    await until(async () => (await comments()).toSorted(), ['Slide 1/One', 'Slide 1/Two'], 12)
+  } finally {
+    await site.close()
+  }
+}, 120_000)
+it('D06 D04 changes the object on the slide that is shown now after a panel was opened on another slide [cap:SL-37] [cap:SL-27]', async () => {
+  const site = await Site.open()
+  try {
+    const { boss, shared } = await site.found()
+    const id = idIn(await boss.do('create', { type: 'deck', title: 'Shown now', in: shared }))
+    const box = (slide: string, name: string) => ({
+      edit: 'addShape',
+      slide,
+      kind: 'rect',
+      name,
+      position: { x: 40, y: 60, width: 160, height: 90 },
+    })
+    await boss.edit(id, [
+      { edit: 'addSlide', layout: 'Blank', where: 'end' },
+      { edit: 'addSlide', layout: 'Blank', where: 'end' },
+      box('Slide 1', 'One'),
+      box('Slide 2', 'Three'),
+    ])
+    const content = async (place: string) => JSON.stringify(await boss.read(id, { place }))
+    const vertices = async (place: string) => {
+      const found = listIn(
+        await boss.do('fetch', { id, what: 'object', place }),
+        'objects',
+        z.object({ shapePath: z.object({ contours: z.array(z.object({ vertices: z.array(z.unknown()) })) }) }),
+      )
+      return found[0]?.shapePath.contours[0]?.vertices.length
+    }
+    const { page } = await site.as(boss, '/files/' + id, { width: 1440, height: 900 })
+    const strip = page.getByRole('listbox', { name: 'Slides' })
+    const choose = async (slide: string) => {
+      await strip.getByRole('option', { name: slide, exact: true }).click({ timeout: 12_000 })
+      await page.locator('.ao-slide-scroll').first().click()
+      await page.keyboard.press('Tab')
+    }
+    await choose('Slide 1')
+    await page
+      .getByRole('button', { name: /^Format \(/ })
+      .first()
+      .click()
+    const action = page.getByRole('combobox', { name: 'On click', exact: true })
+    await action.waitFor({ timeout: 8_000 })
+    await choose('Slide 2')
+    await action.waitFor({ timeout: 8_000 })
+    await action.selectOption({ label: 'Return to previous slide' })
+    await until(
+      async () =>
+        [await content('Slide 1/One'), await content('Slide 2/Three')].map((s) => s.includes('"return":true')),
+      [false, true],
+      12,
+    )
+    await page.getByRole('button', { name: 'Insert vertex', exact: true }).click()
+    await until(async () => [await vertices('Slide 1/One'), await vertices('Slide 2/Three')], [4, 5], 12)
+    expect(await content('Slide 1/One')).not.toContain('"return":true')
+  } finally {
+    await site.close()
+  }
+}, 120_000)
