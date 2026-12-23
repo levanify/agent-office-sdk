@@ -216,7 +216,7 @@ export const analysisCharts: readonly Specimen[] = [
     program: 'PowerPoint',
     make: () =>
       deck(
-        [{ edit: 'addSlide', layout: 'Title Only', title: 'Results' }],
+        [{ edit: 'addSlide', where: 'end', layout: 'Title Only', title: 'Results' }],
         [
           {
             edit: 'addChart',

@@ -30,7 +30,7 @@ const numbered = [
       content: [{ paragraph: [{ text: 'Leaf ' }, { field: 'page' }, { text: ' of ' }, { field: 'pages' }] }],
     },
   ],
-  [{ edit: 'insertContents', where: { before: 'Opening' }, label: 'Table' }],
+  [{ edit: 'insertContents', where: { before: 'Opening' }, label: 'Table', from: 1, to: 3, title: 'Contents' }],
 ] satisfies readonly (readonly DocumentEdit[])[]
 const pagesTold = {
   file: { fields: 'PAGEREF PAGEREF SEQ TOC' },
@@ -105,7 +105,7 @@ export const featureDocuments: readonly Specimen[] = [
         },
       ],
       [{ edit: 'insertBreak', kind: 'page', where: { before: 'paragraph 3' } }],
-      [{ edit: 'insertContents', where: 'start', to: 2 }],
+      [{ edit: 'insertContents', where: 'start', from: 1, to: 2, title: 'Contents' }],
     ],
     file: {
       'paragraph 6 text': 'Second year',

@@ -13,6 +13,8 @@ on run argv
       set mySheet to worksheet 1 of myBook
       set display alerts to false
       try
+        set end of allFacts to my said("sheet is protected", protect contents of mySheet)
+        set end of allFacts to my said("workbook is protected", protect structure of myBook)
         set lockedCell to range lockedSpot of mySheet
         set openCell to range openSpot of mySheet
         try
@@ -32,17 +34,6 @@ on run argv
           make new worksheet at end of myBook
         end try
         set end of allFacts to my said("workbook takes a new sheet", (count of worksheets of myBook) > sheetCount)
-        set mySheet to worksheet 1 of myBook
-        if (count of argv) > 6 then
-          try
-            unprotect mySheet password ((item 7 of argv) & "?")
-          end try
-          set end of allFacts to my said("protected after a wrong password", protect contents of mySheet)
-          try
-            unprotect mySheet password (item 7 of argv)
-          end try
-          set end of allFacts to my said("protected after the password", protect contents of mySheet)
-        end if
         set display alerts to true
       on error whatWrong
         set display alerts to true

@@ -56,22 +56,21 @@ const guarded = {
   'locked cell takes a value': false,
   'open cell takes a value': true,
   'locked cell takes a format': true,
-  'protected after a wrong password': true,
-  'protected after the password': false,
+  'sheet is protected': true,
 }
 
-it('M04 hands Excel the cells and the password of a protected sheet, and accepts the right answers', async () => {
-  expect(await mismatches(named('protected'), guarded)).toEqual({ given: ['A2', 'B2', 'harbour'], wrong: [] })
+it('M04 hands Excel the cells of a protected sheet but not its password, and accepts the right answers', async () => {
+  expect(await mismatches(named('protected'), guarded)).toEqual({ given: ['A2', 'B2'], wrong: [] })
 })
-it('M04 shows a protected sheet that takes a value in a locked cell or opens with a wrong password', async () => {
+it('M04 shows a protected sheet that takes a value in a locked cell or is not protected at all', async () => {
   const { wrong } = await mismatches(named('protected'), {
     ...guarded,
     'locked cell takes a value': true,
-    'protected after a wrong password': false,
+    'sheet is protected': false,
   })
   expect(wrong).toEqual([
     ['locked cell takes a value · on screen in Office', true],
-    ['protected after a wrong password · on screen in Office', false],
+    ['sheet is protected · on screen in Office', false],
   ])
 })
 it('M04 shows a locked workbook for which Excel answered nothing about a new sheet', async () => {
@@ -79,6 +78,8 @@ it('M04 shows a locked workbook for which Excel answered nothing about a new she
     'locked cell takes a value': false,
     'open cell takes a value': true,
     'locked cell takes a format': false,
+    'sheet is protected': true,
+    'workbook is protected': true,
   })
   expect(given).toEqual(['B2', 'B1'])
   expect(wrong).toEqual([['workbook takes a new sheet · on screen in Office', '(not there)']])

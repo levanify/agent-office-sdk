@@ -1,16 +1,20 @@
+import type { DocumentEdit } from '@office/doc'
 import type { Specimen } from '../specimen.ts'
 import { add, one } from './written-documents.ts'
 
-const edge = (kind: 'header' | 'footer', section: string, pages: 'first' | 'even' | 'others', text: string) =>
-  ({ edit: 'setHeaderFooter', section, kind, pages, content: [{ paragraph: text }] }) as const
-const foot = (section: string) =>
-  ({
-    edit: 'setHeaderFooter',
-    section,
-    kind: 'footer',
-    pages: 'all',
-    content: [{ paragraph: [{ text: 'Leaf ' }, { field: 'page' }, { text: ' of ' }, { field: 'pages' }] }],
-  }) as const
+const edge = (
+  kind: 'header' | 'footer',
+  section: string,
+  pages: 'first' | 'even' | 'others',
+  text: string,
+): DocumentEdit => ({ edit: 'setHeaderFooter', section, kind, pages, content: [{ paragraph: text }] })
+const foot = (section: string): DocumentEdit => ({
+  edit: 'setHeaderFooter',
+  section,
+  kind: 'footer',
+  pages: 'all',
+  content: [{ paragraph: [{ text: 'Leaf ' }, { field: 'page' }, { text: ' of ' }, { field: 'pages' }] }],
+})
 export const numberingDocuments: readonly Specimen[] = [
   one({
     name: 'numbered-sections',
@@ -51,7 +55,7 @@ export const numberingDocuments: readonly Specimen[] = [
         edge('header', 'section 2', 'even', 'Even head'),
         edge('header', 'section 2', 'others', 'Odd head'),
       ],
-      [{ edit: 'insertContents', where: 'start', from: 1, to: 1 }],
+      [{ edit: 'insertContents', where: 'start', from: 1, to: 1, title: 'Contents' }],
     ],
     file: { sections: 3 },
     live: { pages: 6 },
