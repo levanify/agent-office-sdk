@@ -54,6 +54,7 @@ export const sheetActions = {
   clear: ['clearCells'],
   clearFormats: ['clearCells'],
   clearAll: ['clearCells'],
+  cleanSpaces: ['clearCells'],
   fillDown: ['fillCells'],
   fillRight: ['fillCells'],
   selectAll: ['screen.selection'],

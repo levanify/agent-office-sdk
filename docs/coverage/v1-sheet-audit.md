@@ -1,0 +1,38 @@
+# Version 1 Sheets audit
+
+Read on 23 December 2026 at `ad7b0a40f`. It asks one question of each feature: does it already work without a test that says so, or is something missing? The answers come from reading the edits, the editor and the readers, and from running each acceptance scenario against the public workbook session. SH-24 and SH-25 belong to the personal-views branch and are left out.
+
+## What the features share
+
+- Every feature here is an edit. HTTP, MCP, the installed client and the editor all send the same command through one path, so roles, isolation between organisations, stale revisions, simultaneous edits, retries, undo and redo are decided once. One lifecycle can check them all, as long as each ID sends its own command and compares its own cells.
+- SH-10 to SH-13 share the cell style. SH-29 and SH-30 share the table. SH-31, SH-42 and SH-43 share the calculator and have no command of their own: a client writes a formula with `setCells` and finds the function in the formula catalogue.
+- No editor test touched these features through a claim. Several unlinked cases in `files-in-our-app.test.ts` do use them: duplicate rows, text splitting, shapes, a picture and a styled phrase.
+
+## Per feature
+
+| ID | Already works | Missing |
+| --- | --- | --- |
+| SH-08 | Relative formulas, dates past a month end, months, weekdays, quarters and numbered words, by command and by the corner handle | A series that goes up or left from one cell counts forwards. 5 dragged up gives 8, 7, 6, 5 and Excel gives 2, 3, 4, 5 |
+| SH-09 | Search by value, shown text or formula, replacement with undo, the find panel | Only proof |
+| SH-10 | Part of a text styled in a linked cell keeps the other run and the link | Only proof |
+| SH-11 | Borders, fills, wrapping, alignment | Only proof |
+| SH-12 | Currency, dates, colours for negatives, local month names, refusal of a broken code | Only proof |
+| SH-13 | 0 to 180 degrees and stacked letters, on screen, on the printed page and in a fitted column | Only proof |
+| SH-14 | Floating pictures: add, replace, move, resize, delete, export | A picture inside a cell, which sorts with its row |
+| SH-15 | Four shapes, text, attached connectors that follow a moved shape | Only proof |
+| SH-26 | Preview, typed keys, first or last, undo | Keys that are formulas, and more than 10,000 rows |
+| SH-27 | Quotes, longer delimiters, collision preview, literal fields | Only proof |
+| SH-28 | `TRIM` as a formula | Cleaning cells in place |
+| SH-29 | Headings, stripes, filter, totals, growth, refusal to overlap | Only proof |
+| SH-30 | Column and row references through renames, insertions and deletions | A column of formulas made here is not carried on to a new row. Only one that came from Excel is |
+| SH-31 | Empty cells, texts, truth values and hidden rows, as in Excel | Only proof |
+| SH-42 | `PMT`, `PV`, `NPV`, `IRR`, `XIRR` with refusals to converge | Only proof |
+| SH-43 | Compound units, complex numbers, incompatible units | Only proof |
+
+## Not offered yet to people or agents
+
+`packages/server/src/contract/announced.json` holds back edits that no release has announced. `addPicture`, `addShape`, `setTextStyle` and `splitText` are among them, so a default installation carries them out and neither lists them for agents nor shows every control for them. SH-10, SH-14, SH-15 and SH-27 need the release owner to announce them. The tests here switch them on.
+
+## Outside this audit
+
+No native Excel, performance or long-run checks were made. The private workbooks in `test-files/` were not used for the audit.

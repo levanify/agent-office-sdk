@@ -8,6 +8,7 @@ import { CellLooks } from './cell-looks.ts'
 import { drawnObject } from './drawings.ts'
 import { DrawnObjects } from './drawn-objects.ts'
 import { RowPictures } from './row-pictures.ts'
+import { CellMedia } from './cell-media.ts'
 import { CellPictures } from './cell-pictures.ts'
 import { PictureLooks } from './picture-looks.ts'
 import { Dress } from './dress.ts'
@@ -37,7 +38,7 @@ export class SheetMetrics {
     this.looks = new CellLooks(book, sheet, fonts)
     this.#answers = new FormulaAnswers(book)
     this.dress = new Dress(book, sheet, this.looks, ask ?? this.#answers.ask)
-    this.pictures = new CellPictures(this.looks, () => ({ zeros: sheet.parts.view.zeros }))
+    this.pictures = new CellPictures(this.looks, new CellMedia(book), () => ({ zeros: sheet.parts.view.zeros }))
     this.digit = this.looks.digitOf(book.style(0).font)
     this.#columns = this.#measureColumns()
     this.#merges = new Merges(sheet)

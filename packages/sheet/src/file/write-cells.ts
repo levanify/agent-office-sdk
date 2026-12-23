@@ -1,6 +1,6 @@
 import { readXml, tagEnd, withAttributes, writeXml, type Element } from '@office/ooxml'
 import { columnLetters } from '../model/address.ts'
-import { shownValue, type Cell } from '../model/cell.ts'
+import { pictureIn, shownValue, type Cell, type CellPicture } from '../model/cell.ts'
 import { rowKey, type ColumnKey, type RowKey, type SheetId } from '../model/ids.ts'
 import type { LineSize } from '../model/sheet-parts.ts'
 import { sameSize } from './column-sizes.ts'
@@ -17,6 +17,7 @@ export interface CellWriting {
   readonly calculationMark: () => number
   readonly blockedMark: (row: number, column: number) => number | undefined
   readonly spillMark: () => number
+  readonly pictureMark: (picture: CellPicture) => number | undefined
   readonly leaving: (sheet: SheetId, row: number, column: number, cell: Cell) => Cell
 }
 class Pieces {
@@ -289,11 +290,14 @@ function writeOne(
   const formula = cell.formula === undefined ? undefined : formulas.written(cell.formula, row, column),
     { type, value } = valueOf(cell, writing.texts),
     style = writing.styleNumber(cell.style)
-  const displayed = shownValue(cell)
+  const displayed = shownValue(cell),
+    picture = pictureIn(cell)
   const mark =
-    typeof displayed === 'object' && displayed?.error === '#CALC!'
-      ? writing.calculationMark()
-      : errorMark(cell, row, column, writing)
+    picture !== undefined
+      ? writing.pictureMark(picture)
+      : typeof displayed === 'object' && displayed?.error === '#CALC!'
+        ? writing.calculationMark()
+        : errorMark(cell, row, column, writing)
   const head = `<c r="${ref}"${style === 0 ? '' : ` s="${style}"`}${type === undefined ? '' : ` t="${type}"`}${formula?.mark === undefined ? '' : ` cm="${formula.mark}"`}${mark === undefined ? '' : ` vm="${mark}"`}`
   const inside = `${formula === undefined ? '' : formula.text}${value === undefined ? '' : `<v>${value}</v>`}`
   return inside === '' ? `${head}/>` : `${head}>${inside}</c>`

@@ -2,6 +2,7 @@ import { placeFrom, refuse, type Refusal } from '@office/core'
 import { FormulaAnswers } from '../calculator/formula-answers.ts'
 import { loadFormula, writeFormula } from '../calculator/formula-text.ts'
 import { displayRules } from '../layout/rules.ts'
+import { acrossSaid, downSaid } from '../changing/style-input.ts'
 import { TableLooks } from '../calculator/table-looks.ts'
 import { readSpot, splitSheet } from '../model/address.ts'
 import { boxIn } from '../model/boxes.ts'
@@ -92,7 +93,7 @@ function appearance(book: WorkbookReader, sheet: SheetReader, row: number, colum
   const cell = sheet.cell(r, c),
     base = tables.dress(row, column, book.style(cell?.style ?? inheritedStyle(sheet, r, c)))
   const { matched, result } = rules.inspect(row, column, cell, base)
-  const { font, fill, borders, numberFormat } = result?.style ?? base
+  const { font, fill, borders, numberFormat, alignment } = result?.style ?? base
   const text = JSON.stringify({
     matched,
     fill: fill.pattern === 'none' ? null : (colour(fill.colour) ?? null),
@@ -104,6 +105,7 @@ function appearance(book: WorkbookReader, sheet: SheetReader, row: number, colum
     strike: font.strike,
     borders,
     numberFormat,
+    alignment: { ...alignment, across: acrossSaid(alignment.across), down: downSaid(alignment.down) },
     bar: result?.bar,
     icon: result?.icon,
     valueHidden: result?.valueHidden ?? false,
