@@ -117,3 +117,26 @@ Excel for Mac 16.118 loses digits in these calculations. We keep the mathematica
 | A fractional power of a negative number in a power series | `SERIESSUM(-4,0.5,2,2)` | 0 | #NUM! |
 
 Two characters depend on the computer: `CODE("€")` is 219 and `CHAR(128)` is Ä in Excel for Mac. Ours are 128 and €, the character set of Windows. Excel for Windows was not checked.
+
+## Word files after one small edit
+
+On 23 December 2026, `packages/checks/run/document-losses.mjs` tried 813 Word files: 812 public samples and one of ours. It made one edit at a time (new words, bold, a comment or a new paragraph), saved, opened the result again and took the edit back. It compared every part of the file that the edit had no reason to change.
+
+- **Result:** 788 files were opened and compared, with 3,414 saves and 2,626 edits taken back. One real loss was found and repaired: a change to one comment dropped the likes and exact times of all other Word comments.
+- **Refused with a reason, 23 files:** 13 are broken archives, 5 are locked with a password, and 5 are malformed or not Word files. In 11 of the opened files, Word protection stopped the edits.
+- **Differences that remain, 55 files:** each kind was looked at and is in one of the two lists below.
+- **Not compared, 2 files:** one is a Word 97 file under another name. The other, `bug65649.docx`, went past the 2 GB limit of this check.
+- **Very long documents:** `bug65649.docx` is 475 KB but holds 12.6 MB of text XML. A server with its normal limits (2,048 MB and 60 seconds for one file) opened it in 9 seconds, then changed it and made Word copies. Its file worker used up to 1,240 MB. The server itself grew from about 190 to 600 MB when the file was changed. Another person kept editing a small document, and the slowest of those edits took 1.7 seconds. A file that needs more than the limit is refused with a reason.
+
+These changes happen on purpose and do not count as a loss:
+
+- The page numbers in a table of contents are worked out again after an edit, and also after it is taken back. Headings may keep a hidden bookmark that a contents line needs.
+- Pictures, headers and footers that nothing in the document uses are left out when it is saved after an edit.
+- New words in place of the whole text of a link, a field or a word with its pronunciation replace that object too.
+- A new paragraph at the end takes the place of an empty last paragraph.
+- Two comments with the same number get different numbers, and a reply gets its own marks in the text.
+- A file in the strict form of the standard is saved in the usual form. An empty list of glossary entries is left out.
+
+What stays open:
+
+- Eight samples from a test version of Word 2013 use an old name for the records of replies. Their replies appear as separate comments, and a change to any comment saves them that way. Released versions of Word do not use this name.

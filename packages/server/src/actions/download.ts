@@ -40,8 +40,8 @@ const noSignatureHere = 'The file is digitally signed, but this copy is not',
   signatureEnded = 'The digital signature that this file came with has ended. This copy is not signed'
 const ofADraft =
   'This is a copy of a draft. If somebody changes it and uploads it, it becomes a new file, and no change of this one. To go on in Office, merge the draft first, and then download the file'
-const asUploaded =
-  'This is the file as it was uploaded, without what was changed here since. Excel and other programs show its results as they were saved'
+const asUploaded = 'This is the file as it was uploaded, without what was changed here since',
+  resultsAsSaved = 'Excel and other programs show its results as they were saved'
 const forTheAddIn =
   'This copy keeps all formulas. Refresh it in Excel with the add-in. On a computer without the add-in, a number in it can be wrong without looking wrong'
 const mostNotes = 200,
@@ -360,7 +360,7 @@ export const download = (inspections = new Shelf<Inspection>({ entries: 100, wei
         copy === 'refresh'
           ? [forTheAddIn]
           : input.format === 'original'
-            ? [asUploaded]
+            ? [opened.row.type === 'spreadsheet' ? `${asUploaded}. ${resultsAsSaved}` : asUploaded]
             : input.format === 'office' && branch !== 'main' && opened.type.cameBack !== undefined
               ? [ofADraft]
               : []
