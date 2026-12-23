@@ -1,4 +1,4 @@
-import { inflated } from '@office/ooxml'
+import { inflated, NotAnOfficeFile } from '@office/ooxml'
 import { bytesOf, recordAt, type OldRecord, damaged } from './ppt-records.ts'
 
 export interface OldPicture {
@@ -18,7 +18,9 @@ const kinds: ReadonlyMap<number, Kind> = new Map<number, Kind>([
   [0xf029, { ending: 'tiff', twice: [0x6e5] }],
   [0xf02a, { ending: 'jpeg', twice: [0x46b, 0x6e3] }],
 ])
-const mostBytes = 64 * 1024 * 1024
+const mostBytes = 64 * 1024 * 1024,
+  mostInAll = 256 * 1024 * 1024,
+  mostTimes = 1_040
 function joined(...parts: readonly Uint8Array[]): Uint8Array {
   const all = new Uint8Array(parts.reduce((sum, p) => sum + p.length, 0))
   let at = 0
@@ -60,12 +62,13 @@ function placeable(bytes: Uint8Array, bounds: DataView): Uint8Array {
   return joined(new Uint8Array(head.buffer), bytes)
 }
 
-export function pictureAt(entry: OldRecord, store: Uint8Array): OldPicture | undefined {
-  if (entry.data.byteLength < 36) return undefined
-  const at = entry.data.getUint32(28, true),
+const placeOf = ({ data }: OldRecord): number | undefined =>
+  data.byteLength >= 44 ? undefined : data.getUint32(28, true)
+function pictureAt(entry: OldRecord, store: Uint8Array): OldPicture | undefined {
+  const at = placeOf(entry),
     data = new DataView(store.buffer, store.byteOffset, store.byteLength)
-  if (entry.data.byteLength < 44 && (at === 0xffffffff || at + 8 > store.length)) return undefined
-  const record = entry.data.byteLength >= 44 ? recordAt(entry.data, 36) : recordAt(data, at),
+  if (at !== undefined && (at === 0xffffffff || at + 8 > store.length)) return undefined
+  const record = at === undefined ? recordAt(entry.data, 36) : recordAt(data, at),
     kind = kinds.get(record.type)
   if (kind === undefined) return undefined
   const from = kind.twice.includes(record.instance) ? 32 : 16,
@@ -84,4 +87,42 @@ export function pictureAt(entry: OldRecord, store: Uint8Array): OldPicture | und
   if (bytes === undefined || bytes.length === 0) return undefined
   const bounds = new DataView(record.data.buffer, record.data.byteOffset + from + 4, 24)
   return { ending: kind.ending, bytes: kind.ending === 'wmf' ? placeable(bytes, bounds) : bytes }
+}
+function sizeWhenOpen(entry: OldRecord, store: DataView): number {
+  const place = placeOf(entry),
+    [data, at] = place === undefined ? [entry.data, 36] : [store, place]
+  if (at + 8 > data.byteLength) return 0
+  const kind = kinds.get(data.getUint16(at + 2, true)),
+    packed = Math.min(data.getUint32(at + 4, true), data.byteLength - at - 8),
+    said = at + 8 + (kind?.twice.includes(data.getUint16(at, true) >> 4) === true ? 32 : 16)
+  if (kind === undefined) return 0
+  return (kind.ending !== 'emf' && kind.ending !== 'wmf') || said + 4 > data.byteLength
+    ? packed
+    : Math.max(packed, Math.min(data.getUint32(said, true), packed * mostTimes))
+}
+export class OldPictures {
+  readonly #entries: readonly OldRecord[]
+  readonly #store: Uint8Array
+  readonly #known = new Map<number, OldPicture | undefined>()
+  constructor(entries: readonly OldRecord[], store: Uint8Array) {
+    this.#entries = entries
+    this.#store = store
+    const view = new DataView(store.buffer, store.byteOffset, store.byteLength),
+      sizes = new Map(
+        entries.filter((e) => e.data.byteLength >= 36).map((e, i) => [placeOf(e) ?? -1 - i, sizeWhenOpen(e, view)]),
+      )
+    let all = 0
+    for (const size of sizes.values()) all += size
+    if (all > mostInAll)
+      throw new NotAnOfficeFile('The pictures are too large to open. Compress them in PowerPoint first')
+  }
+  at(number: number): OldPicture | undefined {
+    const entry = this.#entries[number - 1]
+    if (entry === undefined || entry.data.byteLength < 36) return undefined
+    const place = placeOf(entry) ?? -number
+    if (this.#known.has(place)) return this.#known.get(place)
+    const picture = pictureAt(entry, this.#store)
+    this.#known.set(place, picture)
+    return picture
+  }
 }

@@ -3,6 +3,7 @@ import { Colours, Press, usePart } from '@office/draw/editor'
 import { ListLevels } from './list-levels.tsx'
 import { Amount, Chosen, Part, Tick, type Open } from './panel-fields.tsx'
 import { inkFor } from './style-names.ts'
+import { TabStopsPart } from './tab-stops-part.tsx'
 
 const lines = [
   ['lineAbove', 'Line above'],
@@ -73,7 +74,7 @@ export function ParagraphPanel({ view }: Open): ReactNode {
                   ? { firstLine: 0 }
                   : how === 'in'
                     ? { firstLine: 18 }
-                    : { hanging: 18, indent: Math.max(18, p.indent) },
+                    : { hanging: 18, indent: Math.max(18, view.look.paragraph.indent) },
                 'First line',
               )
             }}
@@ -149,6 +150,7 @@ export function ParagraphPanel({ view }: Open): ReactNode {
           />
         </div>
       </Part>
+      <TabStopsPart view={view} />
       <Part title="Over pages">
         <Tick
           says="Prevent single lines at page breaks"

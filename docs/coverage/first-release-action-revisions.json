@@ -3,7 +3,19 @@
     "id": "ACTION-FETCH",
     "field": "outputs",
     "prior": "d60144b84151827781c2b5ea2ad83041f49709ddbbe4cd0a5bdc23470dd39352",
-    "current": "4ee3f7657933eb1289c6ffac844c05819f772dabb2421aa8c59ebaae054e2310"
+    "current": "cfb88b69f4793e9a87b727769e4de5d94f476837f3b5556944deaaf896eede33"
+  },
+  {
+    "id": "ACTION-DOWNLOAD",
+    "field": "inputs",
+    "prior": "bf1a5ec6d3aae8bf7993ea164876b36d4bf1307ab0bcbb698c7dc60772744fd0",
+    "current": "ab79421f455ae576d48deb3515129ec625c6691b12863b5c04f482128bd00b0e"
+  },
+  {
+    "id": "ACTION-DOWNLOAD",
+    "field": "outputs",
+    "prior": "bc4948fccd2af416254e82cdac03ee57837356c71ac3228a6e8a70a047d30d70",
+    "current": "72cc3be5af79bda3806c707b58c4a5d19c09377c3b75b69ddd7bf49b802afe8a"
   },
   {
     "id": "ACTION-CREATE",

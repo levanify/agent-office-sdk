@@ -19,6 +19,8 @@ import { subtotal } from './record-group.ts'
 import { documentDrawing } from './document-drawing.ts'
 import { documentPicture } from './document-picture.ts'
 import { documentCell } from './document-cell.ts'
+import { documentParagraph } from './document-paragraph.ts'
+import { documentSection, wordCount } from './document-section.ts'
 import { frameAppearance, picture, ink, edge } from './board-media.ts'
 import { frozen } from './refusal.ts'
 import { shapeInspection } from './shape-inspection.ts'
@@ -51,7 +53,7 @@ export const fileFormats = frozen({
     icon: 'doc',
     office: 'Word file',
     csv: false,
-    endings: ['docx', 'docm', 'dotx', 'dotm', 'doc'],
+    endings: ['docx', 'docm', 'dotx', 'dotm', 'doc', 'odt'],
   },
 } as const satisfies Record<
   FileKind,
@@ -211,6 +213,9 @@ export const inspectedObjects = z
       task: giving({ checked: z.boolean(), label: z.string() })
         .optional()
         .describe('Document checklist state and its label without the checkbox. Pass this item ID to setList.'),
+      documentParagraph: documentParagraph.optional(),
+      documentSection: documentSection.optional(),
+      wordCount: wordCount.optional(),
       documentCell: documentCell.optional(),
       wordFields: z
         .array(
