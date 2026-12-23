@@ -4,8 +4,8 @@ import { doc, openSnapshot as openDocument, writeDocument } from '@office/doc'
 import { openSnapshot as openSheet, sheet, writeWorkbook } from '@office/sheet'
 
 const now = '2026-12-19T00:00:00Z',
-  warmUps = 2,
-  rounds = 5
+  warmUps = 25,
+  rounds = 25
 function contextOf(): Context {
   let made = 0
   return {
