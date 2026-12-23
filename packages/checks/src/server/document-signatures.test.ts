@@ -86,6 +86,20 @@ describe('the digital signature of an uploaded document', () => {
         }),
       ),
     ).toEqual([part])
+    const links = 'word/_rels/document.xml.rels'
+    for (const [from, to] of [
+      ['<Relationship ', '<Hidden '],
+      ['package/2006/relationships"', 'package/2006/elsewhere"'],
+    ] as const)
+      expect(
+        await signatureNotes(
+          changed(signed, (pack) => {
+            const text = pack.text(links) ?? ''
+            expect(text).toContain(from)
+            pack.setBytes(links, bytesOfText(text.replace(from, to)))
+          }),
+        ),
+      ).toEqual([no])
     expect(await signatureNotes(signedFile(exchangedDocument(), { leavesOut: 'word/styles.xml' }))).toEqual([part])
   }, 90_000)
   it.each<readonly [string, Signing, string]>([
