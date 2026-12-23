@@ -16,6 +16,9 @@ const beginsWith: Readonly<Partial<Record<ChartKind, keyof typeof firstNumbers>>
   pie: 'one',
   doughnut: 'one',
   growth_line: 'one',
+  funnel: 'one',
+  treemap: 'one',
+  sunburst: 'one',
 }
 export function ChartDialog({ view }: Open): ReactNode {
   const [kind, setKind] = useState<ChartKind>('column'),

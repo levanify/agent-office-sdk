@@ -15,7 +15,7 @@ const firstNumbersOf = (kind: ChartKind): (typeof firstNumbers)[keyof typeof fir
       ? firstNumbers.points
       : kind === 'bubble'
         ? firstNumbers.bubbles
-        : kind === 'pie' || kind === 'doughnut' || kind === 'growth_line'
+        : ['pie', 'doughnut', 'growth_line', 'funnel', 'treemap', 'sunburst'].includes(kind)
           ? firstNumbers.one
           : firstNumbers.table
 export function ChartDialog({ view }: Open): ReactNode {
