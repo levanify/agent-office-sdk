@@ -6,6 +6,7 @@ import { execute } from './execute.ts'
 import { discover, parallelism } from './discovery.ts'
 import { testsOf } from './feature-tests.ts'
 import { requireBaseline } from './inventory.ts'
+import { runnable } from './mac-only.ts'
 import { knownSeconds, shareOf } from './shares.ts'
 
 const { values, positionals } = parseArgs({
@@ -16,6 +17,7 @@ const { values, positionals } = parseArgs({
     speed: { type: 'boolean' },
     feature: { type: 'string', multiple: true },
     share: { type: 'string' },
+    on: { type: 'string' },
   },
   allowPositionals: true,
 })
@@ -39,13 +41,13 @@ for (const filter of positionals) {
   for (const file of matches) selected.add(file)
 }
 for (const feature of values.feature ?? []) for (const file of testsOf(root, all, feature)) selected.add(file)
-const chosen = selected.size === 0 ? all : [...selected].sort(),
+const chosen = runnable(selected.size === 0 ? all : [...selected].sort(), values.on),
   files = values.share === undefined ? chosen : shareOf(chosen, knownSeconds(root), values.share)
 if (files.length === 0) throw new Error('No tests found')
 if (values.list === true) process.stdout.write(files.join('\n') + '\n')
 else {
   const { xml, inventory, failed } = await execute(root, files, workers, true)
   if (failed) throw new Error('Test process failed')
-  if (!speed && files.length === all.length) await requireBaseline(root, inventory)
+  if (!speed) await requireBaseline(root, inventory, files.length === all.length ? 'every file' : files)
   if (report !== undefined) await writeFile(report, xml, { flag: 'wx', mode: 0o600 })
 }

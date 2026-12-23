@@ -1,11 +1,21 @@
 import { globSync, readFileSync } from 'node:fs'
+import { parseArgs } from 'node:util'
 import { discover } from './runtime/discovery.ts'
-import { baseline } from './runtime/inventory.ts'
+import { baseline, verifiedIn } from './runtime/inventory.ts'
+import { onlyOnAMac, runnable } from './runtime/mac-only.ts'
 import { putTogether } from './runtime/shares.ts'
 
-const [folder] = process.argv.slice(2),
+const { values, positionals } = parseArgs({
+    options: { on: { type: 'string' } },
+    allowPositionals: true,
+  }),
+  [folder] = positionals,
   root = process.cwd()
 if (folder === undefined) throw new Error('Name the folder that holds the reports of all shares')
-const reports = globSync('**/*.xml', { cwd: folder }).map((file) => readFileSync(`${folder}/${file}`, 'utf8')),
-  { files, cases } = putTogether(reports, discover(root, false), await baseline(root))
-process.stdout.write(`${reports.length} shares ran all ${files} test files and ${cases} cases\n`)
+const all = discover(root, false),
+  here = runnable(all, values.on),
+  reports = globSync('**/*.xml', { cwd: folder }).map((file) => readFileSync(`${folder}/${file}`, 'utf8')),
+  { files, cases } = putTogether(reports, here, verifiedIn(await baseline(root), here))
+process.stdout.write(`${reports.length} shares ran ${files} of ${all.length} test files and ${cases} cases\n`)
+for (const file of all.filter((one) => !here.includes(one)))
+  process.stdout.write(`::warning file=${file}::Did not run here, because it needs ${onlyOnAMac[file]}\n`)

@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { z } from 'zod'
 import { original } from '../expanded/catalog.ts'
 
@@ -28,8 +30,17 @@ export async function baseline(repository: string, mode: 'release' | 'speed' = '
   )
 }
 
-export async function requireBaseline(repository: string, actual: Inventory): Promise<void> {
-  const missing = missingCases(await baseline(repository), actual)
+export const verifiedIn = (verified: Inventory, files: readonly string[]): Inventory =>
+  Object.fromEntries(Object.entries(verified).filter(([file]) => files.includes(file)))
+
+export async function requireBaseline(
+  repository: string,
+  actual: Inventory,
+  files: readonly string[] | 'every file',
+): Promise<void> {
+  if (files !== 'every file' && !existsSync(join(repository, 'docs/coverage/test-inventory.json'))) return
+  const verified = await baseline(repository),
+    missing = missingCases(files === 'every file' ? verified : verifiedIn(verified, files), actual)
   if (missing.length > 0)
     throw new Error(String(missing.length) + ' verified cases missing, starting with ' + JSON.stringify(missing[0]))
 }
