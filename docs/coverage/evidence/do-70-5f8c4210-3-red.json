@@ -1,0 +1,11 @@
+{
+  "id": "DO-70",
+  "kind": "red",
+  "build": "5f8c4210194a65db078f435b132ae7ac7b4d4fb0",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/odt-exchange-red.xml ./packages/checks/src/engines/odt-exchange.test.ts",
+  "fixture": "packages/checks/src/engines/odt-exchange.test.ts",
+  "expected": "StringContaining \"ODT\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    0,\n-   StringContaining \"ODT\",\n+   \"This is not an Office file\",\n  ]\n\n- Expected  - 1\n+ Received  + 1\n\n      at packages/checks/src/engines/odt-exchange.test.ts:227:62",
+  "file": "packages/checks/src/engines/odt-exchange.test.ts",
+  "title": "F03 refuses damaged, restricted and oversized ODT input without a partial document [cap:DO-70]"
+}

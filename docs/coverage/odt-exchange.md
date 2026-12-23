@@ -63,3 +63,47 @@ Edit a styled ODT paragraph and verify the reopened list and table
 structure, page break and nested table. Read the exported parts
 independently of the importer. Native LibreOffice or Word opening,
 service, agent and editor surfaces, and performance stay separate.
+
+## Evidence
+
+At 5f8c42101 all six cases failed: ODT names were refused as damaged
+Word files, and the refusals did not say ODT. An earlier local version
+of the same cases also failed. Its two edits lacked required fields, so
+strict server types refused the test. The corrected cases were run
+again on the original implementation before they were committed.
+
+The product commit passed all six cases. The ODS cases still pass on
+the shared OpenDocument package reader.
+
+A local comparison converted 673 distinct DOCX files from the retained
+reference projects to ODT and read them back. 22 were refused before
+conversion and 11 restrict editing. Of the other 640, 615 kept equal
+text, runs, links, notes, labels, styles, tables, page size, header and
+footer. The comparison ignores header distance, private bullet signs,
+page breaks inside cells and the name of a missing style. The other 25
+differ in borders that ODF lacks, spelled or legal numbers, irregular
+rows, an empty document's first paragraph and duplicate style names.
+
+The macOS text converter opened all 640 ODT files without an error. In
+608 it returned every word. The sampled others join a note number to a
+word. No native LibreOffice or Word opening was run.
+
+One paragraph with many runs exposed a scan of the whole paragraph for
+every run. It made the clean copy, not the ODT reader, slow: 5,000 runs
+took 1.5 seconds, 10,000 took 8.7 and 20,000 took over 50 for each
+output. The case at 96db7ba30 exceeded its five second limit with 7.6.
+The named style is now read once per paragraph. 2,000, 4,000, 8,000 and
+16,000 runs then read in 0.05 to 0.24 seconds, and each output took
+0.04 to 0.41. Existing clean DOCX copies used the same scan.
+
+A document with 60,000 distinct links still takes about 20 seconds to
+export. These observations on a busy machine are not performance
+qualification.
+
+## Open
+
+- LibreOffice and Word opening, tab positions relative to indents.
+- Character style names on export, separate first and even headers,
+  later page styles, text boxes in place, drawings and equations.
+- Document title and author properties.
+- Service, agent, download and editor surfaces.

@@ -44,3 +44,30 @@ reporting. Check literal markup in text and link targets, wide
 characters, nested and merged tables, numbered lists that start after
 one, and equal bytes for repeated copies. Opening in Word or a browser,
 service, agent and editor surfaces, and performance stay separate.
+
+## Evidence
+
+At 3e5581439 all five cases failed because an RTF or HTML request
+returned an ODT package. The product commit passed all five. The RTF
+cases use a separate reader that rejects unbalanced groups. It decodes
+Unicode escapes, fields, rows and pictures.
+
+A local comparison wrote 640 distinct DOCX files from the retained
+reference projects as RTF and HTML. 11 more restrict editing and were
+refused. The separate reader found equal words in all 640 RTF files.
+The macOS text converter opened every RTF and HTML file without an
+error. It returned every word from 639 RTF and 597 HTML files. The RTF
+exception is plain text in a symbol font. The sampled HTML exceptions
+join a note number to a word or show capitals.
+
+The macOS preview drew the HTML fixture with its list numbers, merged
+heading, nested table, picture and note. The macOS reader splits an RTF
+table after a nested row, because it skips the standard nested row
+properties. No Word opening was run.
+
+## Open
+
+- Word and browser opening beyond the macOS preview.
+- Different cell padding within one RTF row, GIF in RTF.
+- Table indents, language, right-to-left runs and character styles.
+- Service, agent, download and editor surfaces.
