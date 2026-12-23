@@ -181,6 +181,11 @@ describe('many large files on a server with little memory', () => {
     expect(await small.tryEdit(id, [{ edit: 'clearCells', range: 'Sheet1!A1' }])).toMatchObject({
       refused: 'too_large',
     })
+    expect(await goesLive(office, small, id).next('closed')).toEqual({
+      kind: 'closed',
+      why: 'no_access',
+      tooLarge: true,
+    })
     await place.database.ask("update artifact set settled_on = '2020-01-01' where id = $1", [id])
     expect(await cellsIn(small, id, 'Sheet1!A1000:B1000')).toEqual([[999, 1998]])
     expect(await small.do('download', { id, format: 'office' })).toMatchObject({ url: matching(/^http/u) })

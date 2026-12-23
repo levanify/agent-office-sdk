@@ -99,8 +99,8 @@ export class Connection {
   say(message: FromServer): void {
     if (!this.#closed) this.#line.send(JSON.stringify(message))
   }
-  close(why: Extract<FromServer, { readonly kind: 'closed' }>['why']): void {
-    this.say({ kind: 'closed', why })
+  close(why: Extract<FromServer, { readonly kind: 'closed' }>['why'], tooLarge = false): void {
+    this.say({ kind: 'closed', why, ...(tooLarge ? { tooLarge } : {}) })
     this.end()
   }
   end(lastHeard = this.#rooms.now): void {
@@ -272,6 +272,7 @@ export class Connection {
         : no.refused === 'deleted'
           ? 'deleted'
           : 'no_access',
+      no.refused === 'too_large',
     )
   }
   #welcome(opened: Opened, missed: readonly Change[] | undefined): void {

@@ -165,6 +165,15 @@ describe('a file in the browser', () => {
     expect(shown(viewer, 'a')).toBe(1)
     viewer.close()
   })
+  it('T06 E15 gives back what was typed when the server says that the file is too large to change', async () => {
+    const server = new SmallServer(), file = await open(server, 'ana')
+    await ready(file)
+    type(file, 'a', 5)
+    server.closeAll('no_access', { tooLarge: true })
+    await until(() => file.view().ended === 'too_large', 'it has ended')
+    expect(file.view().kept).toHaveLength(1)
+    expect(file.edit([{ edit: 'write', key: 'a', value: 1 }], '')?.refusal.refused).toBe('not_allowed')
+  })
   it('E08 does not undo over the work of someone else', async () => {
     const led: string[] = [], server = new SmallServer(), ana = await open(server, 'ana', { toReview: (address) => { led.push(address) } }), ben = await open(server, 'ben')
     await Promise.all([ready(ana), ready(ben)])

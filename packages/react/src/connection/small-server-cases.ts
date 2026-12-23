@@ -59,7 +59,7 @@ export class SmallServer {
   goAway(how: 'away' | 'maintenance'): void { this.#up = false; this.#down = how; this.cut() }
   answerOnly(says: 'nothing' | readonly [number, string] | undefined): void { this.#says = says === undefined || says === 'nothing' ? says : answer(says[0], JSON.stringify({ error: { refused: says[1], message: `It says ${says[1]}` } })) }
   comeBack(): void { this.#up = true }
-  closeAll(why: 'no_access' | 'deleted' | 'maintenance' | 'moved' | 'restored'): void { for (const c of this.#callers) this.#say(c, { kind: 'closed', why }) }
+  closeAll(why: 'no_access' | 'deleted' | 'maintenance' | 'moved' | 'restored', more: { readonly tooLarge?: boolean } = {}): void { for (const c of this.#callers) this.#say(c, { kind: 'closed', why, ...more }) }
   become(role: Role): void { this.#role = role }
   filesChanged(workspace: string): void { for (const c of this.#callers) if (this.#watchers.has(c.number)) this.#say(c, { kind: 'files', workspaces: [workspace] }) }
   hiccup(): void { for (const c of this.#callers) { const last = this.#changes.at(-1); if (last !== undefined) { this.#say(c, { kind: 'changed', change: last }); this.#say(c, { kind: 'changed', change: last }) } } }
