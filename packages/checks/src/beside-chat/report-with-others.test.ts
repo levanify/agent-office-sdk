@@ -90,6 +90,7 @@ it('T12 keeps a value that a colleague saved while the report was run without a 
     expect(await cellsIn(http, id, 'Sheet1!A1')).toEqual([[1350]])
     await context.setOffline(false)
     await dialog.getByText('Revenue changed in the workbook to 1350', { exact: false }).waitFor({ timeout: 45000 })
+    await dialog.getByText('The report was not run', { exact: false }).waitFor({ timeout: 8000 })
     expect(await dialog.getByLabel('Revenue').inputValue()).toBe('1600')
     expect(await run.isDisabled()).toBe(true)
     expect(await cellsIn(http, id, 'Sheet1!A1')).toEqual([[1350]])
@@ -161,6 +162,28 @@ it('T12 keeps every typed input after a refusal, then runs once with one undo [c
     await page.keyboard.press('ControlOrMeta+z')
     await until(() => cellsIn(http, id, 'Sheet1!A1:B2'), before)
     expect(problems).toEqual([])
+  } finally {
+    await site.close()
+  }
+}, 120_000)
+it('T12 waits with a report while there is no connection and keeps the typed inputs [cap:SH-83]', async () => {
+  const { site, boss, id, http, mcp } = await marginReport()
+  try {
+    const { page, context } = await site.as(boss, '/files/' + id),
+      { dialog, run } = await openReport(page),
+      told = dialog.getByRole('status').getByText('You are offline', { exact: false })
+    await dialog.getByLabel('Revenue').fill('1600')
+    await context.setOffline(true)
+    await told.waitFor({ timeout: 60000 })
+    expect(await run.isDisabled()).toBe(true)
+    await context.setOffline(false)
+    await told.waitFor({ state: 'detached', timeout: 45000 })
+    expect(await dialog.getByLabel('Revenue').inputValue()).toBe('1600')
+    const revision = Number((await mcp.read(id))['revision'])
+    await run.click({ timeout: 8000 })
+    await dialog.waitFor({ state: 'detached', timeout: 15000 })
+    await until(() => cellsIn(http, id, 'Report!A1'), [[800]])
+    expect((await mcp.read(id))['revision']).toBe(revision + 1)
   } finally {
     await site.close()
   }
