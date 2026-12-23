@@ -1,3 +1,5 @@
+import { authorizeForms, formRestrictions } from './model/word-forms.ts'
+import { form } from './edits/fields/form.ts'
 import { control } from './edits/fields/control.ts'
 import { equation } from './edits/text/equation.ts'
 import { diagram } from './edits/pictures/diagram.ts'
@@ -9,6 +11,7 @@ import { documentSelections } from './read/document-selections.ts'
 import { documentPages } from './layout/document-pages.ts'
 import { type EditCommand, type SessionHost, defineType, editThrough } from '@office/core'
 import { OfficeFactory, deleteComment, editComment, putMarginBack, replyToComment, resolveComment } from '@office/draw'
+import type { FileProtection } from '@office/draw'
 import { chartEdits, chartInverses, inCharts } from './changing/chart-edits.ts'
 import { addChart } from './edits/charts/add-chart.ts'
 import { copyChart } from './edits/charts/copy-chart.ts'
@@ -16,10 +19,12 @@ import { addComment } from './edits/margin/add-comment.ts'
 import { citeSource } from './edits/margin/cite-source.ts'
 import { removeSource } from './edits/margin/remove-source.ts'
 import { deleteBlocks } from './edits/blocks/delete-blocks.ts'
+import { buildingBlock } from './edits/blocks/building-block.ts'
 import { insertBlocks } from './edits/blocks/insert-blocks.ts'
 import { moveBlocks } from './edits/blocks/move-blocks.ts'
 import { setList } from './edits/blocks/set-list.ts'
 import { rename } from './edits/document/rename.ts'
+import { updateWordFields } from './edits/fields/update-word-fields.ts'
 import { setSubjectIndex } from './edits/fields/set-subject-index.ts'
 import { setBibliographySource } from './edits/fields/set-bibliography-source.ts'
 import { addCaption } from './edits/fields/add-caption.ts'
@@ -113,6 +118,7 @@ const registered = () => [
   endnote,
   bookmark,
   control,
+  form,
   setFootnote,
   addCaption,
   addReference,
@@ -130,6 +136,8 @@ const registered = () => [
   citeSource,
   setBibliographySource,
   setSubjectIndex,
+  updateWordFields,
+  buildingBlock,
   removeSource,
   ...newCharts(),
   ...chartEdits(),
@@ -139,6 +147,8 @@ export const doc = defineType<DocReader, Doc>()({
   name: 'document',
   inverses: [putBack, putMarginBack, ...chartInverses()],
   edits: registered(),
+  authorize: authorizeForms,
+  restrictions: formRestrictions,
   empty: (title) => saveSnapshot(emptyDocument(title)),
   open: openSnapshot,
   save: saveSnapshot,
@@ -205,6 +215,8 @@ export { chartsRead, chartsWritten } from './model/charts.ts'
 export { Doc, type DocReader } from './model/doc.ts'
 export { halvesOf, overWhatIsThere } from './returned/parts-of-edits.ts'
 export { cameBack } from './returned/came-back.ts'
+import { compareDocuments, type ComparedCategory } from './returned/compare-documents.ts'
+export type { ComparedCategory, DocumentComparison, DocumentDifference } from './returned/compare-documents.ts'
 export type { Block, Section } from './model/flow.ts'
 export { BlockId } from './model/ids.ts'
 
@@ -219,7 +231,11 @@ const factory = () =>
   })
 
 export const documents = {
+  compare: (left: Uint8Array, right: Uint8Array, categories?: readonly ComparedCategory[]) =>
+    compareDocuments(openSnapshot(left), openSnapshot(right), categories),
   create: (title: string, host: SessionHost) => factory().create(title, host),
   open: (snapshot: Uint8Array, host: SessionHost) => factory().open(snapshot, host),
   importOffice: (bytes: Uint8Array, name: string, host: SessionHost) => factory().importOffice(bytes, name, host),
+  openProtected: (bytes: Uint8Array, name: string, host: SessionHost, protection: FileProtection) =>
+    factory().openProtected(bytes, name, host, protection),
 } as const

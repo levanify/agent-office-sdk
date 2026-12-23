@@ -1,5 +1,6 @@
 import { HistoryControls } from './history-controls.tsx'
 import type { MouseEvent, ReactNode } from 'react'
+import type { CellReply } from '@office/core'
 import {
   BarGap,
   Press,
@@ -15,6 +16,7 @@ import {
 import { command, run, type CommandName } from './commands.ts'
 import { recolour, refont, restyle } from './command-edits.ts'
 import { cellReply } from '../read/cell-reply.ts'
+import { checkboxText } from '../model/checkbox-state.ts'
 import { setCells } from './raw-edits.ts'
 import { oneCell } from './states/choosing.ts'
 import { PictureFile, Shapes } from './drawing-panel.tsx'
@@ -38,6 +40,11 @@ function CurrentFilter({ view }: Open): ReactNode {
     />
   )
 }
+function checkboxSays({ checked, unchecked, state }: NonNullable<CellReply['checkbox']>): string {
+  if (state === 'checked') return checkboxText(checked)
+  if (state === 'unchecked') return checkboxText(unchecked)
+  return state === 'blank' ? 'Empty' : `Not ${checkboxText(checked)} or ${checkboxText(unchecked)}`
+}
 function Checkbox({ view }: Open): ReactNode {
   const look = usePart(view.followers, 'state', () => view.look)
   const active = look.choice.active
@@ -46,7 +53,8 @@ function Checkbox({ view }: Open): ReactNode {
   if (box === undefined) return null
   const toggle = (): void => {
     const at = view.addressOf(oneCell(active).picks[0])
-    view.edit([setCells(at, [[{ kind: 'text', text: box.on ? box.unchecked : box.checked }]])], 'Toggle checkbox')
+    const next = box.on ? box.unchecked : box.checked
+    view.edit([setCells(at, [[typeof next === 'string' ? { kind: 'text', text: next } : next]])], 'Toggle checkbox')
   }
   return (
     <label className="ao-field">
@@ -56,7 +64,7 @@ function Checkbox({ view }: Open): ReactNode {
         disabled={!look.canEdit || (cell.state !== 'typed' && cell.state !== 'empty')}
         onChange={toggle}
       />
-      {box.on ? box.checked : box.unchecked}
+      {checkboxSays(box)}
     </label>
   )
 }
@@ -276,6 +284,7 @@ export function Toolbar({ view }: Open): ReactNode {
       <BarGap />
       <Shapes view={view} off={!look.canEdit} />
       <PictureFile view={view} off={!look.canEdit} />
+      <PictureFile view={view} off={!look.canEdit} inCell />
       <Menu
         says="Insert and delete"
         shown="Insert"
@@ -332,6 +341,7 @@ export function Toolbar({ view }: Open): ReactNode {
           'sortDown',
           'sortMore',
           'splitText',
+          'cleanSpaces',
           'duplicates',
           'personal',
           'filter',

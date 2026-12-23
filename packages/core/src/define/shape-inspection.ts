@@ -10,6 +10,7 @@ import { picturePlacement } from './picture-placement.ts'
 const anchors = z.array(z.string().min(1))
 export const shapeInspection = {
   ...connectorFields,
+  description: z.string().optional().describe('Alternative text'),
   shapePaint,
   shapePath,
   model3d,

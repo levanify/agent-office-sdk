@@ -1,0 +1,19 @@
+{
+  "id": "CMD-DOCUMENT-BUILDING-BLOCK",
+  "operation": "document.edit.buildingBlock",
+  "family": "Command",
+  "purpose": "Save blocks by name, or insert a copy at where with {{key}} parameters. Inspect @fragments.",
+  "inputs": "editor v1 {\"library\":\"Greeting\",\"blocks\":[\"paragraph 1\"]} under schema 16cdfb30b5b6ba6f1ae167e55074926cb8648d9fc56edc54c8748ba0b96e2bba",
+  "outputs": "Change only resolved document targets. Compare the stored revision and undo. Check refusals deleted, changed_since",
+  "route": "edit",
+  "acceptance": "Exercise buildingBlock on an independent document fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "DO-53"
+  ],
+  "lines": [
+    1543,
+    2135,
+    2189
+  ]
+}

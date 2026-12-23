@@ -11,6 +11,14 @@ function* namesIn(instructions: readonly Instruction[]): Generator<string> {
     if ('inside' in instruction) yield* namesIn(instruction.inside)
   }
 }
+function slidesIn(pages: Pages): ReadonlyMap<string, PagePoint> {
+  const found = new Map<string, PagePoint>()
+  for (let i = 0; i < pages.count; i++) {
+    const number = pages.page(i)?.sourceNumber
+    if (number !== undefined && !found.has(String(number))) found.set(String(number), { page: i, x: 0, y: 0 })
+  }
+  return found
+}
 export class PdfPlaces {
   readonly #named = new Map<string, PagePoint>()
   readonly #headings: readonly PageHeading[]
@@ -18,10 +26,10 @@ export class PdfPlaces {
   #last = ''
   constructor(pages: Pages) {
     this.#headings = pages.places?.headings() ?? []
-    if (pages.places === undefined) return
+    const slides = slidesIn(pages)
     for (let i = 0; i < pages.count; i++)
       for (const name of namesIn(pages.page(i)?.instructions ?? [])) {
-        const point = this.#named.get(name) ?? pages.places.named(name)
+        const point = this.#named.get(name) ?? pages.places?.named(name) ?? slides.get(name)
         if (point !== undefined) this.#named.set(name, point)
       }
   }

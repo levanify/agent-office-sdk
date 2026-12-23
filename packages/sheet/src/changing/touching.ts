@@ -24,7 +24,7 @@ import { reachOf } from './reach-of-formulas.ts'
 import type { Content } from './step.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
 import { formatsAfterGrowth } from './table-rules.ts'
-import { Arriving, edgesClosed, growthsBy, tablesBeside } from './table-growth.ts'
+import { Arriving, edgesClosed, growthsBy, linesContinued, tablesBeside } from './table-growth.ts'
 import type { Looks } from './paste.ts'
 import { headingText, namesAdded, namesWritten, wantedHeading } from './heading-names.ts'
 import type { Table } from '../model/sheet-parts.ts'
@@ -177,6 +177,7 @@ export class Touches {
           crosses(c.at, { ...box, fromColumn: box.toColumn + 1, toColumn: box.toColumn + 1 }),
       ),
     )
+    this.boxes(sheet, linesContinued(sheet, list), 'uses', 'content')
     if (tables === 'stay')
       for (const table of tablesBeside(
         sheet,
@@ -193,13 +194,7 @@ export class Touches {
         this.headings(table, [...tried, ...table.columns.flatMap((c) => (c.column === column ? [c.name] : []))])
     }
     if (tables === 'may grow' && sheet.parts.tables.length > 0)
-      for (const { table, taken, read, columns } of growthsBy(
-        sheet,
-        new Arriving(
-          sheet,
-          list.map((c) => ({ ...c, filled: c.typed !== null || c.formula !== undefined })),
-        ),
-      )) {
+      for (const { table, taken, read, columns } of growthsBy(this.#book, sheet, Arriving.with(sheet, list))) {
         this.boxes(sheet, read, 'uses', 'content')
         this.boxes(sheet, taken, 'uses', 'existence')
         const { affected } = formatsAfterGrowth(sheet, table, taken)

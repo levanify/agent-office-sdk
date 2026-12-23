@@ -1,0 +1,11 @@
+{
+  "id": "DO-61",
+  "kind": "red",
+  "build": "dc6bb582acdcba1b43ff16e0ca4e26220f45950c",
+  "run": "Bun 1.5.0 isolated JUnit do61-compare-red",
+  "fixture": "Look for the comparison entry on the public Word document API",
+  "expected": "compare",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"compare\"\nReceived: [ \"create\", \"open\", \"importOffice\", \"openProtected\" ]\n\n      at ready (packages/doc/src/returned/compare-documents.test.ts:13:38)\n      at packages/doc/src/returned/compare-documents.test.ts:51:3\n",
+  "file": "packages/doc/src/returned/compare-documents.test.ts",
+  "title": "W01 compares resolved formatting apart from words and page geometry [cap:DO-61]"
+}

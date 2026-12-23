@@ -80,7 +80,7 @@ it('T12 maps every Decks command and exercises the public slide edits after reop
   expect(await exercise('deck', deckActions, deckControls, players.deck, trialsOfDecks())).toEqual([72, 68])
 }, 30000)
 it('T12 maps every Docs command and exercises the public document edits after reopen [cap:ACTION-EDIT] [cap:ACTION-FETCH] [cap:ACTION-UNDO]', async () => {
-  expect(await exercise('doc', docActions, docControls, players.document, trialsOfDocuments())).toEqual([77, 60])
+  expect(await exercise('doc', docActions, docControls, players.document, trialsOfDocuments())).toEqual([77, 63])
 }, 30000)
 it('T12 rejects missing routes, unsupported controls and screen exclusions that hide file edits [cap:ACTION-EDIT]', async () => {
   const trees = new SourceTrees()

@@ -15,6 +15,8 @@ import { cleanBook } from './clean-copy.ts'
 import { blankPackage, chartPage } from './empty-workbook.ts'
 import { contentTypes } from './part-kinds.data.ts'
 import type { View } from './places.ts'
+import { CellMedia } from './cell-media.ts'
+import type { CellPicture } from '../model/cell.ts'
 import { spillingMarks } from './read-cells.ts'
 import { keptParts, originalFile, readPackage, type Opened } from './read-workbook.ts'
 import { SharedTexts } from './shared-texts.ts'
@@ -96,6 +98,7 @@ class WorkbookWriter {
   readonly #drawings: WorkbookDrawings
   #dynamic: { readonly mark: number; readonly tree: Element; readonly added: boolean } | undefined
   #errors: RichErrors | undefined
+  readonly #media: CellMedia
   #formulasMoved = false
   constructor(now: WorkbookReader, base: Opened, leaving: Leaving, { own, when, charts }: Basis) {
     const { file } = base,
@@ -106,6 +109,7 @@ class WorkbookWriter {
     this.#own = own
     this.#when = when
     this.#out = new ChangedPackage(file)
+    this.#media = new CellMedia(file)
     this.#drawings = new WorkbookDrawings(now, base, this.#out, leaving, own, charts)
     this.#texts = new SharedTexts(textsPath === undefined ? undefined : file.text(textsPath), base.texts)
     this.#styles = new StyleWriter(base.styleTree, base.styles, now.styles, own)
@@ -114,7 +118,7 @@ class WorkbookWriter {
   }
   write(clean: boolean): Uint8Array | undefined {
     const { file } = this.#base,
-      reachable = new Set(file.everyPart().keys())
+      reachable = new Set([...file.everyPart().keys(), ...this.#now.keptPaths.filter((path) => !file.parts.has(path))])
     if (!clean) this.#keptParts()
     for (const sheet of this.#now.sheets) this.#parts.set(sheet.id, this.#partOf(sheet))
     this.#drawings.chooseCharts()
@@ -212,7 +216,8 @@ class WorkbookWriter {
       texts: this.#texts,
       styleNumber: this.#styles.number,
       spillMark: this.#spillMark,
-      calculationMark: () => this.#richErrors().mark([13]),
+      calculationMark: () => this.#richErrors().calculation(),
+      pictureMark: (picture) => this.#pictureMark(picture),
       blockedMark: (row, column) => this.#blockedMark(sheet, row, column),
       leaving: this.#cellsOf(now, before.view),
     })
@@ -291,12 +296,19 @@ class WorkbookWriter {
     if (row === undefined || column === undefined) return undefined
     const size = calculatorOf(this.#now)?.blockedSize({ sheet: sheet.id, row, column })
     if (size === undefined) return undefined
-    return this.#richErrors().mark([8, size.columns - 1, size.rows - 1])
+    return this.#richErrors().blocked(size.columns - 1, size.rows - 1)
+  }
+  #pictureMark({ part, about }: CellPicture): number | undefined {
+    const bytes = this.#now.keptPart(part)
+    if (bytes === undefined) return undefined
+    this.#out.put(part, bytes)
+    return this.#richErrors().picture(this.#media.slot(part), about)
   }
   #richErrors(): RichErrors {
     return (this.#errors ??= new RichErrors(this.#base.file, this.#dynamicMetadata().tree))
   }
   #writeMetadata(): void {
+    this.#media.write(this.#now, this.#out)
     if (this.#dynamic === undefined) return
     const { file } = this.#base,
       { tree, added } = this.#dynamic,
