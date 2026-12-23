@@ -1,12 +1,13 @@
 import { mediaTrack, type Clip } from './media.ts'
-import { mediaNode, timingFromMedia, type MediaTiming } from './media-timing.ts'
-import { at, child, element, elementsOf, mapElements, withAttributes, writeXml, type Element } from '@office/ooxml'
+import { effectsIn, lengthsOfPlayed, mediaNode, playEffect, timingFromMedia, type MediaTiming } from './media-timing.ts'
+import { at, child, element, elementsOf, mapElements, writeXml, type Element } from '@office/ooxml'
 import { idOfShape, numberOfShape } from './shape-tree.ts'
 import { shapesOn, type ShapeView } from './shapes.ts'
 import { interactive, offsetAt, pathFrom, type MotionPath, type Point, type PathDetail } from './motion-path.ts'
 import { shapeAddress } from './address.ts'
 import type { DeckReader } from './deck.ts'
 import type { SlideEntry } from './slides.ts'
+import { aimedAt, holding, numbered, waiting, type Turn } from './timing-parts.ts'
 import { timingOf } from './timing.ts'
 
 export type BuildPhase = 'entrance' | 'emphasis' | 'exit'
@@ -34,55 +35,91 @@ export interface Motion {
   readonly scale: number
 }
 type Target = Pick<Build, 'number' | 'phase' | 'durationMs' | 'delayMs'>
-function activity(step: Target, index: number): Element {
-  const pulse = step.phase === 'emphasis',
-    entrance = step.phase === 'entrance'
-  const clock = element('p:cTn', {
-    id: 4 + index * 2,
-    dur: pulse ? Math.ceil(step.durationMs / 2) : step.durationMs,
-    fill: 'hold',
-    autoRev: pulse ? '1' : undefined,
-  })
-  const behavior = element('p:cBhvr', {}, [clock, element('p:tgtEl', {}, [element('p:spTgt', { spid: step.number })])])
-  const effect = pulse
-    ? element('p:animScale', {}, [behavior, element('p:to', { x: 115000, y: 115000 })])
-    : element('p:animEffect', { transition: entrance ? 'in' : 'out', filter: 'fade' }, [behavior])
-  const group = element(
-    'p:cTn',
-    {
-      id: 3 + index * 2,
-      presetID: pulse ? '6' : '10',
-      presetClass: pulse ? 'emph' : entrance ? 'entr' : 'exit',
-      fill: 'hold',
-      nodeType: 'afterEffect',
-    },
-    [element('p:stCondLst', {}, [element('p:cond', { delay: step.delayMs })]), element('p:childTnLst', {}, [effect])],
-  )
-  return element('p:par', {}, [group])
+function activity(step: Target, nodeType: Turn, delay: number): Element {
+  const { phase, number, durationMs } = step,
+    aim = aimedAt(number),
+    behaves = (clock: Element, ...more: readonly Element[]) => element('p:cBhvr', {}, [clock, aim, ...more])
+  const shown = (visibility: 'visible' | 'hidden', delay: number) =>
+    element('p:set', {}, [
+      behaves(
+        element('p:cTn', { dur: 1, fill: 'hold' }, [waiting(delay)]),
+        element('p:attrNameLst', {}, [element('p:attrName', {}, ['style.visibility'])]),
+      ),
+      element('p:to', {}, [element('p:strVal', { val: visibility })]),
+    ])
+  const fade = (transition: 'in' | 'out') =>
+    element('p:animEffect', { transition, filter: 'fade' }, [behaves(element('p:cTn', { dur: durationMs }))])
+  const effects = {
+    entrance: () => [shown('visible', 0), fade('in')],
+    exit: () => [fade('out'), shown('hidden', durationMs - 1)],
+    emphasis: () => [
+      element('p:animScale', {}, [
+        behaves(element('p:cTn', { dur: Math.ceil(durationMs / 2), fill: 'hold', autoRev: 1 })),
+        element('p:by', { x: 115000, y: 115000 }),
+      ]),
+    ],
+  } as const
+  const preset = { entrance: [10, 'entr'], exit: [10, 'exit'], emphasis: [6, 'emph'] } as const,
+    [presetID, presetClass] = preset[phase]
+  return holding({ presetID, presetClass, presetSubtype: 0, nodeType }, waiting(delay), effects[phase]())
 }
+function inOrder(steps: readonly Target[], played: readonly MediaTiming[]): readonly Element[] {
+  let time = 0
+  const starts = steps.map((step) => {
+    const start = time
+    time += step.delayMs + step.durationMs
+    return { step, start }
+  })
+  if (played.length === 0)
+    return starts.map(({ step, start }) => holding({}, waiting(start), [activity(step, 'afterEffect', step.delayMs)]))
+  return [
+    holding({}, waiting(0), [
+      ...played.map((track, i) => playEffect(track, i === 0 ? 'afterEffect' : 'withEffect')),
+      ...starts.map(({ step, start }) => activity(step, 'withEffect', start + step.delayMs)),
+    ]),
+  ]
+}
+const turn = (name: 'prev' | 'next', evt: 'onPrev' | 'onNext'): Element =>
+  element('p:' + name + 'CondLst', {}, [
+    element('p:cond', { evt, delay: 0 }, [element('p:tgtEl', {}, [element('p:sldTgt')])]),
+  ])
 export function buildTree(
   steps: readonly Target[],
   paths: readonly MotionPath[],
   media: readonly MediaTiming[] = [],
 ): Element | undefined {
   if (steps.length === 0 && paths.length === 0 && media.length === 0) return undefined
-  const sequence = element('p:seq', { concurrent: 0, nextAc: 'seek' }, [
-    element('p:cTn', { id: 2, dur: 'indefinite', nodeType: 'mainSeq' }, [
-      element('p:childTnLst', {}, steps.map(activity)),
+  const played = media.filter((track) => track.playback === 'automatic'),
+    begins = element('p:cond', { evt: 'onBegin', delay: 0 }, [element('p:tn', { val: 2 })]),
+    sequence = element('p:seq', { concurrent: 1, nextAc: 'seek' }, [
+      element('p:cTn', { dur: 'indefinite', nodeType: 'mainSeq' }, [
+        element('p:childTnLst', {}, [holding({}, waiting('indefinite', begins), inOrder(steps, played))]),
+      ]),
+      turn('prev', 'onPrev'),
+      turn('next', 'onNext'),
     ]),
-  ])
-  const root = element('p:cTn', { id: 1, dur: 'indefinite', restart: 'never', nodeType: 'tmRoot' }, [
-    element('p:childTnLst', {}, [
-      ...(steps.length === 0 ? [] : [sequence]),
-      ...paths.map((p, i) => interactive(p, 3 + 2 * (steps.length + i))),
-      ...media.map((track, i) => mediaNode(track, 3 + 2 * (steps.length + paths.length) + i)),
-    ]),
-  ])
-  return element('p:timing', {}, [element('p:tnLst', {}, [element('p:par', {}, [root])])])
+    root = element('p:cTn', { dur: 'indefinite', restart: 'never', nodeType: 'tmRoot' }, [
+      element('p:childTnLst', {}, [
+        ...(steps.length === 0 && played.length === 0 ? [] : [sequence]),
+        ...paths.map(interactive),
+        ...media.map(mediaNode),
+      ]),
+    ])
+  return numbered(element('p:timing', {}, [element('p:tnLst', {}, [element('p:par', {}, [root])])]))
 }
 const signature = (tree: Element): string =>
   writeXml(
-    mapElements(tree, (node) => (node.name === 'p:cTn' ? withAttributes(node, { id: undefined }) : node)),
+    mapElements(tree, ({ name, attributes, children }) =>
+      element(
+        name,
+        Object.fromEntries(
+          Object.entries(attributes)
+            .filter(([key]) => name !== 'p:cTn' || key !== 'id')
+            .sort(([one], [other]) => (one < other ? -1 : 1)),
+        ),
+        children,
+      ),
+    ),
     false,
   )
 
@@ -98,14 +135,15 @@ export function timelineOn(
   if (root === undefined) return undefined
   const sequences = elementsOf(root)
   const main = sequences.find((s) => child(s, 'p:cTn')?.attributes['nodeType'] === 'mainSeq')
-  const list = at(main, 'p:cTn', 'p:childTnLst')
+  const list = at(main, 'p:cTn', 'p:childTnLst', 'p:par', 'p:cTn', 'p:childTnLst')
   const targets = new Map(shapesOn(tree).map((shape) => [numberOfShape(shape.element), shape.id]))
-  const paths: MotionPath[] = [],
+  const lengths = lengthsOfPlayed(list),
+    paths: MotionPath[] = [],
     media: MediaTiming[] = []
   for (const sequence of sequences) {
     if (sequence === main) continue
     if (sequence.name === 'p:audio' || sequence.name === 'p:video') {
-      const track = timingFromMedia(sequence)
+      const track = timingFromMedia(sequence, lengths)
       if (track === undefined || !targets.has(track.number) || media.some((t) => t.number === track.number))
         return undefined
       media.push(track)
@@ -117,10 +155,11 @@ export function timelineOn(
   }
   const steps: Build[] = []
   let time = 0
-  for (const run of list === undefined ? [] : elementsOf(list)) {
-    const group = child(run, 'p:cTn'),
+  for (const one of effectsIn(list)) {
+    const group = child(one, 'p:cTn'),
       condition = at(group, 'p:stCondLst', 'p:cond'),
       children = child(group, 'p:childTnLst')
+    if (child(children, 'p:cmd') !== undefined) continue
     const effect = child(children, 'p:animEffect') ?? child(children, 'p:animScale')
     const behavior = child(effect, 'p:cBhvr'),
       duration = child(behavior, 'p:cTn')?.attributes['dur']
@@ -130,7 +169,7 @@ export function timelineOn(
     const phase =
       effect?.name === 'p:animScale' ? 'emphasis' : effect?.attributes['transition'] === 'in' ? 'entrance' : 'exit'
     const durationMs = Number(duration) * (phase === 'emphasis' ? 2 : 1),
-      delayMs = Number(condition?.attributes['delay'])
+      delayMs = Number(condition?.attributes['delay']) - (lengths.size === 0 ? 0 : time)
     if (
       id === undefined ||
       !Number.isSafeInteger(delayMs) ||
@@ -145,6 +184,17 @@ export function timelineOn(
   }
   const expected = buildTree(steps, paths, media)
   return expected !== undefined && signature(timing) === signature(expected) ? { steps, paths, media } : undefined
+}
+export function buildsWithout(tree: Element | undefined, gone: ReadonlySet<string>): Element | undefined {
+  const timeline = timelineOn(tree),
+    stays = (one: { readonly number: string }): boolean => !gone.has(one.number)
+  return timeline === undefined
+    ? undefined
+    : buildTree(
+        timeline.steps.filter(stays),
+        timeline.paths.filter((path) => stays(path) && !gone.has(path.triggerNumber)),
+        timeline.media.filter(stays),
+      )
 }
 export function motionAt(steps: readonly Build[], targets: readonly string[], atMs: number): Motion {
   let opacity = 1,

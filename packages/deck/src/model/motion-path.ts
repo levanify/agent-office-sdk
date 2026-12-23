@@ -6,6 +6,7 @@ import { aboutShape, numberOfShape } from './shape-tree.ts'
 import type { ShapeView } from './shapes.ts'
 import type { SlideEntry } from './slides.ts'
 import { At, shapeAtAddress } from './targets.ts'
+import { aimedAt, holding, waiting } from './timing-parts.ts'
 
 const coordinate = z.number().min(-1).max(1)
 const route = z.strictObject({
@@ -76,11 +77,11 @@ export function resolvePaths(
   }
   return paths
 }
-const target = (number: string) => element('p:tgtEl', {}, [element('p:spTgt', { spid: number })])
-export function interactive(path: MotionPath, id: number): Element {
+const clicked = (trigger: string): Element => element('p:cond', { evt: 'onClick', delay: 0 }, [aimedAt(trigger)])
+export function interactive(path: MotionPath): Element {
   const behavior = element('p:cBhvr', {}, [
-    element('p:cTn', { id: id + 1, dur: path.durationMs, fill: 'hold' }),
-    target(path.number),
+    element('p:cTn', { dur: path.durationMs, fill: 'hold' }),
+    aimedAt(path.number),
     element(
       'p:attrNameLst',
       {},
@@ -93,17 +94,26 @@ export function interactive(path: MotionPath, id: number): Element {
     { origin: 'layout', path: 'M 0 0 ' + points + ' E', pathEditMode: 'relative' },
     [behavior],
   )
-  const condition = element('p:cond', { evt: 'onClick', delay: 0 }, [target(path.triggerNumber)])
-  return element('p:seq', { concurrent: 1 }, [
-    element('p:cTn', { id, restart: 'always', fill: 'hold', nodeType: 'interactiveSeq' }, [
-      element('p:stCondLst', {}, [condition]),
-      element('p:childTnLst', {}, [action]),
-    ]),
+  const effect = { presetID: 0, presetClass: 'path', presetSubtype: 0, nodeType: 'clickEffect' }
+  return element('p:seq', { concurrent: 1, nextAc: 'seek' }, [
+    element(
+      'p:cTn',
+      { restart: 'whenNotActive', fill: 'hold', evtFilter: 'cancelBubble', nodeType: 'interactiveSeq' },
+      [
+        element('p:stCondLst', {}, [clicked(path.triggerNumber)]),
+        element('p:endSync', { evt: 'end', delay: 0 }, [element('p:rtn', { val: 'all' })]),
+        element('p:childTnLst', {}, [
+          holding({}, waiting(0), [holding({}, waiting(0), [holding(effect, waiting(0), [action])])]),
+        ]),
+      ],
+    ),
+    element('p:nextCondLst', {}, [clicked(path.triggerNumber)]),
   ])
 }
 export function pathFrom(sequence: Element, targets: ReadonlyMap<string, string>): MotionPath | undefined {
   const node = child(sequence, 'p:cTn'),
-    action = at(node, 'p:childTnLst', 'p:animMotion'),
+    step = at(node, 'p:childTnLst', 'p:par', 'p:cTn', 'p:childTnLst', 'p:par', 'p:cTn'),
+    action = at(step, 'p:childTnLst', 'p:par', 'p:cTn', 'p:childTnLst', 'p:animMotion'),
     behavior = child(action, 'p:cBhvr')
   const triggerNumber = at(node, 'p:stCondLst', 'p:cond', 'p:tgtEl', 'p:spTgt')?.attributes['spid']
   const number = at(behavior, 'p:tgtEl', 'p:spTgt')?.attributes['spid']

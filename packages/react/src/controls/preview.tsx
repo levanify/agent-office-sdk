@@ -1,5 +1,5 @@
 import { isPreview, previewMeaning, previewOf } from '@office/core'
-import { Over, Said } from '@office/draw/editor'
+import { Said } from '@office/draw/editor'
 import type { ReactNode } from 'react'
 import type { EntryKind } from '../connection/library.ts'
 import { kindNames } from './kind-names.ts'
@@ -17,17 +17,5 @@ export function PreviewTag({ kind, unheard }: { readonly kind: EntryKind; readon
     <span className="ao-preview" aria-hidden={unheard}>
       <Said>{tag}</Said>
     </span>
-  )
-}
-export function PreviewNotice({ kind }: { readonly kind: EntryKind }): ReactNode {
-  const preview = previewOf(kind)
-  return preview === undefined ? null : (
-    <Over says="Preview: what this means" shown={<Said>Preview</Said>}>
-      <div role="note" className="ao-preview-note">
-        <b>{preview.says}</b>
-        <p>{previewMeaning}</p>
-        <p>{preview.limits}</p>
-      </div>
-    </Over>
   )
 }

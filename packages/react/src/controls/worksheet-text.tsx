@@ -4,26 +4,26 @@ import { useState, type ReactNode } from 'react'
 
 interface Options {
   readonly purpose: 'import' | 'download'
-  readonly leave: () => void
+  readonly onLeave: () => void
   readonly chooseSettings: (format: 'csv' | 'tsv', settings: DelimitedOutput) => void
 }
 
-export function WorksheetText({ purpose, leave, chooseSettings }: Options): ReactNode {
+export function WorksheetText({ purpose, onLeave, chooseSettings }: Options): ReactNode {
   const [format, setFormat] = useState<'csv' | 'tsv'>('csv')
   const [encoding, setEncoding] = useState<DelimitedOutput['encoding']>('utf-8')
   const [locale, setLocale] = useState<DelimitedOutput['locale']>('en-US')
   const importing = purpose === 'import'
   const choose = () => {
-    leave()
+    onLeave()
     chooseSettings(format, { encoding, locale })
   }
   return (
     <Question
       title={importing ? 'Import worksheet text' : 'Download worksheet values'}
-      onLeave={leave}
+      onLeave={onLeave}
       buttons={
         <>
-          <Press says="Cancel" look="plain" onPress={leave} />
+          <Press says="Cancel" look="plain" onPress={onLeave} />
           <Press says={importing ? 'Choose text files' : 'Download values'} look="main" onPress={choose} />
         </>
       }

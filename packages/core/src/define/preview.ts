@@ -1,4 +1,4 @@
-import type { ArtifactKind } from './fields.ts'
+import type { ArtifactKind } from './file-formats.ts'
 
 export const previewKinds = ['board', 'records', 'pdf'] as const satisfies readonly ArtifactKind[]
 export type PreviewKind = (typeof previewKinds)[number]

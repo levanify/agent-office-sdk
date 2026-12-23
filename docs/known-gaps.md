@@ -122,7 +122,9 @@ These 23 workbooks were left out of the last round in Excel, because the beta co
 ### Limits that we know
 
 - A deck with 2 or 6 slides on each handout page, made before this version, prints 4 on a page until the number is set again.
-- A copy made without a page layout shows `?` for the page numbers of references. The notes of the copy say so.
+- A copy made without a page layout shows `?` for the page numbers of references. The notes of the copy say so. When Word opens such a copy, it asks whether it may update the fields. Yes fills in the page numbers.
+- A diagram that Word or PowerPoint has saved keeps all its items and texts and is shown in our editor, but `setDiagram` and `diagram` can no longer change it. They refuse and change nothing. The answer does not give the reason, and an agent that reads such a diagram does not get its texts.
+- A shape that moves along a path after a click on another shape: PowerPoint knows the movement, the shape and the length. We have not checked the click itself in PowerPoint, because its scripting on the Mac cannot read it.
 - A formula that reads another workbook becomes its last value when the file has no link to that workbook. The notes name the cells.
 - When such a cell is out of date, the copy says `#N/A` and gives the last number in the notes. A formula that could hide this `#N/A` is left out too. If somebody types the same number over it in Excel, the upload cannot tell that from no change and keeps our formula.
 - A sensitivity table whose input cells were deleted keeps its old numbers in our editor, marked as out of date. Excel shows `#REF!`.
@@ -235,6 +237,7 @@ What stays open:
 - An agent can see the fields for joining and splitting PDFs and for the views of Contact tables even when the server has those previews turned off. Their descriptions say "Preview, may change". Such a request is refused with a message.
 - Some rare ordinary formulas in XLS and XLSB files from Excel give another result here once they are calculated again, because we take the whole range where Excel takes one cell. Of 179 formulas that we tried, 5 differ: `SUM(ROW(B2:B9))`, `SUM(+B2:B9)`, `SUMPRODUCT(IF(A1:A6="x",B1:B6,0))`, `SUMPRODUCT(INDEX(B1:B6,ROW(B1:B3)))` and `SUMPRODUCT(VLOOKUP(E2:E3,E1:F4,2,FALSE))`. Right after opening they show the number that Excel saved.
 - A few rare formulas give another result here than in Excel. `SUM(INDEX(B1>10,0,1))` counts a true value as 1, where Excel takes 0. `DSUM` and its family show `#VALUE!` for criteria whose heading is not in the table, where Excel counts all rows. About 45 older functions, such as `ERF`, `DELTA`, `CONVERT` and `DEC2BIN`, give a list for a whole range, where Excel gives `#VALUE!`. `ISPMT`, `PDURATION` and `HYPGEOM.DIST` show an error for a list, where Excel gives numbers. The trick that adds up only the visible rows of a filtered list, `SUMPRODUCT(SUBTOTAL(9,OFFSET(B1,ROW(B1:B6)-ROW(B1),0)),C1:C6)`, shows `#VALUE!` here. Downloaded files hold the formulas unchanged, so Excel shows its own result after calculating again.
+- The TypeScript types of some edits ask for fields that the program fills in by itself, such as `where` in `addSlide`. The descriptions for agents and the checks at run time treat them as optional.
 
 ## Typing that meets another change
 

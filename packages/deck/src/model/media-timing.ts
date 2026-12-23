@@ -1,28 +1,60 @@
-import { at, element, type Element } from '@office/ooxml'
+import { at, child, element, elementsOf, type Element } from '@office/ooxml'
+import { aimedAt, holding, waiting, type Turn } from './timing-parts.ts'
+
 export interface MediaTiming {
   readonly kind: 'audio' | 'video'
   readonly number: string
   readonly playback: 'click' | 'automatic'
   readonly durationMs: number
 }
-export function mediaNode(track: MediaTiming, id: number): Element {
-  const target = element('p:tgtEl', {}, [element('p:spTgt', { spid: track.number })])
-  const start =
-    track.playback === 'click'
-      ? element('p:cond', { evt: 'onClick', delay: 0 }, [target])
-      : element('p:cond', { delay: 0 })
-  const clock = element('p:cTn', { id, dur: track.durationMs, fill: 'hold' }, [element('p:stCondLst', {}, [start])])
-  return element(track.kind === 'audio' ? 'p:audio' : 'p:video', {}, [element('p:cMediaNode', {}, [clock, target])])
+export const playEffect = ({ number, durationMs }: MediaTiming, nodeType: Turn): Element =>
+  holding({ presetID: 1, presetClass: 'mediacall', presetSubtype: 0, nodeType }, waiting(0), [
+    element('p:cmd', { type: 'call', cmd: 'playFrom(0.0)' }, [
+      element('p:cBhvr', {}, [element('p:cTn', { dur: durationMs, fill: 'hold' }), aimedAt(number)]),
+    ]),
+  ])
+export const effectsIn = (starts: Element | undefined): readonly Element[] =>
+  starts === undefined
+    ? []
+    : elementsOf(starts).flatMap((start) => {
+        const effects = at(start, 'p:cTn', 'p:childTnLst')
+        return effects === undefined ? [] : elementsOf(effects)
+      })
+export const lengthsOfPlayed = (starts: Element | undefined): ReadonlyMap<string, number> =>
+  new Map(
+    effectsIn(starts).flatMap((effect): readonly (readonly [string, number])[] => {
+      const behavior = at(effect, 'p:cTn', 'p:childTnLst', 'p:cmd', 'p:cBhvr'),
+        number = at(behavior, 'p:tgtEl', 'p:spTgt')?.attributes['spid']
+      return number === undefined ? [] : [[number, Number(child(behavior, 'p:cTn')?.attributes['dur'])]]
+    }),
+  )
+const untilStopped = (): Element =>
+  element('p:endCondLst', {}, [
+    element('p:cond', { evt: 'onStopAudio', delay: 0 }, [element('p:tgtEl', {}, [element('p:sldTgt')])]),
+  ])
+export function mediaNode({ kind, number, playback, durationMs }: MediaTiming): Element {
+  const target = aimedAt(number),
+    clock =
+      playback === 'click'
+        ? element('p:cTn', { dur: durationMs, fill: 'hold' }, [
+            element('p:stCondLst', {}, [element('p:cond', { evt: 'onClick', delay: 0 }, [target])]),
+          ])
+        : element('p:cTn', { fill: 'hold', display: 0 }, [
+            waiting('indefinite'),
+            ...(kind === 'audio' ? [untilStopped()] : []),
+          ])
+  return element(kind === 'audio' ? 'p:audio' : 'p:video', {}, [element('p:cMediaNode', {}, [clock, target])])
 }
-export function timingFromMedia(node: Element): MediaTiming | undefined {
+export function timingFromMedia(node: Element, played: ReadonlyMap<string, number>): MediaTiming | undefined {
   const number = at(node, 'p:cMediaNode', 'p:tgtEl', 'p:spTgt')?.attributes['spid']
-  const clock = at(node, 'p:cMediaNode', 'p:cTn')
-  const durationMs = Number(clock?.attributes['dur'])
-  if (number === undefined || !Number.isSafeInteger(durationMs) || durationMs < 1) return undefined
+  if (number === undefined) return undefined
+  const length = played.get(number),
+    durationMs = length ?? Number(at(node, 'p:cMediaNode', 'p:cTn')?.attributes['dur'])
+  if (!Number.isSafeInteger(durationMs) || durationMs < 1) return undefined
   return {
     kind: node.name === 'p:audio' ? 'audio' : 'video',
     number,
     durationMs,
-    playback: at(clock, 'p:stCondLst', 'p:cond')?.attributes['evt'] === 'onClick' ? 'click' : 'automatic',
+    playback: length === undefined ? 'click' : 'automatic',
   }
 }
