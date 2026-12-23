@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Chosen, Colours, Empty, Entry, Part, Press, Tick, usePart, Written } from '@office/draw/editor'
 import type { Open } from './panel-fields.tsx'
 import { MorphPanel } from './morph-panel.tsx'
-import { printMaster } from '../model/print-master.ts'
+import { handoutGrids, printMaster } from '../model/print-master.ts'
 import { setSlideNumbers, setBackground, setFooter, setSlide, setSlideSize, setPrintMaster } from './raw-edits.ts'
 import { SlideGradient } from './slide-gradient.tsx'
 import { inkFor, useTheme } from './theme-ink.ts'
@@ -329,7 +329,10 @@ export function SlidePanel({ view }: Open): ReactNode {
                   <Chosen
                     says="Slides per handout"
                     value={String(master.slots)}
-                    options={['2', '4', '6'].map((value) => ({ value, says: value }))}
+                    options={Object.keys(handoutGrids).map((value) => ({
+                      value,
+                      says: value === '3' ? '3 with lines' : value,
+                    }))}
                     off={off}
                     onChoose={(value) => {
                       view.edit([setPrintMaster(kind, { slots: Number(value) })], 'Slides per handout')

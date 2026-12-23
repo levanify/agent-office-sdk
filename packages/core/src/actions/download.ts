@@ -6,7 +6,7 @@ import { answer, basis, id, next, page, staleNumbers, version } from '../define/
 
 const slideOutput = taking({
   layout: z
-    .enum(['slides', 'handouts', 'handouts2', 'handouts4', 'handouts6', 'notes'])
+    .enum(['slides', 'handouts', 'handouts2', 'handouts3', 'handouts4', 'handouts6', 'handouts9', 'notes'])
     .optional()
     .describe('PDF layout. Speaker notes require editor access.'),
   includeHidden: z.boolean().optional().describe('Include hidden slides. Otherwise only visible slides print.'),
