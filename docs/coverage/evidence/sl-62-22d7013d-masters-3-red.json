@@ -1,0 +1,11 @@
+{
+  "id": "SL-62",
+  "kind": "red",
+  "build": "22d7013ddf5d407884b5af24fc4f2ca72e7f5380",
+  "run": "bun run test --workers=1 packages/checks/src/decks/printed-masters.test.ts",
+  "fixture": "Printed notes and headers of a deck, on the build before they kept their look, with the case as it is now.",
+  "expected": "+   \"sldImg\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    \"hdr\",\n    \"ftr\",\n+   \"sldImg\",\n+   \"sldImg\",\n  ]\n\n- Expected  - 0\n+ Received  + 2\n\n      at <anonymous> (packages/checks/src/decks/printed-masters.test.ts:127:35)",
+  "file": "packages/checks/src/decks/printed-masters.test.ts",
+  "title": "R01 keeps slide pictures out of the handout master, because PowerPoint then discards all of it [cap:SL-62] [cap:CMD-DECK-SET-PRINT-MASTER]"
+}

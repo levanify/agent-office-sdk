@@ -1,0 +1,11 @@
+{
+  "id": "GATE-528",
+  "kind": "red",
+  "build": "b9cf6098738b965bfd8ea53c5a1d44699e64738f",
+  "run": "bun run test --workers=1 packages/checks/src/engines/kept-inner-link.test.ts",
+  "fixture": "Two pages with one inner link, on 495f21e5d, the last build before inner links were written. The comparison was written after the product change and run on that older build.",
+  "expected": "Received length: 0",
+  "actual": "AssertionError: expect(received).toHaveLength(expected)\n\nExpected length: 1\nReceived length: 0\n\n      at <anonymous> (packages/checks/src/engines/kept-inner-link.test.ts:24:43)",
+  "file": "packages/checks/src/engines/kept-inner-link.test.ts",
+  "title": "F06 keeps a link to a place inside the document when it becomes a PDF [cap:GATE-528]"
+}

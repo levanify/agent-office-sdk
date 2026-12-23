@@ -56,7 +56,7 @@ describe('many large files on a server with little memory', () => {
   const revisions = async (id: string): Promise<readonly unknown[]> =>
     place.database.ask('select revision, change_id from change where artifact_id = $1 order by revision', [id])
 
-  it('T06 lets go of files and opens them again without losing a change', async () => {
+  it('T06 lets go of files and opens them again without losing a change [cap:WORK-H1]', async () => {
     const all: string[] = []
     for (let i = 0; i < 12; i++) {
       const id = await makes(acme.boss, acme.shared, `Book ${i}`)
@@ -72,7 +72,7 @@ describe('many large files on a server with little memory', () => {
       expect(await cellsIn(acme.boss, id, 'Sheet1!A1:C1')).toEqual([[0, 0, `now ${i}`]])
   }, 300_000)
 
-  it('T06 P03 asks one organisation to try again when its editors hold too much, and another one works on', async () => {
+  it('T06 P03 asks one organisation to try again when its editors hold too much, and another one works on [cap:WORK-H1]', async () => {
     const held: LivePerson[] = [],
       answers: unknown[] = []
     for (let i = 0; i < 12; i++) {
@@ -94,7 +94,7 @@ describe('many large files on a server with little memory', () => {
     ])
   }, 300_000)
 
-  it('T06 P03 waits for memory without a transaction, while another organisation works on, and then answers', async () => {
+  it('T06 P03 waits for memory without a transaction, while another organisation works on, and then answers [cap:WORK-H1]', async () => {
     const mine = await makes(acme.boss, acme.shared, 'Mine'),
       theirs = await makes(other.boss, other.shared, 'Theirs')
     await office.close()
@@ -141,7 +141,7 @@ describe('many large files on a server with little memory', () => {
     expect(await cellsIn(they, theirs, 'Sheet1!A1:A1')).toEqual([['during 4']])
   }, 300_000)
 
-  it('T06 closes the line of an editor when there is no room, and saves what was typed once when it comes back', async () => {
+  it('T06 closes the line of an editor when there is no room, and saves what was typed once when it comes back [cap:WORK-H1]', async () => {
     const id = await makes(acme.boss, acme.shared, 'Typed')
     await office.close()
     office = await opens(6e6)
@@ -169,7 +169,7 @@ describe('many large files on a server with little memory', () => {
     again.leave()
   }, 300_000)
 
-  it('T06 refuses only changes to a file that is too large, and an editor comes back with every change after a restart', async () => {
+  it('T06 refuses only changes to a file that is too large, and an editor comes back with every change after a restart [cap:WORK-H1]', async () => {
     const id = await makes(acme.boss, acme.shared, 'Large')
     expect(await fills(acme.boss, id)).toMatchObject({ status: 'done' })
     const first = goesLive(office, acme.boss, id),

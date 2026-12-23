@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-SET-HYPERLINK",
+  "kind": "red",
+  "build": "f725c7d59baf25859e8761030c58333c7e006ed3",
+  "run": "bun run test --workers=1 packages/doc/src/edits/fields/named-destinations.test.ts",
+  "fixture": "References and links to named places, on the version before they were kept.",
+  "expected": "+   \"leads\": [],",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  {\n-   \"leads\": [\n-     [\n-       \"Read more\",\n-       \"Turnover\",\n-     ],\n-   ],\n+   \"leads\": [],\n    \"names\": [\n      \"Turnover\",\n    ],\n  }\n\n- Expected  - 6\n+ Received  + 1\n\n      at <anonymous> (packages/doc/src/edits/fields/named-destinations.test.ts:57:26)",
+  "file": "packages/doc/src/edits/fields/named-destinations.test.ts",
+  "title": "W09 leads a link to a named place of a Word file without adding a second name there [cap:CMD-DOCUMENT-SET-HYPERLINK]"
+}

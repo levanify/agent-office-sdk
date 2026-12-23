@@ -51,7 +51,7 @@ describe('a file that is too large for this server', () => {
   const emailOfBen = () => `ben@${acme.id.toLowerCase()}.test`
   const lastly = async () => (await boss.read(id, { place: 'Sheet1!A1:A2' }))['cells']
 
-  it('T14 refuses to change, share, move or copy it at once when it was changed here, and says what still works', async () => {
+  it('T14 refuses to change, share, move or copy it at once when it was changed here, and says what still works [cap:WORK-H1]', async () => {
     const other = good(await small.settings.addWorkspace(boss.key, 'Other', 'UTC')).id
     const changed = await boss.tryEdit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[1]] }]),
       shared = await boss.send('share', { ...gives(id, emailOfBen()), changeId: boss.changeId() }),
@@ -63,7 +63,7 @@ describe('a file that is too large for this server', () => {
       expect(answer).toMatchObject({ refused: 'too_large', message: saying('download it as it was uploaded') })
     expect(await lastly()).toMatchObject([[{ value: 'Orders' }], [{ value: 12 }]])
   }, 120_000)
-  it('T14 T09 shares and moves it as it arrived, but not a copy, which can hold what its new readers may not see', async () => {
+  it('T14 T09 shares and moves it as it arrived, but not a copy, which can hold what its new readers may not see [cap:WORK-H1]', async () => {
     const { shared } = acme,
       makes = async (more: object) =>
         idIn(await acme.boss.do('create', { type: 'spreadsheet', title: 'Arrived', in: shared, ...more })),
@@ -83,7 +83,7 @@ describe('a file that is too large for this server', () => {
       message: saying('"Arrived"'),
     })
   }, 120_000)
-  it('T14 tells a viewer who can read it when it is too large to be shown to them', async () => {
+  it('T14 tells a viewer who can read it when it is too large to be shown to them [cap:WORK-H1]', async () => {
     const theirs = idIn(await acme.boss.do('create', { type: 'spreadsheet', title: 'Shared orders', in: acme.shared }))
     await acme.boss.edit(theirs, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['Orders']] }])
     good(await acme.boss.approve(await acme.boss.do('share', gives(theirs, emailOfBen()))))
@@ -104,7 +104,7 @@ describe('a file that is too large for this server', () => {
     good(await boss.approve(back))
     expect(isRefusal(await ben.send('fetch', { id: copy, what: 'outline' }))).toBe(false)
   }, 120_000)
-  it('T14 brings it back from the bin', async () => {
+  it('T14 brings it back from the bin [cap:WORK-H1]', async () => {
     good(await boss.approve(await boss.do('delete', { id })))
     expect(await boss.send('download', { id, format: 'original' })).toMatchObject({ refused: 'deleted' })
     expect(await boss.do('restore', { id, baseRevision: 1 })).toMatchObject({ status: 'done' })

@@ -13,7 +13,7 @@ export const replaceText = defineEdit<DeckReader, Deck>()({
   ...asChanges,
   name: 'replaceText',
   role: 'editor',
-  refuses: ['deleted', 'invalid'],
+  refuses: ['deleted'],
   says: 'Replace styled shape and cell text. Use includeNotes for speaker notes.',
   input: WordsToReplace,
   resolve: (deck, input, context) => {

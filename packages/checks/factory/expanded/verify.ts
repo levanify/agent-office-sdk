@@ -1,3 +1,4 @@
+import { missingRows, sharedTests } from './missing-rows.ts'
 import { firstReleaseAt, placeOf, releaseReport, v1At, v1Report } from './v1.ts'
 import { globSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
@@ -11,6 +12,8 @@ import { unknownNumbers, type Ran } from '../release/standing.ts'
 import { assess, record, referencesIn } from './assess.ts'
 import { fingerprint, original, scopeAt } from './catalog.ts'
 import { editCase, formulaDrift } from './commands.ts'
+import { corrections, readCorrections } from './corrected.ts'
+import { exemptions, movedAway, readExempt, type Exempt } from './exempt.ts'
 import { fixturesOf } from './fixtures.ts'
 import { ownership } from './owners.ts'
 import {
@@ -50,8 +53,13 @@ const history = z.array(
 )
 const hashes = z.record(z.string(), z.string().regex(/^[a-f0-9]{64}$/))
 const exclude = (name: string): boolean => /(^|\/)(node_modules|dist|dist-chat|\.vite)(\/|$)/.test(name)
+export const baselineAt = async (repository: string): Promise<ReadonlyMap<string, string>> =>
+  new Map(Object.entries(hashes.parse(JSON.parse(await original(repository, 'source-baseline.json')))))
 export async function snapshot(repository: string) {
-  const before = new Map(Object.entries(hashes.parse(JSON.parse(await original(repository, 'source-baseline.json')))))
+  const { moved } = readExempt(await original(repository, 'exempt-from-proof.json'))
+  return filesAgainst(repository, await baselineAt(repository), moved)
+}
+export async function filesAgainst(repository: string, before: ReadonlyMap<string, string>, moved: Exempt['moved']) {
   const paths = globSync(
     [
       '{packages,app,plugin,packaging}/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,css,html,sql,json,xml}',
@@ -59,11 +67,11 @@ export async function snapshot(repository: string) {
     ],
     { cwd: repository, exclude },
   )
-  const files = new Map<string, string>(),
-    present = new Set(paths)
+  const files = new Map<string, string>()
   for (const path of new Set([...before.keys(), ...paths])) {
     if (!product.test(path) && !reviewSource(path) && !path.startsWith('packages/checks/src/')) continue
-    if (!present.has(path)) continue
+    if (path.endsWith('.d.ts') && !paths.includes(path)) continue
+    if (await movedAway(repository, before, moved, path)) continue
     const content = await readFile(join(repository, path), 'utf8')
     files.set(path, fingerprint(content))
   }
@@ -109,6 +117,13 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
       if (fixtures !== undefined && files.has(file) && !harness.has(file))
         harness.set(file, await fixturesOf(file, await readFile(join(repository, file), 'utf8')))
     }
+  const spared = exemptions(readExempt(await original(repository, 'exempt-from-proof.json')), {
+    known: new Set(bySpec.keys()),
+    claims,
+    files,
+    before: snapshotNow.before,
+    changed,
+  })
   const result = assess({
     specs,
     claims,
@@ -118,16 +133,23 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
     harness,
     titles: [...titles, ...examples],
     ran,
+    exempt: spared.paths,
   })
   const known = new Set([
     ...linesIn(legacy).map(({ id }) => id),
     ...[...gaps.matchAll(/^\| (K\d{2}) \|/gm)].map(([, id = '']) => id),
   ])
   const retained = history.parse(JSON.parse(await original(repository, 'case-history.json')))
-  const failures = retainedFailures.parse(JSON.parse(await original(repository, 'first-failures.json')))
+  const failures = corrections(readCorrections(await original(repository, 'corrected-failures.json')), {
+    kept: retainedFailures.parse(JSON.parse(await original(repository, 'first-failures.json'))),
+    claims,
+    files,
+  })
   const errors = [
     ...result.errors,
-    ...lostCoverage(retained, claims, failures),
+    ...spared.errors,
+    ...failures.errors,
+    ...lostCoverage(retained, claims, failures.remaining),
     ...unknownNumbers(known, [...titles, ...(ran ?? [])]),
   ]
   errors.push(
@@ -143,7 +165,7 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
   const comparisons = native.parse(JSON.parse(await original(repository, 'native-history.json')))
   for (const id of Object.keys(comparisons))
     if (!claims.some((claim) => claim.id === id)) errors.push(id + ' lost native evidence')
-  for (const claim of claims) errors.push(...bindingErrors(claim, changed, retained))
+  for (const claim of claims) errors.push(...bindingErrors(claim, changed, retained, spared))
   await verifyProofs(repository, claims, comparisons)
   const byId = new Map(claims.map((one) => [one.id, one])),
     decided = await firstReleaseAt(repository)
@@ -154,6 +176,7 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
     return {
       ...spec,
       ...phase,
+      firstFailure: spared.firstFailure.has(spec.id) ? 'exempt' : phase.firstFailure,
       place: placeOf(decided, spec),
       ownership: assigned.expanded.get(spec.id),
       missing: result.stages.get(spec.id) ?? ['implementation', ...spec.required],
@@ -164,19 +187,28 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
       release: errors.length > 0 ? 'hold' : phase.release,
     }
   })
+  const scope = await v1At(repository)
   const v1 = v1Report(
-    await v1At(repository),
+    scope,
     linesIn(legacy).map((line) => line.id),
     ledger,
   )
   const firstRelease = releaseReport(decided, ledger)
-  errors.push(...v1.errors, ...firstRelease.errors)
+  const unregistered = missingRows(decided, scope.active, {
+    rows: ledger,
+    shared: await sharedTests(repository),
+    titles: [...titles, ...examples],
+  })
+  errors.push(...v1.errors, ...firstRelease.errors, ...unregistered.errors)
   const checked = errors.length === 0 ? ledger : ledger.map((row) => ({ ...row, release: 'hold' }))
   return {
     errors,
     open: result.open,
     ledger: checked,
     v1,
+    withoutRow: unregistered.missing,
+    exempt: { firstFailure: [...spared.firstFailure], paths: [...spared.paths] },
+    replaced: failures.replaced,
     firstRelease: {
       ...firstRelease,
       ready: ran !== undefined && errors.length === 0 && firstRelease.blocked.length === 0,

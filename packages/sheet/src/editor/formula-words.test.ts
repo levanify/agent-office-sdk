@@ -1,3 +1,4 @@
+import { formatOfFormula } from './dated-formulas.ts'
 import { expect, it } from 'vitest'
 import { bracketsAt, callAt, closedBrackets, inputNow, referencesInText, suggestionsAt, turnFixed, wordsIn } from './formula-words.ts'
 
@@ -38,4 +39,12 @@ it('S24 finds the other bracket, offers names, and closes what is open', () => {
   expect(suggestionsAt(wordsIn('=A1'), 3, [])).toBeUndefined()
   expect(closedBrackets('=SUM(A1,(B1')).toBe('=SUM(A1,(B1))')
   expect(closedBrackets('=A1&"x')).toBe('=A1&"x"')
+})
+
+it('S06 gives a typed formula a date format only when its whole result is a day or a time', () => {
+  const formats = (dayFirst: boolean, ...formulas: string[]) =>
+    formulas.map((one) => formatOfFormula(one, { format: 'General', date1904: false, dayFirst, year: 2026 }))
+  expect(formats(true, '=TODAY()', '=date(YEAR(A1),1,1)+7', '=NOW()', '=TIME(9,0,0)')).toEqual(['d/m/yyyy', 'd/m/yyyy', 'd/m/yyyy h:mm', 'h:mm AM/PM'])
+  expect(formats(false, '=TODAY() - 1')).toEqual(['m/d/yyyy'])
+  expect(formats(true, '=TODAY()-A1', '=YEAR(TODAY())', '=TODAY()+1&""', '="TODAY()"', 'TODAY()', '=TODAY', '=DATE(2026,1,1')).toEqual(Array.from({ length: 7 }, () => undefined))
 })

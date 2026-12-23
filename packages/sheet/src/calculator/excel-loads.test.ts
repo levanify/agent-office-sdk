@@ -48,7 +48,7 @@ it.each([
   ['=1E-320/2', 'Excel takes no number above 9.99999999999999e+307 or below 2.2250738585072e-308 in a formula'],
   ['=LET(a,1)+LET(a)', 'LET takes 2 to 254 arguments, this has 1'],
   ['=LAMBDA()()', 'LAMBDA takes 1 to 254 arguments, this has 0'],
-])('N05 says why Excel cannot load %s [cap:SH-73]', (text, words) => {
+])('N05 says why Excel cannot load %s', (text, words) => {
   expect(why(text)).toBe(words)
 })
 it.each([
@@ -66,7 +66,7 @@ it.each([
   '=A1*9.9999999999999999E+307',
   '=ISBETWEEN(1)',
   '=A1*9.99999999999999E+307',
-])('N05 leaves %s alone, which Excel can load [cap:SH-73]', (text) => {
+])('N05 leaves %s alone, which Excel can load', (text) => {
   expect(why(text)).toBeUndefined()
   expect(repaired(text)).toBe(text.slice(1))
 })

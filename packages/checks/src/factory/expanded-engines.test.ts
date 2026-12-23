@@ -16,9 +16,9 @@ it('M04 discovers all frame and record commands alongside the existing edit fami
   ].map(name => 'board.edit.' + name))
   expect(names.filter(name => name.startsWith('records.edit.')).sort()).toEqual([
     'addComment', 'addRecord', 'collapseRecord', 'createForm', 'createRelation',
-    'createTable', 'deleteComment', 'deleteRecord', 'editComment', 'moveRecord',
+    'createTable', 'deleteComment', 'deleteRecord', 'editComment', 'freezeBaseline', 'moveRecord',
     'renameOption', 'replyToComment', 'resolveComment', 'reviseForm', 'setCalculations',
-    'setField', 'setLinks', 'submitForm', 'syncRecord',
+    'setDependencies', 'setField', 'setLinks', 'submitForm', 'syncRecord',
   ].map(name => 'records.edit.' + name))
 })
 

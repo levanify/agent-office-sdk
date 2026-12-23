@@ -1,0 +1,11 @@
+{
+  "id": "SH-43",
+  "kind": "red",
+  "build": "178fbea5e26424da401c0c5eedb585a3a26736ed",
+  "run": "bun run test --workers=1 packages/sheet/src/calculator/engineering-scale.test.ts",
+  "fixture": "Complex numbers and temperatures at the limits of a number, on the build before they were exact, with the case as it is now.",
+  "expected": "+   \"#NUM!\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"1024.13928005\",\n-   \"1.13309003546\",\n+   \"#NUM!\",\n+   \"#NUM!\",\n  ]\n\n- Expected  - 2\n+ Received  + 2\n\n      at components (packages/sheet/src/calculator/engineering-scale.test.ts:92:50)\n      at <anonymous> (packages/sheet/src/calculator/engineering-scale.test.ts:125:3)",
+  "file": "packages/sheet/src/calculator/engineering-scale.test.ts",
+  "title": "N05 takes a binary logarithm above the representable modulus [cap:SH-43] [cap:FN-IMLOG2]"
+}

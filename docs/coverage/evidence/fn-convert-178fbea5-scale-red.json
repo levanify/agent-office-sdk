@@ -1,0 +1,11 @@
+{
+  "id": "FN-CONVERT",
+  "kind": "red",
+  "build": "178fbea5e26424da401c0c5eedb585a3a26736ed",
+  "run": "bun run test --workers=1 packages/sheet/src/calculator/engineering-scale.test.ts",
+  "fixture": "Complex numbers and temperatures at the limits of a number, on the build before they were exact, with the case as it is now.",
+  "expected": "+   \"0.00000000000\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"1.00000000000e-17\",\n-   \"1.00000000000e-23\",\n-   \"1.00000000000e-20\",\n-   \"5.55555555556e-21\",\n-   \"1.80000000000e-20\",\n+   \"0.00000000000\",\n+   \"-5.68434188608e-14\",\n+   \"0.00000000000\",\n+   \"-5.68434188608e-14\",\n+   \"5.68434188608e-14\",\n  ]\n\n- Expected  - 5\n+ Received  + 5\n\n      at <anonymous> (packages/sheet/src/calculator/engineering-scale.test.ts:26:70)",
+  "file": "packages/sheet/src/calculator/engineering-scale.test.ts",
+  "title": "N05 keeps the absolute temperature origin through prefixes and unit aliases [cap:SH-43] [cap:FN-CONVERT]"
+}

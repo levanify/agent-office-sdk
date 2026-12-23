@@ -29,7 +29,7 @@ const copies = (['full', 'clean', 'numbers'] as const).flatMap(
     ] as const,
 )
 it.each(copies)(
-  'F05 writes the last value of a formula that Excel cannot load and names its cell in a %s %s [cap:SH-73][cap:SH-75][cap:SH-79]',
+  'F05 writes the last value of a formula that Excel cannot load and names its cell in a %s %s',
   (copy, _format, write, open) => {
     const left = taken(write()),
       book = open(left.bytes)

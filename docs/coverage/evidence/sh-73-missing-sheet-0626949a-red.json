@@ -3,8 +3,8 @@
   "kind": "red",
   "build": "0626949a3a0327bad4abfecc4d24d2ce90e49012",
   "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/validation/missing-sheet-part-red.xml ./packages/checks/src/server/missing-sheet-part.test.ts",
-  "fixture": "A workbook without its sheet part and one without the link to it.",
-  "expected": "The upload is refused and says that cells are missing.",
+  "fixture": "A workbook without its sheet part and one without the link to it. Expected: The upload is refused and says that cells are missing.",
+  "expected": "Expected path: \"refused\"",
   "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"invalid\"\n\nUnable to find property",
   "file": "packages/checks/src/server/missing-sheet-part.test.ts",
   "title": "F05 E03 does not open a workbook as an empty sheet when the part with its cells is missing [cap:SH-73]"
