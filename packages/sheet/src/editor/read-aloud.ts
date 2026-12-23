@@ -34,6 +34,8 @@ export function shownText(view: SheetView, row: number, column: number): string 
           metrics.looks.look(metrics.looks.styleOf(row, column, cell)).style.numberFormat,
         ).text
 }
+const readText = (view: SheetView, row: number, column: number): string =>
+  view.measured().metrics.formulas.textAt(view.ground.cellAt(row, column), row, column) ?? shownText(view, row, column)
 function saysChoice(view: SheetView): string {
   if (fieldOf(view.state) !== undefined) return ''
   const { active } = view.state.choice,
@@ -96,7 +98,7 @@ export class ReadAloud {
           row,
           cells: across.map((column) => ({
             column,
-            text: shownText(view, row, column),
+            text: readText(view, row, column),
             chosen: boxes.some((box) => isInside(box, { row, column })),
           })),
         })),

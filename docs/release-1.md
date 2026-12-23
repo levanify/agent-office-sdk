@@ -118,7 +118,8 @@ These belong to Sheets, Documents or Decks. This draft was checked against revis
 - **Text boxes** in an uploaded document cannot be edited.
 - **Chinese, Japanese and Korean text** is kept, but we bring no font for it.
 - **Sheets that run from right to left** are drawn from left to right.
-- **Page breaks** in a sheet's View menu shows the breaks and print areas that were set, not where a full page ends by itself.
+- **Page breaks of a sheet** are only shown in the editor, and set through the SDK or an agent. The View menu shows the breaks and print areas that were set, not where a full page ends by itself.
+- **Some sheet commands say nothing when there is nothing to do:** ungrouping without a group, freezing at A1, cleaning up spaces, and changing the `$` in references.
 - **Hidden slides and rows are not secret.** Viewers can receive or find them.
 - **Not tried:** Windows, Safari, Firefox, touch, screen readers and real internet traffic.
 - **Speed** missed its own targets in some runs. [status.md](status.md#where-it-does-not-reach-its-own-limits) has the numbers. Large private models of ours open in 2 to 10 seconds in the engine, measured once each, without the server and the browser.

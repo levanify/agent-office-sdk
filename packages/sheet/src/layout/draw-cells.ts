@@ -185,7 +185,7 @@ class RowDrawing {
     if (rule?.icon !== undefined) addAll(this.#texts, drawIcon(rule.icon, frame, rule.valueHidden))
     const across =
       !merged && look.style.alignment.across === 'centerContinuous' ? this.#continued(row, column, frame) : frame
-    const picture = this.#metrics.pictures.of(cell, look, across, {
+    const picture = this.#metrics.pictures.of(this.#metrics.formulas.inPlace(cell, row, column), look, across, {
       hidden: rule?.valueHidden === true,
       inset: rule?.icon === undefined ? 0 : iconSize,
       of: `${columnLetters(column)}${row}`,
