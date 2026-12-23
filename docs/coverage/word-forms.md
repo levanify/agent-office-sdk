@@ -28,3 +28,26 @@ editors. Preserve historical replies and private reader projections.
 Check real DOCX markup and reopen, rollback and redo, conflicts,
 typed SDK, HTTP and MCP, discovery, retries and protected editor
 interactions. Track native Word and performance separately.
+
+## Files returned from Word
+
+Word does not link fields that share a binding, so a returned file can
+hold different selections in them. Keep such a form open for responses
+and for the owner. The next choice sets every matching field, and undo
+restores each earlier selection. Different option values under one
+binding remain unsupported.
+
+An enforced setting whose edit value is none or absent restricts nothing
+unless it also limits formatting. Leave it in the file and allow edits.
+Refuse any recorded change that adds, changes or removes the protection
+setting unless it comes from the owner acting in person, whatever edit
+name it carries. State in the refusal whether the file is a form with
+listed choices or carries protection that cannot be managed here.
+
+## Editor
+
+Insert, Protected form is available to an owner on an unprotected file
+with a dropdown, and to every editor once a form is protected. The owner
+ticks the fields to open, names their bindings and can stop protection.
+An editor sees one selector per binding with the displayed labels, and
+no control that changes the form. Disable saving after another change.
