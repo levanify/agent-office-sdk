@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
 
-it('U10 D13 comments on selected words, replies after a shape is regrouped and follows both threads after a reload [cap:SL-52]', async () => {
+it('U10 comments on selected words, replies after a shape is regrouped and follows both threads after a reload [cap:SL-52]', async () => {
   const announced = Object.fromEntries(
     ['addSlide', 'addShape', 'groupShapes', 'setText', 'addComment', 'replyToComment'].map((name) => [
       'edit deck ' + name,

@@ -39,12 +39,12 @@ const endings: Readonly<Record<Ended, { readonly title: string; readonly text: s
     title: 'This file is in the bin',
     text: 'Somebody moved it there. Its owner can bring it back for 30 days',
   },
-  too_large: {
-    title: 'This file is too large for this server',
-    text: 'You can still download it, and an agent can still read it. To show it to others, upload it into a workspace that is shared with them. To change it here, split it into smaller files',
-  },
   unreadable: { title: 'This page is out of date', text: 'Reload it to get the current version' },
 }
+const tooLarge = {
+  title: 'This file is too large for this server',
+  text: 'You can still download it, and an agent can still read it. To show it to others, upload it into a workspace that is shared with them. To change it here, split it into smaller files',
+} as const
 const facesShown = 4
 
 export function FileScreen({ id }: { readonly id: string }): ReactNode {
@@ -95,7 +95,7 @@ function OpenFile({ id, opened }: { readonly id: string; readonly opened: Opened
     office = useOffice(),
     place = usePart(office.places, (places) => places[id]),
     [beside, setBeside] = useState<Beside | undefined>(undefined),
-    { ended, notices, source, kind, hasRole, uploaded } = useStore(host)
+    { ended, isTooLarge, notices, source, kind, hasRole, uploaded } = useStore(host)
   const toggle = (which: Beside) => (): void => {
       host.showSource(undefined)
       setBeside(beside === which ? undefined : which)
@@ -103,13 +103,14 @@ function OpenFile({ id, opened }: { readonly id: string; readonly opened: Opened
     leave = (): void => {
       setBeside(undefined)
     }
-  if (ended !== undefined)
+  const ending = isTooLarge === true ? tooLarge : ended === undefined ? undefined : endings[ended]
+  if (ending !== undefined)
     return (
       <div className="ao-file">
-        <Nothing title={endings[ended].title}>
-          <p>{endings[ended].text}</p>
+        <Nothing title={ending.title}>
+          <p>{ending.text}</p>
           <KeptWords host={host} />
-          {ended === 'too_large' && kind !== 'board' && kind !== 'records' && kind !== 'pdf' ? (
+          {isTooLarge === true && kind !== 'board' && kind !== 'records' && kind !== 'pdf' ? (
             <Downloads id={id} kind={kind} full={atLeast(hasRole, 'editor')} uploaded={uploaded} place={place} />
           ) : null}
           <Press

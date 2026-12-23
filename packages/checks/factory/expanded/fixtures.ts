@@ -21,14 +21,8 @@ export async function fixturesOf(file: string, text: string): Promise<ReadonlySe
       )
         continue
       const path = posix.join(posix.dirname(file), specifier)
-      const sectionWidths =
-        /^packages\/doc\/src\/read\/[a-z0-9-]+\.test\.ts$/.test(file) &&
-        specifier === '../layout/section-widths.cases.ts'
       const sibling = /^\.\/[a-z0-9-]+\.cases\.tsx?$/.test(specifier) && /^packages\/[a-z0-9-]+\/src\//.test(file)
-      const service =
-        /^packages\/checks\/src\/beside-chat\/[a-z0-9-]+\.test\.tsx?$/.test(file) &&
-        /^\.\.\/server\/[a-z0-9-]+\.cases\.tsx?$/.test(specifier)
-      if (sibling || service || sectionWidths || modulePath.test(path)) found.add(path)
+      if (sibling || modulePath.test(path)) found.add(path)
     }
   } finally {
     await trees.close()

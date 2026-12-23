@@ -1,0 +1,11 @@
+{
+  "id": "DO-18",
+  "kind": "red",
+  "build": "c9b458986600369a81763efa0c9f9879a64daaaf",
+  "run": "bun run test packages/doc/src/layout/facing-pages.test.ts",
+  "fixture": "Imported mirrored margins and a restarted page number, on the build before facing margins followed the physical page, with the case as it is now.",
+  "expected": "-     30,",
+  "actual": "AssertionError: expected [ [ '1', 60, 60 ], …(2) ] to deeply equal [ [ '1', 60, 60 ], …(3) ]\n\n- Expected\n+ Received\n\n@@ -3,20 +3,15 @@\n      \"1\",\n      60,\n      60,\n    ],\n    [\n-     \"2\",\n-     undefined,\n-     undefined,\n-   ],\n-   [\n      \"1\",\n      90,\n      90,\n    ],\n    [\n      \"2\",\n-     30,\n-     30,\n+     90,\n+     90,\n    ],\n  ]",
+  "file": "packages/doc/src/layout/facing-pages.test.ts",
+  "title": "W05 places imported mirrored margins by physical page across a numbering restart [cap:DO-18]"
+}

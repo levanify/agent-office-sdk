@@ -1,0 +1,11 @@
+{
+  "id": "FN-IMDIV",
+  "kind": "red",
+  "build": "178fbea5e26424da401c0c5eedb585a3a26736ed",
+  "run": "bun run test --workers=1 packages/sheet/src/calculator/engineering-scale.test.ts",
+  "fixture": "Complex numbers and temperatures at the limits of a number, on the build before they were exact, with the case as it is now.",
+  "expected": "+   \"#NUM!\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"1E+308\",\n-   \"1E+308j\",\n-   \"1E+308-1E+308j\",\n+   \"#NUM!\",\n+   \"#NUM!\",\n+   \"#NUM!\",\n  ]\n\n- Expected  - 3\n+ Received  + 3\n\n      at <anonymous> (packages/sheet/src/calculator/engineering-scale.test.ts:50:43)",
+  "file": "packages/sheet/src/calculator/engineering-scale.test.ts",
+  "title": "N05 keeps finite real and imaginary quotients when intermediate sums overflow [cap:SH-43] [cap:FN-IMDIV]"
+}

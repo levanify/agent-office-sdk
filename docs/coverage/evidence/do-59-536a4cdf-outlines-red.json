@@ -1,0 +1,11 @@
+{
+  "id": "DO-59",
+  "kind": "red",
+  "build": "536a4cdf9a9e8087814c40a72ce11cf61ba7ef7d",
+  "run": "bun run test --workers=1 packages/checks/src/beside-chat/preview-saved.test.ts",
+  "fixture": "An earlier outline before restoring, on the build before it was shown.",
+  "expected": "Received: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n\n      at <anonymous> (packages/checks/src/beside-chat/preview-saved.test.ts:40:34)\n      at async preview (packages/checks/src/beside-chat/preview-saved.test.ts:48:25)\n      at async <anonymous> (packages/checks/src/beside-chat/preview-saved.test.ts:66:34)",
+  "file": "packages/checks/src/beside-chat/preview-saved.test.ts",
+  "title": "U10 previews Word sections before restoring and reopens the intervening section break [cap:DO-59]"
+}

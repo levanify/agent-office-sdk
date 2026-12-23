@@ -1,0 +1,11 @@
+{
+  "id": "WORK-L1",
+  "kind": "red",
+  "build": "458cca434d7366ff86a7860dfc777b240b72c8fb",
+  "run": "Bun 1.5.0 isolated JUnit PDF confirmed-5",
+  "fixture": "E01 cancels a pending confirmation on close without reconnecting or resending [cap:WORK-L1] [cap:PD-09]",
+  "expected": "+   \"done\": true,",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"done\": false,\n+   \"done\": true,\n  }\n\n- Expected  - 1\n+ Received  + 1\n",
+  "file": "packages/react/src/connection/acknowledged-edit.test.ts",
+  "title": "E01 cancels a pending confirmation on close without reconnecting or resending [cap:WORK-L1] [cap:PD-09]"
+}

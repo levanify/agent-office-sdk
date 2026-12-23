@@ -104,12 +104,25 @@ it('C02 M04 retains original Office contracts separately from the additive Board
       z.strictObject({ id: z.string(), field: z.enum(['inputs', 'outputs']), prior: z.string(), current: z.string() }),
     )
     .parse(JSON.parse(await original(ourRepository, 'first-release-action-revisions.json')))
-    .filter((row) => row.id === 'ACTION-SESSION')
-  expect(release.map((row) => row.field).sort()).toEqual(['inputs', 'outputs'])
+  const words = z
+    .array(z.looseObject({ id: z.string() }))
+    .parse(JSON.parse(await original(ourRepository, 'first-release-wording-revisions.json')))
+  const released = (rows: Parameters<typeof evolve>[0], id: string) => {
+    const changes = release.filter((row) => row.id === id)
+    expect(changes.map((row) => row.field).sort()).toEqual(['inputs', 'outputs'])
+    return evolve(
+      rows,
+      changes,
+      [],
+      words.filter((row) => row.id === id),
+    )
+  }
+  const session = released(documents, 'ACTION-SESSION')
+  expect(session[0]?.purpose).toContain('spreadsheet, document or slide selection')
   expect(
     drift(
       actual.filter((row) => row.id === 'ACTION-SESSION'),
-      evolve(documents, release),
+      session,
     ),
   ).toEqual([])
   const revisions = await original(ourRepository, 'action-revisions.json')
@@ -195,8 +208,8 @@ it('C02 M04 retains original Office contracts separately from the additive Board
   expect(copies[0]?.purpose).toBe(
     'Get a link to the Office file, a PDF, a picture, a CSV, a TSV, an ODS, XLS or XLSB copy of a spreadsheet, or a DOC, ODT, RTF or HTML copy of a document',
   )
-  expect(current).toEqual(copies[0])
-  expect(current?.outputs).toEqual(extended?.outputs)
+  expect(copies[0]?.outputs).toEqual(extended?.outputs)
+  expect(released(copies, 'ACTION-DOWNLOAD')).toEqual([current])
 })
 
 import { evolve } from '../../factory/expanded/action-contracts.ts'

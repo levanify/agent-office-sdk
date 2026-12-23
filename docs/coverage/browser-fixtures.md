@@ -1,5 +1,0 @@
-# WORK-G1 · Shared service fixtures in the browser
-
-A browser case may exercise the same synthetic document as its service case. The factory must retain a direct named value import from a checked browser suite to a checked server case builder. This includes the mixed-page and placed-image PDF documents. Accept only a literal relative path from a test in packages/checks/src/beside-chat to a .cases.ts or .cases.tsx file in the server test directory. Resolve the stored link to its exact repository path.
-
-A type import, side-effect import, string, transitive import, re-export, traversal, nested directory, arbitrary source or product module cannot authorize a link. Keep the existing direct sibling and ordinary harness rules. Verify test titles, digests, use of changed fixtures and coverage of a changed file independently as before. This recognition conveys no execution or publication rights. It must never exclude a module from test discovery. Only the existing independent discovery rules may decide which builders are runnable. Read one in-memory syntax tree per importing file. No artifact, network or user data access is needed.

@@ -1,7 +1,7 @@
 import type { Draft, NotTaken } from '@office/core'
 import { fillField, nothingHasKeys, plainMessage, readField, takeKeys, writeField } from '@office/draw/editor'
 import type { SheetReader } from '../model/workbook.ts'
-import { wordsOfCell } from './cell-words.ts'
+import { hiddenFormulaAt, typedIsHidden, wordsOfCell } from './cell-words.ts'
 import { choiceOfKeys, keysOfSpot, placeOfKeys, spotOfKeys } from './choice-keys.ts'
 import { suggestionsAt, wordsIn, type Suggestion } from './formula-words.ts'
 import { holdWords, wordsNow, type HeldWords } from './held-words.ts'
@@ -129,8 +129,10 @@ export class CellTyping {
       view.say('You can look at this file, and not change it')
       return
     }
-    const original = wordsOfCell(view.book, view.sheet, view.state.choice.active),
+    const { active } = view.state.choice,
+      original = wordsOfCell(view.book, view.sheet, active),
       field = text ?? original
+    if (text === undefined && hiddenFormulaAt(view.book, view.sheet, active)) return view.say(typedIsHidden)
     view.send({
       kind: 'begin',
       field: {

@@ -51,7 +51,7 @@ it('W07 says it after an edit that leaves no mark, and not after a marked change
   expect(file.leftAsItWas(marked)).toEqual([])
 })
 it.each(['office', 'doc'] as const)(
-  'W07 has the notice ready for a changed %s copy and keeps the setting in it [cap:DO-60]',
+  'W07 has the notice ready for a changed %s copy and keeps the setting in it',
   (format) => {
     const written = arrived('<w:trackRevisions/>').file.writeOffice({ ...whole, format })
     if (isRefusal(written)) throw new Error(written.message)

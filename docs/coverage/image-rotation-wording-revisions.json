@@ -3,11 +3,5 @@
     "id": "CMD-DECK-REPLACE-PICTURE",
     "prior": "Replaces a picture while keeping its crop. The cropped part of the new picture fits inside the old frame without stretching.",
     "current": "Replaces a picture while keeping its crop and independent effects. The cropped part of the new picture fits inside the old frame without stretching."
-  },
-  {
-    "id": "CMD-DECK-REPLACE-PICTURE",
-    "field": "outputs",
-    "prior": "Change only resolved deck targets. Compare the stored revision and undo. Check refusals deleted",
-    "current": "Change only resolved deck targets. Compare the stored revision and undo. Check refusals deleted, unsupported"
   }
 ]

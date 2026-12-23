@@ -7,6 +7,7 @@ import { verifyAt } from './expanded/verify.ts'
 import { codeNow, ranOn, runAll, titlesIn } from './release/all-tests.ts'
 import { officeSaid, ownerSaid } from './release/judged.data.ts'
 import { linesIn, linesOf, unitsIn } from './release/plan.ts'
+import { readyBeta } from './release/ready-beta.ts'
 import { releases } from './release/releases.data.ts'
 import { numbersOf, readiness, standingOf, unknownNumbers, type State } from './release/standing.ts'
 
@@ -16,6 +17,8 @@ const { values, positionals } = parseArgs({
     run: { type: 'boolean', default: false },
     all: { type: 'boolean', default: false },
     workers: { type: 'string', default: '3' },
+    parts: { type: 'string' },
+    'speed-parts': { type: 'string' },
   },
 })
 const release = new Map(Object.entries(releases)).get(positionals[0] ?? ''),
@@ -23,9 +26,19 @@ const release = new Map(Object.entries(releases)).get(positionals[0] ?? ''),
   say = (line: string): void => {
     process.stdout.write(`${line}\n`)
   }
+if (positionals[0] === 'beta')
+  process.exit(
+    (await readyBeta(
+      repository,
+      { ...values, speedParts: values['speed-parts'], workers: Number(values.workers) },
+      say,
+    ))
+      ? 0
+      : 1,
+  )
 if (release === undefined) {
   process.stderr.write(
-    `bun run ready <${Object.keys(releases).join(' | ')}> says what is proven for a release, what is not, and why. --run runs every test first, on the committed code. --all shows the proven lines too\n`,
+    `bun run ready <beta | ${Object.keys(releases).join(' | ')}> says what is proven for a release, what is not, and why. --run runs every test first, on the committed code. --all shows the proven lines too\n`,
   )
   process.exit(2)
 }
@@ -94,7 +107,7 @@ if (values.all) for (const one of expanded.ledger) say(one.id + ' ' + one.releas
 for (const problem of expanded.errors) say(problem)
 const legacy = readiness(standings, unknown)
 if (positionals[0] === 'customers') {
-  const { version, blocked, preview, previewOpen, leftOut } = expanded.firstRelease
+  const { active, dependencies, deferred, blocked } = expanded.v1
   say(
     'Performance cases passed ' +
       String(speed?.filter((t) => t.state === 'passed').length ?? 0) +
@@ -103,16 +116,12 @@ if (positionals[0] === 'customers') {
       (measured ? '' : ' (hold, run bun run speed on this clean revision)'),
   )
   say('V1 originals proven ' + standings.filter((s) => s.state === 'proven').length + ' of ' + standings.length)
-  say('Version 1 rows ' + version.length + ', on hold ' + blocked.length)
-  say('Preview rows ' + preview.length + ', with open evidence ' + previewOpen.length + '. They do not hold version 1')
-  for (const why of new Set(leftOut.map((one) => one.why))) {
-    const ids = leftOut.filter((one) => one.why === why).map(({ id }) => id)
-    say('Left out of version 1: ' + ids.join(', ') + '. ' + why)
-  }
+  say('V1 roadmap ' + active.length + ', distinct dependencies ' + dependencies.length + ', on hold ' + blocked.length)
+  say('Deferred after V1 ' + deferred.length + ' remain subject to the full customer release gate')
 }
 const answer =
   (positionals[0] !== 'customers' || measured) &&
-  (positionals[0] === 'customers' ? expanded.firstRelease : expanded).ready &&
+  expanded.ready &&
   code.isClean &&
   ran !== undefined &&
   ran.length > 0 &&
