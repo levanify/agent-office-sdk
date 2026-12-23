@@ -121,7 +121,7 @@ export const moreDocuments: readonly Specimen[] = [
     name: 'contents',
     line: 'W06',
     caps: ['DO-15'],
-    did: 'a table of contents is made from two headings',
+    did: 'a table of contents is made from two headings. Word did not rebuild it',
     edits: [
       [
         add(

@@ -5,9 +5,8 @@ import { diagramLayout } from './diagram-model.ts'
 const named = (root: Element, name: string) => [...everyElement(root)].filter((one) => one.name === name)
 const kindOf = (node: Element) => attribute(child(node, 'dgm:alg'), 'type')
 
-it.each(['down', 'right'] as const)(
-  'D08 F04 tells Office how to draw each item of a %s diagram with its words, so that saving there keeps them [cap:SL-26] [cap:DO-40]',
-  (way) => {
+it('D08 F04 tells Office how to draw each item of a diagram in both directions with its words, so that saving there keeps them [cap:SL-26] [cap:DO-40]', () => {
+  for (const way of ['down', 'right'] as const) {
     const layout = diagramLayout(way),
       nodes = named(layout, 'dgm:layoutNode'),
       showing = nodes.filter((node) => attribute(child(node, 'dgm:presOf'), 'axis') === 'self'),
@@ -26,5 +25,5 @@ it.each(['down', 'right'] as const)(
     for (const limit of named(layout, 'dgm:constr'))
       for (const key of ['forName', 'refForName'])
         if (attribute(limit, key) !== undefined) expect(names).toContain(attribute(limit, key))
-  },
-)
+  }
+})

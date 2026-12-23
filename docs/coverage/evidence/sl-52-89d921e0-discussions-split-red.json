@@ -1,0 +1,11 @@
+{
+  "id": "SL-52",
+  "kind": "red",
+  "build": "89d921e02f9341fe5baf62186d75f179b93c8b59",
+  "run": "bun run test --workers=1 packages/checks/src/decks/slide-discussions.test.ts",
+  "fixture": "Threads on shapes that move and on cells that are merged and split, on the build before discussions followed them.",
+  "expected": "+     \"Slide 1/Table 5/B1\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    [\n-     \"Slide 1/Table 5/A1\",\n+     \"Slide 1/Table 5/B1\",\n      \"Net?\",\n    ],\n    [\n      \"Slide 1/Table 5/C2\",\n      \"High\",\n    ],\n  ]\n\n- Expected  - 1\n+ Received  + 1\n\n      at <anonymous> (packages/checks/src/decks/slide-discussions.test.ts:81:30)",
+  "file": "packages/checks/src/decks/slide-discussions.test.ts",
+  "title": "D09 moves a thread to the cell that stays when cells are merged, and back on undo [cap:SL-52]"
+}

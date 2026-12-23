@@ -20,7 +20,7 @@ export const numberingDocuments: readonly Specimen[] = [
     name: 'numbered-sections',
     line: 'W05',
     caps: ['DO-24'],
-    did: 'the first pages have roman numbers and the numbers start again in the next section',
+    did: 'the first pages have roman numbers and the numbers start again in the next section. Word did not rebuild the contents',
     paged: true,
     edits: [
       [

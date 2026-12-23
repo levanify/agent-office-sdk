@@ -4,7 +4,7 @@ import { expect, it } from 'vitest'
 import { acceptedWithout, readAccepted } from '../../factory/release/not-compared.ts'
 import { ourRepository } from './small-repository.ts'
 
-const candidates = ['SH-51', 'SH-52', 'SH-53', 'SH-54', 'SH-56', 'SH-77', 'SL-54', 'SL-60']
+const candidates = ['SH-51', 'SH-52', 'SH-53', 'SH-54', 'SH-56', 'SH-70', 'SH-72', 'SH-77', 'DO-65', 'SL-54', 'SL-60']
 const accepted = (id: string) => ({ id, why: 'The full Excel copy refuses this pivot', accepted: '2026-12-24' })
 const office = (id: string) => ({ id, proof: 'office' as const, why: 'No valid comparison with real Office' })
 const missing = [...candidates.map(office), { id: 'SH-51', proof: 'works' as const, why: 'Its test failed' }]
@@ -19,9 +19,9 @@ it('M04 keeps a feature missing in Office until its name is on the list of the o
   expect(left).toEqual(missing.filter(({ id }) => id !== 'SH-52'))
 })
 
-it('M04 accepts all eight names only for the comparison with Office and leaves a failed test missing', () => {
+it('M04 accepts all eleven names only for the comparison with Office and leaves a failed test missing', () => {
   const { accepted: named, errors, missing: left } = judged(candidates.map(accepted))
-  expect([named.length, errors]).toEqual([8, []])
+  expect([named.length, errors]).toEqual([11, []])
   expect(left).toEqual([{ id: 'SH-51', proof: 'works', why: 'Its test failed' }])
 })
 

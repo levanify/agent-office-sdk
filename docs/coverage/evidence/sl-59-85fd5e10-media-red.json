@@ -1,0 +1,11 @@
+{
+  "id": "SL-59",
+  "kind": "red",
+  "build": "85fd5e10b7b699e5d7a443af62a3f5b12a5a2238",
+  "run": "bun run test --workers=1 packages/checks/src/decks/media-plays-by-itself.test.ts",
+  "fixture": "A made-up deck with builds, a sound and a video that play by themselves, and the timing as PowerPoint writes it",
+  "expected": "+     \"500\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    [\n      \"0\",\n      \"0\",\n      \"afterEffect\",\n-     \"mediacall\",\n-   ],\n-   [\n-     \"0\",\n-     \"0\",\n-     \"withEffect\",\n      \"entr\",\n    ],\n    [\n-     \"0\",\n-     \"750\",\n-     \"withEffect\",\n+     \"500\",\n+     \"250\",\n+     \"afterEffect\",\n      \"emph\",\n    ],\n    [\n-     \"0\",\n-     \"1650\",\n-     \"withEffect\",\n+     \"1550\",\n+     \"100\",\n+     \"afterEffect\",\n      \"exit\",\n    ],\n  ]\n\n- Expected  - 12\n+ Received  + 6\n\n      at <anonymous> (packages/checks/src/decks/media-plays-by-itself.test.ts:96:98)",
+  "file": "packages/checks/src/decks/media-plays-by-itself.test.ts",
+  "title": "D11 D06 plays sound beside builds without moving them, also after PowerPoint saved the deck with its own order of attributes [cap:SL-42] [cap:SL-59]"
+}

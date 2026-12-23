@@ -85,7 +85,7 @@ it.each([
   ['row', { edit: 'deleteTableRows', table, rows: [2] }, ['A1', 'A1', 'A1', 'C2']],
   ['column', { edit: 'deleteTableColumns', table, columns: [2] }, ['A1', 'A1', 'A1', 'B3']],
 ] as const)(
-  'D09 keeps a thread on the merged cell when the covered %s that it came from is deleted, and undo brings it back [cap:SL-52]',
+  'D09 keeps a thread on the merged cell when the covered %s that it came from is deleted, and undo brings it back',
   (_, deletion, left) => {
     const file = setup(...all)
     file.does(merge)

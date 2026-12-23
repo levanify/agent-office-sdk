@@ -2,7 +2,7 @@ import { Activity, lazy, Suspense, useState, type ComponentType, type ReactNode 
 import { IconPress, Press } from '@office/draw/editor'
 import type { Me } from '../connection/person-pages.ts'
 import type { Screen } from '../connection/office.ts'
-import { later } from '../controls/later.tsx'
+import { later } from './old-page.tsx'
 import { Nothing, Trouble, Waiting } from '../controls/loads.tsx'
 import { BinScreen, SharedScreen } from '../files/bin-screen.tsx'
 import { SearchScreen } from '../files/search-screen.tsx'

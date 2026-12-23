@@ -3,13 +3,6 @@ import { oldPage, report } from '../connection/failure.ts'
 import { loadPageAgain } from '../hooks/load-page-again.ts'
 
 export type Load<Props> = () => Promise<ComponentType<Props>>
-export const later = async <Props extends object>(
-  load: Load<Props>,
-): Promise<{ readonly default: ComponentType<Props> }> => ({
-  default: await load().catch((error: unknown) =>
-    report(error, () => (given: Props) => <DidNotArrive load={load} given={given} />),
-  ),
-})
 export function DidNotArrive<Props extends object>({
   load,
   given,

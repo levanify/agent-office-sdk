@@ -72,7 +72,7 @@ const marksIn = (bytes: Uint8Array): readonly boolean[] =>
     ([, about]) => about?.includes('t="array"') === true,
   )
 
-it('N05 marks a formula in XLSX exactly where Excel would cut its ranges to one cell', () => {
+it('N05 marks a formula in XLSX exactly where Excel would cut its ranges to one cell [cap:SH-73]', () => {
   const book = typed(),
     cells = value(value(book.range('Sheet1!H1:H' + all.length)).read()).cells.flat()
   expect(cells.map((cell) => ('value' in cell ? cell.value : cell))).toEqual(all.map(([, result]) => result))

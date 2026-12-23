@@ -39,6 +39,15 @@ A file that came back from the bin could show people who had been given access i
 - Not tried: Windows, Safari, Firefox, touch, screen readers and real internet traffic.
 - Very large workbooks need memory and make others wait. See the next section.
 
+### Not compared with Office
+
+These 11 features passed our own tests, but we did not compare them with Excel, Word or PowerPoint on this version. Try them with your own files before you rely on them.
+
+- **Pivot tables:** ranks, running totals and shares of the total, slicers that several pivots share, date windows, calculated measures, and charts that follow a pivot.
+- **Passwords:** a protected sheet with a password, a workbook that opens with a password, and a Word document that opens with a password. Excel and Word each opened such a file on 23 December and showed the right values. We did not repeat it on this version. The password of a protected sheet was not tried in Excel.
+- **Macros and controls:** a workbook that keeps its macros, and a slide deck that keeps its macros and controls.
+- **Usage rights:** a slide deck whose reading and editing rights come from a rights service.
+
 ### Size and memory
 
 We recommend 4 GB for the server and 2 GB for each of the two processes that read and write Office files, so a computer with 10 GB or more.

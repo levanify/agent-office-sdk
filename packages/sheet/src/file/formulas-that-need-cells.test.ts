@@ -94,13 +94,13 @@ function taken(result: Left | Refusal): Left {
   if (isRefusal(result)) throw new Error(result.message)
   return result
 }
-it.each(refusedByExcel)('F05 writes the value of =%s, which Excel would have to repair [cap:SH-73]', (formula) => {
+it.each(refusedByExcel)('F05 writes the value of =%s, which Excel would have to repair', (formula) => {
   const copy = taken(leaveAsOffice(left(formula), 'full', now)),
     book = opened(copy.bytes)
   expect([formulaAt(book, 'J1'), valueAt(book, 'J1'), formulaAt(book, 'J2')]).toEqual([undefined, 7, 'A1+1'])
   expect(copy.notes?.join(' ') ?? '').toContain('Excel cannot load the formula in Sheet1!J1')
 })
-it.each(takenByExcel)('F05 keeps =%s live, which Excel loads [cap:SH-73]', (formula) => {
+it.each(takenByExcel)('F05 keeps =%s live, which Excel loads', (formula) => {
   const copy = taken(leaveAsOffice(left(formula), 'full', now))
   expect(partIn(copy.bytes, 'xl/worksheets/sheet1.xml')).toMatch(/<c r="J1"[^>]*><f/)
   expect(copy.notes?.join(' ') ?? '').not.toContain('Excel cannot load')
@@ -109,14 +109,19 @@ it.each([
   ['XLSB', leaveAsXlsb, (bytes: Uint8Array) => readXlsb(bytes, 'Book').book],
   ['XLS', leaveAsXls, (bytes: Uint8Array) => readXls(bytes, 'Book').book],
   ['ODS', leaveAsOds, (bytes: Uint8Array) => readOds(bytes, 'Book').book],
-] as const)(
-  'F05 writes such a value in %s too and names the cell and the reason [cap:SH-73]',
-  (_format, leave, open) => {
-    const copy = taken(leave(left('RANK(2,C1:C6*1)'), 'full')),
-      book = open(copy.bytes)
-    expect([formulaAt(book, 'J1'), valueAt(book, 'J1')]).toEqual([undefined, 7])
-    expect(copy.notes).toContain(
-      'Excel cannot load the formula in Sheet1!J1, because a function has the wrong number of arguments or a calculation where it needs cells, or a number is too large. This copy holds the last values instead.',
-    )
-  },
-)
+] as const)('F05 writes such a value in %s too and names the cell and the reason', (_format, leave, open) => {
+  const copy = taken(leave(left('RANK(2,C1:C6*1)'), 'full')),
+    book = open(copy.bytes)
+  expect([formulaAt(book, 'J1'), valueAt(book, 'J1')]).toEqual([undefined, 7])
+  expect(copy.notes).toContain(
+    'Excel cannot load the formula in Sheet1!J1, because a function has the wrong number of arguments or a calculation where it needs cells, or a number is too large. This copy holds the last values instead.',
+  )
+})
+it('F05 writes values only for the formulas that Excel would have to repair, and keeps the others live [cap:SH-73]', () => {
+  const isLive = (formula: string): boolean => {
+    const copy = taken(leaveAsOffice(left(formula), 'full', now))
+    return /<c r="J1"[^>]*><f/.test(partIn(copy.bytes, 'xl/worksheets/sheet1.xml'))
+  }
+  expect(refusedByExcel.filter(isLive)).toEqual([])
+  expect(takenByExcel.filter((formula) => !isLive(formula))).toEqual([])
+})

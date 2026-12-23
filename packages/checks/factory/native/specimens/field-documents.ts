@@ -49,7 +49,7 @@ export const fieldDocuments: readonly Specimen[] = [
     claims: [
       {
         line: 'W09',
-        caps: ['DO-51'],
+        caps: ['DO-47', 'DO-48', 'DO-51'],
         did: 'an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared',
         file: {
           'paragraph 2 text': '12',

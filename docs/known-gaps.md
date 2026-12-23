@@ -94,30 +94,28 @@ The ledger in the browser test made the same mistake as the editor. It has to fo
 
 ## What real Office has opened and compared
 
-Version 1 is a beta. We opened files that our own code wrote in Word, Excel and PowerPoint for Mac 16.118 on macOS 26. "Matches" means that the values we wrote down beforehand were the same in the app, in its saved copy or in its PDF. It does not cover anything else in the file, other versions of Office, or Office for Windows. The first two rows were compared on commit `6db73bc62`, with 274 comparisons in Word and 62 in PowerPoint; the document with page numbers that start again, on `a11a8f1d4` with 26. The decks with embedded files were opened on `99e134242`.
+Version 1 is a beta. We opened files that our own code wrote in Word, Excel and PowerPoint for Mac 16.118 on macOS 26. "Matches" means that the values we wrote down beforehand were the same in the app, in its saved copy or in its PDF. It does not cover anything else in the file, other versions of Office, or Office for Windows. The first three rows are what the answers of 23 December 2026 show, given between 16:29 and 21:03 for exactly the files that the code wrote that evening: 136 files with 2,322 comparisons, and no difference. The other rows are single looks at the builds that they name. The decks with embedded files were opened on `99e134242`.
 
 | App | Files | Result |
 | --- | --- | --- |
-| Word | 29 documents: text and styles, tables, numbering, page numbers that start again, contents and index, headers for first, even and odd pages, line numbers, sections, a column break, suggestions, captions, forms, code samples, and one report as a full copy, a clean copy, a recipient copy, a copy with a password, DOC, ODT and RTF | All 29 match, without a repair |
-| PowerPoint | 5 decks: shapes, slides, styled text, aligned and grouped objects, a table | All 5 match, without a repair |
+| Word | 38 documents, 416 comparisons: text and styles, tables, numbering, page numbers that start again, contents and index, headers for first, even and odd pages, line numbers, sections, a column break, footnotes and endnotes, suggestions, captions, forms, code samples, a chart and a diagram, two files that Word itself saved as DOC and ODT, and one report as a full copy, a clean copy, a recipient copy, DOC, ODT and RTF | All 38 match, without a repair |
+| PowerPoint | 12 decks, 259 comparisons: shapes, slides, styled text, aligned and grouped objects, a table, slide numbers, numbered steps, a diagram with notes and a chart, transitions, effects, and a deck in the PowerPoint 97 format that we saved as PPTX | All 12 match, without a repair |
+| Excel | 86 workbooks, 1,647 comparisons: opening and saving one workbook as a full, clean and numbers-only XLSX copy and as XLS, XLSB and ODS, files that Excel itself saved as XLS, XLSB and ODS, formulas, charts, pivots with a real refresh, a protected sheet and locked tabs without trying the password, tables, sorting, filters, formats, input rules, notes, comments, links, shapes and printing | All 86 match, without a repair |
+| Excel and Word | 1 workbook and 1 document that open with a password. Excel at 20:49 with 17 comparisons, Word at 15:01 with 11 | Both matched on 23 December. Not repeated on the final version, because no password is entered into Office automatically |
 | PowerPoint | 13 decks with 106 different edits | Opened without a repair. The counts of slides, shapes, pictures, tables, charts, media, notes, comments and links are the same in PowerPoint's copy. How the slides look, and the texts and numbers in them, were not compared |
 | PowerPoint | 7 decks with embedded Excel, Word and PowerPoint files | Opened without a repair, and each embedded file came back unchanged. A double click on an embedded file was not checked |
 | Excel | 1 ODS workbook with dates, times, number formats, errors, and formulas with IFS, XLOOKUP and a wildcard | Opened without a repair. Values and formats right, seen by Claude in Excel for Mac 16.118. After a change to one cell, the two formulas that read it were right. In a second file, also merged cells, column widths and row heights |
-| Excel | 37 workbooks, 713 comparisons: opening and saving one workbook as a full, clean, numbers-only and password-protected XLSX copy and as XLS, XLSB and ODS, formulas, charts, pivots with a real refresh, passwords. Built on commit `792697fdd` | All 37 match, without a repair |
 | Excel | 2 copies of a workbook with a missing workbook link and a sensitivity table, one of them after the inputs of the table were deleted. Built on commit `0042f0591` | Opened without a repair. Excel keeps the formula of the table and calculates the cells that do not depend on the link |
 | Word | 3 pairs of documents compared by our code, with every difference as a suggestion: an edited version, and two unrelated documents in both directions. Built on commit `e7526c2ca` | Opened without a repair. No suggestion is left after "accept all" or "reject all". "Accept all" gives the text of the second document. Formatting was not compared |
 | Word | 1 clean copy of our own document with a chart to which we added style and colour parts by hand. Built on integration `2c6269ae0` | Opened without a repair, with the chart in its place. The clean copy made by the public source at `0abfedf56` does not open in Word. |
 | Excel and PowerPoint | 1 clean workbook and 1 clean deck with such a chart. Built on integration `9e581a0ce` | Opened without a repair, with the chart in its place |
 | Excel | 1 ODS workbook with hidden rows, a hidden column, a hidden sheet, rows hidden by a filter, and merged cells. Built with the repaired ODS writer before its commit | Opened without a repair. Everything hidden stays hidden and can be shown again, and the values are right |
 
-### Not compared again on the final version
+### Not compared with Office
 
-These 23 workbooks were left out of the last round in Excel, because the beta compares only formulas, saving and opening files, charts, pivots and passwords. Most of them matched in earlier rounds on older code, which proves nothing about the final version:
-
-- tables, sorting, filters by list, date and colour, inserting and deleting single cells, copying, filling and special pastes
-- conditional formats, colour scales, data bars, icons, small charts in cells, input rules, formats that are replayed
-- sensitivity tables, goal seek and scenarios
-- notes, comments, links, shapes and printing
+- **Eleven features.** The owner releases the beta without this comparison. [not-compared.json](coverage/evidence/not-compared.json) names each one with its reason, and the [release notes](release-notes.md#not-compared-with-office) say it in plain words.
+- **Kept in the file, but not used by Office in our comparison.** Word did not build the contents and the index again. The replies of a discussion and a scenario stayed in the Excel file, but we did not see them on Excel's screen. Excel read the settings of a filter and did not filter again.
+- **Office for Windows,** and every version other than 16.118 for Mac.
 
 ### Limits that we know
 
