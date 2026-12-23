@@ -1,0 +1,11 @@
+{
+  "id": "SH-07",
+  "kind": "red",
+  "build": "15d80344ff5a536c84f99410cfe7756aeaf3e807",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Another author protects the target after a selective paste of values and before the original writer submits undo.",
+  "expected": "Expected: \"not_allowed\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"not_allowed\"\nReceived: \"applied\"\n",
+  "file": "packages/checks/src/server/paste-inverse.test.ts",
+  "title": "S19 S18 refuses an earlier paste inverse once the destination becomes locked [cap:SH-07]"
+}

@@ -1,3 +1,5 @@
+import { useDrawingTools } from './drawing-tools.tsx'
+import { InsertPicture } from './image-placement.tsx'
 import { ImportedText } from './import-controls.tsx'
 import { StoryControls } from './story-controls.tsx'
 import { LayerControls } from './layer-controls.tsx'
@@ -13,7 +15,6 @@ import { imageAt } from '../model/image-geometry.ts'
 import { ImageControls, placements } from './image-controls.tsx'
 import type { PdfDocument } from '../model/pdf-document.ts'
 import { pdfPageAt, pdfThumbnail } from '../model/page-request.ts'
-
 type Host = FileHost<PdfDocument>
 interface Props {
   readonly host: Host
@@ -154,6 +155,7 @@ function Page({
 }): ReactNode {
   const { loaded, start } = usePicture(host, place)
   const [chosen, select] = useState('')
+  const drawing = useDrawingTools(host, page, place)
   const links = usePageLinks(host, place, (target) => move(fit('page ' + target)))
   const art = loaded === undefined || 'error' in loaded ? undefined : loaded.page
   const picked = art?.images.find((item) => item.id === chosen)
@@ -167,9 +169,17 @@ function Page({
         </p>
       ) : (
         <>
+          {drawing.tools}
           {links.controls}
           {art === undefined ? null : (
-            <ImageControls host={host} images={art.images} revision={art.revision} selected={chosen} select={select} />
+            <ImageControls
+              page={page}
+              host={host}
+              images={art.images}
+              revision={art.revision}
+              selected={chosen}
+              select={select}
+            />
           )}
           <div
             className="pdf-canvas"
@@ -193,8 +203,8 @@ function Page({
                 move({ place, zoom, x: camera.x + point.x * shift, y: camera.y + point.y * shift })
               }}
             />
-
             {links.regions}
+            {drawing.overlay}
             {match === undefined ? null : <HighlightText result={match} />}
             {picked === undefined || art === undefined ? null : (
               <svg aria-hidden="true" viewBox={'0 0 ' + art.width + ' ' + art.height}>
@@ -292,6 +302,9 @@ function Reader({ host, count, place: initialPlace }: Props): ReactNode {
         <Bookmarks host={host} revision={revision} count={count} turn={turn} />
         <LayerControls host={host} revision={revision} place={at} preview={(place) => move(fit(place))} />
         {page === undefined ? null : <StoryControls host={host} page={page} revision={revision} />}
+        {page === undefined ? null : (
+          <InsertPicture key={page + ':' + revision} host={host} revision={revision} page={page} />
+        )}
         <PageControls host={host} place={at} />
         <button
           type="button"

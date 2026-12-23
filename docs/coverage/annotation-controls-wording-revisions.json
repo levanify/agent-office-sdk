@@ -1,0 +1,12 @@
+[
+  {
+    "id": "CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS",
+    "prior": "Colour cells, or mark them with bars or icons, depending on what they hold. These rules take the place of the ones in that range, or of the one rule you name",
+    "current": "Colour cells, or mark them with bars or icons, depending on what they hold. These rules take the place of the ones in that range, or of the one rule you name. Read objects Sheet1!@formats for rules or Sheet1!@formats:B2 for the resulting style"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE",
+    "prior": "Cite a publication at the ends of body paragraphs. Use the same key to update its single bibliography entry and every citation. Supply the full publication details on each update",
+    "current": "Cite a publication at the ends of body paragraphs. Use the same key to update its single bibliography entry and every citation. Supply the full publication details on each update. Use only key and remove: true to remove the entry and all of its citations"
+  }
+]

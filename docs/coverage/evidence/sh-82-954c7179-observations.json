@@ -1,0 +1,675 @@
+{
+  "id": "SH-82",
+  "kind": "integration",
+  "build": "954c71792e384dd8470c86f042410276e26f1b95",
+  "run": "2026-12-22T16:32:50Z",
+  "fixture": "Two overlapping number format steps on a second sheet with changing protection and an exception for only the final target.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "foreign workbook",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection through the installed SDK [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "discover recordOperations",
+      "expected": [
+        "spreadsheet.recordOperations",
+        "editor",
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "spreadsheet.recordOperations",
+        "editor",
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection through the installed SDK [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer replay",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection through the installed SDK [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter replay",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection through the installed SDK [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "outside worksheet",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection through the installed SDK [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale target",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection through the installed SDK [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "restricted second step",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection through the installed SDK [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "first step rolled back",
+      "expected": [
+        [
+          "7",
+          "8"
+        ],
+        [
+          "9",
+          "10"
+        ]
+      ],
+      "actual": [
+        [
+          "7",
+          "8"
+        ],
+        [
+          "9",
+          "10"
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection through the installed SDK [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "protected batch",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection through the installed SDK [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "earlier edit rolled back",
+      "expected": [
+        4,
+        null
+      ],
+      "actual": [
+        4,
+        null
+      ],
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection through the installed SDK [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry once",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection through the installed SDK [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "overlapping steps",
+      "expected": [
+        [
+          "7.0",
+          "8.00"
+        ],
+        [
+          "9",
+          "10.00"
+        ]
+      ],
+      "actual": [
+        [
+          "7.0",
+          "8.00"
+        ],
+        [
+          "9",
+          "10.00"
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection through the installed SDK [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "one undo",
+      "expected": [
+        [
+          "7",
+          "8"
+        ],
+        [
+          "9",
+          "10"
+        ]
+      ],
+      "actual": [
+        [
+          "7",
+          "8"
+        ],
+        [
+          "9",
+          "10"
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection through the installed SDK [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo",
+      "expected": [
+        [
+          "7.0",
+          "8.00"
+        ],
+        [
+          "9",
+          "10.00"
+        ]
+      ],
+      "actual": [
+        [
+          "7.0",
+          "8.00"
+        ],
+        [
+          "9",
+          "10.00"
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection through the installed SDK [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "saved formatting",
+      "expected": [
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection through the installed SDK [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "http",
+      "operation": "foreign workbook",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover recordOperations",
+      "expected": [
+        "spreadsheet.recordOperations",
+        "editor",
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "spreadsheet.recordOperations",
+        "editor",
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer replay",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter replay",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "http",
+      "operation": "outside worksheet",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale target",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "http",
+      "operation": "restricted second step",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "http",
+      "operation": "first step rolled back",
+      "expected": [
+        [
+          "7",
+          "8"
+        ],
+        [
+          "9",
+          "10"
+        ]
+      ],
+      "actual": [
+        [
+          "7",
+          "8"
+        ],
+        [
+          "9",
+          "10"
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "http",
+      "operation": "protected batch",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "http",
+      "operation": "earlier edit rolled back",
+      "expected": [
+        4,
+        null
+      ],
+      "actual": [
+        4,
+        null
+      ],
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry once",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "http",
+      "operation": "overlapping steps",
+      "expected": [
+        [
+          "7.0",
+          "8.00"
+        ],
+        [
+          "9",
+          "10.00"
+        ]
+      ],
+      "actual": [
+        [
+          "7.0",
+          "8.00"
+        ],
+        [
+          "9",
+          "10.00"
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "http",
+      "operation": "one undo",
+      "expected": [
+        [
+          "7",
+          "8"
+        ],
+        [
+          "9",
+          "10"
+        ]
+      ],
+      "actual": [
+        [
+          "7",
+          "8"
+        ],
+        [
+          "9",
+          "10"
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo",
+      "expected": [
+        [
+          "7.0",
+          "8.00"
+        ],
+        [
+          "9",
+          "10.00"
+        ]
+      ],
+      "actual": [
+        [
+          "7.0",
+          "8.00"
+        ],
+        [
+          "9",
+          "10.00"
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "http",
+      "operation": "saved formatting",
+      "expected": [
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "foreign workbook",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover recordOperations",
+      "expected": [
+        "spreadsheet.recordOperations",
+        "editor",
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "spreadsheet.recordOperations",
+        "editor",
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer replay",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter replay",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "outside worksheet",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale target",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "restricted second step",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "first step rolled back",
+      "expected": [
+        [
+          "7",
+          "8"
+        ],
+        [
+          "9",
+          "10"
+        ]
+      ],
+      "actual": [
+        [
+          "7",
+          "8"
+        ],
+        [
+          "9",
+          "10"
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "protected batch",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "earlier edit rolled back",
+      "expected": [
+        4,
+        null
+      ],
+      "actual": [
+        4,
+        null
+      ],
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry once",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "overlapping steps",
+      "expected": [
+        [
+          "7.0",
+          "8.00"
+        ],
+        [
+          "9",
+          "10.00"
+        ]
+      ],
+      "actual": [
+        [
+          "7.0",
+          "8.00"
+        ],
+        [
+          "9",
+          "10.00"
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "one undo",
+      "expected": [
+        [
+          "7",
+          "8"
+        ],
+        [
+          "9",
+          "10"
+        ]
+      ],
+      "actual": [
+        [
+          "7",
+          "8"
+        ],
+        [
+          "9",
+          "10"
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo",
+      "expected": [
+        [
+          "7.0",
+          "8.00"
+        ],
+        [
+          "9",
+          "10.00"
+        ]
+      ],
+      "actual": [
+        [
+          "7.0",
+          "8.00"
+        ],
+        [
+          "9",
+          "10.00"
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "saved formatting",
+      "expected": [
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/worksheet-recipe-clients.test.ts",
+      "title": "S07 M01 compares recorded formatting and protection over HTTP and MCP [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    }
+  ]
+}

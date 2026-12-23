@@ -1,0 +1,18 @@
+{
+  "id": "CMD-DOCUMENT-ENDNOTE",
+  "operation": "document.edit.endnote",
+  "family": "Command",
+  "purpose": "Add an endnote at a body paragraph. At endnote 1, set text or null to remove. setSection numbers notes.",
+  "inputs": "editor v1 {\"at\":\"paragraph 1\",\"text\":\"Figures exclude tax\"} under schema e428315e4738df2d9362bd2cc3bee7f03f672b77a806ca36b12d0c102c3a76a1",
+  "outputs": "Change only resolved document targets. Compare the stored revision and undo. Check refusals invalid, deleted, changed_since, not_allowed, unsupported",
+  "route": "edit",
+  "acceptance": "Exercise endnote on an independent document fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "DO-45"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}

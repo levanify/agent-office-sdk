@@ -1,28 +1,53 @@
 import { at, attribute, childrenOf, numberAt, textOf, type Element } from '@office/ooxml'
-import type { ErrorValue } from '../model/cell.ts'
+import { UserText } from '@office/core'
+import type { Typed } from '../model/cell.ts'
+import { cellMedia } from './cell-media.ts'
+import { readEscaped } from './escaped-text.ts'
 import type { OpenedFile } from './opened-file.ts'
 
-export function richErrors(file: OpenedFile, metadata: Element | undefined): ReadonlyMap<number, ErrorValue> {
-  const errors = new Map<number, ErrorValue>()
+const slotField = '_rvRel:LocalImageIdentifier'
+export function richCells(file: OpenedFile, metadata: Element | undefined): ReadonlyMap<number, Typed> {
+  const found = new Map<number, Typed>()
   const indices = richIndices(metadata)
-  if (indices.size === 0) return errors
-  const structures = file.one(file.workbook, 'rdRichValueStructure'), values = file.one(file.workbook, 'rdRichValue')
-  if (structures === undefined || values === undefined) return errors
-  const positions = childrenOf(file.tree(structures), 'xlrd:s').map((s) => attribute(s, 't') === '_error' ? childrenOf(s, 'xlrd:k').findIndex((key) => attribute(key, 'n') === 'errorType') : -1)
-  const codes = childrenOf(file.tree(values), 'xlrd:rv').map((value) => {
-    const index = positions[numberAt(value, 's') ?? -1]
-    return index === undefined || index < 0 ? '' : textOf(childrenOf(value, 'xlrd:v')[index])
+  if (indices.size === 0) return found
+  const structures = file.one(file.workbook, 'rdRichValueStructure'),
+    values = file.one(file.workbook, 'rdRichValue')
+  if (structures === undefined || values === undefined) return found
+  const media = cellMedia(file)
+  const forms = childrenOf(file.tree(structures), 'xlrd:s').map((s) => ({
+    kind: attribute(s, 't'),
+    fields: childrenOf(s, 'xlrd:k').map((key) => attribute(key, 'n')),
+  }))
+  const contents = childrenOf(file.tree(values), 'xlrd:rv').map((value): Typed | undefined => {
+    const form = forms[numberAt(value, 's') ?? -1],
+      texts = childrenOf(value, 'xlrd:v').map(textOf),
+      said = (field: string) => texts[form?.fields.indexOf(field) ?? -1]
+    if (form?.kind === '_error')
+      return said('errorType') === '13'
+        ? { error: '#CALC!' }
+        : said('errorType') === '8'
+          ? { error: '#SPILL!' }
+          : undefined
+    const part = form?.kind === '_localImage' ? media[Number(said(slotField) ?? -1)] : undefined
+    return part === undefined
+      ? undefined
+      : {
+          error: '#VALUE!',
+          picture: { part: UserText.parse(part), about: UserText.parse(readEscaped(said('Text') ?? '')) },
+        }
   })
   for (const [mark, index] of indices) {
-    const code = codes[index]
-    if (code === '13' || code === '8') errors.set(mark, { error: code === '13' ? '#CALC!' : '#SPILL!' })
+    const content = contents[index]
+    if (content !== undefined) found.set(mark, content)
   }
-  return errors
+  return found
 }
 
 export function richIndices(metadata: Element | undefined): ReadonlyMap<number, number> {
   const indices = new Map<number, number>()
-  const kind = childrenOf(at(metadata, 'metadataTypes'), 'metadataType').findIndex((type) => attribute(type, 'name') === 'XLRICHVALUE')
+  const kind = childrenOf(at(metadata, 'metadataTypes'), 'metadataType').findIndex(
+    (type) => attribute(type, 'name') === 'XLRICHVALUE',
+  )
   if (kind < 0) return indices
   const rich = childrenOf(metadata, 'futureMetadata').find((part) => attribute(part, 'name') === 'XLRICHVALUE')
   const entries = childrenOf(rich, 'bk').map((entry) => numberAt(at(entry, 'extLst', 'ext', 'xlrd:rvb'), 'i'))

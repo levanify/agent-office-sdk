@@ -1,0 +1,14 @@
+{
+  "id": "DO-27",
+  "kind": "integration",
+  "build": "dd80a7fcd76895ab007e51eb40824b7519c4d07b",
+  "run": "Bun 1.5.0 watermark clients, one worker",
+  "fixture": "Two Word sections and a synthetic uploaded stamp",
+  "scope": "Discover and apply the mark, retry, refuse a stale revision and invalid opacity, undo, redo, deny viewer and outsider access, upload a PNG, replace and inspect the mark.",
+  "client": "Installed offline SDK, HTTP and MCP",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "39 matched",
+  "actual": "39 matched",
+  "path": "docs/coverage/evidence/do-27-dd80a7fc-observations.json",
+  "digest": "a5f4d92e2aa714ee459c93d78fd1f964d387566cc1fac782fc4578f4dea5d6f6"
+}

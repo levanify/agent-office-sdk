@@ -1,4 +1,4 @@
-import { actions, sessionFor, artifactKinds, fileKinds, reasons, type ActionName } from '@office/core'
+import { boardPageEdits, actions, sessionFor, artifactKinds, fileKinds, reasons, type ActionName } from '@office/core'
 import { z } from 'zod'
 import { problemsIn } from './strict-form.ts'
 
@@ -27,7 +27,14 @@ export interface PublishedEdit {
 }
 const inputOf = (schema: z.ZodType): unknown => z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' })
 
-type Installed = Pick<ReadonlyMap<string, unknown>, 'has'>
+type Installed = Pick<ReadonlyMap<string, unknown>, 'has'> & { readonly get?: (kind: string) => unknown }
+const advertised = z.array(z.object({ name: z.string(), isSaid: z.boolean().optional() }))
+export function importsPages(installed: Installed) {
+  const parsed = z.union([advertised, z.object({ edits: advertised })]).safeParse(installed.get?.('board'))
+  if (!parsed.success) return false
+  const edits = Array.isArray(parsed.data) ? parsed.data : parsed.data.edits
+  return boardPageEdits.every((name) => edits.some((edit) => edit.name === name && edit.isSaid !== false))
+}
 export function publishedAction(
   name: ActionName,
   installed: Installed,
@@ -49,13 +56,28 @@ export function publishedAction(
     return {
       does: 'Make a ' + choices.join(' or '),
       input: inputOf(
-        (installed.has('board') ? actions.create.input : actions.create.input.omit({ boardTemplate: true })).extend({
+        (importsPages(installed)
+          ? actions.create.input
+          : installed.has('board')
+            ? actions.create.input.omit({ boardPages: true })
+            : actions.create.input.omit({ boardTemplate: true, boardPages: true })
+        ).extend({
           type: z.enum(choices),
         }),
       ),
     }
   if (name === 'search')
     return { does: action.does, input: inputOf(actions.search.input.extend({ type: z.enum(choices).optional() })) }
+  const paired = installed.has('board') && installed.has('records')
+  if (name === 'edit' && !paired)
+    return {
+      does: action.does,
+      input: inputOf(
+        installed.has('board')
+          ? actions.edit.input.omit({ boardAt: true })
+          : actions.edit.input.omit({ boardAt: true, boardReveal: true, boardRoom: true }),
+      ),
+    }
   if (name === 'fetch') {
     const hint = kinds.length === 0 ? '' : ' For capabilities before creation use ' + kinds.join(' or ')
     const id = actions.fetch.input.shape.id.describe(
@@ -66,8 +88,10 @@ export function publishedAction(
       does: action.does,
       input: inputOf(
         installed.has('records')
-          ? input
-          : input.omit({ recordOrder: true, recordGrid: true, recordFilter: true, recordGroup: true }),
+          ? paired
+            ? input
+            : input.omit({ boardAt: true })
+          : input.omit({ boardAt: true, recordOrder: true, recordGrid: true, recordFilter: true, recordGroup: true }),
       ),
     }
   }

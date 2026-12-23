@@ -1,0 +1,11 @@
+{
+  "id": "PD-14",
+  "kind": "red",
+  "build": "846b359dd6ca352cf748ce5716ac2ee90dbec1da",
+  "run": "Bun 1.5.0 isolated JUnit PDF installed",
+  "fixture": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]",
+  "expected": "Expected: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n",
+  "file": "packages/checks/src/server/pdf-images.test.ts",
+  "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+}

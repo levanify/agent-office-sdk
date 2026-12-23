@@ -1,0 +1,1353 @@
+{
+  "id": "PD-04",
+  "kind": "integration",
+  "build": "518cccf2b9f46d226cb65f61eb62dbab220ae64b",
+  "run": "Bun 1.5.0 isolated PDF comparisons b13d1144feef4d12",
+  "fixture": "Handmade PDF with adjacent text runs, repeated letters, a rotated crop, double-sized physical units, cropped-out text and a second page",
+  "rows": [
+    {
+      "operation": "search discovery",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 finds selectable PDF glyphs across adjacent runs with the installed client [cap:PD-04]"
+    },
+    {
+      "operation": "search example",
+      "surface": "sdk",
+      "expected": 0,
+      "actual": 0,
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 finds selectable PDF glyphs across adjacent runs with the installed client [cap:PD-04]"
+    },
+    {
+      "operation": "adjacent runs",
+      "surface": "sdk",
+      "expected": [
+        [
+          "4 0 R",
+          "page 1",
+          1,
+          100,
+          200,
+          {
+            "text": "AB",
+            "quads": [
+              [
+                56,
+                40,
+                56,
+                52,
+                36,
+                52,
+                36,
+                40
+              ],
+              [
+                56,
+                52,
+                56,
+                64,
+                36,
+                64,
+                36,
+                52
+              ]
+            ]
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "4 0 R",
+          "page 1",
+          1,
+          100,
+          200,
+          {
+            "text": "AB",
+            "quads": [
+              [
+                56,
+                40,
+                56,
+                52,
+                36,
+                52,
+                36,
+                40
+              ],
+              [
+                56,
+                52,
+                56,
+                64,
+                36,
+                64,
+                36,
+                52
+              ]
+            ]
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 finds selectable PDF glyphs across adjacent runs with the installed client [cap:PD-04]"
+    },
+    {
+      "operation": "retry",
+      "surface": "sdk",
+      "expected": [
+        [
+          "4 0 R",
+          "page 1",
+          1,
+          100,
+          200,
+          {
+            "text": "AB",
+            "quads": [
+              [
+                56,
+                40,
+                56,
+                52,
+                36,
+                52,
+                36,
+                40
+              ],
+              [
+                56,
+                52,
+                56,
+                64,
+                36,
+                64,
+                36,
+                52
+              ]
+            ]
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "4 0 R",
+          "page 1",
+          1,
+          100,
+          200,
+          {
+            "text": "AB",
+            "quads": [
+              [
+                56,
+                40,
+                56,
+                52,
+                36,
+                52,
+                36,
+                40
+              ],
+              [
+                56,
+                52,
+                56,
+                64,
+                36,
+                64,
+                36,
+                52
+              ]
+            ]
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 finds selectable PDF glyphs across adjacent runs with the installed client [cap:PD-04]"
+    },
+    {
+      "operation": "second occurrence",
+      "surface": "sdk",
+      "expected": [
+        [
+          56,
+          76,
+          56,
+          88,
+          36,
+          88,
+          36,
+          76
+        ],
+        [
+          56,
+          88,
+          56,
+          100,
+          36,
+          100,
+          36,
+          88
+        ]
+      ],
+      "actual": [
+        [
+          56,
+          76,
+          56,
+          88,
+          36,
+          88,
+          36,
+          76
+        ],
+        [
+          56,
+          88,
+          56,
+          100,
+          36,
+          100,
+          36,
+          88
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 finds selectable PDF glyphs across adjacent runs with the installed client [cap:PD-04]"
+    },
+    {
+      "operation": "other page",
+      "surface": "sdk",
+      "expected": [
+        [
+          "3 0 R",
+          "page 2",
+          2,
+          80,
+          80,
+          {
+            "text": "Ab",
+            "quads": [
+              [
+                10,
+                32,
+                16,
+                32,
+                16,
+                42,
+                10,
+                42
+              ],
+              [
+                16,
+                32,
+                22,
+                32,
+                22,
+                42,
+                16,
+                42
+              ]
+            ]
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          "page 2",
+          2,
+          80,
+          80,
+          {
+            "text": "Ab",
+            "quads": [
+              [
+                10,
+                32,
+                16,
+                32,
+                16,
+                42,
+                10,
+                42
+              ],
+              [
+                16,
+                32,
+                22,
+                32,
+                22,
+                42,
+                16,
+                42
+              ]
+            ]
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 finds selectable PDF glyphs across adjacent runs with the installed client [cap:PD-04]"
+    },
+    {
+      "operation": "end",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 finds selectable PDF glyphs across adjacent runs with the installed client [cap:PD-04]"
+    },
+    {
+      "operation": "range and case",
+      "surface": "sdk",
+      "expected": [
+        [
+          "3 0 R",
+          "page 2",
+          2,
+          80,
+          80,
+          {
+            "text": "Ab",
+            "quads": [
+              [
+                10,
+                32,
+                16,
+                32,
+                16,
+                42,
+                10,
+                42
+              ],
+              [
+                16,
+                32,
+                22,
+                32,
+                22,
+                42,
+                16,
+                42
+              ]
+            ]
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          "page 2",
+          2,
+          80,
+          80,
+          {
+            "text": "Ab",
+            "quads": [
+              [
+                10,
+                32,
+                16,
+                32,
+                16,
+                42,
+                10,
+                42
+              ],
+              [
+                16,
+                32,
+                22,
+                32,
+                22,
+                42,
+                16,
+                42
+              ]
+            ]
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 finds selectable PDF glyphs across adjacent runs with the installed client [cap:PD-04]"
+    },
+    {
+      "operation": "outside crop",
+      "surface": "sdk",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 finds selectable PDF glyphs across adjacent runs with the installed client [cap:PD-04]"
+    },
+    {
+      "operation": "case sensitive",
+      "surface": "sdk",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 finds selectable PDF glyphs across adjacent runs with the installed client [cap:PD-04]"
+    },
+    {
+      "operation": "missing word",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 finds selectable PDF glyphs across adjacent runs with the installed client [cap:PD-04]"
+    },
+    {
+      "operation": "unknown field",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 finds selectable PDF glyphs across adjacent runs with the installed client [cap:PD-04]"
+    },
+    {
+      "operation": "bad range",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 finds selectable PDF glyphs across adjacent runs with the installed client [cap:PD-04]"
+    },
+    {
+      "operation": "absent page",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 finds selectable PDF glyphs across adjacent runs with the installed client [cap:PD-04]"
+    },
+    {
+      "operation": "bad options",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 finds selectable PDF glyphs across adjacent runs with the installed client [cap:PD-04]"
+    },
+    {
+      "operation": "other tenant",
+      "surface": "sdk",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 finds selectable PDF glyphs across adjacent runs with the installed client [cap:PD-04]"
+    },
+    {
+      "operation": "restart without mutation",
+      "surface": "sdk",
+      "expected": [
+        0,
+        3
+      ],
+      "actual": [
+        0,
+        3
+      ],
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 finds selectable PDF glyphs across adjacent runs with the installed client [cap:PD-04]"
+    },
+    {
+      "operation": "search discovery",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "search example",
+      "surface": "http",
+      "expected": 0,
+      "actual": 0,
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "adjacent runs",
+      "surface": "http",
+      "expected": [
+        [
+          "4 0 R",
+          "page 1",
+          1,
+          100,
+          200,
+          {
+            "text": "AB",
+            "quads": [
+              [
+                56,
+                40,
+                56,
+                52,
+                36,
+                52,
+                36,
+                40
+              ],
+              [
+                56,
+                52,
+                56,
+                64,
+                36,
+                64,
+                36,
+                52
+              ]
+            ]
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "4 0 R",
+          "page 1",
+          1,
+          100,
+          200,
+          {
+            "text": "AB",
+            "quads": [
+              [
+                56,
+                40,
+                56,
+                52,
+                36,
+                52,
+                36,
+                40
+              ],
+              [
+                56,
+                52,
+                56,
+                64,
+                36,
+                64,
+                36,
+                52
+              ]
+            ]
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "retry",
+      "surface": "http",
+      "expected": [
+        [
+          "4 0 R",
+          "page 1",
+          1,
+          100,
+          200,
+          {
+            "text": "AB",
+            "quads": [
+              [
+                56,
+                40,
+                56,
+                52,
+                36,
+                52,
+                36,
+                40
+              ],
+              [
+                56,
+                52,
+                56,
+                64,
+                36,
+                64,
+                36,
+                52
+              ]
+            ]
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "4 0 R",
+          "page 1",
+          1,
+          100,
+          200,
+          {
+            "text": "AB",
+            "quads": [
+              [
+                56,
+                40,
+                56,
+                52,
+                36,
+                52,
+                36,
+                40
+              ],
+              [
+                56,
+                52,
+                56,
+                64,
+                36,
+                64,
+                36,
+                52
+              ]
+            ]
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "second occurrence",
+      "surface": "http",
+      "expected": [
+        [
+          56,
+          76,
+          56,
+          88,
+          36,
+          88,
+          36,
+          76
+        ],
+        [
+          56,
+          88,
+          56,
+          100,
+          36,
+          100,
+          36,
+          88
+        ]
+      ],
+      "actual": [
+        [
+          56,
+          76,
+          56,
+          88,
+          36,
+          88,
+          36,
+          76
+        ],
+        [
+          56,
+          88,
+          56,
+          100,
+          36,
+          100,
+          36,
+          88
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "other page",
+      "surface": "http",
+      "expected": [
+        [
+          "3 0 R",
+          "page 2",
+          2,
+          80,
+          80,
+          {
+            "text": "Ab",
+            "quads": [
+              [
+                10,
+                32,
+                16,
+                32,
+                16,
+                42,
+                10,
+                42
+              ],
+              [
+                16,
+                32,
+                22,
+                32,
+                22,
+                42,
+                16,
+                42
+              ]
+            ]
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          "page 2",
+          2,
+          80,
+          80,
+          {
+            "text": "Ab",
+            "quads": [
+              [
+                10,
+                32,
+                16,
+                32,
+                16,
+                42,
+                10,
+                42
+              ],
+              [
+                16,
+                32,
+                22,
+                32,
+                22,
+                42,
+                16,
+                42
+              ]
+            ]
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "end",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "range and case",
+      "surface": "http",
+      "expected": [
+        [
+          "3 0 R",
+          "page 2",
+          2,
+          80,
+          80,
+          {
+            "text": "Ab",
+            "quads": [
+              [
+                10,
+                32,
+                16,
+                32,
+                16,
+                42,
+                10,
+                42
+              ],
+              [
+                16,
+                32,
+                22,
+                32,
+                22,
+                42,
+                16,
+                42
+              ]
+            ]
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          "page 2",
+          2,
+          80,
+          80,
+          {
+            "text": "Ab",
+            "quads": [
+              [
+                10,
+                32,
+                16,
+                32,
+                16,
+                42,
+                10,
+                42
+              ],
+              [
+                16,
+                32,
+                22,
+                32,
+                22,
+                42,
+                16,
+                42
+              ]
+            ]
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "outside crop",
+      "surface": "http",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "case sensitive",
+      "surface": "http",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "missing word",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "unknown field",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "bad range",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "absent page",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "bad options",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "other tenant",
+      "surface": "http",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "restart without mutation",
+      "surface": "http",
+      "expected": [
+        0,
+        3
+      ],
+      "actual": [
+        0,
+        3
+      ],
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "search discovery",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "search example",
+      "surface": "mcp",
+      "expected": 0,
+      "actual": 0,
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "adjacent runs",
+      "surface": "mcp",
+      "expected": [
+        [
+          "4 0 R",
+          "page 1",
+          1,
+          100,
+          200,
+          {
+            "text": "AB",
+            "quads": [
+              [
+                56,
+                40,
+                56,
+                52,
+                36,
+                52,
+                36,
+                40
+              ],
+              [
+                56,
+                52,
+                56,
+                64,
+                36,
+                64,
+                36,
+                52
+              ]
+            ]
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "4 0 R",
+          "page 1",
+          1,
+          100,
+          200,
+          {
+            "text": "AB",
+            "quads": [
+              [
+                56,
+                40,
+                56,
+                52,
+                36,
+                52,
+                36,
+                40
+              ],
+              [
+                56,
+                52,
+                56,
+                64,
+                36,
+                64,
+                36,
+                52
+              ]
+            ]
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "retry",
+      "surface": "mcp",
+      "expected": [
+        [
+          "4 0 R",
+          "page 1",
+          1,
+          100,
+          200,
+          {
+            "text": "AB",
+            "quads": [
+              [
+                56,
+                40,
+                56,
+                52,
+                36,
+                52,
+                36,
+                40
+              ],
+              [
+                56,
+                52,
+                56,
+                64,
+                36,
+                64,
+                36,
+                52
+              ]
+            ]
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "4 0 R",
+          "page 1",
+          1,
+          100,
+          200,
+          {
+            "text": "AB",
+            "quads": [
+              [
+                56,
+                40,
+                56,
+                52,
+                36,
+                52,
+                36,
+                40
+              ],
+              [
+                56,
+                52,
+                56,
+                64,
+                36,
+                64,
+                36,
+                52
+              ]
+            ]
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "second occurrence",
+      "surface": "mcp",
+      "expected": [
+        [
+          56,
+          76,
+          56,
+          88,
+          36,
+          88,
+          36,
+          76
+        ],
+        [
+          56,
+          88,
+          56,
+          100,
+          36,
+          100,
+          36,
+          88
+        ]
+      ],
+      "actual": [
+        [
+          56,
+          76,
+          56,
+          88,
+          36,
+          88,
+          36,
+          76
+        ],
+        [
+          56,
+          88,
+          56,
+          100,
+          36,
+          100,
+          36,
+          88
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "other page",
+      "surface": "mcp",
+      "expected": [
+        [
+          "3 0 R",
+          "page 2",
+          2,
+          80,
+          80,
+          {
+            "text": "Ab",
+            "quads": [
+              [
+                10,
+                32,
+                16,
+                32,
+                16,
+                42,
+                10,
+                42
+              ],
+              [
+                16,
+                32,
+                22,
+                32,
+                22,
+                42,
+                16,
+                42
+              ]
+            ]
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          "page 2",
+          2,
+          80,
+          80,
+          {
+            "text": "Ab",
+            "quads": [
+              [
+                10,
+                32,
+                16,
+                32,
+                16,
+                42,
+                10,
+                42
+              ],
+              [
+                16,
+                32,
+                22,
+                32,
+                22,
+                42,
+                16,
+                42
+              ]
+            ]
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "end",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "range and case",
+      "surface": "mcp",
+      "expected": [
+        [
+          "3 0 R",
+          "page 2",
+          2,
+          80,
+          80,
+          {
+            "text": "Ab",
+            "quads": [
+              [
+                10,
+                32,
+                16,
+                32,
+                16,
+                42,
+                10,
+                42
+              ],
+              [
+                16,
+                32,
+                22,
+                32,
+                22,
+                42,
+                16,
+                42
+              ]
+            ]
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          "page 2",
+          2,
+          80,
+          80,
+          {
+            "text": "Ab",
+            "quads": [
+              [
+                10,
+                32,
+                16,
+                32,
+                16,
+                42,
+                10,
+                42
+              ],
+              [
+                16,
+                32,
+                22,
+                32,
+                22,
+                42,
+                16,
+                42
+              ]
+            ]
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "outside crop",
+      "surface": "mcp",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "case sensitive",
+      "surface": "mcp",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "missing word",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "unknown field",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "bad range",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "absent page",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "bad options",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "other tenant",
+      "surface": "mcp",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    },
+    {
+      "operation": "restart without mutation",
+      "surface": "mcp",
+      "expected": [
+        0,
+        3
+      ],
+      "actual": [
+        0,
+        3
+      ],
+      "file": "packages/checks/src/server/pdf-search.test.ts",
+      "title": "L09 compares visible PDF searches, case, continuation, permission and restart over HTTP and MCP [cap:PD-04]"
+    }
+  ]
+}

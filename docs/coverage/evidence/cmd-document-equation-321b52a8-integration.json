@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-EQUATION",
+  "build": "321b52a832aab1fdad9380c5f494c8fcb3bfca2a",
+  "kind": "integration",
+  "fixture": "Two adjacent Word equations with an indexed root, editor, reader and separate organization",
+  "run": "Bun 1.5.0 isolated CMD-DOCUMENT-EQUATION 4f944e42e20b8030",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Discover math, insert exactly once, inspect both indexes, replace the second, reject stale and malformed changes, remove the first and undo with read and write permission checks.",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/cmd-document-equation-321b52a8-observations.json",
+  "digest": "67ca5b81e647a9ee416fd2f0c26c284d25e3899d3f49f9dc04b5edb447bc0436"
+}

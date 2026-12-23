@@ -1,0 +1,11 @@
+{
+  "id": "DO-50",
+  "kind": "red",
+  "build": "1bdd2dbd5cd4b62910741a23dd00ea5f0253c482",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Mark four paragraphs over three pages under one topic. Sort additional subjects using Swedish order.",
+  "expected": "A document has no edit called setSubjectIndex",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refusal\"\n\nReceived value: Refused {\n  refused: \"invalid\",\n  message: \"A document has no edit called setSubjectIndex\",\n  tryAgainIn: undefined,\n  old: [],\n}\n",
+  "file": "packages/checks/src/documents/subject-index.test.ts",
+  "title": "W06 W09 compacts repeated pages and consecutive labels and sorts Swedish terms by levels [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]"
+}

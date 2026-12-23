@@ -1,0 +1,12 @@
+import { z } from 'zod'
+const option = z.strictObject({
+  value: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$/),
+  label: z.string().min(1).max(80),
+})
+export const documentControl = z.strictObject({
+  options: z.array(option).min(2).max(32),
+  selected: option.shape.value,
+  status: z.boolean(),
+  binding: z.string().optional(),
+  access: z.enum(['fixed', 'fill']).optional(),
+})

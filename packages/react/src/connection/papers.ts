@@ -1,5 +1,6 @@
+import { savedOutlines } from './saved-outlines.ts'
 import { valuePages } from './value-pages.ts'
-import type { SlideOutput } from '@office/core'
+import type { DelimitedOutput, SlideOutput } from '@office/core'
 import type { Scope, Shelf } from './resource.ts'
 import type { ReplyOf } from './calls.ts'
 import { outcomeOf, type Outcome } from './library.ts'
@@ -100,6 +101,7 @@ export class Papers {
   readonly inDraft: Shelf<Comparison>
   readonly held: Shelf<HeldPlaces>
   readonly outline: Shelf<readonly Part[]>
+  readonly saved: ReturnType<typeof savedOutlines>
   readonly content: Shelf<Content>
   constructor(wire: Wire, scope: Scope) {
     this.#wire = wire
@@ -111,6 +113,7 @@ export class Papers {
       const [id = '', version, ...place] = key.split(' ')
       return this.#content(id, Number(version), place.join(' '))
     })
+    this.saved = savedOutlines(wire, scope)
     this.values = valuePages(wire, scope)
     this.history = scope.shelf((id) => this.#history(id))
     this.draft = scope.shelf((key) => {
@@ -134,6 +137,7 @@ export class Papers {
     for (const shelf of [
       this.outline,
       this.content,
+      this.saved,
       this.history,
       this.values,
       this.draft,
@@ -153,6 +157,7 @@ export class Papers {
     id: string,
     format: DownloadFormat,
     more: {
+      readonly delimited?: DelimitedOutput
       readonly slides?: SlideOutput
       readonly encoding?: 'jpeg' | 'png'
       readonly width?: number

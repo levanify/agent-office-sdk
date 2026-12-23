@@ -112,6 +112,7 @@ function missing(kind: Kind, edit: RawEdit, field: string): RawEdit {
     links: ['l_absent'],
     sheet: 'Absent',
     workbook: 'Absent.xlsx',
+    parameters: { target: absent },
     position: 999,
     changes: ['change 999'],
   }
@@ -192,12 +193,12 @@ function run<R extends { readonly margin: { readonly links: readonly { readonly 
 }
 it(
   'A04 follows every addressed spreadsheet command after insertion [cap:ACTION-EDIT]',
-  () => expect(run('spreadsheet', players.spreadsheet, trialsOfSheets(), 'insert')).toBe(75),
+  () => expect(run('spreadsheet', players.spreadsheet, trialsOfSheets(), 'insert')).toBe(76),
   30000,
 )
 it(
   'A11 refuses missing and foreign spreadsheet targets without mutation [cap:ACTION-EDIT]',
-  () => expect(run('spreadsheet', players.spreadsheet, trialsOfSheets(), 'reject')).toBe(75),
+  () => expect(run('spreadsheet', players.spreadsheet, trialsOfSheets(), 'reject')).toBe(76),
   30000,
 )
 it(
@@ -212,12 +213,12 @@ it(
 )
 it(
   'A04 follows every addressed document command after insertion [cap:ACTION-EDIT]',
-  () => expect(run('document', players.document, trialsOfDocuments(), 'insert')).toBe(59),
+  () => expect(run('document', players.document, trialsOfDocuments(), 'insert')).toBe(62),
   30000,
 )
 it(
   'A11 refuses missing and foreign document targets without mutation [cap:ACTION-EDIT]',
-  () => expect(run('document', players.document, trialsOfDocuments(), 'reject')).toBe(59),
+  () => expect(run('document', players.document, trialsOfDocuments(), 'reject')).toBe(62),
   30000,
 )
 it('A04 keeps the first section boundary on the original slide through PPTX after a peer insertion [cap:CMD-DECK-SET-SLIDE]', () => {

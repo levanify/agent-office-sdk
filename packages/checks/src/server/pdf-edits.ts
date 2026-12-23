@@ -14,6 +14,7 @@ interface Trial {
   readonly editor: OfficeActionClient
   readonly peer: OfficeActionClient
   readonly viewer: OfficeActionClient
+  readonly reviewer: () => Promise<OfficeActionClient>
   readonly outsider: OfficeActionClient
   readonly next: () => string
   readonly restart: () => Promise<OfficeActionClient>
@@ -91,6 +92,7 @@ async function compare(
     await trial({
       id,
       editor: connect(writer),
+      reviewer: async () => connect(await agentOf(await joins(office, team, 'reviewer', 'commenter'))),
       peer: connect(await agentOf(team.boss)),
       viewer: connect(await agentOf(await joins(office, team, 'viewer', 'viewer'))),
       outsider: connect(await agentOf((await company(office, 'other')).boss)),

@@ -1,0 +1,14 @@
+{
+  "id": "BO-50",
+  "kind": "integration",
+  "build": "f544781a0033ac54ee6d8309b46c3594534296fc",
+  "run": "Bun 1.5.0 focused tests 252046df8aa14976",
+  "fixture": "A rotated PDF page, a PDF with text and a two-slide PPTX with private speaker notes",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Compare selected PDF and PPTX frames, bounded editable imports, locked backdrops, user and tenant refusals, retry, undo, redo, stale edits and worker restart.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "63 matched",
+  "actual": "63 matched",
+  "path": "docs/coverage/evidence/bo-50-f544781a-observations.json",
+  "digest": "787ea0cde84ffb38ce5cbf35a038d394e6076356cd27693dad95f77fe40b69de"
+}

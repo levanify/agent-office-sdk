@@ -1,3 +1,4 @@
+export { TableSource, linkedTable, sourceCheck, sourceDimensions } from './changing/table-source.ts'
 export { cellsIn } from './charts/table-place.ts'
 export { timeline, Timeline } from './charts/timeline.ts'
 export { distributionOf, validBins, type Distribution, type SampleOptions } from './charts/distribution.ts'
@@ -38,7 +39,15 @@ export {
 export { digitWidth, standInFor, type StandIn } from './fonts/stand-in.ts'
 export type { FontFace, FontMetrics } from './fonts/font-face.ts'
 export * from './text/paragraph.ts'
-export { ParagraphCache, fullSize, type LaidLine, type LaidParagraph, type TextScale } from './text/lay-paragraph.ts'
+export {
+  advanceAt,
+  placeItems,
+  ParagraphCache,
+  fullSize,
+  type LaidLine,
+  type LaidParagraph,
+  type TextScale,
+} from './text/lay-paragraph.ts'
 export { drawText, layoutText, scaleToFit, type PlacedLine, type TextBox, type TextLayout } from './text/lay-text.ts'
 export { decorations, drawLine, rectangle } from './text/draw-line.ts'
 export { caretAt, placeAt, selectionFrames, type Caret, type TextPlace } from './text/caret.ts'
@@ -140,7 +149,7 @@ export { lostNumber } from './model/lost-number.ts'
 export { LinkedNumber, LinkInput, linkFrom, linkReasons, newLink, type LinkAsk } from './changing/linking.ts'
 export { citedLater, eachCitedAgain, linksAgain } from './changing/cited-later.ts'
 export { movedLinks, type LinkChange } from './changing/moved-links.ts'
-export { UpdateInput, UpdatedLinks, updatedLinks, updateReasons } from './changing/link-updates.ts'
+export { ReviewedUpdateInput, UpdateInput, UpdatedLinks, updatedLinks, updateReasons } from './changing/link-updates.ts'
 export {
   applyStep as applyChartStep,
   chartFromTable,
@@ -212,7 +221,9 @@ export { holdsDerived, planOf, type DataPlan, type PlacesAt, type Planned, type 
 export { blockOf as dataBlockOf, marker as dataMarker, type DataBlock, type DataCell } from './charts/data-formulas.ts'
 export { readBlock, type ReadBlock, type ShownCell } from './charts/read-data-plan.ts'
 export { fromCells as chartFromCells, onCells as chartOnCells } from './charts/chart-on-cells.ts'
+export { foreignFile } from './sdk/foreign-file.ts'
 export { OfficeFactory, OfficeSession, type SessionRead } from './sdk/office-session.ts'
+export type { FileProtection, OfficeEncryption } from './sdk/protected-office.ts'
 export { rankedCategories } from './charts/pareto.ts'
 export {
   diagramChanges,

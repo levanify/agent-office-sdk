@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-PAGE-FURNITURE",
+  "kind": "integration",
+  "build": "db86556ab44124a503f724a7fc3f63f969f6dba4",
+  "run": "Bun 1.5.0 isolated page-furniture db86556ab441",
+  "fixture": "Two cropped PDF pages with rotated image placements",
+  "path": "docs/coverage/evidence/cmd-pdf-page-furniture-db86556a-observations.json",
+  "digest": "ba58823d41d0177e67889f80288cb223c3dbe42fac3f14c458c65a1cc38bf55f",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in PDF provider",
+  "scope": "Compare command discovery, permissions, tenant isolation, running text, numbering, insertion, removal, revision comparison, stale writes, retry, undo, redo and independent reopen.",
+  "expected": "69 matched",
+  "actual": "69 matched"
+}

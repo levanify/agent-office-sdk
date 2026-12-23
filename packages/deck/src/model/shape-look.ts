@@ -1,3 +1,5 @@
+import { WarpInput, withWarp } from './text-warp.ts'
+import { floorKey } from './font-floor.ts'
 import { nativeMode, writingModes } from './writing-mode.ts'
 import { z } from 'zod'
 import { child, element, withAttributes, withChild, without, withChildren, type Element } from '@office/ooxml'
@@ -17,24 +19,25 @@ export const ShadowInput = z.union([
     angle: z.number().min(0).max(360).default(45),
   }),
 ])
-export const TextFitInput = z.strictObject({
-  writingMode: z.enum(writingModes).optional(),
-  fit: z
-    .enum(['none', 'shrink', 'grow'])
-    .optional()
-    .describe('shrink makes the text smaller until it fits, grow makes the box taller'),
-  wrap: z.boolean().optional(),
-  anchor: z.enum(['top', 'middle', 'bottom']).optional(),
-  inset: z
-    .strictObject({
-      left: z.number().min(0).max(1000).optional(),
-      top: z.number().min(0).max(1000).optional(),
-      right: z.number().min(0).max(1000).optional(),
-      bottom: z.number().min(0).max(1000).optional(),
-    })
-    .optional(),
-  columns: z.int().min(1).max(16).optional(),
-})
+export const TextFitInput = z
+  .strictObject({
+    warp: WarpInput.optional(),
+    minFont: z.number().min(1).max(4000).optional().describe('Minimum points with shrink'),
+    writingMode: z.enum(writingModes).optional(),
+    fit: z.enum(['none', 'shrink', 'grow']).optional().describe('shrink scales text, grow expands the box'),
+    wrap: z.boolean().optional(),
+    anchor: z.enum(['top', 'middle', 'bottom']).optional(),
+    inset: z
+      .strictObject({
+        left: z.number().min(0).max(1000).optional(),
+        top: z.number().min(0).max(1000).optional(),
+        right: z.number().min(0).max(1000).optional(),
+        bottom: z.number().min(0).max(1000).optional(),
+      })
+      .optional(),
+    columns: z.int().min(1).max(16).optional(),
+  })
+  .refine((value) => value.minFont === undefined || value.fit === 'shrink', 'Use minFont with shrink')
 export const LookInput = z.strictObject({
   fill: ShapeFill.optional(),
   line: LineInput.optional(),
@@ -75,10 +78,12 @@ export function withTextFit(body: Element, input: z.infer<typeof TextFitInput>):
       ? changed
       : withChild(
           without(changed, 'a:noAutofit', 'a:normAutofit', 'a:spAutoFit'),
-          element(input.fit === 'none' ? 'a:noAutofit' : input.fit === 'shrink' ? 'a:normAutofit' : 'a:spAutoFit'),
+          element(input.fit === 'none' ? 'a:noAutofit' : input.fit === 'shrink' ? 'a:normAutofit' : 'a:spAutoFit', {
+            [floorKey]: input.minFont,
+          }),
           order.bodySettings,
         )
-  return withChild(body, next, order.textBody)
+  return withChild(body, withWarp(next, input.warp), order.textBody)
 }
 export function withLook(look: Element, input: LookInput): Element {
   const name = look.name

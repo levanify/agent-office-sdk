@@ -1,0 +1,1227 @@
+{
+  "id": "CMD-BOARD-SET-CALENDAR",
+  "kind": "integration",
+  "build": "702d0b70642ec4f3780921f156f618d6cc52e081",
+  "run": "Bun 1.5.0 focused tests 70ae917614afdf25",
+  "fixture": "A nested Board calendar and authorized Records table with a leap-day window and a standalone plan with a dependent task",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discovery",
+      "expected": [
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer attach",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "same endpoints",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "attach retry",
+      "expected": [
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "clipped",
+      "expected": [
+        [
+          0,
+          2,
+          0,
+          "2024-02-28",
+          "2024-03-01"
+        ]
+      ],
+      "actual": [
+        [
+          0,
+          2,
+          0,
+          "2024-02-28",
+          "2024-03-01"
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "private title",
+      "expected": [
+        true,
+        [
+          "f_2",
+          "f_3"
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          "f_2",
+          "f_3"
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "more fields",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "swapped dates",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer preview",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "date changes",
+      "expected": [
+        [
+          "f_2",
+          "2024-03-01",
+          true
+        ],
+        [
+          "f_3",
+          "2024-03-02",
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "f_2",
+          "2024-03-01",
+          true
+        ],
+        [
+          "f_3",
+          "2024-03-02",
+          true
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "truncated",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale board",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "child retry",
+      "expected": [
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale records",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reopen",
+      "expected": [
+        [
+          1,
+          2,
+          0,
+          "2024-03-01",
+          "2024-03-02"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          2,
+          0,
+          "2024-03-01",
+          "2024-03-02"
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "board unchanged",
+      "expected": [
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo child",
+      "expected": [
+        [
+          0,
+          2,
+          0,
+          "2024-02-28",
+          "2024-03-01"
+        ]
+      ],
+      "actual": [
+        [
+          0,
+          2,
+          0,
+          "2024-02-28",
+          "2024-03-01"
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo child",
+      "expected": [
+        [
+          1,
+          2,
+          0,
+          "2024-03-01",
+          "2024-03-02"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          2,
+          0,
+          "2024-03-01",
+          "2024-03-02"
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "cycle",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "bad day",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "standalone retry",
+      "expected": [
+        5,
+        true
+      ],
+      "actual": [
+        5,
+        true
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reflow",
+      "expected": [
+        [
+          "2024-02-29",
+          "2024-03-02",
+          0
+        ],
+        [
+          "2024-03-03",
+          "2024-03-04",
+          1
+        ]
+      ],
+      "actual": [
+        [
+          "2024-02-29",
+          "2024-03-02",
+          0
+        ],
+        [
+          "2024-03-03",
+          "2024-03-04",
+          1
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo reflow",
+      "expected": [
+        [
+          "2024-02-28",
+          "2024-02-29",
+          0
+        ],
+        [
+          "2024-03-01",
+          "2024-03-02",
+          1
+        ]
+      ],
+      "actual": [
+        [
+          "2024-02-28",
+          "2024-02-29",
+          0
+        ],
+        [
+          "2024-03-01",
+          "2024-03-02",
+          1
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "locked view",
+      "expected": [
+        [
+          1,
+          2,
+          0,
+          "2024-03-01",
+          "2024-03-02"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          2,
+          0,
+          "2024-03-01",
+          "2024-03-02"
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "locked ancestor",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "hidden ancestor",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T13 A02 compares nested Board schedule resize and standalone dependency reflow on the installed SDK [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "discovery",
+      "expected": [
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer attach",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "same endpoints",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "attach retry",
+      "expected": [
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "clipped",
+      "expected": [
+        [
+          0,
+          2,
+          0,
+          "2024-02-28",
+          "2024-03-01"
+        ]
+      ],
+      "actual": [
+        [
+          0,
+          2,
+          0,
+          "2024-02-28",
+          "2024-03-01"
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "private title",
+      "expected": [
+        true,
+        [
+          "f_2",
+          "f_3"
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          "f_2",
+          "f_3"
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "more fields",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "swapped dates",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer preview",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "date changes",
+      "expected": [
+        [
+          "f_2",
+          "2024-03-01",
+          true
+        ],
+        [
+          "f_3",
+          "2024-03-02",
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "f_2",
+          "2024-03-01",
+          true
+        ],
+        [
+          "f_3",
+          "2024-03-02",
+          true
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "truncated",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale board",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "child retry",
+      "expected": [
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale records",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "reopen",
+      "expected": [
+        [
+          1,
+          2,
+          0,
+          "2024-03-01",
+          "2024-03-02"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          2,
+          0,
+          "2024-03-01",
+          "2024-03-02"
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "board unchanged",
+      "expected": [
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo child",
+      "expected": [
+        [
+          0,
+          2,
+          0,
+          "2024-02-28",
+          "2024-03-01"
+        ]
+      ],
+      "actual": [
+        [
+          0,
+          2,
+          0,
+          "2024-02-28",
+          "2024-03-01"
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo child",
+      "expected": [
+        [
+          1,
+          2,
+          0,
+          "2024-03-01",
+          "2024-03-02"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          2,
+          0,
+          "2024-03-01",
+          "2024-03-02"
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "cycle",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "bad day",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "standalone retry",
+      "expected": [
+        5,
+        true
+      ],
+      "actual": [
+        5,
+        true
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "reflow",
+      "expected": [
+        [
+          "2024-02-29",
+          "2024-03-02",
+          0
+        ],
+        [
+          "2024-03-03",
+          "2024-03-04",
+          1
+        ]
+      ],
+      "actual": [
+        [
+          "2024-02-29",
+          "2024-03-02",
+          0
+        ],
+        [
+          "2024-03-03",
+          "2024-03-04",
+          1
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo reflow",
+      "expected": [
+        [
+          "2024-02-28",
+          "2024-02-29",
+          0
+        ],
+        [
+          "2024-03-01",
+          "2024-03-02",
+          1
+        ]
+      ],
+      "actual": [
+        [
+          "2024-02-28",
+          "2024-02-29",
+          0
+        ],
+        [
+          "2024-03-01",
+          "2024-03-02",
+          1
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "locked view",
+      "expected": [
+        [
+          1,
+          2,
+          0,
+          "2024-03-01",
+          "2024-03-02"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          2,
+          0,
+          "2024-03-01",
+          "2024-03-02"
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "locked ancestor",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "http",
+      "operation": "hidden ancestor",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discovery",
+      "expected": [
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer attach",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "same endpoints",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "attach retry",
+      "expected": [
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "clipped",
+      "expected": [
+        [
+          0,
+          2,
+          0,
+          "2024-02-28",
+          "2024-03-01"
+        ]
+      ],
+      "actual": [
+        [
+          0,
+          2,
+          0,
+          "2024-02-28",
+          "2024-03-01"
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "private title",
+      "expected": [
+        true,
+        [
+          "f_2",
+          "f_3"
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          "f_2",
+          "f_3"
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "more fields",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "swapped dates",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer preview",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "date changes",
+      "expected": [
+        [
+          "f_2",
+          "2024-03-01",
+          true
+        ],
+        [
+          "f_3",
+          "2024-03-02",
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "f_2",
+          "2024-03-01",
+          true
+        ],
+        [
+          "f_3",
+          "2024-03-02",
+          true
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "truncated",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale board",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "child retry",
+      "expected": [
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale records",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reopen",
+      "expected": [
+        [
+          1,
+          2,
+          0,
+          "2024-03-01",
+          "2024-03-02"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          2,
+          0,
+          "2024-03-01",
+          "2024-03-02"
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "board unchanged",
+      "expected": [
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo child",
+      "expected": [
+        [
+          0,
+          2,
+          0,
+          "2024-02-28",
+          "2024-03-01"
+        ]
+      ],
+      "actual": [
+        [
+          0,
+          2,
+          0,
+          "2024-02-28",
+          "2024-03-01"
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo child",
+      "expected": [
+        [
+          1,
+          2,
+          0,
+          "2024-03-01",
+          "2024-03-02"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          2,
+          0,
+          "2024-03-01",
+          "2024-03-02"
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "cycle",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "bad day",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "standalone retry",
+      "expected": [
+        5,
+        true
+      ],
+      "actual": [
+        5,
+        true
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reflow",
+      "expected": [
+        [
+          "2024-02-29",
+          "2024-03-02",
+          0
+        ],
+        [
+          "2024-03-03",
+          "2024-03-04",
+          1
+        ]
+      ],
+      "actual": [
+        [
+          "2024-02-29",
+          "2024-03-02",
+          0
+        ],
+        [
+          "2024-03-03",
+          "2024-03-04",
+          1
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo reflow",
+      "expected": [
+        [
+          "2024-02-28",
+          "2024-02-29",
+          0
+        ],
+        [
+          "2024-03-01",
+          "2024-03-02",
+          1
+        ]
+      ],
+      "actual": [
+        [
+          "2024-02-28",
+          "2024-02-29",
+          0
+        ],
+        [
+          "2024-03-01",
+          "2024-03-02",
+          1
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "locked view",
+      "expected": [
+        [
+          1,
+          2,
+          0,
+          "2024-03-01",
+          "2024-03-02"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          2,
+          0,
+          "2024-03-01",
+          "2024-03-02"
+        ]
+      ],
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "locked ancestor",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "hidden ancestor",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-calendar.test.ts",
+      "title": "T16 A02 compares nested Board schedule resize and standalone dependency reflow across HTTP and MCP [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]"
+    }
+  ]
+}

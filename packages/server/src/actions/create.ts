@@ -1,4 +1,14 @@
-import { actions, type ArtifactKind, ArtifactId, isRefusal, refuse, type Refusal } from '@office/core'
+import { boardFiles, gatherBoardPages, type BoardUploads } from './board-uploads.ts'
+import {
+  actions,
+  type DelimitedInput,
+  type ArtifactKind,
+  ArtifactId,
+  isRefusal,
+  refuse,
+  type Refusal,
+} from '@office/core'
+import { reserveBates } from '../artifacts/pdf-bates.ts'
 import { folderNamed, locate, movingThings, type Location } from '../access/location.ts'
 import { needs, notThere, roleFrom } from '../access/roles.ts'
 import { begin, startOf, type Start } from '../artifacts/begin.ts'
@@ -13,13 +23,12 @@ import { folders } from '../store/together/folders.ts'
 import { freshId } from '../store/together/transaction.ts'
 import { addressOfFile } from './address.ts'
 import { comeBack, nothingChanged, type AsNew, type CameFrom } from './coming-back.ts'
-import { answered, carry, type Answer, type Call, type Carried } from './handler.ts'
+import { doneBefore, answered, carry, type Answer, type Call, type Carried } from './handler.ts'
 
-interface Input {
+interface Input extends BoardUploads {
+  readonly delimited?: DelimitedInput | undefined
   readonly type: ArtifactKind | 'folder'
-  readonly title: string
   readonly in?: string | undefined
-  readonly from?: string | undefined
   readonly cameFrom?: CameFrom | undefined
   readonly asNew?: boolean | undefined
   readonly boardTemplate?: { readonly tags: readonly string[] } | undefined
@@ -39,6 +48,10 @@ const shortened = (notes: readonly string[]): readonly string[] =>
 async function contentOf(work: Work, type: Served, input: Input, workspace: string): Promise<Content | Refusal> {
   const { from } = input,
     start = (which: string, its: () => Promise<Beginning | Refusal>) => startOf(work, workspace, type.name, which, its)
+  if (input.boardPages) {
+    const made = await start('boardPages', () => gatherBoardPages(work, input))
+    return isRefusal(made) ? made : { ...made, also: [], origin: null, original: undefined }
+  }
   if (from === undefined) {
     if (type.name === 'pdf') return refuse('invalid', 'Upload a PDF or copy an existing PDF')
     const made = await start('empty', () => Promise.resolve({ kind: 'empty', title: input.title }))
@@ -81,8 +94,11 @@ async function contentOf(work: Work, type: Served, input: Input, workspace: stri
   const { path, name, arrived } = its
   if (!arrived || path === null)
     return refuse('invalid', 'This file has not arrived yet. Send it to the address from upload first')
+  if (input.delimited !== undefined && !/\.(csv|tsv|txt)$/i.test(name))
+    return refuse('invalid', 'Use delimited settings with CSV or TSV uploads')
   const made = await start('upload', async () => ({
     kind: 'office',
+    delimited: input.delimited,
     bytes: await work.world.files.get(work.asking.organisation, path),
     name,
   }))
@@ -125,7 +141,22 @@ async function makeFolder(work: Work, call: Call, input: Input, at: Location): P
 }
 export const create = (): Carried =>
   carry(actions.create, {
+    again: async (work, _call, input, did) => {
+      if (input.boardPages) {
+        const files = await boardFiles(work, input)
+        if (isRefusal(files)) return files
+      }
+      return doneBefore(did)
+    },
     run: async (work, call, input: Input) => {
+      if (
+        input.boardPages &&
+        (input.type !== 'board' ||
+          input.boardTemplate !== undefined ||
+          input.cameFrom !== undefined ||
+          input.asNew !== undefined)
+      )
+        return refuse('invalid', 'Import pages into a new Board without template or return settings')
       if (
         (input.type === 'board' || input.type === 'records' || input.type === 'pdf') &&
         !work.world.types.has(input.type)
@@ -139,8 +170,16 @@ export const create = (): Carried =>
           input.asNew !== undefined)
       )
         return refuse('invalid', 'Make a template from a saved Board file only')
+      if (
+        input.delimited !== undefined &&
+        (input.type !== 'spreadsheet' || input.from?.startsWith('up_') !== true || input.cameFrom !== undefined)
+      )
+        return refuse('invalid', 'Choose text settings for a new spreadsheet from a delimited upload')
       const type = input.type === 'folder' ? undefined : work.world.types.get(input.type),
-        back = type === undefined ? { becomesNew: [] } : await cameBack(work, call, type, input)
+        back =
+          type === undefined || input.delimited !== undefined
+            ? { becomesNew: [] }
+            : await cameBack(work, call, type, input)
       if (!('becomesNew' in back)) return back
       const at = await movingThings(() =>
         locate(work.tx, call.who, input.in, input.type === 'folder' ? call.request : undefined),
@@ -172,6 +211,10 @@ export const create = (): Carried =>
         }),
       )
       if (isRefusal(made)) return made
+      if (input.type === 'pdf' && content.pdfBates !== undefined) {
+        const issue = await reserveBates(work, id, content.pdfBates)
+        if (issue !== undefined) return issue
+      }
       await begin(work, id, content, content.original)
       work.later(() => {
         call.desk.folderChanged(call.who.organisation_id, at.workspace)

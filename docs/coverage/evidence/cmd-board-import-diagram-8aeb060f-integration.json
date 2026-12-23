@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-IMPORT-DIAGRAM",
+  "kind": "integration",
+  "build": "8aeb060f9536e1d5bb03f94fdf864b851a5c6109",
+  "run": "Bun 1.5.0 focused tests c569e9ecec9683b1",
+  "fixture": "A decision flow followed by related ER and UML imports and ordered two-way messages in a sequence diagram",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Compare discovery, guarded edits, concurrent changes, retries and undo across three clients. Include only the listed operations from the restart and export scenario.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/cmd-board-import-diagram-8aeb060f-observations.json",
+  "digest": "6dbb3c3ed1b19bb76a5e6d56e42d5bc4d00aa200f6eb19cc32337ed6e56b7c33"
+}

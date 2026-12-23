@@ -1,4 +1,7 @@
+import type { PdfInputs, PdfFiles } from './pdf-files.ts'
 import type {
+  DelimitedInput,
+  DelimitedOutput,
   ArtifactId,
   CameBack,
   PersonId,
@@ -18,6 +21,7 @@ import type { CellWindow, CellPage } from './past-cell.ts'
 import type { Placed } from './placed-marks.ts'
 import type { Looked, Sought, Written as WrittenChange } from './who-wrote.ts'
 import type {
+  BoardSource,
   CitedFile,
   Copy,
   CopyOf,
@@ -42,6 +46,7 @@ export interface PrintedEntry extends SearchEntry {
   readonly print: string
 }
 export interface Begun {
+  readonly pdfBates?: readonly string[]
   readonly snapshot: Uint8Array
   readonly notes: readonly string[]
   readonly entries: readonly PrintedEntry[]
@@ -50,8 +55,14 @@ export interface Begun {
   readonly signed: boolean
 }
 export type Beginning =
+  | BoardSource
   | { readonly kind: 'empty'; readonly title: string }
-  | { readonly kind: 'office'; readonly bytes: Uint8Array; readonly name: string }
+  | {
+      readonly kind: 'office'
+      readonly delimited?: DelimitedInput | undefined
+      readonly bytes: Uint8Array
+      readonly name: string
+    }
   | {
       readonly kind: 'copy'
       readonly boardTemplate?: CopyOf['boardTemplate']
@@ -87,6 +98,7 @@ interface Task<Takes, Gives> {
   readonly gives: Gives
 }
 export interface Tasks {
+  readonly pdfFiles: Task<PdfInputs, PdfFiles>
   readonly begin: Task<{ readonly type: string; readonly from: Beginning; readonly now: string }, Begun>
   readonly save: Task<{ readonly of: Paper }, Uint8Array>
   readonly send: Task<
@@ -117,6 +129,7 @@ export interface Tasks {
       readonly of: Paper
       readonly how: {
         readonly copy: Copy
+        readonly delimited?: DelimitedOutput | undefined
         readonly format: 'office' | 'csv' | 'tsv' | 'ods' | 'xls' | 'xlsb'
         readonly place: string | undefined
       }

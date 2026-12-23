@@ -20,6 +20,8 @@ import type { reparentFrame } from '../edits/frames/reparent-frame.ts'
 import type { importFlow } from '../edits/frames/import-flow.ts'
 import type { importDiagram } from '../edits/frames/import-diagram.ts'
 import type { insertDiagram } from '../edits/frames/insert-diagram.ts'
+import type { setCalendar } from '../edits/frames/set-calendar.ts'
+import type { bindRecords } from '../edits/frames/bind-records.ts'
 import type { addBranch } from '../edits/frames/add-branch.ts'
 import type { moveBranch } from '../edits/frames/move-branch.ts'
 import type { Region } from '../model/viewport.ts'
@@ -39,6 +41,8 @@ export type WorldFrame = Pick<
   | 'noteOwner'
   | 'branches'
   | 'entity'
+  | 'binding'
+  | 'calendar'
 > & {
   readonly mapClip?: Region | undefined
   readonly x: number
@@ -48,6 +52,8 @@ export type Command = EditCommand<
   | typeof importFlow
   | typeof importDiagram
   | typeof insertDiagram
+  | typeof bindRecords
+  | typeof setCalendar
   | typeof addBranch
   | typeof moveBranch
   | typeof connectFrames
@@ -197,4 +203,8 @@ export function newFrame(center: { readonly x: number; readonly y: number }, cou
     label: 'Frame ' + String(count + 1),
     clip: true,
   }
+}
+
+export function middle(frame: WorldFrame | undefined) {
+  return frame === undefined ? { x: 0, y: 0 } : { x: frame.x + frame.width / 2, y: frame.y + frame.height / 2 }
 }

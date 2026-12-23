@@ -1,0 +1,14 @@
+{
+  "id": "ACTION-SESSION",
+  "kind": "integration",
+  "build": "954c71792e384dd8470c86f042410276e26f1b95",
+  "run": "2026-12-22T16:35:16Z",
+  "fixture": "Two editors, another connection for the same person and a viewer share a three-cell workbook. The owner inserts and undoes a column while an agent moves the selection.",
+  "scope": "Compare temporary sessions, retry results, access refusals, stable selection after insertion and undo, and behavior after leaving.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/action-session-954c7179-observations.json",
+  "digest": "56892727ce2ca1479b9773a0c665728e0625fdc28f04d255df21a4bd9af4a47f"
+}

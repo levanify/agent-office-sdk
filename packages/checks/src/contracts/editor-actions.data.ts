@@ -54,6 +54,7 @@ export const sheetActions = {
   clear: ['clearCells'],
   clearFormats: ['clearCells'],
   clearAll: ['clearCells'],
+  cleanSpaces: ['clearCells'],
   fillDown: ['fillCells'],
   fillRight: ['fillCells'],
   selectAll: ['screen.selection'],
@@ -97,7 +98,7 @@ export const sheetActions = {
   above: ['setCells'],
   edit: ['setCells'],
   find: ['fetch.content', 'setCells', 'replaceText'],
-  format: ['setStyle'],
+  format: ['setStyle', 'recordOperations'],
   rules: ['setConditionalFormats'],
   input: ['setInputRule'],
   names: ['setName', 'deleteName'],
@@ -316,4 +317,9 @@ export const deckControls = {
   mekko: ['addMekko'],
   charts: chartPanel,
 } as const satisfies Decisions<DeckEdit['edit']>
-export const docControls = { charts: chartPanel } as const satisfies Decisions<DocumentEdit['edit']>
+export const docControls = {
+  charts: chartPanel,
+  subject: ['setSubjectIndex'],
+  fields: ['updateWordFields'],
+  fragments: ['buildingBlock'],
+} as const satisfies Decisions<DocumentEdit['edit']>

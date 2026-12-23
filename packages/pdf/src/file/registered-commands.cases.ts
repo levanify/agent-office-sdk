@@ -6,17 +6,34 @@ export function initialCommands() {
   if (
     JSON.stringify(extra) !==
     JSON.stringify([
+      'bates',
       'deletePages',
       'editText',
+      'fill',
+      'formField',
+      'highlight',
+      'imageCrop',
+      'imageOrder',
+      'ink',
+      'insertImage',
       'insertPage',
       'movePages',
+      'pageBoxes',
+      'pageFurniture',
       'replaceText',
+      'replyAnnotation',
+      'reviewAnnotation',
       'rotatePages',
+      'setImageBounds',
       'setLayer',
       'setPdfLink',
       'setTextBounds',
       'setTextBox',
       'setTextStyle',
+      'stamp',
+      'strike',
+      'underline',
+      'watermark',
     ])
   )
     throw Error('Unexpected PDF commands ' + JSON.stringify(extra))

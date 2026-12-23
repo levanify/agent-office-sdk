@@ -1,0 +1,14 @@
+{
+  "id": "PD-24",
+  "kind": "integration",
+  "build": "0326b40437ff4b98ac4d9060f683c7b51681bdc1",
+  "run": "Bun 1.5.0 isolated pdf-files 0326b40437ff",
+  "fixture": "Two cropped PDF pages with rotated image placements",
+  "path": "docs/coverage/evidence/pd-24-0326b404-observations.json",
+  "digest": "3277808cbb826f41e4e48e79e98acf75eee3745d33aaee5254ece393d1e286a6",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in PDF provider",
+  "scope": "Compare independent combined and split outputs, source rights, ordered lineage, isolated tenants, restart, one-time consumption, secondary revision invalidation and retries.",
+  "expected": "63 matched",
+  "actual": "63 matched"
+}

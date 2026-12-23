@@ -1,0 +1,14 @@
+{
+  "id": "BO-19",
+  "kind": "integration",
+  "build": "f544781a0033ac54ee6d8309b46c3594534296fc",
+  "run": "Bun 1.5.0 focused tests 252046df8aa14976",
+  "fixture": "A nested Board calendar and authorized Records table with a leap-day window and a standalone plan with a dependent task",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Compare guarded range changes, clipping, current roles, lock and visibility, reopen, retry, child undo and standalone dependency reflow.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "81 matched",
+  "actual": "81 matched",
+  "path": "docs/coverage/evidence/bo-19-f544781a-observations.json",
+  "digest": "c0cd6cf692dd01825b2ef3c752c7ae512a0ec3ee7e44944e7e6dfa861d2830b2"
+}

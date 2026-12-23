@@ -58,7 +58,7 @@ import { reparentFrame } from './edits/frames/reparent-frame.ts'
 import { restoreFrame } from './edits/undo/restore-frame.ts'
 
 export { copyBoard }
-export { frameInWorld, scene, type BoardReader, type Frame } from './model/frame.ts'
+export { ancestry, frameInWorld, scene, type BoardReader, type Frame } from './model/frame.ts'
 const edits = Object.freeze([
   arrangeFrames,
   bindSheet,
@@ -167,6 +167,8 @@ function openFrames(
     connectors = false,
     maps = false,
     models = false,
+    records = false,
+    schedules = false,
   } = {},
 ) {
   const state = board.open(bytes)
@@ -174,13 +176,25 @@ function openFrames(
     throw new Error('A frame-only board cannot contain connectors or discussions')
   for (const edge of state.edges.values())
     if (!models && edge.semantic !== undefined) throw Error('Choose a Board engine that accepts diagram semantics')
-  for (const { style, noteOwner, hidden, artwork, branches, entity, ...item } of state.frames.values()) {
+  for (const {
+    style,
+    noteOwner,
+    hidden,
+    artwork,
+    branches,
+    entity,
+    binding,
+    calendar,
+    ...item
+  } of state.frames.values()) {
     if ((artwork?.kind === 'picture' && !pictures) || (artwork?.kind === 'ink' && !ink))
       throw Error('Choose a Board engine that accepts this media')
     if (
       (!styled && (style !== undefined || noteOwner !== undefined)) ||
       (!visibility && hidden !== undefined) ||
       (!models && entity !== undefined) ||
+      (!records && binding !== undefined) ||
+      (!schedules && calendar !== undefined) ||
       (!maps && branches !== undefined) ||
       !ordinaryFrame(item)
     )
@@ -209,6 +223,8 @@ export const presentationFrameEngine = defineType<BoardReader, Board>()({
 export function frameEngineFor(allow: (name: string) => boolean) {
   const layout = [
     ...presentationEdits,
+    bindRecords,
+    setCalendar,
     importFlow,
     importDiagram,
     insertDiagram,
@@ -232,6 +248,8 @@ export function frameEngineFor(allow: (name: string) => boolean) {
       openFrames(bytes, {
         styled: layout.includes(styleFrame) || layout.includes(importFlow),
         models,
+        records: layout.includes(bindRecords),
+        schedules: layout.includes(setCalendar),
         maps: layout.includes(addBranch) || layout.includes(moveBranch),
         visibility: layout.includes(hideFrame),
         pictures: layout.includes(insertPicture) || layout.includes(resizePicture),

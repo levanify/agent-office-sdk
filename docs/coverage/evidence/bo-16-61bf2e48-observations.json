@@ -1,0 +1,1083 @@
+{
+  "id": "BO-16",
+  "kind": "integration",
+  "build": "61bf2e48e95dd28bb1e95bb7bb96bc13b4cf59a4",
+  "run": "Bun 1.5.0 focused tests a38386899b998ccc",
+  "fixture": "A decision flow followed by related ER and UML imports and ordered two-way messages in a sequence diagram",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "importDiagram discovery",
+      "expected": [
+        "board.importDiagram",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.importDiagram",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "importDiagram tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "importDiagram viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "importDiagram invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "importDiagram retry",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "importDiagram competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "importDiagram ER counts",
+      "expected": [
+        true,
+        true,
+        {
+          "kind": "er",
+          "from": "one",
+          "to": "zeroOrMany"
+        }
+      ],
+      "actual": [
+        true,
+        true,
+        {
+          "kind": "er",
+          "from": "one",
+          "to": "zeroOrMany"
+        }
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "importDiagram inheritance",
+      "expected": [
+        true,
+        true,
+        {
+          "kind": "inheritance"
+        }
+      ],
+      "actual": [
+        true,
+        true,
+        {
+          "kind": "inheritance"
+        }
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "importDiagram association",
+      "expected": [
+        true,
+        true,
+        {
+          "kind": "association"
+        }
+      ],
+      "actual": [
+        true,
+        true,
+        {
+          "kind": "association"
+        }
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "importDiagram private edge",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "insertDiagram discovery",
+      "expected": [
+        "board.insertDiagram",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.insertDiagram",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "insertDiagram tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "insertDiagram viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "insertDiagram invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "insertDiagram retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "insertDiagram competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "insertDiagram request",
+      "expected": [
+        true,
+        true,
+        {
+          "kind": "message",
+          "order": 0
+        }
+      ],
+      "actual": [
+        true,
+        true,
+        {
+          "kind": "message",
+          "order": 0
+        }
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "insertDiagram response",
+      "expected": [
+        true,
+        true,
+        {
+          "kind": "message",
+          "order": 1
+        }
+      ],
+      "actual": [
+        true,
+        true,
+        {
+          "kind": "message",
+          "order": 1
+        }
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "insertDiagram message heights",
+      "expected": [
+        540,
+        576
+      ],
+      "actual": [
+        540,
+        576
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "insertDiagram mixed endpoints",
+      "expected": [
+        "invalid",
+        "Client"
+      ],
+      "actual": [
+        "invalid",
+        "Client"
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "importDiagram reopen",
+      "expected": [
+        true,
+        true,
+        {
+          "kind": "er",
+          "from": "one",
+          "to": "zeroOrMany"
+        }
+      ],
+      "actual": [
+        true,
+        true,
+        {
+          "kind": "er",
+          "from": "one",
+          "to": "zeroOrMany"
+        }
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "insertDiagram reopen",
+      "expected": [
+        true,
+        true,
+        {
+          "kind": "message",
+          "order": 1
+        }
+      ],
+      "actual": [
+        true,
+        true,
+        {
+          "kind": "message",
+          "order": 1
+        }
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "insertDiagram PowerPoint omissions",
+      "expected": [
+        [
+          "Client"
+        ],
+        true,
+        true
+      ],
+      "actual": [
+        [
+          "Client"
+        ],
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "insertDiagram undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "importDiagram undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T13 A02 imports flows, UML and ER and creates sequences through the installed client [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "importDiagram discovery",
+      "expected": [
+        "board.importDiagram",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.importDiagram",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "importDiagram tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "importDiagram viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "importDiagram invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "importDiagram retry",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "importDiagram competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "importDiagram ER counts",
+      "expected": [
+        true,
+        true,
+        {
+          "kind": "er",
+          "from": "one",
+          "to": "zeroOrMany"
+        }
+      ],
+      "actual": [
+        true,
+        true,
+        {
+          "kind": "er",
+          "from": "one",
+          "to": "zeroOrMany"
+        }
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "importDiagram inheritance",
+      "expected": [
+        true,
+        true,
+        {
+          "kind": "inheritance"
+        }
+      ],
+      "actual": [
+        true,
+        true,
+        {
+          "kind": "inheritance"
+        }
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "importDiagram association",
+      "expected": [
+        true,
+        true,
+        {
+          "kind": "association"
+        }
+      ],
+      "actual": [
+        true,
+        true,
+        {
+          "kind": "association"
+        }
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "importDiagram private edge",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "insertDiagram discovery",
+      "expected": [
+        "board.insertDiagram",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.insertDiagram",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "insertDiagram tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "insertDiagram viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "insertDiagram invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "insertDiagram retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "insertDiagram competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "insertDiagram request",
+      "expected": [
+        true,
+        true,
+        {
+          "kind": "message",
+          "order": 0
+        }
+      ],
+      "actual": [
+        true,
+        true,
+        {
+          "kind": "message",
+          "order": 0
+        }
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "insertDiagram response",
+      "expected": [
+        true,
+        true,
+        {
+          "kind": "message",
+          "order": 1
+        }
+      ],
+      "actual": [
+        true,
+        true,
+        {
+          "kind": "message",
+          "order": 1
+        }
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "insertDiagram message heights",
+      "expected": [
+        540,
+        576
+      ],
+      "actual": [
+        540,
+        576
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "insertDiagram mixed endpoints",
+      "expected": [
+        "invalid",
+        "Client"
+      ],
+      "actual": [
+        "invalid",
+        "Client"
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "importDiagram reopen",
+      "expected": [
+        true,
+        true,
+        {
+          "kind": "er",
+          "from": "one",
+          "to": "zeroOrMany"
+        }
+      ],
+      "actual": [
+        true,
+        true,
+        {
+          "kind": "er",
+          "from": "one",
+          "to": "zeroOrMany"
+        }
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "insertDiagram reopen",
+      "expected": [
+        true,
+        true,
+        {
+          "kind": "message",
+          "order": 1
+        }
+      ],
+      "actual": [
+        true,
+        true,
+        {
+          "kind": "message",
+          "order": 1
+        }
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "insertDiagram PowerPoint omissions",
+      "expected": [
+        [
+          "Client"
+        ],
+        true,
+        true
+      ],
+      "actual": [
+        [
+          "Client"
+        ],
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "insertDiagram undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "http",
+      "operation": "importDiagram undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "importDiagram discovery",
+      "expected": [
+        "board.importDiagram",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.importDiagram",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "importDiagram tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "importDiagram viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "importDiagram invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "importDiagram retry",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "importDiagram competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "importDiagram ER counts",
+      "expected": [
+        true,
+        true,
+        {
+          "kind": "er",
+          "from": "one",
+          "to": "zeroOrMany"
+        }
+      ],
+      "actual": [
+        true,
+        true,
+        {
+          "kind": "er",
+          "from": "one",
+          "to": "zeroOrMany"
+        }
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "importDiagram inheritance",
+      "expected": [
+        true,
+        true,
+        {
+          "kind": "inheritance"
+        }
+      ],
+      "actual": [
+        true,
+        true,
+        {
+          "kind": "inheritance"
+        }
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "importDiagram association",
+      "expected": [
+        true,
+        true,
+        {
+          "kind": "association"
+        }
+      ],
+      "actual": [
+        true,
+        true,
+        {
+          "kind": "association"
+        }
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "importDiagram private edge",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insertDiagram discovery",
+      "expected": [
+        "board.insertDiagram",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.insertDiagram",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insertDiagram tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insertDiagram viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insertDiagram invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insertDiagram retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insertDiagram competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insertDiagram request",
+      "expected": [
+        true,
+        true,
+        {
+          "kind": "message",
+          "order": 0
+        }
+      ],
+      "actual": [
+        true,
+        true,
+        {
+          "kind": "message",
+          "order": 0
+        }
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insertDiagram response",
+      "expected": [
+        true,
+        true,
+        {
+          "kind": "message",
+          "order": 1
+        }
+      ],
+      "actual": [
+        true,
+        true,
+        {
+          "kind": "message",
+          "order": 1
+        }
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insertDiagram message heights",
+      "expected": [
+        540,
+        576
+      ],
+      "actual": [
+        540,
+        576
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insertDiagram mixed endpoints",
+      "expected": [
+        "invalid",
+        "Client"
+      ],
+      "actual": [
+        "invalid",
+        "Client"
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "importDiagram reopen",
+      "expected": [
+        true,
+        true,
+        {
+          "kind": "er",
+          "from": "one",
+          "to": "zeroOrMany"
+        }
+      ],
+      "actual": [
+        true,
+        true,
+        {
+          "kind": "er",
+          "from": "one",
+          "to": "zeroOrMany"
+        }
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insertDiagram reopen",
+      "expected": [
+        true,
+        true,
+        {
+          "kind": "message",
+          "order": 1
+        }
+      ],
+      "actual": [
+        true,
+        true,
+        {
+          "kind": "message",
+          "order": 1
+        }
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insertDiagram PowerPoint omissions",
+      "expected": [
+        [
+          "Client"
+        ],
+        true,
+        true
+      ],
+      "actual": [
+        [
+          "Client"
+        ],
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insertDiagram undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "importDiagram undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-diagrams.test.ts",
+      "title": "T16 A02 inspects and undoes flows, UML, ER and sequence graphs through HTTP and MCP after restart [cap:BO-15] [cap:BO-16] [cap:BO-17] [cap:CMD-BOARD-IMPORT-FLOW] [cap:CMD-BOARD-INSERT-DIAGRAM] [cap:CMD-BOARD-IMPORT-DIAGRAM]"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "SH-71",
+  "kind": "integration",
+  "build": "ef988fb8cb85fa10d231e894f62d935276509973",
+  "run": "2026-12-22T15:51:05Z",
+  "fixture": "A shared workbook with B1:D1 granted to an editor and a commenter, and C1 denied to everyone. The permitted writer then locks every cell except D1.",
+  "scope": "Compare read and inspection, overlapping rules, connection and file permissions, ordinary writes and the effect of a sheet lock.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "27 matched",
+  "actual": "27 matched",
+  "path": "docs/coverage/evidence/sh-71-ef988fb8-integration-results.json",
+  "digest": "178fec3cd6baef9821f09d51185e8fd469e9d6b3ecb6635412d026f2634a3c06"
+}

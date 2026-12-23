@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-SET-SECTION",
+  "kind": "red",
+  "build": "34a345a1b3cafdabdd9e6f32fc77c6ad61702e34",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Offline SDK discovering the available document section settings",
+  "expected": "Expected to contain: \"hyphenation\"",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"hyphenation\"\nReceived: \"Set paper, margins, binding, borders and columns for one section or all\"\n",
+  "file": "packages/checks/src/server/word-break-sdk.test.ts",
+  "title": "W04 T13 finds word breaks in the installed section command and disables dictionary overrides [cap:DO-26] [cap:CMD-DOCUMENT-SET-SECTION]"
+}

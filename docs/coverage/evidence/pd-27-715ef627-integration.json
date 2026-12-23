@@ -1,0 +1,14 @@
+{
+  "id": "PD-27",
+  "kind": "integration",
+  "build": "715ef6275d4bb28a6e7a6638d7c5e262aac11ac9",
+  "run": "Bun 1.5.0 isolated watermark 715ef6275d4b",
+  "fixture": "Two cropped PDF pages with rotated image placements",
+  "path": "docs/coverage/evidence/pd-27-715ef627-observations.json",
+  "digest": "c47590abe115ceaee84d725c2d690b79259ce2cc2d63009e4e2dc755bb8a44c4",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in PDF provider",
+  "scope": "Compare command discovery, permissions, tenant isolation, mark placement, selection, opacity, independent removal, running text, revision comparison, stale writes, retry, undo, redo and independent reopen.",
+  "expected": "78 matched",
+  "actual": "78 matched"
+}

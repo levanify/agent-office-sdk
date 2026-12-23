@@ -1,19 +1,23 @@
 import { useState, type ReactNode } from 'react'
 import { usePart } from '@office/draw/editor'
+import type { MotionPath } from '../model/motion-path.ts'
 import type { Build } from '../model/builds.ts'
 import type { NavigationAction } from '../model/navigation.ts'
 import type { Open } from './panel-fields.tsx'
 import { presentedOn } from './presenting.ts'
 import { PlaybackLinks } from './playback-links.tsx'
 import { BuildPlayback } from './build-playback.ts'
+import type { Arrival } from './morph-playback.ts'
 interface Player extends Open {
+  readonly arrival: Arrival | undefined
+  readonly paths: readonly MotionPath[]
   readonly slide: string
   readonly builds: readonly Build[]
   readonly follow: (action: NavigationAction) => void
 }
-export function BuildPlayer({ view, slide, builds, follow }: Player): ReactNode {
+export function BuildPlayer({ view, slide, builds, paths, follow, arrival }: Player): ReactNode {
   const [{ clock, show }] = useState(() => {
-    const clock = new BuildPlayback(builds)
+    const clock = new BuildPlayback(builds, paths, view.deck.size, arrival)
     return { clock, show: presentedOn(view, slide, clock) }
   })
   const at = usePart(clock.followers, 'frame', () => clock.at)
@@ -31,7 +35,7 @@ export function BuildPlayer({ view, slide, builds, follow }: Player): ReactNode 
           bottom: 12,
           left: '50%',
           transform: 'translateX(-50%)',
-          display: 'flex',
+          display: at < 0 || clock.length === 0 ? 'none' : 'flex',
           alignItems: 'center',
           gap: 10,
           padding: '8px 12px',

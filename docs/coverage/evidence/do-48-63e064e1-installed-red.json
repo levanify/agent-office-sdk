@@ -1,0 +1,11 @@
+{
+  "id": "DO-48",
+  "kind": "red",
+  "build": "63e064e13a7eabc96a00fa549bcc8a1a5aca1ccc",
+  "run": "Bun 1.5.0 isolated JUnit do48-reference-red",
+  "fixture": "Two picture references and two heading fields adjacent to a picture caption",
+  "expected": "A Results",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    \"See Figure 2\",\n    \"Page 2\",\n-   \"A Results\",\n-   \"B Results\",\n+   \"A South\",\n+   \"B South\",\n  ]\n\n- Expected  - 2\n+ Received  + 2\n\n      at record (packages/checks/src/server/reference-clients.test.ts:24:22)\n      at compare (packages/checks/src/server/reference-clients.test.ts:111:5)\n      at packages/checks/src/server/reference-clients.test.ts:156:18\n      at async withInstalledClient (packages/checks/src/server/installed-client.ts:108:18)\n      at packages/checks/src/server/reference-clients.test.ts:155:9",
+  "file": "packages/checks/src/server/reference-clients.test.ts",
+  "title": "W09 T13 changes live Word picture, page and heading references through the installed client [cap:DO-48]"
+}

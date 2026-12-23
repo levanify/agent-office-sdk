@@ -1,6 +1,11 @@
+import { FootnotePanel } from './footnote-panel.tsx'
+import { wordPolicy } from '../model/hyphenation.ts'
+import { WordBreakPanel } from './word-break-panel.tsx'
 import { useState, type ReactNode } from 'react'
 import { Press, usePart, useRead } from '@office/draw/editor'
-import { mirroredMargins, pageShape } from '../model/measures.ts'
+import { frameOf } from '../model/page-frame.ts'
+import { PageFramePanel } from './page-frame-panel.tsx'
+import { bindingOf, mirroredMargins, pageShape } from '../model/measures.ts'
 import { LineNumberPanel } from './line-number-panel.tsx'
 import { paperNames } from './names.data.ts'
 import { Amount, Chosen, Part, Tick, type Open } from './panel-fields.tsx'
@@ -33,12 +38,16 @@ export function PagePanel({ view }: Open): ReactNode {
   const { section, canEdit } = usePart(view.followers, 'state', () => view.lookShown),
     [all, setAll] = useState(false),
     off = !canEdit
-  const { shape, count, start, mirror } = useRead(view.host, ({ reader }) => {
+  const { shape, binding, frame, count, start, mirror, policy } = useRead(view.host, ({ reader }) => {
     const one = reader.sections.find((s) => s.number === section) ?? reader.sections.at(-1),
+      properties = one?.properties ?? { name: 'w:sectPr', attributes: {}, children: [] },
       type = one?.properties.children.find((c) => typeof c !== 'string' && c.name === 'w:type')
     return {
+      policy: wordPolicy(reader.tree(reader.related('settings') ?? '')),
       mirror: mirroredMargins(reader),
-      shape: pageShape(one?.properties ?? { name: 'w:sectPr', attributes: {}, children: [] }),
+      shape: pageShape(properties),
+      binding: bindingOf(properties),
+      frame: frameOf(properties, reader.formatting.sheet.theme),
       count: reader.sections.length,
       start: typeof type === 'object' ? type.attributes['w:val'] : undefined,
     }
@@ -52,7 +61,7 @@ export function PagePanel({ view }: Open): ReactNode {
   const margin = (says: string, name: 'top' | 'bottom' | 'left' | 'right' | 'header' | 'footer'): ReactNode => (
     <Amount
       says={says}
-      value={shape[name]}
+      value={name === 'left' || name === 'right' ? binding[name] : shape[name]}
       unit="pt"
       off={off}
       least={0}
@@ -133,6 +142,8 @@ export function PagePanel({ view }: Open): ReactNode {
           }}
         />
       </Part>
+      <PageFramePanel view={view} binding={binding} frame={frame} off={off} set={set} />
+      <WordBreakPanel view={view} off={off} policy={policy} />
       <Part title="Columns">
         <div className="ao-pair">
           <Amount
@@ -166,6 +177,8 @@ export function PagePanel({ view }: Open): ReactNode {
           }}
         />
       </Part>
+      <FootnotePanel view={view} section={section} all={all || count === 1} off={off} />
+      <FootnotePanel kind="endnote" view={view} section={section} all={all || count === 1} off={off} />
       <LineNumberPanel view={view} section={section} all={all || count === 1} off={off} />
       <Part title="Sections">
         {section === 1 ? null : (

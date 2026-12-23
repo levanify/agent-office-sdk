@@ -1,5 +1,6 @@
 import type { FontBook } from '@office/draw'
 import { DiagramControls } from './diagrams.tsx'
+import { RecordControls, type RecordView } from './record-controls.tsx'
 import { FrameFace } from './frame-face.tsx'
 import { AddMedia, SelectedMedia, type Brush } from './media-controls.tsx'
 import { ConnectorLayer, ConnectorControls } from './connectors.tsx'
@@ -14,7 +15,7 @@ import { viewport, type Viewport } from '../model/viewport.ts'
 import { LayerControls } from './layer-controls.tsx'
 import { LayoutControls } from './layout-controls.tsx'
 import { LaneControls } from './lane-controls.tsx'
-import { FrameProperties, newFrame, type Controls, type WorldFrame } from './frame-properties.tsx'
+import { FrameProperties, middle, newFrame, type Controls, type WorldFrame } from './frame-properties.tsx'
 
 type Host = FileHost<BoardReader>
 interface Position {
@@ -28,8 +29,10 @@ interface Drag extends Position {
   readonly revision: number
 }
 interface Editor {
+  readonly records?: RecordView
   readonly fonts: FontBook
   readonly host: Host
+  readonly sessions?: (center: Position, revision: number, active: string | undefined) => ReactNode
   readonly template?: (tags: readonly string[] | undefined) => ReactNode
   readonly download?: (roots: readonly WorldFrame[], current: string | undefined, revision: number) => ReactNode
 }
@@ -50,7 +53,8 @@ function paintBoxes(frames: ReturnType<typeof scene>) {
   )
 }
 
-export function BoardEditor({ host, fonts, download, template }: Editor): ReactNode {
+export function BoardEditor(props: Editor): ReactNode {
+  const { host } = props
   const { view, frames, tags } = useRead(host, (view) => ({
     view,
     frames: scene(view.reader),
@@ -68,11 +72,8 @@ export function BoardEditor({ host, fonts, download, template }: Editor): ReactN
   return (
     <FrameCanvas
       key={view.goTo?.turn ?? 0}
-      host={host}
-      fonts={fonts}
+      {...props}
       tags={tags}
-      {...(template === undefined ? {} : { template })}
-      {...(download === undefined ? {} : { download })}
       view={view}
       frames={frames}
       byId={byId}
@@ -82,11 +83,8 @@ export function BoardEditor({ host, fonts, download, template }: Editor): ReactN
   )
 }
 
-function middle(frame: WorldFrame | undefined) {
-  return frame === undefined ? { x: 0, y: 0 } : { x: frame.x + frame.width / 2, y: frame.y + frame.height / 2 }
-}
-
-function FrameCanvas({ host, fonts, view, frames, byId, blocked, index, download, template, tags }: Canvas): ReactNode {
+function FrameCanvas(props: Canvas): ReactNode {
+  const { host, fonts, view, frames, byId, blocked, index, download, template, tags } = props
   const destination = view.goTo?.place.split('/')[0]
   const edges = useRead(host, (snapshot) => Array.from(snapshot.reader.edges.values()))
   const edge = edges.find((e) => e.id === destination)
@@ -228,6 +226,7 @@ function FrameCanvas({ host, fonts, view, frames, byId, blocked, index, download
               view.revision,
             )}
         {presenting ? null : template?.(tags)}
+        {!presenting && can('addFrame') ? props.sessions?.(center, view.revision, active?.id) : null}
         <AddMedia
           host={host}
           revision={view.revision}
@@ -291,6 +290,7 @@ function FrameCanvas({ host, fonts, view, frames, byId, blocked, index, download
       (can('stackFrame') || can('hideFrame')) ? (
         <LayerControls key={active.id} frame={active} frames={frames} can={can} send={send} revision={view.revision} />
       ) : null}
+      {presenting ? null : <RecordControls active={active} view={props.records} {...styling} />}
       {issue === undefined ? null : (
         <p className="ao-wrong" role="alert">
           {issue}

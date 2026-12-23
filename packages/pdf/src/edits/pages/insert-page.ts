@@ -31,9 +31,12 @@ export const insertPage: Edit<PageState, PageState, 'insertPage', z.infer<typeof
   check: ({ pageOrder }, change) => {
     if (pageOrder === undefined || (change.after !== null && !pageOrder.targets.includes(change.after)))
       return refuse('deleted', 'That page is unavailable')
-    if (change.append ? change.id !== pageOrder.next : !pageOrder.targets.includes(change.id))
+    if (change.append === pageOrder.targets.includes(change.id))
       return refuse('changed_since', 'The page order has changed')
-    if (!pageOrder.supports(change)) return refuse('unsupported', 'This PDF cannot safely change its page tree')
+    if (!pageOrder.supports(change)) {
+      if (change.append && change.id !== pageOrder.next) return refuse('changed_since', 'The page order has changed')
+      return refuse('unsupported', 'This PDF cannot safely change its page tree')
+    }
     return undefined
   },
   touches: (_, { id, after }) => [

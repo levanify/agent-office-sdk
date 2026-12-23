@@ -1,3 +1,5 @@
+import { pdfJob, pdfOutput } from '../define/pdf-job.ts'
+import { delimitedOutput } from '../define/delimited.ts'
 import { z } from 'zod'
 import { forms, giving, reads, taking, word } from '../define/action.ts'
 import { answer, basis, id, next, page, staleNumbers, version } from '../define/fields.ts'
@@ -26,9 +28,15 @@ export const download = reads({
   role: 'viewer',
   does: 'Get a link to the Office file, a PDF, a picture, a CSV, a TSV, an ODS workbook or an Excel XLS or XLSB copy',
   order: 'as it stands in the file',
-  roles: { olderVersion: 'editor', original: 'editor', draft: 'editor', speakerNotes: 'editor' },
+  roles: { olderVersion: 'editor', original: 'editor', draft: 'editor', speakerNotes: 'editor', pdfJob: 'editor' },
   input: taking({
+    delimited: delimitedOutput
+      .optional()
+      .describe(
+        'Spreadsheet CSV or TSV only. Choose the encoding and number convention. The format sets the separator.',
+      ),
     id,
+    pdfJob: pdfJob.optional(),
     slides: slideOutput
       .optional()
       .describe('Deck only. PDF or a ZIP of up to 32 PNG or JPEG files. Use place instead for a single image.'),
@@ -52,6 +60,7 @@ export const download = reads({
     ...basis,
   }),
   reply: giving({
+    pdfOutput: pdfOutput.optional(),
     status: word(['ready', 'waiting_for_approval']),
     url: z.string().optional(),
     expires: z.string().optional(),
@@ -90,6 +99,7 @@ export const download = reads({
         'listUrl?',
         'notExact?',
         'notes?',
+        'pdfOutput?',
         'next?',
       ],
       waiting_for_approval: ['approvalUrl'],

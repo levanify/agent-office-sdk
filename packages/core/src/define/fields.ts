@@ -1,5 +1,11 @@
+import { subjectFields } from './subject-index.ts'
+import { publicationFields } from './publication.ts'
 import { plain, cell, inspectedCell } from './cell-reply.ts'
 export { plain, cell, contentCell, inspectedCell, type CellReply } from './cell-reply.ts'
+import { documentControl } from './document-control.ts'
+import { documentBookmark } from './document-bookmark.ts'
+import { documentNote } from './document-note.ts'
+import { equations } from './document-equation.ts'
 import { rowOutline } from './record-outline.ts'
 import { recordHighlight } from './record-highlight.ts'
 import { tableFieldOf } from './table-field.ts'
@@ -119,6 +125,9 @@ const fontRange = giving({
   bold: z.boolean(),
   italic: z.boolean(),
   colour: z.string().optional(),
+  raised: z.enum(['super', 'sub']).optional(),
+  highlight: z.string().optional(),
+  strike: z.boolean().optional(),
 })
 const frameReply = giving({
   ...frameAppearance.shape,
@@ -148,6 +157,8 @@ export type RecordReply = Readonly<z.infer<typeof contactRecord>>
 export const contentEntries = z
   .array(
     giving({
+      ...publicationFields,
+      ...subjectFields,
       place: z.string(),
       text: z.string(),
       id: z.string().optional(),
@@ -163,6 +174,8 @@ export const contentEntries = z
 export const inspectedObjects = z
   .array(
     giving({
+      ...publicationFields,
+      ...subjectFields,
       id: z.string(),
       place: z.string(),
       kind: z.string(),
@@ -199,7 +212,23 @@ export const inspectedObjects = z
         .optional()
         .describe('Document checklist state and its label without the checkbox. Pass this item ID to setList.'),
       documentCell: documentCell.optional(),
+      wordFields: z
+        .array(
+          z.strictObject({
+            code: z.string().max(1024),
+            cached: z.string().max(1024),
+            state: z.enum(['current', 'stale', 'unsupported', 'locked', 'time-dependent', 'layout', 'contents']),
+          }),
+        )
+        .optional(),
+      fragment: giving({ name: z.string(), parameters: z.array(z.string()), blocks: z.int().positive() })
+        .optional()
+        .describe('Saved document fragment at @fragments. Insert it with buildingBlock and every listed parameter.'),
       documentPicture: documentPicture.optional(),
+      equations: equations.optional(),
+      documentNote: documentNote.optional(),
+      bookmark: documentBookmark.optional(),
+      documentControl: documentControl.optional(),
       documentDrawing: documentDrawing.optional(),
       cell: inspectedCell.optional(),
       numberFormat: z.string().optional(),

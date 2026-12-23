@@ -66,9 +66,9 @@ function limitsOf(properties: Element): readonly string[] {
     ...(unequal(pageShape(properties))
       ? ['Paragraphs and tables that span unequal columns keep their initial width']
       : []),
-    ...(restarts === 'continuous'
+    ...(restarts === 'continuous' || restarts === 'eachSect'
       ? []
-      : ['Footnotes that start again at 1 on a page or in a section are numbered through the whole document']),
+      : ['A page-specific footnote restart is shown with continuous numbering']),
     ...(turned === 'lrTb' ? [] : ['Text that runs from top to bottom is drawn from left to right']),
   ]
 }

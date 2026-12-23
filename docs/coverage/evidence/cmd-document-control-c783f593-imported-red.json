@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-CONTROL",
+  "kind": "red",
+  "build": "c783f593353d79a02fe63e33ac19db4311536ead",
+  "run": "Bun 1.5.0 isolated JUnit do52-choices-red",
+  "fixture": "Read an imported Word dropdown with a changed display label and stale saved key",
+  "expected": "documentControl",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"documentControl\": {\n-     \"options\": [\n-       {\n-         \"label\": \"To review\",\n-         \"value\": \"todo\",\n-       },\n-       {\n-         \"label\": \"Approved\",\n-         \"value\": \"ok\",\n-       },\n-       {\n-         \"label\": \"Private hold\",\n-         \"value\": \"hold\",\n-       },\n-     ],\n-     \"selected\": \"ok\",\n-     \"status\": false,\n-   },\n+   \"id\": \"k_2\",\n+   \"kind\": \"paragraph\",\n+   \"place\": \"paragraph 1\",\n+   \"runs\": [\n+     {\n+       \"bold\": false,\n+       \"font\": \"Arial\",\n+       \"from\": 0,\n+       \"italic\": false,\n+       \"size\": 10,\n+       \"to\": 8,\n+     },\n+     {\n+       \"bold\": true,\n+       \"font\": \"Arial\",\n+       \"from\": 8,\n+       \"italic\": false,\n+       \"size\": 10,\n+       \"to\": 16,\n+     },\n+   ],\n    \"text\": \"Review: Approved\",\n  }\n\n- Expected  - 18\n+ Received  + 21\n\n      at packages/doc/src/layout/word-choices.test.ts:149:25",
+  "file": "packages/doc/src/layout/word-choices.test.ts",
+  "title": "W01 follows the displayed label of an imported dropdown while preserving Word identity, formatting and locked controls [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+}

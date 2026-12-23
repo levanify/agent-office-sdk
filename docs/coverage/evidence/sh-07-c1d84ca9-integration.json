@@ -1,0 +1,14 @@
+{
+  "id": "SH-07",
+  "kind": "integration",
+  "build": "c1d84ca92d57d4694ba6178301192906892e99b0",
+  "run": "2026-12-22T16:06:01Z",
+  "fixture": "Source formula in B1 with two decimal places, destination number in B2 with one decimal place and changing range and sheet permissions.",
+  "scope": "Discover copyCells, check atomic refusal and stale requests, compare values, formulas, display, retry, undo, redo and the formula within the downloaded XLSX.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "57 matched",
+  "actual": "57 matched",
+  "path": "docs/coverage/evidence/sh-07-c1d84ca9-observations.json",
+  "digest": "aa0e92402a8357b105d2ac84d5d001129e335ede02ba9e0738eecce89e0e568b"
+}

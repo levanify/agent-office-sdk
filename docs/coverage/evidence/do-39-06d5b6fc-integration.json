@@ -1,0 +1,14 @@
+{
+  "id": "DO-39",
+  "build": "06d5b6fcb0b7d2b7cf90f26fff108b93caae34df",
+  "kind": "integration",
+  "fixture": "Two linked shapes at a paragraph and a viewer from the same organization",
+  "run": "Bun 1.5.0 isolated DO-39 c94290cd4b8750b7",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Create, retry, move, observe connector references, deny incomplete graphs and stale edits, undo and reject unrelated readers and viewer changes.",
+  "expected": "33 matched",
+  "actual": "33 matched",
+  "path": "docs/coverage/evidence/do-39-06d5b6fc-observations.json",
+  "digest": "0f064cc6aea0b067cc6c58e795fcf557d1576aaa63efc9be6f669183d4f89bc4"
+}

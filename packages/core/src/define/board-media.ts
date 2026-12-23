@@ -19,7 +19,46 @@ export const ink = giving({
 })
   .optional()
   .describe('Read this frame by ID for the original frame-local samples, indexed from zero.')
+const task = giving({
+  id: z.string(),
+  label: z.string(),
+  start: z.iso.date(),
+  end: z.iso.date(),
+  lane: z.int().nonnegative(),
+})
+const dependency = giving({ from: z.string(), to: z.string(), lag: z.int().nonnegative() })
 export const frameAppearance = giving({
+  calendarKind: z.enum(['records', 'standalone']).optional().describe('Read this frame by ID for its schedule.'),
+  calendar: z
+    .discriminatedUnion('kind', [
+      giving({
+        kind: z.literal('standalone'),
+        tasks: z.array(task).max(500).readonly(),
+        links: z.array(dependency).max(1000).readonly(),
+      }),
+      giving({ kind: z.literal('records'), source: z.string(), table: z.string(), start: z.string(), end: z.string() }),
+    ])
+    .optional()
+    .describe(
+      'For a Records schedule supply boardAt on its table read with columns start then end and a matching Gantt schedule. For a standalone task use setCalendar with kind resize to reflow its successors.',
+    ),
+
+  binding: giving({
+    source: z.string(),
+    table: z.string(),
+    group: z.string(),
+    order: z.string(),
+    measure: z.string().nullable(),
+    fields: z.array(z.string()).max(64).readonly(),
+  })
+    .optional()
+    .describe(
+      'Records link. Supply boardAt on a current object read of the table using recordGrid with these fields and kanban group and rank from order.',
+    ),
+  linkState: z
+    .enum(['hidden', 'locked', 'visible'])
+    .optional()
+    .describe('Inspect the frame by ID to include ancestor visibility and locks.'),
   entity: z
     .enum(['class', 'er', 'sequence'])
     .optional()

@@ -1,6 +1,5 @@
 import { defineEdit, isRefusal, refuse } from '@office/core'
-import { z } from 'zod'
-import { LinkedNumber, UpdateInput, updatedLinks } from '@office/draw'
+import { ReviewedUpdateInput, updatedLinks } from '@office/draw'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { showInField } from '../../model/link-fields.ts'
 import { changedFields } from '../../model/linked-text.ts'
@@ -13,16 +12,7 @@ export const updateLinks = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted'],
   says: 'Refresh linked text and charts from source files.',
-  input: UpdateInput.extend({
-    sourceRevisions: z
-      .array(z.strictObject({ artifact: LinkedNumber.shape.artifact, revision: z.int().nonnegative() }))
-      .min(1)
-      .max(500)
-      .optional()
-      .describe(
-        'For named links, require the reviewed revision of every source file. Give each source once. The whole group is refused if a source has changed.',
-      ),
-  }),
+  input: ReviewedUpdateInput,
   resolve: (deck, input, context) => {
     const next = updatedLinks(deck, input, context, deck)
     if (isRefusal(next)) return refuse('invalid', next.message, undefined, next.old)

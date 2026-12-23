@@ -1,0 +1,11 @@
+{
+  "id": "BO-33",
+  "kind": "red",
+  "build": "a5413a847caab0c4c41f558a6e4315f13b9a8b51",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T17:05:17.182Z",
+  "fixture": "packages/checks/src/server/board-brainstorm-guard.test.ts",
+  "file": "packages/checks/src/server/board-brainstorm-guard.test.ts",
+  "title": "T13 A02 publishes private Board sessions and reveal fields only when the provider is installed [cap:BO-33]",
+  "expected": "Expected: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false\n\n      at packages/checks/src/server/board-brainstorm-guard.test.ts:11:81\n"
+}

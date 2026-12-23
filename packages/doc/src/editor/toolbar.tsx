@@ -8,6 +8,7 @@ import {
   isApple,
   usePart,
   usePartOfFile,
+  useRead,
   type MenuItem,
 } from '@office/draw/editor'
 import { makeList, restyle } from './command-edits.ts'
@@ -16,6 +17,7 @@ import { shownKeys } from './doc-keys.ts'
 import { cellNames, itemsOf } from './menu-choices.ts'
 import { bulletLooks, fontNames, fontSizes, highlights, lineSpacings, numberLooks } from './names.data.ts'
 import type { Open } from './panel-fields.tsx'
+import { isRestricted } from '../model/word-forms.ts'
 import { setParagraphStyle } from './raw-edits.ts'
 import { inkFor } from './style-names.ts'
 
@@ -234,8 +236,16 @@ const moved = [
   { until: 2, names: ['left', 'centre', 'right', 'justify', 'line', 'bullets', 'numbers', 'line'] },
   { until: 1, names: ['outdent', 'indent', 'paragraph'] },
 ] as const
-export function Toolbar({ view, onCode }: Open & { readonly onCode: () => void }): ReactNode {
+export type InsertDialog = 'code' | 'equation' | 'bookmark' | 'subject' | 'control' | 'form' | 'fields' | 'fragments'
+export function Toolbar({ view, onInsert }: Open & { readonly onInsert: (name: InsertDialog) => void }): ReactNode {
   const look = usePart(view.followers, 'state', () => view.lookShown),
+    outsideParagraph =
+      look.where !== 'body' ||
+      look.table !== undefined ||
+      look.picture !== undefined ||
+      view.over.from.block !== view.over.to.block,
+    restricted = usePart(view.followers, 'state', () => isRestricted(view.doc)),
+    owns = useRead(view.host, () => view.host.memberDirectory !== undefined),
     keep = (event: MouseEvent): void => {
       if (!(event.target instanceof HTMLSelectElement) && !(event.target instanceof HTMLInputElement))
         event.preventDefault()
@@ -285,14 +295,58 @@ export function Toolbar({ view, onCode }: Open & { readonly onCode: () => void }
                 'contents',
                 'special',
               ]),
+              ...(view.can('control')
+                ? [
+                    {
+                      says: 'Choice or status',
+                      off: outsideParagraph || restricted,
+                      onPress: () => onInsert('control'),
+                    },
+                  ]
+                : []),
+              ...(restricted || owns ? [{ says: 'Protected form', onPress: () => onInsert('form') }] : []),
+              ...(view.can('bookmark')
+                ? [{ says: 'Bookmark', off: outsideParagraph, onPress: () => onInsert('bookmark') }]
+                : []),
+              ...(view.can('endnote')
+                ? [
+                    {
+                      says: 'Endnote',
+                      off: outsideParagraph,
+                      onPress: () => {
+                        if (view.panel !== 'notes') view.openPanel('notes')
+                      },
+                    },
+                  ]
+                : []),
+              ...(view.can('equation')
+                ? [
+                    {
+                      says: 'Equation',
+                      off: outsideParagraph,
+                      onPress: () => onInsert('equation'),
+                    },
+                  ]
+                : []),
               {
                 says: 'Code sample',
-                off:
-                  look.where !== 'body' ||
-                  look.table !== undefined ||
-                  look.picture !== undefined ||
-                  view.over.from.block !== view.over.to.block,
-                onPress: onCode,
+                off: outsideParagraph,
+                onPress: () => onInsert('code'),
+              },
+              {
+                says: 'Subject index',
+                off: look.where !== 'body' || look.table !== undefined || look.picture !== undefined,
+                onPress: () => onInsert('subject'),
+              },
+              {
+                says: 'Word fields',
+                off: look.where !== 'body' || look.picture !== undefined,
+                onPress: () => onInsert('fields'),
+              },
+              {
+                says: 'Fragments',
+                off: look.where !== 'body' || look.picture !== undefined,
+                onPress: () => onInsert('fragments'),
               },
             ]}
           />

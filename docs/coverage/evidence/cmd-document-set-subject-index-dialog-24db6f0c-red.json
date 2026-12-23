@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-SET-SUBJECT-INDEX",
+  "kind": "red",
+  "build": "24db6f0c2ec98314f1e95d01528be5e96f2859f5",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Open Insert in an editable document to mark a two-level subject, refresh and remove the index.",
+  "expected": "Expected: 1",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n",
+  "file": "packages/checks/src/beside-chat/subject-index.test.ts",
+  "title": "W06 W09 adds a subject, checks the saved link, refreshes the order and undoes removal in the document editor [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]"
+}

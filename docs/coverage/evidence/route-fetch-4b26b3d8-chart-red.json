@@ -1,0 +1,11 @@
+{
+  "id": "ROUTE-FETCH",
+  "kind": "red",
+  "build": "4b26b3d8224e1bd1d00966affe25b68ecd11e536",
+  "run": "Bun 1.5.0 isolated JUnit with a disposable database and one worker",
+  "fixture": "Five registered chart commands in an empty presentation via MCP",
+  "expected": "Expected: < 7600\nReceived: 7907",
+  "actual": "AssertionError: expect(received).toBeLessThan(expected)\n\nExpected: < 7600\nReceived: 7907\n",
+  "file": "packages/checks/src/server/chart-guidance.test.ts",
+  "title": "T20 T18 keeps the chart workflow compact with consent, Office caveats and reset guidance [cap:ROUTE-FETCH]"
+}

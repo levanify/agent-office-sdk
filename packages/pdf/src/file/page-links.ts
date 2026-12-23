@@ -1,3 +1,5 @@
+import { readForms } from './acro-form.ts'
+import type { FormField } from '../model/form-field.ts'
 import { isRefusal, type Refusal } from '@office/core'
 import { LinkId, type PageLink } from '../model/links.ts'
 import { Anchor, SavedRegion, type RegionData, type PdfLink } from '../model/link-regions.ts'
@@ -17,9 +19,14 @@ function fit(value: Value | undefined) {
     return undefined
   return reference(value.items[0])
 }
-export function pageLinks(pages: readonly Sheet[], file: ObjectFile): RegionData | Refusal {
+export function pageLinks(
+  pages: readonly Sheet[],
+  file: ObjectFile,
+): (RegionData & { readonly fields: readonly FormField[] }) | Refusal {
   const catalog = file.resolve(file.root)
   if (isRefusal(catalog)) return catalog
+  const form = readForms(pages, file, catalog.fields.get('/AcroForm'))
+  if (isRefusal(form)) return form
   const targets = new Set(pages.map(({ id }) => id))
   const entries = new Map<LinkId, SavedRegion>(),
     names = new Map<Anchor, SavedRegion['page']>()
@@ -46,6 +53,10 @@ export function pageLinks(pages: readonly Sheet[], file: ObjectFile): RegionData
       const object = file.resolve(ref)
       if (isRefusal(object)) return object
       const { fields } = object
+      if (fields.get('/Subtype') === '/Widget') {
+        if (form.widgets.has(ref)) continue
+        return invalid()
+      }
       if (
         object.stream !== undefined ||
         fields.size !== 5 ||
@@ -102,7 +113,7 @@ export function pageLinks(pages: readonly Sheet[], file: ObjectFile): RegionData
       entries.set(id, result.data)
     }
   }
-  return { entries, names }
+  return { entries, names, fields: form.fields }
 }
 
 export function directLinks(links: readonly PdfLink[]): readonly Annotation[] {

@@ -1,0 +1,11 @@
+{
+  "id": "SH-72",
+  "kind": "red",
+  "build": "8ecafafb94673fa12f70a50ce24dac4d4239b9a8",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/validation/encrypted-red.xml ./packages/checks/src/engines/encrypted-workbooks.test.ts",
+  "fixture": "Open workbooks that an independent writer encrypted, with a host that supplies the password for a key.",
+  "expected": "workbooks.importEncrypted is not a function",
+  "actual": "TypeError: import_sheet$2.workbooks.importEncrypted is not a function. (In 'import_sheet$2.workbooks.importEncrypted(file, report, host(), keys)', 'import_sheet$2.workbooks.importEncrypted' is undefined)",
+  "file": "packages/checks/src/engines/encrypted-workbooks.test.ts",
+  "title": "F04 opens AES workbooks from an independent writer and never keeps the password in the workbook [cap:SH-72]"
+}

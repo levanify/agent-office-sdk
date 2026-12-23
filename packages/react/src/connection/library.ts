@@ -1,4 +1,11 @@
-import { artifactKinds, fileFormats, fileKindForName, fileKinds, type FileKind } from '@office/core'
+import {
+  type DelimitedInput,
+  artifactKinds,
+  fileFormats,
+  fileKindForName,
+  fileKinds,
+  type FileKind,
+} from '@office/core'
 import { z } from 'zod'
 import { Calls } from './calls.ts'
 import { Failure } from './failure.ts'
@@ -211,7 +218,9 @@ export class Library<E extends Extension = never> {
     await this.refresh()
     return made.id
   }
-  readonly upload = async (file: Chosen, into: string | undefined): Promise<Uploaded> => {
+  readonly upload = async (file: Chosen, into: string | undefined, delimited?: DelimitedInput): Promise<Uploaded> => {
+    if (delimited !== undefined && !/\.(csv|tsv)$/i.test(file.name))
+      throw new Failure('invalid', 'Choose a CSV or TSV file')
     const available = this.#creation.view()
     const requested = kindOfName(file.name, available.state === 'ready' ? available.value : [])
     const kind = this.#kinds.find((item) => item === requested)
@@ -225,6 +234,7 @@ export class Library<E extends Extension = never> {
       type: kind,
       title,
       from,
+      ...(delimited === undefined ? {} : { delimited }),
       ...(into === undefined ? {} : { in: into }),
     })
     check()

@@ -168,7 +168,8 @@ function originalModule(claim: Claim, file: string, build: string, report: strin
                     link.digest === 'a0770fda4006d5e00240a71e7b0ea726d8c8a7ceee23cb62c7f86b9e2c3b1be0' ||
                     link.digest === 'b8e73ced33ef5a56f09f416bc4fa8d5322475251a80de02c76582cf8066f48f9' ||
                     link.digest === '10472496deee991d38c9249c7d4a2ea05e6b82dea38107e0fe526685439e43de' ||
-                    link.digest === '189528e358f99eda1f2d08ac735ca80f4ef5e3c20ece1ff5ae026deb90139212'),
+                    link.digest === '189528e358f99eda1f2d08ac735ca80f4ef5e3c20ece1ff5ae026deb90139212' ||
+                    link.digest === 'c997715e3537ebe9c0cf3ed5805566cc5a10231c3d8519a9d2485869bfa40fe3'),
               ) === true,
           ))) &&
     ((claim.id === 'CMD-PDF-SET-BOOKMARKS' &&

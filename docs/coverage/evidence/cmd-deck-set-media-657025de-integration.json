@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-SET-MEDIA",
+  "kind": "integration",
+  "build": "657025dee0cfab96f30eb98fd89814ecdaf83f51",
+  "run": "Bun 1.5.0 isolated narration-clients 5cc263aefe463561",
+  "fixture": "Two slides with a synthetic WAV and MP4, each with a different timed cue. A writer, an owner and a viewer.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Local Office servers with synthetic presentations on isolated disposable PostgreSQL databases",
+  "scope": "Discover setMedia, reject remote recording and stale slide order, retry the same attachment, compare permanent addresses with slide positions and the exported deck across reordering, viewer restrictions, undo and redo.",
+  "expected": "99 matched",
+  "actual": "99 matched",
+  "path": "docs/coverage/evidence/cmd-deck-set-media-657025de-observations.json",
+  "digest": "e811704e70bf8cc3d365a5949f1da6dc159dd0cce8bbf1d247b374a51a32d5c0"
+}

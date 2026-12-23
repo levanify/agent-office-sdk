@@ -1,0 +1,11 @@
+{
+  "id": "PD-15",
+  "kind": "red",
+  "build": "846b359dd6ca352cf748ce5716ac2ee90dbec1da",
+  "run": "Bun 1.5.0 isolated JUnit PDF crop",
+  "fixture": "L09 scales a turned image on a cropped rotated PDF page without moving its other use [cap:PD-15] [cap:CMD-PDF-SET-IMAGE-BOUNDS]",
+  "expected": "Expected: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n",
+  "file": "packages/checks/src/server/pdf-images.test.ts",
+  "title": "L09 scales a turned image on a cropped rotated PDF page without moving its other use [cap:PD-15] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+}

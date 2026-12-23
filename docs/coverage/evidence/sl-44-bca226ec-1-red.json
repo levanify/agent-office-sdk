@@ -1,0 +1,11 @@
+{
+  "id": "SL-44",
+  "kind": "red",
+  "build": "bca226ece377a059c4b37f6c516eeee31d60f632",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl42-policy-red.xml ./packages/checks/src/beside-chat/slide-media-policy.test.ts",
+  "fixture": "D11 P08 opens local slide audio while keeping the existing restrictions for every other resource [cap:SL-42] [cap:SL-44]",
+  "expected": "expect(received).toEqual(expected)\n\n  {\n-   \"blocked\": false,\n-   \"state\": 2,\n+   \"blocked\": true,\n+   \"state\": \"MEDIA_ELEMENT_ERROR: Media load rejected by URL safety check\",\n  }\n\n- Expected  - 2\n+ Received  + 2",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  {\n-   \"blocked\": false,\n-   \"state\": 2,\n+   \"blocked\": true,\n+   \"state\": \"MEDIA_ELEMENT_ERROR: Media load rejected by URL safety check\",\n  }\n\n- Expected  - 2\n+ Received  + 2",
+  "file": "packages/checks/src/beside-chat/slide-media-policy.test.ts",
+  "title": "D11 P08 opens local slide audio while keeping the existing restrictions for every other resource [cap:SL-42] [cap:SL-44]"
+}

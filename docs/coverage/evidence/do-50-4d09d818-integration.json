@@ -1,0 +1,14 @@
+{
+  "id": "DO-50",
+  "kind": "integration",
+  "build": "4d09d8181e7af8f7f95c5c4fb98618b043337b9d",
+  "run": "2026-12-23T02:54:03Z",
+  "fixture": "Two paragraphs marked with the same two-level term in a shared document. Editor and read-only agents, viewer, commenter and unrelated tenant.",
+  "scope": "Discover the command, inspect the marks and destinations, preserve one displayed page label, reopen DOCX, reject duplicate and stale changes, remove a single mark, verify replay, history, undo and revoked access.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "72 matched",
+  "actual": "72 matched",
+  "path": "docs/coverage/evidence/do-50-4d09d818-observations.json",
+  "digest": "c1d8a7b0f418b1abd4ef3b158978d696e6809c5f7466a5564f94b22b28d38ef6"
+}

@@ -2,7 +2,7 @@ import { RangePolicy } from '../model/range-policy.ts'
 import { z } from 'zod'
 import { Amount, KeptXml, UserText, lastingText, type LastingTextSchema, listOf, record } from '@office/core'
 import { Comment, Link, Source } from '@office/draw'
-import { Area, Result, RichText, Scalar, StoredFormula } from '../model/cell.ts'
+import { Area, Result, RichText, Scalar, StoredFormula, Typed } from '../model/cell.ts'
 import { runsOf } from '../model/axis.ts'
 import { ColumnKey, Index, RowKey, SheetId } from '../model/ids.ts'
 import {
@@ -26,7 +26,7 @@ import { wentFields } from './went.ts'
 import { Calculation, Structure, DefinedName, OutsideBook, visibilities } from '../model/workbook.ts'
 
 export const Content = record({
-  typed: Scalar.optional(),
+  typed: Typed.optional(),
   rich: RichText.optional(),
   formula: StoredFormula.optional(),
   result: Result.optional(),
@@ -152,6 +152,6 @@ export const Step = z.lazy(() =>
   ]),
 )
 export type Step = z.infer<typeof Step>
-export const Steps = record({ steps: listOf(Step) })
+export const Steps = record({ steps: listOf(Step), origin: z.literal('setHyperlink').optional() })
 export type Steps = z.infer<typeof Steps>
 export type Swap<T> = { readonly from?: T | undefined; readonly to?: T | undefined; readonly at?: Amount | undefined }

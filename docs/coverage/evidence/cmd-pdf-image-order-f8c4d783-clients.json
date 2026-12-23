@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-IMAGE-ORDER",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF service with local painter and isolated PostgreSQL",
+  "fixture": "Two overlapping JPEG placements on a cropped and rotated page plus another use on page two",
+  "scope": "Compare clip and paint order, role refusals, caller isolation, revision checks, retries, physical streams, printed hits, restart, undo and redo.",
+  "build": "f8c4d7831a717a8ea9b86e3a381669a4a833c120",
+  "run": "Bun 1.5.0 isolated PDF comparisons 88befe44a435399e",
+  "expected": "102 matched",
+  "actual": "102 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-image-order-f8c4d783-observations.json",
+  "digest": "4602dc08cfa69030f409c53e101ae2e24001e97b9f6fa89d7ec7bd06757868a2"
+}

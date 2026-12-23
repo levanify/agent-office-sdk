@@ -1,0 +1,18 @@
+{
+  "id": "CMD-DOCUMENT-BOOKMARK",
+  "operation": "document.edit.bookmark",
+  "family": "Command",
+  "purpose": "Name a paragraph or range. Rename it, or null to remove. Link to \"bookmark Name\".",
+  "inputs": "editor v1 {\"at\":\"paragraph 1\",\"name\":\"Revenue\"} under schema 6b659fbec4a9e533f68fdf3f7f81e50b042ddae60fc9d33a8d9960b77d1f896b",
+  "outputs": "Change only resolved document targets. Compare the stored revision and undo. Check refusals invalid, deleted, changed_since, not_allowed, unsupported",
+  "route": "edit",
+  "acceptance": "Exercise bookmark on an independent document fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "DO-46"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}

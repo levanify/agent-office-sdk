@@ -1,0 +1,14 @@
+{
+  "id": "BO-33",
+  "kind": "integration",
+  "build": "f544781a0033ac54ee6d8309b46c3594534296fc",
+  "run": "Bun 1.5.0 focused tests 252046df8aa14976",
+  "fixture": "A private Board batch containing two synthetic ideas submitted by one contributor",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Compare private and shared note reads, explicit agent approval, audience history, stale revisions, invalid batches, retries, host restart and independent private and public undo.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "78 matched",
+  "actual": "78 matched",
+  "path": "docs/coverage/evidence/bo-33-f544781a-observations.json",
+  "digest": "f557cb4b9e303b24a6d2d7da8ae2091c4b992e7558e9387e1b35a31303cbc6b0"
+}

@@ -1,3 +1,4 @@
+import type { FormattingStep } from '../changing/formatting-recipe.ts'
 import type { RangeMapping } from '../changing/outside-books.ts'
 import type { DuplicateKeys, PersonId, RawEdit, SplitFields } from '@office/core'
 import type { chartKindNames } from '@office/draw/editor'
@@ -19,7 +20,7 @@ export const setCells = (at: string, values: readonly (readonly Written[])[], va
   values,
   ...(validate ? { validate } : {}),
 })
-export const clearCells = (range: string, what: 'content' | 'formats' | 'everything'): RawEdit => ({
+export const clearCells = (range: string, what: 'content' | 'spaces' | 'formats' | 'everything'): RawEdit => ({
   edit: 'clearCells',
   range,
   what,
@@ -50,6 +51,12 @@ export const setTextStyle = (at: string, from: number, to: number, font: StyleCh
   from,
   to,
   font,
+})
+export const recordOperations = (steps: readonly FormattingStep[], target: string): RawEdit => ({
+  edit: 'recordOperations',
+  action: 'replay',
+  steps,
+  parameters: { target },
 })
 export const setStyle = (range: string, style: StyleChange): RawEdit => ({ edit: 'setStyle', range, ...style })
 export const mergeCells = (range: string, how: 'merge' | 'across' | 'split', contentMayGo = false): RawEdit => ({
@@ -207,7 +214,8 @@ export const addPicture = (
   target: { readonly at: string } | { readonly replace: string },
   upload: string,
   description: string,
-): RawEdit => ({ edit: 'addPicture', ...target, upload, description })
+  inCell = false,
+): RawEdit => ({ edit: 'addPicture', ...target, upload, description, ...(inCell ? { inCell } : {}) })
 export const placeOnSheet = (shape: string, to: To): RawEdit => ({ edit: 'placeOnSheet', shape, ...to })
 export const copyChart = (chart: string, to: string): RawEdit => ({ edit: 'copyChart', chart, to })
 export type ChartKindName = keyof typeof chartKindNames

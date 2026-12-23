@@ -1,0 +1,11 @@
+{
+  "id": "ROUTE-FETCH",
+  "kind": "red",
+  "build": "ad9a6a524c044230e879e1052c9f71e25c35acc4",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/server/src/actions/catalog-bounds.test.ts",
+  "fixture": "packages/server/src/actions/catalog-bounds.test.ts",
+  "expected": "Received: undefined",
+  "actual": "AssertionError: expect(received).toBeDefined()\n\nReceived: undefined\n\n      at packages/server/src/actions/catalog-bounds.test.ts:18:19",
+  "file": "packages/server/src/actions/catalog-bounds.test.ts",
+  "title": "T20 shares frequent short bounds and keeps distinct ranges readable in a single edit [cap:ROUTE-FETCH]"
+}

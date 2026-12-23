@@ -152,3 +152,19 @@ it('F03 rejects bad ODS dimensions, excessive repeated payloads, duplicate names
     expect(result).toHaveProperty('message', expect.stringMatching(/ODS/))
   }
 })
+it('F01 keeps the error that an ODS cell shows instead of opening it as empty text [cap:SH-79]', () => {
+  const failed = (formula: string, shown: string) =>
+    `<t:table-cell t:formula="f:=${formula}" d:value-type="string" d:string-value=""><x:p>${shown}</x:p></t:table-cell>`
+  const book = open(
+    input(
+      table(
+        `<t:table-row>${n(3)}${failed('[.A1]/0', '#DIV/0!')}${failed('ORG.LIBREOFFICE.FOURIER([.A1])', '#N/A')}${failed('ORG.LIBREOFFICE.FOURIER([.A1])', 'Err:502')}<t:table-cell t:formula="f:=&quot;&quot;" d:value-type="string" d:string-value=""><x:p/></t:table-cell></t:table-row>`,
+      ),
+    ),
+  )
+  try {
+    expect(read(book, "'Cash flow'!A1:E1")).toEqual([[3, '#DIV/0!', '#N/A', 'Err:502', '']])
+  } finally {
+    book.dispose()
+  }
+})

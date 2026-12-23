@@ -1,0 +1,11 @@
+{
+  "id": "DO-72",
+  "kind": "red",
+  "build": "9e5df3d631f444545e848f22398ac0f58870d95f",
+  "run": "bun test --isolate --parallel=1 --timeout=180000 --reporter=junit --reporter-outfile=.local/v1doc/do72-red.xml ./packages/checks/src/documents/printed-pages.test.ts",
+  "fixture": "packages/checks/src/documents/printed-pages.test.ts",
+  "expected": "/1 through 5/",
+  "actual": "AssertionError: expect(received).toMatch(expected)\n\nExpected substring or pattern: /1 through 5/\nReceived: \"There is no \\\"pages 2-9\\\", or there is more than one. This document has 5 paragraphs and 0 tables, and ends with paragraph 5\"\n\n      at packages/checks/src/documents/printed-pages.test.ts:55:57",
+  "file": "packages/checks/src/documents/printed-pages.test.ts",
+  "title": "T14 refuses a selection past the end, out of order, repeated or empty instead of printing something else [cap:DO-72]"
+}

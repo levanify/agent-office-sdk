@@ -1,6 +1,8 @@
 import { leaveAsXlsb } from '../file/write-xlsb.ts'
 import { leaveAsXls } from '../file/write-xls.ts'
 import { leaveAsOds } from '../file/write-ods.ts'
+import { encryptedNote, locked, unlocked, type EncryptedFile, type FileSecrets } from './encrypted-workbook.ts'
+import { prepareReport } from './workbook-report.ts'
 import { formulaCatalog } from '../read/formula-catalog.ts'
 import { functionToImport, namedFunctions, type NamedFunction, type FunctionImport } from '../read/named-functions.ts'
 import {
@@ -13,16 +15,18 @@ import {
   type SplitFields,
   type ArtifactType,
   type SessionEvent,
+  type DelimitedInput,
+  type DelimitedOutput,
   type SessionHost,
   type Place,
   type RawEdit,
   type Refusal,
 } from '@office/core'
-import { linkStatus, type LinkStatus, type FontBook, type Pages } from '@office/draw'
+import { foreignFile, linkStatus, type LinkStatus, type FontBook, type Pages } from '@office/draw'
 import { scenariosOn, type ScenarioInfo } from '../model/scenario-status.ts'
 import { pivotsOn, type PivotInfo } from '../model/pivot-status.ts'
 import type { CellValue } from '../changing/inputs.ts'
-import { arrive, leaveAsOffice, type Left } from '../file/office-file.ts'
+import { arrive, leaveAsCsv, leaveAsOffice, type Left } from '../file/office-file.ts'
 import { openSnapshot } from '../file/snapshot.ts'
 import type { Copy } from '../file/what-leaves.ts'
 import type { Workbook } from '../model/open-workbook.ts'
@@ -31,7 +35,7 @@ import { contentOf, type Content } from '../read/content.ts'
 import { outlineOf } from '../read/outline.ts'
 import { objectsOf, type ObjectPage } from '../read/objects.ts'
 import { differencesOf, type Difference } from '../read/differences.ts'
-import { boxName, cellName, placeAt, spotIn } from '../read/places.ts'
+import { boxName, cellName, sheetAt, placeAt, spotIn } from '../read/places.ts'
 import { rowsBehind, type PivotPage, type PivotRows } from '../read/pivot-rows.ts'
 import { pagesAt } from '../read/shown-pages.ts'
 
@@ -151,6 +155,12 @@ export class WorkbookSession<Edit extends RawEdit> {
     const book = this.#session.reader
     return book.sheets.flatMap((sheet) => pivotsOn(book, sheet))
   }
+  exportDelimited(format: 'csv' | 'tsv', place?: string, settings?: DelimitedOutput): Left | Refusal {
+    const book = this.#session.reader
+    if (book === undefined) return closed()
+    const sheet = sheetAt(book, place)
+    return isRefusal(sheet) ? sheet : leaveAsCsv(book, sheet, format, settings)
+  }
   exportOds(copy: Copy = 'full'): Left | Refusal {
     return this.#session.reader === undefined ? closed() : leaveAsOds(this.#session.reader, copy)
   }
@@ -164,6 +174,14 @@ export class WorkbookSession<Edit extends RawEdit> {
     if (this.#session.reader === undefined || this.#session.host === undefined) return closed()
     const { now, cut } = this.#session.host.context()
     return leaveAsOffice(this.#session.reader, copy, now, cut)
+  }
+  async exportEncrypted<Key>(
+    file: EncryptedFile,
+    secrets: FileSecrets<Key>,
+    copy: Copy = 'full',
+  ): Promise<Left | Refusal> {
+    const left = this.exportOffice(copy)
+    return isRefusal(left) ? left : locked(left, file, secrets)
   }
   compare(snapshot: Uint8Array): { readonly revision: number; readonly differences: readonly Difference[] } | Refusal {
     if (this.#session.reader === undefined) return closed()
@@ -208,6 +226,7 @@ export class WorkbookSession<Edit extends RawEdit> {
 
 export class WorkbookFactory<Edit extends RawEdit> {
   readonly formulas = formulaCatalog
+  readonly prepareReport = prepareReport
   readonly #engine: Engine
   constructor(engine: Engine) {
     this.#engine = engine
@@ -218,8 +237,26 @@ export class WorkbookFactory<Edit extends RawEdit> {
   open(snapshot: Uint8Array, host: WorkbookHost): WorkbookSession<Edit> {
     return new WorkbookSession(this.#engine, snapshot, host)
   }
-  importOffice(bytes: Uint8Array, name: string, host: WorkbookHost): WorkbookSession<Edit> | Refusal {
-    const read = arrive(bytes, name)
+  importOffice(
+    bytes: Uint8Array,
+    name: string,
+    host: WorkbookHost,
+    settings?: DelimitedInput,
+  ): WorkbookSession<Edit> | Refusal {
+    const read = foreignFile(() => arrive(bytes, name, settings))
     return isRefusal(read) ? read : new WorkbookSession(this.#engine, read.snapshot, host, read.notes)
+  }
+  async importEncrypted<Key>(
+    bytes: Uint8Array,
+    file: EncryptedFile,
+    host: WorkbookHost,
+    secrets: FileSecrets<Key>,
+  ): Promise<WorkbookSession<Edit> | Refusal> {
+    const opened = await unlocked(bytes, file, secrets)
+    if (isRefusal(opened)) return opened
+    const read = arrive(opened, file.name)
+    return isRefusal(read)
+      ? read
+      : new WorkbookSession(this.#engine, read.snapshot, host, [encryptedNote, ...read.notes])
   }
 }

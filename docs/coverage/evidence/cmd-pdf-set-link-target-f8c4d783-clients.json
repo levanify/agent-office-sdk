@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-SET-LINK-TARGET",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF-only Office service with local painter and isolated PostgreSQL",
+  "fixture": "Synthetic three-page PDF with a rotated crop at two physical units, full, clipped and invisible link regions, and a bookmark",
+  "scope": "Discover and retarget a page annotation, check rotated clipped geometry, permission and revision refusals, retries, rollback, saved annotations, original download, restart and insertion undo and redo.",
+  "build": "f8c4d7831a717a8ea9b86e3a381669a4a833c120",
+  "run": "Bun 1.5.0 isolated PDF comparisons 88befe44a435399e",
+  "expected": "84 matched",
+  "actual": "84 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-set-link-target-f8c4d783-observations.json",
+  "digest": "ead2baf27b9d14df5af0c639136353cf0ce8d16793fd69d850ba3f7d7b8aed52"
+}

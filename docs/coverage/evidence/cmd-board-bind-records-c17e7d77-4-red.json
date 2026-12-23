@@ -1,0 +1,11 @@
+{
+  "id": "CMD-BOARD-BIND-RECORDS",
+  "kind": "red",
+  "build": "c17e7d7746bb4c54d93d7c56f0756a1f13f72dc4",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T16:03:26.970Z (synthetic IDs normalized)",
+  "fixture": "packages/checks/src/server/board-record-duration.test.ts",
+  "file": "packages/checks/src/server/board-record-duration.test.ts",
+  "title": "A09 T13 checks the duration field before saving a Board projection and returns only selected cells with its group total [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]",
+  "expected": "\"refused\": \"invalid\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"refused\": \"invalid\",\n+   \"alsoChanged\": [],\n+   \"change\": \"[redacted synthetic ID]\",\n+   \"changes\": [\n+     {\n+       \"place\": \"[redacted synthetic ID]\",\n+       \"text\": \"Sprint\",\n+       \"wrote\": true,\n+     },\n+   ],\n+   \"errors\": [],\n+   \"generation\": \"g1\",\n+   \"request\": \"[redacted synthetic ID]\",\n+   \"revision\": 2,\n+   \"seen\": \"[redacted synthetic ID]\",\n+   \"status\": \"done\",\n  }\n\n- Expected  - 1\n+ Received  + 15\n\n      at packages/checks/src/server/board-record-duration.test.ts:53:51\n"
+}

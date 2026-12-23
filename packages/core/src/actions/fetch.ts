@@ -1,3 +1,4 @@
+import { boardAt } from '../define/board-at.ts'
 import { traceSources } from '../define/trace-sources.ts'
 import { cellFind, filterView, duplicateKeys, splitFields } from '../define/sheet-requests.ts'
 import { registeredFunction } from '../define/registered-function.ts'
@@ -83,7 +84,7 @@ export const fetch = reads({
       .max(2_000)
       .optional()
       .describe(
-        'Such as Revenue!A1:F20, or an ID from the outline. For a deck object use Slide sections, Slide numbers, Slide designs, Background of Slide 1, Theme of Slide 1 or Text format of Slide 1/Title 1. Substitute addresses from the outline. For edits, the names of the edits you want in full. For spreadsheet history, name one cell at revision to follow its values and authors after since through sorts and moves. Keep following next even on empty pages',
+        'Such as Revenue!A1:F20, or an ID from the outline. For a deck object use Slide sections, Slide numbers, Slide designs, Background of Slide 1, Theme of Slide 1, Text fit of Slide 1/Title 1 or Text format of Slide 1/Title 1. Substitute addresses from the outline. For edits, the names of the edits you want in full. For spreadsheet history, name one cell at revision to follow its values and authors after since through sorts and moves. Keep following next even on empty pages',
       ),
     places: z
       .array(z.string().max(2_000))
@@ -92,6 +93,11 @@ export const fetch = reads({
       .optional()
       .describe('For picture: several slides, pages or ranges at once, instead of "place"'),
     ...recordReads,
+    boardAt: boardAt
+      .optional()
+      .describe(
+        'Board id, bound frame ID and current Board revision. Supply the Records ID, table ID as place and a matching object grid. Repeat for each page.',
+      ),
     filterView: filterView
       .optional()
       .describe(

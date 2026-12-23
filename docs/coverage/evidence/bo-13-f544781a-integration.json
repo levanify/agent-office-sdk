@@ -1,0 +1,14 @@
+{
+  "id": "BO-13",
+  "kind": "integration",
+  "build": "f544781a0033ac54ee6d8309b46c3594534296fc",
+  "run": "Bun 1.5.0 focused tests 252046df8aa14976",
+  "fixture": "An editor attributes and resizes one note and recolors a second note in the same change. A second editor attempts to replace attribution.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Compare discovery, guarded edits, concurrent changes, retries and undo across three clients. Compare saved dimensions, signed-in attribution, rejected ownership edits and both notes after restart.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "48 matched",
+  "actual": "48 matched",
+  "path": "docs/coverage/evidence/bo-13-f544781a-observations.json",
+  "digest": "53b61fd11028349524813d64e6b7265aa841147bc94ff10ab6c547f51eb7bd94"
+}

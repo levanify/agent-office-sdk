@@ -1,0 +1,11 @@
+{
+  "id": "SH-76",
+  "kind": "red",
+  "build": "df5d3c30f16e259708df8fed98ea9be98effd04b",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Download a UTF-16LE CSV as an authorized delegated editor.",
+  "expected": "Expected: \"ready\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"ready\"\nReceived: \"invalid\"\n",
+  "file": "packages/checks/src/server/worksheet-text-service.test.ts",
+  "title": "T14 honors explicit text settings on a delegated worksheet download without changing the original [cap:SH-76]"
+}

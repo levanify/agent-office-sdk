@@ -1,0 +1,14 @@
+{
+  "id": "SL-44",
+  "kind": "integration",
+  "build": "dde3bbc64efdccf6aea101d54d0cdce1d90f0f30",
+  "run": "Bun 1.5.0 isolated movie-clients 5b4058dac1c69f53",
+  "fixture": "A two-second red and blue H.264 movie with separate PNG poster in a blank presentation, one named cue and two fades. A writer, a peer, a viewer and another workspace.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Local Office servers with synthetic presentations on isolated disposable PostgreSQL databases",
+  "scope": "Discover the command, verify the original uploader and expiry, reject invalid batches and stale writes, compare retry, inspect saved movie and poster settings before and after restart, check viewer and organization isolation, undo and redo.",
+  "expected": "111 matched",
+  "actual": "111 matched",
+  "path": "docs/coverage/evidence/sl-44-dde3bbc6-observations.json",
+  "digest": "6fd23baca41e17ebab724b133918445a50969f0c542b19530014160dd0e2f76e"
+}

@@ -45,10 +45,13 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
   expect(new Map(edits.map((row) => [row.id, row.operation]))).toEqual(baseline)
   const additional = installed.filter((row) => !baseline.has(row.id))
   expect(Object.fromEntries(additional.map((row) => [row.id, row.operation]))).toEqual({
+    'CMD-DECK-APPLY-PROOFING': 'deck.edit.applyProofing',
     'CMD-DECK-COPY-FORMAT': 'deck.edit.copyFormat',
     'CMD-DECK-MOVE-PARAGRAPHS': 'deck.edit.moveParagraphs',
+    'CMD-DECK-SET-BUILDS': 'deck.edit.setBuilds',
     'CMD-DECK-SET-DESIGN-LAYOUT': 'deck.edit.setDesignLayout',
     'CMD-DECK-SET-DIAGRAM': 'deck.edit.setDiagram',
+    'CMD-DECK-SET-MEDIA': 'deck.edit.setMedia',
     'CMD-DECK-SET-MODEL-VIEW': 'deck.edit.setModelView',
     'CMD-DECK-SET-NAVIGATION': 'deck.edit.setNavigation',
     'CMD-DECK-SET-SECTION': 'deck.edit.setSection',
@@ -56,25 +59,47 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-DECK-SET-SLIDE-NUMBERS': 'deck.edit.setSlideNumbers',
     'CMD-DECK-SET-SLIDE-SIZE': 'deck.edit.setSlideSize',
     'CMD-DECK-SET-THEME': 'deck.edit.setTheme',
+    'CMD-DOCUMENT-BOOKMARK': 'document.edit.bookmark',
     'CMD-DOCUMENT-DIAGRAM': 'document.edit.diagram',
     'CMD-DOCUMENT-DRAWING': 'document.edit.drawing',
+    'CMD-DOCUMENT-ENDNOTE': 'document.edit.endnote',
+    'CMD-DOCUMENT-EQUATION': 'document.edit.equation',
+    'CMD-DOCUMENT-SET-SUBJECT-INDEX': 'document.edit.setSubjectIndex',
+    'CMD-PDF-BATES': 'pdf.edit.bates',
     'CMD-PDF-DELETE-PAGES': 'pdf.edit.deletePages',
+    'CMD-PDF-EDIT-TEXT': 'pdf.edit.editText',
+    'CMD-PDF-FILL': 'pdf.edit.fill',
+    'CMD-PDF-HIGHLIGHT': 'pdf.edit.highlight',
+    'CMD-PDF-IMAGE-CROP': 'pdf.edit.imageCrop',
+    'CMD-PDF-IMAGE-ORDER': 'pdf.edit.imageOrder',
     'CMD-PDF-IMAGE-ROTATION': 'pdf.edit.imageRotation',
+    'CMD-PDF-INK': 'pdf.edit.ink',
+    'CMD-PDF-INSERT-IMAGE': 'pdf.edit.insertImage',
     'CMD-PDF-INSERT-PAGE': 'pdf.edit.insertPage',
     'CMD-PDF-MOVE-PAGES': 'pdf.edit.movePages',
+    'CMD-PDF-PAGE-BOXES': 'pdf.edit.pageBoxes',
+    'CMD-PDF-PAGE-FURNITURE': 'pdf.edit.pageFurniture',
+    'CMD-PDF-REPLACE-TEXT': 'pdf.edit.replaceText',
     'CMD-PDF-ROTATE-PAGES': 'pdf.edit.rotatePages',
+    'CMD-PDF-SET-IMAGE-BOUNDS': 'pdf.edit.setImageBounds',
     'CMD-PDF-SET-LAYER': 'pdf.edit.setLayer',
     'CMD-PDF-SET-PDF-LINK': 'pdf.edit.setPdfLink',
     'CMD-PDF-SET-TEXT-BOUNDS': 'pdf.edit.setTextBounds',
     'CMD-PDF-SET-TEXT-BOX': 'pdf.edit.setTextBox',
     'CMD-PDF-SET-TEXT-STYLE': 'pdf.edit.setTextStyle',
+    'CMD-PDF-STAMP': 'pdf.edit.stamp',
+    'CMD-PDF-STRIKE': 'pdf.edit.strike',
+    'CMD-PDF-UNDERLINE': 'pdf.edit.underline',
+    'CMD-PDF-WATERMARK': 'pdf.edit.watermark',
     'CMD-RECORDS-FREEZE-BASELINE': 'records.edit.freezeBaseline',
     'CMD-RECORDS-SET-DEPENDENCIES': 'records.edit.setDependencies',
     'CMD-SPREADSHEET-MOVE-CHART-TO-SHEET': 'spreadsheet.edit.moveChartToSheet',
     'CMD-SPREADSHEET-RANGE-POLICY': 'spreadsheet.edit.rangePolicy',
+    'CMD-SPREADSHEET-RECORD-OPERATIONS': 'spreadsheet.edit.recordOperations',
+    'CMD-SPREADSHEET-SET-CELL-WATCH': 'spreadsheet.edit.setCellWatch',
   })
-  expect(installed).toHaveLength(270)
-  expect(additional).toHaveLength(27)
+  expect(installed).toHaveLength(295)
+  expect(additional).toHaveLength(52)
   expect(edits.filter((one) => /^(spreadsheet|document|deck)\./.test(one.operation))).toHaveLength(189)
   const additions = [
     'board.edit.arrangeFrames',

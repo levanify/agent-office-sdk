@@ -1,3 +1,7 @@
+import { publication, type PublicationEntry } from '@office/core'
+import type { DocReader } from '../model/doc.ts'
+import { paragraphsIn } from '../model/flow.ts'
+import { publicationInfo } from '../model/publication.ts'
 import { useState, type ReactNode } from 'react'
 import { Press, Question, useRead } from '@office/draw/editor'
 import { close, cancel } from './dialog-buttons.tsx'
@@ -43,7 +47,33 @@ export function CaptionDialog({ view }: Open): ReactNode {
     </Question>
   )
 }
+function publicationList(doc: DocReader) {
+  const counts = new Map<string, number>(),
+    entries = new Map<string, PublicationEntry>(),
+    duplicates = new Set<string>()
+  for (const paragraph of paragraphsIn(doc.body.blocks)) {
+    const contents = publicationInfo(paragraph)
+    for (const key of contents.citations ?? []) counts.set(key, (counts.get(key) ?? 0) + 1)
+    for (const entry of contents.publications ?? []) {
+      if (entries.has(entry.key)) duplicates.add(entry.key)
+      entries.set(entry.key, entry)
+    }
+  }
+  return [...entries.values()].map((entry) => ({
+    entry,
+    count: counts.get(entry.key) ?? 0,
+    duplicate: duplicates.has(entry.key),
+  }))
+}
 export function PublicationDialog({ view }: Open): ReactNode {
+  const revision = useRead(view.host, (file) => file.revision)
+  const [snapshot] = useState(() => ({
+    revision,
+    records: publicationList(view.host.view().reader),
+    at: view.over.to.block,
+  }))
+  const [choice, setChoice] = useState(''),
+    [confirm, setConfirm] = useState(false)
   const [key, setKey] = useState(''),
     [author, setAuthor] = useState(''),
     [title, setTitle] = useState(''),
@@ -51,38 +81,112 @@ export function PublicationDialog({ view }: Open): ReactNode {
     [url, setUrl] = useState('')
   const [style, setStyle] = useState<'author-year' | 'key'>('author-year'),
     [action, setAction] = useState<'cite' | 'update'>('cite')
-  const ready =
-    /^[A-Za-z0-9_-]{1,40}$/.test(key.trim()) &&
-    author.trim() !== '' &&
-    title.trim() !== '' &&
-    /^[1-9]\d{0,3}$/.test(year)
-  const go = (): void => {
-    const source = {
-      key: key.trim(),
-      author,
-      title,
-      year: Number(year),
-      style,
-      url: url.trim() === '' ? undefined : url.trim(),
-      citeAt: action === 'cite' ? [view.over.to.block] : undefined,
-    }
-    close(view)
-    view.edit([setBibliographySource(source)], 'Update references')
+  const select = (value: string): void => {
+    const item = snapshot.records.find((r) => r.entry.key === value)?.entry
+    const record = item !== undefined && !('legacy' in item) ? item : undefined
+    setChoice(value)
+    setKey(value)
+    setAuthor(record?.author ?? '')
+    setTitle(record?.title ?? '')
+    setYear(record === undefined ? '' : String(record.year))
+    setUrl(record?.url ?? '')
+    setStyle(record?.style ?? 'author-year')
+    setAction(item === undefined ? 'cite' : 'update')
   }
+  const selected = snapshot.records.find((r) => r.entry.key === choice)
+  const warning =
+    revision !== snapshot.revision
+      ? 'The document changed. Reopen this dialog to review the current sources.'
+      : selected?.duplicate === true
+        ? 'This key has duplicate entries. Resolve them before changing the source.'
+        : undefined
+  const source = publication.safeParse({
+    key: key.trim(),
+    author,
+    title,
+    year: /^[1-9]\d{0,3}$/.test(year) ? Number(year) : undefined,
+    style,
+    ...(url.trim() === '' ? {} : { url: url.trim() }),
+  })
+  const go = (): void => {
+    if (!source.success || view.host.view().revision !== snapshot.revision) return
+    close(view)
+    view.edit(
+      [setBibliographySource({ ...source.data, ...(action === 'cite' ? { citeAt: [snapshot.at] } : {}) })],
+      'Update references',
+    )
+  }
+  const remove = (): void => {
+    if (selected === undefined || view.host.view().revision !== snapshot.revision) return
+    close(view)
+    view.edit([setBibliographySource({ key: selected.entry.key, remove: true })], 'Remove publication and citations')
+  }
+  const leave = (): void => {
+    close(view)
+  }
+  if (confirm && selected !== undefined)
+    return (
+      <Question
+        title="Publication citation"
+        onLeave={leave}
+        buttons={
+          <>
+            <Press
+              says="Keep source"
+              look="plain"
+              onPress={() => {
+                setConfirm(false)
+              }}
+            />
+            <Press says="Remove source and citations" look="main" off={warning !== undefined} onPress={remove} />
+          </>
+        }
+      >
+        <p>
+          Remove {selected.entry.key} from References and delete {selected.count}{' '}
+          {selected.count === 1 ? 'citation' : 'citations'} from the document?
+        </p>
+        {warning === undefined ? null : <p>{warning}</p>}
+      </Question>
+    )
   return (
     <Question
       title="Publication citation"
-      onLeave={() => {
-        close(view)
-      }}
+      onLeave={leave}
       buttons={
         <>
           {cancel(view)}
-          <Press says="Save citation" look="main" off={!ready} onPress={go} />
+          {selected === undefined ? null : (
+            <Press
+              says="Remove source"
+              look="plain"
+              off={warning !== undefined}
+              onPress={() => {
+                setConfirm(true)
+              }}
+            />
+          )}
+          <Press says="Save citation" look="main" off={!source.success || warning !== undefined} onPress={go} />
         </>
       }
     >
       <div className="ao-stack">
+        <Chosen
+          says="Saved source"
+          value={choice}
+          options={[
+            { value: '', says: 'New source' },
+            ...snapshot.records.map(({ entry }) => ({
+              value: entry.key,
+              says: entry.key + ' · ' + ('legacy' in entry ? 'Enter details' : entry.title),
+            })),
+          ]}
+          onChoose={select}
+        />
+        {warning === undefined ? null : <p>{warning}</p>}
+        {selected !== undefined && 'legacy' in selected.entry ? (
+          <p>Only the key is available. Enter complete details to update the source.</p>
+        ) : null}
         <Chosen
           says="Where"
           value={action}
@@ -92,8 +196,8 @@ export function PublicationDialog({ view }: Open): ReactNode {
           ]}
           onChoose={setAction}
         />
-        <Entry says="Source key" value={key} hint="report-2026" onChange={setKey} />
-        <p className="ao-quiet">Reuse a key to update all its citations and its entry in References.</p>
+        {selected === undefined ? <Entry says="Source key" value={key} hint="report-2026" onChange={setKey} /> : null}
+        <p className="ao-quiet">Saving updates all citations for this key and its entry in References.</p>
         <Entry says="Publication title" value={title} onChange={setTitle} />
         <div className="ao-pair">
           <Entry says="Author" value={author} onChange={setAuthor} />
@@ -139,7 +243,7 @@ export function ReferenceDialog({ view }: Open): ReactNode {
       }
     >
       {all.length === 0 ? (
-        <p>There are no headings, captions or footnotes to refer to yet</p>
+        <p>There are no headings, captions, footnotes or bookmarks to refer to yet</p>
       ) : (
         <div className="ao-stack">
           <Chosen says="To" value={at} options={all.map((t) => ({ value: t.at, says: t.says }))} onChoose={setAt} />

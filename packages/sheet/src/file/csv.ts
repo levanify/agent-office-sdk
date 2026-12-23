@@ -1,3 +1,4 @@
+import type { DelimitedOutput, DelimitedInput } from '@office/core'
 import { NotAnOfficeFile } from '@office/ooxml'
 import { NumberFormats } from '@office/draw'
 import type { Cell } from '../model/cell.ts'
@@ -6,7 +7,7 @@ import type { Workbook } from '../model/open-workbook.ts'
 import { CellStyle, plainStyle } from '../model/style.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { csvRows, csvSeparator, csvText, mustQuote, writtenQuoted, type CsvField } from './csv-text.ts'
-import { decimalMark, guardedText, readsAsValue, valueIn } from './csv-values.ts'
+import { type DecimalMark, decimalMark, guardedText, readsAsValue, valueIn } from './csv-values.ts'
 import { emptyWorkbook } from './empty-workbook.ts'
 import { markedValue, shownText } from './what-leaves.ts'
 
@@ -14,17 +15,28 @@ const most = { rows: 1_048_576, columns: 16_384 } as const,
   newline = '\r\n',
   mostFields = 20_000_000
 export class TooFarApart extends Error {}
-export function writeCsv(book: WorkbookReader, sheet: SheetId, separator: ',' | '\t' = ','): string {
+function selectedMark(settings: DelimitedOutput | undefined): DecimalMark | undefined {
+  return settings === undefined ? undefined : { mark: settings.locale === 'de-DE' ? ',' : '.', grouping: true }
+}
+export function writeCsv(
+  book: WorkbookReader,
+  sheet: SheetId,
+  separator: ',' | '\t' = ',',
+  settings?: DelimitedOutput,
+): string {
   const on = book.sheet(sheet)
   if (on === undefined) throw new Error('This sheet is not in the workbook')
   const formats = new NumberFormats({ date1904: book.calculation.date1904 }),
     rows = new Map<number, Map<number, string>>(),
-    quotesMatter = [...on.filledRows.values()].some((cells) =>
-      [...cells.values()].some((cell) => {
-        const value = markedValue(cell)
-        return typeof value === 'string' && isPlain(value)
-      }),
-    )
+    selected = selectedMark(settings),
+    quotesMatter =
+      selected === undefined &&
+      [...on.filledRows.values()].some((cells) =>
+        [...cells.values()].some((cell) => {
+          const value = markedValue(cell)
+          return typeof value === 'string' && isPlain(value)
+        }),
+      )
   let lastRow = 0,
     lastColumn = 0
   for (const [rowKey, cells] of on.filledRows) {
@@ -32,7 +44,7 @@ export function writeCsv(book: WorkbookReader, sheet: SheetId, separator: ',' | 
     if (row === undefined) continue
     for (const [columnKey, cell] of cells) {
       const column = on.columns.positionOf(columnKey),
-        text = fieldFor(cell, book.style(cell.style).numberFormat, formats, quotesMatter)
+        text = fieldFor(cell, book.style(cell.style).numberFormat, formats, quotesMatter, selected)
       if (column === undefined || text === '') continue
       const line = rows.get(row) ?? new Map<number, string>()
       line.set(column, text)
@@ -56,12 +68,21 @@ export function writeCsv(book: WorkbookReader, sheet: SheetId, separator: ',' | 
 }
 const isPlain = (text: string): boolean => text !== '' && !mustQuote(text) && !readsAsValue(text)
 const quoted = (text: string): string => (mustQuote(text) ? writtenQuoted(text) : text)
-function fieldFor(cell: Cell, format: string, formats: NumberFormats, quotesMatter: boolean): string {
+function fieldFor(
+  cell: Cell,
+  format: string,
+  formats: NumberFormats,
+  quotesMatter: boolean,
+  selected?: DecimalMark,
+): string {
   const value = markedValue(cell)
-  if (typeof value === 'number') return formats.isDate(format) ? dateText(value, format, formats) : numberText(value)
+  if (typeof value === 'number') {
+    const text = formats.isDate(format) ? dateText(value, format, formats) : numberText(value)
+    return selected?.mark === ',' ? quoted(text.replace('.', ',')) : text
+  }
   if (typeof value !== 'string') return shownText(value)
   if (value === '' || (quotesMatter && !mustQuote(value) && readsAsValue(value))) return writtenQuoted(value)
-  return quoted(readsAsValue(value) ? `'${value}` : guardedText(value))
+  return quoted(readsAsValue(value, selected) ? `'${value}` : guardedText(value, selected))
 }
 const numberText = (value: number): string => {
   const text = String(value)
@@ -89,21 +110,28 @@ function quotesMatterIn(rows: readonly (readonly CsvField[])[]): boolean {
   return plain
 }
 
-export function readCsv(bytes: Uint8Array, title: string, preferred?: '\t'): Workbook {
-  const text = csvText(bytes),
-    { separator, from } = csvSeparator(text, preferred),
-    rows = csvRows(text, from, separator, most.rows + 1),
+export function readCsv(bytes: Uint8Array, title: string, preferred?: '\t', settings?: DelimitedInput): Workbook {
+  const text = csvText(bytes, settings?.encoding),
+    requested = settings === undefined ? preferred : settings.delimiter === 'tab' ? '\t' : ',',
+    { separator, from } = csvSeparator(text, requested)
+  if (settings !== undefined && requested !== separator)
+    throw new NotAnOfficeFile('The selected delimiter conflicts with the separator in the file')
+  const rows = csvRows(text, from, separator, most.rows + 1),
     book = emptyWorkbook(title),
     [sheet] = book.sheets,
     formats = new Map<string, number>()
   if (rows.length > most.rows || rows.some((r) => r.length > most.columns))
     throw new NotAnOfficeFile('This file has more rows or columns than a sheet can hold')
   if (sheet === undefined) throw new Error('The empty workbook has no sheet')
-  const quotesMatter = (separator === ',' || separator === '\t') && hasMark(bytes) && quotesMatterIn(rows),
-    mark = decimalMark(
-      rows.map((r) => r.flatMap((f) => (f.text.length < 40 ? [f.text] : []))),
-      separator,
-    )
+  const selected = selectedMark(settings),
+    quotesMatter =
+      selected === undefined && (separator === ',' || separator === '\t') && hasMark(bytes) && quotesMatterIn(rows),
+    mark =
+      selected ??
+      decimalMark(
+        rows.map((r) => r.flatMap((f) => (f.text.length < 40 ? [f.text] : []))),
+        separator,
+      )
   const styleFor = (format: string | undefined): number => {
     const known = format === undefined ? 0 : formats.get(format)
     if (known !== undefined || format === undefined) return known ?? 0
@@ -116,7 +144,7 @@ export function readCsv(bytes: Uint8Array, title: string, preferred?: '\t'): Wor
       const { value, format } =
           quotesMatter && field.quoted && !mustQuote(field.text)
             ? { value: field.text, format: undefined }
-            : valueIn(field.text, field.quoted, mark),
+            : valueIn(field.text, field.quoted, mark, selected),
         row = sheet.rows.keyAt(r + 1),
         column = sheet.columns.keyAt(c + 1)
       if (value === null || row === undefined || column === undefined) continue

@@ -1,0 +1,11 @@
+{
+  "id": "SH-18",
+  "kind": "red",
+  "build": "3b660f3a4bd2aeb9045da09b9cf3259a5eb3a698",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/rules/red.xml ./packages/checks/src/engines/growing-formats.test.ts ./packages/checks/src/engines/inspect-formats.test.ts",
+  "fixture": "Inspect two prioritized rules, stop on the first match and track rule identity through replacement and movement.",
+  "expected": "Expected: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n",
+  "file": "packages/checks/src/engines/inspect-formats.test.ts",
+  "title": "S14 inspects a named rule, changes priority and stops relative and numeric conditions on the first match [cap:SH-16] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]"
+}

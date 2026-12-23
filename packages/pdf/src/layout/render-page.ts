@@ -1,5 +1,12 @@
-import { displayed, imageAt, type ImagePosition } from '../model/image-geometry.ts'
-import type { ImageReader } from '../model/placed-image.ts'
+import type { FormField } from '../model/form-field.ts'
+import { formDrawing } from './form-drawing.ts'
+import { watermarkDrawing } from './watermarks.ts'
+import { labels, letterWidth } from '../model/page-furniture.ts'
+import { geometry } from '../model/drawing-geometry.ts'
+import type { Figures } from '../model/page-drawing.ts'
+import { markHeight, type Marks } from '../model/markup.ts'
+import { imageClip, imageMatrix, displayed, imageAt, type ImagePosition } from '../model/image-geometry.ts'
+import type { Picture, ImageReader } from '../model/placed-image.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { rectangle, type FontFace, type Instruction, type Matrix, type PageDrawing, type Media } from '@office/draw'
 import { Request, type PageRequest } from '../model/page-request.ts'
@@ -87,11 +94,33 @@ function drawnText(page: Sheet, resolve: Resolve, face: FontFace) {
 function storyPlacement({ left, top }: Sheet, [a, b, c, d, e, f]: Matrix): Matrix {
   return [a, b, c === 0 ? 0 : -c, d === 0 ? 0 : -d, a * left + c * top + e, b * left + d * top + f]
 }
+function pictureCommands(sheet: Sheet, pictures: readonly Picture[], image: ReturnType<typeof pageImages>['image']) {
+  const rows: Instruction[] = []
+  for (const picture of pictures) {
+    const source = image('/' + picture.id)
+    if (isRefusal(source)) return source
+    const clip = imageClip(picture)
+    rows.push({
+      kind: 'group',
+      matrix: imageMatrix(sheet, picture),
+      inside: [
+        clip === undefined
+          ? source
+          : {
+              kind: 'clip',
+              path: rectangle(clip.x, 1 - clip.y - clip.height, clip.width, clip.height),
+              inside: [source],
+            },
+      ],
+    })
+  }
+  return rows
+}
 export function renderPage(
   pages: readonly Sheet[],
   resolve: Resolve,
   request: PageRequest,
-  source: ImageReader,
+  source: ImageReader & { readonly marks?: Marks; readonly figures?: Figures; readonly fields?: readonly FormField[] },
   face?: FontFace,
   bold?: FontFace,
 ): Rendition | Refusal {
@@ -117,8 +146,15 @@ export function renderPage(
     return refuse('invalid', 'Choose a smaller region within the page or adjust the scale')
   const target = pageId(sheet.id),
     story = source.stories.get(target)
-  const { image, media } = pageImages(sheet.resources, resolve)
-  const artwork = story === undefined ? commands(sheet, resolve, image, parsed.data.intent) : undefined
+  const media = new Map<string, Media>()
+  const { image } = pageImages(sheet.resources, resolve, media)
+  const pictures = [...source.images.values()].filter((picture) => picture.target === target)
+  const artwork =
+    story !== undefined
+      ? undefined
+      : pictures.length > 0
+        ? pictureCommands(sheet, pictures, image)
+        : commands(sheet, resolve, image, parsed.data.intent)
   const preview =
     story === undefined
       ? isRefusal(artwork) && face !== undefined
@@ -132,9 +168,70 @@ export function renderPage(
   const matrix = transform(sheet, scale, area.x, area.y)
   const placement = story === undefined ? matrix : storyPlacement(sheet, matrix)
   const notExact = preview?.notes ?? []
-  const images = [...source.images.values()]
-    .filter((picture) => picture.target === target)
-    .map((picture) => displayed(sheet, picture, matrix))
+  const layers: Instruction[] = [{ kind: 'group', matrix: placement, inside }]
+  if (sheet.running !== undefined || sheet.bates !== undefined) {
+    if (face === undefined || face.key.bold || face.key.italic)
+      return refuse('unsupported', 'Supply a regular PDF font for running text')
+    const rows: Instruction[] = []
+    for (const { text, x, y } of labels(sheet)) {
+      const glyphs = Array.from(text, (char, from) => ({
+        id: face.glyphOf(char.charCodeAt(0)),
+        x: x + from * letterWidth,
+        y,
+        advance: letterWidth,
+        from,
+      }))
+      if (glyphs.some((g) => g.id === 0)) return refuse('unsupported', 'Supply the glyphs for the running text')
+      rows.push({ kind: 'glyphs', font: face.key, size: 9, colour: '#000000', text, glyphs })
+    }
+    layers.push({ kind: 'group', matrix: [scale, 0, 0, scale, -area.x * scale, -area.y * scale], inside: rows })
+  }
+  for (const stamp of sheet.watermarks ?? []) {
+    const layer = watermarkDrawing(sheet, stamp, source, face)
+    if (isRefusal(layer)) return layer
+    for (const [key, value] of layer.media) media.set(key, value)
+    const group: Instruction = {
+      kind: 'group',
+      matrix: [scale, 0, 0, scale, -area.x * scale, -area.y * scale],
+      inside: [layer.item],
+    }
+    if (stamp.layer === 'background') layers.unshift(group)
+    else layers.push(group)
+  }
+  const annotations: Instruction[] = []
+  for (const { mark, glyphs } of source.marks?.values() ?? []) {
+    if (mark.target !== target) continue
+    const colour = mark.color
+    if (mark.kind === 'highlight')
+      annotations.push({
+        kind: 'path',
+        fill: { kind: 'solid', colour, opacity: 0.35 },
+        path: glyphs.map((g) => rectangle(g.left, g.bottom, g.right - g.left, g.top - g.bottom)).join(' '),
+      })
+    else
+      annotations.push({
+        kind: 'path',
+        stroke: { colour, width: (mark.thickness ?? 1) / sheet.unit },
+        path: glyphs
+          .map((g) => 'M' + g.left + ' ' + markHeight(mark, g) + ' L' + g.right + ' ' + markHeight(mark, g))
+          .join(' '),
+      })
+  }
+  for (const { figure } of source.figures?.values() ?? []) {
+    if (figure.target !== target) continue
+    const { lines, color } = geometry(figure)
+    for (const { from, to, width } of lines)
+      annotations.push({
+        kind: 'path',
+        stroke: { colour: color, width },
+        path: 'M' + from.x + ' ' + from.y + ' L' + to.x + ' ' + to.y,
+      })
+  }
+  const widgets = formDrawing(source.fields ?? [], page, face)
+  if (isRefusal(widgets)) return widgets
+  annotations.push(...widgets)
+  if (annotations.length > 0) layers.push({ kind: 'group', matrix, inside: annotations })
+  const images = pictures.map((picture) => displayed(sheet, picture, matrix))
   return {
     images,
     imageAt: pick,
@@ -147,9 +244,7 @@ export function renderPage(
       width,
       height,
       notExact,
-      instructions: [
-        { kind: 'clip', path: rectangle(0, 0, width, height), inside: [{ kind: 'group', matrix: placement, inside }] },
-      ],
+      instructions: [{ kind: 'clip', path: rectangle(0, 0, width, height), inside: layers }],
     },
   }
 }

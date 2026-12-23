@@ -1,0 +1,14 @@
+{
+  "id": "SH-23",
+  "kind": "integration",
+  "build": "c5ea32e4db4bc876c2ed3236d6db4bb23e38cb09",
+  "run": "Bun 1.5.0 isolated order comparison 4f1e49c1bd1892f1",
+  "fixture": "Five orders with two ties and a conditional color threshold. A manually hidden row, two subtotal formulas, a concurrent peer and protected cells.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared spreadsheets on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Discover and apply multi-key displayed color ordering. Verify note identity and stable ties after restart. Apply intersecting masks and compare subtotals before and after reapplying rules, clearing, undo and redo. Compare denied roles, retry, isolation, invalid and stale edits.",
+  "expected": "111 matched",
+  "actual": "111 matched",
+  "path": "docs/coverage/evidence/sh-23-c5ea32e4-observations.json",
+  "digest": "25d7769c41308e14ffe466a83a7ed779b77fee5a918b37059c074b801bba8a83"
+}

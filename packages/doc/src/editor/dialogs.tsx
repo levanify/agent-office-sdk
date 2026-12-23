@@ -1,3 +1,4 @@
+import { ContentsDialog } from './contents-dialog.tsx'
 import { InsertHierarchy } from './hierarchy-panel.tsx'
 import { referenceTargets } from './reference-targets.ts'
 import { useState, type ReactNode } from 'react'
@@ -5,22 +6,17 @@ import { Press, Question, usePart, useRead } from '@office/draw/editor'
 import { InsertDrawing } from './drawing-panel.tsx'
 import { ChartCellsDialog, ChartDialog } from './chart-dialogs.tsx'
 import { breakHere } from './command-edits.ts'
-import type { DialogName, DocView } from './doc-view.ts'
+import type { DialogName } from './doc-view.ts'
 import { anchorHere, linkTargetOf, wordsHere } from './link-target.ts'
 import { specialSigns } from './names.data.ts'
 import { NumberLinkDialog } from './number-link-dialog.tsx'
 import { Chosen, Entry, type Open } from './panel-fields.tsx'
 import { putInstead } from './put-files.ts'
-import { addFootnote, citeSource, insertContents, setHyperlink, type Beside } from './raw-edits.ts'
+import { addFootnote, citeSource, setHyperlink } from './raw-edits.ts'
 import { CaptionDialog, ReferenceDialog, PublicationDialog } from './reference-dialogs.tsx'
 import { close, cancel } from './dialog-buttons.tsx'
 import { TableDialog } from './table-dialog.tsx'
-import { textIn } from './stretch-edits.ts'
 
-const besideHere = (view: DocView): Beside => {
-  const { block } = view.over.from
-  return textIn(view.doc, block) === '' ? { before: block } : { after: block }
-}
 function PictureDialog({ view }: Open): ReactNode {
   const instead = usePart(view.followers, 'state', () => view.state.picture),
     take = (files: readonly File[]): void => {
@@ -71,13 +67,14 @@ function LinkDialog({ view }: Open): ReactNode {
     wanted = to.trim(),
     places = useRead(view.host, ({ reader }) => referenceTargets(reader).filter((t) => t.kind === 'heading')),
     place = places.find((p) => p.says.toLowerCase() === wanted.toLowerCase())
-  const address =
-      place?.at ??
-      (/^[a-z][a-z\d+.-]*:/i.test(wanted)
-        ? wanted
-        : wanted.includes('@') && !wanted.includes('/')
-          ? `mailto:${wanted}`
-          : `https://${wanted}`),
+  const address = /^bookmark\s+[^ ]+$/i.test(wanted)
+      ? wanted
+      : (place?.at ??
+        (/^[a-z][a-z\d+.-]*:/i.test(wanted)
+          ? wanted
+          : wanted.includes('@') && !wanted.includes('/')
+            ? `mailto:${wanted}`
+            : `https://${wanted}`)),
     none = target.from === target.to
   const set = (next: string | null, says: string): void => {
     close(view)
@@ -167,40 +164,6 @@ function FootnoteDialog({ view }: Open): ReactNode {
           }}
         />
       </label>
-    </Question>
-  )
-}
-const depths = ['1', '2', '3', '4', '5', '6'] as const
-function ContentsDialog({ view }: Open): ReactNode {
-  const [title, setTitle] = useState('Contents'),
-    [to, setTo] = useState<(typeof depths)[number]>('3'),
-    go = (): void => {
-      const where = besideHere(view)
-      close(view)
-      view.edit([insertContents(where, 1, Number(to), title.trim())], 'Add a table of contents')
-    }
-  return (
-    <Question
-      title="Add a table of contents"
-      onLeave={() => {
-        close(view)
-      }}
-      buttons={
-        <>
-          {cancel(view)}
-          <Press says="Add" look="main" onPress={go} />
-        </>
-      }
-    >
-      <div className="ao-stack">
-        <Entry says="Title" value={title} hint="No title" onChange={setTitle} />
-        <Chosen
-          says="Headings down to level"
-          value={to}
-          options={depths.map((value) => ({ value, says: value }))}
-          onChoose={setTo}
-        />
-      </div>
     </Question>
   )
 }

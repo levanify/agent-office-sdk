@@ -1,11 +1,16 @@
-import { createElement, useState, type ComponentProps } from 'react'
+import { boardPageEdits } from '@office/core'
+import { BoardImportPages } from '../review/board-import-pages.tsx'
+import { BoardBreakout } from '../review/board-breakout.tsx'
+import { BoardBrainstorm } from '../review/board-brainstorm.tsx'
+import { createElement, Fragment, useState, type ComponentProps } from 'react'
 import type { Extension } from '../connection/library.ts'
 import type { FontBook } from '@office/draw'
 import type { OpenerOf, Openers } from '../connection/connection.ts'
 import { oldPage } from '../connection/failure.ts'
 import type { Wire } from '../connection/wire.ts'
 import { deckFaces, documentFaces, sheetFaces } from './first-faces.ts'
-import { SlideSheet } from './slide-sheet.tsx'
+import { LiveSheet } from './slide-sheet.tsx'
+import { BoardRecords } from '../review/board-records.tsx'
 import { BoardTemplate } from '../review/board-template.tsx'
 import { BoardDownload } from '../review/board-download.tsx'
 import { openerOf } from './opening.ts'
@@ -49,7 +54,7 @@ function editors<E extends Extension>(wire: Wire) {
             (await wire.calls.act('fetch', { id, what: 'presentation', place: session })).presentation,
         })
       })
-      return createElement(DeckEditor, { ...input, presentation, sheet: SlideSheet })
+      return createElement(DeckEditor, { ...input, presentation, sheet: LiveSheet })
     }
     return openerOf(its.deck, Connected, loaded, deckFaces)
   }
@@ -59,7 +64,10 @@ function editors<E extends Extension>(wire: Wire) {
       partOf(import('@office/doc/editor')),
       fonts(),
     ])
-    return openerOf(doc, DocumentEditor, loaded, documentFaces)
+    function Connected(input: ComponentProps<typeof DocumentEditor>) {
+      return createElement(DocumentEditor, { ...input, sheet: LiveSheet })
+    }
+    return openerOf(doc, Connected, loaded, documentFaces)
   }
   const board = async (): Promise<OpenerOf<E>> => {
     const [{ frameEngineFor, boardPowerPoint }, { BoardEditor }, loaded] = await Promise.all([
@@ -71,6 +79,29 @@ function editors<E extends Extension>(wire: Wire) {
       return createElement(BoardEditor, {
         host,
         fonts,
+        sessions: (center, revision, active) =>
+          createElement(
+            Fragment,
+            null,
+            ...(boardPageEdits.every((edit) => host.canDo?.(edit) === true)
+              ? [createElement(BoardImportPages, { wire })]
+              : []),
+            createElement(BoardBrainstorm, { center, revision, id: host.view().id, calls: wire.calls }),
+            createElement(BoardBreakout, {
+              active,
+              owner: host.view().role === 'owner',
+              revision,
+              id: host.view().id,
+              calls: wire.calls,
+            }),
+          ),
+        records: (options) =>
+          createElement(BoardRecords, {
+            key: options.frame + '/' + options.revision,
+            ...options,
+            id: host.view().id,
+            calls: wire.calls,
+          }),
         template: (labels) =>
           createElement(BoardTemplate, {
             id: host.view().id,

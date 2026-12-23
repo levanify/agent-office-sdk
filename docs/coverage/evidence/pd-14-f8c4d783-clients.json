@@ -1,0 +1,14 @@
+{
+  "id": "PD-14",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF service with local painter and isolated PostgreSQL",
+  "fixture": "A blank page and a red rectangle on a separate page, plus one 12 by 16 pixel baseline JPEG",
+  "scope": "Compare inspection, upload permissions, retry, JPEG reuse, independent placement, physical transforms, rollback, restart and reversal.",
+  "build": "f8c4d7831a717a8ea9b86e3a381669a4a833c120",
+  "run": "Bun 1.5.0 isolated PDF comparisons 88befe44a435399e",
+  "expected": "105 matched",
+  "actual": "105 matched",
+  "path": "docs/coverage/evidence/pd-14-f8c4d783-observations.json",
+  "digest": "43c4e77588166560f66f788f22a784acbd56b11e183ecff5ac19c4aa579c9ffd"
+}

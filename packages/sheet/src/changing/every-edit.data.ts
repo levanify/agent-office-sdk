@@ -159,6 +159,20 @@ export const everyEdit: readonly EditCase[] = [
   },
   { edit: 'setTextStyle', proves: 'S07', inputs: [{ at: 'Revenue!A2', from: 0, to: 1, font: { italic: true } }] },
   {
+    edit: 'recordOperations',
+    proves: 'S07',
+    inputs: [
+      {
+        action: 'replay',
+        steps: [
+          { edit: 'setStyle', range: 'A1:B1', font: { bold: true } },
+          { edit: 'setStyle', range: 'B2:B4', numberFormat: '0.00' },
+        ],
+        parameters: { target: 'Revenue!B3' },
+      },
+    ],
+  },
+  {
     edit: 'setStyle',
     proves: 'S07',
     inputs: [

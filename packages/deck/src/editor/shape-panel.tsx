@@ -1,3 +1,5 @@
+import { WarpPanel } from './warp-panel.tsx'
+import { FitPanel } from './fit-panel.tsx'
 import { writingMode } from '../model/writing-mode.ts'
 import { FormatPanel } from './format-panel.tsx'
 import { Looks, PicturePart } from './appearance-panel.tsx'
@@ -11,6 +13,7 @@ import { fontNames } from './font-names.data.ts'
 import { useLength } from './lengths.ts'
 import type { Open } from './panel-fields.tsx'
 import { setPosition, setShapeStyle, type Placing } from './raw-edits.ts'
+import { ReadingOrderRow } from './reading-order-row.tsx'
 const orders = [
   { name: 'front', says: 'To the front' },
   { name: 'forward', says: 'Forward' },
@@ -155,6 +158,7 @@ function Place({ view }: Open): ReactNode {
           />
         ))}
       </div>
+      <ReadingOrderRow view={view} />
     </Part>
   )
 }
@@ -307,6 +311,8 @@ export function TextPart({ view }: Open): ReactNode {
               }}
             />
           </div>
+          <FitPanel view={view} />
+          <WarpPanel view={view} />
           <Chosen
             says="Writing mode"
             value={mode}

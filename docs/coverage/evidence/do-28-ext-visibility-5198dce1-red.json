@@ -1,0 +1,11 @@
+{
+  "id": "DO-28-EXT",
+  "kind": "red",
+  "build": "5198dce1b75373475b654be2c59d2670907fab01",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Two pages starting at page eight with an independently selected triple border",
+  "expected": "Received value: \"invalid\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n",
+  "file": "packages/doc/src/layout/frame-visibility.test.ts",
+  "title": "W05 selects the first or later physical pages and places three strokes behind text through DOCX and history [cap:DO-28-EXT] [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "SH-53",
+  "kind": "red",
+  "build": "c6e5423b402db569ad8d99e6796a11927f353f94",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/pivots/unit-red.xml ./packages/checks/src/engines/pivot-periods.test.ts",
+  "fixture": "Create the leap-day report with a February monthly interval and an explicit unit. The SDK must accept the selection.",
+  "expected": "Expected: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n",
+  "file": "packages/checks/src/engines/pivot-periods.test.ts",
+  "title": "S11 includes leap day, upper date limits and fractional times in both workbook calendars [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+}

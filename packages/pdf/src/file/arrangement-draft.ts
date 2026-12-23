@@ -1,4 +1,15 @@
-import type { PageState } from '../model/page-insertion.ts'
+import { formField } from '../edits/forms/form-field.ts'
+import { DesignField } from '../model/widget-design.ts'
+import { fill } from '../edits/forms/fill.ts'
+import { Fill } from '../model/form-field.ts'
+import { bates } from '../edits/pages/bates.ts'
+import { Bates } from '../model/bates.ts'
+import { watermark } from '../edits/pages/watermark.ts'
+import { Watermark } from '../model/watermark.ts'
+import { pageFurniture } from '../edits/pages/page-furniture.ts'
+import { PageFurniture, type FurnitureState } from '../model/page-furniture.ts'
+import { pageBoxes } from '../edits/pages/page-boxes.ts'
+import { InsertPage, type PageState } from '../model/page-insertion.ts'
 import type { RotationState } from '../model/image-turn.ts'
 import type { OutlineState } from '../model/outline.ts'
 import type { LinkState } from '../model/links.ts'
@@ -10,6 +21,7 @@ import { pdfBatch } from './navigation-batch.ts'
 import type { z } from 'zod'
 import { ChangeId, isRefusal, refuse, type Context, type Refusal, type Prepared } from '@office/core'
 import {
+  PageBoxes,
   DeletePages,
   MovePages,
   RotatePages,
@@ -24,7 +36,7 @@ import { deletePages } from '../edits/pages/delete-pages.ts'
 import type { Edition, PdfDraft } from './pdf-draft.ts'
 import { HistoryStep, type PdfChange } from '../model/history.ts'
 
-type Working = ArrangementState & RotationState & PageState & OutlineState & LinkState
+type Working = FurnitureState & ArrangementState & RotationState & PageState & OutlineState & LinkState
 type Action = z.output<typeof pdfBatch>[number]
 function prepare(
   state: Working,
@@ -47,6 +59,36 @@ function prepare(
       return imageRotation.prepare(
         state,
         { object: command.object, angle: command.angle, origin: command.origin },
+        context,
+      )
+    case 'formField': {
+      const { edit: _edit, ...input } = command
+      return formField.prepare(state, input, context)
+    }
+    case 'fill':
+      return fill.prepare(state, { fieldId: command.fieldId, value: command.value }, context)
+    case 'bates':
+      return bates.prepare(
+        state,
+        { pages: command.pages, prefix: command.prefix, start: command.start, padding: command.padding },
+        context,
+      )
+    case 'watermark':
+      return watermark.prepare(
+        state,
+        { pages: command.pages, asset: command.asset, layer: command.layer, opacity: command.opacity },
+        context,
+      )
+    case 'pageFurniture':
+      return pageFurniture.prepare(
+        state,
+        { pages: command.pages, header: command.header, footer: command.footer, number: command.number },
+        context,
+      )
+    case 'pageBoxes':
+      return pageBoxes.prepare(
+        state,
+        { ids: command.ids, media: command.media, crop: command.crop, scale: command.scale },
         context,
       )
     case 'rotatePages':
@@ -90,8 +132,32 @@ export function arrangementDraft(
     }
     return result
   }
-  function change(op: 'rotatePages' | 'movePages' | 'deletePages', request: Arrangement) {
-    const schema = op === 'rotatePages' ? RotatePages : op === 'movePages' ? MovePages : DeletePages
+  function change(
+    op:
+      | 'formField'
+      | 'fill'
+      | 'bates'
+      | 'watermark'
+      | 'insertPage'
+      | 'pageFurniture'
+      | 'pageBoxes'
+      | 'rotatePages'
+      | 'movePages'
+      | 'deletePages',
+    request: DesignField | Fill | Bates | Watermark | Arrangement | PageFurniture | InsertPage,
+  ) {
+    const schema = {
+      insertPage: InsertPage,
+      formField: DesignField,
+      fill: Fill,
+      bates: Bates,
+      watermark: Watermark,
+      pageFurniture: PageFurniture,
+      pageBoxes: PageBoxes,
+      rotatePages: RotatePages,
+      movePages: MovePages,
+      deletePages: DeletePages,
+    }[op]
     const input = schema.safeParse(request)
     if (!input.success) return invalid()
     const { revision: base, ...command } = input.data
@@ -153,6 +219,12 @@ export function arrangementDraft(
     return revision + 1
   }
   return {
+    formField: (req) => change('formField', req),
+    fill: (req) => change('fill', req),
+    bates: (req) => change('bates', req),
+    watermark: (req) => change('watermark', req),
+    pageFurniture: (req) => change('pageFurniture', req),
+    pageBoxes: (req) => change('pageBoxes', req),
     rotatePages: (req) => change('rotatePages', req),
     movePages: (req) => change('movePages', req),
     deletePages: (req) => change('deletePages', req),
@@ -173,7 +245,19 @@ export function arrangementDraft(
       const result = pdfBatch.safeParse(edits)
       if (!result.success || !Number.isSafeInteger(base) || base < 0)
         return refuse('invalid', 'Supply one through 1,000 valid PDF edits and a nonnegative revision')
-      if (!result.data.some((item) => 'ids' in item)) return ordinary(() => current.editAt(base, edits))
+      if (
+        !result.data.some(
+          (item) =>
+            'ids' in item ||
+            item.edit === 'formField' ||
+            item.edit === 'fill' ||
+            item.edit === 'bates' ||
+            item.edit === 'watermark' ||
+            item.edit === 'pageFurniture' ||
+            (current.running === true && item.edit === 'insertPage'),
+        )
+      )
+        return ordinary(() => current.editAt(base, edits))
       return stage(base, 'batch', result.data)
     },
     get editableTextLimited() {
@@ -188,7 +272,17 @@ export function arrangementDraft(
     layers: () => current.layers(),
     previewReplace: (req) => current.previewReplace(req),
     setPdfLink: (req) => ordinary(() => current.setPdfLink(req)),
-    insertPage: (req) => ordinary(() => current.insertPage(req)),
+    insertPage: (req) =>
+      current.running === true ? change('insertPage', req) : ordinary(() => current.insertPage(req)),
+    replyAnnotation: (req) => ordinary(() => current.replyAnnotation(req)),
+    reviewAnnotation: (req) => ordinary(() => current.reviewAnnotation(req)),
+    ink: (req) => ordinary(() => current.ink(req)),
+    stamp: (req) => ordinary(() => current.stamp(req)),
+    highlight: (req) => ordinary(() => current.highlight(req)),
+    underline: (req) => ordinary(() => current.underline(req)),
+    strike: (req) => ordinary(() => current.strike(req)),
+    imageCrop: (req) => ordinary(() => current.imageCrop(req)),
+    imageOrder: (req) => ordinary(() => current.imageOrder(req)),
     imageRotation: (req) => ordinary(() => current.imageRotation(req)),
     insertImage: (req) => ordinary(() => current.insertImage(req)),
     setImageBounds: (req) => ordinary(() => current.setImageBounds(req)),

@@ -1,0 +1,819 @@
+{
+  "id": "CMD-PDF-WATERMARK",
+  "kind": "integration",
+  "build": "715ef6275d4bb28a6e7a6638d7c5e262aac11ac9",
+  "run": "Bun 1.5.0 isolated watermark 715ef6275d4b",
+  "fixture": "Two cropped PDF pages with rotated image placements",
+  "rows": [
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "discovery",
+      "surface": "sdk",
+      "expected": [
+        "pdf.watermark",
+        "editor",
+        "allowed"
+      ],
+      "actual": [
+        "pdf.watermark",
+        "editor",
+        "allowed"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "viewer operation",
+      "surface": "sdk",
+      "expected": "denied",
+      "actual": "denied"
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "viewer",
+      "surface": "sdk",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "tenant",
+      "surface": "sdk",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "absent page",
+      "surface": "sdk",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "bad opacity",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "mixed refusal",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "no partial header",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "missing picture",
+      "surface": "sdk",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "retry",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "summary",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "two pages",
+      "surface": "sdk",
+      "expected": [
+        "background",
+        "background"
+      ],
+      "actual": [
+        "background",
+        "background"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "stale mark",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "comparison",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "two layers",
+      "surface": "sdk",
+      "expected": [
+        "background",
+        "background,foreground"
+      ],
+      "actual": [
+        "background",
+        "background,foreground"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "saved count",
+      "surface": "sdk",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "saved placement pages",
+      "surface": "sdk",
+      "expected": [
+        1,
+        2
+      ],
+      "actual": [
+        1,
+        2
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "saved marks",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "undo picture",
+      "surface": "sdk",
+      "expected": [
+        "background",
+        "background"
+      ],
+      "actual": [
+        "background",
+        "background"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "redo picture",
+      "surface": "sdk",
+      "expected": [
+        "background",
+        "background,foreground"
+      ],
+      "actual": [
+        "background",
+        "background,foreground"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "remove background",
+      "surface": "sdk",
+      "expected": [
+        "",
+        "foreground"
+      ],
+      "actual": [
+        "",
+        "foreground"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "independent running content",
+      "surface": "sdk",
+      "expected": [
+        "1",
+        "2"
+      ],
+      "actual": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "independent image",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "undo removal",
+      "surface": "sdk",
+      "expected": [
+        "background",
+        "background,foreground"
+      ],
+      "actual": [
+        "background",
+        "background,foreground"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "untouched source",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 preserves PDF picture marks after removing the background through the installed client [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "restart",
+      "surface": "sdk",
+      "expected": [
+        "background",
+        "background,foreground"
+      ],
+      "actual": [
+        "background",
+        "background,foreground"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "discovery",
+      "surface": "http",
+      "expected": [
+        "pdf.watermark",
+        "editor",
+        "allowed"
+      ],
+      "actual": [
+        "pdf.watermark",
+        "editor",
+        "allowed"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "viewer operation",
+      "surface": "http",
+      "expected": "denied",
+      "actual": "denied"
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "viewer",
+      "surface": "http",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "tenant",
+      "surface": "http",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "absent page",
+      "surface": "http",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "bad opacity",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "mixed refusal",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "no partial header",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "missing picture",
+      "surface": "http",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "retry",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "summary",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "two pages",
+      "surface": "http",
+      "expected": [
+        "background",
+        "background"
+      ],
+      "actual": [
+        "background",
+        "background"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "stale mark",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "comparison",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "two layers",
+      "surface": "http",
+      "expected": [
+        "background",
+        "background,foreground"
+      ],
+      "actual": [
+        "background",
+        "background,foreground"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "saved count",
+      "surface": "http",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "saved placement pages",
+      "surface": "http",
+      "expected": [
+        1,
+        2
+      ],
+      "actual": [
+        1,
+        2
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "saved marks",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "undo picture",
+      "surface": "http",
+      "expected": [
+        "background",
+        "background"
+      ],
+      "actual": [
+        "background",
+        "background"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "redo picture",
+      "surface": "http",
+      "expected": [
+        "background",
+        "background,foreground"
+      ],
+      "actual": [
+        "background",
+        "background,foreground"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "remove background",
+      "surface": "http",
+      "expected": [
+        "",
+        "foreground"
+      ],
+      "actual": [
+        "",
+        "foreground"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "independent running content",
+      "surface": "http",
+      "expected": [
+        "1",
+        "2"
+      ],
+      "actual": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "independent image",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "undo removal",
+      "surface": "http",
+      "expected": [
+        "background",
+        "background,foreground"
+      ],
+      "actual": [
+        "background",
+        "background,foreground"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "untouched source",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "restart",
+      "surface": "http",
+      "expected": [
+        "background",
+        "background,foreground"
+      ],
+      "actual": [
+        "background",
+        "background,foreground"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "discovery",
+      "surface": "mcp",
+      "expected": [
+        "pdf.watermark",
+        "editor",
+        "allowed"
+      ],
+      "actual": [
+        "pdf.watermark",
+        "editor",
+        "allowed"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "viewer operation",
+      "surface": "mcp",
+      "expected": "denied",
+      "actual": "denied"
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "viewer",
+      "surface": "mcp",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "tenant",
+      "surface": "mcp",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "absent page",
+      "surface": "mcp",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "bad opacity",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "mixed refusal",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "no partial header",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "missing picture",
+      "surface": "mcp",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "retry",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "summary",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "two pages",
+      "surface": "mcp",
+      "expected": [
+        "background",
+        "background"
+      ],
+      "actual": [
+        "background",
+        "background"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "stale mark",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "comparison",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "two layers",
+      "surface": "mcp",
+      "expected": [
+        "background",
+        "background,foreground"
+      ],
+      "actual": [
+        "background",
+        "background,foreground"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "saved count",
+      "surface": "mcp",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "saved placement pages",
+      "surface": "mcp",
+      "expected": [
+        1,
+        2
+      ],
+      "actual": [
+        1,
+        2
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "saved marks",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "undo picture",
+      "surface": "mcp",
+      "expected": [
+        "background",
+        "background"
+      ],
+      "actual": [
+        "background",
+        "background"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "redo picture",
+      "surface": "mcp",
+      "expected": [
+        "background",
+        "background,foreground"
+      ],
+      "actual": [
+        "background",
+        "background,foreground"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "remove background",
+      "surface": "mcp",
+      "expected": [
+        "",
+        "foreground"
+      ],
+      "actual": [
+        "",
+        "foreground"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "independent running content",
+      "surface": "mcp",
+      "expected": [
+        "1",
+        "2"
+      ],
+      "actual": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "independent image",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "undo removal",
+      "surface": "mcp",
+      "expected": [
+        "background",
+        "background,foreground"
+      ],
+      "actual": [
+        "background",
+        "background,foreground"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "untouched source",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/watermark.test.ts",
+      "title": "L09 compares PDF mark layers, roles, retry and undo on HTTP and MCP [cap:PD-27] [cap:CMD-PDF-WATERMARK]",
+      "operation": "restart",
+      "surface": "mcp",
+      "expected": [
+        "background",
+        "background,foreground"
+      ],
+      "actual": [
+        "background",
+        "background,foreground"
+      ]
+    }
+  ]
+}

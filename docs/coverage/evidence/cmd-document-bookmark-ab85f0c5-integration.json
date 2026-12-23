@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-BOOKMARK",
+  "build": "ab85f0c587902562626132fef4e11cf0b9764c13",
+  "kind": "integration",
+  "fixture": "Word named target in a three-paragraph memo with an inbound link, viewer and unrelated company",
+  "run": "Bun 1.5.0 isolated CMD-DOCUMENT-BOOKMARK ef67cd3b0da63431",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Create and retry, inspect inbound spans, move and rename, refuse stale and duplicate updates, retain private viewer names, remove and undo a target.",
+  "expected": "45 matched",
+  "actual": "45 matched",
+  "path": "docs/coverage/evidence/cmd-document-bookmark-ab85f0c5-observations.json",
+  "digest": "41d6754eaf08b94eed59ab6d0543486db46ee3098d2b325cd4216fd6faccf2ed"
+}

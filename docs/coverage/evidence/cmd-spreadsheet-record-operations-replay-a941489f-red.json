@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-RECORD-OPERATIONS",
+  "kind": "red",
+  "build": "a941489f2b57056c0ee32f79c01a655396e1c71b",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Replay two steps sharing D4 on a second worksheet named Profit & loss, then reopen and reverse all formats once.",
+  "expected": "Expected: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n",
+  "file": "packages/sheet/src/changing/recorded-formatting.test.ts",
+  "title": "S07 replays overlapping relative formats on a second sheet and reverses the complete sequence once [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+}

@@ -1,6 +1,8 @@
 import { watchSpots } from '../model/watched.ts'
 import { registrationOf, portableFunction, type PortableFunction } from './named-functions.ts'
 import type { Refusal } from '@office/core'
+import type { SessionRead } from '@office/draw'
+import { recordedEntry } from './recorded-display.ts'
 import { textInShape } from '../model/shape-text.ts'
 import { quotedSheet } from '../model/address.ts'
 import { shownValue } from '../model/cell.ts'
@@ -23,7 +25,7 @@ export interface OutlineEntry {
   readonly registeredFunction?: NonNullable<ReturnType<typeof registrationOf>>
   readonly namedFunction?: PortableFunction
 }
-export interface OutlineAsk {
+export interface OutlineAsk extends Pick<SessionRead, 'historyDisplay'> {
   readonly place: string | undefined
   readonly after: string | undefined
   readonly limit: number
@@ -32,35 +34,37 @@ const shorter = (text: string, most = 200): string => (text.length > most ? `${t
 
 export function outlineOf(
   book: WorkbookReader,
-  { place, after, limit }: OutlineAsk,
+  { place, after, limit, historyDisplay }: OutlineAsk,
 ): { readonly outline: readonly OutlineEntry[]; readonly next?: string } | Refusal {
-  const spot = place === undefined ? undefined : spotAt(book, place),
+  const original = historyDisplay !== undefined,
+    spot = place === undefined ? undefined : spotAt(book, place),
     [drawn, other] = place === undefined || spot !== undefined ? [] : drawingsCalled(book, place)
   if (drawn !== undefined && other === undefined)
     return {
       outline: [
         {
-          ...ofDrawing(book, drawn),
-          title: drawn.drawing.kind === 'chart' ? chartWords(book, drawn.drawing, true) : ofDrawing(book, drawn).title,
+          ...ofDrawing(book, drawn, original),
+          ...(drawn.drawing.kind === 'chart' ? { title: chartWords(book, drawn.drawing, true, original) } : {}),
         },
       ],
     }
   if (place !== undefined && spot === undefined) return notThere(book, place)
   const all =
     spot === undefined
-      ? [...book.sheets.flatMap((sheet) => ofSheet(book, sheet)), ...namesOf(book)]
+      ? [...book.sheets.flatMap((sheet) => ofSheet(book, sheet, original)), ...namesOf(book)]
       : [
-          ...ofSheet(book, spot.sheet),
+          ...ofSheet(book, spot.sheet, original),
           ...checksOf(book, spot.sheet.id).map((c) => ({
             place: c.place,
             title: `${c.says}${c.value === undefined ? '' : ` (${c.value})`}`,
           })),
         ]
   const from = after === undefined ? 0 : Number(after),
-    end = from + limit
-  return { outline: all.slice(from, end), ...(end < all.length ? { next: String(end) } : {}) }
+    end = from + limit,
+    page = all.slice(from, end)
+  return { outline: original ? page.map(recordedEntry) : page, ...(end < all.length ? { next: String(end) } : {}) }
 }
-function ofSheet(book: WorkbookReader, sheet: SheetReader): readonly OutlineEntry[] {
+function ofSheet(book: WorkbookReader, sheet: SheetReader, original: boolean): readonly OutlineEntry[] {
   const { rows, columns } = sheet.used,
     layout = layoutIn(book, sheet),
     { parts } = sheet,
@@ -105,7 +109,7 @@ function ofSheet(book: WorkbookReader, sheet: SheetReader): readonly OutlineEntr
     id: table.id,
     title: shorter(`Table ${table.name}: ${table.columns.map((c) => c.name).join(', ')}`),
   }))
-  const drawings = parts.drawings.map((drawing) => ofDrawing(book, { sheet, drawing }))
+  const drawings = parts.drawings.map((drawing) => ofDrawing(book, { sheet, drawing }, original))
   const pivots = pivotsOn(book, sheet).map(
     ({
       at,
@@ -127,7 +131,7 @@ function ofSheet(book: WorkbookReader, sheet: SheetReader): readonly OutlineEntr
     }) => ({
       place: at,
       title: shorter(
-        `Pivot · ${state} · ${source ?? 'Missing source'}${filtersFrom === undefined ? '' : ' · filters from ' + filtersFrom}${chart === undefined ? '' : ' · chart ' + chart}${expression === undefined ? '' : ' · ' + expression.name + ' (' + expression.scope + ') ' + expression.formula}${showAs === undefined ? '' : ' · ' + showAs}${dateWindow === undefined ? '' : ' · ' + dateWindow.field + ' ' + dateWindow.from + ' to ' + dateWindow.through}${filter === undefined ? '' : ' · ' + filter.field + ' in ' + JSON.stringify(filter.members)} · ${aggregate} of ${values ?? '?'} by ${rows ?? '?'} and ${columns ?? '?'}${rowDates === undefined ? '' : ' · rows by ' + rowDates}${columnDates === undefined ? '' : ' · columns by ' + columnDates}${rowOrder === undefined ? '' : ' · ' + rowOrder + ' first'}`,
+        `Pivot · ${state} · ${source ?? 'Missing source'}${filtersFrom === undefined ? '' : ' · filters from ' + filtersFrom}${chart === undefined ? '' : ' · chart ' + chart}${expression === undefined ? '' : ' · ' + expression.name + ' (' + expression.scope + ') ' + expression.formula}${showAs === undefined ? '' : ' · ' + showAs}${dateWindow === undefined ? '' : ' · ' + dateWindow.field + ' ' + dateWindow.from + ' to ' + dateWindow.through + (dateWindow.granularity === undefined ? '' : ' (' + dateWindow.granularity + ')')}${filter === undefined ? '' : ' · ' + filter.field + ' in ' + JSON.stringify(filter.members)} · ${aggregate} of ${values ?? '?'} by ${rows ?? '?'} and ${columns ?? '?'}${rowDates === undefined ? '' : ' · rows by ' + rowDates}${columnDates === undefined ? '' : ' · columns by ' + columnDates}${rowOrder === undefined ? '' : ' · ' + rowOrder + ' first'}`,
       ),
     }),
   )
@@ -145,11 +149,11 @@ function ofSheet(book: WorkbookReader, sheet: SheetReader): readonly OutlineEntr
   }))
   return [whole, ...blocks, ...tables, ...pivots, ...cases, ...drawings, ...watches]
 }
-function ofDrawing(book: WorkbookReader, { sheet, drawing }: DrawingPlace): OutlineEntry {
+function ofDrawing(book: WorkbookReader, { sheet, drawing }: DrawingPlace, original: boolean): OutlineEntry {
   const from = cornerUnder(book, sheet, drawing),
     row = sheet.rows.positionOf(from.row) ?? 1,
     column = sheet.columns.positionOf(from.column) ?? 1
-  const text = textInShape(drawing)
+  const text = original ? undefined : textInShape(drawing)
   return {
     place: cellName(sheet, row, column),
     id: drawing.id,

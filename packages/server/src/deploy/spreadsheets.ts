@@ -1,4 +1,4 @@
-import { isRefusal, refuse } from '@office/core'
+import { type DelimitedOutput, isRefusal, refuse } from '@office/core'
 import type { FontBook } from '@office/draw'
 import {
   workbooks,
@@ -42,6 +42,11 @@ import {
 import { serve, type Served } from '../artifacts/open-file.ts'
 import { citedFiles } from './cited-files.ts'
 
+function textSheet(book: WorkbookReader, format: 'csv' | 'tsv', place: string | undefined, settings?: DelimitedOutput) {
+  const on = sheetAt(book, place)
+  return isRefusal(on) ? on : leaveAsCsv(book, on, format, settings)
+}
+
 function binaryWriter(write: typeof leaveAsXls, format: 'XLS' | 'XLSB'): typeof leaveAsXls {
   return (book, copy, place) => {
     if (place === undefined) return write(book, copy)
@@ -61,6 +66,7 @@ export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
     common: ['setCells', 'insertRows', 'setStyle', 'fillCells', 'linkTo', 'addChart'],
     endings: officeEndings,
     readOffice: arrive,
+    delimited: { read: arrive, write: textSheet },
     writeOds: leaveAsOds,
     writeXls: binaryWriter(leaveAsXls, 'XLS'),
     writeXlsb: binaryWriter(leaveAsXlsb, 'XLSB'),
@@ -72,10 +78,25 @@ export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
               'invalid',
               'An Office file always holds the whole workbook. Leave out "place", or ask for csv, tsv, pdf or png',
             )
-      const on = sheetAt(book, place)
-      return isRefusal(on) ? on : leaveAsCsv(book, on, format)
+      return textSheet(book, format, place)
     },
-    read: (book, ask) => readSheet(book, { ...ask, includeNotes: true }),
+    read: (book, ask) => {
+      const result = readSheet(book, { ...ask, includeNotes: true })
+      if (
+        isRefusal(result) ||
+        ask.what !== 'outline' ||
+        ask.place !== undefined ||
+        ask.after !== undefined ||
+        (ask.role !== 'owner' && ask.role !== 'editor')
+      )
+        return result
+      return {
+        ...result,
+        notes: [
+          'Use session with spreadsheet.filterView to inspect, save or remove personal filters. Fetch object with place and filterView to read matching rows.',
+        ],
+      }
+    },
     searchEntries,
     pages: (book, place, title) => pagesAt(book, place, fonts, title),
     seen: (book, place) => seenSheet(book, place, fonts, whyNotTyped(book)),

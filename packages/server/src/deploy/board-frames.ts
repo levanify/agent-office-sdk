@@ -1,4 +1,5 @@
 import {
+  ancestry,
   basicFrameEngine,
   copyBoard,
   connectorAt,
@@ -16,7 +17,8 @@ import {
   type BoardReader,
   type Viewport,
 } from '@office/board'
-import { atLeast, isRefusal, placeFrom, refuse, type Place, type Refusal } from '@office/core'
+import { importPages } from './board-import-pages.ts'
+import { boardPageEdits, atLeast, isRefusal, placeFrom, refuse, type Place, type Refusal } from '@office/core'
 import { powerPoint } from './board-powerpoint.ts'
 import { freshId, printOfContent } from '../store/together/transaction.ts'
 import { serve, type Served } from '../artifacts/open-file.ts'
@@ -40,6 +42,8 @@ function objectOf({
   artwork,
   noteOwner,
   branches,
+  binding,
+  calendar,
   entity,
 }: WorldFrame) {
   return {
@@ -57,6 +61,8 @@ function objectOf({
       locked,
       local,
       paint: paint === null ? null : { ...paint },
+      ...(calendar === undefined ? {} : { calendarKind: calendar.kind }),
+      ...(binding === undefined ? {} : { binding: { ...binding, fields: [...binding.fields] } }),
       ...(entity === undefined ? {} : { entity }),
       ...(branches === undefined ? {} : { mindMap: { count: branches.length } }),
       ...(noteOwner === undefined ? {} : { noteOwner }),
@@ -100,6 +106,7 @@ function content(board: BoardReader, item: Item) {
     item.text,
     item.frame,
     ...(frame?.artwork === undefined ? [] : [printOfContent(frame.artwork)]),
+    ...(frame?.calendar === undefined ? [] : [printOfContent(frame.calendar)]),
     ...(frame?.branches === undefined ? [] : [printOfContent(frame.branches)]),
   ]
 }
@@ -114,13 +121,23 @@ function inspect(board: BoardReader, item: Item) {
       : { route: { points: path.points.map(({ x, y }) => ({ x, y })), label: { x: path.label.x, y: path.label.y } } }
     return { ...item, edge: { ...item.edge, ...detail } }
   }
+  const calendar = board.frames.get(item.id)?.calendar
+  const linked = item.frame.binding !== undefined || calendar !== undefined
+  const chain = linked ? ancestry(board, item.id) : []
+  const linkState =
+    isRefusal(chain) || chain.some((entry) => entry.hidden)
+      ? 'hidden'
+      : board.template !== undefined || chain.some((entry) => entry.locked)
+        ? 'locked'
+        : 'visible'
+  const current = !linked ? item.frame : { ...item.frame, linkState, ...(calendar === undefined ? {} : { calendar }) }
   const art = board.frames.get(item.id)?.artwork
   const tree = item.frame.mindMap
   const frame =
     tree === undefined
-      ? item.frame
+      ? current
       : {
-          ...item.frame,
+          ...current,
           mindMap: { ...tree, nodes: mapNodes({ ...item.frame, branches: board.frames.get(item.id)?.branches }) },
         }
   if (!frame.ink || art?.kind !== 'ink') return { ...item, frame }
@@ -200,7 +217,7 @@ function viewportNote(): string {
   )
 }
 
-function read(board: BoardReader, ask: ReadAsk, layout: boolean): ReadPart | Refusal {
+function read(board: BoardReader, ask: ReadAsk, layout: boolean, pages: boolean): ReadPart | Refusal {
   if (ask.split !== undefined || ask.duplicates !== undefined || ask.filterView !== undefined || ask.find !== undefined)
     return refuse('invalid', 'Use spreadsheet filters on a spreadsheet')
   if (ask.what === 'comments' || ask.what === 'trace')
@@ -232,6 +249,17 @@ function read(board: BoardReader, ask: ReadAsk, layout: boolean): ReadPart | Ref
             ? 'Download selected visible roots as PowerPoint using format office and place board.pptx:1:b_1,b_2. Substitute scale in slide points per world unit and the ordered root IDs. '
             : '') +
           viewportNote(),
+        ...(pages && atLeast(ask.role, 'editor')
+          ? [
+              'Use board.importPages through create with type board and from set to your first PDF or PPTX upload. Supply boardPages.pages with page, mode, x, y, scale and optional additional file upload IDs. Choose editable text or a locked backdrop.',
+            ]
+          : []),
+        ...(board.template === undefined && atLeast(ask.role, 'editor')
+          ? [
+              'Use session with board.brainstorm, step start, this revision and scope board. Keep notes private with step set. Use edit with boardReveal only when ready to share with everyone who can read the Board.',
+              'Use session with board.breakout, step inspect to find rooms or start to assign frames to existing editors. Join with the room ID, session, sequence and revision. Rename one assigned frame via edit with boardRoom and exactRevision true. Leave to return to this Board.',
+            ]
+          : []),
         ...(board.template === undefined ? [] : ['board.template:' + JSON.stringify(board.template)]),
       ],
       outline: page.map((item) => ({
@@ -280,11 +308,13 @@ export function boardFrames({
 }: { readonly layout?: boolean; readonly allow?: (name: string) => boolean } = {}): Served<'board'> {
   if (typeof layout !== 'boolean') throw new TypeError('Board layout must be a boolean')
   const core = !layout ? basicFrameEngine : allow === undefined ? presentationFrameEngine : frameEngineFor(allow)
+  const pages = layout && allow !== undefined && boardPageEdits.every(allow)
   return serve({
+    ...(pages ? { importPages } : {}),
     name: 'board',
     core,
     common: core.edits.map((edit) => edit.name),
-    read: (board, ask) => read(board, ask, layout),
+    read: (board, ask) => read(board, ask, layout, pages),
     ...(layout ? { exportSelection: powerPoint } : {}),
     differences,
     placeOf: address,

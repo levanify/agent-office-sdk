@@ -1,6 +1,11 @@
+import type { Mark } from '../model/watermark.ts'
 import type { DrawingChange } from '../edits/pictures/drawing.ts'
+import type { Option } from '../model/word-choices.ts'
+import type { MathStyle } from '../model/equations.ts'
 import type { DiagramChange } from '../edits/pictures/diagram.ts'
 import type { Sample } from '../model/code-sample.ts'
+import type { datePictures, instructions } from '../model/word-expressions.ts'
+import type { SortLanguage } from '../model/index-marks.ts'
 import type { RawEdit } from '@office/core'
 import { setChartData } from '@office/draw/editor'
 
@@ -16,6 +21,11 @@ const said = (edit: string, fields: Change): RawEdit => ({
 })
 
 export const rename = (title: string): RawEdit => said('rename', { title })
+export const equation = (
+  at: string,
+  expression: string | null,
+  how: { readonly index?: number; readonly offset?: number; readonly mathStyle?: MathStyle },
+): RawEdit => said('equation', { at, expression, ...how })
 export const setText = (
   at: string,
   text: string | readonly Change[] | Sample,
@@ -51,6 +61,10 @@ export const setList = (
   },
 ): RawEdit => said('setList', { paragraphs, ...how })
 export const setNamedStyle = (name: string, how: Change): RawEdit => said('setNamedStyle', { name, ...how })
+export const addLiveTable = (
+  where: Beside,
+  source: { readonly artifact: string; readonly range: string; readonly sourceRevision: number },
+): RawEdit => said('addTable', { where, source })
 export const addTable = (where: Beside, rows: readonly (readonly string[])[], more: Change = {}): RawEdit =>
   said('addTable', { where, content: rows, ...more })
 export const setTableCells = (
@@ -90,7 +104,7 @@ export const setHeaderFooter = (
   section: string,
   kind: 'header' | 'footer',
   pages: 'all' | 'first' | 'even' | 'others',
-  content: readonly Change[] | null,
+  content: readonly Change[] | { readonly watermark: Mark } | null,
 ): RawEdit => said('setHeaderFooter', { section, kind, pages, content })
 export const setPageNumbers = (
   section: string | undefined,
@@ -98,14 +112,44 @@ export const setPageNumbers = (
 ): RawEdit => said('setPageNumbers', { section, ...how })
 export const addFootnote = (at: string, offset: number, text: string): RawEdit =>
   said('addFootnote', { at, offset, text })
+export const control = (at: string, selected: string | null, options?: readonly Option[], status?: boolean): RawEdit =>
+  said('control', { at, selected, options, status })
+export const form = (fields?: readonly { readonly at: string; readonly binding: string }[]): RawEdit =>
+  said('form', fields === undefined ? { lockMode: 'none' } : { lockMode: 'forms', fields })
+export const bookmark = (
+  name: string,
+  change: { readonly at: string; readonly part?: Reach } | { readonly rename: string | null },
+): RawEdit => said('bookmark', { name, ...change })
+export const endnote = (at: string, text: string | null, offset?: number): RawEdit =>
+  said('endnote', { at, text, ...(offset === undefined ? {} : { offset }) })
 export const setFootnote = (footnote: string, text: string | null): RawEdit => said('setFootnote', { footnote, text })
+export const buildingBlock = (input: {
+  readonly library: string
+  readonly blocks?: readonly string[]
+  readonly where?: { readonly after: string }
+  readonly parameters?: Readonly<Record<string, string>>
+  readonly replace?: true
+  readonly remove?: true
+}): RawEdit => said('buildingBlock', input)
+export const updateWordFields = (input: {
+  readonly at?: string
+  readonly instructions?: readonly (typeof instructions)[number][]
+  readonly updatePolicy?: 'supported' | 'requireAll'
+  readonly insertDate?: (typeof datePictures)[number]
+}): RawEdit => said('updateWordFields', input)
+export const setSubjectIndex = (input: {
+  readonly at?: string
+  readonly levels?: readonly string[]
+  readonly collation?: SortLanguage
+  readonly remove?: true
+}): RawEdit => said('setSubjectIndex', input)
 export const setBibliographySource = (source: Change): RawEdit => said('setBibliographySource', source)
 export const addCaption = (at: string, text: string, label?: string, place?: 'above' | 'below'): RawEdit =>
   said('addCaption', { at, text, label, place })
 export const addReference = (at: string, offset: number, to: string, show: string): RawEdit =>
   said('addReference', { at, offset, to, show })
-export const insertContents = (where: Beside, from: number, to: number, title: string): RawEdit =>
-  said('insertContents', { where, from, to, title })
+export const insertContents = (where: Beside, from: number, to: number, title: string, label?: string): RawEdit =>
+  said('insertContents', { where, from, to, title, label })
 export const updateContents = (
   how: { readonly contents?: string; readonly from?: number; readonly to?: number } = {},
 ): RawEdit => said('updateContents', { ...how })
@@ -113,7 +157,10 @@ export const reviewChanges = (changes: 'all' | readonly string[], accept: boolea
   said('reviewChanges', { changes, accept, by })
 export const linkTo = (at: string, artifact: string, address: string, part?: Reach, format?: string): RawEdit =>
   said('linkTo', { at, artifact, address, part, format })
-export const updateLinks = (links: 'all' | readonly string[]): RawEdit => said('updateLinks', { links })
+export const updateLinks = (
+  links: 'all' | readonly string[],
+  sourceRevisions?: readonly { readonly artifact: string; readonly revision: number }[],
+): RawEdit => said('updateLinks', { links, ...(sourceRevisions === undefined ? {} : { sourceRevisions }) })
 export const removeLink = (at: string): RawEdit => said('removeLink', { at, oldIsFine: true })
 export const addComment = (at: string, text: string): RawEdit => said('addComment', { at, text })
 export const replyToComment = (comment: string, text: string): RawEdit => said('replyToComment', { comment, text })

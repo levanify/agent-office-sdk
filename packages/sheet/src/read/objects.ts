@@ -1,4 +1,7 @@
+import { recordedCell } from './recorded-display.ts'
 import { expressionSteps } from './expression-steps.ts'
+import { formatObjects } from './format-objects.ts'
+import { inputRuleObjects } from './input-rule-objects.ts'
 import { planSplit } from '../model/split-fields.ts'
 import {
   isRefusal,
@@ -10,6 +13,7 @@ import {
   type CellReply,
   type Place,
   type Refusal,
+  type Role,
 } from '@office/core'
 import { privateRows } from '../calculator/filtering.ts'
 import { quotedSheet } from '../model/address.ts'
@@ -30,7 +34,7 @@ interface CellObject {
   readonly numberFormat: string
 }
 interface RowObject {
-  readonly kind: 'duplicate' | 'visibleRow'
+  readonly kind: 'duplicate' | 'visibleRow' | 'conditionalFormat' | 'cellFormat' | 'inputRule'
   readonly id: Place
   readonly place: string
   readonly text: string
@@ -62,13 +66,26 @@ export function objectsOf(
     duplicates,
     filterView,
     editingAs,
+    role,
+    historyDisplay,
   }: ContentAsk & {
+    readonly role?: Role | undefined
     readonly filterView?: FilterView | undefined
     readonly duplicates?: DuplicateKeys | undefined
     readonly split?: SplitFields | undefined
     readonly find?: CellFind | undefined
   },
 ): ObjectPage | Refusal {
+  const said = (cell: CellReply): CellReply => (historyDisplay === undefined ? cell : recordedCell(cell))
+  const previews = filterView !== undefined || duplicates !== undefined || split !== undefined || find !== undefined
+  if (place !== undefined && place.includes('!@formats')) {
+    const formats = formatObjects(book, place, limit, after, previews)
+    if (formats !== undefined) return formats
+  }
+  if (place !== undefined && place.includes('!@rules')) {
+    const rules = inputRuleObjects(book, { place, limit, after, previews, role })
+    if (rules !== undefined) return rules
+  }
   if (filterView !== undefined) {
     if (place === undefined || duplicates !== undefined || split !== undefined || find !== undefined)
       return refuse('invalid', 'Use a private view on a single range')
@@ -159,7 +176,7 @@ export function objectsOf(
         place: cellName(sheet, row, column),
         kind: collision ? 'collision' : 'field',
         text,
-        cell: withRangeAccess(book, spot, cellReply(book, spot, current), editingAs),
+        cell: said(withRangeAccess(book, spot, cellReply(book, spot, current), editingAs)),
         numberFormat: book.style(current?.style ?? 0).numberFormat,
       })
     }
@@ -226,7 +243,11 @@ export function objectsOf(
       cell = cellAt(at),
       inspected = withRangeAccess(book, at, inspectCell(book, at, cell), editingAs),
       evaluation =
-        place !== undefined && spot.whole === 'cells' && count === 1 && find === undefined
+        historyDisplay === undefined &&
+        place !== undefined &&
+        spot.whole === 'cells' &&
+        count === 1 &&
+        find === undefined
           ? expressionSteps(book, at)
           : undefined,
       reply = evaluation === undefined ? inspected : { ...inspected, evaluation }
@@ -239,7 +260,7 @@ export function objectsOf(
       kind: 'cell',
       id,
       place: cellName(sheet, row, column),
-      cell: reply,
+      cell: said(reply),
       numberFormat: book.style(cell?.style ?? 0).numberFormat,
     })
   }

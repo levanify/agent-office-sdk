@@ -1,0 +1,14 @@
+{
+  "id": "PD-13",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF service with local painter and isolated PostgreSQL",
+  "fixture": "Two-page PDF containing a blank page and a red rectangle",
+  "scope": "Record a single change for story text and page insertion, navigate to the artwork, race two authorized reversals and redo after restart. Verify exports and permissions.",
+  "build": "f8c4d7831a717a8ea9b86e3a381669a4a833c120",
+  "run": "Bun 1.5.0 isolated PDF comparisons 88befe44a435399e",
+  "expected": "57 matched",
+  "actual": "57 matched",
+  "path": "docs/coverage/evidence/pd-13-f8c4d783-observations.json",
+  "digest": "8301c2ac918be734b73944ac102f88351351637f88438b5451cf0c27557f3778"
+}

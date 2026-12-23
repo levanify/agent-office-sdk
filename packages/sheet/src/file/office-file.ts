@@ -3,8 +3,17 @@ import { readXls } from './read-xls.ts'
 import { readOds } from './read-ods.ts'
 import { scenarioProblem } from './scenarios.ts'
 import type { PictureCutter } from '@office/draw'
-import { fileFormats, refuse, type Refusal } from '@office/core'
-import { BrokenXml, bytesOfText, NotAnOfficeFile } from '@office/ooxml'
+import { delimitedBytes } from './csv-text.ts'
+import {
+  type DelimitedInput,
+  type DelimitedOutput,
+  delimitedInput,
+  delimitedOutput,
+  fileFormats,
+  refuse,
+  type Refusal,
+} from '@office/core'
+import { BrokenXml, NotAnOfficeFile } from '@office/ooxml'
 import { pivotsOn } from '../model/pivot-status.ts'
 import type { Scalar } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
@@ -37,12 +46,17 @@ export interface Left {
 export const officeEndings = fileFormats.spreadsheet.endings
 const beforeEnding = (name: string): string => name.replace(/\.[^.]+$/, '')
 
-export function arrive(bytes: Uint8Array, name: string): Arrived | Refusal {
+export function arrive(bytes: Uint8Array, name: string, settings?: DelimitedInput): Arrived | Refusal {
   const title = beforeEnding(name),
     isPlain = /\.(csv|tsv|txt)$/i.test(name)
   try {
+    if (settings !== undefined && (!isPlain || !delimitedInput.safeParse(settings).success))
+      return refuse('invalid', 'Choose delimited settings only for a text worksheet upload')
     if (isPlain)
-      return { snapshot: saveSnapshot(readCsv(bytes, title, /\.tsv$/i.test(name) ? '\t' : undefined)), notes: [] }
+      return {
+        snapshot: saveSnapshot(readCsv(bytes, title, /\.tsv$/i.test(name) ? '\t' : undefined, settings)),
+        notes: [],
+      }
     const { book, notes } = /\.xlsb$/i.test(name)
       ? readXlsb(bytes, title)
       : /\.xls$/i.test(name)
@@ -113,11 +127,15 @@ export function leaveAsCsv(
   book: WorkbookReader,
   sheet: SheetId,
   format: 'csv' | 'tsv' = 'csv',
-): Left | Refusal<'too_large'> {
+  settings?: DelimitedOutput,
+): Left | Refusal<'too_large' | 'invalid'> {
+  if (!['csv', 'tsv'].includes(format) || (settings !== undefined && !delimitedOutput.safeParse(settings).success))
+    return refuse('invalid', 'Choose CSV or TSV with a supported encoding and number locale')
+  const encoding = settings?.encoding ?? 'utf-8'
   try {
     return {
-      bytes: bytesOfText(`\uFEFF${writeCsv(book, sheet, format === 'tsv' ? '\t' : ',')}`),
-      type: format === 'tsv' ? 'text/tab-separated-values; charset=utf-8' : 'text/csv; charset=utf-8',
+      bytes: delimitedBytes(`\uFEFF${writeCsv(book, sheet, format === 'tsv' ? '\t' : ',', settings)}`, encoding),
+      type: (format === 'tsv' ? 'text/tab-separated-values' : 'text/csv') + '; charset=' + encoding,
       ending: format,
       notCurrent: listed(whatLeaves(book, 'numbers').notCurrent, sheet),
     }

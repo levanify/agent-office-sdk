@@ -1,0 +1,11 @@
+{
+  "id": "CMD-PDF-WATERMARK",
+  "kind": "red",
+  "build": "45d3c0afbe79d9ce469df43429f3254b3635536b",
+  "run": "Bun 1.5.0 isolated PDF watermark test-repeat",
+  "fixture": "packages/pdf/src/file/watermark.test.ts",
+  "expected": "Expected path: \"watermark\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path)\n\nExpected path: \"watermark\"\n\nUnable to find property",
+  "file": "packages/pdf/src/file/watermark.test.ts",
+  "title": "L09 keeps original PDF text selectable on rotated watermarked pages and removes only the chosen layer [cap:PD-27] [cap:CMD-PDF-WATERMARK]"
+}

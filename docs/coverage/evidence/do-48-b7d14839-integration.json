@@ -1,0 +1,14 @@
+{
+  "id": "DO-48",
+  "build": "b7d148399c1bbc55e06b7890249968365c675d9c",
+  "kind": "integration",
+  "fixture": "Two captioned PNGs in separate sections followed by a heading, viewer and another organization",
+  "run": "Bun 1.5.0 isolated DO-48 99dad94d1c3fd180",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Check page, sequence and dependent heading fields. Retry, move, rename, undo and reject stale, malformed or unauthorized changes.",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/do-48-b7d14839-observations.json",
+  "digest": "1bd44d69c69c7f7e1008f5a7801179f336c77f8fda3c9f62b87bfde8a5ca14ad"
+}

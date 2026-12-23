@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE",
+  "kind": "red",
+  "build": "f0de1105c0d41442805ab6d7b44193e507542d61",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Cite a publication twice and inspect the first paragraph and the nested controls in a DOCX copy.",
+  "expected": "\"citations\": [",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"citations\": [\n-     \"report\",\n-   ],\n+   \"id\": \"k_00000001\",\n+   \"kind\": \"paragraph\",\n+   \"place\": \"paragraph 1\",\n    \"text\": \"Sales rose. (A. Ng (ed.), 2025)\",\n  }\n\n- Expected  - 3\n+ Received  + 3\n",
+  "file": "packages/checks/src/engines/document-publications.test.ts",
+  "title": "W01 L05 carries canonical publication fields through paragraph inspection and independent DOCX controls [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]"
+}

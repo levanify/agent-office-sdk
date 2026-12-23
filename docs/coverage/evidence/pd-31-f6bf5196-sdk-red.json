@@ -1,0 +1,11 @@
+{
+  "id": "PD-31",
+  "kind": "red",
+  "build": "f6bf5196b74369ee815a468128fdb79058266f5e",
+  "run": "Bun 1.5.0 isolated JUnit PDF sdk",
+  "fixture": "L09 strikes through adjacent PDF text spans at their midlines without changing the original operators [cap:PD-31] [cap:CMD-PDF-STRIKE]",
+  "expected": "Received: undefined",
+  "actual": "AssertionError: expect(received).toBeDefined()\n\nReceived: undefined\n",
+  "file": "packages/pdf/src/file/text-markup.test.ts",
+  "title": "L09 strikes through adjacent PDF text spans at their midlines without changing the original operators [cap:PD-31] [cap:CMD-PDF-STRIKE]"
+}

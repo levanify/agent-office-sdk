@@ -6,8 +6,11 @@ import type { FormatGroup } from '../model/format-transfer.ts'
 import type { PlaceholderEdit } from '../model/design-placeholders.ts'
 import type { ThemeTokens } from '../model/theme-tokens.ts'
 import type { ModelViewEdit } from '../model/model-view-input.ts'
+import type { Clip } from '../model/media.ts'
+import type { PathInput } from '../model/motion-path.ts'
 import type { BuildInput } from '../model/builds.ts'
 import type { NavigationAction } from '../model/navigation.ts'
+import type { MorphMatch } from '../model/pair-shapes.ts'
 import type { SlideTiming } from '../model/transition.ts'
 import type { RawEdit } from '@office/core'
 import type { Mekko } from '@office/draw'
@@ -50,6 +53,7 @@ export const arrangeShapes = (
     readonly distribute?: 'across' | 'down'
     readonly to?: 'shapes' | 'slide'
     readonly order?: 'front' | 'forward' | 'backward' | 'back'
+    readonly read?: 'listed' | 'painted'
   },
 ): RawEdit => ({ edit: 'arrangeShapes', shapes, ...how })
 export const groupShapes = (shapes: readonly string[], group: boolean): RawEdit => ({
@@ -120,7 +124,12 @@ export const setSlideSize = (width: number, height: number, resizePolicy: 'fit' 
 })
 export const setSlide = (
   slide: string,
-  to: SlideTiming & { readonly layout?: string; readonly hidden?: boolean; readonly section?: string | null },
+  to: SlideTiming & {
+    readonly matches?: readonly MorphMatch[]
+    readonly layout?: string
+    readonly hidden?: boolean
+    readonly section?: string | null
+  },
 ): RawEdit => ({ edit: 'setSlide', slide, ...to })
 export const setSection = (
   slides: readonly string[],
@@ -254,10 +263,22 @@ export const replaceText = (
     readonly wholeWords: boolean
   },
 ): RawEdit => ({ edit: 'replaceText', find, replacement, ...how })
-export const setBuilds = (slide: string, builds: readonly BuildInput[]): RawEdit => ({
+export const setMedia = (
+  at: string,
+  options: Partial<Omit<Clip, 'kind' | 'format' | 'durationMs'>> & {
+    readonly upload?: string
+    readonly poster?: string
+    readonly name?: string
+    readonly position?: Box
+  },
+): RawEdit => ({ edit: 'setMedia', at, ...options })
+export const setBuilds = (
+  slide: string,
+  motion: { readonly builds: readonly BuildInput[] } | { readonly paths: readonly PathInput[] },
+): RawEdit => ({
   edit: 'setBuilds',
   slide,
-  builds,
+  ...motion,
 })
 export const setNavigation = (at: string, trigger: 'click' | 'hover', action: NavigationAction | null): RawEdit => ({
   edit: 'setNavigation',

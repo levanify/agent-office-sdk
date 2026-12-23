@@ -15,6 +15,7 @@ export class WorkedOut {
   readonly #workshop: Workshop
   readonly #results: Results = {
     begin: new Map(),
+    pdfFiles: new Map(),
     save: new Map(),
     send: new Map(),
     read: new Map(),

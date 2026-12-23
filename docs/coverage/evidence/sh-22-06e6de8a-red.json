@@ -1,0 +1,11 @@
+{
+  "id": "SH-22",
+  "kind": "red",
+  "build": "06e6de8a017960500c2f6915e29156dbc42d9a69",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/views/first.xml ./packages/checks/src/server/saved-sheet-views.test.ts",
+  "fixture": "Inspect the private filter list on a shared Orders table as a second editor, then separate two views named Mine across restart and a sheet rename.",
+  "expected": "\"action\": \"spreadsheet.filterView\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"screen\": {\n-     \"action\": \"spreadsheet.filterView\",\n-     \"canRedo\": false,\n-     \"canUndo\": false,\n-     \"revision\": 2,\n-     \"views\": [],\n-   },\n-   \"sequence\": 1,\n-   \"status\": \"active\",\n+ Refused {\n+   \"message\": \"command: Invalid input\",\n+   \"old\": [],\n+   \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 10\n+ Received  + 5\n",
+  "file": "packages/checks/src/server/saved-sheet-views.test.ts",
+  "title": "S13 restores separate account filters on one table after restart and follows sheet renames [cap:SH-22]"
+}

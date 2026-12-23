@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import { defineEdit, isRefusal, refuse } from '@office/core'
 import { element } from '@office/ooxml'
-import { buildTree, buildsOn } from '../../model/builds.ts'
+import { PathInput, resolvePaths } from '../../model/motion-path.ts'
+import { buildTree, timelineOn } from '../../model/builds.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { keptXml } from '../../model/parts.ts'
 import { numberOfShape } from '../../model/shape-tree.ts'
@@ -19,17 +20,29 @@ export const setBuilds = defineEdit<DeckReader, Deck>()({
   name: 'setBuilds',
   role: 'editor',
   refuses: ['deleted', 'unsupported'],
-  says: 'Set ordered slide builds. Fade in, pulse or fade out. [] clears. Inspect a shape at a time with /at 250 ms',
-  input: z.strictObject({ slide: At, builds: z.array(step).max(256) }),
+  says: 'Set builds or click paths. [] clears that list. Inspect a shape with /at 250 ms.',
+  input: z.strictObject({
+    slide: At,
+    builds: z.array(step).max(256).optional(),
+    paths: z
+      .array(PathInput)
+      .max(256)
+      .optional()
+      .describe('Straight segments from the original position. x and y are fractions of slide width and height.'),
+  }),
   resolve: (deck, input) => {
     const slide = slideAt(deck, input.slide)
     if (isRefusal(slide)) return slide
     const tree = deck.tree(slide.path)
     if (tree === undefined) return refuse('deleted', 'That slide has gone')
-    if (buildsOn(tree) === undefined)
-      return refuse('unsupported', 'This slide has imported motion that must be preserved')
+    const timeline = timelineOn(tree)
+    if (timeline === undefined) return refuse('unsupported', 'This slide has imported motion that must be preserved')
+    if (input.builds === undefined && input.paths === undefined)
+      return refuse('invalid', 'Provide builds, paths or both')
+    const paths = input.paths === undefined ? timeline.paths : resolvePaths(deck, slide, input.paths)
+    if (isRefusal(paths)) return paths
     const targets = []
-    for (const build of input.builds) {
+    for (const build of input.builds ?? []) {
       const place = shapeAtAddress(deck, build.at)
       if (isRefusal(place)) return place
       if (place.slide.id !== slide.id || place.found.cell !== undefined || place.found.mark !== undefined)
@@ -45,7 +58,11 @@ export const setBuilds = defineEdit<DeckReader, Deck>()({
         kind: 'slidePiece',
         piece: 'timing',
         slide: slide.id,
-        xml: keptXml(element('piece', {}, [buildTree(targets)])),
+        xml: keptXml(
+          element('piece', {}, [
+            buildTree(input.builds === undefined ? timeline.steps : targets, paths, timeline.media),
+          ]),
+        ),
       },
     ])
   },

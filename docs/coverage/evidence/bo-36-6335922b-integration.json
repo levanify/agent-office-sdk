@@ -1,0 +1,14 @@
+{
+  "id": "BO-36",
+  "kind": "integration",
+  "build": "6335922b8b903005cc3582a33769f7eec5cf2a74",
+  "run": "Bun 1.5.0 focused tests 34802eaef19265a4",
+  "fixture": "A main Board and two independently shared Boards with one selected root per room",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Compare room discovery, assignment and authority, join, save, stale versions, invalid targets, undo, redo, switching, leaving, closure and retries.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "90 matched",
+  "actual": "90 matched",
+  "path": "docs/coverage/evidence/bo-36-6335922b-observations.json",
+  "digest": "22abf8074f175d3bff891d31fd43909800c4e225d88d716dc2769108552b0c26"
+}

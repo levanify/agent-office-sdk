@@ -5,21 +5,22 @@ import { Link, type HasMargin } from '../model/margin.ts'
 import { ChartStep } from './chart-step.ts'
 import { canFollow, updatedChart } from './linked-charts.ts'
 import { calledOther, isAnother, isMissing, newestOf } from './following.ts'
-import { linkFrom } from './linking.ts'
+import { LinkedNumber, linkFrom } from './linking.ts'
 import { At, linksAt } from './margin-asks.ts'
 
 export const UpdateInput = z.strictObject({
   links: z
     .union([z.literal('all'), z.array(At).min(1).max(500)])
-    .describe(
-      'Places or IDs of links, or all. With all, those whose source is gone, is called something else now or is not yours to open stay as they are',
-    ),
-  oldIsFine: z
-    .boolean()
+    .describe('Link places, IDs or all. All skips missing, renamed or inaccessible sources.'),
+  oldIsFine: z.boolean().optional().describe('Only with human approval of stale, possibly stale or relabelled values.'),
+})
+export const ReviewedUpdateInput = UpdateInput.extend({
+  sourceRevisions: z
+    .array(z.strictObject({ artifact: LinkedNumber.shape.artifact, revision: z.int().nonnegative() }))
+    .min(1)
+    .max(500)
     .optional()
-    .describe(
-      'Say true only when a person agreed to take numbers that are out of date, may be old, or stand beside other labels than before',
-    ),
+    .describe('Named links only. List each source once. Any revision mismatch cancels all updates.'),
 })
 export const UpdatedLinks = record({ links: listOf(Link), charts: listOf(ChartStep).optional() })
 export type UpdatedLinks = z.infer<typeof UpdatedLinks>
@@ -94,12 +95,9 @@ function selectedLinks(file: HasMargin, links: z.infer<typeof UpdateInput>['link
   }
   return [...selected.values()]
 }
-type Refresh = z.infer<typeof UpdateInput> & {
-  readonly sourceRevisions?: readonly { readonly artifact: string; readonly revision: number }[] | undefined
-}
 export function updatedLinks(
   file: HasMargin,
-  { links, oldIsFine, sourceRevisions }: Refresh,
+  { links, oldIsFine, sourceRevisions }: z.infer<typeof ReviewedUpdateInput>,
   context: Context,
   charted?: HasCharts,
 ): UpdatedLinks | Stopped {

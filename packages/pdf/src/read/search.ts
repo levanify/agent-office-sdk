@@ -1,3 +1,4 @@
+import { labels, letterWidth } from '../model/page-furniture.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { quad, type Quad, type Glyph } from '../model/glyph.ts'
 import { z } from 'zod'
@@ -68,10 +69,26 @@ export function search(
     if (remaining < 0) return unsupported()
     const lines = letters(sheet, resolve, latin(stream), glyphs)
     if (isRefusal(lines)) return lines
+    for (const { text, x, y } of labels(sheet)) {
+      glyphs -= text.length
+      if (glyphs < 0) return unsupported()
+      const plain = fold(text)
+      for (let at = plain.indexOf(needle); at !== -1; at = plain.indexOf(needle, at + 1)) {
+        positions -= needle.length
+        if (output.length >= 10000 || positions < 0) return refuse('unsupported', 'Narrow the query or page range')
+        const quads = Array.from(needle, (_, i): Quad => {
+          const left = x + (at + i) * letterWidth,
+            right = left + letterWidth
+          return [left, y - 7.2, right, y - 7.2, right, y + 1.8, left, y + 1.8]
+        })
+        output.push({ page, id: sheet.id, text: text.slice(at, at + needle.length), quads })
+      }
+    }
     const matrix = transform(sheet, 1, 0, 0)
     for (const line of logicalLines(stories.get(pageId(sheet.id)), lines)) {
       const text = fold(line.text)
       glyphs -= text.length
+      if (glyphs < 0) return unsupported()
       for (let at = text.indexOf(needle); at !== -1; at = text.indexOf(needle, at + 1)) {
         const end = at + needle.length
         const selected = line.glyphs.slice(at, end)

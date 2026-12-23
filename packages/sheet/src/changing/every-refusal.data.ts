@@ -303,6 +303,27 @@ export const everyRefusal: readonly RefusalCases[] = [
     cases: { invalid: { input: { at: 'Revenue!A2', from: 0, to: 26, font: { bold: true } } } },
   },
   {
+    edit: 'recordOperations',
+    proves: 'S07',
+    cases: {
+      invalid: {
+        input: {
+          action: 'replay',
+          steps: [{ edit: 'setStyle', range: 'A1:B2', font: { bold: true } }],
+          parameters: { target: 'Revenue!XFD1048576' },
+        },
+      },
+      not_allowed: {
+        input: {
+          action: 'replay',
+          steps: [{ edit: 'setStyle', range: 'A1', font: { bold: true } }],
+          parameters: { target: 'Revenue!B3' },
+        },
+        first: { edit: 'protectSheet', sheet: 'Revenue', on: true },
+      },
+    },
+  },
+  {
     edit: 'setStyle',
     proves: 'S07',
     cases: {

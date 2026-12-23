@@ -1,3 +1,5 @@
+import { PaintOrder } from './picture-crop.tsx'
+import { ImageBounds } from './image-placement.tsx'
 import type { FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
@@ -7,6 +9,14 @@ import type { PdfDocument } from '../model/pdf-document.ts'
 
 const position = z.object({
   id: z.string(),
+  clip: z
+    .object({
+      x: z.number().min(0).lt(1),
+      y: z.number().min(0).lt(1),
+      width: z.number().positive().max(1),
+      height: z.number().positive().max(1),
+    })
+    .optional(),
   angle: z.number(),
   matrix: z.tuple([z.number(), z.number(), z.number(), z.number(), z.number(), z.number()]),
 })
@@ -24,7 +34,11 @@ const details = z.object({
 })
 export async function placements(host: FileHost<PdfDocument>, place: string, revision: number) {
   const { id, role } = host.view()
-  if ((role !== 'editor' && role !== 'owner') || !host.canDo?.('imageRotation')) return undefined
+  if (
+    (role !== 'editor' && role !== 'owner') ||
+    !['imageRotation', 'setImageBounds', 'imageCrop', 'imageOrder'].some((name) => host.canDo?.(name))
+  )
+    return undefined
   const page = await host.ask('fetch', { id, place, what: 'object' }, details)
   const pdf = page.objects[0]?.pdf
   if (page.revision !== revision || pdf === undefined)
@@ -33,6 +47,7 @@ export async function placements(host: FileHost<PdfDocument>, place: string, rev
 }
 
 interface Props {
+  readonly page: number
   readonly host: FileHost<PdfDocument>
   readonly images: readonly ImagePosition[]
   readonly revision: number
@@ -90,7 +105,7 @@ function Angle({
   )
 }
 
-export function ImageControls({ host, images, revision, selected, select }: Props): ReactNode {
+export function ImageControls({ host, images, revision, selected, select, page }: Props): ReactNode {
   const image = images.find((item) => item.id === selected)
   return (
     <nav aria-label="Picture editing">
@@ -102,7 +117,21 @@ export function ImageControls({ host, images, revision, selected, select }: Prop
           </option>
         ))}
       </select>
-      {image === undefined ? null : <Angle key={image.id} image={image} host={host} revision={revision} />}
+      {image === undefined || !host.canDo?.('imageRotation') ? null : (
+        <Angle key={image.id} image={image} host={host} revision={revision} />
+      )}
+      {image === undefined || (!host.canDo?.('setImageBounds') && !host.canDo?.('imageCrop')) ? null : (
+        <ImageBounds key={image.id + ':' + revision} host={host} selected={image.id} revision={revision} page={page} />
+      )}
+      {image === undefined || images.length < 2 || !host.canDo?.('imageOrder') ? null : (
+        <PaintOrder
+          key={image.id + ':' + revision}
+          host={host}
+          selected={image.id}
+          revision={revision}
+          ids={images.map((item) => item.id)}
+        />
+      )}
     </nav>
   )
 }

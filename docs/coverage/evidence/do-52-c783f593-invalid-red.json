@@ -1,0 +1,11 @@
+{
+  "id": "DO-52",
+  "kind": "red",
+  "build": "c783f593353d79a02fe63e33ac19db4311536ead",
+  "run": "Bun 1.5.0 isolated JUnit do52-choices-red",
+  "fixture": "Add a three-option status dropdown to a two-paragraph document",
+  "expected": "Expected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/doc/src/layout/word-choices.test.ts:96:48",
+  "file": "packages/doc/src/layout/word-choices.test.ts",
+  "title": "W01 rejects invalid choices atomically and keeps the option list out of viewer snapshots and historical reads [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "SH-21",
+  "kind": "red",
+  "build": "37f255e3522a6860f8fa9e4b407df5da38b12096",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/order/masks.xml ./packages/checks/src/engines/visible-masks.test.ts",
+  "fixture": "Compare row keys selected by color and number under one conditional rule.",
+  "expected": "-   \"w_1/r_4:r_4/*\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- [\n-   \"w_1/r_4:r_4/*\",\n-   \"w_1/r_5:r_5/*\",\n-   \"w_1/r_6:r_6/*\",\n- ]\n+ []\n\n- Expected  - 5\n+ Received  + 1\n",
+  "file": "packages/checks/src/engines/visible-masks.test.ts",
+  "title": "S13 filters on rendered font and fill and observes identical row IDs in a personal view [cap:SH-21] [cap:CMD-SPREADSHEET-SET-FILTER]"
+}

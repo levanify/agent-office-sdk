@@ -1,3 +1,4 @@
+import type { DelimitedInput } from '@office/core'
 import { useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { Press, type MenuItem } from '@office/draw/editor'
 import { isFile, kindOfName, type Entry, type Outcome } from '../connection/library.ts'
@@ -43,7 +44,7 @@ export function FolderInside({ path }: { readonly path: readonly Entry[] }): Rea
     })
   const creation = useStore(library.creation)
   if (space === undefined || here === undefined) return null
-  const take = (files: readonly File[]): void => {
+  const take = (files: readonly File[], settings?: DelimitedInput): void => {
     const good = files.filter(
       (file) => kindOfName(file.name, creation.state === 'ready' ? creation.value : []) !== undefined,
     )
@@ -51,7 +52,7 @@ export function FolderInside({ path }: { readonly path: readonly Entry[] }): Rea
       say(
         `${files.length - good.length} of ${files.length} files are not supported in this workspace, so they were left out`,
       )
-    if (good.length > 0) uploads.send(good, here.id)
+    if (good.length > 0) uploads.send(good, here.id, settings)
   }
   const open = (entry: Entry): void => {
     if (isFile(entry.kind)) office.open(entry.id)

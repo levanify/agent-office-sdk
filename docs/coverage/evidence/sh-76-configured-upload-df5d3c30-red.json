@@ -1,0 +1,11 @@
+{
+  "id": "SH-76",
+  "kind": "red",
+  "build": "df5d3c30f16e259708df8fed98ea9be98effd04b",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Import a CSV with tab fields and a dot grouping mark into the shared workspace.",
+  "expected": "Expected: \"done\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"done\"\nReceived: \"invalid\"\n",
+  "file": "packages/checks/src/server/worksheet-text-service.test.ts",
+  "title": "T14 creates a workbook from a tab upload using the supplied decimal convention and literal identifiers [cap:SH-76]"
+}

@@ -1,3 +1,15 @@
+import { reviewDraft, reviewEdits, reviewCommands } from './review-draft.ts'
+import type { Reviews, ReviewState } from '../model/annotation-review.ts'
+import { drawingCommands, drawingDraft, drawingEdits } from './drawing-draft.ts'
+import type { DrawingState, Figures } from '../model/page-drawing.ts'
+import { highlight } from '../edits/markup/highlight.ts'
+import { underline } from '../edits/markup/underline.ts'
+import { strike } from '../edits/markup/strike.ts'
+import type { Marks, MarkupState } from '../model/markup.ts'
+import { markDraft, markCommands } from './markup-draft.ts'
+import { imageCrop } from '../edits/images/image-crop.ts'
+import { imageOrder } from '../edits/images/image-order.ts'
+import { imageCommands } from './image-commands.ts'
 import { regionDraft, regionCommand } from './region-draft.ts'
 import { setPdfLink } from '../edits/links/set-pdf-link.ts'
 import type { RegionState, RegionData } from '../model/link-regions.ts'
@@ -6,9 +18,9 @@ import { InsertPage } from '../model/page-insertion.ts'
 import { insertedPages, numberedRuns, type PlannedPages } from './inserted-pages.ts'
 import type { Edition } from './pdf-draft.ts'
 import { navigationBatch, type NavigationBatch } from './navigation-batch.ts'
-import { atLeast, ChangeId, isRefusal, refuse } from '@office/core'
-import type { Context, Refusal, Role, Undo, Prepared } from '@office/core'
 import type { HistoryStep, PdfChange } from '../model/history.ts'
+import { ChangeId, isRefusal, refuse } from '@office/core'
+import type { Context, Refusal, Undo, Prepared } from '@office/core'
 import { replaceText } from '../edits/text/replace-text.ts'
 import { Batch, ReplacePlan, ReplaceQuery, selectHits } from '../model/replacement.ts'
 import { editText } from '../edits/text/edit-text.ts'
@@ -27,18 +39,15 @@ import { setTextBox } from '../edits/text/set-text-box.ts'
 import { sameStory, textBoxes, type StoryState, type TextWriter } from '../model/text-box.ts'
 import type { PageData } from './placed-images.ts'
 import { imageRotation } from '../edits/images/image-rotation.ts'
-import { ImageRotation, ImageTurn, rotations, type RotationState } from '../model/image-turn.ts'
+import { rotations, type RotationState } from '../model/image-turn.ts'
 import { insertImage } from '../edits/images/insert-image.ts'
 import { setImageBounds } from '../edits/images/set-image-bounds.ts'
 import {
-  ImageChange,
-  ImageMove,
-  InsertImage,
-  sameBounds,
-  sameImage,
-  SetImageBounds,
+  samePictures,
   visibleImages,
-  type ImageWriter,
+  type ImageReader,
+  type PlacementState,
+  pictureEdits,
 } from '../model/placed-image.ts'
 import { setLayer } from '../edits/layers/set-layer.ts'
 import { LayerUpdate, matches, SetLayer, updated, type Layer, type LayerState } from '../model/layers.ts'
@@ -55,11 +64,14 @@ import type { Sheet } from './page-tree.ts'
 import { baseObjects, savePdf } from './save-pdf.ts'
 
 type Writer = { readonly pageOrder: PlannedPages } & RotationState &
-  ImageWriter &
+  MarkupState &
+  ReviewState &
+  DrawingState &
+  ImageReader &
+  PlacementState &
   RunWriter &
   RunState &
-  TextWriter &
-  StoryState &
+  TextWriter & { readonly supports: NonNullable<NonNullable<StoryState['managed']>['supports']> } & StoryState &
   LayerState &
   RegionState &
   LinkWriter &
@@ -73,12 +85,10 @@ export function draft(
   pages: readonly Sheet[],
   annotations: RegionData,
   groups: Groups,
-  text: PageData,
-  role: Role,
+  text: PageData & { readonly marks: Marks; readonly figures: Figures; readonly reviews: Reviews },
   context: Context,
   available: number,
 ): Edition | Refusal {
-  if (!atLeast(role, setBookmarks.role)) return refuse('not_allowed', 'Editing this PDF requires editor access')
   if (groups.size > 0) {
     const failure = checkLayerContent(pages, file.resolve)
     if (failure !== undefined) return failure
@@ -93,7 +103,7 @@ export function draft(
     pageOrder = links.order,
     { targets, slots } = text,
     stories = new Map(text.stories),
-    images = new Map(text.images)
+    { images, apply: changePlacement } = pictureEdits(text.images)
   const initial = Outline.parse(
     data.entries.map(({ title, page, depth }) => ({ title, depth, target: targets[page - 1] })),
   )
@@ -104,13 +114,21 @@ export function draft(
     latestLayer: string | undefined
   const numbers = () => new Map(pageOrder.targets.map((id, i) => [id, i + 1]))
   let layers: readonly Layer[] = [...groups.values()]
+  const art = drawingDraft(text.figures, pages, () => pageOrder.targets)
+  const marks = markDraft(text.marks, pages, file, () => pageOrder.targets, text.stories, stories, changes, runs)
+  const review = reviewDraft(text.reviews, pages, marks.marking, art.drawings)
   const state: Writer = {
+    review: review.review,
+    marking: marks.marking,
+    drawings: art.drawings,
+    supportsRuns: marks.supportsRuns,
     get imported() {
       return state
     },
     get managed() {
       return state
     },
+    supports: marks.supports,
     layerSettings: {
       get layers() {
         return layers
@@ -137,14 +155,14 @@ export function draft(
     images,
     rotations: rotations(images, text, (item) => images.set(item.id, item)),
     hasImages: (target) => [...images.values()].some((image) => image.target === target),
-    changeImage: ({ image, after }) => {
-      if (after) images.set(image.id, image)
-      else images.delete(image.id)
-    },
-    moveImage: ({ id, after }) => {
-      const image = images.get(id)
-      if (image === undefined) throw new Error('Missing checked PDF placement')
-      images.set(id, { ...image, box: after })
+    get placements() {
+      return {
+        images,
+        slots,
+        stories,
+        targets: state.targets,
+        apply: changePlacement,
+      }
     },
     rewrite: (updates) => {
       for (const { runId, after } of updates) {
@@ -193,6 +211,13 @@ export function draft(
       editText,
       replaceText,
       insertPage,
+      imageCrop,
+      imageOrder,
+      ...reviewEdits,
+      ...drawingEdits,
+      highlight,
+      underline,
+      strike,
       imageRotation,
       insertImage,
       setImageBounds,
@@ -239,33 +264,10 @@ export function draft(
       return result
     },
     images: () => visibleImages(state),
-    imageRotation: (request) => {
-      const parsed = ImageRotation.safeParse(request)
-      if (!parsed.success) return refuse('invalid', 'Choose an image, angle, center and revision')
-      const { revision: base, ...change } = parsed.data
-      const ready = imageRotation.prepare(state, change, context)
-      if (isRefusal(ready)) return ready
-      const { before, after } = ImageTurn.parse(ready.recorded)
-      return apply(ready, base, before === after)
-    },
-    insertImage: (request) => {
-      const parsed = InsertImage.safeParse(request)
-      if (!parsed.success) return refuse('invalid', 'Choose a placement ID, page, uploaded image, box and revision')
-      const { revision: base, ...change } = parsed.data
-      const ready = insertImage.prepare(state, change, context)
-      if (isRefusal(ready)) return ready
-      const { before, after } = ImageChange.parse(ready.recorded)
-      return apply(ready, base, before === after)
-    },
-    setImageBounds: (request) => {
-      const parsed = SetImageBounds.safeParse(request)
-      if (!parsed.success) return refuse('invalid', 'Choose an image ID, new box and revision')
-      const { revision: base, ...change } = parsed.data
-      const ready = setImageBounds.prepare(state, change, context)
-      if (isRefusal(ready)) return ready
-      const { before, after } = ImageMove.parse(ready.recorded)
-      return apply(ready, base, sameBounds(before, after))
-    },
+    ...reviewCommands(state, context, () => revision, apply),
+    ...drawingCommands(state, context, () => revision, apply),
+    ...markCommands(state, context, () => revision, apply),
+    ...imageCommands(state, context, apply),
     history: () => ({ revision, undo: past.at(-1)?.summary ?? null, redo: future.at(-1)?.summary ?? null }),
     previewReplace: (request) => {
       const parsed = ReplaceQuery.safeParse(request)
@@ -353,18 +355,15 @@ export function draft(
       const unchanged =
         stories.size === text.stories.size &&
         [...stories].every(([id, story]) => sameStory(story, text.stories.get(id) ?? null))
-      const samePictures =
-        images.size === text.images.size &&
-        [...images].every(([id, image]) => {
-          const old = text.images.get(id)
-          return old !== undefined && sameImage(old, image)
-        })
       if (
         pageOrder.changes.length === 0 &&
-        samePictures &&
+        samePictures(images, text.images) &&
         unchanged &&
         original &&
         same(initial, outline) &&
+        marks.unchanged() &&
+        review.unchanged() &&
+        art.unchanged() &&
         links.unchanged() &&
         changes.size === 0
       )
@@ -372,9 +371,8 @@ export function draft(
       const streams = replaceStreams(bodies, runs, changes)
       const ordered = insertedPages(file, pages, streams, pageOrder.changes, links.reserved())
       if (isRefusal(ordered)) return ordered
-      return links.save(
-        savePdf(file, pages, ordered.bodies, bookmarks(), [], groups, layers, text, state, ordered.ordered),
-      )
+      const saved = savePdf(file, pages, ordered.bodies, bookmarks(), [], groups, layers, text, state, ordered.ordered)
+      return review.save(art.save(marks.save(links.save(saved))))
     },
   }
 }

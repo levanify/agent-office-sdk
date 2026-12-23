@@ -6,6 +6,7 @@ import type { TaskName } from '../artifacts/workbench.ts'
 
 const tasks: Readonly<Record<TaskName, true>> = {
   begin: true,
+  pdfFiles: true,
   save: true,
   send: true,
   read: true,

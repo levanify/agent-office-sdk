@@ -1,0 +1,14 @@
+{
+  "id": "PD-36",
+  "kind": "integration",
+  "build": "9ac5c57779221e0c3e15c5114cbe199839645b57",
+  "run": "Bun 1.5.0 isolated fill 9ac5c5777922",
+  "fixture": "Two pages with one repeated text answer, a choice and a read-only control",
+  "path": "docs/coverage/evidence/pd-36-9ac5c577-observations.json",
+  "digest": "e0594d0cd136752b0af821266d6ebd264d32ecb0e5f1056daca2093b9067ee9a",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in PDF provider",
+  "scope": "Compare command discovery, permissions, tenant isolation, widget enumeration, read-only and mixed rollback, repeated appearances, choice and revision comparison, stale writes, retry, undo, redo and SDK reopen.",
+  "expected": "66 matched",
+  "actual": "66 matched"
+}

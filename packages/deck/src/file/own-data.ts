@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { isRefusal, refuse, type Refusal, type UserText } from '@office/core'
-import { element, elementsOf, textOf, type Element } from '@office/ooxml'
+import { floorKey } from '../model/font-floor.ts'
+import { at, numberAt, element, elementsOf, textOf, type Element } from '@office/ooxml'
 import { StoredMargin, type MarginReader } from '@office/draw'
 import type { DeckReader } from '../model/deck.ts'
 import { seedOf } from '../model/ids.ts'
@@ -21,6 +22,7 @@ const Own = z.object({
         number: z.string(),
         id: z.string(),
         shapes: Pairs,
+        floors: z.array(z.tuple([z.string(), z.number().min(1).max(4000)])).default([]),
         tables: z
           .array(
             z.object({
@@ -44,6 +46,7 @@ export interface OwnData {
     {
       readonly id: string
       readonly shapes: ReadonlyMap<string, readonly string[]>
+      readonly floors: ReadonlyMap<string, number>
       readonly tables: ReadonlyMap<string, KnownTable>
     }
   >
@@ -86,6 +89,7 @@ function read(text: string): Pick<OwnData, 'folded' | 'slides' | 'margin'> | Ref
           {
             id: s.id,
             shapes: together(s.shapes),
+            floors: new Map(s.floors),
             tables: new Map(s.tables.map((t) => [t.shape, { rows: t.rows, columns: t.columns }])),
           },
         ]),
@@ -127,6 +131,10 @@ export function ownText(deck: DeckReader, numberOf: (slide: string) => number): 
         : everyShape(tree)
             .filter((s) => wrong.has(numberOfShape(s.element)))
             .map((s): readonly [string, string] => [numberOfShape(s.element), s.id])
+    const floors = everyShape(tree).flatMap((s) => {
+      const minimum = numberAt(at(s.element, 'p:txBody', 'a:bodyPr', 'a:normAutofit'), floorKey)
+      return minimum === undefined ? [] : [[s.id, minimum]]
+    })
     const tables =
       part?.content.kind !== 'tree'
         ? []
@@ -140,9 +148,17 @@ export function ownText(deck: DeckReader, numberOf: (slide: string) => number): 
               ? []
               : [{ shape: numberOfShape(s.element), rows, columns }]
           })
-    return shapes.length === 0 && tables.length === 0 && slide.id === `p_${number}`
+    return floors.length === 0 && shapes.length === 0 && tables.length === 0 && slide.id === `p_${number}`
       ? []
-      : [{ number: String(number), id: slide.id, shapes, ...(tables.length === 0 ? {} : { tables }) }]
+      : [
+          {
+            number: String(number),
+            id: slide.id,
+            shapes,
+            ...(floors.length === 0 ? {} : { floors }),
+            ...(tables.length === 0 ? {} : { tables }),
+          },
+        ]
   })
   const here = (entry: { readonly at: UserText }): boolean => deck.addressOf(entry.at) !== undefined,
     all = sortedMargin(deck.margin)

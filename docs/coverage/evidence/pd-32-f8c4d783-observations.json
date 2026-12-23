@@ -1,0 +1,3321 @@
+{
+  "id": "PD-32",
+  "kind": "integration",
+  "build": "f8c4d7831a717a8ea9b86e3a381669a4a833c120",
+  "run": "Bun 1.5.0 isolated PDF comparisons 88befe44a435399e",
+  "fixture": "A cropped 90 degree page with user unit two and a second page",
+  "rows": [
+    {
+      "operation": "annotation discovery ink",
+      "surface": "sdk",
+      "expected": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "annotation discovery stamp",
+      "surface": "sdk",
+      "expected": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "guidance",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "no previous annotations",
+      "surface": "sdk",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "other tenant",
+      "surface": "sdk",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "viewer ink",
+      "surface": "sdk",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "viewer stamp",
+      "surface": "sdk",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "outside page",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "pressure",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "width",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "date",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "not a signature",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "different revision",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "no page",
+      "surface": "sdk",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "no drawing",
+      "surface": "sdk",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "rollback",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "atomic refusal",
+      "surface": "sdk",
+      "expected": [
+        0,
+        []
+      ],
+      "actual": [
+        0,
+        []
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "retry ink",
+      "surface": "sdk",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "summary ink",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "viewer ink geometry",
+      "surface": "sdk",
+      "expected": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "stale ink",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "retry stamp",
+      "surface": "sdk",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "summary stamp",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "viewer stamp geometry",
+      "surface": "sdk",
+      "expected": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "stale stamp",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "cursor",
+      "surface": "sdk",
+      "expected": [
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "separate comparison",
+      "surface": "sdk",
+      "expected": [
+        "ink",
+        "stamp"
+      ],
+      "actual": [
+        "ink",
+        "stamp"
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "restart",
+      "surface": "sdk",
+      "expected": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "appearance streams",
+      "surface": "sdk",
+      "expected": [
+        true,
+        true,
+        true,
+        2,
+        true
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "reopen",
+      "surface": "sdk",
+      "expected": [
+        {
+          "id": "a_1",
+          "page": 1,
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "id": "a_2",
+          "page": 1,
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "actual": [
+        {
+          "id": "a_1",
+          "page": 1,
+          "kind": "ink",
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          },
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ]
+        },
+        {
+          "id": "a_2",
+          "page": 1,
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          },
+          "verified": false
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "revised ink",
+      "surface": "sdk",
+      "expected": {
+        "kind": "ink",
+        "paths": [
+          [
+            {
+              "x": 10,
+              "y": 20,
+              "pressure": 0
+            },
+            {
+              "x": 20,
+              "y": 40,
+              "pressure": 0.5
+            },
+            {
+              "x": 30,
+              "y": 26,
+              "pressure": 1
+            }
+          ]
+        ],
+        "stroke": {
+          "color": "#1647B4",
+          "width": 2
+        }
+      },
+      "actual": {
+        "kind": "ink",
+        "paths": [
+          [
+            {
+              "x": 10,
+              "y": 20,
+              "pressure": 0
+            },
+            {
+              "x": 20,
+              "y": 40,
+              "pressure": 0.5
+            },
+            {
+              "x": 30,
+              "y": 26,
+              "pressure": 1
+            }
+          ]
+        ],
+        "stroke": {
+          "color": "#1647B4",
+          "width": 2
+        }
+      },
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "restore ink",
+      "surface": "sdk",
+      "expected": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "revised stamp",
+      "surface": "sdk",
+      "expected": {
+        "kind": "stamp",
+        "template": "DRAFT",
+        "date": "2024-02-29",
+        "verified": false,
+        "box": {
+          "x": 10,
+          "y": 80,
+          "width": 72,
+          "height": 30
+        }
+      },
+      "actual": {
+        "kind": "stamp",
+        "template": "DRAFT",
+        "date": "2024-02-29",
+        "verified": false,
+        "box": {
+          "x": 10,
+          "y": 80,
+          "width": 72,
+          "height": 30
+        }
+      },
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "restore stamp",
+      "surface": "sdk",
+      "expected": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "undo 1",
+      "surface": "sdk",
+      "expected": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "redo 1",
+      "surface": "sdk",
+      "expected": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "undo 0",
+      "surface": "sdk",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "redo 0",
+      "surface": "sdk",
+      "expected": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "original",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 draws and revises pressure ink and dated stamps through the installed client [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "annotation discovery ink",
+      "surface": "http",
+      "expected": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "annotation discovery stamp",
+      "surface": "http",
+      "expected": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "guidance",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "no previous annotations",
+      "surface": "http",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "other tenant",
+      "surface": "http",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "viewer ink",
+      "surface": "http",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "viewer stamp",
+      "surface": "http",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "outside page",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "pressure",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "width",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "date",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "not a signature",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "different revision",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "no page",
+      "surface": "http",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "no drawing",
+      "surface": "http",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "rollback",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "atomic refusal",
+      "surface": "http",
+      "expected": [
+        0,
+        []
+      ],
+      "actual": [
+        0,
+        []
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "retry ink",
+      "surface": "http",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "summary ink",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "viewer ink geometry",
+      "surface": "http",
+      "expected": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "stale ink",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "retry stamp",
+      "surface": "http",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "summary stamp",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "viewer stamp geometry",
+      "surface": "http",
+      "expected": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "stale stamp",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "cursor",
+      "surface": "http",
+      "expected": [
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "separate comparison",
+      "surface": "http",
+      "expected": [
+        "ink",
+        "stamp"
+      ],
+      "actual": [
+        "ink",
+        "stamp"
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "restart",
+      "surface": "http",
+      "expected": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "appearance streams",
+      "surface": "http",
+      "expected": [
+        true,
+        true,
+        true,
+        2,
+        true
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "reopen",
+      "surface": "http",
+      "expected": [
+        {
+          "id": "a_1",
+          "page": 1,
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "id": "a_2",
+          "page": 1,
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "actual": [
+        {
+          "id": "a_1",
+          "page": 1,
+          "kind": "ink",
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          },
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ]
+        },
+        {
+          "id": "a_2",
+          "page": 1,
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          },
+          "verified": false
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "revised ink",
+      "surface": "http",
+      "expected": {
+        "kind": "ink",
+        "paths": [
+          [
+            {
+              "x": 10,
+              "y": 20,
+              "pressure": 0
+            },
+            {
+              "x": 20,
+              "y": 40,
+              "pressure": 0.5
+            },
+            {
+              "x": 30,
+              "y": 26,
+              "pressure": 1
+            }
+          ]
+        ],
+        "stroke": {
+          "color": "#1647B4",
+          "width": 2
+        }
+      },
+      "actual": {
+        "kind": "ink",
+        "paths": [
+          [
+            {
+              "x": 10,
+              "y": 20,
+              "pressure": 0
+            },
+            {
+              "x": 20,
+              "y": 40,
+              "pressure": 0.5
+            },
+            {
+              "x": 30,
+              "y": 26,
+              "pressure": 1
+            }
+          ]
+        ],
+        "stroke": {
+          "color": "#1647B4",
+          "width": 2
+        }
+      },
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "restore ink",
+      "surface": "http",
+      "expected": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "revised stamp",
+      "surface": "http",
+      "expected": {
+        "kind": "stamp",
+        "template": "DRAFT",
+        "date": "2024-02-29",
+        "verified": false,
+        "box": {
+          "x": 10,
+          "y": 80,
+          "width": 72,
+          "height": 30
+        }
+      },
+      "actual": {
+        "kind": "stamp",
+        "template": "DRAFT",
+        "date": "2024-02-29",
+        "verified": false,
+        "box": {
+          "x": 10,
+          "y": 80,
+          "width": 72,
+          "height": 30
+        }
+      },
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "restore stamp",
+      "surface": "http",
+      "expected": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "undo 1",
+      "surface": "http",
+      "expected": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "redo 1",
+      "surface": "http",
+      "expected": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "undo 0",
+      "surface": "http",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "redo 0",
+      "surface": "http",
+      "expected": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "original",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "annotation discovery ink",
+      "surface": "mcp",
+      "expected": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "annotation discovery stamp",
+      "surface": "mcp",
+      "expected": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "guidance",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "no previous annotations",
+      "surface": "mcp",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "other tenant",
+      "surface": "mcp",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "viewer ink",
+      "surface": "mcp",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "viewer stamp",
+      "surface": "mcp",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "outside page",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "pressure",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "width",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "date",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "not a signature",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "different revision",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "no page",
+      "surface": "mcp",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "no drawing",
+      "surface": "mcp",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "rollback",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "atomic refusal",
+      "surface": "mcp",
+      "expected": [
+        0,
+        []
+      ],
+      "actual": [
+        0,
+        []
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "retry ink",
+      "surface": "mcp",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "summary ink",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "viewer ink geometry",
+      "surface": "mcp",
+      "expected": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "stale ink",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "retry stamp",
+      "surface": "mcp",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "summary stamp",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "viewer stamp geometry",
+      "surface": "mcp",
+      "expected": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "stale stamp",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "cursor",
+      "surface": "mcp",
+      "expected": [
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "separate comparison",
+      "surface": "mcp",
+      "expected": [
+        "ink",
+        "stamp"
+      ],
+      "actual": [
+        "ink",
+        "stamp"
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "restart",
+      "surface": "mcp",
+      "expected": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "appearance streams",
+      "surface": "mcp",
+      "expected": [
+        true,
+        true,
+        true,
+        2,
+        true
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "reopen",
+      "surface": "mcp",
+      "expected": [
+        {
+          "id": "a_1",
+          "page": 1,
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "id": "a_2",
+          "page": 1,
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "actual": [
+        {
+          "id": "a_1",
+          "page": 1,
+          "kind": "ink",
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          },
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ]
+        },
+        {
+          "id": "a_2",
+          "page": 1,
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          },
+          "verified": false
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "revised ink",
+      "surface": "mcp",
+      "expected": {
+        "kind": "ink",
+        "paths": [
+          [
+            {
+              "x": 10,
+              "y": 20,
+              "pressure": 0
+            },
+            {
+              "x": 20,
+              "y": 40,
+              "pressure": 0.5
+            },
+            {
+              "x": 30,
+              "y": 26,
+              "pressure": 1
+            }
+          ]
+        ],
+        "stroke": {
+          "color": "#1647B4",
+          "width": 2
+        }
+      },
+      "actual": {
+        "kind": "ink",
+        "paths": [
+          [
+            {
+              "x": 10,
+              "y": 20,
+              "pressure": 0
+            },
+            {
+              "x": 20,
+              "y": 40,
+              "pressure": 0.5
+            },
+            {
+              "x": 30,
+              "y": 26,
+              "pressure": 1
+            }
+          ]
+        ],
+        "stroke": {
+          "color": "#1647B4",
+          "width": 2
+        }
+      },
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "restore ink",
+      "surface": "mcp",
+      "expected": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "revised stamp",
+      "surface": "mcp",
+      "expected": {
+        "kind": "stamp",
+        "template": "DRAFT",
+        "date": "2024-02-29",
+        "verified": false,
+        "box": {
+          "x": 10,
+          "y": 80,
+          "width": 72,
+          "height": 30
+        }
+      },
+      "actual": {
+        "kind": "stamp",
+        "template": "DRAFT",
+        "date": "2024-02-29",
+        "verified": false,
+        "box": {
+          "x": 10,
+          "y": 80,
+          "width": 72,
+          "height": 30
+        }
+      },
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "restore stamp",
+      "surface": "mcp",
+      "expected": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "undo 1",
+      "surface": "mcp",
+      "expected": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "redo 1",
+      "surface": "mcp",
+      "expected": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        },
+        {
+          "kind": "stamp",
+          "template": "RECEIVED",
+          "date": "2024-02-29",
+          "verified": false,
+          "box": {
+            "x": 10,
+            "y": 80,
+            "width": 72,
+            "height": 30
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "undo 0",
+      "surface": "mcp",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "redo 0",
+      "surface": "mcp",
+      "expected": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        }
+      ],
+      "actual": [
+        {
+          "kind": "ink",
+          "paths": [
+            [
+              {
+                "x": 10,
+                "y": 20,
+                "pressure": 0
+              },
+              {
+                "x": 20,
+                "y": 40,
+                "pressure": 0.5
+              },
+              {
+                "x": 30,
+                "y": 26,
+                "pressure": 1
+              }
+            ]
+          ],
+          "stroke": {
+            "color": "#1647B4",
+            "width": 4
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    },
+    {
+      "operation": "original",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+      "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    }
+  ]
+}

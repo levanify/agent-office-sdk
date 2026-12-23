@@ -8,11 +8,17 @@ import { useConnection, useOffice, useOfficeView } from '../hooks/use-office.ts'
 import { followTable } from '../hooks/follow-table.ts'
 import { useStore } from '../hooks/use-store.ts'
 
-const back = (leave: () => void, off = false): ReactNode => <Press says="Return to slide" onPress={leave} off={off} />
-const unavailable = (leave: () => void): ReactNode => (
+const back = (frame: Frame, off = false): ReactNode => (
+  <Press
+    says={frame.parentKind === 'document' ? 'Return to document' : 'Return to slide'}
+    onPress={frame.leave}
+    off={off}
+  />
+)
+const unavailable = (frame: Frame): ReactNode => (
   <div className="ao-row">
     <p role="alert">Check your access to the linked spreadsheet. It could not be opened.</p>
-    {back(leave)}
+    {back(frame)}
   </div>
 )
 interface Frame extends SheetFrameInput {
@@ -67,14 +73,14 @@ function Updates({ opened, parent, frame }: Pair): ReactNode {
       {watch === undefined ? (
         <>
           <Press
-            says="Update slide table"
+            says={frame.parentKind === 'document' ? 'Update document table' : 'Update slide table'}
             look="main"
             off={!ready}
             onPress={() => {
               refresh(source.revision)
             }}
           />
-          <Press says="Auto-update while open" off={!ready} onPress={enable} />
+          {frame.parentKind === 'deck' ? <Press says="Auto-update while open" off={!ready} onPress={enable} /> : null}
         </>
       ) : (
         <Press says="Pause automatic updates" onPress={pause} />
@@ -95,7 +101,7 @@ function Updates({ opened, parent, frame }: Pair): ReactNode {
 }
 function Workbook({ opened, parent, frame }: Pair): ReactNode {
   const current = useStore(opened.host)
-  if (current.kind !== 'spreadsheet' || current.ended !== undefined) return unavailable(frame.leave)
+  if (current.kind !== 'spreadsheet' || current.ended !== undefined) return unavailable(frame)
   const saved = isSaved(current)
   return (
     <>
@@ -103,7 +109,7 @@ function Workbook({ opened, parent, frame }: Pair): ReactNode {
         <strong>{current.title}</strong>
         <span>{frame.range}</span>
         <span role="status">{saved ? 'Revision ' + current.revision : 'Saving spreadsheet…'}</span>
-        {back(frame.leave, !saved)}
+        {back(frame, !saved)}
       </div>
       <Updates opened={opened} parent={parent} frame={frame} />
       {current.notices.map(({ id, message }) => (
@@ -119,17 +125,17 @@ function Model(frame: Frame): ReactNode {
   const connection = useConnection()
   const file = useStore(connection.file(frame.artifact))
   const parent = useStore(connection.file(frame.parent))
-  if (parent.state !== 'open' || file.state === 'failed') return unavailable(frame.leave)
+  if (parent.state !== 'open' || file.state === 'failed') return unavailable(frame)
   if (file.state === 'opening')
     return (
       <div className="ao-row">
         <span role="status">Opening spreadsheet…</span>
-        {back(frame.leave)}
+        {back(frame)}
       </div>
     )
   return <Workbook opened={file.opened} parent={parent.opened} frame={frame} />
 }
-export function SlideSheet(frame: SheetFrameInput): ReactNode {
+export function LiveSheet(frame: SheetFrameInput): ReactNode {
   const office = useOffice(),
     { tabs } = useOfficeView()
   const [state, show] = useState<'closed' | 'checking' | 'open' | 'denied'>('closed')
@@ -163,7 +169,7 @@ export function SlideSheet(frame: SheetFrameInput): ReactNode {
         event.stopPropagation()
       }}
     >
-      {state === 'denied' ? unavailable(leave) : <Model {...frame} leave={leave} />}
+      {state === 'denied' ? unavailable({ ...frame, leave }) : <Model {...frame} leave={leave} />}
     </section>
   )
 }

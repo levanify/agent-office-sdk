@@ -1,7 +1,11 @@
+import { inkOf, type Stroke } from '../model/slide-ink.ts'
+import type { Clip } from '../model/media.ts'
+import type { PathDetail } from '../model/motion-path.ts'
 import { tableGrid, tableCell } from './table-grid.ts'
 import { modelView } from '../model/model-view.ts'
 import { shapePath, type ShapePath } from '../model/shape-path.ts'
 import { diagramParts } from '../model/diagram-parts.ts'
+import { morphInfo, type MorphTarget } from '../model/morph.ts'
 import { navigationFor, type Navigation } from '../model/navigation.ts'
 import { refuse, isRefusal, type CellReply, type Refusal, type Role } from '@office/core'
 import { connectionSites, endpoints } from '../model/connector-ports.ts'
@@ -17,6 +21,7 @@ import { pictureAppearance, type PictureAppearance } from '../model/picture-boun
 import { pictureSource, type Rendition } from '../model/picture-media.ts'
 import { onSlide, type ShapePosition } from '../model/position.ts'
 import { notesOf } from '../model/notes.ts'
+import { shapesRead } from '../model/reading-order.ts'
 import { placeholderOf, shapesOn, type ShapeView } from '../model/shapes.ts'
 import type { SlideEntry } from '../model/slides.ts'
 import { bodyText } from '../model/text-body.ts'
@@ -31,6 +36,7 @@ export interface TextEntry {
   readonly text: string
   readonly id: string
   readonly kind: string
+  readonly description?: string
   readonly connectionSites?: ReturnType<typeof connectionSites>
   readonly shapePath?: ShapePath
   readonly tableGrid?: ReturnType<typeof tableGrid>
@@ -46,8 +52,12 @@ export interface TextEntry {
     readonly rendition: Rendition
     readonly effects: PictureAppearance
   }
+  readonly morph?: MorphTarget
+  readonly media?: Clip
+  readonly ink?: readonly Stroke[]
   readonly builds?: readonly BuildTiming[]
   readonly motion?: Motion
+  readonly motionPath?: PathDetail
   readonly navigation?: Navigation
   readonly hyperlinks?: readonly Hyperlink[]
 }
@@ -74,6 +84,8 @@ function shapeEntry(
     text: wordsOf(deck, slide, shape, original),
     ...(!original && inspect ? hyperlinkTargets(deck, shape) : {}),
     ...(!original && inspect ? navigationFor(deck, shape.element) : {}),
+    ...(!original && inspect ? morphInfo(deck, slide, shape) : {}),
+    ...(!original && inspect && shape.description !== '' ? { description: shape.description } : {}),
   }
   if (original) return entry
   if (!inspect && shape.kind !== 'picture') return entry
@@ -138,7 +150,7 @@ const isFooter = (shape: ShapeView): boolean => {
 }
 export function slideText(deck: DeckReader, slide: SlideEntry, role: Role, original = false): readonly TextEntry[] {
   return [
-    ...shapesOn(deck.tree(slide.path))
+    ...(original ? shapesOn : shapesRead)(deck.tree(slide.path))
       .filter((s) => !isFooter(s))
       .flatMap((shape) => ofShape(deck, slide, shape, original)),
     ...ofNotes(deck, slide, role),
@@ -186,10 +198,12 @@ export function contentOf(
           .filter((s) => s.groups.includes(shape.element))
           .flatMap((s) => ofShape(deck, slide, s, original))
       : []
+  const ink = inkOf(deck, shape)
   const text = [
     {
       ...shapeEntry(deck, slide, shape, original, address, true),
-      ...(original ? {} : buildInfo(deck.tree(slide.path), shape.id, shape.groups, atMs)),
+      ...(ink === undefined ? {} : { ink }),
+      ...(original ? {} : buildInfo(deck, slide, shape, seesNotes(role), atMs)),
     },
     ...inside,
   ]

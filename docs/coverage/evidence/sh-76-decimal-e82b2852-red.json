@@ -1,0 +1,11 @@
+{
+  "id": "SH-76",
+  "kind": "red",
+  "build": "e82b2852049e644bf29388a020a5dc680c252480",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Request tab-separated fields with a German number and an English address containing commas.",
+  "expected": "-   1234",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   1234,\n-   \"010\",\n-   \"London, UK, West, Unit 2\",\n+   \"1.234\t010\tLondon\",\n+   \" UK\",\n+   \" West\",\n  ]\n\n- Expected  - 3\n+ Received  + 3\n",
+  "file": "packages/sheet/src/file/worksheet-dialects.test.ts",
+  "title": "T14 uses the requested delimiter and locale when a decimal looks like a thousands group [cap:SH-76]"
+}

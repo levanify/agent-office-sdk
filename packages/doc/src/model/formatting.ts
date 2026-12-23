@@ -75,11 +75,20 @@ export class Formatting {
     this.#styles.set(id, made)
     return made
   }
-  run(r: Element | undefined, p: Element, inside: StyleLayers = noLayers): RunFormat {
-    return finishedRun(this.runLayers(child(r, 'w:rPr'), this.styleOf(p), inside))
+  run(r: Element | undefined, p: Element, inside: StyleLayers = noLayers, language?: string): RunFormat {
+    return finishedRun(this.runLayers(child(r, 'w:rPr'), this.styleOf(p), inside, language))
   }
-  runLayers(properties: Element | undefined, style: string | undefined, inside: StyleLayers = noLayers): PartialRun {
-    const under = { ...this.sheet.defaults.run, ...withStyleToggles(inside.run, this.sheet.layers(style).run) }
+  runLayers(
+    properties: Element | undefined,
+    style: string | undefined,
+    inside: StyleLayers = noLayers,
+    language?: string,
+  ): PartialRun {
+    const under = {
+      ...this.sheet.defaults.run,
+      ...(language === undefined ? {} : { language }),
+      ...withStyleToggles(inside.run, this.sheet.layers(style).run),
+    }
     if (properties === undefined) return under
     return {
       ...withStyleToggles(under, this.sheet.layers(valueOf(properties, 'w:rStyle')).run),

@@ -2,6 +2,7 @@ import type { KeyboardEvent } from 'react'
 import { isApple, nextMark, typesText } from '@office/draw/editor'
 import { spotOfCell } from './chosen-cells.ts'
 import { command, commands, run, runCommand, type Command, type CommandName } from './commands.ts'
+import { shapesRead } from '../model/reading-order.ts'
 import type { DeckView } from './deck-view.ts'
 import { setPosition } from './raw-edits.ts'
 import { dragOf, questionShown } from './states/deck-editor.ts'
@@ -39,7 +40,7 @@ function nudge(view: DeckView, [x, y]: readonly [number, number], event: Keys): 
   if (view.canEdit && view.chosen.every((s) => !s.still)) view.edit([setPosition(view.addresses, { moveX: x * far, moveY: y * far })], 'Move')
 }
 function turnShapes(view: DeckView, by: 1 | -1): void {
-  const all = view.page?.spots.filter((s) => s.groups.length === 0) ?? [], now = all.findIndex((s) => s.id === view.choice.shapes[0]), next = all[(now < 0 ? (by > 0 ? 0 : all.length - 1) : now + by + all.length) % Math.max(1, all.length)]
+  const spots = new Map(view.page?.spots.filter((s) => s.groups.length === 0).map((s) => [s.id, s])), all = shapesRead(view.entry === undefined ? undefined : view.deck.tree(view.entry.path)).flatMap(({ id }) => spots.get(id) ?? []), now = all.findIndex((s) => s.id === view.choice.shapes[0]), next = all[(now < 0 ? (by > 0 ? 0 : all.length - 1) : now + by + all.length) % Math.max(1, all.length)]
   if (next !== undefined) { view.choose([next.id]); view.revealChosen() }
 }
 function moveCell(view: DeckView, [x, y]: readonly [number, number], keep: boolean): boolean {

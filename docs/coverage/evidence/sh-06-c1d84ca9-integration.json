@@ -1,0 +1,14 @@
+{
+  "id": "SH-06",
+  "kind": "integration",
+  "build": "c1d84ca92d57d4694ba6178301192906892e99b0",
+  "run": "2026-12-22T16:08:28Z",
+  "fixture": "A manually hidden row inside two nested worksheet groups with a separate restriction on the summary row.",
+  "scope": "Discover grouping and hiding, reject mixed axes, stale and protected changes, then verify the physical summary and hidden rows inside downloaded XLSX after retries, insertion, opening each group and undo and redo.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "48 matched",
+  "actual": "48 matched",
+  "path": "docs/coverage/evidence/sh-06-c1d84ca9-observations.json",
+  "digest": "61f8a8a8b3c46eeda80308bf549b205a6430b6088a89a55a4c8444839499387f"
+}

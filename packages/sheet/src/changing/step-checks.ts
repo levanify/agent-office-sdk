@@ -1,10 +1,11 @@
+import { whyNotRestoreCells } from './inverse-protection.ts'
 import { same } from './same.ts'
 import { whyStructure } from './sheet-names.ts'
 import type { Area } from '../model/cell.ts'
 import type { Run } from '../model/axis.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
-import type { Step } from './step.ts'
+import type { Step, Steps } from './step.ts'
 
 export interface Why {
   readonly reason: 'deleted' | 'exists' | 'not_allowed'
@@ -67,7 +68,8 @@ function areasBack(step: Step): readonly Area[] {
 }
 const lineNames = (sheet: SheetId, way: 'rows' | 'columns', runs: readonly Run<string>[]): readonly string[] =>
   runs.flatMap(({ first, count }) => Array.from({ length: count }, (_, i) => `${sheet}/${way}/${first + i}`))
-export function whyNotBack(book: WorkbookReader, steps: readonly Step[]): Why | undefined {
+export function whyNotBack(book: WorkbookReader, stored: Steps): Why | undefined {
+  const { steps } = stored
   const coming = new Set<string>(),
     leaving = new Set<SheetId>(),
     sheets = new Set<SheetId>(book.sheets.map((s) => s.id))
@@ -171,5 +173,5 @@ export function whyNotBack(book: WorkbookReader, steps: readonly Step[]): Why | 
     )
       return gone('A cell is not there any more')
   }
-  return undefined
+  return whyNotRestoreCells(book, stored)
 }

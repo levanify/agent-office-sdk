@@ -1,7 +1,7 @@
 import { literal } from './inserted-pages.ts'
 import { isRefusal, type Refusal } from '@office/core'
 import { importedRuns } from './imported-runs.ts'
-import { textObjects, type TextPages } from './text-boxes.ts'
+import { textObjects } from './text-boxes.ts'
 import { pictureObjects, type PageData } from './placed-images.ts'
 import type { ImageReader } from '../model/placed-image.ts'
 import type { Layer } from '../model/layers.ts'
@@ -32,7 +32,7 @@ function retained(
   return !reserved.has(id) && n > 0 && n <= limit && !free.has(n) && id === `${n} 0 R`
 }
 
-export function baseObjects(file: ObjectFile, removed: ReadonlySet<string>, pages: readonly Sheet[], text: TextPages) {
+export function baseObjects(file: ObjectFile, removed: ReadonlySet<string>, pages: readonly Sheet[], text: PageData) {
   const catalog = file.resolve(file.root)
   if (isRefusal(catalog)) return catalog
   const free = new Map(file.free)
@@ -47,7 +47,9 @@ export function baseObjects(file: ObjectFile, removed: ReadonlySet<string>, page
     file.trailer.size !== 2 ||
     file.trailer.get('/Size') !== file.count + 1 ||
     catalog.stream !== undefined ||
-    [...catalog.fields.keys()].some((key) => !['/Type', '/Pages', '/Outlines', '/OCProperties', '/Dests'].includes(key))
+    [...catalog.fields.keys()].some(
+      (key) => !['/Type', '/Pages', '/Outlines', '/OCProperties', '/Dests', '/AcroForm'].includes(key),
+    )
   )
     return unsupported()
   const owners = new Map<string, string>()
@@ -83,6 +85,14 @@ export function baseObjects(file: ObjectFile, removed: ReadonlySet<string>, page
     }
     bodies.push(raw)
   }
+  for (const picture of text.images.values()) {
+    const ref = text.imageRefs.get(picture.asset.data)
+    if (ref === undefined) return unsupported()
+    const count = references.get(ref)
+    if (count === undefined || count === 0) return unsupported()
+    references.set(ref, count - 1)
+  }
+  for (const ref of text.imageRefs.values()) if (references.get(ref) !== 0) return unsupported()
   return { bodies, ...importedRuns(pages, file.resolve, text, references) }
 }
 
@@ -106,6 +116,7 @@ export function savePdf(
   const boxes = textObjects(pages, text, state.stories, bodies.length)
   if (isRefusal(boxes)) return boxes
   const pictures = pictureObjects(pages, text, state, bodies.length + boxes.added.length)
+  if (isRefusal(pictures)) return pictures
   const added = [...boxes.added, ...pictures.added]
   const root = bodies.length + added.length + 1,
     outlines = outlineObjects(entries, ordered, root)
@@ -114,6 +125,10 @@ export function savePdf(
   const dests = catalog.fields.get('/Dests')
   const named = dests === undefined ? '' : literal(dests)
   if (named === undefined) return unsupported()
+  const form = catalog.fields.get('/AcroForm')
+  const keep = form === undefined ? '' : literal(form)
+  if (keep === undefined) return unsupported()
+  const formPart = keep === '' ? '' : ' /AcroForm ' + keep
   const names = named === '' ? '' : ' /Dests ' + named
   const optional = layerObjects(groups, layers)
   const replacements = new Map(changed.map((item) => [item.ref, item]))
@@ -123,7 +138,7 @@ export function savePdf(
     const item = replacements.get(ref),
       group = optional.objects.get(ref),
       replacement = boxes.replacements.get(ref) ?? pictures.replacements.get(ref)
-    if (boxes.removed.has(ref)) output[i] = { generation: 1 }
+    if (boxes.removed.has(ref) || pictures.removed.has(ref)) output[i] = { generation: 1 }
     else if (replacement !== undefined) output[i] = ascii(`${i + 1} 0 obj\n${replacement}\nendobj`)
     else if (group !== undefined) output[i] = ascii(`${i + 1} 0 obj\n${group}\nendobj`)
     else if (item !== undefined) {
@@ -134,14 +149,17 @@ export function savePdf(
       )
     } else if (ref === file.root)
       output[i] = ascii(
-        `${i + 1} 0 obj\n<< /Type /Catalog /Pages ${pageTree}${link}${optional.catalog}${names} >>\nendobj`,
+        `${i + 1} 0 obj\n<< /Type /Catalog /Pages ${pageTree}${link}${optional.catalog}${names}${formPart} >>\nendobj`,
       )
   }
   for (const [i, body] of added.entries()) output.push(ascii(`${bodies.length + i + 1} 0 obj\n${body}\nendobj`))
   for (const [i, body] of outlines.entries()) output.push(ascii(`${root + i} 0 obj\n${body}\nendobj`))
   return writeObjects(file, output)
 }
-export function writeObjects(file: ObjectFile, bodies: readonly ObjectBody[]): Uint8Array | Refusal {
+export function writeObjects(
+  file: Pick<ObjectFile, 'root' | 'bytes'>,
+  bodies: readonly ObjectBody[],
+): Uint8Array | Refusal {
   const size = bodies.length + 1
   if (size > 50000) return unsupported()
   const newline = Uint8Array.of(10),

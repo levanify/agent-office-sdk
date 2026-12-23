@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-SET-SECTION",
+  "kind": "integration",
+  "build": "e08c3d8720d7ca9572ba68d0e8ac243f85d22858",
+  "run": "Bun 1.5.0 section clients single worker",
+  "fixture": "Three paragraphs in two sections with binding on the right and one double rule. Author spelling preference in a shared document, with a separate viewer",
+  "scope": "Inspect and edit only the annex, retry, reject simultaneous edits and excessive binding, reverse and reapply the change and enforce organisation and viewer access. Discover the word break setting and withhold the author dictionary from a viewer.",
+  "client": "Installed offline SDK, HTTP and MCP",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/cmd-document-set-section-e08c3d87-observations.json",
+  "digest": "746f8f47700efacb8583d2963323eb72e6a13f5a50eff2aa5d391be61b736ebe"
+}

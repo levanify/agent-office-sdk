@@ -150,7 +150,14 @@ export class FileConnection<
     })
   }
   readonly ask: FileHost<Reader>['ask'] = (action, input, reply) =>
-    this.#wire.calls.ask(action, input, reply, this.#session.lastConnection)
+    this.#wire.calls.ask(
+      action,
+      action === 'session' && input['changeId'] === undefined
+        ? { ...input, changeId: this.#wire.calls.freshChangeId() }
+        : input,
+      reply,
+      this.#session.lastConnection,
+    )
   readonly sendFile: FileHost<Reader>['sendFile'] = async (file) => {
     this.#sending++
     this.#changed()
@@ -348,7 +355,7 @@ export class FileConnection<
           (this.#session.journal?.writing ?? 0) +
           this.#session.copy.waiting.length +
           this.#session.work.waiting.length +
-          Number(this.#session.awaitingRevision) +
+          Number(this.#session.awaitingRevision || this.#session.catchUp.running) +
           this.#session.steps.running +
           this.#sending
         : 0,

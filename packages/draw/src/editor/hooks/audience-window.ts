@@ -7,7 +7,7 @@ export interface Audience {
   readonly show: (
     number: number,
     black: boolean,
-    effect: 'fade' | 'push' | 'wipe' | 'none' | undefined,
+    effect: 'fade' | 'push' | 'wipe' | 'none' | 'morph' | undefined,
     duration: number,
     paint: (canvas: HTMLCanvasElement) => Stop,
   ) => void

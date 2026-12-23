@@ -1,0 +1,14 @@
+{
+  "id": "SL-13",
+  "kind": "integration",
+  "build": "dbbee87a389d4de433d8acf9834f78374238cd7d",
+  "run": "Bun 1.5.0 isolated format comparison 8369f88689ba44c4",
+  "fixture": "Three shapes, two editors, a viewer, a commenter and another organization.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Copy fill and line to two targets, then change the source, undo, redo and review conflicting edits. Compare saved formats, roles, errors, stale changes, restart and atomic rollback.",
+  "expected": "90 matched",
+  "actual": "90 matched",
+  "path": "docs/coverage/evidence/sl-13-dbbee87a-observations.json",
+  "digest": "73f78c381f6d7d238ba8cb03f3fc1c5fd95c6923dfeef1a4893662e7bd4399c4"
+}

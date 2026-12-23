@@ -1,0 +1,807 @@
+{
+  "id": "DO-42",
+  "build": "bcbf911a5e0330259f4a58951f33aa2ef43f1292",
+  "kind": "integration",
+  "fixture": "Two linked worksheet rows, an editor, a viewer and a foreign organization",
+  "run": "Bun 1.5.0 isolated DO-42 c9bc952281b73cc1",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover live range",
+      "expected": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 T13 updates a live table and recalculates its child through the installed client [cap:DO-42]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "inspect formula range",
+      "expected": [
+        [
+          "Input",
+          31
+        ],
+        [
+          "Twice",
+          62
+        ]
+      ],
+      "actual": [
+        [
+          "Input",
+          31
+        ],
+        [
+          "Twice",
+          62
+        ]
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 T13 updates a live table and recalculates its child through the installed client [cap:DO-42]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "insert once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 T13 updates a live table and recalculates its child through the installed client [cap:DO-42]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "linked result",
+      "expected": [
+        "62",
+        4
+      ],
+      "actual": [
+        "62",
+        4
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 T13 updates a live table and recalculates its child through the installed client [cap:DO-42]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "independent recalculation",
+      "expected": [
+        57,
+        114,
+        "62"
+      ],
+      "actual": [
+        57,
+        114,
+        "62"
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 T13 updates a live table and recalculates its child through the installed client [cap:DO-42]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject stale refresh",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 T13 updates a live table and recalculates its child through the installed client [cap:DO-42]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject stale insertion",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 T13 updates a live table and recalculates its child through the installed client [cap:DO-42]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "update reviewed document",
+      "expected": [
+        3,
+        "114"
+      ],
+      "actual": [
+        3,
+        "114"
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 T13 updates a live table and recalculates its child through the installed client [cap:DO-42]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject stale document",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 T13 updates a live table and recalculates its child through the installed client [cap:DO-42]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "Word copy",
+      "expected": [
+        4,
+        true,
+        "114"
+      ],
+      "actual": [
+        4,
+        true,
+        "114"
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 T13 updates a live table and recalculates its child through the installed client [cap:DO-42]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo spreadsheet only",
+      "expected": [
+        62,
+        "114"
+      ],
+      "actual": [
+        62,
+        "114"
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 T13 updates a live table and recalculates its child through the installed client [cap:DO-42]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo document only",
+      "expected": [
+        62,
+        "62"
+      ],
+      "actual": [
+        62,
+        "62"
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 T13 updates a live table and recalculates its child through the installed client [cap:DO-42]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer reads table",
+      "expected": "62",
+      "actual": "62",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 T13 updates a live table and recalculates its child through the installed client [cap:DO-42]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 T13 updates a live table and recalculates its child through the installed client [cap:DO-42]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny unrelated reader",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 T13 updates a live table and recalculates its child through the installed client [cap:DO-42]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unrelated source",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 T13 updates a live table and recalculates its child through the installed client [cap:DO-42]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "revoke source",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 T13 updates a live table and recalculates its child through the installed client [cap:DO-42]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "private model masked",
+      "expected": [
+        "62",
+        false
+      ],
+      "actual": [
+        "62",
+        false
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 T13 updates a live table and recalculates its child through the installed client [cap:DO-42]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deleted source",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 T13 updates a live table and recalculates its child through the installed client [cap:DO-42]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "hide inaccessible link details",
+      "expected": [
+        4,
+        true,
+        false
+      ],
+      "actual": [
+        4,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 T13 updates a live table and recalculates its child through the installed client [cap:DO-42]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "mask deleted values and retain missing links",
+      "expected": [
+        "[number missing]",
+        4,
+        true
+      ],
+      "actual": [
+        "[number missing]",
+        4,
+        true
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 T13 updates a live table and recalculates its child through the installed client [cap:DO-42]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover live range",
+      "expected": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "http",
+      "operation": "inspect formula range",
+      "expected": [
+        [
+          "Input",
+          31
+        ],
+        [
+          "Twice",
+          62
+        ]
+      ],
+      "actual": [
+        [
+          "Input",
+          31
+        ],
+        [
+          "Twice",
+          62
+        ]
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "http",
+      "operation": "insert once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "http",
+      "operation": "linked result",
+      "expected": [
+        "62",
+        4
+      ],
+      "actual": [
+        "62",
+        4
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "http",
+      "operation": "independent recalculation",
+      "expected": [
+        57,
+        114,
+        "62"
+      ],
+      "actual": [
+        57,
+        114,
+        "62"
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject stale refresh",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject stale insertion",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "http",
+      "operation": "update reviewed document",
+      "expected": [
+        3,
+        "114"
+      ],
+      "actual": [
+        3,
+        "114"
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject stale document",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "http",
+      "operation": "Word copy",
+      "expected": [
+        4,
+        true,
+        "114"
+      ],
+      "actual": [
+        4,
+        true,
+        "114"
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo spreadsheet only",
+      "expected": [
+        62,
+        "114"
+      ],
+      "actual": [
+        62,
+        "114"
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo document only",
+      "expected": [
+        62,
+        "62"
+      ],
+      "actual": [
+        62,
+        "62"
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer reads table",
+      "expected": "62",
+      "actual": "62",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny unrelated reader",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "http",
+      "operation": "unrelated source",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "http",
+      "operation": "revoke source",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "http",
+      "operation": "private model masked",
+      "expected": [
+        "62",
+        false
+      ],
+      "actual": [
+        "62",
+        false
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "http",
+      "operation": "deleted source",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "http",
+      "operation": "hide inaccessible link details",
+      "expected": [
+        4,
+        true,
+        false
+      ],
+      "actual": [
+        4,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "http",
+      "operation": "mask deleted values and retain missing links",
+      "expected": [
+        "[number missing]",
+        4,
+        true
+      ],
+      "actual": [
+        "[number missing]",
+        4,
+        true
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover live range",
+      "expected": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "inspect formula range",
+      "expected": [
+        [
+          "Input",
+          31
+        ],
+        [
+          "Twice",
+          62
+        ]
+      ],
+      "actual": [
+        [
+          "Input",
+          31
+        ],
+        [
+          "Twice",
+          62
+        ]
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insert once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "linked result",
+      "expected": [
+        "62",
+        4
+      ],
+      "actual": [
+        "62",
+        4
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "independent recalculation",
+      "expected": [
+        57,
+        114,
+        "62"
+      ],
+      "actual": [
+        57,
+        114,
+        "62"
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject stale refresh",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject stale insertion",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "update reviewed document",
+      "expected": [
+        3,
+        "114"
+      ],
+      "actual": [
+        3,
+        "114"
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject stale document",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "Word copy",
+      "expected": [
+        4,
+        true,
+        "114"
+      ],
+      "actual": [
+        4,
+        true,
+        "114"
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo spreadsheet only",
+      "expected": [
+        62,
+        "114"
+      ],
+      "actual": [
+        62,
+        "114"
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo document only",
+      "expected": [
+        62,
+        "62"
+      ],
+      "actual": [
+        62,
+        "62"
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer reads table",
+      "expected": "62",
+      "actual": "62",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny unrelated reader",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unrelated source",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "revoke source",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "private model masked",
+      "expected": [
+        "62",
+        false
+      ],
+      "actual": [
+        "62",
+        false
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deleted source",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "hide inaccessible link details",
+      "expected": [
+        4,
+        true,
+        false
+      ],
+      "actual": [
+        4,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "mask deleted values and retain missing links",
+      "expected": [
+        "[number missing]",
+        4,
+        true
+      ],
+      "actual": [
+        "[number missing]",
+        4,
+        true
+      ],
+      "file": "packages/checks/src/server/live-table-clients.test.ts",
+      "title": "W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]"
+    }
+  ]
+}

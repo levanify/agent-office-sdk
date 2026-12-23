@@ -1,16 +1,17 @@
 import { useState, type ReactNode } from 'react'
 import { calendarOf } from '@office/draw'
 import { Chosen, Entry, Press, Tick, useRead } from '@office/draw/editor'
+import { periodOf, calendarDate } from '../changing/pivot-window.ts'
 import { addressOfDrawing } from '../model/drawing-place.ts'
 import { measureTitles } from '../model/pivot-measures.ts'
 import type { PivotInfo } from '../model/pivot-status.ts'
-import { pivotDisplays, type Table } from '../model/sheet-parts.ts'
+import { pivotDisplays, type Table, type TimelineUnit, timelineUnits } from '../model/sheet-parts.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { useEditAsOpened, type Open } from './panel-fields.tsx'
 import { incompleteFilter, optionsIn, PivotMembers, type MemberFilter } from './pivot-members.tsx'
 import { setPivot } from './raw-edits.ts'
 
-function dateOptions(book: WorkbookReader, table: Table, field: string): readonly string[] {
+function dateOptions(book: WorkbookReader, table: Table, field: string, unit: TimelineUnit) {
   if (field === '') return []
   const dates = new Set<string>()
   for (const value of optionsIn(book, table, field, [])) {
@@ -20,7 +21,11 @@ function dateOptions(book: WorkbookReader, table: Table, field: string): readonl
     if (year > 9999 || day < 1 || (year === 1900 && month === 2 && day === 29)) return []
     dates.add(`${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`)
   }
-  return [...dates].sort()
+  const periods: { readonly from: string; readonly through: string }[] = []
+  for (const date of [...dates].sort()) {
+    if ((periods.at(-1)?.through ?? '') < date) periods.push(periodOf(date, unit))
+  }
+  return periods
 }
 
 export function PivotAnalysis({
@@ -41,10 +46,20 @@ export function PivotAnalysis({
   const [date, setDate] = useState(initialPivot.dateWindow?.field ?? ''),
     [from, setFrom] = useState<string | undefined>(initialPivot.dateWindow?.from),
     [through, setThrough] = useState<string | undefined>(initialPivot.dateWindow?.through)
-  const days = useRead(view.host, ({ reader }) => dateOptions(reader, table, date))
-  const first = from ?? days[0] ?? '',
-    last = through ?? days.at(-1) ?? ''
-  const startDay = days.findIndex((d) => d >= first)
+  const [granularity, setUnit] = useState(initialPivot.dateWindow?.granularity)
+  const unit = granularity ?? 'day'
+  const periods = useRead(view.host, ({ reader }) => dateOptions(reader, table, date, unit))
+  const first = from ?? periods[0]?.from ?? '',
+    last = through ?? periods.at(-1)?.through ?? ''
+  const valid = calendarDate.safeParse(first).success && calendarDate.safeParse(last).success && first <= last
+  const startPeriod = periods.findIndex((d) => d.through >= first)
+  const changeUnit = (next: TimelineUnit) => {
+    setUnit(next)
+    if (valid) {
+      setFrom(periodOf(first, next).from)
+      setThrough(periodOf(last, next).through)
+    }
+  }
   const [showAs, setDisplay] = useState(initialPivot.showAs ?? 'value'),
     [owner, setOwner] = useState(initialPivot.filtersFrom ?? '')
   const [chart, setChart] = useState(initialPivot.chart ?? '')
@@ -66,10 +81,13 @@ export function PivotAnalysis({
   const choices = related.filter((p) => p.at !== initialPivot.at && p.filtersFrom === undefined)
   const off =
     (calculate && (name.trim() === '' || formula.trim() === '')) ||
-    (owner === '' && (incompleteFilter(selection) || (date !== '' && (first === '' || last === '' || first > last))))
+    (owner === '' && (incompleteFilter(selection) || (date !== '' && !valid)))
   const apply = (): void => {
     const filter = selection.field === '' ? null : selection,
-      dateWindow = date === '' ? null : { field: date, from: first, through: last }
+      dateWindow =
+        date === ''
+          ? null
+          : { field: date, from: first, through: last, ...(granularity === undefined ? {} : { granularity }) }
     const settings = owner === '' ? { filter, dateWindow, filtersFrom: null } : { filtersFrom: owner }
     const expression = calculate ? { name, scope, formula } : null
     edit(
@@ -145,40 +163,50 @@ export function PivotAnalysis({
           />
           {date === '' ? null : (
             <>
+              <Chosen
+                says="Timeline unit"
+                value={unit}
+                options={timelineUnits.map((value) => ({
+                  value,
+                  says: value.charAt(0).toUpperCase() + value.slice(1),
+                }))}
+                onChoose={changeUnit}
+              />
+              {unit === 'day' ? null : <p>Include the entire first and last {unit}.</p>}
               <Entry says="From date" hint="YYYY-MM-DD" value={first} onChange={setFrom} />
-              {days.length < 2 ? null : (
+              {periods.length < 2 ? null : (
                 <input
                   type="range"
                   aria-label="First included date"
                   aria-valuetext={first}
                   min={0}
-                  max={days.length - 1}
-                  value={startDay < 0 ? days.length - 1 : startDay}
+                  max={periods.length - 1}
+                  value={startPeriod < 0 ? periods.length - 1 : startPeriod}
                   onChange={(event) => {
-                    const next = days[event.currentTarget.valueAsNumber]
+                    const next = periods[event.currentTarget.valueAsNumber]
                     if (next === undefined) return
-                    setFrom(next)
-                    if (last < next) setThrough(next)
+                    setFrom(next.from)
+                    if (last < next.from) setThrough(next.through)
                   }}
                 />
               )}
               <Entry says="Through date" hint="YYYY-MM-DD" value={last} onChange={setThrough} />
-              {days.length < 2 ? null : (
+              {periods.length < 2 ? null : (
                 <input
                   type="range"
                   aria-label="Last included date"
                   aria-valuetext={last}
                   min={0}
-                  max={days.length - 1}
+                  max={periods.length - 1}
                   value={Math.max(
                     0,
-                    days.findLastIndex((d) => d <= last),
+                    periods.findLastIndex((d) => d.from <= last),
                   )}
                   onChange={(event) => {
-                    const next = days[event.currentTarget.valueAsNumber]
+                    const next = periods[event.currentTarget.valueAsNumber]
                     if (next === undefined) return
-                    setThrough(next)
-                    if (first > next) setFrom(next)
+                    setThrough(next.through)
+                    if (first > next.through) setFrom(next.from)
                   }}
                 />
               )}

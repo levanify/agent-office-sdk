@@ -61,6 +61,8 @@ import { setGroup } from './edits/look/set-group.ts'
 import { setHidden } from './edits/look/set-hidden.ts'
 import { setSize } from './edits/look/set-size.ts'
 import { setTextStyle } from './edits/look/set-text-style.ts'
+import { recordOperations } from './edits/look/record-operations.ts'
+export { captureFormatting, inspectFormatting, type FormattingStep } from './changing/formatting-recipe.ts'
 import { setStyle } from './edits/look/set-style.ts'
 import { deleteShapes } from './edits/drawings/delete-shapes.ts'
 import { addShape } from './edits/drawings/add-shape.ts'
@@ -131,6 +133,7 @@ const registered = () => [
   setHidden,
   setSize,
   setStyle,
+  recordOperations,
   setTextStyle,
   moveAxes,
   linkTo,
@@ -242,3 +245,4 @@ export type {
   WorkbookSession,
   WorkbookSources,
 } from './sdk/workbook-session.ts'
+export type { EncryptedFile, FileSecrets, PasswordRequest } from './sdk/encrypted-workbook.ts'

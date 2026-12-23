@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE",
+  "kind": "red",
+  "build": "520b8eede640bc3db9a88b1b89949f57f5b41c8a",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Validate a paragraph reply carrying a citation key with a space through content and object schemas.",
+  "expected": "Expected: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n",
+  "file": "packages/checks/src/contracts/publication-inspection.test.ts",
+  "title": "W01 T12 validates cited publication keys and records on object reads as well as content [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]"
+}
