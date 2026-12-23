@@ -58,12 +58,13 @@ const contents = (session: ReturnType<typeof workbooks.create>) =>
 it('F04 opens AES workbooks from an independent writer and never keeps the password in the workbook [cap:SH-72]', async () => {
   const asked: Asked[] = [],
     keys = keeper(secret, (request) => asked.push(request)),
-    files = [
+    whole = [
       lockedParts(plain(), secret),
       lockedParts(plain(9000), secret, { hash: 'SHA1', bits: 128, turns: 50 }),
       lockedParts(plain(), secret, { hash: 'SHA384', bits: 192, turns: 0 }),
       lockedStandard(plain(), secret),
-    ].map(flatCompound)
+    ].map(flatCompound),
+    files = [...whole, ...whole.slice(0, 1).map((file) => file.slice(0, -16))]
   for (const file of files) {
     const before = file.slice(),
       opened = success(await workbooks.importEncrypted(file, report, host(), keys))
