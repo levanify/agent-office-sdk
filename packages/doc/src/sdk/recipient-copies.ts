@@ -6,8 +6,9 @@ import { openSnapshot, saveSnapshot } from '../file/snapshot.ts'
 import { writeDocument } from '../file/write-document.ts'
 import type { Doc, DocReader } from '../model/doc.ts'
 import { overlapping } from '../model/places.ts'
+import { addressOfBlock } from '../model/targets.ts'
 import type { Values } from '../model/template-fill.ts'
-import { templateIn } from '../model/template-slots.ts'
+import { templateIn, unfillable } from '../model/template-slots.ts'
 
 export interface Recipient {
   readonly values: Values
@@ -29,10 +30,13 @@ const filling = defineType<DocReader, Doc>()({
   putResults: () => undefined,
 })
 export function mergeProblem(template: Uint8Array): Refusal | undefined {
-  const { slots, sections } = templateIn(openSnapshot(template)),
+  const doc = openSnapshot(template),
+    { slots, sections } = templateIn(doc),
+    [lost] = unfillable(doc),
     held = slots.find((s) => s.filled !== undefined)?.slot.name ?? sections.find((s) => s.rows !== undefined)?.name
   if (held !== undefined)
     return refuse('invalid', `"${held}" already holds a value in this template. Use one whose slots are all empty`)
+  if (lost !== undefined) return refuse('invalid', `${lost.says} (${addressOfBlock(doc, lost.at)})`)
   return slots.length === 0 && sections.length === 0
     ? refuse('invalid', 'This document has no slots to fill')
     : undefined
