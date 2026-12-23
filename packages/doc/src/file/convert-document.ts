@@ -2,6 +2,7 @@ import { refuse, type Refusal } from '@office/core'
 import { child } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
 import { isOn } from '../model/tree.ts'
+import { hasOtherProperties } from './core-properties.ts'
 import { odtType } from './odt-package.ts'
 import { shownDoc } from './shown-doc.ts'
 import type { WrittenStory } from './story-parts.ts'
@@ -62,6 +63,7 @@ export function convertDocument(doc: DocReader, format: ConvertedFormat): Conver
     { doc: shown } = shownDoc(doc, { comments: false }),
     bytes = write(shown, new StoryReader(shown, note).read(), note)
   if (bytes === undefined) return refuse('too_large', `This document is too large for an ${format.toUpperCase()} copy`)
+  if (hasOtherProperties(doc)) note('Only the title was kept from the document properties.')
   note(says)
   return { bytes, type, ending: format, notes: [...notes] }
 }

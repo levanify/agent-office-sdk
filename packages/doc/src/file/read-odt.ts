@@ -1,72 +1,21 @@
 import { Margin } from '@office/draw'
-import { at, child, childrenOf, element, elementsOf, withChildren, type Element, type Relation } from '@office/ooxml'
+import { child, element, elementsOf, withChildren, type Element, type Relation } from '@office/ooxml'
 import { Doc } from '../model/doc.ts'
 import { blockNumbered, PartPath } from '../model/ids.ts'
 import { contentTypes, declared, relationTypes, type Part } from '../model/parts.ts'
 import { seated } from '../model/story.ts'
-import { setting, twips } from '../model/tree.ts'
+import { withEdge, type EdgeKind } from '../model/section-changes.ts'
+import { put, setting } from '../model/tree.ts'
+import { odtProperties } from './core-properties.ts'
 import { emptyDocument } from './empty-document.ts'
 import { OdtBlocks } from './odt-blocks.ts'
 import { OdtLists } from './odt-lists.ts'
-import { length } from './odt-looks.ts'
 import { badOdt, openOdt } from './odt-package.ts'
+import { odtPage } from './odt-pages.ts'
 import { OdtPictures, Relations } from './odt-pictures.ts'
 import { OdtStyles, sheetWith } from './odt-styles.ts'
 import type { ReadDocument } from './read-document.ts'
 
-const usual = { width: 595.3, height: 841.9, edge: 56.7 } as const
-interface Page {
-  readonly section: Element
-  readonly room: number
-  readonly master: Element | undefined
-}
-function pageOf(styles: Element | undefined, named: string | undefined): Page {
-  const masters = childrenOf(child(styles, 'office:master-styles'), 'style:master-page'),
-    master =
-      masters.find((e) => e.attributes['style:name'] === named) ??
-      masters.find((e) => e.attributes['style:name'] === 'Standard') ??
-      masters[0]
-  const layout = childrenOf(child(styles, 'office:automatic-styles'), 'style:page-layout').find(
-      (e) => e.attributes['style:name'] === master?.attributes['style:page-layout-name'],
-    ),
-    look = child(layout, 'style:page-layout-properties')?.attributes ?? {}
-  const size = (name: string, own: number): number => {
-    const said = length(look[name])
-    return said === undefined || said < 36 ? own : said
-  }
-  const edge = (side: string): number =>
-    Math.max(0, length(look[`fo:margin-${side}`] ?? look['fo:margin']) ?? usual.edge)
-  const furniture = (kind: 'header' | 'footer', gap: 'bottom' | 'top'): number => {
-    const own = at(layout, `style:${kind}-style`, 'style:header-footer-properties')?.attributes ?? {}
-    return child(master, `style:${kind}`) === undefined
-      ? 0
-      : (length(own['svg:height'] ?? own['fo:min-height']) ?? 0) + (length(own[`fo:margin-${gap}`]) ?? 0)
-  }
-  const width = size('fo:page-width', usual.width),
-    height = size('fo:page-height', usual.height),
-    left = edge('left'),
-    right = edge('right'),
-    top = edge('top'),
-    bottom = edge('bottom')
-  const section = element('w:sectPr', {}, [
-    element('w:pgSz', {
-      'w:w': twips(width),
-      'w:h': twips(height),
-      'w:orient': width > height ? 'landscape' : undefined,
-    }),
-    element('w:pgMar', {
-      'w:top': twips(top + furniture('header', 'bottom')),
-      'w:right': twips(right),
-      'w:bottom': twips(bottom + furniture('footer', 'top')),
-      'w:left': twips(left),
-      'w:header': twips(top),
-      'w:footer': twips(bottom),
-      'w:gutter': 0,
-    }),
-    element('w:cols', { 'w:space': 720 }),
-  ])
-  return { section, room: Math.max(36, width - left - right), master }
-}
 const separators = (name: 'w:footnote' | 'w:endnote'): readonly Element[] =>
   (['separator', 'continuationSeparator'] as const).map((type, i) =>
     element(name, { 'w:type': type, 'w:id': i - 1 }, [
@@ -84,6 +33,8 @@ export function readOdt(bytes: Uint8Array, title: string): ReadDocument {
   const styles = new OdtStyles([odt.styles, odt.content], template.formatting.sheet),
     lists = new OdtLists(odt.styles, styles, note),
     pictures = new OdtPictures(odt.bytes, note)
+  const scope = styles.scope(child(odt.content, 'office:automatic-styles'))
+  const page = odtPage(odt.styles, OdtBlocks.firstMaster(odt.body, scope), note)
   let blocks = 200_000,
     characters = 12_000_000,
     marks = 0
@@ -92,6 +43,7 @@ export function readOdt(bytes: Uint8Array, title: string): ReadDocument {
     lists,
     pictures,
     note,
+    master: page.master,
     block: () => {
       if (--blocks < 0) badOdt('Too many paragraphs and cells')
     },
@@ -119,14 +71,11 @@ export function readOdt(bytes: Uint8Array, title: string): ReadDocument {
     body.relate(relationTypes[kind], path, false)
     parts.set(path, { type: contentTypes[kind], relations, content: { kind: 'tree', tree } })
   }
-  const scope = styles.scope(child(odt.content, 'office:automatic-styles'))
   const noteParts = { footnotes: new Array<Element>(), endnotes: new Array<Element>() },
     noteRelations = {
       footnotes: new Relations('word/footnotes.xml'),
       endnotes: new Relations('word/endnotes.xml'),
     }
-  const first = OdtBlocks.firstMaster(odt.body, scope),
-    page = pageOf(odt.styles, first)
   const footnote = (e: Element): Element => {
     const kind = e.attributes['text:note-class'] === 'endnote' ? 'endnotes' : 'footnotes',
       one = kind === 'endnotes' ? 'endnote' : 'footnote',
@@ -174,14 +123,12 @@ export function readOdt(bytes: Uint8Array, title: string): ReadDocument {
     room: page.room,
   })
   const content = reader.read(odt.body)
-  let section = page.section
-  const automatic = child(odt.styles, 'office:automatic-styles')
-  for (const kind of ['header', 'footer'] as const) {
-    const source = child(page.master, `style:${kind}`)
-    if (['left', 'first'].some((which) => child(page.master, `style:${kind}-${which}`) !== undefined))
-      note('Separate first and left page headers and footers were left out.')
-    if (source === undefined || source.attributes['style:display'] === 'false') continue
-    const path = `word/${kind}1.xml`,
+  const automatic = child(odt.styles, 'office:automatic-styles'),
+    written = new Map<Element, string>()
+  const region = (kind: EdgeKind, source: Element): string => {
+    const known = written.get(source)
+    if (known !== undefined) return known
+    const path = `word/${kind}${written.size + 1}.xml`,
       to = new Relations(path)
     const inside = new OdtBlocks({
       ...shared,
@@ -202,11 +149,21 @@ export function readOdt(bytes: Uint8Array, title: string): ReadDocument {
       relations: to.all,
       content: { kind: 'tree', tree: seated(root, next) },
     })
-    section = withChildren(section, [
-      element(`w:${kind}Reference`, { 'w:type': 'default', 'r:id': body.relate(relationTypes[kind], path, false) }),
-      ...section.children,
-    ])
+    const relation = body.relate(relationTypes[kind], path, false)
+    written.set(source, relation)
+    return relation
   }
+  const section = page.regions.reduce(
+    (made, { kind, pages, source }) => withEdge(made, kind, pages, region(kind, source)),
+    page.section,
+  )
+  const settings = template.tree('word/settings.xml')
+  if (page.hasEven && settings !== undefined)
+    parts.set('word/settings.xml', {
+      type: contentTypes.settings,
+      relations: [],
+      content: { kind: 'tree', tree: put(settings, setting('w:evenAndOddHeaders', true)) },
+    })
   for (const [kind, name] of [
     ['footnotes', 'w:footnote'],
     ['endnotes', 'w:endnote'],
@@ -237,9 +194,16 @@ export function readOdt(bytes: Uint8Array, title: string): ReadDocument {
   if (elementsOf(odt.content).some((e) => e.name === 'office:scripts' && elementsOf(e).length > 0))
     note('Scripts were left out.')
   note('ODT conversion keeps text, styles, lists, tables, notes and pictures. Layout is approximate.')
+  const properties = odtProperties(odt.meta)
+  if (properties !== undefined) {
+    const root = new Relations('', template.part('')?.relations)
+    root.relate(relationTypes.core, 'docProps/core.xml', false)
+    parts.set('', { type: '', relations: root.all, content: { kind: 'bytes', bytes: new Uint8Array() } })
+    parts.set('docProps/core.xml', properties.part)
+  }
   const doc = new Doc({
     title,
-    savedTitle: '',
+    savedTitle: properties?.isTitled === true ? title : '',
     main: PartPath.parse(main),
     parts,
     originals: new Map(),
