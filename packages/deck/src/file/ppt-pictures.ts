@@ -1,4 +1,4 @@
-import { inflated } from '@office/ooxml'
+import { inflated, NotAnOfficeFile } from '@office/ooxml'
 import { bytesOf, recordAt, type OldRecord, damaged } from './ppt-records.ts'
 
 export interface OldPicture {
@@ -18,7 +18,8 @@ const kinds: ReadonlyMap<number, Kind> = new Map<number, Kind>([
   [0xf029, { ending: 'tiff', twice: [0x6e5] }],
   [0xf02a, { ending: 'jpeg', twice: [0x46b, 0x6e3] }],
 ])
-const mostBytes = 64 * 1024 * 1024
+const mostBytes = 64 * 1024 * 1024,
+  mostInAll = 256 * 1024 * 1024
 function joined(...parts: readonly Uint8Array[]): Uint8Array {
   const all = new Uint8Array(parts.reduce((sum, p) => sum + p.length, 0))
   let at = 0
@@ -60,12 +61,13 @@ function placeable(bytes: Uint8Array, bounds: DataView): Uint8Array {
   return joined(new Uint8Array(head.buffer), bytes)
 }
 
-export function pictureAt(entry: OldRecord, store: Uint8Array): OldPicture | undefined {
-  if (entry.data.byteLength < 36) return undefined
-  const at = entry.data.getUint32(28, true),
+const placeOf = ({ data }: OldRecord): number | undefined =>
+  data.byteLength >= 44 ? undefined : data.getUint32(28, true)
+function pictureAt(entry: OldRecord, store: Uint8Array): OldPicture | undefined {
+  const at = placeOf(entry),
     data = new DataView(store.buffer, store.byteOffset, store.byteLength)
-  if (entry.data.byteLength < 44 && (at === 0xffffffff || at + 8 > store.length)) return undefined
-  const record = entry.data.byteLength >= 44 ? recordAt(entry.data, 36) : recordAt(data, at),
+  if (at !== undefined && (at === 0xffffffff || at + 8 > store.length)) return undefined
+  const record = at === undefined ? recordAt(entry.data, 36) : recordAt(data, at),
     kind = kinds.get(record.type)
   if (kind === undefined) return undefined
   const from = kind.twice.includes(record.instance) ? 32 : 16,
@@ -84,4 +86,26 @@ export function pictureAt(entry: OldRecord, store: Uint8Array): OldPicture | und
   if (bytes === undefined || bytes.length === 0) return undefined
   const bounds = new DataView(record.data.buffer, record.data.byteOffset + from + 4, 24)
   return { ending: kind.ending, bytes: kind.ending === 'wmf' ? placeable(bytes, bounds) : bytes }
+}
+export class OldPictures {
+  readonly #entries: readonly OldRecord[]
+  readonly #store: Uint8Array
+  readonly #known = new Map<number, OldPicture | undefined>()
+  #left = mostInAll
+  constructor(entries: readonly OldRecord[], store: Uint8Array) {
+    this.#entries = entries
+    this.#store = store
+  }
+  at(number: number): OldPicture | undefined {
+    const entry = this.#entries[number - 1]
+    if (entry === undefined || entry.data.byteLength < 36) return undefined
+    const place = placeOf(entry) ?? -number
+    if (this.#known.has(place)) return this.#known.get(place)
+    const picture = pictureAt(entry, this.#store)
+    this.#left -= picture?.bytes.length ?? 0
+    if (this.#left < 0)
+      throw new NotAnOfficeFile('The pictures are too large to open. Compress them in PowerPoint first')
+    this.#known.set(place, picture)
+    return picture
+  }
 }
