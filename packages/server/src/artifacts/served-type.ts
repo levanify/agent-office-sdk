@@ -166,6 +166,8 @@ export type ImportPages = (
   source: BoardSource,
   renderer: NonNullable<OfficeSelection['renderer']>,
 ) => Promise<{ readonly snapshot: Uint8Array; readonly notes: readonly string[] } | Refusal>
+export type DocumentCopy = 'doc' | 'odt' | 'rtf' | 'html'
+export type WrittenFormat = 'office' | 'csv' | 'tsv' | 'ods' | 'xls' | 'xlsb' | DocumentCopy
 export interface Written {
   readonly notes?: readonly string[]
   readonly notExact?: readonly string[]
@@ -236,6 +238,7 @@ interface ArtifactProvider<Reader, Writer extends Reader> {
   }
   readonly writeXlsb?: (reader: Reader, copy: Copy, place?: string) => Written | Refusal
   readonly writeOds?: (reader: Reader, copy: Copy) => Written | Refusal
+  readonly convert?: (reader: Reader, format: DocumentCopy, copy: Copy) => Written | Refusal
   readonly importPages?: ImportPages
   readonly exportSelection?: (reader: Reader, selection: OfficeSelection) => Promise<Written | Refusal>
   readonly formulas?: readonly FormulaListing[]

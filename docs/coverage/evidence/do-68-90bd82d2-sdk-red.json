@@ -1,0 +1,11 @@
+{
+  "id": "DO-68",
+  "kind": "red",
+  "build": "90bd82d267c4598b7204149184eb54a2b97f934c",
+  "run": "bun test --isolate --parallel=1 --timeout=180000 --reporter=junit --reporter-outfile=.local/v1doc/p68db.xml ./packages/checks/src/server/old-word-clients.test.ts",
+  "fixture": "packages/checks/src/server/old-word-clients.test.ts",
+  "expected": "Left out of the conversion: macros",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   [\n-     \"Left out of the conversion: macros\",\n-     \"This file has tracked changes. Pages show it as if all were accepted\",\n-   ],\n-   true,\n-   \"not_found\",\n    \"invalid\",\n  ]\n\n- Expected  - 6\n+ Received  + 0\n\n      at packages/checks/src/server/old-word-clients.test.ts:83:81",
+  "file": "packages/checks/src/server/old-word-clients.test.ts",
+  "title": "F01 T14 opens, edits and exports a Word 97 document through the installed SDK [cap:DO-68]"
+}
