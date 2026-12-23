@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import { missingRows, sharedTests, type Shared } from '../../factory/expanded/missing-rows.ts'
+import { reviewSource, reviewTest } from '../../factory/expanded/proof.ts'
 import { firstReleaseAt, v1At } from '../../factory/expanded/v1.ts'
 import { ourRepository } from './small-repository.ts'
 
@@ -87,4 +88,11 @@ it('M04 names the running of macros as left out with its reason, and refuses any
 it('M04 finds a test in the beta decision for each of the 14 features [cap:WORK-G1]', async () => {
   const shared = await sharedTests(ourRepository)
   expect(named.filter((id) => (shared.get(id) ?? []).length === 0)).toEqual([])
+})
+
+it('M04 asks for new evidence when a rule about missing rows or corrected failures changes [cap:WORK-G1]', () => {
+  for (const name of ['missing-rows', 'corrected'])
+    expect([name, reviewSource('packages/checks/factory/expanded/' + name + '.ts')]).toEqual([name, true])
+  for (const name of ['missing-rows', 'corrected-failures'])
+    expect([name, reviewTest('packages/checks/src/factory/' + name + '.test.ts')]).toEqual([name, true])
 })

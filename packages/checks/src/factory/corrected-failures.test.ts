@@ -19,7 +19,7 @@ const decided = async () => {
   return { text, kept, claims, decision, files: new Map([[decision.file, decision.test]]) }
 }
 
-it('M04 replaces exactly the two first failures of facing pages that Word 16.118 corrected, and names them', async () => {
+it('M04 replaces exactly the two first failures of facing pages that Word 16.118 corrected, and names them [cap:WORK-G1]', async () => {
   const { kept, claims, decision, files } = await decided()
   const { errors, remaining, replaced } = corrections(decision, { kept, claims, files })
   expect(errors).toEqual([])
@@ -34,7 +34,7 @@ it('M04 replaces exactly the two first failures of facing pages that Word 16.118
   expect(lostCoverage([], claims, kept)).toHaveLength(2)
 })
 
-it('M04 refuses a third corrected failure, one failure alone and any other claim or test', async () => {
+it('M04 refuses a third corrected failure, one failure alone and any other claim or test [cap:WORK-G1]', async () => {
   const { text, kept } = await decided(),
     list = z.looseObject({ failures: z.tuple([z.unknown(), z.unknown()]) }).parse(JSON.parse(text)),
     other = kept.find(({ id }) => id === 'WORK-H4')
@@ -53,7 +53,7 @@ it('M04 refuses a third corrected failure, one failure alone and any other claim
     expect(() => readCorrections(JSON.stringify(planted))).toThrow()
 })
 
-it('M04 refuses a correction whose test changed again, whose new failure is gone or whose old failure still counts as proof', async () => {
+it('M04 refuses a correction whose test changed again, whose new failure is gone or whose old failure still counts as proof [cap:WORK-G1]', async () => {
   const { kept, claims, decision, files } = await decided()
   const errorsOf = (seen: Partial<Parameters<typeof corrections>[1]>) =>
     corrections(decision, { kept, claims, files, ...seen }).errors.join('\n')
