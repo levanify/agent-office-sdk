@@ -7,6 +7,7 @@ import { joinRuns, runBehind } from './beta-run.ts'
 import { betaReport, readBeta } from './beta.ts'
 import { betaFeatures, claimsAt, officeComparisons } from './beta-scope.ts'
 import { comparedUnder, readUnder } from './compared-under.ts'
+import { acceptedWithout, readAccepted } from './not-compared.ts'
 import { officeRows } from './office-rows.ts'
 
 interface Asked {
@@ -52,24 +53,33 @@ export async function readyBeta(
         build: full?.commit,
       },
     ),
-    { missing } = extra,
+    named = acceptedWithout(
+      readAccepted(await readFile(join(repository, 'docs/coverage/evidence/not-compared.json'), 'utf8')),
+      { missing: extra.missing, compared: office },
+    ),
+    { missing, accepted } = named,
+    wrong = [...errors, ...extra.errors, ...named.errors],
     passes = full?.tests.every(({ state }) => state === 'passed') === true,
-    ready = passes && errors.length === 0 && extra.errors.length === 0 && missing.length === 0
+    ready = passes && wrong.length === 0 && missing.length === 0
   say(
     `Beta of Sheets, Documents and Decks: ${features.length} features on ${code.commit.slice(0, 7)}${code.isClean ? '' : ' with changes that are not committed'}`,
   )
   if (full !== undefined) say(`Tests ran on ${full.commit.slice(0, 7)}`)
   for (const [file = '', ...path] of lost) say(`  did not run  ${path.join(' > ')} in ${file}`)
   for (const one of full?.tests ?? []) if (one.state !== 'passed') say(`  ${one.state}  "${one.title}" in ${one.file}`)
-  for (const error of [...errors, ...extra.errors]) say('The beta decision is wrong: ' + error)
+  for (const error of wrong) say('The beta decision is wrong: ' + error)
   for (const { id, proof, why } of missing) say(`  missing  ${id}  ${proof}. ${why}`)
   if (all) for (const { id, proof, why } of exempt) say(`  exempt  ${id}  ${proof}. ${why}`)
   for (const { id, under } of extra.compared) say(`  compared under ${under}  ${id}  office`)
+  for (const { id, why, accepted: day } of accepted)
+    say(`  not compared with Office, accepted by the owner on ${day}  ${id}. ${why}`)
   if (all) for (const { id, proof } of proven) say(`  proven  ${id}  ${proof}`)
   for (const { proof, why } of decision.notAsked) say(`Not asked of the beta: ${proof}. ${why}`)
   say(
-    `Proven ${proven.length}, exempt ${exempt.length}, compared under another feature ${extra.compared.length}, missing ${missing.length}. An exemption is not a proof`,
+    `Proven ${proven.length}, exempt ${exempt.length}, compared under another feature ${extra.compared.length}, not compared with Office but accepted by the owner ${accepted.length}, missing ${missing.length}. An exemption or an acceptance is not a proof`,
   )
-  say(`\nbeta: ${ready && lost.length === 0 && code.isClean ? 'ready' : 'not ready'}`)
-  return ready && lost.length === 0 && code.isClean
+  const isReady = ready && lost.length === 0 && code.isClean,
+    without = accepted.length === 0 ? '' : `, with ${accepted.length} features that Office did not compare`
+  say(`\nbeta: ${isReady ? 'ready' + without : 'not ready'}`)
+  return isReady
 }
