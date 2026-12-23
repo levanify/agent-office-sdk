@@ -17,6 +17,8 @@ import type {
 } from './chart-spec.ts'
 import { datesIn, radarAxes, usualAxes, type House } from './defaults.ts'
 import { countFrom } from './finance-chart.ts'
+import { givenTo, ownFinance, type OwnFinance } from './finance-data.ts'
+import { gaugeGiven } from './gauge-values.ts'
 import { axesAfter, derivedNumbers, givenLines, movedData, readsPosition, regrouped, settled } from './derived.ts'
 import { fromZero, withPlot } from './from-zero.ts'
 import { financeAgain } from './change-finance.ts'
@@ -183,12 +185,13 @@ export function withData(chart: Chart, raw: NewData, house: House, source: Sourc
   const arranged = stockData(spec, data)
   if (isRefusal(arranged)) return arranged
   const { finance } = spec
-  if (finance?.kind === 'bridge' || finance?.kind === 'football_field')
-    return finance.kind === 'football_field'
-      ? financeAgain(spec, finance, financeFrom(data, plot.rows, spec, finance), house, source)
-      : withPlot(financeAgain(spec, finance, financeFrom(data, plot.rows, spec, finance), house, source), (made) =>
-          fromZero(made, plot),
-        )
+  const own = ownFinance(finance)
+  if (own !== undefined) {
+    const fault = own.kind === 'gauge' ? gaugeGiven(data.series) : undefined
+    if (fault !== undefined) return fault
+    const made = financeAgain(spec, own, financeFrom(data, plot.rows, spec, own), house, source)
+    return own.kind === 'bridge' ? withPlot(made, (after) => fromZero(after, plot)) : made
+  }
   const all = merged(spec, plot.rows, givenLines(spec), arranged)
   if (isRefusal(all)) return all
   const base = { ...spec, source, nextSeries: all.nextSeries, nextRow: all.nextRow },
@@ -277,22 +280,17 @@ function financeFrom(
   data: NewTable,
   rows: Rows,
   spec: ChartSpec,
-  finance: Extract<Finance, { readonly kind: 'bridge' | 'football_field' }>,
+  finance: OwnFinance,
 ): NewTable & { readonly keys: readonly number[]; readonly nextRow: number } {
   const { keys, next } = rowPlacement(rows, data, spec.nextRow),
     from = cameFrom(rows.keys, keys),
-    old =
-      finance.kind === 'bridge'
-        ? [finance.steps]
-        : finance.middle === undefined
-          ? [finance.low, finance.high]
-          : [finance.low, finance.middle, finance.high]
+    old = givenTo(finance)
   return {
     ...data,
     labels: keptLabels(data.labels, rows.labels, from),
     keys,
     nextRow: next,
-    series: data.series.map((s, i): NewSeries => ({ ...s, values: keptFormat(s.values, old[i], from) })),
+    series: data.series.map((s, i): NewSeries => ({ ...s, values: keptFormat(s.values, old?.[i]?.data, from) })),
   }
 }
 

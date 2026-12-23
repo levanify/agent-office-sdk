@@ -18,7 +18,7 @@ import { fromZero, withPlot } from './from-zero.ts'
 import { newDots, newGroup, newLine } from './new-series.ts'
 import { hasNumbers, paddedData, withoutNumbers, type NewDots, type NewSeries } from './new-data.ts'
 import { words } from './looks.ts'
-import { straightValue } from './finance-data.ts'
+import { ownFinance, straightValue } from './finance-data.ts'
 
 export const seriesKinds = ['column', 'bar', 'line', 'area'] as const
 export interface SeriesPlace {
@@ -69,8 +69,8 @@ export function withSeries(chart: Chart, added: NewSeries, place: SeriesPlace, s
     held = movesNumbers(spec, source)
   if (held !== undefined) return held
   if (plot.kind === 'dots') return refuse('needs_data', 'A scatter chart needs x and y for the new series')
-  if (spec.finance?.kind === 'bridge' || spec.finance?.kind === 'football_field')
-    return refuse('not_that_kind', 'A bridge or a football field has its own series. Change its data instead')
+  if (ownFinance(spec.finance) !== undefined)
+    return refuse('not_that_kind', 'A bridge, a football field or a gauge has its own series. Change its data instead')
   const count = plot.rows.keys.length,
     given = added.values.values.length
   if (given > count)
@@ -253,7 +253,7 @@ export function withoutSeries(chart: Chart, number: number, source: Source): Cha
   const { spec } = chart,
     { plot, finance } = spec,
     derived = derivedNumbers(spec)
-  if ((finance?.kind === 'bridge' || finance?.kind === 'football_field') && derived.has(number))
+  if (ownFinance(finance) !== undefined && derived.has(number))
     return refuse('not_that_kind', 'That is a part of the finance chart. Change its data instead')
   const visible = seriesOf(spec).filter((s) => !derived.has(s.number) || s.number === number)
   if (

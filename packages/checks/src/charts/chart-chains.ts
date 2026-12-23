@@ -97,6 +97,15 @@ export function dataFor(c: Choices, kind: ChartKind | undefined, count = c.whole
       ],
     }
   if (kind === 'bridge') return { labels: labels(c, count), series: [{ name: 'Step', values: c.numbers(count) }] }
+  if (kind === 'gauge') {
+    const bands = c.whole(1, 5),
+      starts = c.whole(-50, 20),
+      values = [
+        c.whole(-80, 200),
+        ...Array.from({ length: bands + 1 }, (_, i) => starts + i * c.one([10, 10.5, 20]) + i * i * 11),
+      ]
+    return { labels: labels(c, values.length), series: [{ name: 'Score', values }] }
+  }
   if (kind === 'candlestick' || kind === 'high_low_close') return stockData(c, kind, count)
   if (kind === 'funnel' || kind === 'treemap' || kind === 'sunburst') return blockData(c, kind, count)
   const dated = c.chance(0.15),
@@ -202,7 +211,9 @@ export function nextStep(
           ? 'bridge'
           : spec.finance?.kind === 'football_field'
             ? 'football_field'
-            : (stockKinds.find((kind) => spec.plot.kind === 'axes' && spec.plot.groups[0].kind === kind) ?? 'column')
+            : spec.finance?.kind === 'gauge'
+              ? 'gauge'
+              : (stockKinds.find((kind) => spec.plot.kind === 'axes' && spec.plot.groups[0].kind === kind) ?? 'column')
   switch (c.whole(0, 13)) {
     case 0:
       return {

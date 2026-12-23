@@ -269,6 +269,7 @@ describe('drawing charts', () => {
       series: { labels, series: [low, high] },
       one_series: { labels, series: [low] },
       bounds: { labels, series: [low, high] },
+      dial: { labels: ['Now', 'Poor', 'Good', 'Most'], series: [{ name: 'Score', values: [6, 0, 5, 10] }] },
       points: { points: [{ name: 'One', x: [1, 2], y: [3, 4] }] },
       sized_points: { points: [{ name: 'One', x: [1, 2], y: [3, 4], size: [5, 6] }] },
       candlestick: { labels, series: [open, high, low, close] },

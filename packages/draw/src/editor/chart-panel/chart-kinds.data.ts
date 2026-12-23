@@ -27,6 +27,7 @@ export const chartKindNames: Readonly<Record<ChartKind, string>> = {
   football_field: 'Football field',
   stacked_with_totals: 'Stacked columns with totals',
   growth_line: 'Line with growth',
+  gauge: 'Gauge',
 }
 export const firstNumbers = {
   table: {
@@ -44,6 +45,10 @@ export const firstNumbers = {
       { name: 'Low', values: [40, 45, 38] },
       { name: 'High', values: [60, 72, 66] },
     ],
+  },
+  gauge: {
+    labels: ['Score', 'Low', 'Fair', 'Good', 'Maximum'],
+    series: [{ name: 'Score', values: [72, 0, 50, 80, 100] }],
   },
   points: { points: [{ name: 'Series 1', x: [1, 2, 3, 4], y: [4, 7, 5, 9] }] },
   bubbles: { points: [{ name: 'Series 1', x: [1, 2, 3, 4], y: [4, 7, 5, 9], size: [10, 24, 16, 30] }] },

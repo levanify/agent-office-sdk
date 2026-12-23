@@ -25,6 +25,8 @@ function valuesFor(kind: ChartKind, value: number) {
       return { labels, series: series.slice(0, 1) }
     case 'bridge':
       return { labels: ['Open', 'Sales', 'Close'], series: [{ name: 'Step', values: [50, value, 50 + value] }] }
+    case 'gauge':
+      return { labels: ['Score', 'Minimum', 'Maximum'], series: [{ name: 'Score', values: [value, 0, 90] }] }
     case 'football_field':
       return {
         labels,

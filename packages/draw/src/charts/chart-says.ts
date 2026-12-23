@@ -7,7 +7,8 @@ import { clustered, drawnAs } from './chart.ts'
 import type { ChartSpec, Dots, Line } from './chart-spec.ts'
 import { clusterSpacing } from './defaults.ts'
 import { derivedNumbers } from './derived.ts'
-import { bridgeValues, type BridgeValues } from './finance-data.ts'
+import { bridgeValues, givenTo, type BridgeValues } from './finance-data.ts'
+import { gaugeFault, gaugeValues } from './gauge-values.ts'
 import { nameOf, shownSeries } from './find-in-chart.ts'
 import { formatAt, labelTextsOf, shown, shownAt, withHeadings } from './formats-of-values.ts'
 import { growthFrom } from './growth-arrow.ts'
@@ -149,6 +150,16 @@ function notesOn(
       )
     }
   }
+  if (finance?.kind === 'gauge') {
+    const { dial } = finance,
+      { outside } = gaugeValues(dial),
+      fault = gaugeFault(dial)
+    if (fault !== undefined) notes.push(`The gauge draws nothing. ${fault.message}`)
+    if (outside !== undefined)
+      notes.push(
+        `The value ${shownAt(dial, 0, spec.from1904)} is outside the limits, so the indicator stops at the ${outside}`,
+      )
+  }
   if (finance?.kind === 'growth') {
     const ends = growthFrom(spec, finance)
     notes.push(
@@ -191,24 +202,14 @@ export function chartSays(chart: Chart, { original = false }: { readonly origina
     finance?.kind === 'bridge'
       ? bridgeValues(finance.steps, new Set(finance.totals.map((key) => keys.indexOf(key))))
       : undefined
-  const own =
-      finance?.kind === 'bridge'
-        ? [
-            {
-              name: 'Step',
-              data: {
-                ...finance.steps,
-                values: finance.steps.values.map((value, row) => value ?? bridge?.parts.total[row] ?? null),
-              },
-            },
-          ]
-        : finance?.kind === 'football_field'
-          ? [
-              { name: 'Low', data: finance.low },
-              ...(finance.middle === undefined ? [] : [{ name: 'Middle', data: finance.middle }]),
-              { name: 'High', data: finance.high },
-            ]
-          : undefined,
+  const given = givenTo(finance),
+    own =
+      bridge === undefined
+        ? given
+        : given?.map(({ name, data }) => ({
+            name,
+            data: { ...data, values: data.values.map((value, row) => value ?? bridge.parts.total[row] ?? null) },
+          })),
     hidden = own === undefined ? new Set<number>() : derivedNumbers(spec)
   const list = shownSeries(spec),
     columns =

@@ -31,6 +31,6 @@ export function emptied(spec: ChartSpec): ChartSpec {
       return { ...spec, plot: { ...plot, shown: without(plot.shown), notShown: plot.notShown.map(without) } }
     case 'rings':
     case 'blocks':
-      return { ...spec, plot: { ...plot, series: each(plot.series, without) } }
+      return { ...spec, finance: undefined, plot: { ...plot, series: each(plot.series, without) } }
   }
 }

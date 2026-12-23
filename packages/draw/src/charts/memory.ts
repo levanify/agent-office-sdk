@@ -63,6 +63,8 @@ function financeElement(f: Finance): Element {
         numbers('high', f.high),
         numbers('middle', f.middle),
       ])
+    case 'gauge':
+      return element('ao:finance', { kind: f.kind, parts: named(f.parts) }, [numbers('dial', f.dial)])
     case 'stacked_totals':
       return element('ao:finance', { kind: f.kind, parts: named({ total: f.total }) })
     case 'growth':
@@ -279,6 +281,16 @@ function readFinance(
             high,
             middle,
             parts: { base: part('base'), lower: part('lower'), upper: part('upper'), tail: part('tail') },
+          }
+    }
+    case 'gauge': {
+      const dial = data(child(e, 'ao:dial'))
+      return dial === undefined
+        ? undefined
+        : {
+            kind: 'gauge',
+            dial,
+            parts: { text: part('text'), limits: part('limits'), bands: part('bands'), value: part('value') },
           }
     }
     case 'stacked_totals':

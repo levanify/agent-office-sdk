@@ -22,11 +22,13 @@ export const chartKinds = [
   'football_field',
   'stacked_with_totals',
   'growth_line',
+  'gauge',
   ...stockKinds,
   ...blockKinds,
 ] as const
 export type ChartKind = (typeof chartKinds)[number]
-export type KindData = 'series' | 'one_series' | 'bounds' | 'points' | 'sized_points' | (typeof stockKinds)[number]
+export type KindData =
+  'series' | 'one_series' | 'bounds' | 'dial' | 'points' | 'sized_points' | (typeof stockKinds)[number]
 export const kindData: Readonly<Record<ChartKind, KindData>> = {
   column: 'series',
   stacked_column: 'series',
@@ -49,6 +51,7 @@ export const kindData: Readonly<Record<ChartKind, KindData>> = {
   football_field: 'bounds',
   stacked_with_totals: 'series',
   growth_line: 'series',
+  gauge: 'dial',
   candlestick: 'candlestick',
   high_low_close: 'high_low_close',
   funnel: 'one_series',

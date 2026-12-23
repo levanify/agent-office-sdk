@@ -73,9 +73,13 @@ const asPercent = (axes: Axes, percent: boolean, was: boolean, format: string | 
 export function withKind(chart: Chart, change: KindChange, house: House, source: Source): Chart | Refusal<Wrong> {
   const { spec } = chart,
     { plot } = spec,
-    to = onAxes[change.kind]
+    to = onAxes[change.kind],
+    gauged = spec.finance?.kind === 'gauge'
   if (change.kind === 'scatter' || change.kind === 'bubble') return asDots(spec, change, source)
-  if ((plot.kind === 'pie' && change.kind === 'pie') || (plot.kind === 'rings' && change.kind === 'doughnut'))
+  if (
+    (plot.kind === 'pie' && change.kind === 'pie') ||
+    (plot.kind === 'rings' && change.kind === 'doughnut' && !gauged)
+  )
     return chart
   if (spec.finance?.kind === 'growth' && change.kind === 'line') return chart
   if (plot.kind === 'dots') return fromDots(spec, plot, change, house, source)
@@ -98,11 +102,18 @@ export function withKind(chart: Chart, change: KindChange, house: House, source:
       : [],
   )
   const was = (l: Line): Drawn =>
-      plot.kind === 'axes' ? (homes.get(l.number) ?? 'column') : plot.kind === 'blocks' ? plot.drawn : plot.kind,
+      plot.kind === 'axes'
+        ? (homes.get(l.number) ?? 'column')
+        : gauged
+          ? 'column'
+          : plot.kind === 'blocks'
+            ? plot.drawn
+            : plot.kind,
     next = each(lines, (l) => styledFor(l, was(l), drawn)),
     common = {
       ...spec,
       finance: undefined,
+      legend: gauged ? undefined : spec.legend,
       source: spec.finance === undefined || spec.finance.kind === 'growth' ? spec.source : source,
     }
   const block = blockKindOf(change.kind)
@@ -128,7 +139,7 @@ export function withKind(chart: Chart, change: KindChange, house: House, source:
       [shown, ...notShown] = slices
     const round = {
       rows: plot.rows,
-      turned: plot.kind === 'pie' || plot.kind === 'rings' ? plot.turned : 0,
+      turned: (plot.kind === 'pie' || plot.kind === 'rings') && !gauged ? plot.turned : 0,
       pin: plot.kind === 'pie' || plot.kind === 'rings' ? plot.pin : undefined,
       varied: true,
       kept: [],
@@ -137,10 +148,10 @@ export function withKind(chart: Chart, change: KindChange, house: House, source:
       return refuse('not_that_kind', 'A pie cannot show a value below zero')
     const legend =
       drawn === 'rings'
-        ? (spec.legend ?? legendAt('bottom'))
-        : spec.legend === undefined
+        ? (common.legend ?? legendAt('bottom'))
+        : common.legend === undefined
           ? undefined
-          : { ...spec.legend, leftOut: [] }
+          : { ...common.legend, leftOut: [] }
     return settled({
       ...common,
       straights: [],
@@ -238,6 +249,7 @@ function plainLines(spec: ChartSpec, derived: ReadonlySet<number>): readonly Lin
     like = (data: Data, number: number, name: string): Line => ({
       ...newLine({ name: { text: name }, values: data }, number, 'column'),
     })
+  if (finance?.kind === 'gauge') return [like(finance.dial, finance.parts.value, 'Value')]
   if (finance?.kind === 'bridge') return [like(finance.steps, finance.parts.total, 'Change')]
   if (finance?.kind === 'football_field')
     return [
