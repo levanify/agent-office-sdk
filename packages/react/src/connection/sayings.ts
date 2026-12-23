@@ -5,8 +5,8 @@ import type { Store } from './store.ts'
 export interface Saying {
   readonly id: number
   readonly message: string
-  readonly back: (() => void) | undefined
 }
+export type WaysBack = ReadonlyMap<number, () => void>
 const shortly = 7_000
 const toThinkAgain = 20_000
 const mostAtOnce = 100
@@ -14,15 +14,18 @@ const mostAtOnce = 100
 export class Sayings {
   readonly #now: Store<readonly Saying[]>
   readonly #life: Lifetime
+  readonly waysBack: Store<WaysBack>
   readonly #takeBack: (of: readonly string[], what: string) => Promise<void>
   #said = 0
 
   constructor(
     now: Store<readonly Saying[]>,
+    waysBack: Store<WaysBack>,
     life: Lifetime,
     takeBack: (of: readonly string[], what: string) => Promise<void>,
   ) {
     this.#now = now
+    this.waysBack = waysBack
     this.#life = life
     this.#takeBack = takeBack
   }
@@ -37,15 +40,22 @@ export class Sayings {
     const id = ++this.#said,
       close = (): void => {
         this.#now.put(this.#now.view().filter((saying) => saying.id !== id))
+        if (changes !== undefined) this.waysBack.put(new Map([...this.waysBack.view()].filter(([one]) => one !== id)))
       }
-    const back =
-      changes === undefined
-        ? undefined
-        : (): void => {
-            close()
-            void this.#putBack(changes, message)
-          }
-    this.#now.put([...this.#now.view(), { id, message, back }])
+    if (changes !== undefined)
+      this.waysBack.put(
+        new Map([
+          ...this.waysBack.view(),
+          [
+            id,
+            () => {
+              close()
+              void this.#putBack(changes, message)
+            },
+          ],
+        ]),
+      )
+    this.#now.put([...this.#now.view(), { id, message }])
     this.#life.after(stays, close)
   }
   async #putBack(changes: readonly string[], what: string): Promise<void> {
