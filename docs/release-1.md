@@ -112,6 +112,7 @@ These belong to Sheets, Documents or Decks. This draft was checked against revis
 - **Some results differ from Excel.** In the last broad comparison, 222 of 15,756 calls disagreed. Check important numbers.
 - **Pages can break in other places than in Word.** Page numbers in a table of contents come from our own layout.
 - **Files with a password** are refused by the server and for agents.
+- **A workbook with formulas of an Excel add-in,** such as FactSet, can download with `#N/A` where a number may depend on an old add-in result, even where the editor still shows that number, and the list before the download names each of these cells.
 - **A formula that reads another workbook** is left out of a download, and the download says so.
 - **Text boxes** in an uploaded document cannot be edited.
 - **Chinese, Japanese and Korean text** is kept, but we bring no font for it.
