@@ -1,5 +1,5 @@
 import { Margin } from '@office/draw'
-import { child, element, elementsOf, withChildren, type Element, type Relation } from '@office/ooxml'
+import { child, element, elementsOf, everyElement, withChildren, type Element, type Relation } from '@office/ooxml'
 import { Doc } from '../model/doc.ts'
 import { blockNumbered, PartPath } from '../model/ids.ts'
 import { contentTypes, declared, relationTypes, type Part } from '../model/parts.ts'
@@ -22,6 +22,16 @@ const separators = (name: 'w:footnote' | 'w:endnote'): readonly Element[] =>
       element('w:p', {}, [element('w:r', {}, [element(`w:${type}`)])]),
     ]),
   )
+function sizeOf(source: Element): { readonly elements: number; readonly characters: number } {
+  let elements = 0,
+    characters = 0
+  for (const e of everyElement(source)) {
+    elements++
+    for (const said of Object.values(e.attributes)) characters += said.length
+    for (const c of e.children) if (typeof c === 'string') characters += c.length
+  }
+  return { elements, characters }
+}
 export function readOdt(bytes: Uint8Array, title: string): ReadDocument {
   const odt = openOdt(bytes),
     template = emptyDocument(title),
@@ -38,6 +48,7 @@ export function readOdt(bytes: Uint8Array, title: string): ReadDocument {
   let blocks = 200_000,
     characters = 12_000_000,
     marks = 0
+  const copied = { elements: blocks, characters }
   const marked = new Map<string, string>()
   const shared = {
     lists,
@@ -46,6 +57,13 @@ export function readOdt(bytes: Uint8Array, title: string): ReadDocument {
     master: page.master,
     block: () => {
       if (--blocks < 0) badOdt('Too many paragraphs and cells')
+    },
+    copies: (source: Element, times: number) => {
+      if (times === 0) return
+      const size = sizeOf(source)
+      copied.elements -= size.elements * times
+      copied.characters -= size.characters * times
+      if (copied.elements < 0 || copied.characters < 0) badOdt('The repeated rows and cells of a table hold too much')
     },
     spend: (count: number) => {
       characters -= count

@@ -11,7 +11,8 @@ import { Calls } from './calls.ts'
 import { Failure } from './failure.ts'
 import type { Resource, Scope, Shelf } from './resource.ts'
 import { Store } from './store.ts'
-import type { AskToOpen, Chosen, Wire } from './wire.ts'
+import { orAsksPassword, type AskToOpen } from './locked-files.ts'
+import type { Chosen, Wire } from './wire.ts'
 
 export const editorKinds = artifactKinds
 export type EditorKind = (typeof editorKinds)[number]
@@ -106,8 +107,11 @@ export class Library<E extends Extension = never> {
       entry: this.entry,
       workspaceOf: this.workspaceOf,
       refresh: this.refresh,
-      upload: this.upload,
-      compared: this.compared,
+      upload: async (file: Chosen, into: string | undefined, delimited: DelimitedInput | undefined, ask: AskToOpen) => {
+        const { from, make } = await this.#sent(file, into, delimited)
+        return orAsksPassword(this.#wire.calls, from, make, ask)
+      },
+      compared: this.#compared,
       bringBack: this.bringBack,
       creation: this.#creation,
       create: async (type: EditorKind | 'folder', title: string, into: string | undefined) => {
@@ -221,12 +225,9 @@ export class Library<E extends Extension = never> {
     await this.refresh()
     return made.id
   }
-  readonly upload = async (
-    file: Chosen,
-    into: string | undefined,
-    delimited?: DelimitedInput,
-    askToOpen?: AskToOpen,
-  ): Promise<Uploaded | undefined> => {
+  readonly upload = async (file: Chosen, into: string | undefined, delimited?: DelimitedInput): Promise<Uploaded> =>
+    (await this.#sent(file, into, delimited)).make()
+  async #sent(file: Chosen, into: string | undefined, delimited: DelimitedInput | undefined) {
     if (delimited !== undefined && !/\.(csv|tsv)$/i.test(file.name))
       throw new Failure('invalid', 'Choose a CSV or TSV file')
     const available = this.#creation.view()
@@ -238,20 +239,21 @@ export class Library<E extends Extension = never> {
     const from = await this.#wire.sendFile(file, into),
       title = file.name.replace(/\.[^.]+$/, '')
     check()
-    const content = {
+    const make = async (): Promise<Uploaded> => {
+      const made = await this.#wire.calls.act('create', {
         type: kind,
         title,
         from,
         ...(delimited === undefined ? {} : { delimited }),
         ...(into === undefined ? {} : { in: into }),
-      },
-      made = await this.#wire.orAsksPassword(from, () => this.#wire.calls.act('create', content), askToOpen)
-    if (made === undefined) return undefined
-    check()
-    if (made.id !== undefined && !made.existed) this.#note([{ id: made.id, kind, title, parent: made.in }])
-    await this.refresh()
-    check()
-    return { id: made.id, draft: made.draft, notes: made.notes ?? [] }
+      })
+      check()
+      if (made.id !== undefined && !made.existed) this.#note([{ id: made.id, kind, title, parent: made.in }])
+      await this.refresh()
+      check()
+      return { id: made.id, draft: made.draft, notes: made.notes ?? [] }
+    }
+    return { from, make }
   }
   readonly copy = async (entry: Entry<E>, into: string | undefined): Promise<Outcome> => {
     const kind = editorKinds.find((k) => k === entry.kind)
@@ -265,7 +267,7 @@ export class Library<E extends Extension = never> {
     await this.refresh()
     return outcomeOf(made.approvalUrl)
   }
-  readonly compared = async (left: string, right: Entry, title: string): Promise<string | undefined> => {
+  readonly #compared = async (left: string, right: Entry, title: string): Promise<string | undefined> => {
     const content = { type: 'document', title: title.slice(0, 255), from: left, comparedWith: right.id } as const,
       { id } = await this.#wire.calls.act('create', content)
     await this.refresh()

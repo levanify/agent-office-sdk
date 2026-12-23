@@ -213,15 +213,19 @@ function Shown({ screen, me }: { readonly screen: Screen; readonly me: Me }): Re
       return null
   }
 }
+function WayBack({ go }: { readonly go: (() => void) | undefined }): ReactNode {
+  return go === undefined ? null : <Press says="Undo" onPress={go} />
+}
 function Sayings(): ReactNode {
-  const { sayings } = useConnection(),
-    now = useStore(sayings)
+  const { sayings, waysBack } = useConnection(),
+    now = useStore(sayings),
+    back = useStore(waysBack)
   return (
     <ul className="ao-sayings" role="status">
       {now.map((saying) => (
         <li key={saying.id}>
           <span>{saying.message}</span>
-          {saying.back === undefined ? null : <Press says="Undo" onPress={saying.back} />}
+          <WayBack go={back.get(saying.id)} />
           <IconPress
             says="Close this message"
             icon="close"

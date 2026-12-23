@@ -215,3 +215,5 @@ A typed change is checked against the paragraph as it was when the person began.
 - It also happens when an agent changes a paragraph just before the first key. The paragraph is held for the person only from that key on.
 
 `packages/checks/src/beside-chat/typing-meets-change.test.ts` checks that the words are kept.
+- OpenDocument files have limits, so that a small file cannot make a huge one. An ODT is refused when it holds more than 30,000 lists, or when its repeated table rows and cells hold more than 200,000 items together. An ODS is refused when more than 2 million rows and columns have their own size or are hidden, or when its merged cells cover more than 4 million columns together.
+- A small file can still hold a million tabs or marks, because repeated text shrinks well in a ZIP file. This is so for DOCX and ODT. The server stops the worker that reads it when it reaches its memory limit, refuses the file and goes on, which took 3 to 10 seconds.

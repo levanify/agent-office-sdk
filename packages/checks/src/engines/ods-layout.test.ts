@@ -183,6 +183,22 @@ it('F01 S08 keeps rows, columns and sheets hidden through ODS and never shows th
   expect(again.notes).toContain(kept)
   expect(text.match(/table:visibility="collapse"/g)).toHaveLength(3)
   expect(text).toContain('table:display="false"')
+  const fitted =
+    /<style:style style:name="(RO\d+)" style:family="table-row"><style:table-row-properties style:row-height="[\d.]+pt" style:use-optimal-row-height="true"\/>/.exec(
+      text,
+    )?.[1]
+  expect(
+    [...text.matchAll(/<table:table-row [^>]*collapse[^>]*>/g)].map(([tag]) => attribute(tag, 'table:style-name')),
+  ).toEqual([fitted, fitted])
+  expect(fitted).toBeDefined()
+  const master = /<style:master-page style:name="([^"]*)" style:page-layout-name="([^"]*)"\/>/.exec(
+      part(output.bytes, 'styles.xml'),
+    ),
+    look = /<table:table table:name="Salaries" table:style-name="([^"]*)">/.exec(text)?.[1]
+  expect(part(output.bytes, 'styles.xml')).toContain(`<style:page-layout style:name="${master?.[2]}"/>`)
+  expect(text).toContain(
+    `<style:style style:name="${look}" style:family="table" style:master-page-name="${master?.[1]}"><style:table-properties table:display="false"/></style:style>`,
+  )
   expect(layout(again)).toMatchObject({ hiddenRows: [2, 8, 9], hiddenColumns: [[2, 2]] })
   expect(states(again)).toEqual([
     ['Sheet1', undefined],

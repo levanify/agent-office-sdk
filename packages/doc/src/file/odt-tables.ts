@@ -42,9 +42,10 @@ interface Spanning {
 export interface TableHost {
   readonly scope: OdtScope
   readonly spend: () => void
+  readonly copies: (source: Element, times: number) => void
   readonly blocks: (cell: Element, room: number) => readonly Element[]
 }
-export function readOdtTable(table: Element, room: number, { scope, spend, blocks }: TableHost): Element {
+export function readOdtTable(table: Element, room: number, { scope, spend, copies, blocks }: TableHost): Element {
   const widths: (number | undefined)[] = []
   for (const column of columnsIn(table)) {
     const count = repeats(column, 'table:number-columns-repeated', mostColumns)
@@ -93,6 +94,7 @@ export function readOdtTable(table: Element, room: number, { scope, spend, block
     for (const cell of elementsOf(source)) {
       if (cell.name !== 'table:table-cell' && cell.name !== 'table:covered-table-cell') continue
       const count = repeats(cell, 'table:number-columns-repeated', mostColumns)
+      copies(cell, count - 1)
       for (let i = 0; i < count; i++) slots.push(cell)
       if (slots.length > widths.length) badOdt('A row is wider than its table')
     }
@@ -141,6 +143,7 @@ export function readOdtTable(table: Element, room: number, { scope, spend, block
   }
   for (const { row, heading } of rowsIn(table)) {
     const count = repeats(row, 'table:number-rows-repeated', 200_000)
+    copies(row, count - 1)
     for (let i = 0; i < count; i++) {
       spend()
       rows.push(rowOf(row, heading))
