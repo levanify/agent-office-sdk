@@ -251,7 +251,13 @@ interface ArtifactProvider<Reader, Writer extends Reader> {
   readonly common: readonly string[]
   readonly read: (reader: Reader, ask: ReadAsk) => ReadPart | Refusal
   readonly searchEntries: (reader: Reader) => readonly SearchEntry[]
-  readonly pages?: (reader: Reader, place: string | undefined, title: string, slides?: SlideOutput) => Pages | Refusal
+  readonly pages?: (
+    reader: Reader,
+    place: string | undefined,
+    title: string,
+    slides?: SlideOutput,
+    now?: string,
+  ) => Pages | Refusal
   readonly seen?: (reader: Reader, place: string | undefined) => SeenPart | Refusal
   readonly placeOf: (reader: Reader, address: string) => Place | undefined
   readonly shownAt: (reader: Reader, place: Place) => string | undefined

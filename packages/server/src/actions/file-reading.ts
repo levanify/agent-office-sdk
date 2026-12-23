@@ -26,6 +26,7 @@ import type { PlacedLink, ReadKind, ReadPart } from '../artifacts/served-type.ts
 import { person } from '../store/person.ts'
 import { snapshot } from '../store/snapshot.ts'
 import { sourceFor } from '../artifacts/source-files.ts'
+import { zonedNow } from '../artifacts/save.ts'
 import type { Marks } from '../store/look.ts'
 import { boardProjection, visibleCells } from '../artifacts/board-binding.ts'
 import { authorOf } from './edit.ts'
@@ -129,7 +130,13 @@ export async function picture(
   const all: (Apart<'picture'> & { readonly place: string | undefined })[] = []
   for (const place of input.places ?? [input.place]) {
     const drawn = await work.apart('picture', JSON.stringify([role, place ?? null]), async () => ({
-      takes: { of: await shownPaper(work, about, wanted), place, index, role },
+      takes: {
+        of: await shownPaper(work, about, wanted),
+        place,
+        index,
+        role,
+        now: await zonedNow(work, about.row.workspace_id),
+      },
       revision: wanted,
     }))
     if (isRefusal(drawn))
