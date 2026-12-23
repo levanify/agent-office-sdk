@@ -1,0 +1,27 @@
+# SH-08, SH-11, SH-13, SH-26, SH-28 and SH-30 · Behaviour completed for version 1
+
+The [audit](v1-sheet-audit.md) says what was missing. Each part below names the rule that the first failing test states.
+
+## SH-08 · Direction of a series
+
+A series that goes on from a single cell counts away from it in the direction of the fill. Down and right add one. Up and left take one away, for numbers, dates, months, weekdays, quarters and numbered names. Two or more seeds keep their own step in either direction. A date crosses a month end by the calendar.
+
+## SH-11 and SH-13 · Alignment and text direction in the cell inspection
+
+`fetch` with `object` at `Sheet1!@formats:B2` answers with the whole look of a cell. Add `alignment` to it, with the words that `setStyle` takes: `across`, `down`, `wrap`, `shrink`, `indent` and `turn`. An agent can then read back what it set. The other fields stay as they are.
+
+## SH-26 · Duplicate keys that are calculated, and longer lists
+
+A key may be a formula or part of a spilled result. Compare its confirmed result with the same types as a typed key, so 2 and "2" stay apart. When a key is missing or may be old, refuse and ask for a calculation, and remove nothing. Accept up to 100,000 rows with at most 500,000 key cells. The preview, the edit and the dialog use the same rule.
+
+## SH-28 · Clean spaces in place
+
+`clearCells` with `what: "spaces"` gives each typed text in the range what `TRIM` gives: no space at either end, and one space where several stood together. Only the ordinary space is touched. Non-breaking spaces, tabs and line breaks stay, and so do numbers, formulas and their results, notes, links and formats. Styled parts of a text keep their style. A text of nothing but spaces becomes an empty cell. Protected cells, other permission rules, simultaneous edits, retry and undo work as for any other change to a cell. The Data menu offers it as **Clean up spaces**.
+
+## SH-30 · Columns of formulas
+
+When an edit leaves every data row of a table column with the same formula, relative to its row, the table remembers it as the formula of that column. This also holds when a table is made from cells that already look so. A row that is added by typing below the table, or inserted into it, then receives the formula. Values typed into that column are kept. Undo forgets the formula again. The formula goes to XLSX as `calculatedColumnFormula`. A column with different formulas is not remembered.
+
+## Acceptance
+
+Run the acceptance scenario of each ID on the public workbook session, then through the installed client, HTTP and MCP with an editor, a viewer and another organisation. Compare refusals, a stale revision, a change beside another writer, a repeated request, undo, redo and an XLSX copy. Use the real editor for the control that a person presses. Keep native Excel, performance and the full check separate.
