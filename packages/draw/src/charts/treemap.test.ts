@@ -65,6 +65,7 @@ function drawn(xml: Element) {
   return {
     targets,
     tiles: new Map(targets.map((t) => [t.point, t.frame])),
+    colours: new Map(flat(instructions).flatMap((i) => (i.kind === 'glyphs' ? [[i.text, i.colour] as const] : []))),
     texts: flat(instructions).flatMap((i) => (i.kind === 'glyphs' ? [i.text] : [])),
   }
 }
@@ -114,6 +115,12 @@ describe('treemap charts', () => {
     expect(around([tiles.get(3), tiles.get(4)])).toBeCloseTo(whole * 0.6, 3)
     for (const said of ['Clothes', 'Tech', 'Shoes', 'Laptops']) expect(texts).toContain(said)
   })
+  it('H14 writes the name of a group in a colour that can be read on it, as the names of its rows [cap:SH-55]', () => {
+    const { colours } = drawn(filesOf(added().shelf).xml)
+    expect(colours.get('Shoes')).not.toBe(colours.get('Phones'))
+    expect(colours.get('Clothes')).toBe(colours.get('Shoes'))
+    expect(colours.get('Tech')).toBe(colours.get('Phones'))
+  })
   it('H14 leaves out a label that does not fit, and draws blanks as nothing, always the same [cap:SH-55]', () => {
     const xml = filesOf(
         added({ labels: ['Large', 'Tiny', 'Blank'], series: [{ name: 'N', values: [5_000, 1, null] }] }).shelf,
@@ -123,7 +130,7 @@ describe('treemap charts', () => {
     expect(texts).toContain('Large')
     expect(texts).not.toContain('Tiny')
     expect(texts).not.toContain('Blank')
-    expect(drawn(xml)).toEqual({ targets: drawn(xml).targets, tiles, texts })
+    expect(drawn(xml)).toMatchObject({ targets: drawn(xml).targets, tiles, texts })
   })
   it('H04 changes the numbers, title, colours and labels, and keeps the workbook in step [cap:SH-55]', () => {
     const { shelf } = added(),
