@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { giving } from './action.ts'
+import { giving, word } from './action.ts'
 const option = giving({
   value: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$/),
   label: z.string().min(1).max(80),
@@ -9,5 +9,5 @@ export const documentControl = giving({
   selected: option.shape.value,
   status: z.boolean(),
   binding: z.string().optional(),
-  access: z.enum(['fixed', 'fill']).optional(),
+  access: word(['fixed', 'fill']).optional(),
 })

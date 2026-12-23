@@ -214,10 +214,10 @@ export const inspectedObjects = z
       documentCell: documentCell.optional(),
       wordFields: z
         .array(
-          z.strictObject({
+          giving({
             code: z.string().max(1024),
             cached: z.string().max(1024),
-            state: z.enum(['current', 'stale', 'unsupported', 'locked', 'time-dependent', 'layout', 'contents']),
+            state: word(['current', 'stale', 'unsupported', 'locked', 'time-dependent', 'layout', 'contents']),
           }),
         )
         .optional(),
