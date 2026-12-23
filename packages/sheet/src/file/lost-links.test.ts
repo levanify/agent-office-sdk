@@ -1,14 +1,14 @@
 import { isRefusal } from '@office/core'
 import { expect, it } from 'vitest'
-import { madeFile, opened, partIn, pathsIn, put } from './made-file.ts'
+import { formulaAt, madeFile, opened, partIn, pathsIn, put, valueAt } from './made-file.ts'
 import { leaveAsOffice } from './office-file.ts'
 
 const rows =
   '<row r="1"><c r="A1"><v>5</v></c><c r="B1"><f>[1]Plan!B2*2</f><v>10</v></c>' +
   '<c r="C1"><f>[2]Plan!B2</f><v>7</v></c><c r="D1"><f>A1+1</f><v>6</v></c></row>'
-const linked = (): Uint8Array =>
+const linked = (cells = rows): Uint8Array =>
   madeFile({
-    sheets: [{ rows }],
+    sheets: [{ rows: cells }],
     workbook: {
       after: '<externalReferences><externalReference r:id="x1"/></externalReferences>',
       relations:
@@ -82,4 +82,22 @@ it('F05 keeps the last value also after another cell was edited [cap:SH-73]', ()
   if (isRefusal(out)) throw new Error(out.message)
   expect(partIn(out.bytes, 'xl/worksheets/sheet1.xml')).not.toContain('[1]')
   expect(out.notes).toEqual([note('Sheet1!B1, Sheet1!C1')])
+})
+it('F05 keeps every formula of a workbook whose link is there after another cell was edited [cap:SH-73]', () => {
+  const both =
+      '<row r="1"><c r="A1"><v>3</v></c><c r="B1"><f>[1]Plan!B2</f><v>7</v></c>' +
+      '<c r="C1"><f>[1]Plan!B2*A1</f><v>21</v></c><c r="D1"><f>B1+1</f><v>8</v></c><c r="E1"><v>1</v></c></row>',
+    book = opened(linked(both))
+  put(book, 'E1', { typed: 9 })
+  const out = leaveAsOffice(book, 'full', '2026-12-19T00:00:00Z')
+  if (isRefusal(out)) throw new Error(out.message)
+  const again = opened(out.bytes)
+  expect(['B1', 'C1', 'D1'].map((at) => [formulaAt(again, at), valueAt(again, at)])).toEqual([
+    ['[1]Plan!B2', 7],
+    ['[1]Plan!B2*A1', 21],
+    ['B1+1', 8],
+  ])
+  expect(valueAt(again, 'E1')).toBe(9)
+  expect(partIn(out.bytes, 'xl/externalLinks/_rels/externalLink1.xml.rels')).toContain('Budget.xlsx')
+  expect(out.notes).toBeUndefined()
 })

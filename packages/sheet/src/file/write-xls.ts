@@ -6,6 +6,7 @@ import { binarySelection } from './binary-selection.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { builtInFormats, regionalFormats } from './number-formats.data.ts'
 import type { Left } from './office-file.ts'
+import { pivotsLeftAsValues } from './pivots-left-as-values.ts'
 import { picturesLeftOut, replacedNotes, type Copy } from './what-leaves.ts'
 import { compoundFile, joinXls, long, numberBytes, record, stringRecords, unicode, words } from './xls-binary.ts'
 import { calculationRecords } from './xls-calculation.ts'
@@ -73,6 +74,7 @@ export function leaveAsXls(book: WorkbookReader, copy: Copy, place?: string): Le
   const { sheets, leaving } = checked
   const notes = new Set([
     'XLS conversion keeps values, number formats, row heights, column widths, groups and supported formulas. Other formatting and objects are omitted.',
+    ...pivotsLeftAsValues(book, sheets),
     ...replacedNotes(leaving.replaced, { sheets }),
   ])
   const formats = new Map([['General', 15]]),

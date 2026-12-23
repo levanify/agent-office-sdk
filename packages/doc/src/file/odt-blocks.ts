@@ -14,6 +14,7 @@ export interface BlockHost extends InlineHost {
   readonly room: number
   readonly master: string | undefined
   readonly block: () => void
+  readonly copies: (source: Element, times: number) => void
 }
 interface Listed {
   readonly use: ListUse
@@ -181,7 +182,7 @@ export class OdtBlocks {
     return out
   }
   #table(e: Element, room: number): Element {
-    const { scope, block, note } = this.#host
+    const { scope, block, copies, note } = this.#host
     if (++this.#tables > mostTables) badOdt('Tables are nested too deeply')
     if (covered(e)) note('Text hidden under merged cells was left out.')
     const breaks =
@@ -192,6 +193,7 @@ export class OdtBlocks {
     const table = readOdtTable(e, room, {
       scope,
       spend: block,
+      copies,
       blocks: (cell, wide) => this.#many(elementsOf(cell), undefined, wide),
     })
     this.#tables--

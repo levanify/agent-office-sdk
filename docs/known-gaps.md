@@ -94,15 +94,21 @@ The ledger in the browser test made the same mistake as the editor. It has to fo
 
 ## What real Office has opened and compared
 
-Version 1 is a beta. We opened files that our own code wrote in Word, Excel and PowerPoint for Mac 16.118 on macOS 26. "Matches" means that the values we wrote down beforehand were the same in the app, in its saved copy or in its PDF. It does not cover anything else in the file, other versions of Office, or Office for Windows. The first two rows were compared on commit `6db73bc62`, with 274 comparisons in Word and 62 in PowerPoint. The decks with embedded files were opened on `99e134242`.
+Version 1 is a beta. We opened files that our own code wrote in Word, Excel and PowerPoint for Mac 16.118 on macOS 26. "Matches" means that the values we wrote down beforehand were the same in the app, in its saved copy or in its PDF. It does not cover anything else in the file, other versions of Office, or Office for Windows. The first two rows were compared on commit `6db73bc62`, with 274 comparisons in Word and 62 in PowerPoint; the document with page numbers that start again, on `a11a8f1d4` with 26. The decks with embedded files were opened on `99e134242`.
 
 | App | Files | Result |
 | --- | --- | --- |
-| Word | 28 documents: text and styles, tables, numbering, page numbers, contents and index, headers, sections, suggestions, captions, forms, code samples, and one report as a full copy, a clean copy, a recipient copy, a copy with a password, DOC, ODT and RTF | All 28 match, without a repair |
+| Word | 29 documents: text and styles, tables, numbering, page numbers that start again, contents and index, headers for first, even and odd pages, line numbers, sections, a column break, suggestions, captions, forms, code samples, and one report as a full copy, a clean copy, a recipient copy, a copy with a password, DOC, ODT and RTF | All 29 match, without a repair |
 | PowerPoint | 5 decks: shapes, slides, styled text, aligned and grouped objects, a table | All 5 match, without a repair |
 | PowerPoint | 13 decks with 106 different edits | Opened without a repair. The counts of slides, shapes, pictures, tables, charts, media, notes, comments and links are the same in PowerPoint's copy. How the slides look, and the texts and numbers in them, were not compared |
 | PowerPoint | 7 decks with embedded Excel, Word and PowerPoint files | Opened without a repair, and each embedded file came back unchanged. A double click on an embedded file was not checked |
-| Excel | 1 ODS workbook with dates, times, number formats, errors, and formulas with IFS, XLOOKUP and a wildcard | Opened without a repair. Values and formats right, seen by Claude in Excel for Mac 16.118. After a change to one cell, the two formulas that read it were right |
+| Excel | 1 ODS workbook with dates, times, number formats, errors, and formulas with IFS, XLOOKUP and a wildcard | Opened without a repair. Values and formats right, seen by Claude in Excel for Mac 16.118. After a change to one cell, the two formulas that read it were right. In a second file, also merged cells, column widths and row heights |
+| Excel | 37 workbooks, 713 comparisons: opening and saving one workbook as a full, clean, numbers-only and password-protected XLSX copy and as XLS, XLSB and ODS, formulas, charts, pivots with a real refresh, passwords. Built on commit `792697fdd` | All 37 match, without a repair |
+| Excel | 2 copies of a workbook with a missing workbook link and a sensitivity table, one of them after the inputs of the table were deleted. Built on commit `0042f0591` | Opened without a repair. Excel keeps the formula of the table and calculates the cells that do not depend on the link |
+| Word | 3 pairs of documents compared by our code, with every difference as a suggestion: an edited version, and two unrelated documents in both directions. Built on commit `e7526c2ca` | Opened without a repair. No suggestion is left after "accept all" or "reject all". "Accept all" gives the text of the second document. Formatting was not compared |
+| Word | 1 clean copy of our own document with a chart to which we added style and colour parts by hand. Built on integration `2c6269ae0` | Opened without a repair, with the chart in its place. The clean copy made by the public source at `0abfedf56` does not open in Word. |
+| Excel and PowerPoint | 1 clean workbook and 1 clean deck with such a chart. Built on integration `9e581a0ce` | Opened without a repair, with the chart in its place |
+| Excel | 1 ODS workbook with hidden rows, a hidden column, a hidden sheet, rows hidden by a filter, and merged cells. Built with the repaired ODS writer before its commit | Opened without a repair. Everything hidden stays hidden and can be shown again, and the values are right |
 
 ### Not compared again on the final version
 
@@ -120,8 +126,25 @@ These 33 workbooks were left out of the last round in Excel, because the beta co
 - A deck with 2 or 6 slides on each handout page, made before this version, prints 4 on a page until the number is set again.
 - A copy made without a page layout shows `?` for the page numbers of references. The notes of the copy say so.
 - A formula that reads another workbook becomes its last value when the file has no link to that workbook. The notes name the cells.
-- An ODS copy keeps no column widths and no merged cells. A long number or date can show as `#####` until the column is made wider.
+- When such a cell is out of date, the copy says `#N/A` and gives the last number in the notes. A formula that could hide this `#N/A` is left out too. If somebody types the same number over it in Excel, the upload cannot tell that from no change and keeps our formula.
+- A sensitivity table whose input cells were deleted keeps its old numbers in our editor, marked as out of date. Excel shows `#REF!`.
+- After "reject all" in a comparison, Word can keep one empty paragraph at the end, and a named field that only the second document has as an empty field. Pictures, notes, headers and footers that only the first document has are not in the comparison, and its notes say so.
+- An ODS copy keeps values, supported formulas, number formats, merged cells, column widths and row heights. Other formatting and objects are left out, and the notes of the copy say so.
 - Our structure check covers DOCX, XLSX and PPTX. DOC, XLS, XLSB, ODT, ODS and RTF have no such check before a download.
+
+### Pivots in downloaded copies
+
+Measured by exporting and reopening each case with our own code. A pivot that has rows, columns, a value, date groups or an order stays a pivot in a full XLSX copy. The kinds below do not. The full copy is refused with a message that names the pivot and the reason.
+
+| Pivot | Full copy | Clean copy | Numbers-only copy |
+| --- | --- | --- | --- |
+| With a filter, a date window or a filter shared with another pivot | Refused | Values, other formulas stay | Values only |
+| Shown as a running total or a share of the total | Refused | Values, other formulas stay | Values only |
+| With a calculated measure | Refused | Values, other formulas stay | Values only |
+| Not refreshed after its source changed | Refused | The values from before the change, and a note | The values from before the change, and a note |
+
+- Clean and numbers-only copies, CSV, XLS, XLSB and ODS hold every pivot as plain values. The notes of the copy name each pivot. XLS, XLSB and ODS are refused while a pivot is out of date.
+- Read in the code and not measured: a pivot is also refused in the full copy when it has a pivot chart, no data rows, more than 500,000 source cells, or a field that holds both a blank and the text `(blank)`. The other kinds of "show as" take the same path as the two that we measured.
 
 ## Built in another way
 
@@ -192,3 +215,5 @@ A typed change is checked against the paragraph as it was when the person began.
 - It also happens when an agent changes a paragraph just before the first key. The paragraph is held for the person only from that key on.
 
 `packages/checks/src/beside-chat/typing-meets-change.test.ts` checks that the words are kept.
+- OpenDocument files have limits, so that a small file cannot make a huge one. An ODT is refused when it holds more than 30,000 lists, or when its repeated table rows and cells hold more than 200,000 items together. An ODS is refused when more than 2 million rows and columns have their own size or are hidden, or when its merged cells cover more than 4 million columns together.
+- A small file can still hold a million tabs or marks, because repeated text shrinks well in a ZIP file. This is so for DOCX and ODT. The server stops the worker that reads it when it reaches its memory limit, refuses the file and goes on, which took 3 to 10 seconds.

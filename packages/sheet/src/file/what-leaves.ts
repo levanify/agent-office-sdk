@@ -127,9 +127,10 @@ export function whatLeaves(book: WorkbookReader, copy: Copy): Leaving {
       recalculate: false,
       replaced,
     }
-  const alone = !found.addIns && !found.outside,
-    fixed = alone || copy === 'refresh' ? new Set<string>() : fixedCells(found)
-  for (const key of outside) if (found.affected.has(key)) fixed.add(key)
+  const stuck = [...outside].filter((key) => found.affected.has(key)),
+    alone = [...found.formulas].every(([key, { reads }]) => outside.has(key) || (!reads.addIn && !reads.outside)),
+    hiding = alone ? found.affectedBy(stuck) : found.affected,
+    fixed = new Set([...stuck, ...(copy === 'refresh' ? [] : hidingCells(found, hiding))])
   const list = listOf(book, found, fixed)
   return {
     ...list,
@@ -142,14 +143,11 @@ export function whatLeaves(book: WorkbookReader, copy: Copy): Leaving {
     },
   }
 }
-function fixedCells({ formulas, affected }: Affected): Set<string> {
-  const fixed = new Set<string>()
-  for (const key of affected) {
-    const at = formulas.get(key)
-    if (at !== undefined && (at.reads.swallows || at.reads.outside)) fixed.add(key)
-  }
-  return fixed
-}
+const hidingCells = ({ formulas }: Affected, cells: ReadonlySet<string>): readonly string[] =>
+  [...cells].filter((key) => {
+    const reads = formulas.get(key)?.reads
+    return reads !== undefined && (reads.swallows || reads.outside)
+  })
 const mayLeave = (formula: Formula): boolean =>
   formula.parts.some((part) => typeof part === 'string' && part.includes('['))
 const linkedBooks = (book: WorkbookReader): ReadonlySet<string> =>

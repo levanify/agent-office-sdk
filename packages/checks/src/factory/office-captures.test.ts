@@ -117,7 +117,7 @@ it('M04 writes a receipt only when Office and our reader both show the expected 
       ['Sheet1!B3 value · reopened by us', 215],
       ['Sheet1!B3 shown · on screen in Office', 215],
     ])
-    const files = receiptsFor(build, [{ capture: { ...capture, saved: fingerprint('another file') }, rows }])
+    const { files } = receiptsFor(build, [one], [{ capture: { ...capture, saved: fingerprint('another file') }, rows }])
     const path = 'docs/coverage/evidence/native/s01-excel-aaaaaaaa'
     expect([...files.keys()]).toEqual([path + '-cases.json', path + '.json'])
     expect(references({ id: 'S01', build, expected: '3 matched' }, files.get(path + '-cases.json') ?? '')).toHaveLength(
@@ -129,7 +129,51 @@ it('M04 writes a receipt only when Office and our reader both show the expected 
       ['Sheet1!B3 value · saved by Office', 215, 216],
       ['Sheet1!B3 value · reopened by us', 215, 216],
     ])
-    expect(receiptsFor(build, [{ capture, rows: wrong }]).size).toBe(0)
+    expect(receiptsFor(build, [one], [{ capture, rows: wrong }]).files.size).toBe(0)
+  })
+})
+it('M04 writes no receipt for a feature while Office refused or never opened one of its files, and names that file', async () => {
+  await inFolder(async (store) => {
+    const names = ['totals', 'second', 'third'],
+      [first, second, third] = names.map((name) => specimen(name))
+    if (first === undefined || second === undefined || third === undefined) throw new Error('Three files are needed')
+    const other: Specimen = { ...third, claims: third.claims.map((claim) => ({ ...claim, line: 'S02' })) },
+      desk = new PretendOffice().desk,
+      { captures } = await captureAll(desk, store, [first, second, other], limits, quiet)
+    const judged = (one: Specimen) => {
+      const capture = captures.get('Excel/' + one.name)
+      if (capture?.outcome.kind !== 'saved') throw new Error(one.name + ' was not saved')
+      const rows = byOffice(one, { saved: store.saved(one, capture), live: capture.outcome.live, pages: [] })
+      return {
+        capture: { ...capture, saved: fingerprint('saved ' + one.name) },
+        rows: rows.map((row) => ({ ...row, actual: row.expected })),
+      }
+    }
+    const refused = { ...judged(second).capture, outcome: { kind: 'refused', says: 'No' } } as const,
+      all = [first, second, other]
+    const receipts = (proven: Parameters<typeof receiptsFor>[2]) => {
+      const { files, withheld } = receiptsFor(build, all, proven)
+      return { files: [...files.keys()].map((path) => basename(path)), withheld }
+    }
+    const s02 = ['s02-excel-aaaaaaaa-cases.json', 's02-excel-aaaaaaaa.json']
+    expect(receipts([judged(first), judged(other)])).toEqual({
+      files: s02,
+      withheld: ['S01 Excel/second was not opened or not saved'],
+    })
+    expect(receipts([judged(first), { capture: refused, rows: [] }, judged(other)])).toEqual({
+      files: s02,
+      withheld: ['S01 Excel/second was not opened or not saved'],
+    })
+    expect(receipts([judged(first), { ...judged(second), rows: [] }, judged(other)])).toEqual({
+      files: s02,
+      withheld: ['S01 Excel/second was not compared'],
+    })
+    expect(receipts(all.map(judged)).files).toEqual([
+      's01-excel-aaaaaaaa-cases.json',
+      's01-excel-aaaaaaaa.json',
+      ...s02,
+    ])
+    expect(receipts(all.map(judged)).withheld).toEqual([])
   })
 })
 

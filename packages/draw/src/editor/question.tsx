@@ -19,7 +19,7 @@ export function Question({
   children,
   buttons,
   onLeave,
-  stays = false,
+  stays,
 }: {
   readonly title: string
   readonly children?: ReactNode
@@ -40,13 +40,13 @@ export function Question({
       aria-label={title}
       onMouseDown={stay}
       onCancel={(event) => {
-        if (stays) event.preventDefault()
+        if (stays === true) event.preventDefault()
         else leave(event)
       }}
       onClose={(event) => {
         const box = event.currentTarget
         if (box.open) return
-        if (!stays) leave(event)
+        if (stays !== true) leave(event)
         else if (box.isConnected) box.showModal()
       }}
     >

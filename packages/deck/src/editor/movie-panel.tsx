@@ -19,7 +19,7 @@ export function MoviePanel({ view }: Open): ReactNode {
     [speed, setSpeed] = useState('30'),
     [still, setStill] = useState('5'),
     [state, update] = useState<MovieState>({ step: 'idle', said: '' }),
-    [job] = useState(() => movieJob(view, update))
+    [{ mount, start: begin, cancel }] = useState(() => movieJob(view, update))
   const seconds = Number(still),
     fits = still.trim() !== '' && Number.isInteger(seconds) && seconds >= 1 && seconds <= 60
   const about = usePartOfFile(view.host, ({ reader }) => {
@@ -35,7 +35,7 @@ export function MoviePanel({ view }: Open): ReactNode {
       framesPerSecond: speeds.find((s) => s.value === speed)?.speed ?? 30,
       stillSeconds: seconds,
     }
-    job.start(choice)
+    begin(choice)
   }
   return (
     <Part title="Movie">
@@ -48,12 +48,12 @@ export function MoviePanel({ view }: Open): ReactNode {
       {state.step === 'working' ? (
         <>
           <progress aria-label="Movie progress" value={state.share} max={1} />
-          <Press says="Stop the movie" onPress={job.cancel} />
+          <Press says="Stop the movie" onPress={cancel} />
         </>
       ) : (
         <Press says="Save as a movie" off={!fits} onPress={start} />
       )}
-      <div ref={job.mount} role="status" aria-label="Movie status">
+      <div ref={mount} role="status" aria-label="Movie status">
         {state.step === 'idle' ? state.said : ''}
       </div>
     </Part>

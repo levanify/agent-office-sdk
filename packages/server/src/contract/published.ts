@@ -22,6 +22,8 @@ const refusals = (): readonly string[] => [
   'moved',
   'too_many',
   'too_large',
+  'password_needed',
+  'wrong_password',
   'took_too_long',
   'again',
   'server',
