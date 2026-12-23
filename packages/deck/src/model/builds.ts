@@ -1,24 +1,13 @@
 import { mediaTrack, type Clip } from './media.ts'
 import { mediaNode, timingFromMedia, type MediaTiming } from './media-timing.ts'
-import {
-  at,
-  child,
-  element,
-  elementsOf,
-  everyElement,
-  isElement,
-  mapElements,
-  withAttributes,
-  withChildren,
-  writeXml,
-  type Element,
-} from '@office/ooxml'
+import { at, child, element, elementsOf, mapElements, writeXml, type Element } from '@office/ooxml'
 import { idOfShape, numberOfShape } from './shape-tree.ts'
 import { shapesOn, type ShapeView } from './shapes.ts'
 import { interactive, offsetAt, pathFrom, type MotionPath, type Point, type PathDetail } from './motion-path.ts'
 import { shapeAddress } from './address.ts'
 import type { DeckReader } from './deck.ts'
 import type { SlideEntry } from './slides.ts'
+import { aimedAt, holding, numbered, waiting } from './timing-parts.ts'
 import { timingOf } from './timing.ts'
 
 export type BuildPhase = 'entrance' | 'emphasis' | 'exit'
@@ -46,14 +35,9 @@ export interface Motion {
   readonly scale: number
 }
 type Target = Pick<Build, 'number' | 'phase' | 'durationMs' | 'delayMs'>
-type Clock = Readonly<Record<string, string | number | undefined>>
-const waiting = (delay: number | 'indefinite', ...others: readonly Element[]): Element =>
-  element('p:stCondLst', {}, [element('p:cond', { delay }), ...others])
-const holding = (clock: Clock, start: Element, inside: readonly Element[]): Element =>
-  element('p:par', {}, [element('p:cTn', { fill: 'hold', ...clock }, [start, element('p:childTnLst', {}, inside)])])
 function activity(step: Target, startMs: number): Element {
   const { phase, number, durationMs, delayMs } = step,
-    aim = element('p:tgtEl', {}, [element('p:spTgt', { spid: number })]),
+    aim = aimedAt(number),
     behaves = (clock: Element, ...more: readonly Element[]) => element('p:cBhvr', {}, [clock, aim, ...more])
   const shown = (visibility: 'visible' | 'hidden', delay: number) =>
     element('p:set', {}, [
@@ -93,17 +77,6 @@ const turn = (name: 'prev' | 'next', evt: 'onPrev' | 'onNext'): Element =>
   element('p:' + name + 'CondLst', {}, [
     element('p:cond', { evt, delay: 0 }, [element('p:tgtEl', {}, [element('p:sldTgt')])]),
   ])
-const numbered = (tree: Element, from: number): Element => {
-  let next = from
-  const walk = (one: Element): Element => {
-    const own = one.name === 'p:cTn' ? withAttributes(one, { id: next++ }) : one
-    return withChildren(
-      own,
-      own.children.map((inside) => (isElement(inside) ? walk(inside) : inside)),
-    )
-  }
-  return walk(tree)
-}
 export function buildTree(
   steps: readonly Target[],
   paths: readonly MotionPath[],
@@ -111,25 +84,21 @@ export function buildTree(
 ): Element | undefined {
   if (steps.length === 0 && paths.length === 0 && media.length === 0) return undefined
   const begins = element('p:cond', { evt: 'onBegin', delay: 0 }, [element('p:tn', { val: 2 })]),
-    sequence = numbered(
-      element('p:seq', { concurrent: 1, nextAc: 'seek' }, [
-        element('p:cTn', { dur: 'indefinite', nodeType: 'mainSeq' }, [
-          element('p:childTnLst', {}, [holding({}, waiting('indefinite', begins), inOrder(steps))]),
-        ]),
-        turn('prev', 'onPrev'),
-        turn('next', 'onNext'),
+    sequence = element('p:seq', { concurrent: 1, nextAc: 'seek' }, [
+      element('p:cTn', { dur: 'indefinite', nodeType: 'mainSeq' }, [
+        element('p:childTnLst', {}, [holding({}, waiting('indefinite', begins), inOrder(steps))]),
       ]),
-      2,
-    ),
-    after = 2 + [...everyElement(sequence)].filter((one) => one.name === 'p:cTn').length
-  const root = element('p:cTn', { id: 1, dur: 'indefinite', restart: 'never', nodeType: 'tmRoot' }, [
-    element('p:childTnLst', {}, [
-      ...(steps.length === 0 ? [] : [sequence]),
-      ...paths.map((path, i) => interactive(path, after + 2 * i)),
-      ...media.map((track, i) => mediaNode(track, after + 2 * paths.length + i)),
+      turn('prev', 'onPrev'),
+      turn('next', 'onNext'),
     ]),
-  ])
-  return element('p:timing', {}, [element('p:tnLst', {}, [element('p:par', {}, [root])])])
+    root = element('p:cTn', { dur: 'indefinite', restart: 'never', nodeType: 'tmRoot' }, [
+      element('p:childTnLst', {}, [
+        ...(steps.length === 0 ? [] : [sequence]),
+        ...paths.map(interactive),
+        ...media.map(mediaNode),
+      ]),
+    ])
+  return numbered(element('p:timing', {}, [element('p:tnLst', {}, [element('p:par', {}, [root])])]))
 }
 const signature = (tree: Element): string =>
   writeXml(
