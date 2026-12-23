@@ -49,6 +49,14 @@ it('F05 leaves a formula alone when its link to another workbook is there [cap:S
     notes: [note('Sheet1!C1')],
   })
 })
+it('F05 leaves a formula alone that names its own workbook as number 0 [cap:SH-73]', () => {
+  const own = '<row r="1"><c r="A1"><v>5</v></c><c r="B1"><f>[0]Sheet1!A1*2</f><v>10</v></c></row>'
+  expect(left(madeFile({ sheets: [{ rows: own }] }), 'full')).toEqual({
+    formulas: ['[0]Sheet1!A1*2'],
+    values: ['5', '10'],
+    notes: undefined,
+  })
+})
 it('F05 names at most 20 cells whose link is missing and counts the others [cap:SH-73]', () => {
   const many = Array.from(
       { length: 23 },
