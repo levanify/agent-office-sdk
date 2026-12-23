@@ -7,6 +7,7 @@ import { verifyAt } from './expanded/verify.ts'
 import { codeNow, ranOn, runAll, titlesIn } from './release/all-tests.ts'
 import { officeSaid, ownerSaid } from './release/judged.data.ts'
 import { linesIn, linesOf, unitsIn } from './release/plan.ts'
+import { readyBeta } from './release/ready-beta.ts'
 import { releases } from './release/releases.data.ts'
 import { numbersOf, readiness, standingOf, unknownNumbers, type State } from './release/standing.ts'
 
@@ -23,9 +24,11 @@ const release = new Map(Object.entries(releases)).get(positionals[0] ?? ''),
   say = (line: string): void => {
     process.stdout.write(`${line}\n`)
   }
+if (positionals[0] === 'beta')
+  process.exit((await readyBeta(repository, { ...values, workers: Number(values.workers) }, say)) ? 0 : 1)
 if (release === undefined) {
   process.stderr.write(
-    `bun run ready <${Object.keys(releases).join(' | ')}> says what is proven for a release, what is not, and why. --run runs every test first, on the committed code. --all shows the proven lines too\n`,
+    `bun run ready <beta | ${Object.keys(releases).join(' | ')}> says what is proven for a release, what is not, and why. --run runs every test first, on the committed code. --all shows the proven lines too\n`,
   )
   process.exit(2)
 }
