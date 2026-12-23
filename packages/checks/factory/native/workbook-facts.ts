@@ -4,6 +4,7 @@ import {
   attribute,
   child,
   children,
+  columnName,
   elements,
   every,
   type Facts,
@@ -21,8 +22,6 @@ const richText = (one: PlainElement | undefined): string => {
   const runs = children(one, 'r')
   return runs.length === 0 ? words(child(one, 't')) : runs.map((run) => words(child(run, 't'))).join('')
 }
-const columnName = (n: number): string =>
-  n < 1 ? '' : columnName(Math.floor((n - 1) / 26)) + String.fromCharCode(65 + ((n - 1) % 26))
 
 interface Place {
   readonly file: Package
@@ -261,8 +260,19 @@ export function workbookFacts(bytes: Uint8Array): Facts {
       where = on === undefined ? '' : attribute(sheets[Number(on)], 'name') + '!'
     noted.say('name ' + where + attribute(one, 'name'), words(one))
   }
+  noted.say(
+    'names shown',
+    textOr(
+      children(child(book, 'definedNames'), 'definedName')
+        .filter((one) => !flag(attribute(one, 'hidden')))
+        .map((one) => attribute(one, 'name'))
+        .join(' '),
+      'none',
+    ),
+  )
   noted.say('outside links', file.linked(main, 'externalLink').length)
   noted.say('pivots', file.names.filter((one) => /pivotTables\/[^/]+\.xml$/.test(one)).length)
+  const places: Place[] = []
   for (const one of sheets) {
     const name = attribute(one, 'name') ?? '',
       path = file.target(main, attribute(one, 'id')),
@@ -271,7 +281,7 @@ export function workbookFacts(bytes: Uint8Array): Facts {
     if (path === undefined || sheet === undefined) continue
     const place = { file, path, sheet, name }
     noted.say(name + ' is', local(sheet.name))
-    if (local(sheet.name) === 'chartsheet') drawn(noted, place)
+    if (/^(chart|work)sheet$/.test(local(sheet.name))) places.push(place)
     if (local(sheet.name) !== 'worksheet') continue
     cells(noted, place, shared, styles)
     columns(noted, place)
@@ -279,7 +289,7 @@ export function workbookFacts(bytes: Uint8Array): Facts {
     print(noted, place)
     rules(noted, place, styles)
     attached(noted, place, styles)
-    drawn(noted, place)
   }
+  for (const place of places) drawn(noted, place)
   return noted.facts
 }
