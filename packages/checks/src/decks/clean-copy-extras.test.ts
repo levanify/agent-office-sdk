@@ -3,13 +3,13 @@ import { isRefusal } from '@office/core'
 import { openSnapshot, readOffice, snapshotFor, writeOffice, type DeckReader } from '@office/deck'
 import { bytesOfText, OfficePackage, packFiles, textOfBytes } from '@office/ooxml'
 import { asFile, TryDeck } from './try-deck.ts'
+import { diagrams, undrawn } from './undrawn-diagrams.ts'
 
 const mc = 'http://schemas.openxmlformats.org/markup-compatibility/2006',
   a14 = 'http://schemas.microsoft.com/office/drawing/2010/main',
   m = 'http://schemas.openxmlformats.org/officeDocument/2006/math'
 const isSlide = (path: string): boolean => /^ppt\/slides\/[^/]+\.xml$/.test(path),
-  isData = (path: string): boolean => path.startsWith('ppt/diagrams/data'),
-  isDrawing = (path: string): boolean => path.startsWith('ppt/diagrams/drawing')
+  isData = (path: string): boolean => path.startsWith('ppt/diagrams/data')
 function changed(bytes: Uint8Array, change: (path: string, text: string) => string): DeckReader {
   const files = [...OfficePackage.entries(bytes)].map(([path, own]) => ({
     path,
@@ -28,29 +28,6 @@ function copyOf(deck: DeckReader, copy: 'clean' | 'full' = 'clean') {
     [...files].flatMap(([path, bytes]) => (of(path) ? [textOfBytes(bytes)] : [])).join('')
   return { notes: left.notes, text }
 }
-function diagrams(slides: number): Uint8Array {
-  const deck = new TryDeck()
-  for (let n = 1; n <= slides; n++)
-    deck.does(
-      { edit: 'addSlide', layout: 'Blank', where: 'end' },
-      {
-        edit: 'setDiagram',
-        action: 'create',
-        slide: `Slide ${n}`,
-        name: 'Team',
-        layout: 'down',
-        position: { x: 10, y: 30, width: 640, height: 360 },
-        nodes: [
-          { id: 1, parent: null, text: 'Board' },
-          { id: 2, parent: 1, text: 'West' },
-        ],
-      },
-    )
-  return asFile(deck.deck)
-}
-const undrawn = (path: string, text: string): string =>
-  isDrawing(path) ? text.replace(/<dsp:sp[ >][\s\S]*<\/dsp:sp>/, '') : text
-
 it('D08 says before the download that a diagram has no stored picture, also to a viewer [cap:SL-26]', () => {
   const deck = changed(diagrams(1), undrawn),
     said = [
