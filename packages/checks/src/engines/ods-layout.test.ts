@@ -44,8 +44,8 @@ it('F01 S03 keeps column widths, row heights and merged cells through ODS, with 
       { edit: 'setCells', at: 'Sheet1!F6', values: [['Below']] },
       { edit: 'mergeCells', range: 'Sheet1!A1:C1', how: 'merge' },
       { edit: 'mergeCells', range: 'Sheet1!B3:C5', how: 'merge' },
-      { edit: 'setSize', columns: 'Sheet1!A:B', size: 20 },
-      { edit: 'setSize', columns: 'Sheet1!D:D', size: 4 },
+      { edit: 'setSize', columns: 'Sheet1!A:B', size: 90 },
+      { edit: 'setSize', columns: 'Sheet1!D:D', size: 30 },
       { edit: 'setSize', rows: 'Sheet1!2:3', size: 30 },
       { edit: 'setSize', rows: 'Sheet1!9:9', size: 40.5 },
     ]),
@@ -61,8 +61,9 @@ it('F01 S03 keeps column widths, row heights and merged cells through ODS, with 
   ])
   expect(text).toContain('table:number-columns-spanned="3" table:number-rows-spanned="1"')
   expect(text).toContain('table:number-columns-spanned="2" table:number-rows-spanned="3"')
-  expect(text.match(/<table:covered-table-cell/g)).toHaveLength(4)
-  expect(text).toContain('style:column-width="1.5104in"')
+  expect(text.match(/<table:covered-table-cell table:number-columns-repeated="2"\/>/g)).toHaveLength(2)
+  expect(text).toContain('style:column-width="1.25in"')
+  expect(text).toContain('style:column-width="0.4167in"')
   expect(text).toContain('style:row-height="40.5pt"')
   const again = open(output.bytes),
     after = layout(again)
@@ -103,8 +104,8 @@ it('F02 S03 reads sizes in the units of another program and keeps a value under 
   expect(layout(book)).toMatchObject({ merges: ['A1:B2'], rows: [[1, 36]] })
   expect(layout(book).columns[0]).toEqual([1, 1, expect.closeTo(192 / 7, 1)])
   expect(values(book, 'Plan!A1:C2')).toEqual([
-    [1, 7, null],
-    [null, null, 9],
+    [1, 7, undefined],
+    [undefined, undefined, 9],
   ])
   const again = open(accepted(book.exportOds()).bytes)
   expect(values(again, 'Plan!A1:C2')).toEqual(values(book, 'Plan!A1:C2'))
@@ -124,4 +125,21 @@ it.each([
     host,
   )
   expect(isRefusal(result) && result.message).toContain(why)
+})
+it('F01 S03 keeps the merged cells of a long report through ODS [cap:SH-79]', () => {
+  const lines = 30_000,
+    row = (i: number) =>
+      `<table:table-row>${number(i, spanned(2, 1))}<table:covered-table-cell/>${number(-i)}</table:table-row>`,
+    book = open(
+      odsInput({
+        tables: `<table:table table:name="Plan">${Array.from({ length: lines }, (_, i) => row(i + 1)).join('')}</table:table>`,
+      }),
+    ),
+    again = open(accepted(book.exportOds()).bytes),
+    { merges } = layout(again)
+  expect(merges).toHaveLength(lines)
+  expect(merges.at(-1)).toBe(`A${lines}:B${lines}`)
+  expect(values(again, `Plan!A${lines}:C${lines}`)).toEqual([[lines, undefined, -lines]])
+  book.dispose()
+  again.dispose()
 })
