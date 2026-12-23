@@ -83,7 +83,7 @@ interface RowLook {
   readonly style: string
   readonly hidden: boolean
 }
-const isAlike = (a: RowLook | undefined, b: RowLook): boolean => a?.style === b.style && a?.hidden === b.hidden
+const isAlike = (a: RowLook | undefined, b: RowLook): boolean => a?.style === b.style && a.hidden === b.hidden
 export function odsTable(given: Given): Element {
   const { sheet, filled, lines } = given,
     merges = sheet.parts.merges.flatMap((area) => boxIn(sheet, area) ?? []).sort((a, b) => a.fromRow - b.fromRow),
