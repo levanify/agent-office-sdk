@@ -2,6 +2,7 @@ import { refuse, type Refusal } from '@office/core'
 import { child, OfficePackage } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
 import { isOn } from '../model/tree.ts'
+import { hasOtherProperties } from './core-properties.ts'
 import { toOldWord } from '../word97/writing/to-old-word.ts'
 import { odtType } from './odt-package.ts'
 import { notCurrent, type NotCurrent } from './office-file.ts'
@@ -85,6 +86,7 @@ export function convertDocument(
     { doc: shown } = shownDoc(doc, { comments: false }),
     bytes = write(shown, new StoryReader(shown, note).read(), note)
   if (bytes === undefined) return tooLarge(format)
+  if (hasOtherProperties(doc)) note('Only the title was kept from the document properties.')
   if (choice.copy === 'full' && doc.margin.comments.length > 0) note('Comments are left out')
   note(says)
   return { bytes, type, ending: format, notes: [...notes], notCurrent: notCurrent(shown) }

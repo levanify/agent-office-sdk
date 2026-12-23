@@ -21,6 +21,7 @@ const beside: Beside = {
     'insertBreak',
     'setHeaderFooter',
     'addFootnote',
+    'endnote',
     'addCaption',
     'insertContents',
     'linkTo',
@@ -37,6 +38,7 @@ const beside: Beside = {
   hasNoTarget: new Set([
     'rename',
     'replaceText',
+    'populate',
     'setNamedStyle',
     'addTable',
     'addPicture',

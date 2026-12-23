@@ -16,6 +16,7 @@ export const odtType = 'application/vnd.oasis.opendocument.text'
 export function badOdt(why: string): never {
   throw new NotAnOfficeFile('ODT: ' + why)
 }
+const extended = 'urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0'
 const odt = (): OpenDocumentKind => ({
   name: 'ODT',
   says: 'text document',
@@ -30,7 +31,9 @@ const odt = (): OpenDocumentKind => ({
     svg: openDocumentSpace('svg-compatible'),
     form: openDocumentSpace('form'),
     script: openDocumentSpace('script'),
+    meta: openDocumentSpace('meta'),
     xlink: 'http://www.w3.org/1999/xlink',
+    dc: 'http://purl.org/dc/elements/1.1/',
   },
   named: new Set(),
   checks: ({ name, attributes }) => {
@@ -48,11 +51,13 @@ const odt = (): OpenDocumentKind => ({
 export interface OdtParts {
   readonly content: Element
   readonly styles: Element | undefined
+  readonly meta: Element | undefined
   readonly body: Element
   readonly bytes: OpenDocumentFiles['bytes']
 }
 export function openOdt(bytes: Uint8Array): OdtParts {
-  const files = openDocumentFiles(bytes, odt())
+  const kind = odt(),
+    files = openDocumentFiles(bytes, { ...kind, spaces: { ...kind.spaces, loext: extended } })
   const content = files.tree('content.xml', 24_000_000)
   const body = at(content, 'office:body', 'office:text')
   if (content.name !== 'office:document-content' || body === undefined) badOdt('Missing text body')
@@ -61,11 +66,13 @@ export function openOdt(bytes: Uint8Array): OdtParts {
     body,
     bytes: files.bytes,
     styles: files.has('styles.xml') ? files.tree('styles.xml', 8_000_000) : undefined,
+    meta: files.has('meta.xml') ? files.tree('meta.xml', 1_000_000) : undefined,
   }
 }
 export function packOdt(
   styles: readonly Element[],
   content: readonly Element[],
+  meta: readonly Element[],
   pictures: readonly OpenDocumentPart[],
 ): Uint8Array | undefined {
   const names = openDocumentNames(odt().spaces)
@@ -74,6 +81,7 @@ export function packOdt(
     [
       { path: 'content.xml', type: 'text/xml', content: element('office:document-content', names, content) },
       { path: 'styles.xml', type: 'text/xml', content: element('office:document-styles', names, styles) },
+      { path: 'meta.xml', type: 'text/xml', content: element('office:document-meta', names, meta) },
       ...pictures,
     ],
     64_000_000,

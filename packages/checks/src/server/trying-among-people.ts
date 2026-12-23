@@ -19,9 +19,9 @@ import { Typist } from './typist.ts'
 const types = { spreadsheet: sheet, deck, document: doc } as const
 const Example = z.looseObject({ edit: z.string() })
 type Refused = Extract<Answer, { readonly is: 'refused' }>
-const isNamed = (message: string): boolean =>
+const isNamed = (message: string, who: 'mia' | 'ola'): boolean =>
   message.startsWith('It is called') ||
-  (message.includes('mia') &&
+  (message.includes(who) &&
     !/\b[a-z]{1,2}_\w/.test(message.replaceAll(/ \(a_\w+\)/g, '')) &&
     !message.includes('this place'))
 const inTheWay = new Map([
@@ -31,14 +31,22 @@ const inTheWay = new Map([
   ['setSensitivityTable', 'would_cover'],
   ['linkTo', 'linked'],
   ['editComment', 'not_yours'],
+  ['setCellWatch', 'nothing_to_change'],
 ])
-const isFair = (name: string, { why, message }: Refused, reason: 'changed_since' | 'locked'): boolean =>
-  why === 'deleted' || why === inTheWay.get(name) || (why === reason && isNamed(message))
+const isFair = (
+  name: string,
+  { why, message }: Refused,
+  reason: 'changed_since' | 'locked',
+  who: 'mia' | 'ola' = 'mia',
+): boolean => why === 'deleted' || why === inTheWay.get(name) || (why === reason && isNamed(message, who))
+const rolesIn = (every: EveryEdit): ReadonlyMap<string, string> =>
+  new Map<string, string>(types[every.kind].edits.map((e) => [e.name, e.role]))
 
 export interface People {
   readonly files: Files
   readonly boss: Caller
   readonly mia: Caller
+  readonly ola: Caller
   readonly vic: Caller
   readonly cole: Caller
 }
@@ -56,15 +64,17 @@ export async function openPeople(): Promise<People> {
     files,
     boss,
     mia,
+    ola: await joins(office, acme, 'ola', 'owner'),
     vic: await joins(office, acme, 'vic', 'viewer'),
     cole: await joins(office, acme, 'cole', 'commenter'),
   }
 }
 export async function besideOthers(
-  { boss, mia, files }: People,
+  { boss, mia, ola, files }: People,
   every: EveryEdit,
 ): Promise<Beside & { readonly wrong: readonly string[] }> {
   const wrong: string[] = [],
+    roles = rolesIn(every),
     found = {
       fitsBeside: new Set<string>(),
       fitsBesideTyping: new Set<string>(),
@@ -77,7 +87,8 @@ export async function besideOthers(
       { edit: name } = edit,
       typist = await Typist.in(goesLive(files.office, mia, id), goesLive(files.office, boss, id)),
       before = await look(boss, id),
-      first = await every.ask(mia, id, await look(mia, id), edit)
+      [actor, called] = roles.get(name) === 'owner' ? ([ola, 'ola'] as const) : ([mia, 'mia'] as const),
+      first = await every.ask(actor, id, await look(actor, id), edit)
     const undoes = async (who: Caller, changes: readonly string[]): Promise<void> => {
       const left = await takesBack(who, changes)
       if (left !== undefined) wrong.push(`${name} cannot be taken back: ${left}`)
@@ -91,7 +102,7 @@ export async function besideOthers(
     const places = first.revision === before.baseRevision ? [] : await typist.placesOf(first.change),
       second = await every.ask(boss, id, before, edit)
     if (second.is === 'done') found.fitsBeside.add(name)
-    else if (!isFair(name, second, 'changed_since'))
+    else if (!isFair(name, second, 'changed_since', called))
       wrong.push(`${name} after the same edit of somebody else: ${second.says}`)
     await undoes(boss, [...(second.is === 'done' ? [second.change] : []), first.change])
     if (places.length === 0) found.hasNothingToTypeIn.add(name)
@@ -128,7 +139,7 @@ export async function besideOthers(
 }
 export async function withoutItsRole({ boss, mia, vic, cole }: People, every: EveryEdit): Promise<readonly string[]> {
   const wrong: string[] = [],
-    roles = new Map<string, string>(types[every.kind].edits.map((e) => [e.name, e.role])),
+    roles = rolesIn(every),
     reads = await agentOf(mia, true),
     looks = new Map<string, Look>()
   const looked = async (who: Caller, id: string): Promise<Look> => {
@@ -140,17 +151,23 @@ export async function withoutItsRole({ boss, mia, vic, cole }: People, every: Ev
   for (const trial of every.trials) {
     const { id, edit, done } = await every.ready(trial),
       basis = await look(vic, id),
-      comments = roles.get(edit.edit) === 'commenter'
+      role = roles.get(edit.edit) ?? 'editor',
+      comments = role === 'commenter'
     for (const who of [vic, reads]) {
       const reply = await every.ask(who, id, await looked(who, id), edit)
       if (reply.is === 'done' || reply.why !== 'not_allowed')
         wrong.push(`${edit.edit} by a ${who === vic ? 'viewer' : 'reading agent'}: ${reply.says}`)
     }
+    if (role === 'owner') {
+      const reply = await every.ask(mia, id, await look(mia, id), edit)
+      if (reply.is === 'done' || reply.why !== 'not_allowed' || !reply.message.includes(role))
+        wrong.push(`${edit.edit} by an editor: ${reply.says}`)
+    }
     const reply = await every.ask(cole, id, await look(cole, id), edit)
     if (
       comments
         ? reply.is === 'refused' && reply.why !== 'not_yours'
-        : reply.is === 'done' || reply.why !== 'not_allowed' || !reply.message.includes('editor')
+        : reply.is === 'done' || reply.why !== 'not_allowed' || !reply.message.includes(role)
     )
       wrong.push(`${edit.edit} by a commenter: ${reply.says}`)
     if (reply.is === 'done') {
@@ -162,20 +179,22 @@ export async function withoutItsRole({ boss, mia, vic, cole }: People, every: Ev
   }
   return wrong
 }
-export async function sentTwice({ boss, mia }: People, every: EveryEdit): Promise<readonly string[]> {
-  const wrong: string[] = []
+export async function sentTwice({ boss, mia, ola }: People, every: EveryEdit): Promise<readonly string[]> {
+  const wrong: string[] = [],
+    roles = rolesIn(every)
   for (const trial of every.trials) {
     const { id, edit, done } = await every.ready(trial),
-      basis = await look(mia, id),
-      changeId = mia.changeId(),
-      first = await every.ask(mia, id, basis, edit, changeId)
+      who = roles.get(edit.edit) === 'owner' ? ola : mia,
+      basis = await look(who, id),
+      changeId = who.changeId(),
+      first = await every.ask(who, id, basis, edit, changeId)
     if (first.is === 'refused') {
       wrong.push(`${edit.edit}: ${first.says}`)
       await takesBack(boss, done)
       continue
     }
-    const again = await every.ask(mia, id, basis, edit, changeId),
-      other = await every.ask(mia, id, basis, { ...edit, edit: 'rename', title: 'Other content' }, changeId),
+    const again = await every.ask(who, id, basis, edit, changeId),
+      other = await every.ask(who, id, basis, { ...edit, edit: 'rename', title: 'Other content' }, changeId),
       now = await look(mia, id)
     if (again.is === 'refused' || again.change !== first.change) wrong.push(`${edit.edit} sent twice: ${again.says}`)
     if (other.is === 'done' || other.why !== 'invalid')
@@ -187,15 +206,16 @@ export async function sentTwice({ boss, mia }: People, every: EveryEdit): Promis
   }
   return wrong
 }
-export async function withWrongInput({ boss, mia }: People, every: EveryEdit): Promise<readonly string[]> {
+export async function withWrongInput({ boss, mia, ola }: People, every: EveryEdit): Promise<readonly string[]> {
   const wrong: string[] = []
   for (const trial of every.trials) {
     const { id, edit, done } = await every.ready(trial),
       right = types[every.kind].edits.find((e) => e.name === edit.edit),
-      basis = await look(mia, id)
+      who = right?.role === 'owner' ? ola : mia,
+      basis = await look(who, id)
     if (right === undefined) throw new Error(`There is no edit ${edit.edit}`)
     for (const [field, bad] of spoiled(edit, right.input)) {
-      const reply = await every.ask(mia, id, basis, bad),
+      const reply = await every.ask(who, id, basis, bad),
         example = reply.is === 'refused' ? /The right form is like (\{.*\})$/s.exec(reply.message)?.[1] : undefined,
         { edit: named, ...said } = example === undefined ? { edit: 'no example' } : Example.parse(JSON.parse(example))
       if (

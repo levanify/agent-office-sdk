@@ -1,4 +1,14 @@
-import { boardPageEdits, actions, sessionFor, artifactKinds, fileKinds, reasons, type ActionName } from '@office/core'
+import {
+  boardPageEdits,
+  actions,
+  sessionFor,
+  artifactKinds,
+  fileKinds,
+  previewMeaning,
+  previewsIn,
+  reasons,
+  type ActionName,
+} from '@office/core'
 import { z } from 'zod'
 import { problemsIn } from './strict-form.ts'
 
@@ -138,9 +148,11 @@ export class Contract {
     { version, speaks }: { readonly version: string; readonly speaks: readonly string[] },
     edits: ReadonlyMap<string, readonly PublishedEdit[]>,
   ): unknown {
+    const previews = previewsIn(edits)
     return {
       version,
       speaks,
+      ...(previews.length === 0 ? {} : { preview: { means: previewMeaning, kinds: previews } }),
       refusals: refusals(),
       actions: Object.fromEntries(
         ActionNames.options.map((name) => {

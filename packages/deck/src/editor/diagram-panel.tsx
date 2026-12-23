@@ -29,6 +29,12 @@ export function InsertDiagram({ view }: Open): ReactNode {
     </Part>
   )
 }
+function freeNumber(nodes: readonly { readonly id: number }[]): number {
+  const used = new Set(nodes.map((node) => node.id))
+  let free = 1
+  while (used.has(free)) free++
+  return free
+}
 export function DiagramPanel({ view }: Open): ReactNode {
   const tree = usePart(view.followers, 'state', () => view.facts.shape?.diagram)
   const off = usePart(view.followers, 'state', () => !view.canEdit || !view.can('setDiagram'))
@@ -39,9 +45,7 @@ export function DiagramPanel({ view }: Open): ReactNode {
   const change = (what: DiagramChange, says: string): void => {
     view.edit([setDiagram({ diagram, ...what })], says)
   }
-  const used = new Set(nodes.map((node) => node.id))
-  let next = 1
-  while (used.has(next)) next++
+  const next = freeNumber(nodes)
   const add = (parent: number | null) =>
     change({ action: 'add', item: { id: next, parent, text: 'Item ' + next } }, 'Add a diagram item')
   const full = nodes.length >= 128

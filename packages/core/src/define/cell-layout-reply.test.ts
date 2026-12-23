@@ -17,10 +17,11 @@ it('T13 validates measured column widths and resolved cell colours [cap:DO-31]',
     borders: { top: null, left: null, right: null, bottom: null },
   }
   expect(accepted({ format })).toBe(true)
+  expect(accepted({ format: { ...format, vertical: 'baseline' } })).toBe(true)
   for (const bad of [
     { width: -1 },
     { columnWidths: [-1] },
-    { vertical: 'invalid' },
+    { vertical: 5 },
     { fill: 42 },
     { alignment: false },
     { borders: { left: 'wide' } },

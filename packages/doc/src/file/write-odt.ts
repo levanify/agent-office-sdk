@@ -4,7 +4,7 @@ import { OdtBlockWriter } from './odt-written-blocks.ts'
 import { pt } from './odt-written-looks.ts'
 import { OdtAutomaticStyles, OdtNamedStyles } from './odt-written-styles.ts'
 import { packOdt } from './odt-package.ts'
-import type { StoryBlock, StoryPage, StoryPicture, WrittenStory } from './story-parts.ts'
+import type { StoryBlock, StoryEdge, StoryPage, StoryPicture, WrittenStory } from './story-parts.ts'
 
 const endings: ReadonlyMap<string, string> = new Map([
   ['image/png', 'png'],
@@ -36,6 +36,8 @@ function pageLayout(page: StoryPage, hasHeader: boolean, hasFooter: boolean): El
     furniture('style:footer-style', below, page.bottom - page.footer),
   ])
 }
+const isEmpty = ({ usual, first = [], even = [] }: StoryEdge): boolean =>
+  usual.length + first.length + even.length === 0
 export function writeOdt(
   doc: DocReader,
   { page, blocks, header, footer }: WrittenStory,
@@ -60,8 +62,18 @@ export function writeOdt(
   const body = part(''),
     written = body.writer.write(blocks),
     furniture = part('M'),
-    region = (name: string, content: readonly StoryBlock[]): readonly Element[] =>
-      content.length === 0 ? [] : [element(name, {}, furniture.writer.write(content))],
+    variant = (name: string, content: readonly StoryBlock[] | undefined): readonly Element[] =>
+      content === undefined
+        ? []
+        : [element(name, {}, content.length === 0 ? [element('text:p')] : furniture.writer.write(content))],
+    region = (name: string, edge: StoryEdge): readonly Element[] =>
+      isEmpty(edge)
+        ? []
+        : [
+            ...variant(name, edge.usual),
+            ...variant(`${name}-left`, edge.even),
+            ...variant(`${name}-first`, edge.first),
+          ],
     regions = [...region('style:header', header), ...region('style:footer', footer)]
   return packOdt(
     [
@@ -69,7 +81,7 @@ export function writeOdt(
       element('office:automatic-styles', {}, [
         ...furniture.automatic.elements,
         ...furniture.writer.lists.styles,
-        pageLayout(page, header.length > 0, footer.length > 0),
+        pageLayout(page, !isEmpty(header), !isEmpty(footer)),
       ]),
       element('office:master-styles', {}, [
         element('style:master-page', { 'style:name': 'Standard', 'style:page-layout-name': 'PageLayout' }, regions),
@@ -79,6 +91,7 @@ export function writeOdt(
       element('office:automatic-styles', {}, [...body.automatic.elements, ...body.writer.lists.styles]),
       element('office:body', {}, [element('office:text', {}, written)]),
     ],
+    [element('office:meta', {}, [element('dc:title', {}, [doc.title])])],
     [...pictures.values()],
   )
 }

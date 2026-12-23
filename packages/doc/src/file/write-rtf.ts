@@ -5,8 +5,8 @@ import { finishedParagraph } from '../model/paragraph-format.ts'
 import { finishedRun } from '../model/run-format.ts'
 import { RtfBlocks } from './rtf-blocks.ts'
 import { rtfParagraph, rtfRun } from './rtf-looks.ts'
-import { rtfName, RtfTables, twip } from './rtf-text.ts'
-import type { StoryBlock, StoryPage, WrittenStory } from './story-parts.ts'
+import { rtfName, rtfText, RtfTables, twip } from './rtf-text.ts'
+import type { StoryBlock, StoryEdge, StoryPage, WrittenStory } from './story-parts.ts'
 
 class RtfStyles {
   readonly #doc: DocReader
@@ -63,15 +63,22 @@ export function writeRtf(
   styles.use(undefined)
   const writer = new RtfBlocks({ formatting: doc.formatting, tables, styleOf: styles.use, note, room }),
     region = (word: string, content: readonly StoryBlock[]): string =>
-      content.length === 0 ? '' : `{\\${word} ${writer.write(content)}}\n`
-  const body = [region('header', header), region('footer', footer), writer.write(blocks)].join('')
+      content.length === 0 ? '' : `{\\${word} ${writer.write(content)}}\n`,
+    regions = (word: string, { usual, first = [], even }: StoryEdge): string =>
+      [
+        even === undefined ? region(word, usual) : region(`${word}l`, even) + region(`${word}r`, usual),
+        region(`${word}f`, first),
+      ].join('')
+  const switches = `${header.even === undefined ? '' : '\\facingp'}\\ftnbj\\aenddoc${header.first === undefined ? '' : '\\titlepg'}`
+  const body = [regions('header', header), regions('footer', footer), writer.write(blocks)].join('')
   const whole = [
     '{\\rtf1\\ansi\\ansicpg1252\\uc1\\deff0',
     tables.fonts,
     tables.colours,
     styles.sheet,
     writer.lists.tables,
-    `${pageSetup(page)}\\ftnbj\\aenddoc`,
+    `{\\info{\\title ${rtfText(doc.title)}}}`,
+    `${pageSetup(page)}${switches}`,
     `${body}}`,
   ].join('\n')
   return left < 0 || whole.length > limit ? undefined : bytesOfText(whole)

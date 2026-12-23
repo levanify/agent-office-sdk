@@ -9,7 +9,7 @@ import { asSteps } from '../undo/put-back.ts'
 export const updateLinks = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'updateLinks',
-  says: 'Takes the present numbers from the files that the text and the charts of this document are linked to',
+  says: 'Takes the present numbers from the files that the text and charts are linked to',
   input: ReviewedUpdateInput,
   resolve: (doc, input, context) => {
     const next = updatedLinks(doc, input, context, chartsRead(doc)),

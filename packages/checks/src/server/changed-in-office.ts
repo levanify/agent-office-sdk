@@ -3,7 +3,7 @@ import { OfficePackage } from '@office/ooxml'
 import { fileWorkers, joinedTypes, type Office, type Reply } from '@office/server'
 import { expect } from 'vitest'
 import { z } from 'zod'
-import { company, good, idIn, joins, listIn, makePlace, numberIn, openOffice, type Caller, type Company, type Place } from './test-office.ts'
+import { company, good, idIn, joins, listIn, makePlace, numberIn, openOffice, toldOf, type Caller, type Company, type Place } from './test-office.ts'
 
 const fontFolder = new URL('../../../draw/fonts/', import.meta.url), Cell = z.looseObject({ value: z.unknown().optional() }), Text = z.looseObject({ text: z.string() })
 const Clash = z.looseObject({ item: z.string(), shownAt: z.string().optional(), place: z.string(), why: z.string(), choices: z.array(z.string()), choice: z.string().optional(), main: z.unknown().optional(), draft: z.unknown().optional(), merged: z.unknown().optional() })
@@ -13,7 +13,7 @@ export async function openFiles() {
   const place: Place = await makePlace(), types = await joinedTypes(fontFolder), first = openOffice(place), { port } = await first.listen({ port: 0 })
   await first.close()
   const origin = `http://127.0.0.1:${port}`
-  const office: Office = openOffice(place, { types, origin, workshop: fileWorkers(fontFolder, () => undefined, { seconds: 300, secondsToStart: 300 }) })
+  const office: Office = openOffice(place, { types, origin, workshop: fileWorkers(fontFolder, (error) => { process.stderr.write(`${toldOf(error)}\n`) }, { seconds: 300, secondsToStart: 300 }) })
   await office.listen({ port })
   const acme: Company = await company(office, 'acme'), mia = await joins(office, acme, 'mia', 'editor')
   return { place, office, origin, acme, boss: acme.boss, mia, close: async () => { await office.close(); await place.drop() } }

@@ -64,7 +64,7 @@ export interface OpenFile {
     edits: readonly StoredEdit[],
     settle: SettleContext,
     guard?: Guard,
-    from?: 'person' | 'undo',
+    from?: 'person' | 'undo' | 'projection',
     startsFrom?: readonly unknown[],
   ) => Recorded | Attempt
   readonly replay: (recorded: Pick<Recorded, 'edits' | 'results'>) => void
@@ -326,7 +326,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
           }),
           { now, fresh: 'no' },
           {},
-          'undo',
+          'projection',
         )
         if ('refusal' in done) throw new Error(`Lost numbers could not be hidden: ${done.refusal.message}`)
         return copy

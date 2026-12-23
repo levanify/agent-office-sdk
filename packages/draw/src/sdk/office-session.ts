@@ -193,7 +193,7 @@ export class OfficeFactory<
   ): Promise<OfficeSession<R, W, Edit, Part, Difference, Left, Format, Converted> | Refusal> {
     const opened = await unlocked(bytes, protection)
     if (isRefusal(opened)) return opened
-    const read = this.#provider.readOffice(opened, name)
+    const read = foreignFile(() => this.#provider.readOffice(opened, name))
     return isRefusal(read) ? read : new OfficeSession(this.#provider, read.snapshot, host, read.notes, protection)
   }
 }

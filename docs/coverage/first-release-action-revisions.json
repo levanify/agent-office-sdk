@@ -1,0 +1,50 @@
+[
+  {
+    "id": "ACTION-FETCH",
+    "field": "outputs",
+    "prior": "d60144b84151827781c2b5ea2ad83041f49709ddbbe4cd0a5bdc23470dd39352",
+    "current": "4ee3f7657933eb1289c6ffac844c05819f772dabb2421aa8c59ebaae054e2310"
+  },
+  {
+    "id": "ACTION-CREATE",
+    "field": "inputs",
+    "prior": "b48d48bf6db8416e3a7d94e0988344bab9a426656e3c80117e7f9ea69b452178",
+    "current": "21b0f81dce444de88e030ac696f9aa801d460ce0767deca3582b8ce25dc87ac4"
+  },
+  {
+    "id": "ACTION-EDIT",
+    "field": "outputs",
+    "prior": "e87e241c0d3da2230122316a21444c39603c9b9d49f69c71109e6bf6484f8897",
+    "current": "6d2dfaba6d57c326b0d2126ef403638dac4eaea26aa73dcf4b11ae1534aa2dba"
+  },
+  {
+    "id": "ACTION-UNDO",
+    "field": "outputs",
+    "prior": "8d08c1bdebde5d2f19301d72ca00fbefeda036582844604d4d696e8651a6b386",
+    "current": "cc7bba92ea2f12085f0b20906df201702b7599a35d167d7bf726a6a5c4299daf"
+  },
+  {
+    "id": "ACTION-RESTORE",
+    "field": "outputs",
+    "prior": "abfaac71556e453b9fd64444fde57843a031ed4ea7f169f1bcac31e4f1cdd7ba",
+    "current": "dfc8a7e4a407c970ec12a5c8a9330fe8b9083eac25360406a4a348fb0532d4f6"
+  },
+  {
+    "id": "ACTION-MERGE",
+    "field": "outputs",
+    "prior": "9741c51c2e65d5922462e819fe310a1fb05d6bc7150bb13fc860d66b4bef1377",
+    "current": "29a64b033604ffc6a32b93afb5d12f27cf9b6b6258ad0ec0a19d83b5e85c0b1d"
+  },
+  {
+    "id": "ACTION-SESSION",
+    "field": "inputs",
+    "prior": "269e582b148c47025e463d91100f38fc001e1619874cca438f7fec928c48f447",
+    "current": "572721b31456a82b7bff9807b2b2b3e225889bacf7dae146658563a0ce6703dc"
+  },
+  {
+    "id": "ACTION-SESSION",
+    "field": "outputs",
+    "prior": "7caa3206cff3063f59d36d34f02fab75ce6658556ca6cd3f4bf970df808b1465",
+    "current": "90536e11b799146249c78a33205b12e809967d176aa7755fbb27d1a9ba156f0d"
+  }
+]

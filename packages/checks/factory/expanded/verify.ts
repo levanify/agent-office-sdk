@@ -1,4 +1,4 @@
-import { v1At, v1Report } from './v1.ts'
+import { firstReleaseAt, placeOf, releaseReport, v1At, v1Report } from './v1.ts'
 import { globSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
@@ -59,10 +59,11 @@ export async function snapshot(repository: string) {
     ],
     { cwd: repository, exclude },
   )
-  const files = new Map<string, string>()
+  const files = new Map<string, string>(),
+    present = new Set(paths)
   for (const path of new Set([...before.keys(), ...paths])) {
     if (!product.test(path) && !reviewSource(path) && !path.startsWith('packages/checks/src/')) continue
-    if (path.endsWith('.d.ts') && !paths.includes(path)) continue
+    if (!present.has(path)) continue
     const content = await readFile(join(repository, path), 'utf8')
     files.set(path, fingerprint(content))
   }
@@ -144,7 +145,8 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
     if (!claims.some((claim) => claim.id === id)) errors.push(id + ' lost native evidence')
   for (const claim of claims) errors.push(...bindingErrors(claim, changed, retained))
   await verifyProofs(repository, claims, comparisons)
-  const byId = new Map(claims.map((one) => [one.id, one]))
+  const byId = new Map(claims.map((one) => [one.id, one])),
+    decided = await firstReleaseAt(repository)
   const ledger = specs.map((spec) => {
     const claim = byId.get(spec.id)
     const phase = result.phases.get(spec.id)
@@ -152,6 +154,7 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
     return {
       ...spec,
       ...phase,
+      place: placeOf(decided, spec),
       ownership: assigned.expanded.get(spec.id),
       missing: result.stages.get(spec.id) ?? ['implementation', ...spec.required],
       sources: claim?.sources ?? [],
@@ -166,9 +169,20 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
     linesIn(legacy).map((line) => line.id),
     ledger,
   )
-  errors.push(...v1.errors)
+  const firstRelease = releaseReport(decided, ledger)
+  errors.push(...v1.errors, ...firstRelease.errors)
   const checked = errors.length === 0 ? ledger : ledger.map((row) => ({ ...row, release: 'hold' }))
-  return { errors, open: result.open, ledger: checked, v1, ready: result.ready && errors.length === 0 }
+  return {
+    errors,
+    open: result.open,
+    ledger: checked,
+    v1,
+    firstRelease: {
+      ...firstRelease,
+      ready: ran !== undefined && errors.length === 0 && firstRelease.blocked.length === 0,
+    },
+    ready: result.ready && errors.length === 0,
+  }
 }
 
 type Named = Pick<Ran, 'file' | 'title'>

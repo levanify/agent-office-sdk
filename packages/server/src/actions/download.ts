@@ -5,6 +5,7 @@ import type { z } from 'zod'
 import { actions, isRefusal, refuse, type Refusal } from '@office/core'
 import { needs, notThere, rankOf } from '../access/roles.ts'
 import type { About, Work } from '../artifacts/keeper.ts'
+import { Shelf } from '../access/shelf.ts'
 import { restOf } from '../access/still-stands.ts'
 import { markedCopy } from '../artifacts/given-copies.ts'
 import { shownPaper } from '../artifacts/link-states.ts'
@@ -42,7 +43,8 @@ const asUploaded =
   'This is the file as it was uploaded, without what was changed here since. Excel and other programs show its results as they were saved'
 const forTheAddIn =
   'This copy keeps all formulas. Refresh it in Excel with the add-in. On a computer without the add-in, a number in it can be wrong without looking wrong'
-const mostNotes = 200
+const mostNotes = 200,
+  mostWarnings = 100_000
 const documentCopies: ReadonlySet<Input['format']> = new Set(['doc', 'odt', 'rtf', 'html'])
 function whyNotToRefresh(
   { who }: Call,
@@ -187,7 +189,7 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
         revision: drawn.revision,
       }
 }
-export const download = (inspections = new Map<string, Inspection>()): Carried =>
+export const download = (inspections = new Shelf<Inspection>({ entries: 100, weight: mostWarnings })): Carried =>
   carry(actions.download, {
     run: async (work, call, input: Input) => {
       if (input.pdfJob !== undefined && !validJob(input, input.pdfJob))
@@ -245,10 +247,9 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
         input.toRefresh,
         input.revision,
       ])
-      for (const [key, entry] of inspections) if (entry.expires <= Date.now()) inspections.delete(key)
       if (input.after?.startsWith('review_') === true) {
         const [key = '', offset] = input.after.split(':'),
-          entry = inspections.get(key),
+          entry = inspections.at(key, Date.now()),
           start = Number(offset)
         if (entry?.scope !== scope || !Number.isSafeInteger(start) || start < 0 || start >= entry.warnings.length)
           return refuse('changed_since', 'This review has expired or changed. Start the download again')
@@ -379,18 +380,13 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
         ...(notExact.length === 0 ? {} : { notExact: notExact.slice(0, mostNotes) }),
         ...(notes.length === 0 ? {} : { notes }),
       }
-      const entry = { scope, body, warnings: old, expires: Date.parse(issued.expires) }
+      const entry = { scope, body, warnings: old }
       if (from + input.limit >= old.length) return pageOf('', entry, from, input.limit)
       const key = freshKey('review')
-      if (old.length <= 100_000) {
-        let held = old.length
-        for (const saved of inspections.values()) held += saved.warnings.length
-        for (const [id, saved] of inspections) {
-          if (held <= 100_000 && inspections.size < 100) break
-          inspections.delete(id)
-          held -= saved.warnings.length
-        }
-        inspections.set(key, entry)
+      if (old.length <= mostWarnings) {
+        const { organisation } = work.asking,
+          expires = Date.parse(issued.expires)
+        inspections.keep(key, { organisation, expires, weight: old.length, value: entry }, Date.now())
       } else
         return { body: { ...body, notCurrent: old.slice(from, from + input.limit), next: String(from + input.limit) } }
       return pageOf(key, entry, from, input.limit)

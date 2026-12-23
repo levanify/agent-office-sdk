@@ -5,6 +5,7 @@ import { base64, fromBase64 } from '@office/draw'
 import { PictureBytes } from './step.ts'
 import type { Comment, Link, LinkId, Source, SourceId } from '@office/draw'
 import type { Run } from '../model/axis.ts'
+import { doomed } from './runs.ts'
 import { calculatorOf } from '../calculator/calculate.ts'
 import { storeFormula } from '../calculator/formula-text.ts'
 import type { Cell } from '../model/cell.ts'
@@ -216,8 +217,9 @@ export class Recording {
     forget: boolean,
     before: RowKey,
   ): void => {
+    const gone = doomed(rows)
     for (const [row, line] of this.sheet(sheet).filledRows)
-      if (inRuns(rows, row)) for (const column of line.keys()) this.cell(sheet, row, column, undefined)
+      if (gone(row)) for (const column of line.keys()) this.cell(sheet, row, column, undefined)
     this.book.removeRows(sheet, rows, fill, forget)
     this.#back.push({ do: 'rowsIn', sheet, before, rows })
   }
@@ -228,8 +230,9 @@ export class Recording {
     forget: boolean,
     before: ColumnKey,
   ): void => {
+    const gone = doomed(columns)
     for (const [row, line] of this.sheet(sheet).filledRows)
-      for (const column of line.keys()) if (inRuns(columns, column)) this.cell(sheet, row, column, undefined)
+      for (const column of line.keys()) if (gone(column)) this.cell(sheet, row, column, undefined)
     this.book.removeColumns(sheet, columns, fill, forget)
     this.#back.push({ do: 'columnsIn', sheet, before, columns })
   }
@@ -380,8 +383,6 @@ export class Recording {
     return next
   }
 }
-const inRuns = (runs: readonly { readonly first: number; readonly count: number }[], key: number): boolean =>
-  runs.some((r) => key >= r.first && key < r.first + r.count)
 const beforeIn = (sheets: readonly Sheet[], id: SheetId): SheetId | null =>
   sheets[sheets.findIndex((s) => s.id === id) - 1]?.id ?? null
 function placed(sheets: readonly Sheet[], sheet: Sheet, after: SheetId | null): readonly Sheet[] {
