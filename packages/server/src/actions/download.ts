@@ -34,6 +34,8 @@ interface Made {
   readonly revision: number
   readonly notExact?: readonly string[]
 }
+const noSignatureHere = 'The file is digitally signed, but this copy is not',
+  signatureEnded = 'The digital signature that this file came with has ended. This copy is not signed'
 const ofADraft =
   'This is a copy of a draft. If somebody changes it and uploads it, it becomes a new file, and no change of this one. To go on in Office, merge the draft first, and then download the file'
 const asUploaded =
@@ -84,8 +86,15 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       revision: 0,
     }))
     if (isRefusal(arrived)) return arrived
+    const bytes = await work.world.files.get(work.asking.organisation, path),
+      signatures =
+        row.signature === 'none'
+          ? undefined
+          : await work.apart('signatures', row.id, () => Promise.resolve({ takes: { bytes }, revision: 0 }))
+    if (isRefusal(signatures)) return signatures
     return {
-      bytes: await work.world.files.get(work.asking.organisation, path),
+      bytes,
+      ...(signatures === undefined ? {} : { notes: signatures.made }),
       type: 'application/octet-stream',
       name: isAsSigned ? `${title}.${arrived.made.ending}` : (name ?? `${row.title}.${type.endings[0] ?? 'bin'}`),
       notCurrent: arrived.made.notCurrent.map(({ place: at, state, lastKnown }) => ({
@@ -137,7 +146,15 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       format !== 'office' || type.cameBack === undefined || its !== undefined
         ? written.made.bytes
         : await markedCopy(work, { artifact: row.id, revision: written.revision, copy }, written.made.bytes)
-    return { ...written.made, bytes, name: `${title}.${written.made.ending}`, revision: written.revision }
+    return {
+      ...written.made,
+      bytes,
+      name: `${title}.${written.made.ending}`,
+      revision: written.revision,
+      ...(format === 'office' && row.signature !== 'none'
+        ? { notes: [row.signature === 'holds' ? noSignatureHere : signatureEnded] }
+        : {}),
+    }
   }
   if (format === 'pdf') {
     const printed = await work.apart('pdf', role, async () => ({
