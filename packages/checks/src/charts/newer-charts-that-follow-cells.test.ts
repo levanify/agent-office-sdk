@@ -46,7 +46,54 @@ const labels = (work: ChartAtWork): boolean => {
   return pack.text(path)?.includes('<cx:dataLabels') === true
 }
 
+const withoutCopies = (text: string): string => text.replaceAll(/<cx:lvl\b[^>]*>.*?<\/cx:lvl>/gs, '')
+const grouped = [
+  ['Group', 'Item', 'Sales'],
+  ['X', 'a', 4],
+  ['X', 'b', 3],
+  ['Y', 'c', 2],
+  ['Y', 'd', 1],
+]
+const turned = grouped[0]?.map((_, i) => grouped.map((row) => row[i] ?? '')) ?? []
+const tables = [
+  ['down', grouped, 'Sheet1!A10:C14'],
+  ['across', turned, 'Sheet1!A10:E12'],
+  ['down with two items', grouped.slice(0, 3), 'Sheet1!A10:C12'],
+  ['across with two items', turned.map((row) => row.slice(0, 3)), 'Sheet1!A10:C12'],
+] as const
+
 describe('newer charts that follow cells', () => {
+  for (const kind of ['treemap', 'sunburst'])
+    for (const [way, table, range] of tables)
+      it.each(['addresses', 'hidden names'])(
+        `H12 opens a ${kind} with groups ${way} that holds no copy of its cells, through %s [cap:SH-55]`,
+        (through) => {
+          const work = made(kind)
+          work.run('setCells', { at: 'Sheet1!A10', values: table })
+          work.run('setChartData', {
+            data: { range, seriesIn: way.startsWith('down') ? 'columns' : 'rows' },
+          })
+          const wanted = work.says().rows
+          expect(JSON.stringify(wanted)).toMatch(/X.*a.*X.*b/)
+          const bare = work.altered(inXml(withoutCopies)),
+            opened = through === 'addresses' ? bare : throughNames(bare)
+          expect(opened.says().rows).toEqual(wanted)
+          opened.run('setChartText', { title: 'Sales by group' })
+          expect(opened.says().rows).toEqual(wanted)
+          expect(opened.again().says().rows).toEqual(wanted)
+        },
+      )
+  it.each([...kinds.map((kind) => ['deck', kind] as const), ...kinds.map((kind) => ['text', kind] as const)])(
+    'H12 keeps a %s chart as it is when it is a %s with addresses, no numbers and no workbook [cap:SH-55]',
+    (host, kind) => {
+      const data = { labels: ['a', 'b'], series: [{ name: 'S', values: [2, 1] }] },
+        bare = chartIn[host]({ kind, data }).altered(
+          inXml((text) => withoutCopies(text).replaceAll(/<cx:externalData\b.*?(?:\/>|<\/cx:externalData>)/gs, '')),
+        )
+      expect(JSON.stringify(bare.files().xml)).toContain('cx:f')
+      expect(() => bare.chart()).toThrow('no saved numbers')
+    },
+  )
   it.each(kinds)(
     'H09 keeps the other numbers and the labels of a %s when one cell falls below zero [cap:SH-55]',
     (kind) => {

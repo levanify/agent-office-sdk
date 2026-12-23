@@ -81,6 +81,15 @@ describe('what stays when one thing of a newer kind changes', () => {
     expect(child(child(named(xml, 'c:upBars'), 'c:spPr'), 'a:noFill')).toBeDefined()
     expect(JSON.stringify(named(xml, 'c:downBars')).toLowerCase()).toContain('aa0000')
   })
+  it('H14 fills unfilled bars with the very colour that was reported for them, when that is asked for [cap:SH-55]', () => {
+    const shelf = added('candlestick', prices),
+      unfilled = element('c:spPr', {}, [element('a:noFill')])
+    altered(shelf, (e) => (e.name === 'c:upBars' ? withChildren(e, [unfilled]) : e))
+    const [rising] = stockColoursIn(opened(filesOf(shelf).xml).spec) ?? []
+    expect(run(shelf, setChartStyle, { colours: [rising?.colour] })).toBeUndefined()
+    const { xml } = filesOf(shelf)
+    expect(child(child(named(xml, 'c:upBars'), 'c:spPr'), 'a:solidFill')).toBeDefined()
+  })
   it('H14 keeps the transparency of falling bars when only the rising colour changes [cap:SH-55]', () => {
     const shelf = added('candlestick', prices),
       clear = element('c:spPr', {}, [
