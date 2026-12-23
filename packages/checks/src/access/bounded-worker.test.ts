@@ -2,14 +2,14 @@ import { expect, it } from 'vitest'
 import { WorkerPool } from '@office/server'
 import { workerEntry } from './bounded-worker.ts'
 
-const poolFor = (atStartup: boolean, megabytes = 64): WorkerPool =>
+const poolFor = (atStartup: boolean, megabytes = 64, workers = 1): WorkerPool =>
   new WorkerPool({
     entry: workerEntry(),
     gives: { atStartup },
     report: (error) => {
       throw error
     },
-    workers: 1,
+    workers,
     megabytes,
     secondsToStart: 5,
     seconds: 5,
@@ -51,6 +51,20 @@ it('T14 does not refuse a file because of the memory that the file before it use
     const second = await ask(pool, 'keeps', 'b')
     expect(second).toBeGreaterThan(0)
     expect(second).not.toBe(first)
+  } finally {
+    await pool.close()
+  }
+})
+
+it('V11 tries a file that is too large only once more, and leaves the workers of others alone [cap:WORK-H1]', async () => {
+  const pool = poolFor(false, 64, 3),
+    tenants = ['a', 'b', 'c'],
+    all = () => Promise.all(tenants.map((tenant) => ask(pool, 'small', tenant)))
+  try {
+    const before = await all()
+    expect(new Set(before).size).toBe(3)
+    expect(await ask(pool, 'large', 'd')).toEqual(expect.objectContaining({ refused: 'too_large' }))
+    expect((await all()).filter((pid) => before.includes(pid))).toHaveLength(2)
   } finally {
     await pool.close()
   }
