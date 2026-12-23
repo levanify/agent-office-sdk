@@ -12,8 +12,8 @@ import { emptyWorkbook } from './empty-workbook.ts'
 import { readOdsCalculation } from './ods-calculation.ts'
 import { fromOpenError, fromOpenFormula, readOdsNames } from './ods-formulas.ts'
 import { badOds, odsDocument } from './ods-package.ts'
-import { ReadLines } from './ods-lines.ts'
-import { OdsLayout } from './read-ods-layout.ts'
+import { hiddenKept, ReadLines } from './ods-lines.ts'
+import { OdsLayout, type SizedRun } from './read-ods-layout.ts'
 import { ReadFormats } from './read-ods-formats.ts'
 
 function count(value: string | undefined, limit: number): number {
@@ -61,32 +61,28 @@ function timeIn(text: string): number {
     Number((seconds ?? '0').replace(',', '.'))
   return ((minus === undefined ? 1 : -1) * total) / 86_400
 }
-interface ColumnRun {
-  readonly from: number
-  readonly to: number
+const isHidden = ({ attributes }: Element): boolean =>
+  ['collapse', 'filter'].includes(attributes['table:visibility'] ?? '') ||
+  ['false', '0'].includes(attributes['table:display'] ?? '')
+interface ColumnRun extends SizedRun {
   readonly style: string | undefined
-  readonly line: string | undefined
 }
 function columnRunsIn(table: Element): readonly ColumnRun[] {
   const runs: ColumnRun[] = []
   let from = 1
-  const walk = (parent: Element): void => {
-    for (const { name, attributes, ...entry } of elementsOf(parent)) {
+  const walk = (parent: Element, isInside: boolean): void => {
+    for (const entry of elementsOf(parent)) {
+      const { name, attributes } = entry,
+        hidden = isInside || isHidden(entry)
       if (name === 'table:table-column') {
-        const to = from + count(attributes['table:number-columns-repeated'], mostColumns) - 1
-        if (runs.length < mostColumns)
-          runs.push({
-            from,
-            to,
-            style: attributes['table:default-cell-style-name'],
-            line: attributes['table:style-name'],
-          })
+        const to = from + count(attributes['table:number-columns-repeated'], mostColumns) - 1,
+          style = attributes['table:default-cell-style-name']
+        if (runs.length < mostColumns) runs.push({ from, to, style, line: attributes['table:style-name'], hidden })
         from = to + 1
-      } else if (/^table:table-(?:header-columns|columns|column-group)$/.test(name))
-        walk({ name, attributes, ...entry })
+      } else if (/^table:table-(?:header-columns|columns|column-group)$/.test(name)) walk(entry, hidden)
     }
   }
-  walk(table)
+  walk(table, false)
   return runs
 }
 function scalar(item: Element): { readonly value: Scalar; readonly format?: string } {
@@ -117,11 +113,12 @@ function scalar(item: Element): { readonly value: Scalar; readonly format?: stri
   if (type === undefined || type === 'void') return { value: null }
   return badOds('This cell data type cannot be imported')
 }
-function* rows(table: Element): Generator<Element> {
+function* rows(table: Element, isInside = false): Generator<{ readonly line: Element; readonly hidden: boolean }> {
   for (const entry of elementsOf(table)) {
-    if (entry.name === 'table:table-row') yield entry
+    const hidden = isInside || isHidden(entry)
+    if (entry.name === 'table:table-row') yield { line: entry, hidden }
     else if (['table:table-header-rows', 'table:table-rows', 'table:table-row-group'].includes(entry.name))
-      yield* rows(entry)
+      yield* rows(entry, hidden)
   }
 }
 export function readOds(
@@ -142,11 +139,14 @@ export function readOds(
     used.add(name.toLowerCase())
     return new Sheet(SheetId.parse('w_' + (index + 1)), name, emptyParts())
   })
+  const isShown = (index: number) => lines.isShown(tables[index]?.attributes['table:style-name'])
+  for (const [index, sheet] of sheets.entries())
+    if (!isShown(index) && sheets.some((_, i) => isShown(i))) sheet.show('hidden')
   book.putSheets(sheets)
   book.putCalculation(readOdsCalculation(body, book.calculation))
   const first = sheets[0] ?? badOds('Missing first worksheet')
   const notes = new Set([
-    'ODS conversion keeps cell data, supported formulas, the look of numbers, merged cells, column widths and row heights. Other formatting, objects and scripts are omitted.',
+    'ODS conversion keeps cell data, supported formulas, the look of numbers, merged cells, hidden rows, columns and sheets, column widths and row heights. Other formatting, objects and scripts are omitted.',
   ])
   book.putNames(readOdsNames(body, { book, sheet: first }, (message) => notes.add(message)))
   const names = new Set(book.names.map((n) => n.name.toLowerCase()))
@@ -168,9 +168,10 @@ export function readOds(
     layout.columns(columns)
     let row = 1
     if (childrenOf(table, 'table:named-expressions').length > 0) notes.add('Sheet-local names were omitted.')
-    for (const line of rows(table)) {
+    for (const { line, hidden } of rows(table)) {
       const height = count(line.attributes['table:number-rows-repeated'], mostRows - row + 1)
-      layout.row(row, height, line.attributes['table:style-name'])
+      const run = { from: row, to: row + height - 1, line: line.attributes['table:style-name'], hidden }
+      if (layout.row(run) === 'shown') notes.add('More than 100,000 hidden rows in a row are shown.')
       let column = 1
       for (const cell of elementsOf(line)) {
         if (cell.name !== 'table:table-cell' && cell.name !== 'table:covered-table-cell') continue
@@ -229,6 +230,7 @@ export function readOds(
       row += height
     }
     layout.finish()
+    if (sheet.visibility !== 'visible' || layout.hides) notes.add(hiddenKept)
   }
   if (formats.missed) notes.add('Some number formats have no equal here and were left out.')
   return { book, notes: [...notes] }

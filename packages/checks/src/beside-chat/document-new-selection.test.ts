@@ -21,6 +21,7 @@ it('W07 changes the word that is chosen now after the tracked changes panel was 
       if (box === null) throw new Error('The caret has no place')
       spots.set(word, { x: box.x + 8, y: box.y + box.height / 2 })
       await page.keyboard.press('ArrowDown')
+      if (word !== 'income') await until(async () => ((await caret.boundingBox())?.y ?? 0) > box.y, true, 8)
     }
     const choose = async (word: string) => {
       const spot = spots.get(word)

@@ -3,7 +3,7 @@ import { navigationFor, type Navigation, type NavigationAction } from '../model/
 import { everyShape } from '../model/shape-tree.ts'
 import { useId, type ReactNode } from 'react'
 import { matrixOf, mayOpen, type Frame, type Instruction } from '@office/draw'
-import { Lifetime, usePart } from '@office/draw/editor'
+import { Lifetime, usePart, useRead } from '@office/draw/editor'
 import type { PlacedShape } from '../layout/placed-shape.ts'
 import type { DeckView } from './deck-view.ts'
 
@@ -173,23 +173,26 @@ export function PlaybackLinks({
     page === undefined ? undefined : clock?.frame(page).placements,
   )
   const bounds = usePart(view.followers, 'frame', () => `0 0 ${view.deck.size.width} ${view.deck.size.height}`)
-  if (page === undefined) return null
-  const entry = view.deck.slides.find((s) => s.id === slide)
-  if (entry === undefined) return null
+  const { entry, actions } = useRead(view.host, ({ reader }) => {
+    const entry = reader.slides.find((s) => s.id === slide),
+      shapes = everyShape(entry === undefined ? undefined : reader.tree(entry.path))
+    const actions = new Map(
+      shapes.map(({ id, element, groups }) => {
+        const found =
+          navigationFor(reader, element).navigation ??
+          groups
+            .toReversed()
+            .map((group) => navigationFor(reader, group).navigation)
+            .find((n) => n !== undefined)
+        return [id, found] as const
+      }),
+    )
+    return { entry, actions }
+  })
+  if (page === undefined || entry === undefined) return null
   const run: Follow = (action) => {
     if (view.presenting === slide && view.shown.page(entry) === page) follow(action)
   }
-  const actions = new Map(
-    everyShape(view.deck.tree(entry.path)).map(({ id, element, groups }) => {
-      const found =
-        navigationFor(view.deck, element).navigation ??
-        groups
-          .toReversed()
-          .map((group) => navigationFor(view.deck, group).navigation)
-          .find((n) => n !== undefined)
-      return [id, found] as const
-    }),
-  )
   const links = [
     ...page.drawn.behind.flatMap((shape, i) => hitAreas(shape, prefix + '-background-' + i, run)),
     ...page.drawn.shapes.flatMap((shape, i): ReactNode[] => {

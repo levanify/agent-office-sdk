@@ -4,7 +4,9 @@ import { saved, toCell, until } from './hands.ts'
 import { Site } from './site.ts'
 
 it('S05 S21 changes the cells of the sheet that is shown now after a panel was opened on another sheet [cap:SH-62] [cap:SH-20]', async () => {
-  const site = await Site.open()
+  const names = ['setCells', 'addSheet', 'setScenario', 'setTextStyle']
+  const announced = Object.fromEntries(names.map((name) => ['edit spreadsheet ' + name, '2026-12-20']))
+  const site = await Site.open({ announced: { announced, able: {} } })
   try {
     const { boss, shared } = await site.found()
     const id = idIn(await boss.do('create', { type: 'spreadsheet', title: 'Shown now', in: shared }))
@@ -22,10 +24,7 @@ it('S05 S21 changes the cells of the sheet that is shown now after a panel was o
     const bold = async (sheet: string) =>
       JSON.stringify(await boss.read(id, { what: 'object', place: sheet + '!A1' })).includes('"bold":true')
     await on('Sheet1')
-    await page
-      .getByRole('button', { name: /^Format \(/ })
-      .first()
-      .click()
+    await page.keyboard.press('ControlOrMeta+1')
     const words = page.getByRole('textbox', { name: /Select the text to format/ })
     await until(() => words.inputValue(), 'First words')
     await on('Later')
@@ -39,8 +38,9 @@ it('S05 S21 changes the cells of the sheet that is shown now after a panel was o
     await page.getByRole('button', { name: 'Formulas', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Scenarios', exact: true }).click()
     const panel = page.getByRole('region', { name: 'Scenarios', exact: true })
-    await panel.getByRole('textbox', { name: 'Input cells' }).fill('B1')
+    await until(() => panel.getByRole('textbox', { name: 'Input cells' }).inputValue(), 'A1')
     await on('Later')
+    await panel.getByRole('textbox', { name: 'Input cells' }).fill('B1')
     await panel.getByRole('textbox', { name: 'Scenario name' }).fill('Now')
     await panel.getByRole('button', { name: 'Save scenario', exact: true }).click()
     await panel.getByText('Now', { exact: true }).click({ timeout: 10_000 })
