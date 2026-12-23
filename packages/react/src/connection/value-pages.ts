@@ -3,7 +3,7 @@ import type { PastChange } from './papers.ts'
 import type { Wire } from './wire.ts'
 import { Failure } from './failure.ts'
 
-interface Page {
+export interface Page {
   readonly changes: readonly PastChange[]
   readonly next: string | undefined
 }

@@ -1,0 +1,93 @@
+{
+  "decided": "2026-12-23",
+  "products": [
+    "SH-",
+    "DO-",
+    "SL-"
+  ],
+  "preview": {
+    "why": "Boards, Contact tables, PDF editing and the Office add-ins may change without the compatibility promise. Their evidence is kept and reported apart.",
+    "starts": [
+      "BO-",
+      "RT-",
+      "PD-",
+      "CMD-BOARD-",
+      "CMD-RECORDS-",
+      "CMD-PDF-",
+      "WORK-A",
+      "WORK-B",
+      "WORK-P"
+    ],
+    "families": [
+      "Office"
+    ]
+  },
+  "leftOut": [
+    {
+      "why": "Macros stay in the file and never run.",
+      "ids": [
+        "SH-81"
+      ]
+    },
+    {
+      "why": "Use inside other chat apps is not part of version 1.",
+      "ids": [
+        "CHAT-CREATE",
+        "CHAT-INSPECT",
+        "CHAT-EDIT",
+        "CHAT-CHART"
+      ]
+    },
+    {
+      "why": "Not one of the 483 functions that version 1 calculates. The saved result is kept and marked.",
+      "ids": [
+        "FN-ASC",
+        "FN-BAHTTEXT",
+        "FN-BESSELI",
+        "FN-BESSELJ",
+        "FN-BESSELK",
+        "FN-BESSELY",
+        "FN-CALL",
+        "FN-CUBEKPIMEMBER",
+        "FN-CUBEMEMBER",
+        "FN-CUBEMEMBERPROPERTY",
+        "FN-CUBERANKEDMEMBER",
+        "FN-CUBESET",
+        "FN-CUBESETCOUNT",
+        "FN-CUBEVALUE",
+        "FN-DBCS",
+        "FN-ENCODEURL",
+        "FN-EPOCHTODATE",
+        "FN-EUROCONVERT",
+        "FN-FILTERXML",
+        "FN-FINDB",
+        "FN-FORECAST_ETS",
+        "FN-FORECAST_ETS_CONFINT",
+        "FN-FORECAST_ETS_SEASONALITY",
+        "FN-FORECAST_ETS_STAT",
+        "FN-IMAGE",
+        "FN-INFO",
+        "FN-ISDATE",
+        "FN-ISEMAIL",
+        "FN-ISOMITTED",
+        "FN-ISURL",
+        "FN-LEFTB",
+        "FN-LENB",
+        "FN-LOGEST",
+        "FN-MIDB",
+        "FN-NUMBERSTRING",
+        "FN-PHONETIC",
+        "FN-REGEXEXTRACT",
+        "FN-REGEXMATCH",
+        "FN-REGEXREPLACE",
+        "FN-REGISTER_ID",
+        "FN-REPLACEB",
+        "FN-RIGHTB",
+        "FN-RTD",
+        "FN-SEARCHB",
+        "FN-TO_DATE",
+        "FN-WEBSERVICE"
+      ]
+    }
+  ]
+}

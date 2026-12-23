@@ -48,7 +48,7 @@ interface Behaviour {
 class PretendOffice {
   #now = 0
   #next = 10
-  #windows: readonly Window[] = [{ id: 1, title: 'Private plans' }]
+  #windows: readonly Window[] = [{ id: 1, title: 'Private plans', layer: 0 }]
   #open: readonly string[] = ['Private plans.xlsx']
   started: readonly string[] = []
   closed: readonly string[] = []
@@ -66,7 +66,7 @@ class PretendOffice {
       const { window, hangs, answer, saves, savesNothing = false } = this.#does(papers)
       this.started = [...this.started, sha(readFileSync(papers.source))]
       this.#open = [...this.#open, basename(papers.source)]
-      if (window !== undefined) this.#windows = [...this.#windows, { id: ++this.#next, title: window }]
+      if (window !== undefined) this.#windows = [...this.#windows, { id: ++this.#next, title: window, layer: 0 }]
       if (!savesNothing) writeFileSync(papers.saved, saves ?? readFileSync(papers.source))
       const good: Ended = {
         code: 0,
@@ -168,6 +168,20 @@ it('M04 recognises a repair question, a refusal and a program that never answers
       expect(caught('damaged file', kind, [])).toBe(kind === 'dialog' || kind === 'refused')
       expect(stopped).toHaveLength(kind === 'refused' ? 0 : 1)
     })
+})
+
+it('M04 opens a damaged file only once, and after the files of every program', async () => {
+  await inFolder(async (store) => {
+    const all = [specimen('broken', 'damaged file'), specimen('second')],
+      office = new PretendOffice(({ source }) =>
+        sha(readFileSync(source)) === sha(totals(120)) ? { window: '', hangs: true } : {},
+      )
+    await captureAll(office.desk, store, all, limits, quiet)
+    expect(office.started).toEqual([sha(totals(121)), sha(totals(120))])
+    const later = new PretendOffice()
+    expect((await captureAll(later.desk, store, all, limits, quiet)).stopped).toEqual([])
+    expect(later.started).toEqual([])
+  })
 })
 
 it('M04 leaves every document that it did not open alone', async () => {

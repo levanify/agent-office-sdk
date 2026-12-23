@@ -8,6 +8,7 @@ import type { Program } from './programs.data.ts'
 
 export interface Claim {
   readonly line: string
+  readonly caps?: readonly string[]
   readonly did: string
   readonly file?: Readonly<Record<string, Scalar>>
   readonly live?: Readonly<Record<string, Scalar>>

@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-NAVIGATION",
+  "kind": "red",
+  "build": "68f8eca175776fd22190b5e911b7e9d4e9ce2bb8",
+  "run": "bun run test --workers=1 packages/checks/src/engines/reworded-deck-edits.test.ts",
+  "fixture": "The registered edits of 199adaef7, the last build before this description was shortened. The comparison was written after the product change and run on that older build.",
+  "expected": "Received: 124",
+  "actual": "AssertionError: expect(received).toBeLessThanOrEqual(expected)\n\nExpected: <= 100\nReceived: 124\n\n      at <anonymous> (packages/checks/src/engines/reworded-deck-edits.test.ts:14:47)",
+  "file": "packages/checks/src/engines/reworded-deck-edits.test.ts",
+  "title": "T20 describes the deck edit setNavigation to agents in at most 100 characters [cap:CMD-DECK-SET-NAVIGATION]"
+}

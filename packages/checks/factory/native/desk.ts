@@ -6,7 +6,7 @@ import { programs, type Program } from './programs.data.ts'
 import { captureFile, closeNamed, openNames, windowList } from './scripts.ts'
 
 const osascript = '/usr/bin/osascript'
-const windows = z.array(z.object({ id: z.number(), title: z.string() }))
+const windows = z.array(z.object({ id: z.number(), title: z.string(), layer: z.number() }))
 function told(script: string, given: readonly string[], language = 'AppleScript'): string {
   const { status, stdout, stderr } = spawnSync(osascript, ['-l', language, '-e', script, ...given], {
     encoding: 'utf8',
