@@ -56,3 +56,25 @@ XLSB (SH-78) belongs to another stream and is outside this audit.
 2. The Excel copy of a grouped pivot: SH-50.
 3. Service and client cases for SH-40, SH-41, SH-45, SH-73 to SH-77, SH-79 and SH-80.
 4. Reports, sessions, recovery, provenance and filters: SH-83, SH-63, SH-67, SH-68 and SH-22.
+
+## State on 23 December 2026
+
+The tables above describe the start. Every defect in the first table is repaired except the last one: the editor still has no report form, and reports run through the commands. The rows stay partial.
+
+A comparison with LibreOffice covered the OpenDocument part. It worked out 13,357 formulas that we exported, without our stored results. 11,496 answers were the same. The other 1,861 were sorted by cause:
+
+| Cause | Formulas |
+| --- | --- |
+| Both give an error and name it differently | 957 |
+| Day counts of bonds and bills | 368 |
+| Only LibreOffice gives an error | 200 |
+| Other values: dates before March 1900, currency signs, lookups in empty columns, extreme inputs | 145 |
+| TRUE and FALSE counted as numbers | 98 |
+| Only we give an error | 90 |
+| Shown differently | 3 |
+
+Where such a formula depends on no cell, sheet name or clock and the calculator holds an answer for it, our answer is the held one, the day counts included. Formulas with references were read by group, not proven one by one against Excel.
+
+LibreOffice shows 141 of 148 public number formats the same from our ODS file as from our XLSX file. The other seven differ in the width of the hour, in the rounding of a second, in one amount that only the ODS copy shows as an amount, and in two formats that ask for Chinese or Arabic numerals. Those numerals are lost in ODS, and our own display does not have them either. A format without an equal in ODS is dropped with a notice.
+
+Not checked in this stream: Excel itself, and speed.
