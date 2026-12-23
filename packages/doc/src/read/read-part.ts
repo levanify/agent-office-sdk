@@ -20,6 +20,7 @@ import { contentOf, type Content, type TextEntry } from './content.ts'
 import { fieldsFor, type WordField } from '../model/word-fields.ts'
 import { changes, readerFor } from './for-role.ts'
 import { aboutFragment, fragmentsIn } from '../model/fragments.ts'
+import { slotEntries } from '../model/template-slots.ts'
 import { markOf } from './marks.ts'
 import { outlineOf, type OutlineEntry, type PageNumbers } from './outline.ts'
 import { placeAt, placeOf } from './places.ts'
@@ -75,6 +76,7 @@ interface DocumentObject extends TextEntry {
   readonly equations?: readonly Omit<ReturnType<typeof equationsIn>[number], 'node'>[]
   readonly wordFields?: readonly WordField[]
   readonly fragment?: ReturnType<typeof aboutFragment>['fragment']
+  readonly slot?: ReturnType<typeof slotEntries>[number]['slot']
   readonly diagram?: NonNullable<ReturnType<typeof diagramDetails>>
   readonly documentDrawing?: NonNullable<ReturnType<typeof drawingDetails>>
   readonly documentPicture?: NonNullable<ReturnType<typeof pictureLayout>>
@@ -250,6 +252,10 @@ export function read(
         const { items, next } = cut(fragmentsIn(doc), ask)
         const listed = items.map((f) => ({ id: f.name, place: '@fragments', kind: 'fragment', ...aboutFragment(f) }))
         return { objects: listed, marks: new Map(), ...next }
+      }
+      if (ask.what === 'object' && ask.place === '@slots' && !original && changes(ask.role)) {
+        const { items, next } = cut(slotEntries(doc), ask)
+        return { objects: items, marks: new Map(), ...next }
       }
       const all = contentOf(doc, ask.place, pages, original)
       if (isRefusal(all)) return all

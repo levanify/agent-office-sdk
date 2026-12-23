@@ -1,12 +1,12 @@
 import { z } from 'zod'
-import { giving } from './action.ts'
+import { giving, word } from './action.ts'
 
-const source = z.enum(['cell', 'style', 'none'])
+const source = word(['cell', 'style', 'none'])
 const colour = z.string()
 const edge = z.array(
   giving({
     source,
-    kind: z.enum(['line', 'none']),
+    kind: word(['line', 'none']),
     colour: colour.optional(),
     width: z.number().optional(),
     opacity: z.number().optional(),
@@ -17,12 +17,12 @@ export const cellAppearance = giving({
   style: z.string().optional(),
   fill: giving({
     source,
-    kind: z.enum(['none', 'solid', 'gradient', 'picture', 'pattern']),
+    kind: word(['none', 'solid', 'gradient', 'picture', 'pattern']),
     colour: colour.optional(),
     opacity: z.number().optional(),
   }),
   margins: giving({ left: z.number(), right: z.number(), top: z.number(), bottom: z.number() }),
-  anchor: z.enum(['top', 'middle', 'bottom']),
+  anchor: word(['top', 'middle', 'bottom']),
   borders: giving({ left: edge, right: edge, top: edge, bottom: edge }).describe(
     'One visible edge for each adjacent row or column, in reading order',
   ),

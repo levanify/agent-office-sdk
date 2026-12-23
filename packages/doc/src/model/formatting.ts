@@ -21,6 +21,7 @@ export class Formatting {
   readonly looks: readonly (Element | undefined)[]
   readonly #styles = new Map<string, PartialParagraph>()
   readonly #paragraphs = new WeakMap<Element, { readonly inside: StyleLayers; readonly format: ParagraphFormat }>()
+  readonly #styled = new WeakMap<Element, { readonly style: string | undefined }>()
   readonly #runs = new WeakMap<Element, PartialRun>()
   readonly #inTables = new Map<string, StyleLayers>()
   constructor(styles: Element | undefined, numbers: Element | undefined, theme: Element | undefined) {
@@ -29,8 +30,12 @@ export class Formatting {
     this.numbering = new Numbering(numbers, this.sheet)
   }
   styleOf(p: Element): string | undefined {
+    const known = this.#styled.get(p)
+    if (known !== undefined) return known.style
     const asked = valueOf(child(p, 'w:pPr'), 'w:pStyle')
-    return this.sheet.style(asked)?.kind === 'paragraph' ? asked : this.sheet.standard('paragraph')?.id
+    const style = this.sheet.style(asked)?.kind === 'paragraph' ? asked : this.sheet.standard('paragraph')?.id
+    this.#styled.set(p, { style })
+    return style
   }
   paragraph(p: Element, inside: StyleLayers = noLayers): ParagraphFormat {
     const known = this.#paragraphs.get(p)

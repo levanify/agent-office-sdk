@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Chosen, Colours, Empty, Entry, Part, Press, Tick, usePart, Written } from '@office/draw/editor'
 import type { Open } from './panel-fields.tsx'
 import { MorphPanel } from './morph-panel.tsx'
+import { ShowPanel } from './show-panel.tsx'
 import { handoutGrids, printMaster } from '../model/print-master.ts'
 import { setSlideNumbers, setBackground, setFooter, setSlide, setSlideSize, setPrintMaster } from './raw-edits.ts'
 import { SlideGradient } from './slide-gradient.tsx'
@@ -246,6 +247,7 @@ export function SlidePanel({ view }: Open): ReactNode {
         />
       </Part>
       {facts.transition === 'morph' ? <MorphPanel key={view.choice.slide} view={view} /> : null}
+      <ShowPanel view={view} />
       <Part title="Footer">
         <Tick
           says="Slide number"

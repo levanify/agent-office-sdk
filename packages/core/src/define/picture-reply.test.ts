@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { inspectedObjects } from './fields.ts'
-it('T13 accepts anchored picture geometry and rejects nonpositive sizes and unknown wraps [cap:DO-37]', () => {
+it('T13 accepts anchored picture geometry and rejects nonpositive sizes while accepting later wraps [cap:DO-37]', () => {
   const picture = {
     paragraph: 'k_host',
     width: 80,
@@ -20,6 +20,6 @@ it('T13 accepts anchored picture geometry and rejects nonpositive sizes and unkn
       },
     ]).success
   expect(valid({})).toBe(true)
-  for (const change of [{ width: 0 }, { height: -1 }, { wrap: 'overlap' }, { paragraph: '' }])
-    expect(valid(change)).toBe(false)
+  expect(valid({ wrap: 'overlap' })).toBe(true)
+  for (const change of [{ width: 0 }, { height: -1 }, { wrap: 5 }, { paragraph: '' }]) expect(valid(change)).toBe(false)
 })

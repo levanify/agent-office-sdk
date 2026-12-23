@@ -107,12 +107,20 @@ it('D08 D12 reads every point of a turned ink shape where PowerPoint draws it [c
   book.does(mark)
   book.does({ edit: 'setPosition', shapes: [place], rotation: 90 })
   const turned = strokes.map((line) =>
-    line.map(({ x, y }) => ({
-      x: expect.closeTo(0.5 - ((y - 0.5) * height) / width, 4),
-      y: expect.closeTo(0.5 + ((x - 0.5) * width) / height, 4),
-    })),
-  )
-  expect(inspect(reopened(book.deck))).toMatchObject({ ink: turned })
+      line.map(({ x, y }) => ({
+        x: 0.5 - ((y - 0.5) * height) / width,
+        y: 0.5 + ((x - 0.5) * width) / height,
+      })),
+    ),
+    shown = inspect(reopened(book.deck))
+  if (shown === undefined || isRefusal(shown)) throw new Error('The ink is missing')
+  const drawn = shown.ink
+  expect(drawn?.map((line) => line.length)).toEqual(turned.map((line) => line.length))
+  for (const [i, line] of turned.entries())
+    for (const [j, { x, y }] of line.entries()) {
+      expect(drawn?.[i]?.[j]?.x).toBeCloseTo(x, 4)
+      expect(drawn?.[i]?.[j]?.y).toBeCloseTo(y, 4)
+    }
 })
 it('D08 D12 leaves an imported drawing with more points than one ink shape may hold out of the stroke list [cap:SL-49]', () => {
   const book = setup()

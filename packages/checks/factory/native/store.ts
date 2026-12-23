@@ -1,0 +1,106 @@
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { z } from 'zod'
+import { fingerprint } from '../expanded/catalog.ts'
+import { sha } from './digest.ts'
+import type { Outcome, Papers } from './drive.ts'
+import { programs, type Program } from './programs.data.ts'
+import { captureFile } from './scripts.ts'
+import type { Specimen } from './specimen.ts'
+
+const outcome = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('saved'), live: z.record(z.string(), z.string()) }),
+  z.strictObject({ kind: z.literal('refused'), says: z.string() }),
+  z.strictObject({ kind: z.literal('access'), title: z.string() }),
+  z.strictObject({ kind: z.literal('dialog'), title: z.string() }),
+  z.strictObject({ kind: z.literal('too slow'), seconds: z.number() }),
+])
+const digest = z.string().regex(/^[a-f0-9]{64}$/)
+const capture = z.strictObject({
+  fixture: z.string(),
+  program: z.enum(['Excel', 'PowerPoint', 'Word']),
+  input: digest,
+  script: digest,
+  on: z.string(),
+  outcome,
+  saved: digest.optional(),
+  printed: digest.optional(),
+})
+export type Capture = z.infer<typeof capture>
+const untouched = new TextEncoder().encode('Office has not written this file yet')
+const writtenByOffice = (path: string): boolean => existsSync(path) && sha(readFileSync(path)) !== sha(untouched)
+
+export class Altered extends Error {}
+export class Store {
+  readonly #folder: string
+  constructor(folder: string) {
+    this.#folder = folder
+    for (const one of ['files', 'kept']) mkdirSync(join(folder, one), { recursive: true })
+  }
+  #stem(program: Program, name: string, input: string): string {
+    return program.toLowerCase() + '-' + name + '-' + input.slice(0, 8)
+  }
+  papers(program: Program): Papers {
+    const stem = join(this.#folder, 'files', 'folder-check-1'),
+      { ending } = programs[program]
+    return { source: stem + '.' + ending, saved: stem + '-saved.' + ending, printed: stem + '-' + ending + '.pdf' }
+  }
+  lay(papers: Papers, bytes: Uint8Array): void {
+    for (const next of [papers.saved, papers.printed]) writeFileSync(next, untouched)
+    writeFileSync(papers.source, bytes)
+  }
+  #kept(specimen: Specimen, input: string, ending: string): string {
+    return join(this.#folder, 'kept', this.#stem(specimen.program, specimen.name, input) + ending)
+  }
+  keep(specimen: Specimen, input: string, papers: Papers, said: Outcome): Capture {
+    const { ending } = programs[specimen.program],
+      result: Outcome =
+        said.kind === 'saved' && !writtenByOffice(papers.saved)
+          ? { kind: 'refused', says: 'It answered without saving a copy' }
+          : said,
+      done = result.kind === 'saved',
+      savedAt = this.#kept(specimen, input, '-saved.' + ending),
+      printedAt = this.#kept(specimen, input, '.pdf')
+    if (done) {
+      copyFileSync(papers.saved, savedAt)
+      if (writtenByOffice(papers.printed)) copyFileSync(papers.printed, printedAt)
+    }
+    const kept: Capture = {
+      fixture: specimen.name,
+      program: specimen.program,
+      input,
+      script: fingerprint(captureFile[specimen.program]),
+      on: new Date().toISOString(),
+      outcome: result,
+      ...(done ? { saved: sha(readFileSync(savedAt)) } : {}),
+      ...(done && writtenByOffice(papers.printed) ? { printed: sha(readFileSync(printedAt)) } : {}),
+    }
+    writeFileSync(this.#kept(specimen, input, '.json'), JSON.stringify(kept, undefined, 2) + '\n')
+    return kept
+  }
+  found(specimen: Specimen, input: string): Capture | undefined {
+    const at = this.#kept(specimen, input, '.json')
+    return existsSync(at) ? capture.parse(JSON.parse(readFileSync(at, 'utf8'))) : undefined
+  }
+  current(specimen: Specimen, input: string): Capture | undefined {
+    const one = this.found(specimen, input)
+    return one !== undefined &&
+      one.input === input &&
+      one.script === fingerprint(captureFile[specimen.program]) &&
+      (one.outcome.kind === 'saved' || one.outcome.kind === 'refused')
+      ? one
+      : undefined
+  }
+  saved(specimen: Specimen, one: Capture): Uint8Array {
+    const bytes = readFileSync(this.#kept(specimen, one.input, '-saved.' + programs[specimen.program].ending))
+    if (sha(bytes) !== one.saved) throw new Altered(specimen.name + ' was changed after Office saved it')
+    return new Uint8Array(bytes)
+  }
+  printed(specimen: Specimen, one: Capture): Uint8Array | undefined {
+    if (one.printed === undefined) return undefined
+    const bytes = readFileSync(this.#kept(specimen, one.input, '.pdf'))
+    if (sha(bytes) !== one.printed)
+      throw new Altered(specimen.name + ' has a PDF that was changed after Office wrote it')
+    return new Uint8Array(bytes)
+  }
+}

@@ -1,5 +1,6 @@
 import { isRefusal, refuse, type actions, type Refusal, type RawEdit } from '@office/core'
 import type { z } from 'zod'
+import { Leases } from '../access/leases.ts'
 import { needs, rankOf } from '../access/roles.ts'
 import type { Opened, Work } from '../artifacts/keeper.ts'
 import { sharing } from '../store/together/sharing.ts'
@@ -136,12 +137,8 @@ async function reply(
   }
 }
 export function boardRooms() {
-  const meetings = new Map<string, Meeting>()
-  function current(call: Call, id: string) {
-    const now = Date.now()
-    for (const [name, m] of meetings) if (m.until <= now) meetings.delete(name)
-    return meetings.get(key(call, id))
-  }
+  const meetings = new Leases<Meeting>()
+  const current = (call: Call, id: string) => meetings.at(key(call, id), Date.now())
   async function control(work: Work, call: Call, id: string, command: Command, did?: Did): Promise<Answer | Refusal> {
     const main = board(work, id)
     if (isRefusal(main)) return main
@@ -152,7 +149,8 @@ export function boardRooms() {
       if (command.revision !== main.held.revision) return stale()
       const groups = await assignments(work, main, command)
       if (isRefusal(groups)) return groups
-      if (prior || meetings.size >= 128) return refuse('again', 'Close the current rooms or wait until they expire')
+      if (prior || !meetings.hasRoomFor(call.who))
+        return refuse('again', 'Close the current rooms or wait until they expire')
       const meeting = {
         session: freshKey('rooms'),
         host: who,
@@ -160,7 +158,7 @@ export function boardRooms() {
         groups,
         seats: new Map<string, Seat>(),
       }
-      work.later(() => meetings.set(identity, meeting))
+      work.later(() => meetings.set(identity, call.who, meeting))
       return reply(work, call, main, meeting, { sequence: 1 }, false)
     }
     if (!prior || allowed(prior, who).length === 0 || !(await stillOwns(work, id, prior.host))) return denied()
@@ -176,7 +174,7 @@ export function boardRooms() {
     const sequence = before.sequence + 1
     if (command.step === 'close') {
       if (who !== prior.host) return denied()
-      work.later(() => meetings.delete(identity))
+      work.later(() => meetings.end(identity))
       return reply(work, call, main, prior, { sequence }, true)
     }
     let next: Seat = { sequence, mainFrame: before.mainFrame }
@@ -192,7 +190,8 @@ export function boardRooms() {
     }
     if (prior.seats.size >= 512 && !prior.seats.has(call.who.session_id)) return refuse('again', 'This meeting is full')
     const seats = new Map(prior.seats).set(call.who.session_id, next)
-    work.later(() => meetings.set(identity, { ...prior, seats }))
+    const owner = { organisation_id: call.who.organisation_id, person_id: prior.host }
+    work.later(() => meetings.set(identity, owner, { ...prior, seats }))
     return reply(work, call, main, prior, next, false)
   }
   async function check(

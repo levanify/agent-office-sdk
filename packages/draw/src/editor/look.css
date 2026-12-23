@@ -32,6 +32,7 @@
 .ao-item[aria-pressed="true"], .ao-item[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); }
 .ao-item[data-danger="yes"] { color: var(--bad); }
 .ao-item kbd { margin-inline-start: auto; font: inherit; color: var(--ink-3); }
+.ao-item .ao-said { margin-inline-start: auto; }
 .ao-line { height: 1px; margin: 4px 6px; background: var(--line); }
 .ao-colours { display: grid; grid-template-columns: repeat(10, 20px); gap: 4px; padding: 6px; }
 .ao-colour { width: 20px; height: 20px; padding: 0; border: 1px solid rgb(0 0 0 / 12%); border-radius: 4px; }

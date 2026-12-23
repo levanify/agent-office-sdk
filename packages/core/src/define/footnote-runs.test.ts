@@ -5,10 +5,16 @@ it('T13 checks the optional script, strike and highlight of Word runs beside a f
   const entries = (extra: Readonly<Record<string, unknown>>) => [
     { id: 'k_123', place: 'paragraph 1', kind: 'paragraph', text: 'A', runs: [{ ...base, ...extra }] },
   ]
-  for (const valid of [{}, { raised: 'super' }, { raised: 'sub', strike: true, highlight: '#ABCD00' }, { future: 3 }]) {
+  for (const valid of [
+    {},
+    { raised: 'super' },
+    { raised: 'sub', strike: true, highlight: '#ABCD00' },
+    { raised: 'small' },
+    { future: 3 },
+  ]) {
     expect(inspectedObjects.parse(entries(valid))).toEqual(entries(valid))
   }
-  for (const invalid of [{ raised: 'superscript' }, { raised: 'none' }, { strike: 1 }, { highlight: true }]) {
+  for (const invalid of [{ raised: 1 }, { strike: 1 }, { highlight: true }]) {
     expect(inspectedObjects.safeParse(entries(invalid)).success).toBe(false)
   }
 })

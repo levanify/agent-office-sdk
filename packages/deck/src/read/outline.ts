@@ -7,6 +7,7 @@ import { layoutsOf, surroundings } from '../model/inherit.ts'
 import { ownPosition } from '../model/moving.ts'
 import { onSlide } from '../model/position.ts'
 import { shapesOn, type ShapeView } from '../model/shapes.ts'
+import { showInWords } from '../model/slide-show.ts'
 import { outlineTitle } from '../model/slide-title.ts'
 import type { SlideEntry } from '../model/slides.ts'
 import { found } from './places.ts'
@@ -68,12 +69,13 @@ export function outlineOf(
 ): readonly OutlineEntry[] | Refusal<'invalid'> {
   if (place === undefined) {
     const names = [...new Set(layoutsOf(deck).map((l) => l.name))],
-      { width, height } = deck.size
+      { width, height } = deck.size,
+      show = showInWords(deck)
     return [
       ...deck.slides.map((slide) => slideEntry(deck, slide)),
       {
         place: 'Deck',
-        title: `Slides are ${Math.round(width * 10) / 10} by ${Math.round(height * 10) / 10} points. Layouts: ${names.join(', ')}`,
+        title: `Slides are ${Math.round(width * 10) / 10} by ${Math.round(height * 10) / 10} points. Layouts: ${names.join(', ')}${show === '' ? '' : `. ${show}`}`,
       },
     ]
   }

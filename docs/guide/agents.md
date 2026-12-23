@@ -209,6 +209,12 @@ curl --silent --output report.docx "$(tool download '{ "id": "'$ID'", "format": 
 
 The link from `download` works for a short time. Whoever has it can get the file.
 
+## Previews
+
+Boards, Contact tables and PDF editing are previews. Their kinds are `board`, `records` and `pdf`. Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet. A PDF that you get with `download` from a spreadsheet, deck or document is not a preview.
+
+An agent reads this in the instructions of the MCP server and in the text of `create`. In the list of common edits a preview kind is marked `(preview)`. Over HTTP, `GET /v1/description` has a field `preview` with the kinds of this server, what a preview means and the known limits of each. The field is not there if the server has no preview.
+
 ## Limits
 
 One key can make 600 calls in a minute. One call can have up to 1,000 edits.
