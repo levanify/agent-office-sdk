@@ -99,7 +99,7 @@ The large edit check measured 267 ms of work for 5,000 independent formulas and 
 - Sites, and sharing between organisations. Both are planned for later.
 - Adding a picture to a spreadsheet. Pictures that a file brings along are kept and drawn.
 - Structural edits in workbooks with macros. Other edits work.
-- Files with a password. They are refused with a message.
+- Files with a password in the hosted service and for agents. They are refused with a message. Apps that embed the spreadsheet SDK can open and save them.
 - Writing tracked changes into documents. Those in a file are kept and shown.
 - Editing text inside a text box of an uploaded document.
 - A font for Chinese, Japanese and Korean. Such text is kept, and drawn only if the computer has a font.
