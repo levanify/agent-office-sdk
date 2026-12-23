@@ -1,0 +1,11 @@
+{
+  "id": "SH-74",
+  "kind": "red",
+  "build": "51c165660f05dbc84a4d27bb77bbc86fe7c73c7b",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/validation/legacy-open-red.xml ./packages/checks/src/engines/legacy-open.test.ts",
+  "fixture": "A BIFF8 workbook written byte by byte for this case with a chart in a sheet, a chart tab and a macro tab.",
+  "expected": "The cells open, the two tabs are left out with a count and links reach the right sheet.",
+  "actual": "Error: Cannot import this XLS file. Only ordinary worksheets can be converted.",
+  "file": "packages/checks/src/engines/legacy-open.test.ts",
+  "title": "F02 opens the cells beside a chart and leaves out chart and macro tabs with a notice [cap:SH-74]"
+}
