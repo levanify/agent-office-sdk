@@ -33,6 +33,24 @@ const names = (n, list) => ts.isIdentifier(n) && list.includes(n.text) && !(ts.i
 const makers = /^(define(Edit|EditLike|Inverse|Function|FolderEdit|States|Table|Type)|reads|readsParts|part|writes|finds|makes|undoes|personOnly|needsPerson|record|nonEmpty|someOf|lastingId|counting|listOf|told|lastingText|lastingNumber|trusted|taking|giving|word|forms|lazy|createContext|sql|given|defineTogether)$/
 const camel = (s) => s.replace(/-(\w)/g, (_, c) => c.toUpperCase())
 
+/** Whether something runs each time a component draws, also inside a list function or in a small function that the drawing calls. */
+const nameOfFunction = (f) => (ts.isFunctionDeclaration(f) ? f.name : ts.isVariableDeclaration(f.parent) ? f.parent.name : undefined)?.getText()
+const enclosing = (n) => { let up = n.parent; while (up && !ts.isFunctionLike(up)) up = up.parent; return up }
+function whileDrawing(n, known = new Set()) {
+  const f = enclosing(n)
+  if (f === undefined || known.has(f)) return false
+  const name = nameOfFunction(f)
+  if (name !== undefined && /^([A-Z]|use[A-Z])/.test(name) && !enclosing(f)) return true
+  const { parent } = f
+  if (ts.isCallExpression(parent) && ts.isPropertyAccessExpression(parent.expression) && /^(map|flatMap|filter|find|findIndex|findLast|some|every|reduce|sort|toSorted|forEach)$/.test(parent.expression.name.text)) return whileDrawing(parent, known)
+  const home = enclosing(f)
+  if (name === undefined || home === undefined) return false
+  known.add(f)
+  return inside(home, (x) => ts.isCallExpression(x) && ts.isIdentifier(x.expression) && x.expression.text === name && whileDrawing(x, known))
+}
+const rootOf = (x) => { let at = bare(x); while (ts.isPropertyAccessExpression(at) || ts.isElementAccessExpression(at) || ts.isCallExpression(at)) at = bare(at.expression); return at }
+const isView = (x) => ts.isIdentifier(x) && /^(view|writer)$/.test(x.text)
+
 /** Something with a licence, such as a typeface, must keep its notice. */
 const licence = /^\/\*![\s\S]*SPDX-License-Identifier: [\w.-]+[\s\S]*\*\/$/
 
@@ -168,6 +186,14 @@ export const rules = [
       if (ts.isCallExpression(n) && banned.test(said(n.expression).replace(/^React\./, ''))) return instead },
     at: 'packages/sheet/src/editor/grid.tsx', wrong: ["import { useEffect } from 'react'\nexport const a = useEffect", "import { useEffect as later } from 'react'\nexport const a = later", "import { useLayoutEffect } from 'react'\nexport const a = useLayoutEffect", "import React from 'react'\nexport const a = React", "import * as R from 'react'\nexport const a = R", "import { Component } from 'react'\nexport class Grid extends Component {}", "import { useEffect } from 'react/index.js'\nexport const a = useEffect", "export { useEffect as useWatch } from 'react'", "export * from 'react'", "export const load = async () => { const { useEffect: later } = await import('react'); return later }", ['packages/draw/src/editor/hooks/use-size.ts', "import { useEffect } from 'react'\nexport const useSize = () => { useEffect(() => {}, []) }"]],
     right: ["import { useSize } from '@office/draw/editor'\nexport const A = () => { useSize(); return null }", "import { useReducer } from 'react'\nexport const a = useReducer"] },
+  { id: 'fresh-view', stops: 'A panel that goes on showing and changing what was chosen before',
+    visit: (n, context) => { if (!/^packages\/(doc|sheet|deck)\/src\/editor\//.test(context.file) || !isPage(context) || !ts.isCallExpression(n)) return
+      const name = said(n.expression)
+      if (/^(use[A-Z]\w*|cancel|itemsOf|presentedOn|morphArrival|view\.can|view\.host\.canDo)$/.test(name) || name === 'view.host.view' && ts.isPropertyAccessExpression(n.parent) && n.parent.name.text === 'id') return
+      const asks = !ts.isIdentifier(bare(n.expression)) && isView(rootOf(n.expression)) || n.arguments.some((x) => isView(bare(x)))
+      if (asks && whileDrawing(n)) return 'The compiled page remembers this answer for as long as the view is the same object, and it always is. Ask inside usePart(view.followers, ...), take the part first, as in const { deck } = view, or ask when the person clicks' },
+    at: 'packages/deck/src/editor/grid.tsx', wrong: ['export function A({ view }: Open) { const at = view.addressOf(1); return <p>{at}</p> }', 'export function A({ view }: Open) { const here = wordsHere(view, false); return <p>{here.words}</p> }', 'export function A({ view, ids }: Open) { return <p>{ids.map((id) => view.addressOf(id))}</p> }', 'export function A({ view }: Open) { const name = (id: string) => view.elementOf(id)?.name; return <p>{name("a")}</p> }', 'export function A({ view }: Open) { return <p>{view.deck.tree("a").name}</p> }'],
+    right: ["export function A({ view }: Open) { const at = usePart(view.followers, 'state', () => view.addressOf(1)); return <p>{at}</p> }", 'export function A({ view }: Open) { return <button onClick={() => { view.edit([setText(wordsHere(view, false))]) }}>Go</button> }', 'export function A({ view }: Open) { const { deck } = view; return <p>{deck.tree("a").name}</p> }', "export function A({ view }: Open) { const off = !view.can('setText'); return <p>{off}</p> }", 'export function A({ view }: Open) { const save = () => { view.edit([]) }; return <button onClick={save}>Go</button> }'] },
   { id: 'page-in-hooks', stops: 'Components that touch the page themselves',
     visit: (n, context) => { if (!isPage(context) || find(context.file)?.page || find(context.file)?.network) return
       if (takes(n, 'react') === 'useSyncExternalStore') return 'Follow something outside React only in a hook, where its clean-up and its tests are. Then use that hook'
