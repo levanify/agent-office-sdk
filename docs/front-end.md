@@ -80,6 +80,7 @@ So React would have been quick enough for plain cells. We choose the canvas beca
 | --- | --- |
 | No effects, no class components | Our `no-effects` |
 | Only hooks touch the page. Components only describe it | Our `page-in-hooks` |
+| No question to the live view while drawing, outside `usePart` | Our `fresh-view` |
 | A value has one owner. No copy of a prop in state | Our `one-owner-of-state` |
 | No hand-written `memo`, `useMemo` or `useCallback` | Our `no-hand-memo`. [React Compiler](https://react.dev/learn/react-compiler) does it, and does not forget one |
 | No `&&` before something to show, because a stray 0 would appear | Our `plain-conditions` |
