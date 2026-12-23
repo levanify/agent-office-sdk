@@ -29,7 +29,7 @@ it('W01 puts the caret where typing goes in when a paragraph starts with a pictu
   done(
     file.edit([
       { edit: 'setPosition', shapes: [id], wrap: 'front' },
-      { edit: 'replaceText', find: 'Old ', replacement: '' },
+      { edit: 'replaceText', find: 'Old ', replacement: '', matchCase: true, wholeWords: false },
     ]),
   )
   const reader = openSnapshot(done(file.save())),
