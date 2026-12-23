@@ -18,11 +18,8 @@ const ledger: readonly WorkbookEdit[] = [
     ['North', 12, 2.5, day('2024-02-29')],
     ['Caf\u00E9 \u6771\u4EAC', 8, -4, day('2026-12-31')],
   ]),
-  cells('Totals!A1', [
-    ['=SUM(Sheet1!B2:B3)'],
-    ['=SUMPRODUCT(Sheet1!B2:B3,Sheet1!C2:C3)'],
-    ['=IF(A1>10,"busy","quiet")'],
-  ]),
+  { edit: 'setName', name: 'Ships', means: '=Sheet1!$B$2:$B$3' },
+  cells('Totals!A1', [['=SUM(Ships)'], ['=SUMPRODUCT(Sheet1!B2:B3,Sheet1!C2:C3)'], ['=IF(A1>10,"busy","quiet")']]),
 ]
 const quoted: readonly WorkbookEdit[] = [
   cells('Sheet1!A1', [

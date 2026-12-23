@@ -191,7 +191,7 @@ export const reviewWorkbooks: readonly Specimen[] = [
       {
         line: 'S27',
         caps: ['SH-50'],
-        did: 'Excel calculates a pivot with a column for each year from its table',
+        did: 'Excel calculates a pivot with a column for each year from its table. Our own copy holds the years as numbers, Excel turns them into text',
         file: {
           'Across!A5 value': 'East',
           'Across!A6 value': 'West',

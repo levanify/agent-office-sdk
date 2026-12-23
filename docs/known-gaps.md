@@ -143,6 +143,7 @@ Measured by exporting and reopening each case with our own code. A pivot that ha
 | Not refreshed after its source changed | Refused | The values from before the change, and a note | The values from before the change, and a note |
 
 - Clean and numbers-only copies, CSV, XLS, XLSB and ODS hold every pivot as plain values. The notes of the copy name each pivot. XLS, XLSB and ODS are refused while a pivot is out of date.
+- Year headings of a date group are numbers in our pivot, such as 2024. Excel turns them into text when it refreshes the pivot. A formula such as `=B4=2024` on that heading is true with us and false in Excel. Measured in Excel for Mac 16.118.
 - Read in the code and not measured: a pivot is also refused in the full copy when it has a pivot chart, no data rows, more than 500,000 source cells, or a field that holds both a blank and the text `(blank)`. The other kinds of "show as" take the same path as the two that we measured.
 
 ## Built in another way

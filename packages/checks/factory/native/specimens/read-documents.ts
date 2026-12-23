@@ -31,10 +31,10 @@ const minutes: readonly DocumentEdit[] = [
 ]
 export const readDocuments: readonly Specimen[] = (
   [
-    ['doc', 'DO-68', 'Heading 1'],
-    ['odt', 'DO-70', 'heading 1'],
+    ['doc', 'DO-68', 'Heading 1', '. Word names the style Heading 1 in this format'],
+    ['odt', 'DO-70', 'heading 1', ''],
   ] as const
-).map(([ending, cap, heading]): Specimen => ({
+).map(([ending, cap, heading, more]): Specimen => ({
   name: 'saved-by-word-as-' + ending,
   program: 'Word',
   ending,
@@ -44,7 +44,7 @@ export const readDocuments: readonly Specimen[] = (
     {
       line: 'F01',
       caps: [cap],
-      did: 'Word opens a document, saves it itself as ' + ending.toUpperCase() + ', and we read what Word saved',
+      did: 'Word opens a document, saves it itself as ' + ending.toUpperCase() + ', and we read what Word saved' + more,
       file: {
         'paragraph 1 text': 'Harbour minutes',
         'paragraph 1 style': heading,

@@ -25,6 +25,7 @@ const harbour: readonly (readonly WorkbookEdit[])[] = [
     { edit: 'setStyle', range: 'Sheet1!A1:E1', font: { bold: true }, fill: yellow },
     { edit: 'setStyle', range: 'Sheet1!D2:D4', numberFormat: '#,##0.00' },
     { edit: 'setStyle', range: 'Sheet1!E2:E3', numberFormat: 'yyyy-mm-dd' },
+    { edit: 'setSize', columns: 'Sheet1!E:E', size: 100 },
     { edit: 'mergeCells', range: 'Totals!A8:B8', how: 'merge' },
   ],
 ]
@@ -41,11 +42,12 @@ const live = {
   'Totals!B5 shown': 'South',
   'Totals!B6 shown': '#DIV/0!',
 }
-const formulas = {
-  'Sheet1!D2 formula in file': '=B2*C2',
-  'Totals!B1 formula in file': '=SUM(Sheet1!B2:B4)',
-  'Totals!B5 formula in file': '=INDEX(Sheet1!A2:A4,MATCH(30,Sheet1!B2:B4,0))',
-}
+const plain = {
+    'Sheet1!D2 formula in file': '=B2*C2',
+    'Totals!B1 formula in file': '=SUM(Sheet1!B2:B4)',
+  },
+  formulas = { ...plain, 'Totals!B5 formula in file': '=INDEX(Sheet1!A2:A4,MATCH(30,Sheet1!B2:B4,0))' },
+  valued = { ...plain, 'Totals!B5 formula in file': '(not there)', 'Totals!B5 value': 'South' }
 interface Written {
   readonly name: string
   readonly cap?: string
@@ -63,13 +65,13 @@ const written = ({ did, cap, ...rest }: Written): Specimen => ({
       caps: cap === undefined ? [] : [cap],
       did,
       live,
-      ...(cap === undefined ? {} : { file: formulas }),
+      ...(cap === undefined ? {} : { file: rest.ending === 'xls' || rest.ending === 'xlsb' ? valued : formulas }),
     },
   ],
 })
 const limits = {
-  xls: '. Losses, warnings and styles are not compared',
-  xlsb: '. Styles are not compared',
+  xls: ', and the lookup formula leaves as its text. Losses, warnings and styles are not compared',
+  xlsb: ', and the lookup formula leaves as its text. Styles are not compared',
   ods: '. Styles are not compared',
 } as const
 const secret = 'Z\u00FCrich \u6771\u4EAC 7!',
