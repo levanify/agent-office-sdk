@@ -1,3 +1,4 @@
+import { missingRows, sharedTests } from './missing-rows.ts'
 import { firstReleaseAt, placeOf, releaseReport, v1At, v1Report } from './v1.ts'
 import { globSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
@@ -186,19 +187,26 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
       release: errors.length > 0 ? 'hold' : phase.release,
     }
   })
+  const scope = await v1At(repository)
   const v1 = v1Report(
-    await v1At(repository),
+    scope,
     linesIn(legacy).map((line) => line.id),
     ledger,
   )
   const firstRelease = releaseReport(decided, ledger)
-  errors.push(...v1.errors, ...firstRelease.errors)
+  const unregistered = missingRows(decided, scope.active, {
+    rows: ledger,
+    shared: await sharedTests(repository),
+    titles: [...titles, ...examples],
+  })
+  errors.push(...v1.errors, ...firstRelease.errors, ...unregistered.errors)
   const checked = errors.length === 0 ? ledger : ledger.map((row) => ({ ...row, release: 'hold' }))
   return {
     errors,
     open: result.open,
     ledger: checked,
     v1,
+    withoutRow: unregistered.missing,
     exempt: { firstFailure: [...spared.firstFailure], paths: [...spared.paths] },
     replaced: failures.replaced,
     firstRelease: {

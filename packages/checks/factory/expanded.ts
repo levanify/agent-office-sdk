@@ -32,6 +32,16 @@ for (const { id, path, reason, now } of result.replaced)
     'replaced by a correction, not proven: ' + id + ' ' + path + '. ' + reason + '. Now ' + now + '\n',
   )
 for (const path of result.exempt.paths) process.stdout.write('exempt from naming a feature, not proven: ' + path + '\n')
+for (const place of ['version 1', 'preview', 'left out'])
+  for (const { id, why, tests } of result.withoutRow.filter((one) => one.place === place))
+    process.stdout.write(
+      place +
+        ', without a row, not proven: ' +
+        id +
+        (why === undefined ? '' : '. Not built: ' + why) +
+        tests.map(({ file, title }) => '\n  tested by ' + file + ': ' + title).join('') +
+        '\n',
+    )
 process.stdout.write(
   'Expanded scope ' +
     String(result.ledger.length) +
