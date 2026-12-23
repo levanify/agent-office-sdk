@@ -14,6 +14,7 @@ import { featureDocuments } from './specimens/feature-documents.ts'
 import { writerWorkbooks } from './specimens/writer-workbooks.ts'
 import { writerDocuments } from './specimens/writer-documents.ts'
 import { featureWorkbooks } from './specimens/feature-workbooks.ts'
+import { readDocuments } from './specimens/read-documents.ts'
 import { readWorkbooks } from './specimens/read-workbooks.ts'
 import { reviewWorkbooks } from './specimens/review-workbooks.ts'
 import { formulaWorkbooks } from './specimens/formula-workbooks.ts'
@@ -40,6 +41,7 @@ export const specimens: readonly Specimen[] = [
   ...structureWorkbooks,
   ...dataWorkbooks,
   ...writerDocuments,
+  ...readDocuments,
   ...writerWorkbooks,
   ...featureWorkbooks,
   ...reviewWorkbooks,

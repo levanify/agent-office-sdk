@@ -40,7 +40,40 @@ function separated(kind: 'csv' | 'tsv'): Uint8Array {
     book.dispose()
   }
 }
+const calculated = {
+  sheets: 'Sheet1 | Totals',
+  'name Ships': 'Sheet1!$B$2:$B$3',
+  'Sheet1!A3 value': 'Caf\u00E9 \u6771\u4EAC',
+  'Sheet1!B2 value': 12,
+  'Sheet1!C3 value': -4,
+  'Sheet1!D2 value': 45351,
+  'Totals!A1 value': 20,
+  'Totals!A1 formula in file': '=SUM(Ships)',
+  'Totals!A2 value': -2,
+  'Totals!A3 value': 'busy',
+}
 export const readWorkbooks: readonly Specimen[] = [
+  ...(
+    [
+      ['xls', 'SH-74'],
+      ['xlsb', 'SH-78'],
+      ['ods', 'SH-79'],
+    ] as const
+  ).map(([ending, cap]): Specimen => ({
+    name: 'saved-by-excel-as-' + ending,
+    program: 'Excel',
+    ending,
+    savesInPlace: true,
+    make: () => convertedWorkbook(ending, ledger),
+    claims: [
+      {
+        line: 'F01',
+        caps: [cap],
+        did: 'Excel opens a workbook, saves it itself as ' + ending.toUpperCase() + ', and we read what Excel saved',
+        file: calculated,
+      },
+    ],
+  })),
   {
     name: 'read-from-xls',
     program: 'Excel',
@@ -50,17 +83,7 @@ export const readWorkbooks: readonly Specimen[] = [
         line: 'F01',
         caps: ['SH-74'],
         did: 'an XLS file that we wrote is read, and Excel calculates its formulas in the modern file',
-        file: {
-          sheets: 'Sheet1 | Totals',
-          'Sheet1!A3 value': 'Caf\u00E9 \u6771\u4EAC',
-          'Sheet1!B2 value': 12,
-          'Sheet1!C3 value': -4,
-          'Sheet1!D2 value': 45351,
-          'Totals!A1 value': 20,
-          'Totals!A1 formula in file': '=SUM(Sheet1!B2:B3)',
-          'Totals!A2 value': -2,
-          'Totals!A3 value': 'busy',
-        },
+        file: calculated,
       },
     ],
   },

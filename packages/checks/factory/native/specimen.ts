@@ -29,6 +29,7 @@ export interface Specimen {
   readonly program: Program
   readonly ending?: OtherEnding
   readonly password?: string
+  readonly savesInPlace?: true
   readonly make: () => Uint8Array
   readonly claims: readonly Claim[]
   readonly trap?: 'damaged file' | 'wrong expectation' | 'false saved result'

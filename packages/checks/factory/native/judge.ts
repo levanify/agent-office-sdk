@@ -66,10 +66,10 @@ function onPaper(key: string, pages: readonly Page[]): Scalar {
 }
 export function byOffice(specimen: Specimen, { saved, live, pages }: Seen): readonly Compared[] {
   const read = factsIn[specimen.program],
-    office = read(saved),
+    office = specimen.savesInPlace === true ? undefined : read(saved),
     ours = read(reopened(specimen.program, saved))
   return specimen.claims.flatMap((claim) => [
-    ...fromFile(specimen, claim, office, 'saved by Office'),
+    ...(office === undefined ? [] : fromFile(specimen, claim, office, 'saved by Office')),
     ...fromFile(specimen, claim, ours, 'reopened by us'),
     ...Object.entries(claim.live ?? {}).map(([key, expected]) => ({
       line: claim.line,

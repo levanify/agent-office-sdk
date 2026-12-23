@@ -200,3 +200,42 @@ on run argv
   return my joined(allFacts, character id 30)
 end run`,
 }
+const inPlace = (program: string, kind: string, opening: string, work: string): string => `${words}
+on run argv
+  set {sourcePath, copyPath, paperPath, fileKey} to items 1 thru 4 of argv
+  set allFacts to {}
+  with timeout of 3600 seconds
+    tell application id "${program}"
+      ${opening}
+      set myFile to ${kind} (my nameOf(sourcePath))
+      set end of allFacts to my said("opened as", name of myFile)
+      ${work}
+      set saved of myFile to false
+      save myFile
+      close ${kind} (my nameOf(sourcePath)) saving no
+    end tell
+  end timeout
+  return my joined(allFacts, character id 30)
+end run`
+const saveInPlace: Readonly<Partial<Record<Program, string>>> = {
+  Excel: inPlace(
+    'com.microsoft.Excel',
+    'workbook',
+    'open workbook workbook file name sourcePath update links do not update links add to mru false',
+    `set end of allFacts to my said("program version", version)
+      repeat with eachN from 1 to count of worksheets of myFile
+        calculate worksheet eachN of myFile
+      end repeat`,
+  ),
+  Word: inPlace(
+    'com.microsoft.Word',
+    'document',
+    'open file name sourcePath confirm conversions false add to recent files false',
+    'set end of allFacts to my said("program version", application version)',
+  ),
+}
+export function scriptFor(program: Program, savesInPlace: boolean): string {
+  const script = savesInPlace ? saveInPlace[program] : captureFile[program]
+  if (script === undefined) throw new Error('There is no script that lets ' + program + ' save in place')
+  return script
+}
