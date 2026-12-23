@@ -22,40 +22,11 @@ import {
 } from '@office/draw'
 import type { z } from 'zod'
 import type { InputOf } from '@office/core'
+import type { Choices } from './choices.ts'
 
 type Data = InputOf<typeof addChart>['data']
 type Cell = string | number | null
 export type CellsOf = (rows: readonly (readonly Cell[])[]) => string
-export class Choices {
-  readonly #next: () => number
-  constructor(next: () => number) {
-    this.#next = next
-  }
-  chance(p: number): boolean {
-    return this.#next() < p
-  }
-  whole(least: number, most: number): number {
-    return least + Math.floor(this.#next() * (most - least + 1))
-  }
-  one<const T extends readonly [unknown, ...(readonly unknown[])]>(list: T): T[number] {
-    return list[this.whole(0, list.length - 1)] ?? list[0]
-  }
-  maybe<T>(make: () => T, p = 0.4): T | undefined {
-    return this.chance(p) ? make() : undefined
-  }
-  number(): number | null {
-    return this.chance(0.06)
-      ? null
-      : this.chance(0.15)
-        ? -this.whole(1, 400)
-        : this.whole(0, 4_000) / this.one([1, 10, 8])
-  }
-  numbers(count: number): (number | null)[] {
-    const list = Array.from({ length: count }, () => this.number())
-    list[0] ??= 5
-    return list
-  }
-}
 const words = ['Cloud', 'Devices', 'Services', 'Other & more', 'Ünits <b>', '2024', 'Net "new"'] as const
 const labels = (c: Choices, count: number): string[] =>
   Array.from({ length: count }, (_, i) => (c.chance(0.9) ? `${c.one(words)} ${i + 1}` : ''))
@@ -89,6 +60,22 @@ function stockData(c: Choices, kind: 'candlestick' | 'high_low_close', count: nu
     series: c.chance(0.3) ? series.toReversed() : series,
   }
 }
+function blockData(c: Choices, kind: 'funnel' | 'treemap' | 'sunburst', count: number): Data {
+  const levels = kind === 'funnel' ? c.maybe(() => 1, 0.1) : c.maybe(() => c.whole(1, 2), 0.7),
+    values = Array.from({ length: count }, () =>
+      c.chance(0.1) ? null : c.chance(0.1) ? 0 : c.whole(1, 4_000) / c.one([1, 8]),
+    )
+  return {
+    labels: labels(c, count),
+    outerLabels:
+      levels === undefined
+        ? undefined
+        : Array.from({ length: levels }, (_, level) =>
+            Array.from({ length: count }, (__, i) => (i % (2 * (levels - level)) === 0 ? `Group ${level} ${i}` : null)),
+          ),
+    series: [{ name: c.maybe(() => c.one(words), 0.9), values: [c.whole(1, 90), ...values.slice(1)] }],
+  }
+}
 export function dataFor(c: Choices, kind: ChartKind | undefined, count = c.whole(2, 7)): Data {
   if (kind === 'scatter' || kind === 'bubble')
     return {
@@ -111,6 +98,7 @@ export function dataFor(c: Choices, kind: ChartKind | undefined, count = c.whole
     }
   if (kind === 'bridge') return { labels: labels(c, count), series: [{ name: 'Step', values: c.numbers(count) }] }
   if (kind === 'candlestick' || kind === 'high_low_close') return stockData(c, kind, count)
+  if (kind === 'funnel' || kind === 'treemap' || kind === 'sunburst') return blockData(c, kind, count)
   const dated = c.chance(0.15),
     levels = c.chance(0.15)
   return {
@@ -208,11 +196,13 @@ export function nextStep(
       ? sized
         ? 'bubble'
         : 'scatter'
-      : spec.finance?.kind === 'bridge'
-        ? 'bridge'
-        : spec.finance?.kind === 'football_field'
-          ? 'football_field'
-          : (stockKinds.find((kind) => spec.plot.kind === 'axes' && spec.plot.groups[0].kind === kind) ?? 'column')
+      : spec.plot.kind === 'blocks'
+        ? spec.plot.drawn
+        : spec.finance?.kind === 'bridge'
+          ? 'bridge'
+          : spec.finance?.kind === 'football_field'
+            ? 'football_field'
+            : (stockKinds.find((kind) => spec.plot.kind === 'axes' && spec.plot.groups[0].kind === kind) ?? 'column')
   switch (c.whole(0, 13)) {
     case 0:
       return {

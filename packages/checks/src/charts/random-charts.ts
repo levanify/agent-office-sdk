@@ -1,7 +1,7 @@
 import { addChart, type Chart, type ChartKind, ChartShelf, openChart, seededNumbers, setAxis, setChartStyle, setChartText, setSeries, shelfContext, type WritesCharts } from '@office/draw'
 import { isRefusal } from '@office/core'
 import { element, type Element } from '@office/ooxml'
-import { Choices } from './chart-chains.ts'
+import { Choices } from './choices.ts'
 
 export type Cell = number | null | 'error'
 export interface Limits { readonly least?: number; readonly most?: number; readonly every?: number; readonly log?: number; readonly backwards?: boolean }

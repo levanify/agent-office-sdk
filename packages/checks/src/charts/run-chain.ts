@@ -3,7 +3,8 @@ import { turnsFrom, type Turns } from '../long-runs/turns.ts'
 import { hosts, type ChartHost } from './chart-hosts.ts'
 import { writeXml } from '@office/ooxml'
 import { isRefusal, type AnyStep } from '@office/core'
-import { Choices, firstStep, kindsInTurn, nextStep } from './chart-chains.ts'
+import { firstStep, kindsInTurn, nextStep } from './chart-chains.ts'
+import { Choices } from './choices.ts'
 import { putBack } from './put-back.ts'
 
 const inverses: readonly AnyStep<WritesCharts, WritesCharts>[] = [putChartBack, restoreChart]

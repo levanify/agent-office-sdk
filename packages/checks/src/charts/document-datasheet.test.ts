@@ -19,6 +19,9 @@ function valuesFor(kind: ChartKind, value: number) {
     case 'pie':
     case 'doughnut':
     case 'growth_line':
+    case 'funnel':
+    case 'treemap':
+    case 'sunburst':
       return { labels, series: series.slice(0, 1) }
     case 'bridge':
       return { labels: ['Open', 'Sales', 'Close'], series: [{ name: 'Step', values: [50, value, 50 + value] }] }

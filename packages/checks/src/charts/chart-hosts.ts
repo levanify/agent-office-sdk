@@ -4,7 +4,8 @@ import { chartsWritten, emptyWorkbook, readWorkbook, sheet as sheetType, writeWo
 import { chartsRead as chartsInText, chartsWritten as chartsPutInText, doc as docType, emptyDocument, readDocument, saveSnapshot, writeDocument, type DocReader } from '@office/doc'
 import { OfficePackage, textOfBytes, writeXml } from '@office/ooxml'
 import { isRefusal, type Context } from '@office/core'
-import type { CellsOf, Choices } from './chart-chains.ts'
+import type { CellsOf } from './chart-chains.ts'
+import type { Choices } from './choices.ts'
 import { putBack } from './put-back.ts'
 
 export interface Stirred { readonly said: string; readonly back: () => void }
