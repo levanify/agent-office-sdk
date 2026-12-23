@@ -213,6 +213,7 @@ export const childOrder: ReadonlyMap<string, readonly string[]> = new Map<string
       'w:tblStylePr',
     ],
   ],
+  ['w:glossaryDocument', ['w:background', 'w:docPart']],
   ['w:styles', ['w:docDefaults', 'w:latentStyles', 'w:style']],
   ['w:numbering', ['w:numPicBullet', 'w:abstractNum', 'w:num', 'w:numIdMacAtCleanup']],
   ['w:num', ['w:abstractNumId', 'w:lvlOverride']],

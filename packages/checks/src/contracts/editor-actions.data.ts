@@ -54,6 +54,7 @@ export const sheetActions = {
   clear: ['clearCells'],
   clearFormats: ['clearCells'],
   clearAll: ['clearCells'],
+  cleanSpaces: ['clearCells'],
   fillDown: ['fillCells'],
   fillRight: ['fillCells'],
   selectAll: ['screen.selection'],
@@ -319,6 +320,13 @@ export const deckControls = {
   narration: ['setMedia'],
   charts: chartPanel,
 } as const satisfies Decisions<DeckEdit['edit']>
-export const docControls = { charts: chartPanel, subject: ['setSubjectIndex'] } as const satisfies Decisions<
-  DocumentEdit['edit']
->
+export const docControls = {
+  charts: chartPanel,
+  subject: ['setSubjectIndex'],
+  fields: ['updateWordFields'],
+  fragments: ['buildingBlock'],
+  equation: ['equation'],
+  endnotes: ['endnote'],
+  bookmark: ['bookmark'],
+  choice: ['control'],
+} as const satisfies Decisions<DocumentEdit['edit']>

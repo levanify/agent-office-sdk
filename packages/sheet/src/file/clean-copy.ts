@@ -17,7 +17,8 @@ import {
   type Element,
   type Node,
 } from '@office/ooxml'
-import type { StoredFormula } from '../model/cell.ts'
+import { pictureIn, type Cell, type StoredFormula } from '../model/cell.ts'
+import type { ColumnKey, RowKey } from '../model/ids.ts'
 import { chartHeld, chartNow } from '../calculator/chart-cells.ts'
 import { loadFormula } from '../calculator/formula-text.ts'
 import { tokensIn, Unreadable } from '../calculator/formula-tokens.ts'
@@ -265,6 +266,48 @@ export const foundIn = (sheets: readonly SheetReader[]): Pick<WorkbookReader, 's
     return sheets.find((s) => s.name.toLowerCase() === wanted)
   },
 })
+function withCleanPictures(
+  { cell, cellsIn, filledRows }: SheetReader,
+  book: WorkbookReader,
+  pictures: ShownPictures,
+): Pick<SheetReader, 'cell' | 'cellsIn' | 'filledRows'> {
+  const cleaned = new Map<RowKey, ReadonlyMap<ColumnKey, Cell>>()
+  for (const [row, cells] of filledRows)
+    if ([...cells.values()].some((one) => pictureIn(one) !== undefined))
+      cleaned.set(
+        row,
+        new Map(
+          [...cells].map(([column, one]) => {
+            const picture = pictureIn(one),
+              bytes = picture === undefined ? undefined : book.keptPart(picture.part)
+            if (picture === undefined) return [column, one]
+            const { about } = picture
+            return [
+              column,
+              {
+                ...one,
+                typed:
+                  bytes === undefined
+                    ? { error: '#VALUE!' }
+                    : {
+                        error: '#VALUE!',
+                        picture: {
+                          part: UserText.parse(pictures.of(bytes).path),
+                          about: pathLike.test(about) || nameForAll(about) !== about ? UserText.parse('') : about,
+                        },
+                      },
+              },
+            ]
+          }),
+        ),
+      )
+  if (cleaned.size === 0) return { cell, cellsIn, filledRows }
+  return {
+    cell: (row, column) => (cleaned.get(row) ?? cellsIn(row))?.get(column),
+    cellsIn: (row) => cleaned.get(row) ?? cellsIn(row),
+    filledRows: new Map([...filledRows].map(([row, cells]) => [row, cleaned.get(row) ?? cells])),
+  }
+}
 export function cleanBook(book: WorkbookReader, formulas: boolean, cut?: PictureCutter): WorkbookReader {
   const pictures = new ShownPictures('xl/media', cut),
     reads = new FormulaReads(book),
@@ -279,9 +322,7 @@ export function cleanBook(book: WorkbookReader, formulas: boolean, cut?: Picture
     columnSizes: sheet.columnSizes,
     parts: cleanParts(sheet, book, reads, formulas, pictures),
     part: undefined,
-    cell: sheet.cell,
-    cellsIn: sheet.cellsIn,
-    filledRows: sheet.filledRows,
+    ...withCleanPictures(sheet, book, pictures),
     used: sheet.used,
   }))
   const names = book.names

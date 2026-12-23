@@ -1,7 +1,8 @@
 import { indexLabels } from '../model/index-marks.ts'
-import { mayOpen, type LineSpacing, type Paragraph, type TabStop, type TextRun } from '@office/draw'
+import type { LineSpacing, Paragraph, TabStop, TextRun } from '@office/draw'
 import { child, type Element } from '@office/ooxml'
 import { fieldName, type Field, type Piece } from '../model/inline.ts'
+import { linkGoal } from '../model/link-goals.ts'
 import { bookmarkAsked, fieldLocked } from '../model/page-fields.ts'
 import type { BlockId } from '../model/ids.ts'
 import type { ListLabel } from '../model/numbering.ts'
@@ -162,8 +163,7 @@ function build(p: Element, label: ListLabel | undefined, work: LayoutWork): Show
     const look = looks.get(piece.run) ?? formatting.run(piece.run, p, inside, work.rules.hyphenation?.language)
     looks.set(piece.run, look)
     if (look.hidden) return
-    const url = piece.link === undefined ? undefined : doc.relation(work.path, piece.link.attributes['r:id']),
-      link = url?.external === true && mayOpen(url.target) ? url.target : undefined
+    const link = linkGoal(doc, work.path, piece)
     if ((piece.kind === 'page' || piece.kind === 'column') && work.path !== doc.main) return
     if (piece.kind === 'page' || piece.kind === 'column') {
       breaks.push({ at, kind: piece.kind })

@@ -1,6 +1,23 @@
 export function playbackCases(title: string) {
   return [
     {
+      edit: 'addInk',
+      proves: 'D08',
+      inputs: [
+        {
+          slide: 'Slide 2',
+          name: 'Review',
+          strokes: [
+            [
+              { x: 0.25, y: 0.25 },
+              { x: 0.5, y: 0.75 },
+              { x: 1, y: 0.5 },
+            ],
+          ],
+        },
+      ],
+    },
+    {
       edit: 'setBuilds',
       proves: 'D11',
       inputs: [

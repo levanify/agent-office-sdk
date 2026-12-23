@@ -1,12 +1,13 @@
 import { child, elementsOf, isElement, withChildren, element, type Element } from '@office/ooxml'
 import { cellPlace } from './cells.ts'
 import { order } from './order.data.ts'
+import { listedNumbers, withListedNumbers } from './reading-order.ts'
 import type { CellPlace } from './address.ts'
 import { changeTable, tableIn } from './table-ids.ts'
 
 export const shapePieces = ['text', 'position', 'look', 'about', 'picture', 'table', 'cell', 'all'] as const
 export type ShapePiece = (typeof shapePieces)[number]
-export const slidePieces = ['background', 'shown', 'timing', 'transition', 'colours', 'name'] as const
+export const slidePieces = ['background', 'shown', 'timing', 'transition', 'colours', 'name', 'reading'] as const
 export type SlidePiece = (typeof slidePieces)[number]
 
 const wrap = (nodes: readonly (Element | undefined)[], attributes: Readonly<Record<string, string | undefined>> = {}): Element => element('piece', attributes, nodes)
@@ -72,6 +73,7 @@ export function readSlidePiece(slide: Element, piece: SlidePiece): Element {
     case 'shown': return wrap([], { show: slide.attributes['show'] })
     case 'name': return wrap([], { name: child(slide, 'p:cSld')?.attributes['name'] })
     case 'timing': return wrap([child(slide, 'p:timing')])
+    case 'reading': return wrap([], { shapes: listedNumbers(slide) })
     case 'colours': return wrap([child(slide, 'p:clrMapOvr')])
     case 'transition': return wrap(elementsOf(slide).filter(isTransition))
   }
@@ -88,6 +90,7 @@ export function putSlidePiece(slide: Element, piece: SlidePiece, next: Element):
     case 'shown': return withAttribute(slide, 'show', next.attributes['show'])
     case 'name': return content((c) => withAttribute(c, 'name', next.attributes['name']))
     case 'timing': return replaced(slide, ['p:timing'], given, order.slide)
+    case 'reading': return withListedNumbers(slide, next.attributes['shapes'])
     case 'colours': return replaced(slide, ['p:clrMapOvr'], given, order.slide)
     case 'transition': {
       const without = withChildren(slide, slide.children.filter((c) => !isElement(c) || !isTransition(c)))

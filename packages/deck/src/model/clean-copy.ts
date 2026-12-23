@@ -19,6 +19,7 @@ import { ownId } from './names.ts'
 import { kindOfRelation, readReference, referenceTo, relationTypes, type PartRelation } from './relations.ts'
 import { aboutShape, isShape, shownChoice } from './shape-tree.ts'
 import { withoutUnseen } from './shown-shapes.ts'
+import { targetsOf } from './main-part.ts'
 import { onlyWordsOf, withoutUnseenWords } from './unseen-words.ts'
 import { formOf } from './deck-forms.ts'
 import { timedPiece, timingOf } from './transition.ts'
@@ -167,9 +168,9 @@ export class CleanCopy {
   #drawingOf(path: string, data: Element): Element | undefined {
     const wanted = modelOf(data)?.attributes['relId']
     for (const slide of this.#deck.paths) {
-      const relations = this.#deck.part(slide)?.relations ?? []
-      if (!relations.some((r) => r.target === path)) continue
-      const drawings = relations.filter((r) => kindOfRelation(r.type) === 'diagramDrawing'),
+      const part = this.#deck.part(slide)
+      if (part === undefined || !targetsOf(part).includes(path)) continue
+      const drawings = part.relations.filter((r) => kindOfRelation(r.type) === 'diagramDrawing'),
         found = drawings.find((r) => r.id === wanted) ?? (drawings.length === 1 ? drawings[0] : undefined)
       if (found !== undefined) return this.#deck.tree(found.target)
     }

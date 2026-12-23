@@ -245,3 +245,4 @@ export type {
   WorkbookSession,
   WorkbookSources,
 } from './sdk/workbook-session.ts'
+export type { EncryptedFile, FileSecrets, PasswordRequest } from './sdk/encrypted-workbook.ts'

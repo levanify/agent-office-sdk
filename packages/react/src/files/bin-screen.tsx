@@ -4,6 +4,7 @@ import { isFile } from '../connection/library.ts'
 import { KindIcon } from '../controls/kind-icon.tsx'
 import { kindNames } from '../controls/kind-names.ts'
 import { Loads, Nothing, Wrong } from '../controls/loads.tsx'
+import { kindInWords, PreviewTag } from '../controls/preview.tsx'
 import { Rows } from '../controls/rows.tsx'
 import { useMoments } from '../hooks/moment.ts'
 import { useConnection, useOffice } from '../hooks/use-office.ts'
@@ -43,6 +44,7 @@ export function BinScreen(): ReactNode {
                     <span className="ao-row-name">
                       <KindIcon kind={entry.kind} />
                       <span>{entry.title}</span>
+                      <PreviewTag kind={entry.kind} />
                     </span>
                     <span className="ao-row-kind">{kindNames[entry.kind]}</span>
                     <Press
@@ -94,7 +96,7 @@ export function SharedScreen(): ReactNode {
                     <button
                       type="button"
                       className="ao-row-name"
-                      aria-description={kindNames[entry.kind]}
+                      aria-description={kindInWords(entry.kind)}
                       onClick={() => {
                         if (isFile(entry.kind)) office.open(entry.id)
                         else office.show({ at: 'files', folder: entry.id })
@@ -102,6 +104,7 @@ export function SharedScreen(): ReactNode {
                     >
                       <KindIcon kind={entry.kind} />
                       <span>{entry.title}</span>
+                      <PreviewTag kind={entry.kind} unheard />
                     </button>
                     <LastChanged entry={entry} moments={moments} />
                   </li>

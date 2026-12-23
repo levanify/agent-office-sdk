@@ -1,5 +1,6 @@
 import type { EditorKind } from '../connection/library.ts'
 import { kindNames } from '../controls/kind-names.ts'
+import { PreviewTag } from '../controls/preview.tsx'
 import type { ReactNode } from 'react'
 import { useOffice } from '../hooks/use-office.ts'
 
@@ -26,6 +27,7 @@ export function ArtifactCard({ id, kind, title, place, says }: ArtifactCardProps
         <b>{title}</b>
         <small>{says ?? (place === undefined ? description : `${description}, ${place}`)}</small>
       </span>
+      <PreviewTag kind={kind} />
     </button>
   )
 }

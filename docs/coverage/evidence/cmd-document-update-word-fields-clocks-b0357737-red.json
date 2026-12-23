@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-UPDATE-WORD-FIELDS",
+  "kind": "red",
+  "build": "b0357737c7eb01eefb761f8af17439753683669c",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Use two paragraphs and a fixed UTC edit clock. Refresh known date pictures and leave unknown, locked and out-of-scope results in place.",
+  "expected": "A document has no edit called updateWordFields",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refusal\"\n\nReceived value: Refused {\n  refused: \"invalid\",\n  message: \"A document has no edit called updateWordFields\",\n  tryAgainIn: undefined,\n  old: [],\n}\n",
+  "file": "packages/checks/src/documents/word-fields.test.ts",
+  "title": "W09 refreshes clock fields only in scope without touching locked or unfamiliar results [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]"
+}

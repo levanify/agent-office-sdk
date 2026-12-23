@@ -55,6 +55,7 @@ export const arrangeShapes = (
     readonly distribute?: 'across' | 'down'
     readonly to?: 'shapes' | 'slide'
     readonly order?: 'front' | 'forward' | 'backward' | 'back'
+    readonly read?: 'listed' | 'painted'
   },
 ): RawEdit => ({ edit: 'arrangeShapes', shapes, ...how })
 export const groupShapes = (shapes: readonly string[], group: boolean): RawEdit => ({

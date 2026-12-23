@@ -4,12 +4,13 @@ import { columnLetters, writeBox } from '../model/address.ts'
 import { fixedArrayBox } from '../model/fixed-array.ts'
 import { spillBlocker } from '../calculator/spill-blocker.ts'
 import { lockedCell } from '../model/inherited-style.ts'
+import { checkboxState } from '../model/checkbox-state.ts'
 import { boxIn } from '../model/boxes.ts'
 import { holdsCells } from '../model/holds-cells.ts'
 import type { CellReply, PersonId } from '@office/core'
 import { formatNumber } from '@office/draw'
 import { loadFormula, writeFormula } from '../calculator/formula-text.ts'
-import { shownValue, type Cell, type Result, type Scalar } from '../model/cell.ts'
+import { pictureIn, shownValue, type Cell, type Result, type Scalar } from '../model/cell.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 
 export interface Spot {
@@ -66,23 +67,28 @@ export function cellReply(book: WorkbookReader, spot: Spot, cell = cellAt(spot))
           spot.column <= box.toColumn
         )
       })
-    )
+    ) {
+      const state = checkboxState(rule.checkbox, shownValue(cell))
       return {
         ...reply,
         checkbox: {
           ...rule.checkbox,
-          on: typeof reply.value === 'string' && reply.value.toLowerCase() === rule.checkbox.checked.toLowerCase(),
+          on: state === 'checked',
+          state,
         },
       }
+    }
   return reply
 }
 function valueOfCell(book: WorkbookReader, spot: Spot, cell: Cell | undefined): CellReply {
   if (cell === undefined || (cell.formula === undefined && cell.spilledFrom === undefined && cell.typed === null))
     return { state: 'empty' }
-  const formula = formulaText(book, spot, cell),
+  const inside = pictureIn(cell),
+    picture = inside === undefined ? undefined : { description: inside.about },
+    formula = formulaText(book, spot, cell),
     reply: CellReply =
       formula === undefined && cell.spilledFrom === undefined
-        ? { state: 'typed', ...said(cell.typed) }
+        ? { state: 'typed', ...said(shownValue(cell)), ...(picture === undefined ? {} : { picture }) }
         : resultReply(cell.result),
     value = shownValue(cell),
     shown = typeof value === 'number' ? shownText(book, cell) : undefined,

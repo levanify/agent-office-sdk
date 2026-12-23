@@ -1,9 +1,19 @@
-import { wholeSheet, beside, stamp, total, above, undoRedo, alignAcross, mergeOrSplit } from './command-steps.ts'
+import {
+  above,
+  alignAcross,
+  beside,
+  clearAs,
+  holdReferences,
+  mergeOrSplit,
+  stamp,
+  total,
+  undoRedo,
+  wholeSheet,
+} from './command-steps.ts'
 export { selectAll } from './command-steps.ts'
 import type { IconName } from '@office/draw/editor'
 import type { CellStyle } from '../model/style.ts'
 import {
-  addressesOf,
   deleteHere,
   deleteLines,
   digits,
@@ -20,7 +30,7 @@ import {
   toggleFilter,
 } from './command-edits.ts'
 import { copyFrom, pasteHere } from './copying.ts'
-import { clearCells, recalculate, setReferences } from './raw-edits.ts'
+import { recalculate } from './raw-edits.ts'
 import type { SheetView } from './sheet-view.ts'
 import { fieldOf } from './states/sheet-editor.ts'
 
@@ -179,27 +189,19 @@ export const commands = {
   clear: {
     says: 'Clear what is in the cells',
     keys: ['Delete', 'Backspace'],
-    run: (v: SheetView) =>
-      v.edit(
-        addressesOf(v).map((range) => clearCells(range, 'content')),
-        'Clear cells',
-      ),
+    run: (v: SheetView) => clearAs(v, 'content', 'Clear cells'),
+  },
+  cleanSpaces: {
+    says: 'Clean up spaces',
+    run: (v: SheetView) => clearAs(v, 'spaces', 'Clean up spaces'),
   },
   clearFormats: {
     says: 'Clear formats',
-    run: (v: SheetView) =>
-      v.edit(
-        addressesOf(v).map((range) => clearCells(range, 'formats')),
-        'Clear formats',
-      ),
+    run: (v: SheetView) => clearAs(v, 'formats', 'Clear formats'),
   },
   clearAll: {
     says: 'Clear everything',
-    run: (v: SheetView) =>
-      v.edit(
-        addressesOf(v).map((range) => clearCells(range, 'everything')),
-        'Clear everything',
-      ),
+    run: (v: SheetView) => clearAs(v, 'everything', 'Clear everything'),
   },
   fillDown: { says: 'Fill down', keys: ['Mod+D'], run: (v: SheetView) => fillFrom(v, 'down') },
   fillRight: { says: 'Fill right', keys: ['Mod+R'], run: (v: SheetView) => fillFrom(v, 'right') },
@@ -347,19 +349,11 @@ export const commands = {
   },
   fixReferences: {
     says: 'Fix the references with $',
-    run: (v: SheetView) =>
-      v.edit(
-        addressesOf(v).map((range) => setReferences(range, 'all')),
-        'Fix references',
-      ),
+    run: (v: SheetView) => holdReferences(v, 'all', 'Fix references'),
   },
   freeReferences: {
     says: 'Let the references move',
-    run: (v: SheetView) =>
-      v.edit(
-        addressesOf(v).map((range) => setReferences(range, 'none')),
-        'Let references move',
-      ),
+    run: (v: SheetView) => holdReferences(v, 'none', 'Let references move'),
   },
   nextSheet: {
     says: 'Next sheet',
