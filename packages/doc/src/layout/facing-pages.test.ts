@@ -29,7 +29,7 @@ function origins(file: ReturnType<typeof report>) {
   const pages = documentPages(openSnapshot(done(file.save())), fonts)
   return pages.seats.map(({ page }, i) => [page.label, page.regions[0]?.columns[0]?.x, pages.parts(i)?.header[0]?.x])
 }
-const mirrored = [['1', 60, 60], ['1', 30, 30], ['2', 90, 90]], plain = [['1', 60, 60], ['1', 90, 90], ['2', 90, 90]]
+const mirrored = [['1', 60, 60], ['2', undefined, undefined], ['1', 90, 90], ['2', 30, 30]], plain = [['1', 60, 60], ['1', 90, 90], ['2', 90, 90]]
 it('W05 places imported mirrored margins by physical page across a numbering restart [cap:DO-18]', () => {
   const file = report(), pack = OfficePackage.open(done(file.exportOffice()).bytes), tree = pack.xml(settings)
   if (tree === undefined) throw new Error('Missing settings')
