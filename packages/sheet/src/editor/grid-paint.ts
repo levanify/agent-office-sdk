@@ -1,7 +1,7 @@
 import { PagePainter, type Frame, type ShownPicture } from '@office/draw'
 import { paintMark, surfaceOf, type Surface } from '@office/draw/editor'
 import type { Box } from '../model/address.ts'
-import { paintCheckboxes } from './checkbox-here.ts'
+import { checkboxAt, paintCheckboxes } from './checkbox-here.ts'
 import { gridColour, paneInstructions } from '../layout/view.ts'
 import { wholeMerges, overlapping } from './ground.ts'
 import { gridColours as colours } from './grid-colours.data.ts'
@@ -264,7 +264,7 @@ function paintMarks(context: Context, view: SheetView, panes: Panes, pane: Pane)
   paintBreaks(context, view, panes, pane)
   const { active } = state.choice,
     list =
-      view.canEdit && fieldOf(state) === undefined && view.listAt(active) !== undefined
+      view.canEdit && fieldOf(state) === undefined && hasListArrow(view)
         ? frameInPane(
             panes,
             pane,
@@ -278,6 +278,8 @@ function paintMarks(context: Context, view: SheetView, panes: Panes, pane: Pane)
         : undefined
   if (list !== undefined) paintButton(context, listFrame(list), 'open', panes.sharpness)
 }
+export const hasListArrow = (view: SheetView): boolean =>
+  view.listAt(view.state.choice.active) !== undefined && checkboxAt(view, view.state.choice.active) === undefined
 export const listFrame = (cell: Frame): Frame => ({
   x: cell.x + cell.width + 2,
   y: cell.y + Math.max(0, cell.height - 18),

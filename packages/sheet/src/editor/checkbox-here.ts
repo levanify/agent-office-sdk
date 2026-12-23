@@ -11,7 +11,7 @@ import type { Spot } from './states/choosing.ts'
 export interface CheckboxHere {
   readonly state: Exclude<CheckboxState, 'invalid'>
   readonly next: CheckboxValue
-  readonly side: 'left' | 'right'
+  readonly inset: number
 }
 export function checkboxAt(view: SheetView, spot: Spot): CheckboxHere | undefined {
   const pair = view.listAt(spot)?.checkbox,
@@ -24,7 +24,7 @@ export function checkboxAt(view: SheetView, spot: Spot): CheckboxHere | undefine
     : {
         state,
         next: state === 'checked' ? pair.unchecked : pair.checked,
-        side: typeof value === 'number' ? 'left' : 'right',
+        inset: typeof value === 'boolean' ? 1 : typeof value === 'number' ? 4 : -5,
       }
 }
 export function turnCheckbox(view: SheetView, spot: Spot): boolean {
@@ -36,8 +36,8 @@ export function turnCheckbox(view: SheetView, spot: Spot): boolean {
   return true
 }
 const size = 13
-export const checkboxFrame = (cell: Frame, { side }: CheckboxHere): Frame => ({
-  x: side === 'left' ? cell.x + 4 : cell.x + cell.width - size - 5,
+export const checkboxFrame = (cell: Frame, { inset }: CheckboxHere): Frame => ({
+  x: inset > 0 ? cell.x + inset : cell.x + cell.width - size + inset,
   y: cell.y + Math.max(1, cell.height - size - 4),
   width: size,
   height: size,

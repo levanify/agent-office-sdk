@@ -1,7 +1,7 @@
 import type { Frame } from '@office/draw'
 import type { Box } from '../model/address.ts'
 import { checkboxAt, checkboxFrame } from './checkbox-here.ts'
-import { buttonFrame, listFrame } from './grid-paint.ts'
+import { buttonFrame, hasListArrow, listFrame } from './grid-paint.ts'
 import { wholeMerges } from './ground.ts'
 import { groupsIn, type Group } from './head-paint.ts'
 import type { Hit, Panes } from './panes.ts'
@@ -59,12 +59,11 @@ export function gripAt(view: SheetView, at: Point, hit: Hit): Grip {
     cell = view.frameOf(wholeMerges(ground, oneBox(hit.spot)))
   if (button !== undefined && cell !== undefined && inFrame(at, buttonFrame(cell))) return { kind: 'button' }
   if (!view.canEdit || fieldOf(state) !== undefined) return { kind: 'plain' }
+  const active = view.frameOf(wholeMerges(ground, oneBox(state.choice.active)))
+  if (active !== undefined && hasListArrow(view) && inFrame(at, listFrame(active))) return { kind: 'list' }
   const checkbox = checkboxAt(view, hit.spot)
   if (checkbox !== undefined && cell !== undefined && inFrame(at, checkboxFrame(cell, checkbox), 1))
     return { kind: 'checkbox' }
-  const active = view.frameOf(wholeMerges(ground, oneBox(state.choice.active)))
-  if (active !== undefined && view.listAt(state.choice.active) !== undefined && inFrame(at, listFrame(active)))
-    return { kind: 'list' }
   const pick = currentPick(state.choice),
     f =
       state.choice.picks.length === 1 && pick.whole !== 'sheet'
