@@ -1,9 +1,42 @@
+import type { DocumentEdit } from '@office/doc'
 import type { Specimen } from '../specimen.ts'
 import { add, lines, one } from './written-documents.ts'
 
 const source = '{\n\t"rate": 3,\n    "paid": true\n}'
 const long = 'Internationalization misunderstanding characteristics '.repeat(12).trim()
 const narrow = { edit: 'setSection', section: 'all', margins: { left: 200, right: 200 } } as const
+
+const numbered = [
+  [
+    add(
+      { paragraph: 'See ' },
+      { paragraph: 'Opening', named: 'Heading 1' },
+      { paragraph: 'Middle' },
+      { paragraph: 'Closing', named: 'Heading 1' },
+      { table: { content: [['Fees']], headingRows: 0, totalRow: false } },
+      { paragraph: 'End' },
+    ),
+  ],
+  [{ edit: 'addCaption', at: 'table 1', text: 'Fees' }],
+  [{ edit: 'insertBreak', kind: 'section', where: { before: 'Closing' } }],
+  [{ edit: 'insertBreak', kind: 'page', where: { before: 'paragraph 3' } }],
+  [
+    { edit: 'addReference', at: 'paragraph 1', to: 'Closing', show: 'page' },
+    {
+      edit: 'setHeaderFooter',
+      section: 'all',
+      kind: 'footer',
+      pages: 'all',
+      content: [{ paragraph: [{ text: 'Leaf ' }, { field: 'page' }, { text: ' of ' }, { field: 'pages' }] }],
+    },
+  ],
+  [{ edit: 'insertContents', where: { before: 'Opening' }, label: 'Table' }],
+] satisfies readonly (readonly DocumentEdit[])[]
+const pagesTold = {
+  file: { fields: 'PAGEREF PAGEREF SEQ TOC' },
+  live: { 'paragraph 1 text': 'See 3' },
+  printed: { pages: 3, 'page 1 says See 3': true, 'page 1 says Leaf 1 of 3': true, 'page 3 says Leaf 3 of 3': true },
+}
 
 export const featureDocuments: readonly Specimen[] = [
   one({
@@ -198,6 +231,7 @@ export const featureDocuments: readonly Specimen[] = [
     line: 'W06',
     caps: ['DO-50'],
     did: 'a marked paragraph moves into the next section, and the index follows it',
+    paged: true,
     edits: [
       [lines('Sales.', 'Costs.', 'Later.')],
       [
@@ -217,6 +251,7 @@ export const featureDocuments: readonly Specimen[] = [
     line: 'W06',
     caps: ['DO-50'],
     did: 'a term that is marked on two pages is listed once, with both pages',
+    paged: true,
     edits: [
       [lines('Sales here.', 'Sales there.')],
       [{ edit: 'insertBreak', kind: 'section', where: { before: 'paragraph 2' } }],
@@ -258,5 +293,21 @@ export const featureDocuments: readonly Specimen[] = [
       'control 2 text': 'Waiting',
     },
     live: { 'paragraph 1 text': 'Decision: Approved', 'paragraph 2 text': 'Other: Waiting' },
+  }),
+  one({
+    name: 'pages-we-know',
+    line: 'W06',
+    did: 'page references, page counts and a table of figures leave with their numbers',
+    paged: true,
+    edits: numbered,
+    ...pagesTold,
+  }),
+  one({
+    name: 'pages-word-counts',
+    line: 'W06',
+    did: 'without a layout a page reference stays a question mark on screen, and Word fills it in when it prints',
+    edits: numbered,
+    ...pagesTold,
+    live: { 'paragraph 1 text': 'See ?' },
   }),
 ]

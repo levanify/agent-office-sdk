@@ -1,5 +1,5 @@
 import type { DocumentEdit } from '@office/doc'
-import { type Claim, document, type Specimen } from '../specimen.ts'
+import { type Claim, document, pagedDocument, type Specimen } from '../specimen.ts'
 
 type Expected = Readonly<Record<string, string | number | boolean>>
 export const add = (...blocks: Extract<DocumentEdit, { readonly edit: 'insertBlocks' }>['blocks']): DocumentEdit => ({
@@ -12,6 +12,7 @@ interface Made {
   readonly name: string
   readonly line: string
   readonly did: string
+  readonly paged?: true
   readonly edits: readonly (readonly DocumentEdit[])[]
   readonly file: Expected
   readonly live?: Expected
@@ -19,9 +20,9 @@ interface Made {
   readonly caps?: readonly string[]
   readonly also?: readonly Claim[]
 }
-export const one = ({ name, line, did, edits, also = [], ...facts }: Made): Specimen => ({
+export const one = ({ name, line, did, edits, paged, also = [], ...facts }: Made): Specimen => ({
   name,
   program: 'Word',
-  make: () => document(...edits),
+  make: () => (paged === true ? pagedDocument(...edits) : document(...edits)),
   claims: [{ line, did, ...facts }, ...also],
 })

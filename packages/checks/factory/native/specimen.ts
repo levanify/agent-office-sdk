@@ -1,7 +1,8 @@
+import { readFile } from 'node:fs/promises'
 import { isRefusal, PersonId, type Refusal, type SessionHost } from '@office/core'
-import { shelfContext } from '@office/draw'
+import { loadFonts, shelfContext } from '@office/draw'
 import { decks, type DeckEdit } from '@office/deck'
-import { documents, type DocumentEdit } from '@office/doc'
+import { doc, documentPages, documents, writeDocument, type DocumentEdit } from '@office/doc'
 import { workbooks, type WorkbookEdit } from '@office/sheet'
 import type { Scalar } from './parts.ts'
 import type { Program } from './programs.data.ts'
@@ -58,6 +59,23 @@ export function document(...steps: readonly (readonly DocumentEdit[])[]): Uint8A
   try {
     for (const edits of steps) good(written.edit(edits))
     return good(written.exportOffice()).bytes
+  } finally {
+    written.dispose()
+  }
+}
+const fonts = await loadFonts((name) => readFile(new URL('../../../draw/fonts/' + name, import.meta.url)))
+export function pagedDocument(...steps: readonly (readonly DocumentEdit[])[]): Uint8Array {
+  const written = documents.create('Specimen', host())
+  try {
+    for (const edits of steps) good(written.edit(edits))
+    const file = doc.open(good(written.save())),
+      pages = documentPages(file, fonts)
+    return writeDocument(file, {
+      copy: 'full',
+      pageOf: (block) => pages.numberOf(block),
+      countersAt: (block) => pages.countersAt(block),
+      pageCount: () => pages.count,
+    }).bytes
   } finally {
     written.dispose()
   }
