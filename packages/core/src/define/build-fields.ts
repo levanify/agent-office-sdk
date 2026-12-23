@@ -1,9 +1,9 @@
 import { z } from 'zod'
-import { giving } from './action.ts'
+import { giving, word } from './action.ts'
 const pathPoint = giving({ x: z.number(), y: z.number() })
 const clipSettings = {
   durationMs: z.int().positive(),
-  playback: z.enum(['click', 'automatic']),
+  playback: word(['click', 'automatic']),
   startMs: z.int().nonnegative(),
   endMs: z.int().positive(),
   fadeInMs: z.int().nonnegative(),
@@ -17,7 +17,7 @@ export const buildFields = {
       giving({
         kind: z.literal('video'),
         format: z.literal('video/mp4'),
-        poster: z.enum(['image/png', 'image/jpeg']),
+        poster: word(['image/png', 'image/jpeg']),
         width: z.int().positive(),
         height: z.int().positive(),
         ...clipSettings,
@@ -28,7 +28,7 @@ export const buildFields = {
   motionPath: giving({ trigger: z.string(), durationMs: z.int().positive(), points: z.array(pathPoint) }).optional(),
   morph: z
     .union([
-      giving({ from: z.string(), match: z.enum(['name', 'id']) }),
+      giving({ from: z.string(), match: word(['name', 'id']) }),
       giving({ from: z.null(), match: z.literal('fade') }),
     ])
     .optional(),
@@ -36,7 +36,7 @@ export const buildFields = {
     .array(
       giving({
         order: z.int().positive(),
-        phase: z.enum(['entrance', 'emphasis', 'exit']),
+        phase: word(['entrance', 'emphasis', 'exit']),
         startMs: z.int().nonnegative(),
         durationMs: z.int().positive(),
         delayMs: z.int().nonnegative(),

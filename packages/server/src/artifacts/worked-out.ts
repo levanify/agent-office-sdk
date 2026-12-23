@@ -32,6 +32,7 @@ export class WorkedOut {
     picture: new Map(),
     view: new Map(),
     password: new Map(),
+    signatures: new Map(),
     countPages: new Map(),
     cut: new Map(),
     comeBack: new Map(),

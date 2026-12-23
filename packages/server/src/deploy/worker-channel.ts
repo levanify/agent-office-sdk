@@ -26,6 +26,7 @@ const tasks: Readonly<Record<TaskName, true>> = {
   goBack: true,
   comeBack: true,
   cut: true,
+  signatures: true,
   countPages: true,
   password: true,
 }

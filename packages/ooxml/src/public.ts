@@ -54,6 +54,8 @@ export {
   type HashName,
   type WebCryptography,
 } from './protection/file-cipher.ts'
+export { isCompound, readCompound } from './protection/compound-file.ts'
+export { writeCompound } from './protection/compound-writer.ts'
 export { LockedFile } from './protection/password-key.ts'
 export { lockFile, needsPassword, openLocked } from './protection/locked-file.ts'
 export { base64, fromBase64 } from './xml/base64.ts'

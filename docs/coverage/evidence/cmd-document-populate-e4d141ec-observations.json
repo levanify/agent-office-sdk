@@ -1,0 +1,1707 @@
+{
+  "id": "CMD-DOCUMENT-POPULATE",
+  "kind": "integration",
+  "build": "e4d141ecec1137083e4ffd797ca2a36f50d953b7",
+  "run": "2026-12-23T05:02:29Z",
+  "fixture": "A shared Word template with a required, an optional and a repeated slot. Editor and read-only agents, viewer, commenter and unrelated tenant.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover",
+      "expected": [
+        "document.populate",
+        "editor",
+        "allowed",
+        "denied",
+        true
+      ],
+      "actual": [
+        "document.populate",
+        "editor",
+        "allowed",
+        "denied",
+        true
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 fills a shared template, reports unresolved slots and checks roles through an installed client [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "inspect empty slots",
+      "expected": [
+        {
+          "place": "paragraph 1",
+          "text": "{{client}}",
+          "slot": {
+            "name": "client",
+            "type": "text",
+            "state": "empty"
+          }
+        },
+        {
+          "place": "paragraph 1",
+          "text": "{{note}}",
+          "slot": {
+            "name": "note",
+            "type": "text",
+            "state": "empty",
+            "optional": true
+          }
+        },
+        {
+          "place": "paragraph 2",
+          "text": "",
+          "slot": {
+            "name": "items",
+            "type": "rows",
+            "state": "empty",
+            "fields": [
+              "name",
+              "price"
+            ]
+          }
+        }
+      ],
+      "actual": [
+        {
+          "place": "paragraph 1",
+          "text": "{{client}}",
+          "slot": {
+            "name": "client",
+            "type": "text",
+            "state": "empty"
+          }
+        },
+        {
+          "place": "paragraph 1",
+          "text": "{{note}}",
+          "slot": {
+            "name": "note",
+            "type": "text",
+            "state": "empty",
+            "optional": true
+          }
+        },
+        {
+          "place": "paragraph 2",
+          "text": "",
+          "slot": {
+            "name": "items",
+            "type": "rows",
+            "state": "empty",
+            "fields": [
+              "name",
+              "price"
+            ]
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 fills a shared template, reports unresolved slots and checks roles through an installed client [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unresolved slot and place",
+      "expected": [
+        "invalid",
+        true
+      ],
+      "actual": [
+        "invalid",
+        true
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 fills a shared template, reports unresolved slots and checks roles through an installed client [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "wrong value type",
+      "expected": [
+        "invalid",
+        true
+      ],
+      "actual": [
+        "invalid",
+        true
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 fills a shared template, reports unresolved slots and checks roles through an installed client [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "untouched after refusals",
+      "expected": 1,
+      "actual": 1,
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 fills a shared template, reports unresolved slots and checks roles through an installed client [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "fill once",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 fills a shared template, reports unresolved slots and checks roles through an installed client [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "filled text",
+      "expected": [
+        "Dear Ada, ",
+        "Desk: 1200",
+        "Lamp: 34.5",
+        "Regards"
+      ],
+      "actual": [
+        "Dear Ada, ",
+        "Desk: 1200",
+        "Lamp: 34.5",
+        "Regards"
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 fills a shared template, reports unresolved slots and checks roles through an installed client [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "fill the same data again",
+      "expected": [
+        "Dear Ada, ",
+        "Desk: 1200",
+        "Lamp: 34.5",
+        "Regards"
+      ],
+      "actual": [
+        "Dear Ada, ",
+        "Desk: 1200",
+        "Lamp: 34.5",
+        "Regards"
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 fills a shared template, reports unresolved slots and checks roles through an installed client [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "inspect filled slots",
+      "expected": [
+        {
+          "place": "paragraph 1",
+          "text": "Ada",
+          "slot": {
+            "name": "client",
+            "type": "text",
+            "state": "filled",
+            "dataRevision": 4
+          }
+        },
+        {
+          "place": "paragraph 1",
+          "text": "",
+          "slot": {
+            "name": "note",
+            "type": "text",
+            "state": "blank",
+            "optional": true,
+            "dataRevision": 4
+          }
+        },
+        {
+          "place": "paragraph 2",
+          "text": "",
+          "slot": {
+            "name": "items",
+            "type": "rows",
+            "state": "filled",
+            "fields": [
+              "name",
+              "price"
+            ],
+            "rows": 2,
+            "dataRevision": 4
+          }
+        }
+      ],
+      "actual": [
+        {
+          "place": "paragraph 1",
+          "text": "Ada",
+          "slot": {
+            "name": "client",
+            "type": "text",
+            "state": "filled",
+            "dataRevision": 4
+          }
+        },
+        {
+          "place": "paragraph 1",
+          "text": "",
+          "slot": {
+            "name": "note",
+            "type": "text",
+            "state": "blank",
+            "optional": true,
+            "dataRevision": 4
+          }
+        },
+        {
+          "place": "paragraph 2",
+          "text": "",
+          "slot": {
+            "name": "items",
+            "type": "rows",
+            "state": "filled",
+            "fields": [
+              "name",
+              "price"
+            ],
+            "rows": 2,
+            "dataRevision": 4
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 fills a shared template, reports unresolved slots and checks roles through an installed client [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "older data",
+      "expected": [
+        "changed_since",
+        true
+      ],
+      "actual": [
+        "changed_since",
+        true
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 fills a shared template, reports unresolved slots and checks roles through an installed client [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer slots hidden",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 fills a shared template, reports unresolved slots and checks roles through an installed client [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer denied",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 fills a shared template, reports unresolved slots and checks roles through an installed client [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter slots hidden",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 fills a shared template, reports unresolved slots and checks roles through an installed client [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter denied",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 fills a shared template, reports unresolved slots and checks roles through an installed client [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "read-only delegation denied",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 fills a shared template, reports unresolved slots and checks roles through an installed client [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "different tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 fills a shared template, reports unresolved slots and checks roles through an installed client [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale fill",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 fills a shared template, reports unresolved slots and checks roles through an installed client [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "fewer rows",
+      "expected": [
+        "Dear Ben, ",
+        "Desk: 1200",
+        "Regards"
+      ],
+      "actual": [
+        "Dear Ben, ",
+        "Desk: 1200",
+        "Regards"
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 fills a shared template, reports unresolved slots and checks roles through an installed client [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo the last fill",
+      "expected": [
+        [
+          "Dear Ada, ",
+          "Desk: 1200",
+          "Lamp: 34.5",
+          "Regards"
+        ],
+        [
+          {
+            "place": "paragraph 1",
+            "text": "Ada",
+            "slot": {
+              "name": "client",
+              "type": "text",
+              "state": "filled",
+              "dataRevision": 4
+            }
+          },
+          {
+            "place": "paragraph 1",
+            "text": "",
+            "slot": {
+              "name": "note",
+              "type": "text",
+              "state": "blank",
+              "optional": true,
+              "dataRevision": 4
+            }
+          },
+          {
+            "place": "paragraph 2",
+            "text": "",
+            "slot": {
+              "name": "items",
+              "type": "rows",
+              "state": "filled",
+              "fields": [
+                "name",
+                "price"
+              ],
+              "rows": 2,
+              "dataRevision": 4
+            }
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "Dear Ada, ",
+          "Desk: 1200",
+          "Lamp: 34.5",
+          "Regards"
+        ],
+        [
+          {
+            "place": "paragraph 1",
+            "text": "Ada",
+            "slot": {
+              "name": "client",
+              "type": "text",
+              "state": "filled",
+              "dataRevision": 4
+            }
+          },
+          {
+            "place": "paragraph 1",
+            "text": "",
+            "slot": {
+              "name": "note",
+              "type": "text",
+              "state": "blank",
+              "optional": true,
+              "dataRevision": 4
+            }
+          },
+          {
+            "place": "paragraph 2",
+            "text": "",
+            "slot": {
+              "name": "items",
+              "type": "rows",
+              "state": "filled",
+              "fields": [
+                "name",
+                "price"
+              ],
+              "rows": 2,
+              "dataRevision": 4
+            }
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 fills a shared template, reports unresolved slots and checks roles through an installed client [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "DOCX reopened with its slots",
+      "expected": [
+        [
+          "Dear Ada, ",
+          "Desk: 1200",
+          "Lamp: 34.5",
+          "Regards"
+        ],
+        [
+          {
+            "place": "paragraph 1",
+            "text": "Ada",
+            "slot": {
+              "name": "client",
+              "type": "text",
+              "state": "filled",
+              "dataRevision": 4
+            }
+          },
+          {
+            "place": "paragraph 1",
+            "text": "",
+            "slot": {
+              "name": "note",
+              "type": "text",
+              "state": "blank",
+              "optional": true,
+              "dataRevision": 4
+            }
+          },
+          {
+            "place": "paragraph 2",
+            "text": "",
+            "slot": {
+              "name": "items",
+              "type": "rows",
+              "state": "filled",
+              "fields": [
+                "name",
+                "price"
+              ],
+              "rows": 2,
+              "dataRevision": 4
+            }
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "Dear Ada, ",
+          "Desk: 1200",
+          "Lamp: 34.5",
+          "Regards"
+        ],
+        [
+          {
+            "place": "paragraph 1",
+            "text": "Ada",
+            "slot": {
+              "name": "client",
+              "type": "text",
+              "state": "filled",
+              "dataRevision": 4
+            }
+          },
+          {
+            "place": "paragraph 1",
+            "text": "",
+            "slot": {
+              "name": "note",
+              "type": "text",
+              "state": "blank",
+              "optional": true,
+              "dataRevision": 4
+            }
+          },
+          {
+            "place": "paragraph 2",
+            "text": "",
+            "slot": {
+              "name": "items",
+              "type": "rows",
+              "state": "filled",
+              "fields": [
+                "name",
+                "price"
+              ],
+              "rows": 2,
+              "dataRevision": 4
+            }
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 fills a shared template, reports unresolved slots and checks roles through an installed client [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "attributed once each",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 fills a shared template, reports unresolved slots and checks roles through an installed client [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "revoked after prepare",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 fills a shared template, reports unresolved slots and checks roles through an installed client [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover",
+      "expected": [
+        "document.populate",
+        "editor",
+        "allowed",
+        "denied",
+        true
+      ],
+      "actual": [
+        "document.populate",
+        "editor",
+        "allowed",
+        "denied",
+        true
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "http",
+      "operation": "inspect empty slots",
+      "expected": [
+        {
+          "place": "paragraph 1",
+          "text": "{{client}}",
+          "slot": {
+            "name": "client",
+            "type": "text",
+            "state": "empty"
+          }
+        },
+        {
+          "place": "paragraph 1",
+          "text": "{{note}}",
+          "slot": {
+            "name": "note",
+            "type": "text",
+            "state": "empty",
+            "optional": true
+          }
+        },
+        {
+          "place": "paragraph 2",
+          "text": "",
+          "slot": {
+            "name": "items",
+            "type": "rows",
+            "state": "empty",
+            "fields": [
+              "name",
+              "price"
+            ]
+          }
+        }
+      ],
+      "actual": [
+        {
+          "place": "paragraph 1",
+          "text": "{{client}}",
+          "slot": {
+            "name": "client",
+            "type": "text",
+            "state": "empty"
+          }
+        },
+        {
+          "place": "paragraph 1",
+          "text": "{{note}}",
+          "slot": {
+            "name": "note",
+            "type": "text",
+            "state": "empty",
+            "optional": true
+          }
+        },
+        {
+          "place": "paragraph 2",
+          "text": "",
+          "slot": {
+            "name": "items",
+            "type": "rows",
+            "state": "empty",
+            "fields": [
+              "name",
+              "price"
+            ]
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "http",
+      "operation": "unresolved slot and place",
+      "expected": [
+        "invalid",
+        true
+      ],
+      "actual": [
+        "invalid",
+        true
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "http",
+      "operation": "wrong value type",
+      "expected": [
+        "invalid",
+        true
+      ],
+      "actual": [
+        "invalid",
+        true
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "http",
+      "operation": "untouched after refusals",
+      "expected": 1,
+      "actual": 1,
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "http",
+      "operation": "fill once",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "http",
+      "operation": "filled text",
+      "expected": [
+        "Dear Ada, ",
+        "Desk: 1200",
+        "Lamp: 34.5",
+        "Regards"
+      ],
+      "actual": [
+        "Dear Ada, ",
+        "Desk: 1200",
+        "Lamp: 34.5",
+        "Regards"
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "http",
+      "operation": "fill the same data again",
+      "expected": [
+        "Dear Ada, ",
+        "Desk: 1200",
+        "Lamp: 34.5",
+        "Regards"
+      ],
+      "actual": [
+        "Dear Ada, ",
+        "Desk: 1200",
+        "Lamp: 34.5",
+        "Regards"
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "http",
+      "operation": "inspect filled slots",
+      "expected": [
+        {
+          "place": "paragraph 1",
+          "text": "Ada",
+          "slot": {
+            "name": "client",
+            "type": "text",
+            "state": "filled",
+            "dataRevision": 4
+          }
+        },
+        {
+          "place": "paragraph 1",
+          "text": "",
+          "slot": {
+            "name": "note",
+            "type": "text",
+            "state": "blank",
+            "optional": true,
+            "dataRevision": 4
+          }
+        },
+        {
+          "place": "paragraph 2",
+          "text": "",
+          "slot": {
+            "name": "items",
+            "type": "rows",
+            "state": "filled",
+            "fields": [
+              "name",
+              "price"
+            ],
+            "rows": 2,
+            "dataRevision": 4
+          }
+        }
+      ],
+      "actual": [
+        {
+          "place": "paragraph 1",
+          "text": "Ada",
+          "slot": {
+            "name": "client",
+            "type": "text",
+            "state": "filled",
+            "dataRevision": 4
+          }
+        },
+        {
+          "place": "paragraph 1",
+          "text": "",
+          "slot": {
+            "name": "note",
+            "type": "text",
+            "state": "blank",
+            "optional": true,
+            "dataRevision": 4
+          }
+        },
+        {
+          "place": "paragraph 2",
+          "text": "",
+          "slot": {
+            "name": "items",
+            "type": "rows",
+            "state": "filled",
+            "fields": [
+              "name",
+              "price"
+            ],
+            "rows": 2,
+            "dataRevision": 4
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "http",
+      "operation": "older data",
+      "expected": [
+        "changed_since",
+        true
+      ],
+      "actual": [
+        "changed_since",
+        true
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer slots hidden",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer denied",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter slots hidden",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter denied",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "http",
+      "operation": "read-only delegation denied",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "http",
+      "operation": "different tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale fill",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "http",
+      "operation": "fewer rows",
+      "expected": [
+        "Dear Ben, ",
+        "Desk: 1200",
+        "Regards"
+      ],
+      "actual": [
+        "Dear Ben, ",
+        "Desk: 1200",
+        "Regards"
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo the last fill",
+      "expected": [
+        [
+          "Dear Ada, ",
+          "Desk: 1200",
+          "Lamp: 34.5",
+          "Regards"
+        ],
+        [
+          {
+            "place": "paragraph 1",
+            "text": "Ada",
+            "slot": {
+              "name": "client",
+              "type": "text",
+              "state": "filled",
+              "dataRevision": 4
+            }
+          },
+          {
+            "place": "paragraph 1",
+            "text": "",
+            "slot": {
+              "name": "note",
+              "type": "text",
+              "state": "blank",
+              "optional": true,
+              "dataRevision": 4
+            }
+          },
+          {
+            "place": "paragraph 2",
+            "text": "",
+            "slot": {
+              "name": "items",
+              "type": "rows",
+              "state": "filled",
+              "fields": [
+                "name",
+                "price"
+              ],
+              "rows": 2,
+              "dataRevision": 4
+            }
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "Dear Ada, ",
+          "Desk: 1200",
+          "Lamp: 34.5",
+          "Regards"
+        ],
+        [
+          {
+            "place": "paragraph 1",
+            "text": "Ada",
+            "slot": {
+              "name": "client",
+              "type": "text",
+              "state": "filled",
+              "dataRevision": 4
+            }
+          },
+          {
+            "place": "paragraph 1",
+            "text": "",
+            "slot": {
+              "name": "note",
+              "type": "text",
+              "state": "blank",
+              "optional": true,
+              "dataRevision": 4
+            }
+          },
+          {
+            "place": "paragraph 2",
+            "text": "",
+            "slot": {
+              "name": "items",
+              "type": "rows",
+              "state": "filled",
+              "fields": [
+                "name",
+                "price"
+              ],
+              "rows": 2,
+              "dataRevision": 4
+            }
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "http",
+      "operation": "DOCX reopened with its slots",
+      "expected": [
+        [
+          "Dear Ada, ",
+          "Desk: 1200",
+          "Lamp: 34.5",
+          "Regards"
+        ],
+        [
+          {
+            "place": "paragraph 1",
+            "text": "Ada",
+            "slot": {
+              "name": "client",
+              "type": "text",
+              "state": "filled",
+              "dataRevision": 4
+            }
+          },
+          {
+            "place": "paragraph 1",
+            "text": "",
+            "slot": {
+              "name": "note",
+              "type": "text",
+              "state": "blank",
+              "optional": true,
+              "dataRevision": 4
+            }
+          },
+          {
+            "place": "paragraph 2",
+            "text": "",
+            "slot": {
+              "name": "items",
+              "type": "rows",
+              "state": "filled",
+              "fields": [
+                "name",
+                "price"
+              ],
+              "rows": 2,
+              "dataRevision": 4
+            }
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "Dear Ada, ",
+          "Desk: 1200",
+          "Lamp: 34.5",
+          "Regards"
+        ],
+        [
+          {
+            "place": "paragraph 1",
+            "text": "Ada",
+            "slot": {
+              "name": "client",
+              "type": "text",
+              "state": "filled",
+              "dataRevision": 4
+            }
+          },
+          {
+            "place": "paragraph 1",
+            "text": "",
+            "slot": {
+              "name": "note",
+              "type": "text",
+              "state": "blank",
+              "optional": true,
+              "dataRevision": 4
+            }
+          },
+          {
+            "place": "paragraph 2",
+            "text": "",
+            "slot": {
+              "name": "items",
+              "type": "rows",
+              "state": "filled",
+              "fields": [
+                "name",
+                "price"
+              ],
+              "rows": 2,
+              "dataRevision": 4
+            }
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "http",
+      "operation": "attributed once each",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "http",
+      "operation": "revoked after prepare",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover",
+      "expected": [
+        "document.populate",
+        "editor",
+        "allowed",
+        "denied",
+        true
+      ],
+      "actual": [
+        "document.populate",
+        "editor",
+        "allowed",
+        "denied",
+        true
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "inspect empty slots",
+      "expected": [
+        {
+          "place": "paragraph 1",
+          "text": "{{client}}",
+          "slot": {
+            "name": "client",
+            "type": "text",
+            "state": "empty"
+          }
+        },
+        {
+          "place": "paragraph 1",
+          "text": "{{note}}",
+          "slot": {
+            "name": "note",
+            "type": "text",
+            "state": "empty",
+            "optional": true
+          }
+        },
+        {
+          "place": "paragraph 2",
+          "text": "",
+          "slot": {
+            "name": "items",
+            "type": "rows",
+            "state": "empty",
+            "fields": [
+              "name",
+              "price"
+            ]
+          }
+        }
+      ],
+      "actual": [
+        {
+          "place": "paragraph 1",
+          "text": "{{client}}",
+          "slot": {
+            "name": "client",
+            "type": "text",
+            "state": "empty"
+          }
+        },
+        {
+          "place": "paragraph 1",
+          "text": "{{note}}",
+          "slot": {
+            "name": "note",
+            "type": "text",
+            "state": "empty",
+            "optional": true
+          }
+        },
+        {
+          "place": "paragraph 2",
+          "text": "",
+          "slot": {
+            "name": "items",
+            "type": "rows",
+            "state": "empty",
+            "fields": [
+              "name",
+              "price"
+            ]
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unresolved slot and place",
+      "expected": [
+        "invalid",
+        true
+      ],
+      "actual": [
+        "invalid",
+        true
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "wrong value type",
+      "expected": [
+        "invalid",
+        true
+      ],
+      "actual": [
+        "invalid",
+        true
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "untouched after refusals",
+      "expected": 1,
+      "actual": 1,
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "fill once",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "filled text",
+      "expected": [
+        "Dear Ada, ",
+        "Desk: 1200",
+        "Lamp: 34.5",
+        "Regards"
+      ],
+      "actual": [
+        "Dear Ada, ",
+        "Desk: 1200",
+        "Lamp: 34.5",
+        "Regards"
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "fill the same data again",
+      "expected": [
+        "Dear Ada, ",
+        "Desk: 1200",
+        "Lamp: 34.5",
+        "Regards"
+      ],
+      "actual": [
+        "Dear Ada, ",
+        "Desk: 1200",
+        "Lamp: 34.5",
+        "Regards"
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "inspect filled slots",
+      "expected": [
+        {
+          "place": "paragraph 1",
+          "text": "Ada",
+          "slot": {
+            "name": "client",
+            "type": "text",
+            "state": "filled",
+            "dataRevision": 4
+          }
+        },
+        {
+          "place": "paragraph 1",
+          "text": "",
+          "slot": {
+            "name": "note",
+            "type": "text",
+            "state": "blank",
+            "optional": true,
+            "dataRevision": 4
+          }
+        },
+        {
+          "place": "paragraph 2",
+          "text": "",
+          "slot": {
+            "name": "items",
+            "type": "rows",
+            "state": "filled",
+            "fields": [
+              "name",
+              "price"
+            ],
+            "rows": 2,
+            "dataRevision": 4
+          }
+        }
+      ],
+      "actual": [
+        {
+          "place": "paragraph 1",
+          "text": "Ada",
+          "slot": {
+            "name": "client",
+            "type": "text",
+            "state": "filled",
+            "dataRevision": 4
+          }
+        },
+        {
+          "place": "paragraph 1",
+          "text": "",
+          "slot": {
+            "name": "note",
+            "type": "text",
+            "state": "blank",
+            "optional": true,
+            "dataRevision": 4
+          }
+        },
+        {
+          "place": "paragraph 2",
+          "text": "",
+          "slot": {
+            "name": "items",
+            "type": "rows",
+            "state": "filled",
+            "fields": [
+              "name",
+              "price"
+            ],
+            "rows": 2,
+            "dataRevision": 4
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "older data",
+      "expected": [
+        "changed_since",
+        true
+      ],
+      "actual": [
+        "changed_since",
+        true
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer slots hidden",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer denied",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter slots hidden",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter denied",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "read-only delegation denied",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "different tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale fill",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "fewer rows",
+      "expected": [
+        "Dear Ben, ",
+        "Desk: 1200",
+        "Regards"
+      ],
+      "actual": [
+        "Dear Ben, ",
+        "Desk: 1200",
+        "Regards"
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo the last fill",
+      "expected": [
+        [
+          "Dear Ada, ",
+          "Desk: 1200",
+          "Lamp: 34.5",
+          "Regards"
+        ],
+        [
+          {
+            "place": "paragraph 1",
+            "text": "Ada",
+            "slot": {
+              "name": "client",
+              "type": "text",
+              "state": "filled",
+              "dataRevision": 4
+            }
+          },
+          {
+            "place": "paragraph 1",
+            "text": "",
+            "slot": {
+              "name": "note",
+              "type": "text",
+              "state": "blank",
+              "optional": true,
+              "dataRevision": 4
+            }
+          },
+          {
+            "place": "paragraph 2",
+            "text": "",
+            "slot": {
+              "name": "items",
+              "type": "rows",
+              "state": "filled",
+              "fields": [
+                "name",
+                "price"
+              ],
+              "rows": 2,
+              "dataRevision": 4
+            }
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "Dear Ada, ",
+          "Desk: 1200",
+          "Lamp: 34.5",
+          "Regards"
+        ],
+        [
+          {
+            "place": "paragraph 1",
+            "text": "Ada",
+            "slot": {
+              "name": "client",
+              "type": "text",
+              "state": "filled",
+              "dataRevision": 4
+            }
+          },
+          {
+            "place": "paragraph 1",
+            "text": "",
+            "slot": {
+              "name": "note",
+              "type": "text",
+              "state": "blank",
+              "optional": true,
+              "dataRevision": 4
+            }
+          },
+          {
+            "place": "paragraph 2",
+            "text": "",
+            "slot": {
+              "name": "items",
+              "type": "rows",
+              "state": "filled",
+              "fields": [
+                "name",
+                "price"
+              ],
+              "rows": 2,
+              "dataRevision": 4
+            }
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "DOCX reopened with its slots",
+      "expected": [
+        [
+          "Dear Ada, ",
+          "Desk: 1200",
+          "Lamp: 34.5",
+          "Regards"
+        ],
+        [
+          {
+            "place": "paragraph 1",
+            "text": "Ada",
+            "slot": {
+              "name": "client",
+              "type": "text",
+              "state": "filled",
+              "dataRevision": 4
+            }
+          },
+          {
+            "place": "paragraph 1",
+            "text": "",
+            "slot": {
+              "name": "note",
+              "type": "text",
+              "state": "blank",
+              "optional": true,
+              "dataRevision": 4
+            }
+          },
+          {
+            "place": "paragraph 2",
+            "text": "",
+            "slot": {
+              "name": "items",
+              "type": "rows",
+              "state": "filled",
+              "fields": [
+                "name",
+                "price"
+              ],
+              "rows": 2,
+              "dataRevision": 4
+            }
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "Dear Ada, ",
+          "Desk: 1200",
+          "Lamp: 34.5",
+          "Regards"
+        ],
+        [
+          {
+            "place": "paragraph 1",
+            "text": "Ada",
+            "slot": {
+              "name": "client",
+              "type": "text",
+              "state": "filled",
+              "dataRevision": 4
+            }
+          },
+          {
+            "place": "paragraph 1",
+            "text": "",
+            "slot": {
+              "name": "note",
+              "type": "text",
+              "state": "blank",
+              "optional": true,
+              "dataRevision": 4
+            }
+          },
+          {
+            "place": "paragraph 2",
+            "text": "",
+            "slot": {
+              "name": "items",
+              "type": "rows",
+              "state": "filled",
+              "fields": [
+                "name",
+                "price"
+              ],
+              "rows": 2,
+              "dataRevision": 4
+            }
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "attributed once each",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "revoked after prepare",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/template-clients.test.ts",
+      "title": "W01 T12 compares template discovery, filling, access and undo over HTTP and MCP [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+    }
+  ]
+}

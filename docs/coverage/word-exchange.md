@@ -55,3 +55,47 @@ The reader follows the published [MS-DOC], [MS-ODRAW] and [MS-CFB] formats.
 The tests build their own file by hand and do not use the writer. A local run
 also opens public files that Word, LibreOffice and `textutil` wrote. Those
 files stay outside the repository.
+
+## Copies in other formats
+
+A person who may read a document can download it as ODT, RTF, HTML or as a
+Word 97–2003 file (DOC). The menu, the installed SDK, HTTP and MCP all use the
+one download action.
+
+- A copy holds the whole document. A request with `place` is refused.
+- A reader without edit rights gets a clean copy, without comments, tracked
+  words or their authors, exactly as with DOCX.
+- ODT, RTF and HTML copies never hold comments or tracked words. An editor is
+  told so when the document has comments.
+- A document that restricts editing is refused, because no copy could keep
+  that restriction.
+- A document with linked numbers that are not current is refused until they
+  are checked, as with an ODS or XLS copy.
+- The answer names what the format cannot hold.
+
+## DO-69 · DOC writer
+
+The DOC copy is made from the same parts as the DOCX export. It keeps
+paragraph and character styles with their fonts, colours, alignment, spacing,
+indents, borders, shading and tabs. It keeps lists with number formats and
+start values, tables with merged cells, header rows, cell margins, borders and
+inner tables, and sections with page size, margins, columns, headers and
+footers. Footnotes, endnotes, comments with author, date and range, tracked
+words, bookmarks, fields, links, and PNG, JPEG, BMP, TIFF, EMF and WMF
+pictures with crop and description stay too. The first frame of a GIF picture
+stays as PNG. Title, subject, author, keywords, description, last editor and
+dates stay in the file details.
+
+These parts have no place in the DOC copy, and the answer names each one that
+the document has:
+
+- Text boxes and floating pictures move into the text.
+- Charts and drawn shapes leave only their description.
+- Equations stay as text without structure.
+- Content controls and form settings leave their words.
+- A table row has at most 63 cells.
+- Which comment answers another, and which are resolved, is lost.
+- WebP and SVG pictures leave their description.
+
+The same document always gives the same bytes. Word itself has not opened
+these files yet. LibreOffice and `textutil` open them in a local run.

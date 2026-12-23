@@ -87,8 +87,9 @@ interface Placed extends Omit<Row, 'entry'> {
   readonly kind: number
   readonly first: number
   readonly size: number
+  readonly classId?: Uint8Array | undefined
 }
-function written({ name, kind, red, left, right, child, first, size }: Placed): Uint8Array {
+function written({ name, kind, red, left, right, child, first, size, classId }: Placed): Uint8Array {
   const out = new Uint8Array(entrySize),
     view = new DataView(out.buffer)
   for (let i = 0; i < name.length; i++) view.setUint16(i * 2, name.charCodeAt(i), true)
@@ -96,6 +97,7 @@ function written({ name, kind, red, left, right, child, first, size }: Placed): 
   out[66] = kind
   out[67] = red ? 0 : 1
   out.set(longsOf([left, right, child]), 68)
+  if (classId !== undefined) out.set(classId, 80)
   out.set(longsOf([first, size]), 116)
   return out
 }
@@ -103,7 +105,7 @@ const filled = (values: readonly number[], count: number): Uint8Array =>
   longsOf([...values, ...Array.from({ length: count - values.length }, () => unused)])
 const sectorsFor = (longs: number): number => Math.ceil(longs / perSector)
 
-export function writeCompound(parts: ReadonlyMap<string, Uint8Array>): Uint8Array {
+export function writeCompound(parts: ReadonlyMap<string, Uint8Array>, classId?: Uint8Array): Uint8Array {
   const large = new Chains(sectorSize),
     small = new Chains(smallSector),
     rows = new Rows(),
@@ -129,6 +131,7 @@ export function writeCompound(parts: ReadonlyMap<string, Uint8Array>): Uint8Arra
       child: top,
       first: large.put(shared),
       size: shared.length,
+      classId,
     }),
     smallCount = sectorsFor(small.links.length),
     smallTable = large.put(filled(small.links, smallCount * perSector)),

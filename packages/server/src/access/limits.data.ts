@@ -31,6 +31,8 @@ export const limits = {
     lines: 10_000,
     linesOfOnePerson: 100,
     silentLinesFromOneAddress: 100,
+    sessionsOfOnePerson: 50,
+    sessionsOfOneOrganisation: 500,
   },
   shareOfTransactions: [5 / 6, 1 / 2, 1 / 3],
   shareOfWorkers: [2 / 3, 1 / 2],

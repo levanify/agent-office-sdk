@@ -5,10 +5,18 @@ import { flowing } from '../model/flow.ts'
 import { noLayers } from '../model/formatting.ts'
 import { fieldName, fieldWords, type Piece } from '../model/inline.ts'
 import type { RunFormat } from '../model/run-format.ts'
-import { edgePath } from '../model/section-changes.ts'
+import { edgePath, evenPages, type EdgeKind, type EdgePages } from '../model/section-changes.ts'
 import type { StyleLayers } from '../model/style-sheet.ts'
-import { emuPerPoint, idOf, lengthOf, valueOf, wholeOf } from '../model/tree.ts'
-import type { StoryBlock, StoryNote, StoryParagraph, StoryPicture, StoryPiece, WrittenStory } from './story-parts.ts'
+import { emuPerPoint, idOf, lengthOf, switchOf, valueOf, wholeOf } from '../model/tree.ts'
+import type {
+  StoryBlock,
+  StoryEdge,
+  StoryNote,
+  StoryParagraph,
+  StoryPicture,
+  StoryPiece,
+  WrittenStory,
+} from './story-parts.ts'
 import { readStoryTable } from './story-table.ts'
 
 const pictureTypes: ReadonlySet<string> = new Set(['image/png', 'image/jpeg', 'image/gif'])
@@ -41,15 +49,18 @@ export class StoryReader {
     if (later.length > 0) this.#note('Every section uses the page layout, header and footer of the first section.')
     if (doc.sections.some((s) => (wholeOf(child(s.properties, 'w:cols')?.attributes['w:num']) ?? 1) > 1))
       this.#note('Text columns were turned into one column.')
-    const edge = (kind: 'header' | 'footer'): readonly StoryBlock[] => {
-      if (first === undefined) return []
-      for (const pages of ['first', 'even'] as const)
-        if (edgePath(doc, first, kind, pages) !== undefined)
-          this.#note('Separate first and even page headers and footers were left out.')
-      const path = edgePath(doc, first, kind, 'default'),
+    const edge = (kind: EdgeKind, pages: EdgePages): readonly StoryBlock[] => {
+      const path = first === undefined ? undefined : edgePath(doc, first, kind, pages),
         story = path === undefined ? undefined : doc.story(path)
       return story === undefined ? [] : this.#blocks(elementsOf(story.container), story.path)
     }
+    const hasFirst = switchOf(first?.properties, 'w:titlePg') === true,
+      hasEven = evenPages(doc)
+    const edges = (kind: EdgeKind): StoryEdge => ({
+      usual: edge(kind, 'default'),
+      first: hasFirst ? edge(kind, 'first') : undefined,
+      even: hasEven ? edge(kind, 'even') : undefined,
+    })
     return {
       page: {
         width: at(size, 'w:w', 595.3),
@@ -62,8 +73,8 @@ export class StoryReader {
         footer: at(margin, 'w:footer', 36),
       },
       blocks: this.#blocks(elementsOf(doc.body.container), doc.main, noLayers, starts),
-      header: edge('header'),
-      footer: edge('footer'),
+      header: edges('header'),
+      footer: edges('footer'),
     }
   }
   #blocks(
@@ -125,7 +136,8 @@ export class StoryReader {
     for (const piece of this.#doc.inline(p).pieces) {
       if (piece.deleted !== undefined || piece.kind === 'mark') continue
       const look = this.#doc.formatting.run(piece.run, p, inside),
-        link = this.#link(piece, path)
+        link = this.#link(piece, path),
+        style = this.#styleOf(piece.run)
       if (look.hidden) {
         this.#note('Hidden text was left out.')
         continue
@@ -138,13 +150,13 @@ export class StoryReader {
       if (piece.kind === 'object') {
         const text = this.#object(piece.node, path, link)
         if (typeof text !== 'string') out.push(text)
-        else if (text !== '') out.push({ kind: 'text', text, look, link })
+        else if (text !== '') out.push({ kind: 'text', text, look, style, link })
         continue
       }
       const counted = piece.field === undefined ? '' : fieldName(piece.field.code)
       if (piece.field !== undefined && (counted === 'PAGE' || counted === 'NUMPAGES')) {
         if (!fields.has(piece.field.start))
-          out.push({ kind: counted === 'PAGE' ? 'page' : 'pages', text: piece.text, look })
+          out.push({ kind: counted === 'PAGE' ? 'page' : 'pages', text: piece.text, look, style })
         fields.add(piece.field.start)
         continue
       }
@@ -158,9 +170,14 @@ export class StoryReader {
         continue
       }
       this.#simplified(look)
-      if (piece.text !== '') out.push({ kind: 'text', text: piece.kind === 'line' ? '\n' : piece.text, look, link })
+      if (piece.text !== '')
+        out.push({ kind: 'text', text: piece.kind === 'line' ? '\n' : piece.text, look, style, link })
     }
     return pages
+  }
+  #styleOf(run: Element | undefined): string | undefined {
+    const style = this.#doc.formatting.sheet.style(valueOf(child(run, 'w:rPr'), 'w:rStyle'))
+    return style?.kind === 'character' && !style.standard ? style.id : undefined
   }
   #simplified(look: RunFormat): void {
     if (look.position !== 0 || look.stretch !== 1 || look.box !== undefined)

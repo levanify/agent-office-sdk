@@ -34,6 +34,7 @@ import type {
   ReadPart,
   SearchEntry,
   Written,
+  WrittenFormat,
 } from './served-type.ts'
 export interface Paper {
   readonly name: string
@@ -149,7 +150,7 @@ export interface Tasks {
       readonly how: {
         readonly copy: Copy
         readonly delimited?: DelimitedOutput | undefined
-        readonly format: 'office' | 'csv' | 'tsv' | 'ods' | 'xls' | 'xlsb'
+        readonly format: WrittenFormat
         readonly place: string | undefined
       }
     },
@@ -206,6 +207,7 @@ export interface Tasks {
     readonly (Uint8Array | undefined)[]
   >
   readonly password: Task<PasswordWork, Uint8Array>
+  readonly signatures: Task<{ readonly bytes: Uint8Array }, readonly string[]>
   readonly countPages: Task<{ readonly bytes: Uint8Array; readonly name: string }, number | null>
 }
 export type TaskName = keyof Tasks

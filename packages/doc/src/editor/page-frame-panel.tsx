@@ -31,9 +31,9 @@ export function PageFramePanel({ view, binding, frame, off, set }: Settings): Re
     disabled = off || current === undefined || style === undefined,
     change = (
       line: Readonly<Record<string, unknown>>,
-      space = current?.space ?? 0,
-      offsetFrom = frame.offsetFrom,
-      settings: Readonly<Record<string, string>> = {},
+      space?: number,
+      offsetFrom?: typeof frame.offsetFrom,
+      settings?: Readonly<Record<string, string>>,
     ) => {
       set(
         {
@@ -45,8 +45,8 @@ export function PageFramePanel({ view, binding, frame, off, set }: Settings): Re
               colour: current?.colour,
               ...line,
             },
-            space,
-            offsetFrom,
+            space: space ?? current?.space ?? 0,
+            offsetFrom: offsetFrom ?? frame.offsetFrom,
             ...settings,
           },
         },

@@ -1,7 +1,7 @@
 import { mayOpen } from '@office/draw'
 import { child, element, elementsOf, type Element } from '@office/ooxml'
 import { relationTypes } from '../model/parts.ts'
-import { runProperties } from './odt-looks.ts'
+import { runProperties, type OdtLook } from './odt-looks.ts'
 import { badOdt } from './odt-package.ts'
 import type { OdtPictures, Relations } from './odt-pictures.ts'
 import type { OdtScope, OdtTextLook } from './odt-styles.ts'
@@ -30,6 +30,22 @@ const silent: ReadonlySet<string> = new Set([
   'office:annotation-end',
   'text:ruby-text',
 ])
+const switches = [
+  'fo:font-weight',
+  'fo:font-style',
+  'fo:text-transform',
+  'fo:font-variant',
+  'style:text-line-through-style',
+  'style:text-line-through-type',
+] as const
+const isOn = (said: string | undefined): boolean => said !== undefined && said !== 'normal' && said !== 'none'
+const steady = ({ named, look, under }: OdtTextLook): OdtLook =>
+  Object.fromEntries(
+    switches.flatMap((name) => {
+      const said = named?.look[name]
+      return said === undefined || look[name] !== undefined || !isOn(under[name]) ? [] : [[name, said]]
+    }),
+  )
 const objects = 'Embedded objects, equations and drawings were left out.'
 export class OdtInline {
   readonly #children: Element[] = []
@@ -57,7 +73,7 @@ export class OdtInline {
   #run(look: OdtTextLook, nodes: readonly Element[]): Element {
     const { faces } = this.#host.scope.sheet
     const size = look.look['fo:font-size'] === undefined ? undefined : look.size
-    const properties = runProperties(look.look, size, faces, look.named?.id)
+    const properties = runProperties({ ...steady(look), ...look.look }, size, faces, look.named?.id)
     return element('w:r', {}, properties.children.length === 0 ? nodes : [properties, ...nodes])
   }
   #flush(): void {

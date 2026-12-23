@@ -13,7 +13,7 @@ const level = z.int().min(1).max(9)
 export const updateContents = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'updateContents',
-  says: 'Gives a table of contents other levels, or writes all of it anew. It follows its headings by itself, so a changed heading needs no edit here',
+  says: 'Changes the levels of a table of contents, or writes it anew. It follows its headings by itself',
   input: z.strictObject({
     contents: At.optional().describe('Such as "contents 2". Left out if there is only one'),
     from: level.optional(),

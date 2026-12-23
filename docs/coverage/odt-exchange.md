@@ -103,7 +103,64 @@ qualification.
 ## Open
 
 - LibreOffice and Word opening, tab positions relative to indents.
-- Character style names on export, separate first and even headers,
-  later page styles, text boxes in place, drawings and equations.
-- Document title and author properties.
-- Service, agent, download and editor surfaces.
+- Later page styles, text boxes in place, drawings and equations.
+- Service, agent and editor downloads.
+
+## Upload through the service
+
+Recognize the ODT ending in the shared file list, so discovery, the
+file picker, typed clients and the installed document provider agree.
+Send it through the existing upload address and create action. Keep the
+permission, workspace, size and retry rules of every other upload.
+Return the conversion notes with the new document, and say them in the
+editor. Keep the uploaded bytes unchanged as the original, under the
+existing rule that only editors and owners may fetch it.
+
+A second upload with the same name makes another document. ODT carries
+no copy record, so it never enters the review of returned Word files.
+Refuse damaged files, encrypted files, another OpenDocument kind and an
+ODT sent as a deck or workbook. Never leave a partial document behind.
+The recognized ending joins the exact list after the four Word endings.
+
+Verify over HTTP and MCP, through the offline installed client and in
+the browser: upload, retry, read, edit, earlier revision, Word download,
+original download, viewer and other organisation access.
+
+## Character styles
+
+Write every used Word character style as a named text style with its
+parent. Give it only the properties that the style sets. A run in that
+style names it. Direct changes go into an automatic style whose parent
+is the named one. Word lets a bold style inside bold text turn bold
+off, and ODF does not. Compare with what an ODF reader would show and
+write the difference, so the shown look stays equal. When reading, do the
+reverse. The name must survive an edit and a second conversion.
+
+## First and even pages
+
+Carry separate first page and even page headers and footers in both
+directions. ODF writes them as header-first and header-left beside the
+usual header. ODF has no variant without a usual region, so write an
+empty one where Word shows nothing. Word switches header and footer
+together, so repeat the usual region where ODF changes only one.
+Read the older LibreOffice extension name too. Treat a variant that is
+marked as not displayed as absent.
+
+A first page style that names a different next style is the older way
+to give the first page its own header. Read its header and footer as
+the first page pair and the next style as the usual pages. Use the page
+size and margins of the next style and say so when they differ.
+
+## Properties
+
+Read title, subject, description, keywords, authors and dates from
+meta.xml into the Word properties of the new document. Drop a date that
+is not a valid ISO date. A document without its own title takes the file
+name. Clean copies hold the title only, so ODT, RTF and HTML copies
+write the title and never an author. Say when other properties exist.
+
+## Many links
+
+Finding a link target must not scan every relation of the document. A
+document with 40,000 distinct links must reach ODT within five seconds
+on the development machine.

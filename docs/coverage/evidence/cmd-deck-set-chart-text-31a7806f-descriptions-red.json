@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-CHART-TEXT",
+  "kind": "red",
+  "build": "31a7806f7b6f13f6c15c41ccfa92a6c2c0017dd3",
+  "run": "bun run test --workers=1 packages/checks/src/engines/short-descriptions.test.ts",
+  "fixture": "The registered edits of e01395327, the last build before their descriptions were shortened. The comparison was written after the product change and run on that older build.",
+  "expected": "Received: 118",
+  "actual": "AssertionError: expect(received).toBeLessThanOrEqual(expected)\n\nExpected: <= 80\nReceived: 118\n\n      at <anonymous> (packages/checks/src/engines/short-descriptions.test.ts:38:47)",
+  "file": "packages/checks/src/engines/short-descriptions.test.ts",
+  "title": "T20 describes the deck edit setChartText to agents in at most 80 characters [cap:CMD-DECK-SET-CHART-TEXT]"
+}

@@ -1,6 +1,7 @@
 import type { Presenting } from './session.ts'
 import { actions, isRefusal, refuse, type Refusal, type Role } from '@office/core'
 import { needs, notThere } from '../access/roles.ts'
+import { Shelf } from '../access/shelf.ts'
 import type { About, Work } from '../artifacts/keeper.ts'
 import { asOfToday } from '../artifacts/save.ts'
 import { dependentsSaid, everyDependent } from '../artifacts/linked-numbers.ts'
@@ -128,19 +129,18 @@ function fromAddress(origin: string, input: Input): Input {
 interface Continuation {
   readonly scope: string
   readonly after: string
-  readonly expires: number
 }
 const traceMemory = 16 * 1024 * 1024
 function continuations() {
-  const memory = new Map<string, Continuation>()
+  const memory = new Shelf<Continuation>({ entries: 500, weight: traceMemory })
   function cursor(token: string | undefined, scope: string): string | Refusal | undefined {
     if (token === undefined) return undefined
-    const prior = memory.get(token)
-    if (prior === undefined || prior.scope !== scope || prior.expires <= Date.now())
+    const prior = memory.at(token, Date.now())
+    if (prior === undefined || prior.scope !== scope)
       return refuse('changed_since', 'This list changed or expired. Read it again from the beginning')
     return prior.after
   }
-  function continuing(scope: string, input: Answer['body'], marks: Marks = []): Answer | Refusal {
+  function continuing({ who }: Call, scope: string, input: Answer['body'], marks: Marks = []): Answer | Refusal {
     const { next, ...body } = input,
       trace = body['what'] === 'trace'
     if (typeof next !== 'string') return { body: trace ? { ...body, complete: true } : body, marks }
@@ -148,17 +148,12 @@ function continuations() {
       return refuse('too_large', 'The trace is too large to continue. Trace a smaller area')
     const token = freshKey('trace'),
       time = Date.now()
-    let held = next.length
-    for (const [key, entry] of memory) {
-      if (entry.expires <= time) memory.delete(key)
-      else held += entry.after.length
-    }
-    for (const [key, entry] of memory) {
-      if (held <= traceMemory && memory.size < 500) break
-      held -= entry.after.length
-      memory.delete(key)
-    }
-    memory.set(token, { scope, after: next, expires: time + 300_000 })
+    const { organisation_id: organisation } = who
+    memory.keep(
+      token,
+      { organisation, expires: time + 300_000, weight: next.length, value: { scope, after: next } },
+      time,
+    )
     return {
       body: { ...body, ...(trace ? { complete: false, stopped: body['stopped'] ?? 'page_limit' } : {}), next: token },
       marks,
@@ -245,7 +240,7 @@ export const fetch = (presenting: Presenting, { cursor, continuing } = continuat
           const page = operationsOf(installed, undefined, call.who.only_reads, false, input.place, after, input.limit)
           return isRefusal(page)
             ? page
-            : continuing(scope, { id: input.id, type: installed.name, what: input.what, revision: 0, ...page })
+            : continuing(call, scope, { id: input.id, type: installed.name, what: input.what, revision: 0, ...page })
         }
         if (!input.id.startsWith('a_'))
           return refuse('unsupported', 'Choose an installed file kind or an accessible file ID')
@@ -305,6 +300,7 @@ export const fetch = (presenting: Presenting, { cursor, continuing } = continuat
         const answer = await found(work, call, about, role, { ...input, after }, presenting)
         if (isRefusal(answer)) return answer
         return continuing(
+          call,
           scope,
           { id: row.id, type: row.type, what: input.what, title: row.title, revision: answer.revision, ...answer.body },
           answer.marks,

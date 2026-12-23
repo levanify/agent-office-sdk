@@ -313,6 +313,7 @@ describe('agents that connect over MCP', () => {
       'share',
       'delete',
       'decide',
+      'session',
     ])
     expect(tools.filter((t) => t.annotations.readOnlyHint).map((t) => t.name)).toEqual([
       'search',

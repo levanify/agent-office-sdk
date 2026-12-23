@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { IconPress, Panel, Press } from '@office/draw/editor'
 import type { Failure } from '../connection/failure.ts'
+import { Papers } from '../connection/papers.ts'
 import { Loads, Wrong } from '../controls/loads.tsx'
 import { useConnection } from '../hooks/use-office.ts'
 import { ValueOf } from './change-value.tsx'
@@ -18,7 +19,7 @@ export function WorkbookVersion({ id, revision, onBack, onClose, onRestore, busy
   const [address, setAddress] = useState(''),
     [place, setPlace] = useState('')
   const { papers } = useConnection()
-  const source = papers.content.of(`${id} ${revision} ${place}`)
+  const source = Papers.savedOf(papers).ranges.of(`${id} ${revision} ${place}`)
   return (
     <Panel title={`Workbook version ${revision}`} onClose={onClose}>
       <div className="ao-panel-part ao-compare-head">

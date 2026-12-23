@@ -44,14 +44,14 @@ export const fileFormats = frozen({
     icon: 'deck',
     office: 'PowerPoint file',
     csv: false,
-    endings: ['pptx', 'potx', 'ppsx', 'pptm', 'potm', 'ppsm'],
+    endings: ['pptx', 'potx', 'ppsx', 'pptm', 'potm', 'ppsm', 'ppt'],
   },
   document: {
     title: 'Document',
     icon: 'doc',
     office: 'Word file',
     csv: false,
-    endings: ['docx', 'docm', 'dotx', 'dotm'],
+    endings: ['docx', 'docm', 'dotx', 'dotm', 'doc'],
   },
 } as const satisfies Record<
   FileKind,
@@ -125,7 +125,7 @@ const fontRange = giving({
   bold: z.boolean(),
   italic: z.boolean(),
   colour: z.string().optional(),
-  raised: z.enum(['super', 'sub']).optional(),
+  raised: word(['super', 'sub']).optional(),
   highlight: z.string().optional(),
   strike: z.boolean().optional(),
 })
@@ -203,7 +203,7 @@ export const inspectedObjects = z
       lineNumbers: giving({
         step: z.int().positive(),
         start: z.int().positive(),
-        restart: z.enum(['page', 'section', 'continuous']),
+        restart: word(['page', 'section', 'continuous']),
         suppressed: z.boolean(),
       })
         .optional()
@@ -214,16 +214,29 @@ export const inspectedObjects = z
       documentCell: documentCell.optional(),
       wordFields: z
         .array(
-          z.strictObject({
+          giving({
             code: z.string().max(1024),
             cached: z.string().max(1024),
-            state: z.enum(['current', 'stale', 'unsupported', 'locked', 'time-dependent', 'layout', 'contents']),
+            state: word(['current', 'stale', 'unsupported', 'locked', 'time-dependent', 'layout', 'contents']),
           }),
         )
         .optional(),
       fragment: giving({ name: z.string(), parameters: z.array(z.string()), blocks: z.int().positive() })
         .optional()
         .describe('Saved document fragment at @fragments. Insert it with buildingBlock and every listed parameter.'),
+      slot: giving({
+        name: z.string(),
+        type: word(['text', 'number', 'date', 'rows']),
+        state: word(['empty', 'filled', 'blank', 'invalid']),
+        optional: z.boolean().optional(),
+        format: z.string().optional(),
+        section: z.string().optional(),
+        fields: z.array(z.string()).optional(),
+        rows: z.int().optional(),
+        dataRevision: z.int().optional(),
+      })
+        .optional()
+        .describe('Template slot or repeated section at @slots. Fill it by name with populate.'),
       documentPicture: documentPicture.optional(),
       equations: equations.optional(),
       documentNote: documentNote.optional(),

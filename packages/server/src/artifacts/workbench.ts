@@ -8,6 +8,7 @@ import { unpacked } from './held.ts'
 import type { OpenFile, Registry } from './open-file.ts'
 import { marksIn, placedIn } from './placed-marks.ts'
 import { isPdf, pagesOfPdf } from './pdf-pages.ts'
+import { signaturesInWords } from '../signatures/signatures.ts'
 import { pastCell } from './past-cell.ts'
 import { whoWrote } from './who-wrote.ts'
 import { passwordNeeded, withPassword } from './office-password.ts'
@@ -217,6 +218,7 @@ export class Workbench {
       return made
     },
     password: withPassword,
+    signatures: ({ bytes }) => signaturesInWords(bytes),
     countPages: ({ bytes, name }) => {
       const pages = isPdf(bytes)
         ? pagesOfPdf(bytes)
@@ -331,7 +333,7 @@ export class Workbench {
     return {
       ...(file.pdfBates === undefined ? {} : { pdfBates: file.pdfBates() }),
       snapshot: file.save(),
-      notes: content.notes,
+      notes: signed ? [...signaturesInWords(from.bytes), ...content.notes] : content.notes,
       entries: printed(file.searchEntries()),
       links: file.links(),
       cites: file.cites(),
