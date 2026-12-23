@@ -186,6 +186,7 @@ export interface Tasks {
     { readonly pictures: readonly { readonly picture: Uint8Array; readonly cut: Cut }[] },
     readonly (Uint8Array | undefined)[]
   >
+  readonly signatures: Task<{ readonly bytes: Uint8Array }, readonly string[]>
   readonly countPages: Task<{ readonly bytes: Uint8Array; readonly name: string }, number | null>
 }
 export type TaskName = keyof Tasks

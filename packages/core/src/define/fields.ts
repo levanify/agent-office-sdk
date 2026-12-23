@@ -51,7 +51,7 @@ export const fileFormats = frozen({
     icon: 'doc',
     office: 'Word file',
     csv: false,
-    endings: ['docx', 'docm', 'dotx', 'dotm'],
+    endings: ['docx', 'docm', 'dotx', 'dotm', 'doc'],
   },
 } as const satisfies Record<
   FileKind,
