@@ -1,0 +1,14 @@
+{
+  "id": "DO-50",
+  "kind": "native",
+  "build": "b41c37b8e18e5209b907b299b3b43e5954e41150",
+  "run": "Microsoft Word opens and saves each file, and our reader opens what it saved",
+  "fixture": "index-after-a-move, index-term-on-two-pages",
+  "expected": "11 matched",
+  "actual": "11 matched",
+  "client": "Microsoft Word 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/do-50-word-b41c37b8-cases.json",
+  "digest": "94718bee2b5db72aedb1d638409bd0c2bd088445278b19cee68feeddb71dc364"
+}
