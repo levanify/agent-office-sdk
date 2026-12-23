@@ -5,7 +5,6 @@ Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [releas
 ## First
 
 - Do a full test run on the last commit of the next release, so that `bun run ready beta` can say "beta: ready". For this beta it was on `0cfaf8717`.
-- PDF preview: after "Replace next", "Preview all" sometimes shows no list. The test failed twice in a group and passed alone. The cause is not proven. Write a failing test, then repair.
 - Correct the note in a downloaded workbook for a formula that Excel cannot load. It gives the wrong reason: "it could hide the missing number".
 - Correct the answer to an agent that sends somebody else's `request` with an edit. It says to leave the request out, but an edit needs one.
 - CI: name the Compose project in the last step, so that it removes only its own containers.
