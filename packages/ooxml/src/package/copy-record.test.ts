@@ -1,3 +1,4 @@
+import { unzipSync } from 'fflate'
 import { expect, it } from 'vitest'
 import { bytesOfText } from '../xml/encoding.ts'
 import { checkPackage } from '../check/check-package.ts'
@@ -40,4 +41,10 @@ it('F11 a file with a very long list of its parts keeps the whole list', () => {
   expect(was.text('[Content_Types].xml')?.length).toBeGreaterThan(1_000_000)
   expect(after.contentType('xl/workbook.xml')).toBe(was.contentType('xl/workbook.xml'))
   expect(after.text('[Content_Types].xml')).toContain('long-name-8999.bin')
+})
+it('T15 a copy leaves out parts whose names lead out of the folder that it is unpacked in', () => {
+  const before = workbook({ '../../evil.txt': 'x', 'xl\\..\\..\\worse.txt': 'x', 'xl/kept..xml': '<a/>' }), names = Object.keys(unzipSync(withCopyRecord(before, 'g_0123456789abcdef')))
+  expect(Object.keys(unzipSync(before))).toContain('../../evil.txt')
+  expect(names.filter((name) => name.split(/[\\/]/).includes('..'))).toEqual([])
+  expect(names).toContain('xl/kept..xml')
 })
