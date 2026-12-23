@@ -291,7 +291,7 @@ export const dataWorkbooks: readonly Specimen[] = [
         [
           { edit: 'goalSeek', result: 'Sheet1!A2', wanted: 100, input: 'Sheet1!A1' },
           { edit: 'setStyle', range: 'Sheet1!A1:A2', numberFormat: '0.000000' },
-          { edit: 'setSize', columns: 'Sheet1!A:A', width: 120 },
+          { edit: 'setSize', columns: 'Sheet1!A:A', size: 120 },
         ],
       ),
     claims: [

@@ -18,29 +18,33 @@ export interface Receipt {
   readonly digest: string
   readonly rows: number
 }
+const shows =
+  (id: string) =>
+  ({ line, caps }: Compared): boolean =>
+    line === id || caps.includes(id)
 export function receiptsFor(build: string, all: readonly Proven[]): ReadonlyMap<string, string> {
   const files = new Map<string, string>(),
-    lines = new Set(all.flatMap(({ rows }) => rows.map(({ line }) => line)))
-  for (const line of [...lines].sort())
+    ids = new Set(all.flatMap(({ rows }) => rows.flatMap(({ line, caps }) => [line, ...caps])))
+  for (const id of [...ids].sort())
     for (const program of ['Excel', 'PowerPoint', 'Word'] as const) {
       const own = all.filter(
-        ({ capture, rows }) => capture.program === program && rows.some((one) => one.line === line),
+        ({ capture, rows }) => capture.program === program && rows.some(shows(id)),
       )
       if (own.length === 0) continue
-      const receipt = receiptOf(build, line, program, own)
+      const receipt = receiptOf(build, id, program, own)
       if (receipt !== undefined) for (const [path, text] of receipt) files.set(path, text)
     }
   return files
 }
 function receiptOf(
   build: string,
-  line: string,
+  id: string,
   program: Program,
   own: readonly Proven[],
 ): readonly (readonly [string, string])[] | undefined {
   const rows = own.flatMap(({ capture, rows }) =>
     rows
-      .filter((one) => one.line === line)
+      .filter(shows(id))
       .map(({ fixture, at, operation, expected, actual }) => ({
         fixture,
         input: capture.input,
@@ -53,7 +57,7 @@ function receiptOf(
   )
   if (
     own.some(({ capture }) => capture.outcome.kind !== 'saved') ||
-    !own.every(({ rows }) => rows.filter((one) => one.line === line).every(same))
+    !own.every(({ rows }) => rows.filter(shows(id)).every(same))
   )
     return undefined
   const versions = [
@@ -63,11 +67,11 @@ function receiptOf(
       ),
     ),
   ]
-  const stem = evidence + [line, program, build.slice(0, 8)].join('-').toLowerCase(),
-    body = JSON.stringify({ id: line, build, rows }, undefined, 2) + '\n',
+  const stem = evidence + [id, program, build.slice(0, 8)].join('-').toLowerCase(),
+    body = JSON.stringify({ id, build, rows }, undefined, 2) + '\n',
     matched = rows.length + ' matched'
   const summary = {
-    id: line,
+    id,
     kind: 'native',
     build,
     run: programs[program].owner + ' opens, saves a copy and a PDF, and our reader opens the copy',
