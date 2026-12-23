@@ -70,9 +70,9 @@ export function SeriesPart({ picked: initialMark, facts, chart, off, theme, send
       send([setSeries(chart, n, to)], says)
     },
     stacked = facts.kind.startsWith('stacked') || facts.kind.startsWith('percent') || finance === 'stacked_totals'
-  const standFor = (standsFor[dots ? 'dots' : facts.kind === 'pie' ? 'pie' : one.kind] ?? []).filter(
-      (p) => !stacked || p !== 'outside_end',
-    ),
+  const standFor = (
+      standsFor[dots || facts.stock !== undefined ? 'dots' : facts.kind === 'pie' ? 'pie' : one.kind] ?? []
+    ).filter((p) => !stacked || p !== 'outside_end'),
     stands = standing.filter((s) => standFor.includes(s.value)),
     shows = contents.find((c) => one.labels.includes(c.value))?.value ?? 'none'
   return (
@@ -104,19 +104,21 @@ export function SeriesPart({ picked: initialMark, facts, chart, off, theme, send
           set({ name: name.trim() === '' ? null : name }, 'Rename a series')
         }}
       />
-      <div className="ao-row">
-        <span>Colour</span>
-        <Colours
-          says="Colour of the series"
-          icon="fill"
-          value={shownInk(theme, one.ink)}
-          off={off}
-          theme={theme.map((t) => t.colour)}
-          onChoose={(colour) => {
-            if (colour !== null) set({ colour: chartInkFor(theme, colour) }, 'Colour of a series')
-          }}
-        />
-      </div>
+      {facts.stock === undefined ? (
+        <div className="ao-row">
+          <span>Colour</span>
+          <Colours
+            says="Colour of the series"
+            icon="fill"
+            value={shownInk(theme, one.ink)}
+            off={off}
+            theme={theme.map((t) => t.colour)}
+            onChoose={(colour) => {
+              if (colour !== null) set({ colour: chartInkFor(theme, colour) }, 'Colour of a series')
+            }}
+          />
+        </div>
+      ) : null}
       {plain && !fixed ? (
         <div className="ao-pair">
           <Chosen

@@ -1,5 +1,5 @@
 import { seriesOf } from './chart.ts'
-import type { ChartSpec } from './chart-spec.ts'
+import { isStock, type ChartSpec } from './chart-spec.ts'
 import { derivedNumbers } from './derived.ts'
 
 export interface SeriesSteps {
@@ -8,7 +8,8 @@ export interface SeriesSteps {
 }
 export function seriesSteps(spec: ChartSpec): ReadonlyMap<number, SeriesSteps> {
   const fixed = derivedNumbers(spec)
-  const groups = spec.plot.kind === 'axes' ? spec.plot.groups.map((g) => g.series) : [seriesOf(spec)]
+  const groups =
+    spec.plot.kind === 'axes' ? spec.plot.groups.filter((g) => !isStock(g.kind)).map((g) => g.series) : [seriesOf(spec)]
   const steps = new Map<number, SeriesSteps>()
   for (const group of groups) {
     const free = group.filter((s) => !fixed.has(s.number))

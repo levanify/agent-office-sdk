@@ -12,6 +12,7 @@ import { bridgeConnectors } from '../../charts/finance-data.ts'
 import { derivedNumbers } from '../../charts/derived.ts'
 import { labelTextsOf, withHeadings } from '../../charts/formats-of-values.ts'
 import { nameOf, shownSeries } from '../../charts/find-in-chart.ts'
+import { stockColoursIn, type StockColour } from '../../charts/stock.ts'
 import { dashNamed, themeNamed } from '../../charts/looks.ts'
 import type { HasCharts } from '../../charts/has-charts.ts'
 
@@ -79,6 +80,7 @@ export interface ChartFacts {
   readonly bubbleScale?: number
   readonly percentageBase?: ReturnType<typeof percentageBase>
   readonly alignClusterLabels?: boolean
+  readonly stock?: readonly StockColour[] | undefined
   readonly gap: number | undefined
   readonly series: readonly SeriesFacts[]
   readonly axes: Readonly<Partial<Record<AxisName, AxisFacts>>>
@@ -280,6 +282,7 @@ export function chartFacts(
       plot.kind === 'axes' && plot.groups.some((g) => g.kind === 'area' && g.stack !== 'none')
         ? areaBlanks(spec.keptInside)
         : undefined,
+    stock: stockColoursIn(spec),
     gap: spacing?.gap,
     series: shownSeries(spec).map((s, i) => {
       const group =

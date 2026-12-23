@@ -1,6 +1,6 @@
 import { movedErrors } from './series-analysis.ts'
 import { each, isRefusal, refuse, some, type NonEmpty, type Refusal } from '@office/core'
-import { drawnAs, isRound, linesOf, seriesOf, type Chart, type Wrong } from './chart.ts'
+import { drawnAs, isRound, linesOf, type Chart, type Wrong } from './chart.ts'
 import type {
   Axes,
   Axis,
@@ -22,7 +22,8 @@ import { fromZero, withPlot } from './from-zero.ts'
 import { financeAgain } from './change-finance.ts'
 import { withFollowedFormats } from './followed-formats.ts'
 import { cameFrom, keptFormat, keptLabels, labelsAfter, pointPlacement, rowPlacement } from './chart-row-changes.ts'
-import { newDots, newLine } from './new-series.ts'
+import { closeMarked, newDots, newLine } from './new-series.ts'
+import { stockData, stockKindOf, stockLabels } from './stock.ts'
 import { checkedData, keptKeys, type NewData, type NewDots, type NewSeries, type NewTable } from './new-data.ts'
 import { largest } from './largest.ts'
 
@@ -179,6 +180,8 @@ export function withData(chart: Chart, raw: NewData, house: House, source: Sourc
   }
   if (data.kind === 'dots')
     return refuse('not_that_kind', 'This kind needs labels and values, not x and y. Change its kind to scatter first')
+  const arranged = stockData(spec, data)
+  if (isRefusal(arranged)) return arranged
   const { finance } = spec
   if (finance?.kind === 'bridge' || finance?.kind === 'football_field')
     return finance.kind === 'football_field'
@@ -186,7 +189,7 @@ export function withData(chart: Chart, raw: NewData, house: House, source: Sourc
       : withPlot(financeAgain(spec, finance, financeFrom(data, plot.rows, spec, finance), house, source), (made) =>
           fromZero(made, plot),
         )
-  const all = merged(spec, plot.rows, givenLines(spec), data)
+  const all = merged(spec, plot.rows, givenLines(spec), arranged)
   if (isRefusal(all)) return all
   const base = { ...spec, source, nextSeries: all.nextSeries, nextRow: all.nextRow },
     first = some(all.lines)
@@ -214,7 +217,12 @@ export function withData(chart: Chart, raw: NewData, house: House, source: Sourc
     })
   }
   if (plot.kind === 'blocks') return settled({ ...base, plot: { ...plot, rows: all.rows, series: first } })
-  const groups = grouped(spec, plot, all)
+  const placed = grouped(spec, plot, all),
+    stock = stockKindOf(spec),
+    groups =
+      placed !== undefined && stock === 'high_low_close' && all.added.size > 0
+        ? each(placed, (g) => ({ ...g, series: closeMarked(g.series) }))
+        : placed
   if (groups === undefined) return refuse('no_numbers', 'A chart needs at least one series')
   const axes = axesAfter(plot, groups),
     usual = (): Axes =>
@@ -226,6 +234,10 @@ export function withData(chart: Chart, raw: NewData, house: House, source: Sourc
             groups.some((g) => g.kind === 'bar'),
             true,
           )
+  const labelled = ({ x, y }: Axes): Axes => ({
+    x: stock === undefined ? xAxisFor(x, all.rows.labels, usual) : stockLabels(x, all.rows.labels),
+    y,
+  })
   const growth: Finance | undefined = finance?.kind === 'growth' ? ends(finance, plot.rows, all.rows) : finance
   return withPlot(
     settled(
@@ -236,11 +248,8 @@ export function withData(chart: Chart, raw: NewData, house: House, source: Sourc
           kind: 'axes',
           rows: all.rows,
           groups,
-          first: { ...axes.first, x: xAxisFor(axes.first.x, all.rows.labels, usual) },
-          second:
-            axes.second === undefined
-              ? undefined
-              : { ...axes.second, x: xAxisFor(axes.second.x, all.rows.labels, usual) },
+          first: labelled(axes.first),
+          second: axes.second === undefined ? undefined : labelled(axes.second),
         },
       }),
     ),
@@ -385,4 +394,3 @@ function dotKeys(
   const kept = keptKeys({ keys: old.keys, labels: before }, after, count, next)
   return kept.keys.every((k) => k >= next) && count === old.keys.length ? { keys: old.keys, next } : kept
 }
-export const isAlone = (spec: ChartSpec): boolean => seriesOf(spec).length === 1

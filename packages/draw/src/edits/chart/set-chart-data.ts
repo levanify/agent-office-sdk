@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { rankedCategories } from '../../charts/pareto.ts'
 import { defineEdit, isRefusal } from '@office/core'
 import { withData } from '../../charts/change-data.ts'
+import { stockData } from '../../charts/stock.ts'
 import { chartReasons } from '../../charts/chart.ts'
 import type { HasCharts, WritesCharts } from '../../charts/has-charts.ts'
 import { WholeChartSource, gather } from '../../changing/chart-source.ts'
@@ -23,7 +24,10 @@ export const setChartData = defineEdit<HasCharts, WritesCharts>()({
     if (isRefusal(gathered)) return gathered
     const original = dataOf(found),
       pareto = original.spec.pareto
-    const numbers = numbersGiven(original.spec, gathered.data),
+    const inPlace = gathered.data.kind === 'table' ? stockData(original.spec, gathered.data) : gathered.data
+    if (isRefusal(inPlace)) return inPlace
+    const placed = numbersGiven(original.spec, inPlace),
+      numbers = gathered.data.series.map((s) => placed[inPlace.series.findIndex((own) => own === s)] ?? -1),
       links = feeding(gathered.links, numbers)
     const keyed = keyedData(original.spec, { data: gathered.data, numbers }, linksOf(file, found.at), links)
     if (isRefusal(keyed)) return keyed

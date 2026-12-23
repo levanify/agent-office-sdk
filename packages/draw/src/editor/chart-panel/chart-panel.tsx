@@ -11,6 +11,7 @@ import { ChartGrid } from './chart-grid.tsx'
 import { chartInkFor, type ChartInk } from './chart-ink.ts'
 import { chartKindNames } from './chart-kinds.data.ts'
 import { FinancePart } from './finance-part.tsx'
+import { StockPart } from './stock-part.tsx'
 import { MarkPart, SeriesPart } from './series-part.tsx'
 
 export interface Charted {
@@ -176,15 +177,17 @@ function Look({ facts, chart, off, theme, send }: Charted): ReactNode {
           }}
         />
       )}
-      <Chosen
-        says="Empty cells are"
-        value={facts.blanks}
-        options={blanks}
-        off={off}
-        onChoose={(next) => {
-          set({ blanks: next }, 'Empty cells')
-        }}
-      />
+      {facts.stock === undefined ? (
+        <Chosen
+          says="Empty cells are"
+          value={facts.blanks}
+          options={blanks}
+          off={off}
+          onChoose={(next) => {
+            set({ blanks: next }, 'Empty cells')
+          }}
+        />
+      ) : null}
       {facts.bubbleSize === undefined ? null : (
         <div className="ao-pair">
           <Chosen
@@ -308,6 +311,7 @@ export function ChartPanel({ numbers, source, ...given }: ChartPanelGiven): Reac
         </Part>
       )}
       <FinancePart {...given} />
+      <StockPart {...given} />
       <SeriesPart key={`${key} series`} {...given} />
       {picked === undefined ? mark : null}
       {axisNames.map((name) => {

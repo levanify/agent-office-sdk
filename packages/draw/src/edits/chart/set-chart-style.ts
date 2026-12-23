@@ -19,7 +19,12 @@ export const setChartStyle = defineEdit<HasCharts, WritesCharts>()({
   says: 'Style chart colours, bar gaps, grid, background and text size.',
   input: z.strictObject({
     chart: ChartAt,
-    colours: z.array(ChartColour).min(1).max(255).optional().describe('In series or pie slice order'),
+    colours: z
+      .array(ChartColour)
+      .min(1)
+      .max(255)
+      .optional()
+      .describe('In series or pie slice order. Candlestick: rising, falling'),
     gap: z.int().min(0).max(500).optional().describe('Group gap as % of bar width'),
     overlap: z.int().min(-100).max(100).optional(),
     alignClusterLabels: z

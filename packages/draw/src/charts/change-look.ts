@@ -9,6 +9,7 @@ import type { ChartSpec, Legend, Name, Plot, SlicePin } from './chart-spec.ts'
 import { chartTitle, faint, legendAt, type House } from './defaults.ts'
 import { settled } from './derived.ts'
 import { branchesIn } from './block-tree.ts'
+import { stockColours, stockKindOf } from './stock.ts'
 import { titleWith } from './change-axis.ts'
 import { richText, withFill, withLine, withWords, words, type Colour, type WordChange } from './looks.ts'
 import { changedSeries, labelsWith, withSeriesLook, type LabelChange } from './change-series-look.ts'
@@ -179,6 +180,9 @@ export function withStyle(
     !(spec.plot.kind === 'axes' && spec.plot.groups.some((g) => ruleOf(g).element === kindRules.column.element))
   )
     return refuse('not_that_kind', 'Only columns and bars have a gap and an overlap')
+  const stock = stockKindOf(spec)
+  if (stock !== undefined && change.blanks !== undefined && change.blanks !== 'gap')
+    return refuse('not_that_kind', 'In a stock chart, a row that lacks a number is always a gap')
   if (change.hole !== undefined && spec.plot.kind !== 'rings')
     return refuse('not_that_kind', 'Only a doughnut has a hole')
   if (change.turned !== undefined && !round) return refuse('not_that_kind', 'Only a pie or a doughnut can be turned')
@@ -198,6 +202,8 @@ export function withStyle(
         bars(g.kind) ? { ...g, gap: change.gap ?? g.gap, overlap: change.overlap ?? g.overlap } : g,
       ),
     }
+  if (stock !== undefined && plot.kind === 'axes' && change.colours !== undefined)
+    plot = { ...plot, groups: each(plot.groups, (g) => stockColours(g, change.colours ?? [])) }
   if (plot.kind === 'rings') plot = { ...plot, hole: change.hole ?? plot.hole }
   if (plot.kind === 'pie' || plot.kind === 'rings') {
     const pin = change.slicePin === undefined && change.turned === undefined ? plot.pin : (change.slicePin ?? undefined)
@@ -227,7 +233,7 @@ export function withStyle(
     words: text,
     blanks: change.blanks ?? spec.blanks,
   })
-  if (colours.length === 0) return next
+  if (colours.length === 0 || stock !== undefined) return next
   if (round) {
     const { plot: p } = spec,
       keys = p.kind === 'dots' ? [] : p.rows.keys

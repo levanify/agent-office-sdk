@@ -22,6 +22,7 @@ const seriesOrders: ReadonlyMap<string, string> = new Map([
   ['c:lineChart', 'line series'],
   ['c:barChart', 'bar series'],
   ['c:radarChart', 'radar series'],
+  ['c:stockChart', 'line series'],
   ['c:pieChart', 'pie series'],
   ['c:doughnutChart', 'pie series'],
   ['c:scatterChart', 'dots series'],

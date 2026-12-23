@@ -8,6 +8,7 @@ export const orders: Readonly<Record<string, string>> = {
     'c:grouping c:varyColors c:ser* c:dLbls c:dropLines c:hiLowLines c:upDownBars c:marker c:smooth c:axId* c:extLst',
   'c:barChart': 'c:barDir c:grouping c:varyColors c:ser* c:dLbls c:gapWidth c:overlap c:serLines* c:axId* c:extLst',
   'c:radarChart': 'c:radarStyle c:varyColors c:ser* c:dLbls c:axId* c:extLst',
+  'c:stockChart': 'c:ser* c:dLbls c:dropLines c:hiLowLines c:upDownBars c:axId* c:extLst',
   'c:scatterChart': 'c:scatterStyle c:varyColors c:ser* c:dLbls c:axId* c:extLst',
   'c:bubbleChart':
     'c:varyColors c:ser* c:dLbls c:bubble3D c:bubbleScale c:showNegBubbles c:sizeRepresents c:axId* c:extLst',
@@ -58,6 +59,9 @@ export const orders: Readonly<Record<string, string>> = {
     'c:idx c:delete c:layout c:tx c:numFmt c:spPr c:txPr c:dLblPos c:showLegendKey c:showVal c:showCatName c:showSerName c:showPercent c:showBubbleSize c:separator c:extLst',
   'c:dPt': 'c:idx c:invertIfNegative c:marker c:bubble3D c:explosion c:spPr c:pictureOptions c:extLst',
   'c:marker': 'c:symbol c:size c:spPr c:extLst',
+  'c:upDownBars': 'c:gapWidth c:upBars c:downBars c:extLst',
+  'c:upBars': 'c:spPr',
+  'c:downBars': 'c:spPr',
   'c:dTable': 'c:showHorzBorder c:showVertBorder c:showOutline c:showKeys c:spPr c:txPr c:extLst',
   'c:spPr':
     'a:xfrm a:custGeom a:prstGeom a:noFill a:solidFill a:gradFill a:blipFill a:pattFill a:grpFill a:ln a:effectLst a:effectDag a:scene3d a:sp3d a:extLst',

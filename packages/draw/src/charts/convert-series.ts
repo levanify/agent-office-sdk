@@ -2,7 +2,15 @@ import { child, element, elementsOf, withChildren, type Element } from '@office/
 import { orderOf, standsOnce, valueOf } from './assembled.ts'
 import type { Drawn, KindRule } from './chart-rules.data.ts'
 import { kindRules } from './chart-rules.data.ts'
-import { groupKinds, type Dots, type GroupKind, type Labels, type Line, type PointStyle } from './chart-spec.ts'
+import {
+  groupKinds,
+  isStock,
+  type Dots,
+  type GroupKind,
+  type Labels,
+  type Line,
+  type PointStyle,
+} from './chart-spec.ts'
 import { noMarker, ownColours, seriesKept, seriesLook } from './defaults.ts'
 import { pulled, put } from './assembled.ts'
 import { solid, type Colour } from './looks.ts'
@@ -16,6 +24,7 @@ export const lineColour = (look: Element | undefined): Element | undefined =>
   colourIn(child(child(look, 'a:ln'), 'a:solidFill'))
 const byLine = (drawn: Drawn): boolean => kindRules[drawn].stroked
 export function mainColour(look: Element | undefined, marker: Element | undefined, drawn: Drawn): Element | undefined {
+  if (isStock(drawn)) return undefined
   return byLine(drawn)
     ? (lineColour(look) ?? fillColour(child(marker, 'c:spPr')))
     : drawn === 'dots'
@@ -75,7 +84,8 @@ function pointsFor(points: readonly PointStyle[], from: Drawn, to: Drawn): reado
   return points.flatMap((p): readonly PointStyle[] => {
     const look = p.parts.find((e) => e.name === 'c:spPr'),
       marker = p.parts.find((e) => e.name === 'c:marker'),
-      colour = mainColour(look, marker, from) ?? fillColour(look) ?? lineColour(look)
+      colour =
+        mainColour(look, marker, from) ?? fillColour(look) ?? lineColour(look) ?? fillColour(child(marker, 'c:spPr'))
     if (colour === undefined) return []
     const spPr = byLine(to) || to === 'dots' ? undefined : element('c:spPr', {}, [filledWith(colour)])
     const dot =
@@ -90,7 +100,7 @@ function pointsFor(points: readonly PointStyle[], from: Drawn, to: Drawn): reado
   })
 }
 type Styled = Omit<Line, 'values' | 'ownLabels'>
-const isRound = (drawn: Drawn): boolean => ownColours.has(drawn)
+const hidesColour = (drawn: Drawn): boolean => ownColours.has(drawn) || isStock(drawn)
 const plainKind = (drawn: Drawn): GroupKind | undefined =>
   groupKinds.find(
     (kind) => kind === drawn || (kind === 'column' && kindRules[drawn].series === kindRules.column.series),
@@ -98,7 +108,7 @@ const plainKind = (drawn: Drawn): GroupKind | undefined =>
 export function asItWas<S extends Styled>(s: S, drawn: Drawn): { readonly s: S; readonly drawn: Drawn } {
   const { before } = s,
     plain = seriesLook(drawn, s.number)
-  return before === undefined || !isRound(drawn) || JSON.stringify(s.look) !== JSON.stringify(plain)
+  return before === undefined || !hidesColour(drawn) || JSON.stringify(s.look) !== JSON.stringify(plain)
     ? { s, drawn }
     : {
         drawn: before.drawn,
@@ -106,13 +116,13 @@ export function asItWas<S extends Styled>(s: S, drawn: Drawn): { readonly s: S; 
       }
 }
 export function styledFor<S extends Styled>(said: S, drawn: Drawn, to: Drawn): S {
-  const { s, drawn: from } = isRound(to) ? { s: said, drawn } : asItWas(said, drawn),
-    kind = isRound(to) && !isRound(from) ? plainKind(from) : undefined
+  const { s, drawn: from } = hidesColour(to) ? { s: said, drawn } : asItWas(said, drawn),
+    kind = hidesColour(to) && !hidesColour(from) ? plainKind(from) : undefined
   return {
     ...dressedFor(s, from, to),
     before:
       kind === undefined
-        ? isRound(to)
+        ? hidesColour(to)
           ? s.before
           : undefined
         : { drawn: kind, look: s.look, marker: s.marker, smooth: s.smooth },
@@ -121,11 +131,12 @@ export function styledFor<S extends Styled>(said: S, drawn: Drawn, to: Drawn): S
 function dressedFor<S extends Styled>(s: S, from: Drawn, to: Drawn): S {
   const before = kindRules[from],
     rule = kindRules[to]
-  if (before.series === rule.series) return { ...s, labels: labelsFor(s.labels, rule) }
+  if (before.series === rule.series && isStock(from) === isStock(to)) return { ...s, labels: labelsFor(s.labels, rule) }
   const colour = mainColour(s.look, s.marker, from),
     plain = seriesLook(to, s.number)
-  const look = colour === undefined || isRound(to) || to === 'dots' ? plain : paintedWith(plain, colour, to)
-  const marker = !rule.marker ? undefined : (s.marker ?? (byLine(to) ? noMarker() : withColour(colour, s.number)))
+  const look = colour === undefined || hidesColour(to) || to === 'dots' ? plain : paintedWith(plain, colour, to)
+  const own = isStock(from) || isStock(to) ? undefined : s.marker,
+    marker = !rule.marker ? undefined : (own ?? (byLine(to) ? noMarker() : withColour(colour, s.number)))
   const kept = keptFor(s.kept, to).filter((k) => k.name !== 'c:invertIfNegative')
   return {
     ...s,

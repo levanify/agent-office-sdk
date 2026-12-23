@@ -4,7 +4,7 @@ import type { Frame, Instruction } from '../model/drawing.ts'
 import { rectangle } from '../text/draw-line.ts'
 import { valueOf } from './assembled.ts'
 import type { Chart } from './chart.ts'
-import { clustered, isRound, seriesOf } from './chart.ts'
+import { clustered, isRound, ruleOf, seriesOf } from './chart.ts'
 import type { ChartSpec, Group, Plot, Title } from './chart-spec.ts'
 import { chartTargets, type ChartTarget } from './chart-targets.ts'
 import { drawAxis, drawGrid, drawTrends, type Trended } from './draw-axes.ts'
@@ -82,6 +82,8 @@ const depths: Readonly<Record<Group['kind'], number>> = {
   line: 2,
   radar: 2,
   filled_radar: 0,
+  candlestick: 2,
+  high_low_close: 2,
 }
 const sideOf = (group: Group, { first, second }: PlotSpace): Side => (group.on === 'second' ? (second ?? first) : first)
 function drawGroups(
@@ -101,7 +103,7 @@ function drawGroups(
       drawn:
         group.kind === 'area'
           ? drawAreas(group, space, side, looks, blanks)
-          : group.kind === 'line'
+          : ruleOf(group).stroked
             ? drawLines(group, keys, space, side, looks, blanks)
             : drawBars(group, keys, space, side, looks, blanks),
     }
@@ -198,7 +200,7 @@ function drawPlot(chart: Chart, whole: Frame, area: Frame, pens: Pens): Pick<Dra
     groups = plot.kind === 'axes' ? drawGroups(plot, space, pens, blanks) : [],
     axes = [first.x, first.y, ...(second === undefined ? [] : [second.x, second.y])]
   const list = plot.kind === 'dots' ? [drawDots(plot, space, first, looks, blanks)] : groups.map((g) => g.drawn),
-    above = plot.kind === 'dots' ? list : groups.flatMap(({ group, drawn }) => (group.kind === 'line' ? [drawn] : [])),
+    above = plot.kind === 'dots' ? list : groups.flatMap(({ group, drawn }) => (ruleOf(group).stroked ? [drawn] : [])),
     under = list.filter((d) => !above.includes(d))
   return {
     targets: chartTargets(spec, [...under, ...above], frame),

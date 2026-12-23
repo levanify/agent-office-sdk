@@ -42,7 +42,7 @@ const words = (spec: ChartSpec): string => {
                     ? `100% ${drawnAs(g)}`
                     : g.stack === 'stacked' && g.kind !== 'column' && g.kind !== 'bar'
                       ? `stacked ${g.kind}`
-                      : drawnAs(g).replace('_', ' '),
+                      : drawnAs(g).replaceAll('_', ' '),
                 ),
               ),
             ].join(' and ')

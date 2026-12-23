@@ -9,7 +9,7 @@ import { addChart, addMekko, addShape } from './raw-edits.ts'
 import { CalendarFields, initialCalendar, pastedTimeline } from './timeline-input.tsx'
 
 const firstNumbersOf = (kind: ChartKind): (typeof firstNumbers)[keyof typeof firstNumbers] =>
-  kind === 'bridge' || kind === 'football_field'
+  kind === 'bridge' || kind === 'football_field' || kind === 'candlestick' || kind === 'high_low_close'
     ? firstNumbers[kind]
     : kind === 'scatter'
       ? firstNumbers.points

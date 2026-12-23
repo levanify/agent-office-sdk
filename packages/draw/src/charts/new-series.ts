@@ -1,20 +1,57 @@
 import { each, type NonEmpty } from '@office/core'
 import { element, type Element } from '@office/ooxml'
+import { valueOf } from './assembled.ts'
 import { kindRules, type Drawn } from './chart-rules.data.ts'
+import { isStock } from './chart-spec.ts'
 import type { Dots, Group, GroupKind, Labels, Line, Rows, Stack } from './chart-spec.ts'
-import { clusterSpacing, noMarker, plainLabels, seriesColour, seriesKept, seriesLook, withFormat } from './defaults.ts'
+import {
+  clusterSpacing,
+  filled,
+  noMarker,
+  plainLabels,
+  seriesColour,
+  seriesKept,
+  seriesLook,
+  quiet,
+  withFormat,
+} from './defaults.ts'
 import { asColourElement, dotMarker } from './convert-series.ts'
-import { withFill, withLine, words } from './looks.ts'
+import { withFill, withLine, words, type Colour } from './looks.ts'
 import { type NewDots, type NewSeries } from './new-data.ts'
+
+const stockParts = (withBodies: boolean): readonly Element[] => {
+  const line = { colour: quiet, width: 1 },
+    bar = (fill: Colour): readonly Element[] => [withLine(withFill(undefined, fill), line)],
+    wicks = element('c:hiLowLines', {}, [withLine(undefined, line)])
+  return !withBodies
+    ? [wicks]
+    : [
+        wicks,
+        element('c:upDownBars', {}, [
+          element('c:gapWidth', { val: 150 }),
+          element('c:upBars', {}, bar({ theme: 'light1' })),
+          element('c:downBars', {}, bar(quiet)),
+        ]),
+      ]
+}
+export const closeMarked = (series: NonEmpty<Line>): NonEmpty<Line> => {
+  const close = series.at(-1)
+  return each(series, (s) =>
+    s === close && valueOf(s.marker, 'c:symbol') === 'none' ? { ...s, marker: closeMark() } : s,
+  )
+}
+const closeMark = (): Element =>
+  element('c:marker', {}, [element('c:symbol', { val: 'dash' }), element('c:size', { val: 9 }), filled(quiet)])
 
 export const newGroup = (kind: GroupKind, stack: Stack, on: 'first' | 'second', series: NonEmpty<Line>): Group => ({
   kind,
   stack,
   on,
   varied: false,
-  series,
-  kept:
-    kind === 'line'
+  series: kind === 'high_low_close' ? closeMarked(series) : series,
+  kept: isStock(kind)
+    ? stockParts(kind === 'candlestick')
+    : kind === 'line'
       ? [element('c:marker', { val: 1 })]
       : kind === 'radar' || kind === 'filled_radar'
         ? [element('c:radarStyle', { val: kind === 'radar' ? 'marker' : 'filled' })]
