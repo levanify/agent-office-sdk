@@ -27,7 +27,7 @@ export class Leases<T extends { readonly until: number }> {
       owner,
     )
   }
-  set(key: string, owner: Owner, state: T): void {
+  readonly set = (key: string, owner: Owner, state: T): void => {
     this.#all.set(key, { owner, state })
   }
   end(key: string): void {

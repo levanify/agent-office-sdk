@@ -3,10 +3,13 @@ import { createServer, request } from 'node:http'
 import { expect, it } from 'vitest'
 import { startExampleChat } from './example-chat.ts'
 
-function asks(port: number, host: string, origin: string | undefined): Promise<{ status: number; text: string }> {
+interface Said {
+  readonly status: number
+  readonly text: string
+}
+function asks(port: number, host: string, origin: string): Promise<Said> {
   return new Promise((go, fail) => {
-    const headers = { host, ...(origin === undefined ? {} : { origin }) }
-    request({ host: '127.0.0.1', port, path: '/office-token', method: 'POST', headers }, (answer) => {
+    request({ host: '127.0.0.1', port, path: '/office-token', method: 'POST', headers: { host, origin } }, (answer) => {
       let text = ''
       answer.on('data', (part: Buffer) => (text += part.toString()))
       answer.on('end', () => {
