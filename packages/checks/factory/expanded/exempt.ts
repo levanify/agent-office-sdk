@@ -1,5 +1,8 @@
+import { join } from 'node:path'
 import { z } from 'zod'
+import { readIfThere } from '../closed/if-there.ts'
 import type { Claim } from './assess.ts'
+import { fingerprint } from './catalog.ts'
 
 const words = z.string().trim().min(1),
   digest = z.string().regex(/^[a-f0-9]{64}$/)
@@ -12,11 +15,25 @@ const list = z
       .max(27)
       .readonly(),
     files: z.array(z.strictObject({ path: words, digest, reason: words })).readonly(),
-    moved: z.array(z.strictObject({ path: words, digest, now: words, reason: words })).readonly(),
+    moved: z.array(z.strictObject({ path: words, digest, now: words, nowDigest: digest, reason: words })).readonly(),
   })
   .refine(({ files, moved }) => files.length + moved.length <= 200, 'At most 200 files may be exempt')
 export type Exempt = z.infer<typeof list>
 export const readExempt = (text: string): Exempt => list.parse(JSON.parse(text))
+
+export async function movedAway(
+  repository: string,
+  before: ReadonlyMap<string, string>,
+  moved: Exempt['moved'],
+  path: string,
+): Promise<boolean> {
+  const move = moved.find((one) => one.path === path)
+  if (move === undefined || (await readIfThere(join(repository, path))) !== undefined) return false
+  const now = await readIfThere(join(repository, move.now))
+  if (before.get(path) !== move.digest || now === undefined || fingerprint(now) !== move.nowDigest)
+    throw new Error(path + ' unproven move to ' + move.now, { cause: 'unproven move' })
+  return true
+}
 
 interface Seen {
   readonly known: ReadonlySet<string>
@@ -65,13 +82,13 @@ export function exemptions({ reasons, firstFailure, files, moved }: Exempt, seen
     else if (seen.files.get(path) !== fixed) errors.push(path + ' changed after it was exempt')
     else if (why !== undefined) paths.add(path)
   }
-  for (const { path, digest: original, now, reason } of moved) {
+  for (const { path, digest: original, now, nowDigest, reason } of moved) {
     const why = reasonOf(path, reason),
       current = seen.files.get(now)
     const claimed = seen.claims.some(({ sources }) =>
       sources.some((source) => source.path === now && source.digest === current),
     )
-    if (seen.before.get(path) !== original || seen.files.has(path) || current === undefined || !claimed)
+    if (seen.before.get(path) !== original || seen.files.has(path) || current !== nowDigest || !claimed)
       errors.push(path + ' unproven move to ' + now)
     else if (why !== undefined) paths.add(path)
   }

@@ -1129,30 +1129,35 @@
       "path": "packages/sheet/src/layout/mixing.ts",
       "digest": "29eb3e5d14e3958e0f36d95c006d8f0ea9d82e3cfb8be4e5c8fcdbf78db73ff8",
       "now": "packages/sheet/src/calculator/mixing.ts",
+      "nowDigest": "28f0eefebc6eeacf19433944af0a30daf9a9dec4532d74c1d9f2284209a6ba27",
       "reason": "moved"
     },
     {
       "path": "packages/sheet/src/layout/plain-answer.ts",
       "digest": "c02bff850e7f800958f08f45979657dc87e707c8870e58b34ce8e351f35e293c",
       "now": "packages/sheet/src/calculator/plain-answer.ts",
+      "nowDigest": "080d6ce96fd9b8c39a77740c849280bb63d9d30e3c1f53541e6213ebe0d2fcd1",
       "reason": "moved"
     },
     {
       "path": "packages/sheet/src/layout/rule-tests.ts",
       "digest": "0b34ce922815113d681d5df334ea558054a06fd9113d7b4871d60b923ba654ca",
       "now": "packages/sheet/src/calculator/rule-tests.ts",
+      "nowDigest": "3e4c62801447ad812bf514f8a58716781afe7891907f44a749a0ad4dab09438d",
       "reason": "moved"
     },
     {
       "path": "packages/sheet/src/layout/rule-values.ts",
       "digest": "312cf036a29e97f25eea90c2f9e4eb0e9e11a092b551e26178d59ac59674f5f2",
       "now": "packages/sheet/src/calculator/rule-values.ts",
+      "nowDigest": "01d76c52f4c7119fbfdccb5f33eddbd8828aa9eff94c8180c8b790db7f7457e2",
       "reason": "moved"
     },
     {
       "path": "packages/sheet/src/layout/table-looks.ts",
       "digest": "8cc92a21767b0c8ffa7ce5b322ab956005840a5b8b23ca6025c6cd46dd6a762a",
       "now": "packages/sheet/src/calculator/table-looks.ts",
+      "nowDigest": "23c64cc5f0df6c6daef7f8e4d629eba414d239cdc14109373c6fe5a73794b003",
       "reason": "moved"
     }
   ]

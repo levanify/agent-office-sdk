@@ -11,7 +11,7 @@ import { unknownNumbers, type Ran } from '../release/standing.ts'
 import { assess, record, referencesIn } from './assess.ts'
 import { fingerprint, original, scopeAt } from './catalog.ts'
 import { editCase, formulaDrift } from './commands.ts'
-import { exemptions, readExempt } from './exempt.ts'
+import { exemptions, movedAway, readExempt, type Exempt } from './exempt.ts'
 import { fixturesOf } from './fixtures.ts'
 import { ownership } from './owners.ts'
 import {
@@ -51,8 +51,13 @@ const history = z.array(
 )
 const hashes = z.record(z.string(), z.string().regex(/^[a-f0-9]{64}$/))
 const exclude = (name: string): boolean => /(^|\/)(node_modules|dist|dist-chat|\.vite)(\/|$)/.test(name)
+export const baselineAt = async (repository: string): Promise<ReadonlyMap<string, string>> =>
+  new Map(Object.entries(hashes.parse(JSON.parse(await original(repository, 'source-baseline.json')))))
 export async function snapshot(repository: string) {
-  const before = new Map(Object.entries(hashes.parse(JSON.parse(await original(repository, 'source-baseline.json')))))
+  const { moved } = readExempt(await original(repository, 'exempt-from-proof.json'))
+  return filesAgainst(repository, await baselineAt(repository), moved)
+}
+export async function filesAgainst(repository: string, before: ReadonlyMap<string, string>, moved: Exempt['moved']) {
   const paths = globSync(
     [
       '{packages,app,plugin,packaging}/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,css,html,sql,json,xml}',
@@ -64,6 +69,7 @@ export async function snapshot(repository: string) {
   for (const path of new Set([...before.keys(), ...paths])) {
     if (!product.test(path) && !reviewSource(path) && !path.startsWith('packages/checks/src/')) continue
     if (path.endsWith('.d.ts') && !paths.includes(path)) continue
+    if (await movedAway(repository, before, moved, path)) continue
     const content = await readFile(join(repository, path), 'utf8')
     files.set(path, fingerprint(content))
   }

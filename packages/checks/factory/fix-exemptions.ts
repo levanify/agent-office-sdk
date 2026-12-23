@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { record } from './expanded/assess.ts'
 import { fingerprint, scopeAt } from './expanded/catalog.ts'
 import { exemptions, readExempt, refreshed } from './expanded/exempt.ts'
-import { snapshot } from './expanded/verify.ts'
+import { baselineAt, filesAgainst } from './expanded/verify.ts'
 
 const repository = fileURLToPath(new URL('../../../', import.meta.url)),
   write = process.argv.includes('--write'),
@@ -18,10 +18,19 @@ const open = execFileSync('git', ['status', '--porcelain'], { cwd: repository, e
 if (write && open !== '') throw new Error('Commit everything first. The list is fixed for one exact commit')
 
 const text = await readFile(path, 'utf8'),
-  before = readExempt(text),
+  listed = readExempt(text),
+  before = {
+    ...listed,
+    moved: await Promise.all(
+      listed.moved.map(async (one) => ({
+        ...one,
+        nowDigest: fingerprint(await readFile(join(repository, one.now), 'utf8')),
+      })),
+    ),
+  },
   claims = z.array(record).parse(JSON.parse(await readFile(join(repository, 'docs/coverage/claims.json'), 'utf8'))),
   seen = {
-    ...(await snapshot(repository)),
+    ...(await filesAgainst(repository, await baselineAt(repository), before.moved)),
     claims,
     known: new Set((await scopeAt(repository)).map(({ id }) => id)),
   }
