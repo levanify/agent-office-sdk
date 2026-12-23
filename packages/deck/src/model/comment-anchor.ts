@@ -1,6 +1,10 @@
 import { UserText } from '@office/core'
-import { addressOf, anchorFor, placeAt } from './address.ts'
+import { addressOf, anchorFor, anchorOf, placeAt } from './address.ts'
+import { ownerOf } from './cell-owner.ts'
+import { cellPlace } from './cells.ts'
 import { bodyIn } from './shape-body.ts'
+import { isCovered } from './table-cells.ts'
+import { tableIn } from './table-ids.ts'
 import { bodyText } from './text-body.ts'
 
 export interface Quote {
@@ -36,13 +40,27 @@ function readAnchor(anchor: string) {
     ? undefined
     : { holder, number: Number(number), words: decodeURIComponent(words) }
 }
+export function commentHome(deck: Within, anchor: string): UserText {
+  const holder = holderOf(anchor),
+    { slide, shape, cell } = placeAt(deck, holder) ?? {},
+    table = tableIn(shape?.shown)
+  if (slide === undefined || shape === undefined || cell === undefined || table === undefined)
+    return UserText.parse(anchor)
+  const owner = isCovered(cellPlace(table, cell)?.element) ? ownerOf(table, cell) : undefined
+  return UserText.parse(
+    owner === undefined
+      ? anchor
+      : `${anchorOf({ slide, shape, cell: owner })}${anchor.slice(anchorOf({ slide, shape, cell }).length)}`,
+  )
+}
 export function quoteAt(deck: Within, anchor: string): Quote | undefined {
-  const read = readAnchor(anchor)
+  const read = readAnchor(commentHome(deck, anchor))
   return read === undefined ? undefined : quoteIn(deck, read.holder, read.words, read.number)
 }
 export function commentAddress(deck: Within, anchor: string): string | undefined {
-  const read = readAnchor(anchor)
-  if (read === undefined) return addressOf(deck, anchor)
+  const home = commentHome(deck, anchor),
+    read = readAnchor(home)
+  if (read === undefined) return addressOf(deck, home)
   const holder = addressOf(deck, read.holder)
   if (holder === undefined || quoteAt(deck, anchor) === undefined) return holder
   return `${holder} "${read.words}"${read.number === 1 ? '' : ` ${read.number}`}`
