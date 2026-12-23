@@ -1,77 +1,11 @@
-import type { Page } from 'playwright-core'
 import { expect, it } from 'vitest'
 import { cellsIn, given, sent } from '../server/changed-in-office.ts'
-import { overHttp } from '../server/over-http.ts'
-import { overMcp } from '../server/over-mcp.ts'
-import { agentOf, idIn, joins } from '../server/test-office.ts'
+import { idIn, joins } from '../server/test-office.ts'
 import { saved, until } from './hands.ts'
-import { Site } from './site.ts'
+import { marginReport, openReport } from './report-form.ts'
 
-async function setup() {
-  const site = await Site.open()
-  try {
-    const acme = await site.found(),
-      { boss } = acme,
-      agent = await agentOf(boss),
-      http = overHttp(agent, site.address).caller,
-      mcp = overMcp(agent, site.address),
-      id = idIn(await http.do('create', { type: 'spreadsheet', title: 'Margin', in: acme.shared }))
-    await http.edit(id, [
-      {
-        edit: 'setCells',
-        at: 'Sheet1!A1',
-        values: [
-          [1200, 800],
-          ['North', '=2+3'],
-        ],
-      },
-      { edit: 'addSheet', name: 'Report' },
-      {
-        edit: 'setCells',
-        at: 'Report!A1',
-        values: [['=Sheet1!A1-Sheet1!B1', '=A1/Sheet1!A1', '=Sheet1!A2&" region"']],
-      },
-      { edit: 'setStyle', range: 'Report!B1', numberFormat: '0%' },
-      { edit: 'setName', name: 'Revenue', means: 'Sheet1!A1' },
-      { edit: 'setName', name: 'Cost', means: 'Sheet1!B1' },
-      { edit: 'setName', name: 'Region', means: 'Sheet1!A2' },
-      { edit: 'setName', name: 'Margin', means: 'Report!A1' },
-      { edit: 'setName', name: 'Share', means: 'Report!B1' },
-      { edit: 'setName', name: 'Heading', means: 'Report!C1' },
-      { edit: 'setName', name: 'Block', means: 'Sheet1!A1:B2' },
-      {
-        edit: 'setInputRule',
-        range: 'Sheet1!A1',
-        rule: { allow: 'number', is: 'greaterThanOrEqual', value: 0 },
-        whenWrong: { do: 'stop', text: 'Revenue is never negative' },
-      },
-    ])
-    return { site, acme, boss, id, http, mcp }
-  } catch (error) {
-    await site.close()
-    throw error
-  }
-}
-async function openReport(page: Page) {
-  await page.getByRole('grid').waitFor()
-  await saved(page)
-  await page.getByRole('button', { name: 'Formulas', exact: true }).click({ timeout: 8000 })
-  await page.getByRole('menuitem', { name: /^Run a report/ }).click({ timeout: 8000 })
-  const dialog = page.getByRole('dialog', { name: 'Run a report' })
-  await dialog.waitFor({ timeout: 8000 })
-  return {
-    dialog,
-    check: dialog.getByRole('button', { name: 'Check results' }),
-    run: dialog.getByRole('button', { name: 'Run report' }),
-    results: () =>
-      dialog
-        .getByRole('table', { name: 'Report results' })
-        .getByRole('row')
-        .evaluateAll((rows) => rows.slice(1).map((row) => [...row.children].map((cell) => cell.textContent))),
-  }
-}
 it('T12 checks a report from named cells without a change, then runs it once with one undo and redo [cap:SH-83]', async () => {
-  const { site, acme, boss, id, http, mcp } = await setup()
+  const { site, acme, boss, id, http, mcp } = await marginReport()
   try {
     const { page, problems } = await site.as(boss, '/files/' + id)
     const { dialog, check, run, results } = await openReport(page)
@@ -134,7 +68,7 @@ it('T12 checks a report from named cells without a change, then runs it once wit
   }
 }, 120_000)
 it('T12 runs the same report on a downloaded and uploaded copy, stops a refused input and explains missing names [cap:SH-83]', async () => {
-  const { site, acme, boss, id, http, mcp } = await setup()
+  const { site, acme, boss, id, http, mcp } = await marginReport()
   try {
     const bytes = await given(boss, id),
       copy = idIn(
