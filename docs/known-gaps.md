@@ -224,6 +224,7 @@ What stays open:
 - When a connector in a deck is attached in a way that is not possible, `setPosition` answers with the refusal `invalid`. The published list of its refusals does not name `invalid` yet, so an agent that knows only the list does not expect it. Nothing is changed in the deck.
 - After a document, workbook or deck is renamed, a full copy still has the title property that the uploaded file had. Word, Excel and PowerPoint show it under the properties of the file. Clean copies have the current title.
 - Each letter of a mail merge has the current title of its template in its properties. Give the template a title that the people who get the letters may read.
+- When a row or column is inserted between a closed group and its button, and the workbook is then downloaded as XLSX and uploaded again, the closed rows or columns count as hidden by hand. "Unhide" shows them, the button of the group does not. Nothing in them is lost. Files on the server keep the group.
 
 ## Typing that meets another change
 
