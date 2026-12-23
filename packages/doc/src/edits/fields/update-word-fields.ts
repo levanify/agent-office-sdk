@@ -40,7 +40,7 @@ export const updateWordFields = defineEdit<DocReader, Doc>()({
     return undefined
   },
   name: 'updateWordFields',
-  says: 'Refresh selected body fields. Use at for one paragraph and requireAll to stop on unsupported or locked fields. Use insertDate with at alone to append a date.',
+  says: 'Refresh body fields, or those of one paragraph with at. requireAll stops on unsupported or locked fields. insertDate with at alone appends a date.',
   input: z.strictObject({
     at: At.optional(),
     instructions: z.array(z.enum(instructions)).min(1).max(instructions.length).optional(),

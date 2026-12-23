@@ -12,7 +12,7 @@ import { asSteps } from '../undo/put-back.ts'
 export const moveBlocks = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'moveBlocks',
-  says: 'Moves paragraphs and tables to another place. They keep the order that they have in the document',
+  says: 'Moves paragraphs and tables to another place, in their document order',
   input: z.strictObject({ blocks: z.array(At).min(1).max(5_000), where: Where }),
   resolve: (doc, input, context) => {
     const blocks = blocksAt(doc, input.blocks),

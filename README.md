@@ -8,6 +8,12 @@ Agent Office SDK is a TypeScript toolkit for adding spreadsheets, slide decks an
 > [!IMPORTANT]
 > **Developer preview.** Use sample files and keep originals. Customer distribution is on hold while Office compatibility, formula accuracy and performance checks remain open. See [current limitations](docs/status.md) and [release criteria](RELEASING.md).
 
+## What is in version 1
+
+Version 1 is **spreadsheets, documents and slide decks**. Exporting one of them to PDF is part of it and is not a preview.
+
+**Boards**, **Contact tables** and **PDF editing** are included as previews. Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet. See the [known limits of each](docs/release-1.md#preview).
+
 ## Run the app locally
 
 Install Bun 1.5.0 and Docker with Compose v2. Start Docker first. The editor works without a model API key.

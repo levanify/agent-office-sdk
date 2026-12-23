@@ -2,7 +2,7 @@ import { useState, type DragEvent, type KeyboardEvent, type MouseEvent, type Rea
 import { Menu, type MenuItem } from '@office/draw/editor'
 import type { Entry } from '../connection/library.ts'
 import { KindIcon } from '../controls/kind-icon.tsx'
-import { kindNames } from '../controls/kind-names.ts'
+import { kindInWords, PreviewTag } from '../controls/preview.tsx'
 import type { Moments } from '../hooks/moment.ts'
 import { LastChanged } from './last-changed.tsx'
 
@@ -65,7 +65,7 @@ export function EntryRow({
         type="button"
         className="ao-row-name"
         data-row={entry.id}
-        aria-description={kindNames[entry.kind]}
+        aria-description={kindInWords(entry.kind)}
         onClick={click}
         onKeyDown={onKey}
         onPointerEnter={onNear}
@@ -73,6 +73,7 @@ export function EntryRow({
       >
         <KindIcon kind={entry.kind} />
         <span>{entry.title}</span>
+        <PreviewTag kind={entry.kind} unheard />
       </button>
       <LastChanged entry={entry} moments={moments} />
       <Menu says={`More for ${entry.title}`} icon="more" items={isNear ? items : []} />

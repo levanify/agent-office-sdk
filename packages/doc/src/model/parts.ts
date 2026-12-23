@@ -23,6 +23,7 @@ export const relationTypes = {
   hyperlink: `${office}/hyperlink`,
   comments: `${office}/comments`,
   customXml: `${office}/customXml`,
+  core: 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties',
   fontTable: `${office}/fontTable`,
   document: `${office}/officeDocument`,
   core: 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties',

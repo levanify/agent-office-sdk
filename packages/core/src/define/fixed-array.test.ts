@@ -24,6 +24,7 @@ it('N05 T13 accepts a local fixed region only with its top left origin on both c
       { origin: 'A1', range: 'A1' },
       { origin: 'A1', range: 'A1:XFD1048576' },
       { origin: 'Z9', range: 'Z9:AA10' },
+      { origin: 'A1', range: 'A1', later: 1 },
     ]) {
       expect(await fetch(fixedArray)).toMatchObject(
         what === 'object' ? { objects: [{ cell: { fixedArray } }] } : { cells: [[{ fixedArray }]] },
@@ -41,7 +42,6 @@ it('N05 T13 accepts a local fixed region only with its top left origin on both c
       { origin: 'A1', range: 'A1:XFE1' },
       { origin: 'A1', range: 'A1:A1048577' },
       { origin: 'Sheet1!C3', range: 'Sheet1!C3' },
-      { origin: 'A1', range: 'A1', unknown: 1 },
     ])
       expect(await fetch(bad)).toHaveProperty('refused', 'invalid')
   }

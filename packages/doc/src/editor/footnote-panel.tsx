@@ -20,10 +20,10 @@ export function FootnotePanel({
   view,
   section,
   all,
-  kind = 'footnote',
+  kind,
   off,
 }: Open & {
-  readonly kind?: NoteKind
+  readonly kind: NoteKind
   readonly section: number
   readonly all: boolean
   readonly off: boolean

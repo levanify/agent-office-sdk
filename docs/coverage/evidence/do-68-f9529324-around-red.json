@@ -1,0 +1,11 @@
+{
+  "id": "DO-68",
+  "kind": "red",
+  "build": "f9529324cb9af49e90c0aaa27f4451515589fb11",
+  "run": "bun test --isolate --parallel=1 --timeout=180000 --reporter=junit --reporter-outfile=.local/v1doc/p68.xml ./packages/checks/src/documents/old-word-import.test.ts",
+  "fixture": "packages/checks/src/documents/old-word-import.test.ts",
+  "expected": "Words above the page",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"|Group report|Words above the page\"\nReceived: \"\"\n\n      at packages/checks/src/documents/old-word-import.test.ts:54:51",
+  "file": "packages/checks/src/documents/old-word-import.test.ts",
+  "title": "F01 F04 keeps the header, note, comment, tracked words, bookmark, picture and text box of a Word 97 document [cap:DO-68]"
+}

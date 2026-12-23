@@ -1,5 +1,6 @@
 import { isRefusal, refuse, type actions, type Refusal } from '@office/core'
 import { z } from 'zod'
+import { Leases } from '../access/leases.ts'
 import type { Work } from '../artifacts/keeper.ts'
 import { freshKey } from '../store/together/transaction.ts'
 import { answered, type Answer, type Call } from './handler.ts'
@@ -55,7 +56,7 @@ function advance(
 }
 const heading = z.object({ id: z.string(), depth: z.number(), parent: z.string().optional() })
 export function foldSessions() {
-  const sessions = new Map<string, State>()
+  const sessions = new Leases<State>()
   return (work: Work, call: Call, id: string, command: Command): Answer | Refusal => {
     const file = work.file(id, 'main', 'save')
     if (isRefusal(file)) return file
@@ -63,12 +64,11 @@ export function foldSessions() {
     const { organisation_id, person_id, session_id } = call.who
     const key = JSON.stringify([organisation_id, person_id, session_id, id])
     const now = Date.now()
-    for (const [k, state] of sessions) if (state.until <= now) sessions.delete(k)
-    const prior = sessions.get(key),
+    const prior = sessions.at(key, now),
       revision = file.row.revision
     if (command.step !== 'start' && command.session !== prior?.session) return unavailable()
     if (command.step !== 'inspect' && command.revision !== revision) return stale()
-    if (command.step === 'start' && prior === undefined && sessions.size >= 500)
+    if (command.step === 'start' && prior === undefined && !sessions.hasRoomFor(call.who))
       return refuse('again', 'Close an outline session or wait for one to expire')
     if (file.role !== 'editor' && file.role !== 'owner') return unavailable()
     const outline = file.held.file.read({ what: 'outline', role: file.role, place: undefined, after: undefined, limit })
@@ -103,8 +103,8 @@ export function foldSessions() {
     }
     const closing = command.step === 'close'
     work.later(() => {
-      if (closing) sessions.delete(key)
-      else sessions.set(key, next)
+      if (closing) sessions.end(key)
+      else sessions.set(key, call.who, next)
     })
     return answered(
       {

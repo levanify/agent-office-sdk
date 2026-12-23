@@ -78,11 +78,16 @@ function related(
     }),
   )
 }
-export function kept(making: Making, library: string, blocks: readonly Element[]): readonly Element[] | Invalid {
+export function kept(
+  making: Making,
+  library: string,
+  blocks: readonly Element[],
+  what = 'A fragment',
+): readonly Element[] | Invalid {
   const all = blocks.flatMap((b) => [...everyElement(b)])
   for (const e of all) {
     const held = heldBy(e)
-    if (held !== undefined) return refuse('invalid', `A fragment cannot hold ${held}. Choose other blocks`)
+    if (held !== undefined) return refuse('invalid', `${what} cannot hold ${held}. Choose other blocks`)
   }
   const idsOf = (name: string) => new Set(all.flatMap((e) => (e.name === name ? (e.attributes['w:id'] ?? []) : []))),
     starts = idsOf('w:bookmarkStart'),

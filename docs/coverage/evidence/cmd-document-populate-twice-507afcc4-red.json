@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-POPULATE",
+  "kind": "red",
+  "build": "507afcc4f44ea10bda80aefdf1a0aaef1cf94bf0",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Populate typed slots, a repeated section and repeated table rows twice with the same values.",
+  "expected": "A document has no edit called popu",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"A document has no edit called populate\"\n",
+  "file": "packages/checks/src/documents/document-templates.test.ts",
+  "title": "W01 fills typed slots twice without repeating sections and keeps their look [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+}

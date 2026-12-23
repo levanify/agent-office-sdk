@@ -1,0 +1,11 @@
+{
+  "id": "SL-61",
+  "kind": "red",
+  "build": "cc3288b1979cff0864fdd4eefab67467b8bf41fb",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/v1decks/r61.xml ./packages/checks/src/decks/printed-masters.test.ts",
+  "fixture": "Speaker notes with bold words, a list, a colour and a size, printed as notes pages.",
+  "expected": "Expected to contain: \"•\"",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"•\"\nReceived: \"Slide 1|Say it slowly|Then pause\"\n",
+  "file": "packages/checks/src/decks/printed-masters.test.ts",
+  "title": "R01 prints speaker notes with their bold words, lists, colours and sizes [cap:SL-61]"
+}

@@ -11,7 +11,6 @@ export const doubtOf = ({ place, state, lastKnown, formulaRemoved, confirmable }
 
 export interface Inspection {
   readonly scope: string
-  readonly expires: number
   readonly warnings: readonly Doubt[]
   readonly body: Readonly<Record<string, unknown>>
 }

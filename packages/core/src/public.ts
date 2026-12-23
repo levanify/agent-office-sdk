@@ -1,3 +1,12 @@
+export {
+  isPreview,
+  previewKinds,
+  previewMeaning,
+  previewOf,
+  previewsIn,
+  type PreviewKind,
+  type PreviewWords,
+} from './define/preview.ts'
 export { subjectLevels, sortLanguage } from './define/subject-index.ts'
 export { publication, type Publication, type PublicationEntry } from './define/publication.ts'
 export type { RecordSchedule, ScheduleWindow } from './define/record-schedule.ts'
@@ -33,7 +42,7 @@ import { merge } from './actions/merge.ts'
 import { open } from './actions/open.ts'
 import { restore } from './actions/restore.ts'
 import { search } from './actions/search.ts'
-export { deckSession, pdfSession, sessionFor } from './actions/session.ts'
+export { deckSession, mostPeopleListed, pdfSession, sessionFor } from './actions/session.ts'
 import { session } from './actions/session.ts'
 import { share } from './actions/share.ts'
 import { undo } from './actions/undo.ts'

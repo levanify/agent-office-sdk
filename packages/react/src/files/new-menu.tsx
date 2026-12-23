@@ -7,6 +7,7 @@ import { icons } from '../controls/kind-icon.tsx'
 import { kindNames } from '../controls/kind-names.ts'
 import { acceptedEndings, editorKinds, type EditorKind } from '../connection/library.ts'
 import { AskName } from '../controls/ask-name.tsx'
+import { previewInWords, previewTag } from '../controls/preview.tsx'
 import { filesChosen } from '../hooks/page.ts'
 import { useConnection, useOffice } from '../hooks/use-office.ts'
 
@@ -47,7 +48,12 @@ export function NewMenu({
         look="main"
         off={off}
         items={[
-          ...available.map((kind) => ({ says: kindNames[kind], icon: icons[kind], onPress: start(kind) })),
+          ...available.map((kind) => ({
+            says: kindNames[kind],
+            icon: icons[kind],
+            tag: previewTag(kind),
+            onPress: start(kind),
+          })),
           { says: 'Folder', icon: 'folder', lineAbove: true, onPress: start('folder') },
           {
             says: 'Upload files',
@@ -77,6 +83,7 @@ export function NewMenu({
           label="Name"
           initialName={making === 'folder' ? 'New folder' : `Untitled ${making}`}
           go="Create"
+          about={previewInWords(making)}
           most={making === 'folder' ? 100 : 255}
           onName={(name) => make(making, name)}
           onLeave={() => {
