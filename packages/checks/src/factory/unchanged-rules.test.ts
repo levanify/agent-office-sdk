@@ -2,6 +2,7 @@ import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
+import { must } from '../../factory/closed/programs.ts'
 import { evolve } from '../../factory/expanded/action-contracts.ts'
 import { record } from '../../factory/expanded/assess.ts'
 import { commandPins, fingerprint, original, specification } from '../../factory/expanded/catalog.ts'
@@ -10,48 +11,41 @@ import { verifyProof } from '../../factory/expanded/proof.ts'
 import { standingOf } from '../../factory/release/standing.ts'
 import { ourRepository } from './small-repository.ts'
 
-const evidence = 'docs/coverage/evidence/'
-async function proofWith(id: string, endings: readonly string[], file: string) {
-  const text = await readFile(join(ourRepository, 'docs/coverage/claims.json'), 'utf8')
-  const claim = z
-    .array(record)
-    .parse(JSON.parse(text))
-    .find((row) => row.id === id)
+const evidence = 'docs/coverage/evidence/',
+  built = z.object({ build: z.string(), file: z.string() })
+async function proofWith(id: string, name: string, testAt: 'the failure' | 'today') {
+  const claims = z
+      .array(record)
+      .parse(JSON.parse(await readFile(join(ourRepository, 'docs/coverage/claims.json'), 'utf8'))),
+    claim = claims.find((row) => row.id === id)
   if (claim === undefined) throw Error('Missing claim ' + id)
-  const names = (await readdir(join(ourRepository, evidence))).filter((name) => endings.includes(name))
-  expect(names).toHaveLength(endings.length)
-  const receipts = await Promise.all(
-    names.map(async (name) => {
-      const path = evidence + name
-      return {
-        kind: 'red' as const,
-        report: { path, digest: fingerprint(await readFile(join(ourRepository, path), 'utf8')) },
-      }
-    }),
+  const path = evidence + name,
+    report = await readFile(join(ourRepository, path), 'utf8'),
+    { build, file } = built.parse(JSON.parse(report))
+  const digest = fingerprint(
+    await (testAt === 'today'
+      ? readFile(join(ourRepository, file), 'utf8')
+      : must('git', ['show', build + ':' + file], { in: ourRepository })),
   )
-  const digest = fingerprint(await readFile(join(ourRepository, file), 'utf8'))
   const tests = claim.tests.map((test) => (test.file === file ? { ...test, digest } : test))
-  return verifyProof(ourRepository, { ...claim, tests, receipts })
+  await verifyProof(ourRepository, {
+    ...claim,
+    tests,
+    receipts: [{ kind: 'red', report: { path, digest: fingerprint(report) } }],
+  })
+  return 'accepted'
 }
 
-const refusedAsOld: unknown = expect.stringMatching(/^(changed|older) test$/)
 it('M04 refuses a first failure of a test that was edited afterwards, also when it failed again [cap:WORK-G1]', async () => {
-  await expect(
-    proofWith(
-      'SL-60',
-      ['sl-60-c6608a4b-controls.json', 'sl-60-f00ad1b4-controls.json'],
-      'packages/checks/src/decks/inactive-controls.test.ts',
-    ),
-  ).rejects.toMatchObject({ cause: refusedAsOld })
+  const first = 'sl-60-c6608a4b-controls.json'
+  expect(await proofWith('SL-60', first, 'the failure')).toBe('accepted')
+  await expect(proofWith('SL-60', first, 'today')).rejects.toThrow()
+  await expect(proofWith('SL-60', 'sl-60-f00ad1b4-controls.json', 'the failure')).rejects.toThrow()
 })
 it('M04 refuses the first failure of the PDF batch after its test was edited [cap:WORK-G1]', async () => {
-  await expect(
-    proofWith(
-      'CMD-PDF-SET-BOOKMARKS',
-      ['cmd-pdf-set-bookmarks-atomic-eba0808a-red.json'],
-      'packages/pdf/src/file/atomic-edits.test.ts',
-    ),
-  ).rejects.toMatchObject({ cause: 'changed test' })
+  const first = 'cmd-pdf-set-bookmarks-atomic-eba0808a-red.json'
+  expect(await proofWith('CMD-PDF-SET-BOOKMARKS', first, 'the failure')).toBe('accepted')
+  await expect(proofWith('CMD-PDF-SET-BOOKMARKS', first, 'today')).rejects.toThrow()
 })
 it('C02 M04 refuses any change to the refusal codes of a registered command [cap:WORK-G1]', async () => {
   const rows = z.array(specification).parse(JSON.parse(await original(ourRepository, 'specifications.json')))

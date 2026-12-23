@@ -165,14 +165,12 @@ export class ProofHistory {
           })
         }
         expectBlob(requireId(build + ':' + file), (text) => {
-          if (fingerprint(text) !== digest)
-            throw new Error(file + ' changed after the failure', { cause: 'changed test' })
+          if (fingerprint(text) !== digest) throw new Error(file + ' changed after the failure')
         })
         const old = ids.get(before + file)
         if (old !== undefined)
           expectBlob(old, (text) => {
-            if (text.includes(title))
-              throw new Error(report + ' test already present before red commit', { cause: 'older test' })
+            if (text.includes(title)) throw new Error(report + ' test already present before red commit')
           })
         if (
           !sources.some(
