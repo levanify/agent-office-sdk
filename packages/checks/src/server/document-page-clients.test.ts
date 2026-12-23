@@ -90,6 +90,22 @@ const journeys: readonly Journey[] = [
     invalid: [{ edit: 'setHeaderFooter', section: 'section 2', kind: 'margin', content: [{ paragraph: 'x' }] }],
   },
   {
+    id: 'DO-21',
+    named: 'link',
+    beside,
+    relies,
+    given: [
+      ...report,
+      { edit: 'setHeaderFooter', section: 'section 1', kind: 'header', content: [{ paragraph: 'Usual' }] },
+      { edit: 'setHeaderFooter', section: 'section 2', kind: 'header', content: [{ paragraph: 'Annex only' }] },
+    ],
+    look: look('runningHeads'),
+    before: [{ runningHeads: [usual] }, { runningHeads: [{ ...usual, text: 'Annex only' }] }],
+    edits: [{ edit: 'setHeaderFooter', section: 'section 2', kind: 'header', content: 'previous' }],
+    after: [{ runningHeads: [usual] }, { runningHeads: [{ ...usual, inherited: true }] }],
+    invalid: [{ edit: 'setHeaderFooter', section: 'section 1', kind: 'header', content: 'previous' }],
+  },
+  {
     id: 'DO-24',
     beside,
     relies,

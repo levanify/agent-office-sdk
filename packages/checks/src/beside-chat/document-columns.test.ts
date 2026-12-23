@@ -19,7 +19,7 @@ it('W01 W04 places tab stops and gives one section columns of different widths f
   const site = await Site.open()
   try {
     const { boss } = await site.found()
-    const id = idIn(await boss.do('create', { type: 'document', title: 'Layout' }))
+    const id = idIn(await boss.do('create', { type: 'document', title: 'Side by side' }))
     await boss.edit(id, [
       { edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Cover' }, { paragraph: 'Annex\t12' }] },
       { edit: 'setSection', section: 'all', paper: { width: 594, height: 842 }, margins: { left: 72, right: 72 } },

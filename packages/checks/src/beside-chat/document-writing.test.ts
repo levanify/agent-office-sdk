@@ -88,7 +88,7 @@ it('W01 W02 aligns, indents and spaces one paragraph and restyles every heading 
   const site = await Site.open()
   try {
     const { boss } = await site.found()
-    const id = idIn(await boss.do('create', { type: 'document', title: 'Layout' }))
+    const id = idIn(await boss.do('create', { type: 'document', title: 'Proposal' }))
     const headings = ['Scope', 'Method'].map((paragraph) => ({ paragraph, named: 'Heading 1' }))
     await boss.edit(id, [
       { edit: 'insertBlocks', where: 'end', blocks: [...headings, { paragraph: 'Body' }] },

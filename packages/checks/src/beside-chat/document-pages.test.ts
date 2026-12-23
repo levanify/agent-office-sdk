@@ -69,6 +69,12 @@ it('W04 W05 starts an annex section, turns it, sets its margin, opening header a
     const opening = { kind: 'header', pages: 'first', text: 'Page 1 of 1' }
     await until(async () => (await setup(2)).runningHeads.filter((h) => h.pages === 'first'), [opening])
     expect((await setup(1)).runningHeads).toEqual([])
+    const header = page.getByRole('region', { name: 'Header', exact: true })
+    await header.getByRole('button', { name: 'Same as the section before' }).click()
+    await until(async () => (await setup(2)).runningHeads, [])
+    expect(await header.getByRole('button', { name: 'Same as the section before' }).count()).toBe(0)
+    await page.getByRole('toolbar', { name: 'Editing' }).getByRole('button', { name: /^Undo/ }).click()
+    await until(async () => (await setup(2)).runningHeads.filter((h) => h.pages === 'first'), [opening])
     await page.getByRole('combobox', { name: 'Numbers look like' }).selectOption('i')
     await page.getByRole('checkbox', { name: 'Begin again in this section' }).check()
     const first = page.getByRole('textbox', { name: 'First number' })
