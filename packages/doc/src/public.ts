@@ -1,3 +1,5 @@
+import { authorizeForms, formRestrictions } from './model/word-forms.ts'
+import { form } from './edits/fields/form.ts'
 import { control } from './edits/fields/control.ts'
 import { equation } from './edits/text/equation.ts'
 import { diagram } from './edits/pictures/diagram.ts'
@@ -111,6 +113,7 @@ const registered = () => [
   endnote,
   bookmark,
   control,
+  form,
   setFootnote,
   addCaption,
   addReference,
@@ -136,6 +139,8 @@ export const doc = defineType<DocReader, Doc>()({
   name: 'document',
   inverses: [putBack, putMarginBack, ...chartInverses()],
   edits: registered(),
+  authorize: authorizeForms,
+  restrictions: formRestrictions,
   empty: (title) => saveSnapshot(emptyDocument(title)),
   open: openSnapshot,
   save: saveSnapshot,

@@ -1,3 +1,4 @@
+import { respond, restrictedForm } from '../../model/word-forms.ts'
 import { defineEdit, isRefusal, refuse } from '@office/core'
 import { z } from 'zod'
 import type { Doc, DocReader } from '../../model/doc.ts'
@@ -22,9 +23,15 @@ export const control = defineEdit<DocReader, Doc>()({
     if (isRefusal(at)) return at
     if (at.spot.drawing !== undefined || doc.blockAt(at.id) === undefined || doc.storyOf(at.id)?.path !== doc.main)
       return refuse('invalid', 'Select a paragraph in the main text')
+    const making = new Making(doc, context)
+    const form = restrictedForm(doc)
+    if (form) {
+      if (args.options !== undefined || args.status !== undefined || args.selected === null)
+        return refuse('not_allowed', 'Choose a listed value without changing the form')
+      return respond(making, form, at.id, args.selected)
+    }
     const changed = withChoice(at.element, 'choice' + at.id, args)
     if (isRefusal(changed)) return changed
-    const making = new Making(doc, context)
     making.change(at.id, () => changed)
     return making.steps([])
   },

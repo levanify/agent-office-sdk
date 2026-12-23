@@ -1,3 +1,4 @@
+import { restrictedForm } from '../model/word-forms.ts'
 import { structuredEquation } from '../model/equations.ts'
 import { hasForeignHierarchy } from '../model/word-hierarchy.ts'
 import { hasUnsupportedBoxes } from '../model/word-drawing.ts'
@@ -154,8 +155,14 @@ function notesFor(pack: OfficePackage, doc: Doc, isStrict: boolean): readonly st
   if (names.has('dgm:relIds') && hasForeignHierarchy(doc))
     notes.push('This file has SmartArt. It is kept, and not drawn exactly')
   const protection = settingsOf(doc, 'w:documentProtection')
-  if (protection !== undefined && isOn(protection.attributes['w:enforcement'] ?? '0'))
-    notes.push('This file asks Word to limit editing. The setting is kept, and it does not stop edits here')
+  if (
+    protection !== undefined &&
+    isOn(protection.attributes['w:enforcement'] ?? '0') &&
+    restrictedForm(doc)?.mode === 'unsupported'
+  )
+    notes.push(
+      'This file has Word protection that cannot be managed here. The settings are preserved and editing is blocked',
+    )
   return notes
 }
 const settingsOf = (doc: Doc, name: string): Element | undefined => child(doc.tree(doc.related('settings') ?? ''), name)

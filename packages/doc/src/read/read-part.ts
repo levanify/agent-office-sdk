@@ -1,3 +1,4 @@
+import { restrictedForm } from '../model/word-forms.ts'
 import { choiceOf, type WordChoice } from '../model/word-choices.ts'
 import { noteDetails } from '../model/footnote-numbers.ts'
 import { equationsIn } from '../model/equations.ts'
@@ -67,7 +68,7 @@ interface FontRange {
 }
 interface DocumentObject extends TextEntry {
   readonly bookmark?: NamedEntry['bookmark']
-  readonly documentControl?: WordChoice
+  readonly documentControl?: WordChoice & { readonly access?: 'fixed' | 'fill'; readonly binding?: string }
   readonly documentNote?: NonNullable<ReturnType<typeof noteDetails>>
   readonly equations?: readonly Omit<ReturnType<typeof equationsIn>[number], 'node'>[]
   readonly diagram?: NonNullable<ReturnType<typeof diagramDetails>>
@@ -114,7 +115,17 @@ function objectOf(
         expression,
         mathStyle,
       }))
-  const documentControl = original ? undefined : choiceOf(block.element)
+  const choice = original ? undefined : choiceOf(block.element)
+  const form = choice === undefined ? undefined : restrictedForm(doc),
+    binding = form?.fields.find((f) => f.block === block.id)?.binding
+  const documentControl =
+    choice === undefined
+      ? undefined
+      : !form
+        ? choice
+        : binding === undefined
+          ? { ...choice, access: 'fixed' as const }
+          : { ...choice, binding, access: 'fill' as const }
   const inspected = {
     ...entry,
     ...(equations.length > 0 ? { equations } : {}),
