@@ -1,0 +1,825 @@
+{
+ "id": "DO-46",
+ "build": "f1a213eca7a28870559a4ae5b27cdb3e29f80975",
+ "run": "Bun test run of bookmark-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/bookmark-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 T13 edits and inspects a renamed Word bookmark through the installed client [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "sdk",
+   "operation": "discover bookmarks",
+   "expected": [
+    "allowed",
+    true,
+    true
+   ],
+   "actual": [
+    "allowed",
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "http",
+   "operation": "discover bookmarks",
+   "expected": [
+    "allowed",
+    true,
+    true
+   ],
+   "actual": [
+    "allowed",
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "mcp",
+   "operation": "discover bookmarks",
+   "expected": [
+    "allowed",
+    true,
+    true
+   ],
+   "actual": [
+    "allowed",
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 T13 edits and inspects a renamed Word bookmark through the installed client [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "sdk",
+   "operation": "retry named target and link",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "http",
+   "operation": "retry named target and link",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "mcp",
+   "operation": "retry named target and link",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 T13 edits and inspects a renamed Word bookmark through the installed client [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "sdk",
+   "operation": "list target with inbound range",
+   "expected": [
+    [
+     "Sales",
+     "sales",
+     4,
+     9,
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     "Sales",
+     "sales",
+     4,
+     9,
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "http",
+   "operation": "list target with inbound range",
+   "expected": [
+    [
+     "Sales",
+     "sales",
+     4,
+     9,
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     "Sales",
+     "sales",
+     4,
+     9,
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "mcp",
+   "operation": "list target with inbound range",
+   "expected": [
+    [
+     "Sales",
+     "sales",
+     4,
+     9,
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     "Sales",
+     "sales",
+     4,
+     9,
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 T13 edits and inspects a renamed Word bookmark through the installed client [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "sdk",
+   "operation": "stale destination",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "http",
+   "operation": "stale destination",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "mcp",
+   "operation": "stale destination",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 T13 edits and inspects a renamed Word bookmark through the installed client [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "sdk",
+   "operation": "duplicate name",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "http",
+   "operation": "duplicate name",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "mcp",
+   "operation": "duplicate name",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 T13 edits and inspects a renamed Word bookmark through the installed client [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "sdk",
+   "operation": "no partial rename",
+   "expected": [
+    [
+     "Sales",
+     "sales",
+     4,
+     9,
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     "Sales",
+     "sales",
+     4,
+     9,
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "http",
+   "operation": "no partial rename",
+   "expected": [
+    [
+     "Sales",
+     "sales",
+     4,
+     9,
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     "Sales",
+     "sales",
+     4,
+     9,
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "mcp",
+   "operation": "no partial rename",
+   "expected": [
+    [
+     "Sales",
+     "sales",
+     4,
+     9,
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     "Sales",
+     "sales",
+     4,
+     9,
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 T13 edits and inspects a renamed Word bookmark through the installed client [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "sdk",
+   "operation": "retarget after move",
+   "expected": [
+    [
+     "Turnover",
+     "sales",
+     4,
+     9,
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     "Turnover",
+     "sales",
+     4,
+     9,
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "http",
+   "operation": "retarget after move",
+   "expected": [
+    [
+     "Turnover",
+     "sales",
+     4,
+     9,
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     "Turnover",
+     "sales",
+     4,
+     9,
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "mcp",
+   "operation": "retarget after move",
+   "expected": [
+    [
+     "Turnover",
+     "sales",
+     4,
+     9,
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     "Turnover",
+     "sales",
+     4,
+     9,
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 T13 edits and inspects a renamed Word bookmark through the installed client [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "sdk",
+   "operation": "stable pair and hyperlink",
+   "expected": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "http",
+   "operation": "stable pair and hyperlink",
+   "expected": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "mcp",
+   "operation": "stable pair and hyperlink",
+   "expected": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 T13 edits and inspects a renamed Word bookmark through the installed client [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "sdk",
+   "operation": "viewer names stay private",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "http",
+   "operation": "viewer names stay private",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "mcp",
+   "operation": "viewer names stay private",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 T13 edits and inspects a renamed Word bookmark through the installed client [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "sdk",
+   "operation": "private name lookup",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "http",
+   "operation": "private name lookup",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "mcp",
+   "operation": "private name lookup",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 T13 edits and inspects a renamed Word bookmark through the installed client [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "sdk",
+   "operation": "viewer cannot edit",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "http",
+   "operation": "viewer cannot edit",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "mcp",
+   "operation": "viewer cannot edit",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 T13 edits and inspects a renamed Word bookmark through the installed client [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "sdk",
+   "operation": "signal deleted destination",
+   "expected": [
+    [
+     "Turnover",
+     "missing",
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     "Turnover",
+     "missing",
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "http",
+   "operation": "signal deleted destination",
+   "expected": [
+    [
+     "Turnover",
+     "missing",
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     "Turnover",
+     "missing",
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "mcp",
+   "operation": "signal deleted destination",
+   "expected": [
+    [
+     "Turnover",
+     "missing",
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     "Turnover",
+     "missing",
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 T13 edits and inspects a renamed Word bookmark through the installed client [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "sdk",
+   "operation": "link to missing destination",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "http",
+   "operation": "link to missing destination",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "mcp",
+   "operation": "link to missing destination",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 T13 edits and inspects a renamed Word bookmark through the installed client [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "sdk",
+   "operation": "undo restores link",
+   "expected": [
+    [
+     "Turnover",
+     "sales",
+     4,
+     9,
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     "Turnover",
+     "sales",
+     4,
+     9,
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "http",
+   "operation": "undo restores link",
+   "expected": [
+    [
+     "Turnover",
+     "sales",
+     4,
+     9,
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     "Turnover",
+     "sales",
+     4,
+     9,
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "mcp",
+   "operation": "undo restores link",
+   "expected": [
+    [
+     "Turnover",
+     "sales",
+     4,
+     9,
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     "Turnover",
+     "sales",
+     4,
+     9,
+     [
+      [
+       0,
+       4
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 T13 edits and inspects a renamed Word bookmark through the installed client [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "sdk",
+   "operation": "deny unrelated read",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "http",
+   "operation": "deny unrelated read",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/bookmark-clients.test.ts",
+   "title": "W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]",
+   "surface": "mcp",
+   "operation": "deny unrelated read",
+   "expected": "not_found",
+   "actual": "not_found"
+  }
+ ]
+}

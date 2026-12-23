@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-BOOKMARK",
+  "kind": "integration",
+  "build": "f1a213eca7a28870559a4ae5b27cdb3e29f80975",
+  "run": "Bun test run of bookmark-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/bookmark-clients.test.ts",
+  "scope": "15 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "45 matched",
+  "actual": "45 matched",
+  "path": "docs/coverage/evidence/cmd-document-bookmark-f1a213ec-integration-results.json",
+  "digest": "5dcb1b25e1300bd28c813c5458c580c9d39d5ea71b9bc4fbe18e5856f86ede90"
+}
