@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs'
 import { Worker } from 'node:worker_threads'
 import { z } from 'zod'
 import { every } from './lifetime.ts'
@@ -17,11 +18,17 @@ const task = z.strictObject({
   recordOutlines: z.literal(true).optional(),
 })
 
+const statusOfLinux = '/proc/self/status'
+function peakWithoutParent(): number | undefined {
+  if (!existsSync(statusOfLinux)) return undefined
+  const kilobytes = /^VmHWM:\s+(\d+) kB$/m.exec(readFileSync(statusOfLinux, 'utf8'))?.[1]
+  return kilobytes === undefined ? undefined : Number(kilobytes) * 1024
+}
 function start(input: unknown): void {
   const { megabytes, entry, gives } = setup.parse(input)
   const ceiling = megabytes * 1024 * 1024
   const check = (): void => {
-    const peak = process.resourceUsage().maxRSS * 1024
+    const peak = peakWithoutParent() ?? process.resourceUsage().maxRSS * 1024
     if (Math.max(peak, process.memoryUsage.rss()) > ceiling) process.exit(78)
   }
   check()
