@@ -49,6 +49,7 @@ Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [releas
 
 ## Documents
 
+- Keep dialogs usable while a colleague works. When anybody changes anything in the document, ten dialogs switch off their save button and ask you to reopen them, and what you typed is gone. The four worst first: fill in form (`form-dialog.tsx`), template data (`template-dialog.tsx`), merge recipients (`merge-dialog.tsx`) and publications (`reference-dialogs.tsx`). Then protect form (`form-dialog.tsx`), index entries (`subject-dialog.tsx`), Word fields (`word-fields-dialog.tsx`), fragments (`fragments-dialog.tsx`), choices (`choice-dialog.tsx`) and bookmarks (`bookmark-dialog.tsx`), all in `packages/doc/src/editor`. Compare only the part that the dialog uses, in one shared way, and not the version of the whole document. Found by reading the code, not tried.
 - Mark typed text when Track Changes is switched on in the file.
 - Make very long tables faster. With 4,000 rows, shading all cells took 7.8 seconds on an earlier build.
 - Fill slots such as `{{Client}}` in text boxes in a mail merge, and name braces that `populate` cannot fill.
@@ -109,6 +110,7 @@ Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [releas
 - Boards: a comments panel, and more formats than PowerPoint slides.
 - Contact tables: a comments panel, and more formats than `.records`.
 - PDF editing: read compressed page content. None of the ordinary PDFs that we tried can be displayed, searched or edited yet.
+- PDF editing and Boards: keep what somebody has typed when a colleague changes the file. These places empty their fields at every change, because the panel is made again for each revision. In this order: form values, text boxes, search words, then bookmark titles, the range of imported text, page labels, watermark, header and footer, blank page size, the names and page lists for combining and splitting files, and the label of a connector on a board. Keep the draft above the part that is made again, as `review-controls.tsx` does, and say that the file has changed. Found by reading the code, not tried.
 - Excel and PowerPoint add-ins: install them in Office. They run only as a local development pane.
 - Let the container turn on Boards, Contact tables and PDF editing.
 - Try the editors inside other chat apps.
