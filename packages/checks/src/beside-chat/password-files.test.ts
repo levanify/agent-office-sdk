@@ -1,15 +1,9 @@
 import { readFile } from 'node:fs/promises'
-import { OfficePackage } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { compoundParts } from '../engines/compound-bytes.ts'
-import { unlockedFile } from '../engines/office-lock.ts'
 import { cellsIn, given, sheetWith } from '../server/changed-in-office.ts'
-import { locked, password } from '../server/locked-files.ts'
+import { locked, password, textInLocked } from '../server/locked-files.ts'
 import { joins } from '../server/test-office.ts'
 import { Site } from './site.ts'
-
-const inside = (bytes: Uint8Array): OfficePackage =>
-  OfficePackage.open(unlockedFile(new Map(compoundParts(bytes).map((part) => [part.path, part.bytes])), password))
 
 it('U10 T14 F04 asks for the password of a locked upload, keeps it for another try and opens it [cap:SH-72]', async () => {
   const site = await Site.open()
@@ -73,8 +67,7 @@ it('U10 T14 F04 downloads a locked copy with a password entered twice, also for 
       await again.fill(password)
       const [download] = await Promise.all([page.waitForEvent('download'), take.click()])
       expect(download.suggestedFilename()).toBe('Prices.xlsx')
-      const pack = inside(new Uint8Array(await readFile(await download.path())))
-      expect(pack.text('xl/worksheets/sheet1.xml')).toContain('<v>35</v>')
+      expect(textInLocked(await readFile(await download.path()))).toContain('<v>35</v>')
       await dialog.waitFor({ state: 'detached' })
       await context.close()
     }

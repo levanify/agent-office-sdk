@@ -1,24 +1,21 @@
 import { actionClient, type OfficeActionClient } from '@office/core'
-import { OfficePackage } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { compoundParts } from '../engines/compound-bytes.ts'
-import { unlockedFile } from '../engines/office-lock.ts'
 import { given, sent, sheetWith } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
-import { locked, lockedOffice, opens, password, refusedIn, takesLocked, type LockedOffice } from './locked-files.ts'
+import {
+  locked,
+  lockedOffice,
+  opens,
+  password,
+  refusedIn,
+  takesLocked,
+  textInLocked,
+  type LockedOffice,
+} from './locked-files.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
 import { agentOf, good, idIn, joins, saying, type Caller } from './test-office.ts'
 
-const inside = (bytes: ArrayBuffer | Uint8Array): Uint8Array =>
-  unlockedFile(new Map(compoundParts(new Uint8Array(bytes)).map((part) => [part.path, part.bytes])), password)
-const textIn = (bytes: Uint8Array): string => {
-  const pack = OfficePackage.open(bytes)
-  return pack.paths
-    .filter((path) => path.endsWith('.xml'))
-    .map((path) => pack.text(path) ?? '')
-    .join('\n')
-}
 async function exercise({ office, acme, boss }: LockedOffice, connect: (who: Caller) => OfficeActionClient) {
   const id = await sheetWith(boss, 'Prices', [[5, 7, '=A1*B1']], acme.shared)
   await boss.edit(id, [{ edit: 'addComment', at: 'Sheet1!A1', text: 'Only for editors' }])
@@ -39,12 +36,12 @@ async function exercise({ office, acme, boss }: LockedOffice, connect: (who: Cal
   }
   const copy = await takesLocked(url, { password })
   expect([copy.status, copy.headers.get('content-disposition')]).toEqual([200, saying('Prices.xlsx')])
-  const clean = textIn(inside(await copy.arrayBuffer()))
+  const clean = textInLocked(await copy.arrayBuffer())
   expect(clean).toContain('<v>35</v>')
   expect(clean).not.toContain('Only for editors')
   expect((await takesLocked(url, { password })).status).toBe(404)
   const full = await takesLocked(good(await owner.act('download', ask)).url ?? '', { password })
-  expect(textIn(inside(await full.arrayBuffer()))).toContain('Only for editors')
+  expect(textInLocked(await full.arrayBuffer())).toContain('Only for editors')
   const pdf = good(await owner.act('download', { id, format: 'pdf' }))
   expect(pdf).not.toHaveProperty('protectUrl')
   expect((await takesLocked(pdf.url ?? '', { password })).status).toBe(400)
@@ -95,7 +92,7 @@ it('F04 gives a locked Word copy on the page behind an agent link until access e
       headers: { origin: its.origin },
     })
     expect(taken.status).toBe(200)
-    expect(textIn(inside(await taken.arrayBuffer()))).toContain('Confidential margin')
+    expect(textInLocked(await taken.arrayBuffer())).toContain('Confidential margin')
     const second = await address(mia),
       denied = { kind: 'remove', from: `mia@${acme.id.toLowerCase()}.test` }
     good(await boss.approve(await boss.send('share', { id: acme.shared, change: denied, changeId: boss.changeId() })))

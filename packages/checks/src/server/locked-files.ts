@@ -3,13 +3,22 @@ import { join } from 'node:path'
 import { inspect } from 'node:util'
 import { fileWorkers, joinedTypes } from '@office/server'
 import { z } from 'zod'
-import { flatCompound } from '../engines/compound-bytes.ts'
-import { lockedParts } from '../engines/office-lock.ts'
+import { OfficePackage } from '@office/ooxml'
+import { compoundParts, flatCompound } from '../engines/compound-bytes.ts'
+import { lockedParts, unlockedFile } from '../engines/office-lock.ts'
 import { Browser } from './browser.ts'
 import { company, makePlace, openOffice, type Caller } from './test-office.ts'
 
 export const password = 'Zürich 東京 7!'
 export const locked = (file: Uint8Array): Uint8Array => flatCompound(lockedParts(file, password))
+export function textInLocked(bytes: ArrayBuffer | Uint8Array): string {
+  const parts = new Map(compoundParts(new Uint8Array(bytes)).map((part) => [part.path, part.bytes])),
+    pack = OfficePackage.open(unlockedFile(parts, password))
+  return pack.paths
+    .filter((path) => path.endsWith('.xml'))
+    .map((path) => pack.text(path) ?? '')
+    .join('\n')
+}
 const fontFolder = new URL('../../../draw/fonts/', import.meta.url)
 const Refused = z.object({ error: z.object({ refused: z.string(), message: z.string() }) })
 export const refusedIn = (json: unknown) => Refused.parse(json).error
