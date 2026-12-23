@@ -1,6 +1,6 @@
 import { childrenOf, elementsOf, type Element, type Node } from '@office/ooxml'
 import { moveFormula } from '../calculator/formula-text.ts'
-import type { Cell, Scalar } from '../model/cell.ts'
+import { errorCodes, type Cell, type Scalar } from '../model/cell.ts'
 import { mostRows, mostColumns, SheetId } from '../model/ids.ts'
 import type { Workbook } from '../model/open-workbook.ts'
 import { sheetNameProblem } from '../model/sheet-name.ts'
@@ -57,9 +57,11 @@ function scalar(item: Element): { readonly value: Scalar; readonly format?: stri
   }
   const lines = childrenOf(item, 'text:p')
   if (type === 'string' || (type === undefined && lines.length > 0)) {
-    const value = a['office:string-value'] ?? paragraphs(lines)
+    const written = a['office:string-value'],
+      value = written === undefined || written === '' ? paragraphs(lines) : written
     if (value.length > 32767) badOds('Cell text is too long')
-    return { value }
+    const error = written === '' ? errorCodes.find((code) => code === value) : undefined
+    return { value: error === undefined ? value : { error } }
   }
   if (type === undefined || type === 'void') return { value: null }
   return badOds('This cell data type cannot be imported')

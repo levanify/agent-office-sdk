@@ -148,7 +148,7 @@ export function PagePanel({ view }: Open): ReactNode {
       <PageFramePanel view={view} binding={binding} frame={frame} off={off} set={set} />
       <WordBreakPanel view={view} off={off} policy={policy} />
       <ColumnsPart columns={shape.columns} line={shape.line} fixed={fixed} off={off} set={set} />
-      <FootnotePanel view={view} section={section} all={all || count === 1} off={off} />
+      <FootnotePanel kind="footnote" view={view} section={section} all={all || count === 1} off={off} />
       <FootnotePanel kind="endnote" view={view} section={section} all={all || count === 1} off={off} />
       <LineNumberPanel view={view} section={section} all={all || count === 1} off={off} />
       <Part title="Sections">

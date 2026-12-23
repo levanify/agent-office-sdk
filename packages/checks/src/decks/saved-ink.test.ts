@@ -1,5 +1,5 @@
 import { isRefusal } from '@office/core'
-import { read, type DeckReader } from '@office/deck'
+import { read, readDeck, type DeckReader } from '@office/deck'
 import { OfficePackage } from '@office/ooxml'
 import { expect, it } from 'vitest'
 import { asFile, reopened, TryDeck } from './try-deck.ts'
@@ -100,4 +100,39 @@ it('D08 D12 refuses malformed, degenerate or excessive strokes atomically [cap:S
   }
   expect(isRefusal(book.tries({ ...mark, slide: 'Slide 99' }))).toBe(true)
   expect(book.save()).toEqual(before)
+})
+it('D08 D12 reads every point of a turned ink shape where PowerPoint draws it [cap:SL-49] [cap:CMD-DECK-ADD-INK]', () => {
+  const book = setup(),
+    { width, height } = book.deck.size
+  book.does(mark)
+  book.does({ edit: 'setPosition', shapes: [place], rotation: 90 })
+  const turned = strokes.map((line) =>
+      line.map(({ x, y }) => ({
+        x: 0.5 - ((y - 0.5) * height) / width,
+        y: 0.5 + ((x - 0.5) * width) / height,
+      })),
+    ),
+    shown = inspect(reopened(book.deck))
+  if (shown === undefined || isRefusal(shown)) throw new Error('The ink is missing')
+  const drawn = shown.ink
+  expect(drawn?.map((line) => line.length)).toEqual(turned.map((line) => line.length))
+  for (const [i, line] of turned.entries())
+    for (const [j, { x, y }] of line.entries()) {
+      expect(drawn?.[i]?.[j]?.x).toBeCloseTo(x, 4)
+      expect(drawn?.[i]?.[j]?.y).toBeCloseTo(y, 4)
+    }
+})
+it('D08 D12 leaves an imported drawing with more points than one ink shape may hold out of the stroke list [cap:SL-49]', () => {
+  const book = setup()
+  book.does(mark)
+  const zip = OfficePackage.open(asFile(book.deck)),
+    path = zip.paths.find((p) => zip.text(p)?.includes('name="Remarks"')) ?? '',
+    whole = zip.text(path) ?? '',
+    [step = ''] = /<a:lnTo>.*?<\/a:lnTo>/.exec(whole) ?? []
+  const withPoints = (count: number) => {
+    zip.setBytes(path, new TextEncoder().encode(whole.replace(step, step.repeat(count - 4))))
+    return inspect(readDeck(zip.save(), 'Imported').deck)
+  }
+  expect(withPoints(4096)).toHaveProperty('ink')
+  expect(withPoints(4097)).not.toHaveProperty('ink')
 })

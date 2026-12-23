@@ -1,3 +1,4 @@
+import { restrictedForm, type Form } from '../model/word-forms.ts'
 import { choiceOf, type WordChoice } from '../model/word-choices.ts'
 import { noteDetails } from '../model/footnote-numbers.ts'
 import { equationsIn } from '../model/equations.ts'
@@ -16,7 +17,10 @@ import { drawingDetails } from '../model/word-drawing.ts'
 import { pictureLayout } from '../model/picture-wrap.ts'
 import { readBlockId } from '../model/ids.ts'
 import { contentOf, type Content, type TextEntry } from './content.ts'
-import { readerFor } from './for-role.ts'
+import { fieldsFor, type WordField } from '../model/word-fields.ts'
+import { changes, readerFor } from './for-role.ts'
+import { aboutFragment, fragmentsIn } from '../model/fragments.ts'
+import { slotEntries } from '../model/template-slots.ts'
 import { markOf } from './marks.ts'
 import { namedRead, type NamedAnswer } from './named-reads.ts'
 import { outlineOf, type OutlineEntry, type PageNumbers } from './outline.ts'
@@ -71,9 +75,12 @@ interface FontRange {
 interface DocumentObject extends NamedAnswer {
   readonly documentParagraph?: ParagraphFacts
   readonly bookmark?: NamedEntry['bookmark']
-  readonly documentControl?: WordChoice
+  readonly documentControl?: WordChoice & { readonly access?: 'fixed' | 'fill'; readonly binding?: string }
   readonly documentNote?: NonNullable<ReturnType<typeof noteDetails>>
   readonly equations?: readonly Omit<ReturnType<typeof equationsIn>[number], 'node'>[]
+  readonly wordFields?: readonly WordField[]
+  readonly fragment?: ReturnType<typeof aboutFragment>['fragment']
+  readonly slot?: ReturnType<typeof slotEntries>[number]['slot']
   readonly diagram?: NonNullable<ReturnType<typeof diagramDetails>>
   readonly documentDrawing?: NonNullable<ReturnType<typeof drawingDetails>>
   readonly documentPicture?: NonNullable<ReturnType<typeof pictureLayout>>
@@ -87,6 +94,7 @@ function objectOf(
   entry: TextEntry,
   original: boolean,
   pagesFor: PagesForCells | undefined,
+  form: Form | undefined,
 ): DocumentObject {
   if (!original && entry.kind === 'picture') {
     const documentPicture = pictureLayout(doc, entry.id)
@@ -118,7 +126,16 @@ function objectOf(
         expression,
         mathStyle,
       }))
-  const documentControl = original ? undefined : choiceOf(block.element)
+  const choice = original ? undefined : choiceOf(block.element),
+    binding = form?.fields.find((f) => f.block === block.id)?.binding
+  const documentControl =
+    choice === undefined
+      ? undefined
+      : !form
+        ? choice
+        : binding === undefined
+          ? { ...choice, access: 'fixed' as const }
+          : { ...choice, binding, access: 'fill' as const }
   const inspected = {
     ...entry,
     ...(equations.length > 0 ? { equations } : {}),
@@ -252,14 +269,30 @@ export function read(
           ...next,
         }
       }
+      if (ask.what === 'object' && ask.place === '@fragments' && !original && changes(ask.role)) {
+        const { items, next } = cut(fragmentsIn(doc), ask)
+        const listed = items.map((f) => ({ id: f.name, place: '@fragments', kind: 'fragment', ...aboutFragment(f) }))
+        return { objects: listed, marks: new Map(), ...next }
+      }
+      if (ask.what === 'object' && ask.place === '@slots' && !original && changes(ask.role)) {
+        const { items, next } = cut(slotEntries(doc), ask)
+        return { objects: items, marks: new Map(), ...next }
+      }
       const all = contentOf(doc, ask.place, pages, original)
       if (isRefusal(all)) return all
       const { items, next } = cut(all.text, ask),
-        here = ask.place === undefined ? undefined : placeOf(doc, ask.place)
+        here = ask.place === undefined ? undefined : placeOf(doc, ask.place),
+        form = original || ask.what !== 'object' ? undefined : restrictedForm(doc)
+      const inspect = ask.what === 'object' && !original && changes(ask.role) ? fieldsFor(doc) : undefined
+      const object = (entry: TextEntry): DocumentObject => {
+        const shown = ask.place === undefined ? entry : objectOf(doc, entry, original, pagesFor, form)
+        const id = inspect === undefined ? undefined : readBlockId(entry.id)
+        const p = id === undefined ? undefined : doc.find(id)
+        const fields = p === undefined || p.name !== 'w:p' ? undefined : inspect?.(p)
+        return fields === undefined || fields.length === 0 ? shown : { ...shown, wordFields: fields.map((f) => f.info) }
+      }
       return {
-        ...(ask.what === 'object'
-          ? { objects: ask.place === undefined ? items : items.map((item) => objectOf(doc, item, original, pagesFor)) }
-          : { ...all, text: items }),
+        ...(ask.what === 'object' ? { objects: items.map(object) } : { ...all, text: items }),
         marks: marksOf(doc, [here, ...items.map((t) => blockOf(doc, t.id))]),
         ...next,
       }

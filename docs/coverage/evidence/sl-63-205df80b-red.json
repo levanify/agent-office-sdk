@@ -1,0 +1,11 @@
+{
+  "id": "SL-63",
+  "kind": "red",
+  "build": "205df80b00a0bd0703f1aff8e421e3c2b8bdabab",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/decks/pdf-jumps.test.ts",
+  "fixture": "An agenda slide whose words, object and grouped object go to other slides, with one web link beside them.",
+  "expected": "- Expected  - 7",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    [\n-     3,\n      \"https://example.com/\",\n    ],\n-   [\n-     3,\n-   ],\n-   [\n-     1,\n-   ],\n+   [],\n+   [],\n  ]\n\n- Expected  - 7\n+ Received  + 2",
+  "file": "packages/checks/src/decks/pdf-jumps.test.ts",
+  "title": "T14 jumps from words and grouped objects to the page of another slide in a PDF [cap:SL-63]"
+}

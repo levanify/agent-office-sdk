@@ -1,10 +1,13 @@
 import type { PictureCutter } from '@office/draw'
 import { fileFormats, refuse, type Refusal } from '@office/core'
-import { BrokenXml, NotAnOfficeFile } from '@office/ooxml'
+import { BrokenXml, isCompound, NotAnOfficeFile } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
-import { readDocument } from './read-document.ts'
+import { fromOldWord } from '../word97/old-word.ts'
+import { readDocument, type ReadDocument } from './read-document.ts'
+import { readOdt } from './read-odt.ts'
 import { shownDoc } from './shown-doc.ts'
 import { saveSnapshot } from './snapshot.ts'
+import type { CountersAt } from '../model/page-fields.ts'
 import { writeDocument, type PageOf } from './write-document.ts'
 
 export interface Arrived {
@@ -24,9 +27,19 @@ export interface Left {
 }
 export const endings = fileFormats.document.endings
 
+function readOldWord(bytes: Uint8Array, title: string): ReadDocument {
+  const { pack, notes } = fromOldWord(bytes),
+    read = readDocument(pack.save(), title)
+  return { doc: read.doc, notes: [...notes, ...read.notes] }
+}
 export function readOffice(bytes: Uint8Array, name: string): Arrived | Refusal {
   try {
-    const { doc, notes } = readDocument(bytes, name.replace(/\.[^.]+$/, ''))
+    const title = name.replace(/\.[^.]+$/, '')
+    const { doc, notes } = isCompound(bytes)
+      ? readOldWord(bytes, title)
+      : /\.odt$/i.test(name)
+        ? readOdt(bytes, title)
+        : readDocument(bytes, title)
     return { snapshot: saveSnapshot(doc), notes }
   } catch (problem) {
     if (problem instanceof NotAnOfficeFile) return refuse('invalid', problem.message)
@@ -40,7 +53,7 @@ const states: ReadonlyMap<string, NotCurrent['state']> = new Map([
   ['gone', 'missing'],
   ['not_checked_yet', 'may_be_old'],
 ])
-const notCurrent = (doc: DocReader): readonly NotCurrent[] =>
+export const notCurrent = (doc: DocReader): readonly NotCurrent[] =>
   doc.margin.links.flatMap((l) => {
     const state = states.get(l.state),
       place = doc.addressOf(l.at)
@@ -52,6 +65,8 @@ export function writeOffice(
     copy,
     format,
     pageOf,
+    countersAt,
+    pageCount,
     cut,
     title,
   }: {
@@ -59,6 +74,8 @@ export function writeOffice(
     readonly format: 'office' | 'csv' | 'tsv'
     readonly place: string | undefined
     readonly pageOf?: PageOf
+    readonly countersAt?: CountersAt
+    readonly pageCount?: () => number
     readonly cut?: PictureCutter
     readonly title?: string
   },
@@ -68,6 +85,8 @@ export function writeOffice(
   const { bytes, macros } = writeDocument(doc, {
     copy: copy === 'full' ? 'full' : 'clean',
     ...(pageOf === undefined ? {} : { pageOf }),
+    ...(countersAt === undefined ? {} : { countersAt }),
+    ...(pageCount === undefined ? {} : { pageCount }),
     ...(cut === undefined ? {} : { cut }),
     ...(title === undefined ? {} : { title }),
   })

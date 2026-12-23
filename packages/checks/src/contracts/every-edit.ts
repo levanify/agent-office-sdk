@@ -1,4 +1,4 @@
-import type { Guard, Context, RawEdit } from '@office/core'
+import type { Guard, Context, RawEdit, Refusal } from '@office/core'
 import { deck } from '@office/deck'
 import { doc } from '@office/doc'
 import { sheet } from '@office/sheet'
@@ -6,12 +6,13 @@ import { ownerRange, policyGuard, calculated, contextOf } from '../../../sheet/s
 import { everyEdit as sheetEdits, onOldResults } from '../../../sheet/src/changing/every-edit.data.ts'
 import { everyEdit as deckEdits } from '../decks/edit-cases.ts'
 import { filled, TryDeck } from '../decks/try-deck.ts'
-import { editsOfExample } from '../documents/edit-cases.ts'
+import { editsOfExample, formGuard } from '../documents/edit-cases.ts'
 import { contextFrom, sampleDocument } from '../documents/sample-document.ts'
 import { trackedDocument } from '../documents/tracked-document.ts'
 
 export interface Trial {
   readonly guard?: Guard
+  readonly keptFromOffice?: { readonly refused: Refusal['refused']; readonly until: RawEdit }
   readonly start: number
   readonly before: readonly RawEdit[]
   readonly edit: RawEdit
@@ -74,7 +75,11 @@ export function trialsOfSheets(): Trials {
       ...sheetEdits.flatMap(({ edit, inputs }) => inputs.map((input) => trial({ edit, ...input }))),
       ...onOldResults.flatMap(({ edit, inputs, first }) => inputs.map((input) => trial({ edit, ...input }, first))),
       ...charts,
-      { ...trial(ownerRange), guard: policyGuard(ownerRange.edit) },
+      {
+        ...trial(ownerRange),
+        guard: policyGuard(ownerRange.edit),
+        keptFromOffice: { refused: 'unsupported', until: { ...ownerRange, grants: null } },
+      },
     ],
     sheet.edits,
   )
@@ -125,7 +130,15 @@ export const trialsOfDocuments = (): Trials =>
         edit = last?.edit === 'setFinanceParts' ? { ...last, totals: ['2025'] } : last
       return edit === undefined
         ? []
-        : [{ start: e.name === 'reviewChanges' ? 1 : 0, before: all.slice(0, -1), edit, context: contextFrom('e') }]
+        : [
+            {
+              start: e.name === 'reviewChanges' ? 1 : 0,
+              before: all.slice(0, -1),
+              edit,
+              context: contextFrom('e'),
+              ...(e.name === 'form' ? { guard: formGuard() } : {}),
+            },
+          ]
     }),
     doc.edits,
   )

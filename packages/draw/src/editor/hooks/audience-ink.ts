@@ -2,7 +2,9 @@ import type { AudienceMark } from '@office/core'
 import type { Lifetime, Stop } from './lifetime.ts'
 
 type Tool = 'laser' | 'ink' | 'none'
-interface Overlay {
+type Stroke = Extract<AudienceMark, { readonly action: 'ink' }>['points']
+export interface Overlay {
+  readonly strokes: (limit: number) => readonly Stroke[] | undefined
   readonly mark: (input: AudienceMark) => void
   readonly choose: (tool: Tool) => void
   readonly active: () => boolean
@@ -10,13 +12,28 @@ interface Overlay {
 }
 const namespace = 'http://www.w3.org/2000/svg'
 export function audienceInk(page: Document, life: Lifetime, aspect: number): Overlay {
-  const layer = page.createElementNS(namespace, 'svg'), width = 1000 * aspect
+  const layer = page.createElementNS(namespace, 'svg'),
+    width = 1000 * aspect
   layer.setAttribute('aria-hidden', 'true')
   layer.setAttribute('viewBox', '0 0 ' + width + ' 1000')
-  layer.style.cssText = 'position:absolute;inset:0;margin:auto;width:min(100vw,' + aspect * 100 + 'vh);height:min(100vh,' + 100 / aspect + 'vw);pointer-events:none;touch-action:none'
+  layer.style.cssText =
+    'position:absolute;inset:0;margin:auto;width:min(100vw,' +
+    aspect * 100 +
+    'vh);height:min(100vh,' +
+    100 / aspect +
+    'vw);pointer-events:none;touch-action:none'
   page.body.append(layer)
-  let tool: Tool = 'none', number = 0, stroke: SVGPolylineElement | undefined, removeSpot: Stop | undefined, pointer: number | undefined
-  const erase = (): void => { removeSpot?.(); layer.replaceChildren(); stroke = undefined; pointer = undefined }
+  let tool: Tool = 'none',
+    number = 0,
+    stroke: SVGPolylineElement | undefined,
+    removeSpot: Stop | undefined,
+    pointer: number | undefined
+  const erase = (): void => {
+    removeSpot?.()
+    layer.replaceChildren()
+    stroke = undefined
+    pointer = undefined
+  }
   const line = (): SVGPolylineElement => {
     const path = page.createElementNS(namespace, 'polyline')
     path.setAttribute('fill', 'none')
@@ -29,7 +46,10 @@ export function audienceInk(page: Document, life: Lifetime, aspect: number): Ove
     return path
   }
   const mark = (input: AudienceMark): void => {
-    if (input.action === 'erase') { erase(); return }
+    if (input.action === 'erase') {
+      erase()
+      return
+    }
     if (input.action === 'ink') {
       line().setAttribute('points', input.points.map((p) => p.x * width + ',' + p.y * 1000).join(' '))
       return
@@ -43,15 +63,24 @@ export function audienceInk(page: Document, life: Lifetime, aspect: number): Ove
     spot.setAttribute('stroke', 'white')
     spot.setAttribute('stroke-width', '2')
     layer.append(spot)
-    const clear = life.after(input.ttl ?? 900, () => { spot.remove() })
-    removeSpot = () => { clear(); spot.remove() }
+    const clear = life.after(input.ttl ?? 900, () => {
+      spot.remove()
+    })
+    removeSpot = () => {
+      clear()
+      spot.remove()
+    }
   }
   const draw = (event: PointerEvent): void => {
     if (tool === 'none') return
     const box = layer.getBoundingClientRect()
     if (box.width === 0 || box.height === 0) return
-    const x = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width)), y = Math.min(1, Math.max(0, (event.clientY - box.top) / box.height))
-    if (tool === 'laser') { mark({ action: 'laser', x, y }); return }
+    const x = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width)),
+      y = Math.min(1, Math.max(0, (event.clientY - box.top) / box.height))
+    if (tool === 'laser') {
+      mark({ action: 'laser', x, y })
+      return
+    }
     if (stroke === undefined || pointer !== event.pointerId || stroke.points.numberOfItems >= 4096) return
     const point = layer.createSVGPoint()
     point.x = x * width
@@ -67,11 +96,30 @@ export function audienceInk(page: Document, life: Lifetime, aspect: number): Ove
   })
   life.listen<SVGElementEventMap, 'pointermove'>(layer, 'pointermove', draw)
   life.listen<SVGElementEventMap, 'lostpointercapture'>(layer, 'lostpointercapture', (event) => {
-    if (event.pointerId === pointer) { stroke = undefined; pointer = undefined }
+    if (event.pointerId === pointer) {
+      stroke = undefined
+      pointer = undefined
+    }
   })
-  life.until(() => { erase(); layer.remove() })
+  life.until(() => {
+    erase()
+    layer.remove()
+  })
   return {
-    mark, active: () => tool !== 'none',
+    strokes: (limit) => {
+      const marks: Stroke[] = []
+      let count = 0
+      for (const line of layer.querySelectorAll('polyline')) {
+        const places = Array.from(line.points, (p) => ({ x: Math.min(1, p.x / width), y: Math.min(1, p.y / 1000) }))
+        if (!places.some((p) => p.x !== places[0]?.x || p.y !== places[0].y)) continue
+        count += places.length
+        if (count > limit) return undefined
+        marks.push(places)
+      }
+      return marks
+    },
+    mark,
+    active: () => tool !== 'none',
     choose: (next) => {
       tool = next
       removeSpot?.()

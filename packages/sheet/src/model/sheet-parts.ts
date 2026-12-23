@@ -9,8 +9,10 @@ export const DrawingId: LastingIdSchema<'DrawingId', 'g_'> = lastingId('DrawingI
 export type DrawingId = z.infer<typeof DrawingId>
 
 export const CellLink = record({ area: Area, to: UserText, inside: z.boolean(), tip: UserText.optional() })
+const CheckboxValue = z.union([UserText, Amount, z.boolean()])
+export const CheckboxValues = record({ checked: CheckboxValue, unchecked: CheckboxValue })
 export const InputRule = record({
-  checkbox: record({ checked: UserText, unchecked: UserText }).optional(),
+  checkbox: CheckboxValues.optional(),
   id: RuleId,
   areas: listOf(Area),
   kind: z.enum(['none', 'whole', 'decimal', 'list', 'date', 'time', 'textLength', 'custom']),

@@ -2,6 +2,7 @@ import { isRefusal } from '@office/core'
 import type { FontBook } from '@office/draw'
 import {
   cameBack,
+  convertDocument,
   changed,
   changeFor,
   common,
@@ -30,6 +31,7 @@ import {
   valueAt,
   withoutNumbers,
   writeOffice,
+  type BlockId,
   type Doc,
   type DocReader,
   type DocumentPages,
@@ -59,6 +61,11 @@ export function documents(fonts: FontBook): Served<'document'> {
   }
   const numbersFor = (file: DocReader, what: 'outline' | 'content'): DocumentPages | undefined =>
     file.blocks.length <= mostToNumber && (what === 'outline' || countsPages(file)) ? pagesOf(file) : undefined
+  const counted = (file: DocReader) => ({
+    pageOf: (block: BlockId) => pagesOf(file).numberOf(block),
+    countersAt: (block: BlockId) => pagesOf(file).countersAt(block),
+    pageCount: () => pagesOf(file).count,
+  })
   return serve<DocReader, Doc, 'document'>({
     name: 'document',
     core: doc,
@@ -66,10 +73,11 @@ export function documents(fonts: FontBook): Served<'document'> {
     endings,
     readOffice,
     writeOffice: (file, ask) =>
-      writeOffice(file, {
-        ...ask,
-        copy: ask.copy === 'refresh' ? 'full' : ask.copy,
-        pageOf: (block) => pagesOf(file).numberOf(block),
+      writeOffice(file, { ...ask, copy: ask.copy === 'refresh' ? 'full' : ask.copy, ...counted(file) }),
+    convert: (file, format, copy) =>
+      convertDocument(file, format, {
+        copy: copy === 'full' || copy === 'refresh' ? 'full' : 'clean',
+        ...counted(file),
       }),
     read: (file, ask) => {
       const result = read(

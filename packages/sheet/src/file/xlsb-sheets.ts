@@ -1,5 +1,5 @@
 import type { Formula, Scalar } from '../model/cell.ts'
-import { LineSize } from '../model/sheet-parts.ts'
+import { readColumns, readDefaults, readHeight } from './xlsb-dimensions.ts'
 import type { Sheet, WorkbookReader } from '../model/workbook.ts'
 import { xlsFormula } from './xls-expression.ts'
 import { xlsErrors } from './xls-formulas.data.ts'
@@ -46,7 +46,6 @@ const layout: ReadonlySet<number> = new Set([
 ])
 export function readBinarySheet(data: Uint8Array, sheet: Sheet, source: Source) {
   const linked = binaryGroups(data)
-  const hidden = LineSize.parse({ hidden: true, level: 0, folded: false })
   let state: 'before' | 'reading' | 'after' = 'before'
   let row = -1,
     column = -1,
@@ -60,11 +59,9 @@ export function readBinarySheet(data: Uint8Array, sheet: Sheet, source: Source) 
       if (first > last || last > 16383) invalidBinary('Invalid column range.')
       axes += last - first + 1
       if (axes > 65536) invalidBinary('Too many column definitions.')
-      if ((body.word(16) & 1) !== 0)
-        for (let i = first; i <= last; i++)
-          sheet.putColumnSize(sheet.columns.keyAt(i + 1) ?? invalidBinary('Invalid hidden column.'), hidden)
+      readColumns(sheet, body, first, last)
     } else if (type === 0x1e5) {
-      if ((body.word(8) & 2) !== 0) invalidBinary('Unsupported hidden worksheet.')
+      readDefaults(sheet, body)
     } else if (type === 0x91 && state === 'before') state = 'reading'
     else if (type === 0x92 && state === 'reading') state = 'after'
     else if (type === 0 && state === 'reading') {
@@ -72,8 +69,7 @@ export function readBinarySheet(data: Uint8Array, sheet: Sheet, source: Source) 
       if (next <= row || next >= 1048576) invalidBinary('Invalid row order or size.')
       row = next
       column = -1
-      if ((body.byte(11) & 16) !== 0)
-        sheet.putRowSize(sheet.rows.keyAt(row + 1) ?? invalidBinary('Invalid hidden row.'), hidden)
+      readHeight(sheet, body, row)
     } else if (type >= 1 && type <= 11 && state === 'reading') {
       const next = body.long(0)
       if (row < 0 || next <= column || next >= 16384) invalidBinary('Invalid cell order or size.')

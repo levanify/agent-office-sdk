@@ -1,0 +1,14 @@
+{
+  "id": "DO-53",
+  "kind": "integration",
+  "build": "23ee51e78182c9ef69a8ba150629291389abed64",
+  "run": "2026-12-23T03:25:45Z",
+  "fixture": "A shared Word document with a placeholder paragraph. Editor and read-only agents, viewer, commenter and unrelated tenant.",
+  "scope": "Discover the command, save once under retry, inspect the library with role restrictions, insert two copies, refuse missing parameters and stale insertions, undo one copy, reopen a DOCX, remove the fragment and revoke access.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "60 matched",
+  "actual": "60 matched",
+  "path": "docs/coverage/evidence/do-53-23ee51e7-observations.json",
+  "digest": "93a9f9f6e9bb203db389f08661c2c40d51a241fc3fccc0add6d73fd85c8d36e3"
+}

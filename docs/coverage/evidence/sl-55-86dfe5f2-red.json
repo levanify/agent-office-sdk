@@ -1,0 +1,11 @@
+{
+  "id": "SL-55",
+  "kind": "red",
+  "build": "86dfe5f2863b87c7dd947316a52aed488bf3d1eb",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/v1decks/r55s.xml ./packages/checks/src/server/old-deck.test.ts",
+  "fixture": "A PowerPoint 97 to 2003 deck made byte by byte, with a master title, two slides and notes, uploaded and opened through HTTP.",
+  "expected": "Expected path: not \"refused\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n",
+  "file": "packages/checks/src/server/old-deck.test.ts",
+  "title": "F01 takes a PPT file through HTTP, edits it through MCP and gives it back as PPTX [cap:SL-55]"
+}

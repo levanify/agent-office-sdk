@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-UPDATE-WORD-FIELDS",
+  "kind": "red",
+  "build": "b0357737c7eb01eefb761f8af17439753683669c",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Use an IF with an unsupported nested instruction, a sequence with an unknown switch and a locked time. Check strict refusal, then refresh supported fields.",
+  "expected": "A document has no edit called updateWordFields",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refusal\"\n\nReceived value: Refused {\n  refused: \"invalid\",\n  message: \"A document has no edit called updateWordFields\",\n  tryAgainIn: undefined,\n  old: [],\n}\n",
+  "file": "packages/checks/src/documents/word-fields.test.ts",
+  "title": "W09 refuses strict updates atomically and preserves nested unknowns, results and switches [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "DO-57",
+  "kind": "red",
+  "build": "44e5cc403f38ed0d21df0580cd05a850b6fc1c5e",
+  "run": "bun test --isolate --parallel=1 --timeout=180000 --reporter=junit --reporter-outfile=.local/v1doc/do57-select-red.xml ./packages/checks/src/server/document-selections.test.ts",
+  "fixture": "packages/checks/src/server/document-selections.test.ts",
+  "expected": "paragraph 2",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   {\n-     \"selection\": \"paragraph 2 \"charlie\"\",\n-     \"sequence\": 1,\n-     \"status\": \"selecting\",\n-   },\n-   {\n-     \"selection\": \"paragraph 2 \"charlie\"\",\n-     \"sequence\": 1,\n-     \"status\": \"selecting\",\n-   },\n-   \"not_allowed\",\n-   \"again\",\n-   {\n-     \"selection\": \"paragraph 3 \"charlie\"\",\n-     \"sequence\": 1,\n-     \"status\": \"selecting\",\n-   },\n-   \"changed_since\",\n-   \"invalid\",\n-   {\n-     \"selection\": \"paragraph 4\",\n-     \"sequence\": 2,\n-     \"status\": \"selecting\",\n-   },\n+   \"unsupported\",\n+   \"unsupported\",\n+   \"unsupported\",\n+   \"unsupported\",\n+   \"unsupported\",\n+   \"unsupported\",\n+   \"unsupported\",\n+   \"unsupported\",\n    \"not_found\",\n    \"not_allowed\",\n-   {\n-     \"selection\": \"paragraph 1\",\n-     \"sequence\": 1,\n-     \"status\": \"selecting\",\n-   },\n-   [\n-     [\n-       \"mia (agent)\",\n-       \"paragraph 4\",\n-     ],\n-   ],\n-   {\n-     \"selection\": undefined,\n-     \"sequence\": 2,\n-     \"status\": \"selecting\",\n-   },\n-   {\n-     \"selection\": undefined,\n-     \"sequence\": 3,\n-     \"status\": \"left\",\n-   },\n-   \"not_allowed\",\n+   \"unsupported\",\n+   undefined,\n+   \"unsupported\",\n+   \"unsupported\",\n+   \"unsupported\",\n  ]\n\n- Expected  - 46\n+ Received  + 13\n\n      at packages/checks/src/server/document-selections.test.ts:104:81",
+  "file": "packages/checks/src/server/document-selections.test.ts",
+  "title": "E05 E01 shares a document selection of an agent through the installed SDK [cap:DO-57]"
+}

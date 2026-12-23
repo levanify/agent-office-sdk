@@ -87,6 +87,9 @@ export function someoneElse(
 export function someoneHolds(held: HeldFile, touches: readonly Touch[], connection: string): Refusal | undefined {
   for (const hold of held.holds.values())
     if (hold.connection !== connection && held.file.clashes(touches, [{ uses: hold.place, what: 'content' }]))
-      return refuse('locked', `${hold.name} is typing in ${held.file.shownAt(hold.place) ?? 'this place'}`)
+      return refuse(
+        'locked',
+        `${hold.name} is typing in ${placeInWords(held, { uses: hold.place, what: 'content' }) ?? 'this place'}`,
+      )
   return undefined
 }

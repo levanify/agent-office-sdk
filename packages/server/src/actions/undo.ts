@@ -207,24 +207,26 @@ async function takeBack(
   if (change === undefined) return notThere()
   if (change.recorded.edits.length === 0) return undefined
   const its = await roleFor(work, opened, change),
-    needs: Role = its === 'commenter' && change.by !== call.who.person_id ? 'editor' : its
-  const actor = await principalFor(work, role, call.via, needs === 'owner')
+    required: Role = its === 'commenter' && change.by !== call.who.person_id ? 'editor' : its
+  const actor = await principalFor(work, role, call.via, required === 'owner')
   if (isRefusal(actor)) return actor
+  const permission = needs(role, required)
+  if (permission !== undefined) return permission
   const judge = (touches: readonly Touch[]): Refusal | undefined =>
       someoneHolds(held, touches, call.connection) ??
       someoneElse(held, touches, asked.revision, (c) => with_.has(c.id)),
-    guard = { ...actor, ...guardFor(opened, role, judge, needs) }
+    guard = { ...actor, ...guardFor(opened, role, judge, required) }
   return save(work, opened, {
     author: { ...authorOf(call), request: inRequest, changeId: `${call.changeId}/${asked.id}` },
     says: `Took back: ${change.says}`,
     undoes: [change.id],
     judge,
     principal: guard.principal,
-    makesAgain: needs === 'owner',
+    makesAgain: required === 'owner',
     endsSignature: endsSignature(call),
     make: (its2, _context, settle) => {
       if (
-        needs === 'owner' ||
+        required === 'owner' ||
         its2.file.restrictions() !== undefined ||
         standing(its2.after(asked.revision)).length > 0
       )

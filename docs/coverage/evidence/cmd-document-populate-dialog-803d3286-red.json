@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-POPULATE",
+  "kind": "red",
+  "build": "803d32860a59ed38686b98c23ffe6717223f4b4b",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Open Insert in the document editor and look for Template data.",
+  "expected": "Expected: 1",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n",
+  "file": "packages/checks/src/beside-chat/document-templates.test.ts",
+  "title": "W01 fills template slots in the document editor, reads them again after reload and undoes the fill [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+}
