@@ -19,13 +19,13 @@ function texts(letters: readonly string[], count: number, seed: number): readonl
   )
 }
 
-it('S09 reads the same texts of an ODS file as numbers as the slower patterns did', () => {
+it('S09 reads the same texts of an ODS file as numbers as the slower patterns did [cap:SH-79]', () => {
   const samples = texts(['0', '7', '.', 'e', 'E', '+', '-', ' '], 20_000, 11)
   expect(samples.filter((text) => before.signed.test(text)).length).toBeGreaterThan(1_000)
   expect(samples.filter((text) => plainNumber.test(text) !== before.plain.test(text))).toEqual([])
   expect(samples.filter((text) => signedNumber.test(text) !== before.signed.test(text))).toEqual([])
 })
-it('S09 finds the same function names in an ODS formula as the slower pattern did', () => {
+it('S09 finds the same function names in an ODS formula as the slower pattern did [cap:SH-79]', () => {
   const samples = texts(['A', 'B', 'c', '_', '.', '1', '(', ')', ' ', '+'], 20_000, 12),
     changed = samples.filter((text) => renamedBefore(text) !== text)
   expect(changed.length).toBeGreaterThan(1_000)

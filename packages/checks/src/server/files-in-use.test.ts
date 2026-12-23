@@ -46,7 +46,7 @@ const adds = (text: string) => [{ edit: 'insertLine', after: 'start', line: { te
 const texts = (from: string, count = rounds): string[] => Array.from({ length: count }, (_, i) => `${from} ${i}`)
 const newestFirst = (all: readonly string[]): readonly string[] => [...all].reverse()
 
-it('T06 P03 lets go of files while people type, agents edit, drafts merge, files download and jobs run, and loses nothing', async () => {
+it('T06 P03 lets go of files while people type, agents edit, drafts merge, files download and jobs run, and loses nothing [cap:WORK-H1]', async () => {
   const { boss, shared } = acme,
     agent = await agentOf(boss),
     makes = (title: string, who = boss, into = shared) => who.note(title, ['first'], into),
