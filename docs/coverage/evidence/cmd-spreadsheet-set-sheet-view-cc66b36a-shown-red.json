@@ -1,7 +1,7 @@
 {
   "id": "CMD-SPREADSHEET-SET-SHEET-VIEW",
   "kind": "red",
-  "build": "af13b6915d2b8e2876b6d26a23c17c250b830975",
+  "build": "cc66b36ac20efa78d7e255e28958da6034b3749a",
   "run": "bun run test --workers=1 packages/sheet/src/layout/formulas-shown.test.ts",
   "fixture": "packages/sheet/src/layout/formulas-shown.test.ts",
   "expected": "+   \"12\",",
