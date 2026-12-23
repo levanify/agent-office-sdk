@@ -146,7 +146,10 @@ it('M04 writes no receipt for a feature while Office refused or never opened one
       const capture = captures.get('Excel/' + one.name)
       if (capture?.outcome.kind !== 'saved') throw new Error(one.name + ' was not saved')
       const rows = byOffice(one, { saved: store.saved(one, capture), live: capture.outcome.live, pages: [] })
-      return { capture, rows: rows.map((row) => ({ ...row, actual: row.expected })) }
+      return {
+        capture: { ...capture, saved: fingerprint('saved ' + one.name) },
+        rows: rows.map((row) => ({ ...row, actual: row.expected })),
+      }
     }
     const refused = { ...judged(second).capture, outcome: { kind: 'refused', says: 'No' } } as const,
       all = [first, second, other]
