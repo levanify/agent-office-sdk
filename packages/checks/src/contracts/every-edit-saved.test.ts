@@ -1,8 +1,16 @@
-import { isRefusal, OpenArtifact, Recorded, type ArtifactType, type SettleContext } from '@office/core'
+import {
+  isRefusal,
+  OpenArtifact,
+  Recorded,
+  type ArtifactType,
+  type Context,
+  type Refusal,
+  type SettleContext,
+} from '@office/core'
 import { read as showDeck, readDeck, writeDeck, type DeckReader } from '@office/deck'
 import { read as showDocument, readDocument, writeDocument, type DocReader } from '@office/doc'
 import { checkPackage, OfficePackage, textOfBytes, unpackFiles } from '@office/ooxml'
-import { readSheet, readWorkbook, writeWorkbook, type WorkbookReader } from '@office/sheet'
+import { leaveAsOffice, readSheet, readWorkbook, type WorkbookReader } from '@office/sheet'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { trialsOfDecks, trialsOfDocuments, trialsOfSheets, type Trials } from './every-edit.ts'
@@ -12,7 +20,7 @@ interface InOffice<Reader, Writer extends Reader> {
   readonly type: ArtifactType<string, Reader, Writer>
   readonly shows: (reader: Reader) => string
   readonly settle: SettleContext
-  readonly writes: (reader: Reader) => Uint8Array
+  readonly writes: (reader: Reader) => Uint8Array | Refusal
   readonly reads: (bytes: Uint8Array) => Reader
 }
 const asked = { after: undefined, limit: 1_000_000, role: 'owner' } as const,
@@ -105,13 +113,54 @@ function inside(bytes: Uint8Array, styles = stylesIn(bytes)): string {
     inOrder,
   )
 }
+function withSameIds(context: Context): { readonly first: Context; readonly again: Context } {
+  const given: string[] = []
+  let repeated = 0
+  return {
+    first: {
+      ...context,
+      ids: {
+        next: () => {
+          const id = context.ids.next()
+          given.push(id)
+          return id
+        },
+      },
+    },
+    again: { ...context, ids: { next: () => given[repeated++] ?? context.ids.next() } },
+  }
+}
+function leftInOffice<Reader, Writer extends Reader>(
+  { shows, type, writes, reads }: InOffice<Reader, Writer>,
+  reader: Reader,
+): readonly string[] {
+  const office = writes(reader)
+  if (isRefusal(office)) return [`cannot leave as an Office file: ${office.message}`]
+  const shown = shows(reader),
+    faults = checkPackage(OfficePackage.open(office)),
+    back = shows(new OpenArtifact(type, type.save(reads(office))).reader)
+  return [
+    ...(faults.length === 0
+      ? []
+      : [
+          `leaves a file that is not valid: ${faults
+            .slice(0, 3)
+            .map((f) => `${f.part} ${f.place} ${f.message}`)
+            .join('. ')}`,
+        ]),
+    ...(back === shown
+      ? []
+      : [`is something else when Office's file is opened again: ${firstDifference(shown, back)}`]),
+  ]
+}
 function problems<Reader, Writer extends Reader>(
-  { type, shows, settle, writes, reads }: InOffice<Reader, Writer>,
+  provider: InOffice<Reader, Writer>,
   { starts, all }: Trials,
 ): { readonly saved: readonly string[]; readonly repeated: readonly string[] } {
-  const saved: string[] = [],
+  const { type, shows, settle, writes } = provider,
+    saved: string[] = [],
     repeated: string[] = []
-  for (const { start, before, edit, context, guard } of all) {
+  for (const { start, before, edit, context, guard, keptFromOffice } of all) {
     const file = new OpenArtifact(type, starts[start] ?? new Uint8Array()),
       name = `${type.name} ${JSON.stringify(edit).slice(0, 160)}`,
       first = file.request(before, context, settle)
@@ -121,25 +170,23 @@ function problems<Reader, Writer extends Reader>(
     }
     const was = file.save(),
       came = new OpenArtifact(type, type.save(new OpenArtifact(type, was).reader)),
-      done = file.request([edit], context, settle, guard)
+      ids = withSameIds(context),
+      done = file.request([edit], ids.first, settle, guard)
     if ('refusal' in done) {
       saved.push(`${name} is refused: ${done.refusal.message}`)
       continue
     }
     const after = file.save(),
       shown = shows(file.reader),
-      office = writes(file.reader),
-      faults = checkPackage(OfficePackage.open(office))
-    if (faults.length > 0)
-      saved.push(
-        `${name} leaves a file that is not valid: ${faults
-          .slice(0, 3)
-          .map((f) => `${f.part} ${f.place} ${f.message}`)
-          .join('. ')}`,
-      )
-    const back = shows(new OpenArtifact(type, type.save(reads(office))).reader)
-    if (back !== shown)
-      saved.push(`${name} is something else when Office's file is opened again: ${firstDifference(shown, back)}`)
+      leaving = keptFromOffice === undefined ? file : new OpenArtifact(type, after)
+    if (keptFromOffice !== undefined) {
+      const kept = writes(leaving.reader)
+      if (!isRefusal(kept) || kept.refused !== keptFromOffice.refused)
+        saved.push(`${name} reaches an Office file that cannot hold it`)
+      const lifted = leaving.request([keptFromOffice.until], context, settle, guard)
+      if ('refusal' in lifted) saved.push(`${name} cannot be lifted: ${lifted.refusal.message}`)
+    }
+    saved.push(...leftInOffice(provider, leaving.reader).map((problem) => `${name} ${problem}`))
     if (inside(type.save(new OpenArtifact(type, after).reader)) !== inside(after))
       saved.push(`${name} is something else when our own file is opened again`)
     const copy = new OpenArtifact(type, new Uint8Array(was)),
@@ -149,7 +196,7 @@ function problems<Reader, Writer extends Reader>(
     copy.takeBack(recorded)
     if (inside(copy.save(), stylesIn(was)) !== inside(was))
       repeated.push(`${name} leaves something when it is taken back on a copy`)
-    const again = came.request([edit], context, settle, guard)
+    const again = came.request([edit], ids.again, settle, guard)
     if ('refusal' in again)
       repeated.push(`${name} is refused in the file that was saved and opened: ${again.refusal.message}`)
     else if (shows(came.reader) !== shown)
@@ -184,7 +231,10 @@ const kinds = [
         {
           ...spreadsheet,
           shows: saidBy.spreadsheet,
-          writes: (book) => writeWorkbook(book, { copy: 'full', now: '2026-12-19T00:00:00Z' }).bytes,
+          writes: (book) => {
+            const left = leaveAsOffice(book, 'full', '2026-12-19T00:00:00Z')
+            return isRefusal(left) ? left : left.bytes
+          },
           reads: (bytes) => readWorkbook(bytes, { title: 'Book', zone: 'UTC' }).book,
         },
         all,

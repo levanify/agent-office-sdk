@@ -10,7 +10,7 @@ import {
   type Refusal,
   type Role,
 } from '@office/core'
-import type { SourceKind, TraceStep } from '@office/draw'
+import type { SessionRead, SourceKind, TraceStep } from '@office/draw'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { contentOf } from './content.ts'
 import { readerFor } from './for-role.ts'
@@ -22,7 +22,7 @@ import { notThere, placeAt, spotAt, spotIn, type Spotted } from './places.ts'
 import { seenWith } from './seen-with.ts'
 import { traceOf } from './trace.ts'
 
-export interface ReadAsk {
+export interface ReadAsk extends Pick<SessionRead, 'historyDisplay'> {
   readonly editingAs?: PersonId | undefined
   readonly what: 'outline' | 'content' | 'object' | 'comments' | 'trace'
   readonly place: string | undefined

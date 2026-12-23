@@ -1,11 +1,13 @@
 import { refuse, type PersonId, type CellReply, type Place, type Refusal } from '@office/core'
+import type { SessionRead } from '@office/draw'
+import { recordedCell } from './recorded-display.ts'
 import { boxName, filledBox, notThere, placeAt, spotAt } from './places.ts'
 import { placeOfCell } from '../model/place.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { cellAt, cellReply, withRangeAccess } from './cell-reply.ts'
 import { Marks } from './marks.ts'
 
-export interface ContentAsk {
+export interface ContentAsk extends Pick<SessionRead, 'historyDisplay'> {
   readonly editingAs?: PersonId | undefined
   readonly place: string | undefined
   readonly after: string | undefined
@@ -18,7 +20,10 @@ export interface Content {
   readonly next?: string
 }
 const mostCells = 10_000
-export function contentOf(book: WorkbookReader, { place, after, limit, editingAs }: ContentAsk): Content | Refusal {
+export function contentOf(
+  book: WorkbookReader,
+  { place, after, limit, editingAs, historyDisplay }: ContentAsk,
+): Content | Refusal {
   const first = book.sheets.find((s) => s.visibility === 'visible') ?? book.sheets[0],
     spot =
       place === undefined
@@ -57,7 +62,8 @@ export function contentOf(book: WorkbookReader, { place, after, limit, editingAs
         row = sheet.rows.keyAt(at.row),
         column = sheet.columns.keyAt(at.column)
       if (cell !== undefined && row !== undefined && column !== undefined) mark(placeOfCell(sheet.id, row, column))
-      return withRangeAccess(book, at, cellReply(book, at, cell), editingAs)
+      const reply = cellReply(book, at, cell)
+      return historyDisplay === undefined ? withRangeAccess(book, at, reply, editingAs) : recordedCell(reply)
     }),
   )
   mark(all)

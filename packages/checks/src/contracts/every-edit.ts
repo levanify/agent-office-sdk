@@ -1,4 +1,4 @@
-import type { Guard, Context, RawEdit } from '@office/core'
+import type { Guard, Context, RawEdit, Refusal } from '@office/core'
 import { deck } from '@office/deck'
 import { doc } from '@office/doc'
 import { sheet } from '@office/sheet'
@@ -12,6 +12,7 @@ import { trackedDocument } from '../documents/tracked-document.ts'
 
 export interface Trial {
   readonly guard?: Guard
+  readonly keptFromOffice?: { readonly refused: Refusal['refused']; readonly until: RawEdit }
   readonly start: number
   readonly before: readonly RawEdit[]
   readonly edit: RawEdit
@@ -74,7 +75,11 @@ export function trialsOfSheets(): Trials {
       ...sheetEdits.flatMap(({ edit, inputs }) => inputs.map((input) => trial({ edit, ...input }))),
       ...onOldResults.flatMap(({ edit, inputs, first }) => inputs.map((input) => trial({ edit, ...input }, first))),
       ...charts,
-      { ...trial(ownerRange), guard: policyGuard(ownerRange.edit) },
+      {
+        ...trial(ownerRange),
+        guard: policyGuard(ownerRange.edit),
+        keptFromOffice: { refused: 'unsupported', until: { ...ownerRange, grants: null } },
+      },
     ],
     sheet.edits,
   )
