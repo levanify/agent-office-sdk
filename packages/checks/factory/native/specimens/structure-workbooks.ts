@@ -143,6 +143,7 @@ export const structureWorkbooks: readonly Specimen[] = [
     claims: [
       {
         line: 'S10',
+        caps: ['SH-37'],
         did: 'one name means a cell and another holds a formula',
         file: {
           'name Rate': 'Sheet1!$A$2',

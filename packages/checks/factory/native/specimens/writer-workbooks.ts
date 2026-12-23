@@ -40,32 +40,56 @@ const live = {
 }
 interface Written {
   readonly name: string
+  readonly cap?: string
   readonly did: string
   readonly make: () => Uint8Array
   readonly ending?: OtherEnding
   readonly password?: string
 }
-const written = ({ did, ...rest }: Written): Specimen => ({
+const written = ({ did, cap, ...rest }: Written): Specimen => ({
   ...rest,
   program: 'Excel',
-  claims: [{ line: 'F01', did, live }],
+  claims: [{ line: 'F01', caps: cap === undefined ? [] : [cap], did, live }],
 })
+const limits = {
+  xls: '. Losses and warnings are not compared',
+  xlsb: '. Only our writing is compared, not our reading',
+  ods: '. Only our writing is compared, not our reading, and no named range',
+} as const
 const secret = 'Z\u00FCrich \u6771\u4EAC 7!',
   locked = await lockedWorkbook(keyed('Harbour.xlsx', secret), ...harbour)
 
 export const writerWorkbooks: readonly Specimen[] = [
-  written({ name: 'harbour-full', did: 'a workbook is given out in full', make: () => workbook(...harbour) }),
+  written({
+    name: 'harbour-full',
+    cap: 'SH-73',
+    did: 'a workbook is given out in full, and parts that we do not know are not compared',
+    make: () => workbook(...harbour),
+  }),
   written({ name: 'harbour-clean', did: 'a clean copy of a workbook', make: () => workbookCopy('clean', ...harbour) }),
   written({
     name: 'harbour-numbers',
     did: 'a copy of a workbook with only its numbers',
     make: () => workbookCopy('numbers', ...harbour),
   }),
-  written({ name: 'harbour-locked', did: 'a workbook with a password', password: secret, make: () => locked }),
-  ...(['xls', 'xlsb', 'ods'] as const).map((ending) =>
+  written({
+    name: 'harbour-locked',
+    cap: 'SH-72',
+    did: 'a workbook with a password, and a wrong password is not tried in Excel',
+    password: secret,
+    make: () => locked,
+  }),
+  ...(
+    [
+      ['xls', 'SH-75'],
+      ['xlsb', 'SH-78'],
+      ['ods', 'SH-79'],
+    ] as const
+  ).map(([ending, cap]) =>
     written({
       name: 'harbour-as-' + ending,
-      did: 'a workbook is given out as ' + ending.toUpperCase(),
+      cap,
+      did: 'a workbook is given out as ' + ending.toUpperCase() + limits[ending],
       ending,
       make: () => convertedWorkbook(ending, ...harbour),
     }),
