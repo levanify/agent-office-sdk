@@ -26,6 +26,7 @@ export const sameSize = (a: LineSize | undefined, b: LineSize | undefined): bool
   (a !== undefined &&
     b !== undefined &&
     a.size === b.size &&
+    a.measured === b.measured &&
     a.hidden === b.hidden &&
     a.filtered === b.filtered &&
     a.manuallyHidden === b.manuallyHidden &&

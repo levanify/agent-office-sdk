@@ -1,6 +1,7 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import type { Where } from '../calculator/formula-text.ts'
 import { pictureIn, shownValue, type Cell, type Scalar } from '../model/cell.ts'
+import { binaryLines } from './binary-lines.ts'
 import { binarySelection } from './binary-selection.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { builtInFormats, regionalFormats } from './number-formats.data.ts'
@@ -8,6 +9,7 @@ import type { Left } from './office-file.ts'
 import { picturesLeftOut, type Copy } from './what-leaves.ts'
 import { compoundFile, joinXls, long, numberBytes, record, stringRecords, unicode, words } from './xls-binary.ts'
 import { calculationRecords } from './xls-calculation.ts'
+import { legacyLimits, rowBlocks, sizeRecords, widthRecord, type WrittenCell } from './xls-dimensions.ts'
 import { xlsNameTable, nameRecord } from './xls-names.ts'
 import { errorByte, formulaBytes } from './xls-tokens.ts'
 
@@ -70,7 +72,7 @@ export function leaveAsXls(book: WorkbookReader, copy: Copy, place?: string): Le
   if (isRefusal(checked)) return checked
   const { sheets, leaving } = checked
   const notes = new Set([
-    'XLS conversion keeps values, number formats and supported formulas. Other formatting, layout and objects are omitted.',
+    'XLS conversion keeps values, number formats, row heights, column widths, groups and supported formulas. Other formatting and objects are omitted.',
   ])
   const formats = new Map([['General', 15]]),
     strings = new Map<string, number>()
@@ -106,7 +108,10 @@ export function leaveAsXls(book: WorkbookReader, copy: Copy, place?: string): Le
   }
   const pages: Uint8Array[] = []
   for (const [index, sheet] of sheets.entries()) {
-    const records: Uint8Array[] = []
+    const lines = binaryLines({ sheet, book }, legacyLimits)
+    if (isRefusal(lines)) return lines
+    if (lines.isCut) notes.add('Row and column sizes after row 65,536 and column 256 were left out.')
+    const cells: WrittenCell[] = []
     let height = 0,
       width = 0
     for (const { row, column, cell: source } of checked.tabs[index] ?? []) {
@@ -132,7 +137,7 @@ export function leaveAsXls(book: WorkbookReader, copy: Copy, place?: string): Le
       const bytes = valueRecord(words(row - 1, column - 1, style), value, tokens, shared)
       budget -= bytes.length
       if (budget < 0) return refuse('too_large', 'XLS cell records exceed the conversion limit')
-      records.push(bytes)
+      cells.push({ row, column, bytes })
       height = Math.max(height, row)
       width = Math.max(width, column)
     }
@@ -140,9 +145,11 @@ export function leaveAsXls(book: WorkbookReader, copy: Copy, place?: string): Le
       joinXls([
         opening(16),
         ...calculationRecords(book.calculation),
+        sizeRecords(lines, sheet.parts.standardWidth),
         record(0x200, long(0), long(height), words(0, width, 0)),
-        ...records,
+        ...rowBlocks(lines, cells),
         record(0x23e, words(index === 0 ? 0x6b6 : 0xb6, 0, 0, 0x40, 0, 0, 0, 0, 0)),
+        widthRecord(lines),
         record(10),
       ]),
     )

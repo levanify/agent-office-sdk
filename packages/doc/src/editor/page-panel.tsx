@@ -2,10 +2,12 @@ import { FootnotePanel } from './footnote-panel.tsx'
 import { wordPolicy } from '../model/hyphenation.ts'
 import { WordBreakPanel } from './word-break-panel.tsx'
 import { useState, type ReactNode } from 'react'
+import { child } from '@office/ooxml'
 import { Press, usePart, useRead } from '@office/draw/editor'
 import { frameOf } from '../model/page-frame.ts'
 import { PageFramePanel } from './page-frame-panel.tsx'
-import { bindingOf, mirroredMargins, pageShape } from '../model/measures.ts'
+import { bindingOf, hasOwnWidths, mirroredMargins, pageShape } from '../model/measures.ts'
+import { ColumnsPart } from './columns-part.tsx'
 import { LineNumberPanel } from './line-number-panel.tsx'
 import { paperNames } from './names.data.ts'
 import { Amount, Chosen, Part, Tick, type Open } from './panel-fields.tsx'
@@ -38,7 +40,7 @@ export function PagePanel({ view }: Open): ReactNode {
   const { section, canEdit } = usePart(view.followers, 'state', () => view.lookShown),
     [all, setAll] = useState(false),
     off = !canEdit
-  const { shape, binding, frame, count, start, mirror, policy } = useRead(view.host, ({ reader }) => {
+  const { shape, fixed, binding, frame, count, start, mirror, policy } = useRead(view.host, ({ reader }) => {
     const one = reader.sections.find((s) => s.number === section) ?? reader.sections.at(-1),
       properties = one?.properties ?? { name: 'w:sectPr', attributes: {}, children: [] },
       type = one?.properties.children.find((c) => typeof c !== 'string' && c.name === 'w:type')
@@ -46,6 +48,7 @@ export function PagePanel({ view }: Open): ReactNode {
       policy: wordPolicy(reader.tree(reader.related('settings') ?? '')),
       mirror: mirroredMargins(reader),
       shape: pageShape(properties),
+      fixed: hasOwnWidths(child(properties, 'w:cols')),
       binding: bindingOf(properties),
       frame: frameOf(properties, reader.formatting.sheet.theme),
       count: reader.sections.length,
@@ -144,39 +147,7 @@ export function PagePanel({ view }: Open): ReactNode {
       </Part>
       <PageFramePanel view={view} binding={binding} frame={frame} off={off} set={set} />
       <WordBreakPanel view={view} off={off} policy={policy} />
-      <Part title="Columns">
-        <div className="ao-pair">
-          <Amount
-            says="How many"
-            value={shape.columns.length}
-            off={off}
-            least={1}
-            most={8}
-            onDone={(n) => {
-              set({ columns: Math.round(n) }, 'Columns')
-            }}
-          />
-          <Amount
-            says="Space between"
-            value={shape.columns[0]?.after ?? 0}
-            unit="pt"
-            off={off || shape.columns.length < 2}
-            least={0}
-            most={400}
-            onDone={(between) => {
-              set({ between }, 'Space between columns')
-            }}
-          />
-        </div>
-        <Tick
-          says="A line between them"
-          on={shape.line}
-          off={off || shape.columns.length < 2}
-          onTurn={(line) => {
-            set({ line }, 'Line between columns')
-          }}
-        />
-      </Part>
+      <ColumnsPart columns={shape.columns} line={shape.line} fixed={fixed} off={off} set={set} />
       <FootnotePanel kind="footnote" view={view} section={section} all={all || count === 1} off={off} />
       <FootnotePanel kind="endnote" view={view} section={section} all={all || count === 1} off={off} />
       <LineNumberPanel view={view} section={section} all={all || count === 1} off={off} />

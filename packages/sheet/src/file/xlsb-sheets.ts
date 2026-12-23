@@ -1,5 +1,6 @@
 import type { Formula, Scalar } from '../model/cell.ts'
-import { readColumns, readDefaults, readHeight } from './xlsb-dimensions.ts'
+import { foldOutlines } from './outline-visibility.ts'
+import { readColumns, readDefaults, readHeight, readProperties } from './xlsb-dimensions.ts'
 import type { Sheet, WorkbookReader } from '../model/workbook.ts'
 import { xlsFormula } from './xls-expression.ts'
 import { xlsErrors } from './xls-formulas.data.ts'
@@ -41,8 +42,8 @@ function saved(type: number, body: Biff, strings: readonly string[]): Scalar {
   }
 }
 const layout: ReadonlySet<number> = new Set([
-  0x25, 0x26, 0x85, 0x86, 0x89, 0x8a, 0x93, 0x94, 0x98, 0x9a, 0x186, 0x187, 0x1dc, 0x1dd, 0x1de, 0x1df, 0x1e0, 0x1ee,
-  0x219, 0x226, 0x227, 0x400, 0x415, 0xc00,
+  0x25, 0x26, 0x85, 0x86, 0x89, 0x8a, 0x94, 0x98, 0x9a, 0x186, 0x187, 0x1dc, 0x1dd, 0x1de, 0x1df, 0x1e0, 0x1ee, 0x219,
+  0x226, 0x227, 0x400, 0x415, 0xc00,
 ])
 export function readBinarySheet(data: Uint8Array, sheet: Sheet, source: Source) {
   const linked = binaryGroups(data)
@@ -60,7 +61,8 @@ export function readBinarySheet(data: Uint8Array, sheet: Sheet, source: Source) 
       axes += last - first + 1
       if (axes > 65536) invalidBinary('Too many column definitions.')
       readColumns(sheet, body, first, last)
-    } else if (type === 0x1e5) {
+    } else if (type === 0x93) readProperties(sheet, body)
+    else if (type === 0x1e5) {
       readDefaults(sheet, body)
     } else if (type === 0x91 && state === 'before') state = 'reading'
     else if (type === 0x92 && state === 'reading') state = 'after'
@@ -102,4 +104,5 @@ export function readBinarySheet(data: Uint8Array, sheet: Sheet, source: Source) 
       invalidBinary('Unsupported worksheet record 0x' + type.toString(16) + '.')
   }
   if (state !== 'after') invalidBinary('Incomplete worksheet.')
+  foldOutlines(sheet)
 }

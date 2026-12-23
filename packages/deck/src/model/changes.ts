@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { Amount, ArtifactId, KeptXml, UserText, listOf, record, refuse, type Refusal } from '@office/core'
+import { Amount, ArtifactId, CommentId, KeptXml, UserText, listOf, record, refuse, type Refusal } from '@office/core'
 import { withAttributes, child, elementsOf, withChild, without, type Element } from '@office/ooxml'
 import { ChartStep, Link, LinkId, Source, SourceId, applyChartStep, whyNotChartStep } from '@office/draw'
 import { order } from './order.data.ts'
@@ -78,6 +78,7 @@ export const DeckChange = z.discriminatedUnion('kind', [
   record({ kind: z.literal('dropPart'), path: UserText }),
   record({ kind: z.literal('link'), id: LinkId, link: Link.optional() }),
   record({ kind: z.literal('source'), id: SourceId, source: Source.optional() }),
+  record({ kind: z.literal('commentPlace'), id: CommentId, at: UserText }),
   record({
     kind: z.literal('presentationPiece'),
     piece: z.enum(['p:sldMasterIdLst', 'p:sldSz', 'p:notesMasterIdLst', 'p:handoutMasterIdLst']),
@@ -204,6 +205,12 @@ function applyOne(deck: Deck, change: OneChange): readonly DeckChange[] {
       return [{ kind: 'link', id: change.id, link: deck.margin.putLink(change.id, change.link) }]
     case 'source':
       return [{ kind: 'source', id: change.id, source: deck.margin.putSource(change.id, change.source) }]
+    case 'commentPlace': {
+      const comment = deck.margin.comments.find((c) => c.id === change.id)
+      if (comment === undefined) return []
+      deck.margin.putComment(change.id, { ...comment, at: change.at })
+      return [{ ...change, at: comment.at }]
+    }
     case 'chart':
       return [{ kind: 'chart', step: applyChartStep(deck, change.step) }]
     case 'noteParagraph': {

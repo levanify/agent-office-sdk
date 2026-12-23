@@ -58,7 +58,7 @@ function withSize(row: Element, size: LineSize | undefined, style: (n: number) =
   const own = size?.style === undefined ? undefined : style(size.style)
   return withAttributes(row, {
     ht: size?.size,
-    customHeight: size?.size === undefined ? undefined : true,
+    customHeight: size?.size === undefined || size.measured === true ? undefined : true,
     hidden: size?.hidden === true ? true : undefined,
     outlineLevel: size === undefined || size.level === 0 ? undefined : size.level,
     collapsed: size?.folded === true ? true : undefined,

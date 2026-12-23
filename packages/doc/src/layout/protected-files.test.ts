@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash } from 'node:crypto'
-import { isRefusal } from '@office/core'
+import { isRefusal, refuse } from '@office/core'
 import { expect, it } from 'vitest'
 import { documents, type DocumentEdit } from '../public.ts'
 import { done, host } from './section-widths.cases.ts'
@@ -15,20 +15,25 @@ const keyOf = (handle: string) =>
     .digest()
 const proofOf = (key: Uint8Array) => createHash('sha256').update(key).digest().subarray(0, 16)
 const joined = (...parts: readonly Uint8Array[]) => new Uint8Array(Buffer.concat(parts))
-const lock = (file: Uint8Array, handle: string) => {
+interface Asked {
+  readonly key: string
+}
+const lock = (file: Uint8Array, { key: handle }: Asked) => {
   const key = keyOf(handle),
     cipher = createCipheriv('aes-256-ctr', key, new Uint8Array(16))
   return Promise.resolve(joined(container, proofOf(key), cipher.update(file), cipher.final()))
 }
-const unlock = (file: Uint8Array, handle: string) => {
+const unlock = (file: Uint8Array, { key: handle }: Asked) => {
   const key = keyOf(handle),
     cipher = createDecipheriv('aes-256-ctr', key, new Uint8Array(16))
   return Promise.resolve(
-    proofOf(key).equals(file.subarray(8, 24)) ? joined(cipher.update(file.subarray(24)), cipher.final()) : undefined,
+    proofOf(key).equals(file.subarray(8, 24))
+      ? joined(cipher.update(file.subarray(24)), cipher.final())
+      : refuse('not_allowed', 'This key does not open the file'),
   )
 }
 const provider = { lock, unlock }
-const finance = { provider, keyHandle: 'vault/finance' }
+const finance = { provider, name: 'Plan.docx', key: 'vault/finance' }
 const insert = (paragraph: string): DocumentEdit => ({ edit: 'insertBlocks', where: 'end', blocks: [{ paragraph }] })
 const why = (value: unknown) => (isRefusal(value) ? [value.refused, value.message] : ['accepted', ''])
 async function sealed(text = 'Confidential margin') {
@@ -44,28 +49,29 @@ it('F04 opens a protected Word file with permission, edits it and writes output 
   const first = await sealed()
   expect(first.bytes.slice(0, 8)).toEqual(container)
   expect(new TextDecoder().decode(first.bytes)).not.toContain('Confidential')
-  const session = done(await documents.openProtected(first.bytes, 'Plan.docx', host, finance))
+  const session = done(await documents.openProtected(first.bytes, host, finance))
   done(session.edit([insert('Approved')]))
   const next = done(await session.exportProtected())
   expect(next.revision).toBe(1)
-  const plain = await unlock(next.bytes, 'vault/finance')
-  if (plain === undefined) throw Error('The credential did not open the output')
+  const plain = await unlock(next.bytes, finance)
+  if (isRefusal(plain)) throw Error('The credential did not open the output')
   expect(textOf(plain)).toEqual(['Confidential margin', 'Approved'])
   expect(why(session.exportOffice())[0]).toBe('not_allowed')
-  const other = { provider, keyHandle: 'vault/other' }
-  const denied = await documents.openProtected(next.bytes, 'Plan.docx', host, other)
-  expect(why(denied)).toEqual(['not_allowed', 'This key does not open the file. Nothing was changed'])
-  expect(await unlock(next.bytes, 'vault/finance')).toEqual(plain)
+  expect(why(session.exportAs('rtf'))[0]).toBe('not_allowed')
+  const other = { ...finance, key: 'vault/other' }
+  const denied = await documents.openProtected(next.bytes, host, other)
+  expect(why(denied)).toEqual(['not_allowed', 'This key does not open the file'])
+  expect(await unlock(next.bytes, finance)).toEqual(plain)
 })
 it('F04 refuses unprotected input, a damaged result and a failing provider without showing its secrets [cap:DO-65]', async () => {
   expect(Object.keys(documents)).toContain('openProtected')
   const { bytes } = await sealed()
   let calls = 0
-  const counted = { lock, unlock: (file: Uint8Array, handle: string) => (calls++, unlock(file, handle)) }
-  const plain = await unlock(bytes, 'vault/finance')
-  if (plain === undefined) throw Error('The credential did not open the output')
+  const counted = { lock, unlock: (file: Uint8Array, asked: Asked) => (calls++, unlock(file, asked)) }
+  const plain = await unlock(bytes, finance)
+  if (isRefusal(plain)) throw Error('The credential did not open the output')
   const open = (file: Uint8Array, using: typeof provider) =>
-    documents.openProtected(file, 'Plan.docx', host, { provider: using, keyHandle: 'vault/finance' })
+    documents.openProtected(file, host, { ...finance, provider: using })
   expect(why(await open(plain, counted))[0]).toBe('invalid')
   expect(calls).toBe(0)
   const fails = () => Promise.reject(new Error('correct horse at vault/finance'))
@@ -84,13 +90,13 @@ it('F04 returns protected bytes only after they restore the captured revision [c
   done(draft.edit([insert('Before')]))
   const wrong = [
     { unlock, lock: (file: Uint8Array) => Promise.resolve(file) },
-    { unlock, lock: () => Promise.resolve(undefined) },
+    { unlock, lock: () => Promise.resolve(Uint8Array.of(1)) },
     { unlock, lock: () => Promise.reject(new Error('correct horse')) },
-    { unlock: () => Promise.resolve(undefined), lock },
+    { unlock: () => Promise.resolve(new Uint8Array()), lock },
     { unlock: () => Promise.resolve(Uint8Array.of(0x50, 0x4b)), lock },
   ]
   for (const using of wrong) {
-    const [refused, message = ''] = why(await draft.exportProtected({ provider: using, keyHandle: 'vault/finance' }))
+    const [refused, message = ''] = why(await draft.exportProtected({ ...finance, provider: using }))
     expect(refused).toBe('unsupported')
     expect(message).not.toContain('horse')
   }
@@ -99,7 +105,7 @@ it('F04 returns protected bytes only after they restore the captured revision [c
   done(draft.edit([insert('After')]))
   const written = done(await pending)
   expect(written.revision).toBe(1)
-  expect(textOf((await unlock(written.bytes, 'vault/finance')) ?? new Uint8Array())).toEqual(['Before'])
+  expect(textOf(done(await unlock(written.bytes, finance)))).toEqual(['Before'])
   draft.dispose()
   expect(why(await draft.exportProtected(finance))[0]).toBe('deleted')
 })

@@ -112,7 +112,7 @@ export function readXls(bytes: Uint8Array, title: string) {
   const data = new Biff(workbookStream(bytes)),
     book = emptyWorkbook(title)
   const notes = new Set([
-    'XLS conversion keeps values, number formats and supported formulas. Other formatting, layout, objects and scripts are omitted.',
+    'XLS conversion keeps values, number formats, row heights, column widths, groups and supported formulas. Other formatting, objects and scripts are omitted.',
   ])
   const { tabs, omitted, entries, sheets, styles, formats, text, date1904, precisionAsShown, country, engine, limits } =
     directory(data)
@@ -157,7 +157,7 @@ export function readXls(bytes: Uint8Array, title: string) {
   let left = 200000,
     characters = 16000000
   for (const { sheet, start } of tabs) {
-    const sharedAt = worksheetLayout(data, start, limits.get(start), sheet)
+    const sharedAt = worksheetLayout(data, start, limits.get(start), sheet, (text) => notes.add(text))
     let pending:
       | { readonly row: number; readonly column: number; readonly style: number; readonly formula: Formula | undefined }
       | undefined
