@@ -143,7 +143,8 @@ export function reopened(program: Program, bytes: Uint8Array): Uint8Array {
     session.dispose()
   }
 }
+const asked = / (?:shown|recalculated)$/
 export const shownIn = (specimen: Specimen): readonly string[] =>
   specimen.claims.flatMap((claim) =>
-    Object.keys(claim.live ?? {}).flatMap((key) => (key.endsWith(' shown') ? [key.slice(0, -6)] : [])),
+    Object.keys(claim.live ?? {}).flatMap((key) => (asked.test(key) ? [key.replace(asked, '')] : [])),
   )
