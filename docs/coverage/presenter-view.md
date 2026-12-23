@@ -31,3 +31,9 @@ Save ink takes the strokes visible on the current slide and then clears the over
 ## Ink command evidence
 
 The open stroke and edge cases failed at `64146b8b5f52ce34ced4a26d33548436db76bea2`. The refusal case also passed before registration because the command did not exist. At `f5dbe8d00c9aea33fa5cf103c0f6674b2d7415fb`, 330 Decks tests passed with 1757 assertions. Reopened geometry had two independent paths, two moves and three line segments without a closing edge. Horizontal and vertical strokes on the far boundary kept their endpoints. Movement changed the inspected positions. Undo restored the original snapshot, and replay restored the moved strokes. The generated command matched the specified input digest. The Decks and Documents catalog checks passed locally. The same run still reported the separate spreadsheet listing at 46,625 characters with a limit below 46,000 on this branch. The integrated catalog needs its own check.
+
+## Presenter ink evidence
+
+Both browser cases failed on the absent Save ink button at `574db0728a7d` and were repeated on that product before the button was finished. The stray mark case failed at `17b770e6a2e5` because one mark dragged off the slide edge made the edit refuse every stroke, without telling the presenter that nothing could be saved. The first version also sent its own erase command through the show, so the next agent command was rejected as stale. Saving now clears the overlay directly and leaves the shared screen current.
+
+At `9ec5ed500` eight cases in four browser suites passed with 267 assertions. The laser left no trace in the file, erased marks and marks on the slide before were not saved, one save added one revision with the drawn end points, and remote strokes were saved only when the presenter pressed the button. Not checked are touch and pen input, a save refused by a coauthor's change, more than 4096 points in the browser, and native PowerPoint.
