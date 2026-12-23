@@ -243,9 +243,9 @@ export const dataWorkbooks: readonly Specimen[] = [
         },
         printed: {
           'page 1 says Confidential': true,
-          'page 1 says Berth 20': true,
-          'page 1 says Berth 21': false,
-          'page 2 says Berth 21': true,
+          'page 1 says Berth 19': true,
+          'page 1 says Berth 20': false,
+          'page 2 says Berth 20': true,
           'page 2 says Length': true,
           'page 1 says hidden': false,
         },
