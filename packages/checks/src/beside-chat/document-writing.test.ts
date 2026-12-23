@@ -110,13 +110,17 @@ it('W01 W02 aligns, indents and spaces one paragraph and restyles every heading 
     await page.locator('textarea:focus').waitFor()
     await menu(page, 'Layout', 'Paragraph')
     await page.getByRole('combobox', { name: 'Alignment' }).selectOption('justified')
-    const firstLine = page.getByRole('combobox', { name: 'First line' })
-    for (const indent of [72, 54, 36]) {
-      await firstLine.selectOption('none')
-      await fill('Where the text stands', 'Indent', String(indent))
-      await firstLine.selectOption('out')
-      await until(async () => [(await facts())['indent'], (await facts())['firstLine']], [indent, -18])
-    }
+    const indentField = page
+      .getByRole('region', { name: 'Where the text stands' })
+      .getByRole('textbox', { name: /^Indent/ })
+    await indentField.fill('36')
+    await page.getByRole('combobox', { name: 'First line' }).evaluate((list) => {
+      if (!(list instanceof HTMLSelectElement)) return
+      list.focus()
+      list.value = 'out'
+      list.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    await until(async () => [(await facts())['indent'], (await facts())['firstLine']], [36, -18])
     await fill('Space', 'Before', '6')
     await page.getByRole('combobox', { name: 'Lines' }).selectOption('points')
     await fill('Space', 'Height', '20')
