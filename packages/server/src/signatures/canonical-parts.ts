@@ -57,15 +57,10 @@ export function canonicalText({ element, names }: Placed, said: Names = new Map(
   return `<${element.name}${spaces.join('')}${attributes.join('')}>${children.join('')}</${element.name}>`
 }
 
-const relations = 'http://schemas.openxmlformats.org/package/2006/relationships'
 export function chosenRelations(root: Element, ids: ReadonlySet<string>, types: ReadonlySet<string>): string {
   const chosen = elementsOf(root)
     .filter((one) => ids.has(attribute(one, 'Id') ?? '') || types.has(attribute(one, 'Type') ?? ''))
     .sort((a, b) => before(attribute(a, 'Id') ?? '', attribute(b, 'Id') ?? ''))
-    .map((one) => ({
-      name: 'Relationship',
-      attributes: { TargetMode: 'Internal', ...one.attributes },
-      children: [],
-    }))
-  return canonicalText(placedIn({ name: 'Relationships', attributes: { xmlns: relations }, children: chosen }))
+    .map((one) => ({ ...one, attributes: { TargetMode: 'Internal', ...one.attributes }, children: [] }))
+  return canonicalText(placedIn({ ...root, children: chosen }))
 }
