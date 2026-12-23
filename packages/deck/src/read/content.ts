@@ -21,6 +21,7 @@ import { pictureAppearance, type PictureAppearance } from '../model/picture-boun
 import { pictureSource, type Rendition } from '../model/picture-media.ts'
 import { onSlide, type ShapePosition } from '../model/position.ts'
 import { notesOf } from '../model/notes.ts'
+import { shapesRead } from '../model/reading-order.ts'
 import { placeholderOf, shapesOn, type ShapeView } from '../model/shapes.ts'
 import type { SlideEntry } from '../model/slides.ts'
 import { bodyText } from '../model/text-body.ts'
@@ -35,6 +36,7 @@ export interface TextEntry {
   readonly text: string
   readonly id: string
   readonly kind: string
+  readonly description?: string
   readonly connectionSites?: ReturnType<typeof connectionSites>
   readonly shapePath?: ShapePath
   readonly tableGrid?: ReturnType<typeof tableGrid>
@@ -83,6 +85,7 @@ function shapeEntry(
     ...(!original && inspect ? hyperlinkTargets(deck, shape) : {}),
     ...(!original && inspect ? navigationFor(deck, shape.element) : {}),
     ...(!original && inspect ? morphInfo(deck, slide, shape) : {}),
+    ...(!original && inspect && shape.description !== '' ? { description: shape.description } : {}),
   }
   if (original) return entry
   if (!inspect && shape.kind !== 'picture') return entry
@@ -147,7 +150,7 @@ const isFooter = (shape: ShapeView): boolean => {
 }
 export function slideText(deck: DeckReader, slide: SlideEntry, role: Role, original = false): readonly TextEntry[] {
   return [
-    ...shapesOn(deck.tree(slide.path))
+    ...(original ? shapesOn : shapesRead)(deck.tree(slide.path))
       .filter((s) => !isFooter(s))
       .flatMap((shape) => ofShape(deck, slide, shape, original)),
     ...ofNotes(deck, slide, role),

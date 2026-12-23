@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { defineEdit, isRefusal, refuse } from '@office/core'
+import { element } from '@office/ooxml'
 import type { DeckChange } from '../../model/changes.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import type { ShapeId } from '../../model/ids.ts'
@@ -7,6 +8,8 @@ import { surroundings } from '../../model/inherit.ts'
 import { isLocked } from '../../model/locks.ts'
 import { movedShapes, ownPosition } from '../../model/moving.ts'
 import { around, onSlide, outline, type ShapePosition } from '../../model/position.ts'
+import { keptXml } from '../../model/parts.ts'
+import { relisted } from '../../model/reading-order.ts'
 import { reordered } from '../../model/stacking.ts'
 import { At, changes, shapesAt } from '../../model/targets.ts'
 import { asChanges } from '../undo/put-back.ts'
@@ -26,6 +29,7 @@ export const arrangeShapes = defineEdit<DeckReader, Deck>()({
       .optional()
       .describe('Left out means the slide for one shape, and each other for several'),
     order: z.enum(['front', 'forward', 'backward', 'back']).optional(),
+    read: z.enum(['listed', 'painted']).optional().describe('Read aloud first, as listed, or as painted'),
   }),
   resolve: (deck, input) => {
     const shapes = shapesAt(deck, input.shapes)
@@ -34,8 +38,8 @@ export const arrangeShapes = defineEdit<DeckReader, Deck>()({
       surround = surroundings(deck, slide.path)
     if (surround === undefined || shapes.some((s) => s.slide.id !== slide.id))
       return refuse('invalid', 'Those shapes are on different slides')
-    if (input.align === undefined && input.distribute === undefined && input.order === undefined)
-      return refuse('invalid', 'Say what to do: align, distribute or order')
+    if ([input.align, input.distribute, input.order, input.read].every((asked) => asked === undefined))
+      return refuse('invalid', 'Say what to do: align, distribute, order or read')
     const list: DeckChange[] = []
     if (input.align !== undefined || input.distribute !== undefined) {
       const places: { readonly id: ShapeId; readonly now: ShapePosition }[] = []
@@ -90,6 +94,19 @@ export const arrangeShapes = defineEdit<DeckReader, Deck>()({
     }
     if (input.order !== undefined)
       list.push(...reordered(slide.id, surround.slide, new Set(shapes.map((s) => s.shape.id)), input.order))
+    if (input.read !== undefined) {
+      const next = relisted(
+        surround.slide,
+        shapes.map((s) => s.shape),
+        input.read,
+      )
+      list.push({
+        kind: 'slidePiece',
+        slide: slide.id,
+        piece: 'reading',
+        xml: keptXml(element('piece', { shapes: next })),
+      })
+    }
     return changes(deck, list)
   },
   example: { shapes: ['Slide 1/Title 1'], align: 'centre', order: 'front' },

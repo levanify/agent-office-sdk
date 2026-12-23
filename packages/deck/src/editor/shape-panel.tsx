@@ -13,6 +13,7 @@ import { fontNames } from './font-names.data.ts'
 import { useLength } from './lengths.ts'
 import type { Open } from './panel-fields.tsx'
 import { setPosition, setShapeStyle, type Placing } from './raw-edits.ts'
+import { ReadingOrderRow } from './reading-order-row.tsx'
 const orders = [
   { name: 'front', says: 'To the front' },
   { name: 'forward', says: 'Forward' },
@@ -157,6 +158,7 @@ function Place({ view }: Open): ReactNode {
           />
         ))}
       </div>
+      <ReadingOrderRow view={view} />
     </Part>
   )
 }

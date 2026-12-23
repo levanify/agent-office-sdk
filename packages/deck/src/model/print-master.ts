@@ -1,40 +1,112 @@
-import { at, child, element, isElement, withChildren, type Element } from '@office/ooxml'
+import { at, child, element, elementsOf, isElement, withChildren, type Element } from '@office/ooxml'
 import type { DeckReader } from './deck.ts'
+import { placeholderType } from './inherit.ts'
 import { masterBox } from './notes.ts'
 import { targetIn } from './relations.ts'
+import { placeholderOf } from './shapes.ts'
 import { mapTree, shapeElements, treeRoot } from './shape-tree.ts'
-import { bodyText } from './text-body.ts'
+import { bodyText, bodyWith, paragraphsOf } from './text-body.ts'
 
 export type PrintKind = 'notes' | 'handout'
-interface Master { readonly header: string; readonly footer: string; readonly slots?: number }
-const header = 'Office print header', footer = 'Office print footer', preview = 'Office handout slide '
-const name = (shape: Element): string => at(shape, 'p:nvSpPr', 'p:cNvPr')?.attributes['name'] ?? ''
-export const masterPath = (deck: DeckReader, kind: PrintKind): string | undefined =>
-  targetIn(at(deck.tree(deck.main), `p:${kind}MasterIdLst`, `p:${kind}MasterId`)) ?? deck.related(deck.main, kind + 'Master')
-export function printMaster(deck: DeckReader, kind: PrintKind): Master {
-  const path = masterPath(deck, kind), shapes = shapeElements(treeRoot(path === undefined ? undefined : deck.tree(path)))
-  const text = (label: string): string => bodyText(child(shapes.find((s) => name(s) === label), 'p:txBody'))
-  const slots = shapes.filter((s) => name(s).startsWith(preview)).length
-  return { header: text(header), footer: text(footer), ...kind === 'handout' ? { slots: slots === 2 || slots === 6 ? slots : 4 } : {} }
+interface Written {
+  readonly header: string
+  readonly footer: string
+  readonly slots?: number
 }
-export function filledMaster(master: Element, fields: Master): Element {
+export interface PrintFields extends Written {
+  readonly date?: string
+}
+type Place = readonly [number, number, number, number]
+interface Field {
+  readonly type: 'hdr' | 'ftr'
+  readonly name: string
+  readonly place: Place
+}
+const header: Readonly<Field> = { type: 'hdr', name: 'Office print header', place: [27, 8, 486, 26] },
+  footer: Readonly<Field> = { type: 'ftr', name: 'Office print footer', place: [27, 686, 486, 26] },
+  preview = 'Office handout slide '
+const name = (shape: Element): string => at(shape, 'p:nvSpPr', 'p:cNvPr')?.attributes['name'] ?? ''
+const isOwn = (shape: Element): boolean =>
+  name(shape) === header.name || name(shape) === footer.name || name(shape).startsWith(preview)
+const holds = (shape: Element, type: string): boolean => {
+  const ph = placeholderOf(shape)
+  return ph !== undefined && placeholderType(ph) === type && child(shape, 'p:txBody') !== undefined
+}
+const filledByOffice = (body: Element | undefined): boolean =>
+  paragraphsOf(body).some((p) =>
+    elementsOf(p).some((run) => run.name === 'a:fld' && run.attributes['type']?.startsWith('datetime') === true),
+  )
+
+export const masterPath = (deck: DeckReader, kind: PrintKind): string | undefined =>
+  targetIn(at(deck.tree(deck.main), `p:${kind}MasterIdLst`, `p:${kind}MasterId`)) ??
+  deck.related(deck.main, kind + 'Master')
+function fieldsOn(tree: Element | undefined): PrintFields {
+  const shapes = shapeElements(treeRoot(tree))
+  const text = (type: string): string => {
+    const all = shapes.filter((s) => holds(s, type)),
+      body = child(all.find(isOwn) ?? all[0], 'p:txBody')
+    return filledByOffice(body) ? '' : bodyText(body)
+  }
+  const date = text('dt')
+  return { header: text('hdr'), footer: text('ftr'), ...(date === '' ? {} : { date }) }
+}
+export function printMaster(deck: DeckReader, kind: PrintKind): PrintFields {
+  const path = masterPath(deck, kind),
+    tree = path === undefined ? undefined : deck.tree(path),
+    slots = shapeElements(treeRoot(tree)).filter((s) => name(s).startsWith(preview)).length
+  return { ...fieldsOn(tree), ...(kind === 'handout' ? { slots: slots === 2 || slots === 6 ? slots : 4 } : {}) }
+}
+export function notesFields(deck: DeckReader, slidePath: string, master: PrintFields): PrintFields {
+  const path = deck.related(slidePath, 'notesSlide'),
+    own = fieldsOn(path === undefined ? undefined : deck.tree(path))
+  return {
+    ...master,
+    ...own,
+    header: own.header === '' ? master.header : own.header,
+    footer: own.footer === '' ? master.footer : own.footer,
+  }
+}
+export function filledMaster(master: Element, fields: Written): Element {
   return mapTree(master, (root) => {
-    const kept = root.children.filter((c) => !isElement(c) || (name(c) !== header && name(c) !== footer && !name(c).startsWith(preview)))
-    const extra: Element[] = []
+    const kept = root.children.filter((c) => !isElement(c) || !isOwn(c)),
+      shapes = kept.filter(isElement),
+      extra: Element[] = [],
+      changed = new Map<Element, Element>()
     let id = 1
-    for (const item of shapeElements(root)) {
-      if (kept.includes(item)) id = Math.max(id, Number(at(item, 'p:nvSpPr', 'p:cNvPr')?.attributes['id'] ?? 0))
+    for (const item of shapes) id = Math.max(id, Number(at(item, 'p:nvSpPr', 'p:cNvPr')?.attributes['id'] ?? 0))
+    const write = (field: Field, value: string): void => {
+      const there = shapes.find((s) => holds(s, field.type))
+      if (there !== undefined) changed.set(there, withWords(there, value))
+      else if (value !== '')
+        extra.push(
+          masterBox(++id, field.name, field.type, id, field.place, [
+            element('a:p', {}, [element('a:r', {}, [element('a:rPr', { sz: 1000 }), element('a:t', {}, [value])])]),
+          ]),
+        )
     }
-    const text = (value: string) => [element('a:p', {}, [element('a:r', {}, [element('a:rPr', { sz: 1000 }), element('a:t', {}, [value])])])]
-    if (fields.header !== '') extra.push(masterBox(++id, header, 'hdr', id, [27, 8, 486, 26], text(fields.header)))
-    if (fields.footer !== '') extra.push(masterBox(++id, footer, 'ftr', id, [27, 686, 486, 26], text(fields.footer)))
+    write(header, fields.header)
+    write(footer, fields.footer)
     if (fields.slots !== undefined) {
-      const columns = fields.slots === 2 ? 1 : 2, w = 486 / columns, h = 630 / (fields.slots / columns)
+      const columns = fields.slots === 2 ? 1 : 2,
+        w = 486 / columns,
+        h = 630 / (fields.slots / columns)
       for (let i = 0; i < fields.slots; i++) {
-        extra.push(masterBox(++id, preview + (i + 1), 'sldImg', id, [32 + i % columns * w, 50 + Math.floor(i / columns) * h, w - 10, h - 10], undefined))
+        const at: Place = [32 + (i % columns) * w, 50 + Math.floor(i / columns) * h, w - 10, h - 10]
+        extra.push(masterBox(++id, preview + (i + 1), 'sldImg', id, at, undefined))
       }
     }
-    const extension = kept.filter((c) => isElement(c) && c.name === 'p:extLst')
-    return withChildren(root, [...kept.filter((c) => !extension.includes(c)), ...extra, ...extension])
+    const isExtension = (c: Element | string): boolean => isElement(c) && c.name === 'p:extLst'
+    return withChildren(root, [
+      ...kept.filter((c) => !isExtension(c)).map((c) => (isElement(c) ? (changed.get(c) ?? c) : c)),
+      ...extra,
+      ...kept.filter(isExtension),
+    ])
   })
 }
+const withWords = (shape: Element, value: string): Element =>
+  withChildren(
+    shape,
+    shape.children.map((c) =>
+      isElement(c) && c.name === 'p:txBody' && bodyText(c) !== value ? bodyWith(c, value) : c,
+    ),
+  )

@@ -13,8 +13,8 @@ import {
   type PlacedLine,
 } from '@office/draw'
 import type { DeckReader } from '../model/deck.ts'
-import { notesOf } from '../model/notes.ts'
-import { printMaster } from '../model/print-master.ts'
+import { notesFields, printMaster, type PrintFields } from '../model/print-master.ts'
+import { notesText, usualInk } from './notes-text.ts'
 import { deckPages } from './pages.ts'
 
 const width = 612,
@@ -29,32 +29,57 @@ function fit(page: PageDrawing, x: number, y: number, w: number, h: number): Ins
     inside: [{ kind: 'clip', path: rectangle(0, 0, page.width, page.height), inside: page.instructions }],
   }
 }
-function textIn(text: string, x: number, y: number, w: number, fonts: ParagraphCache, size: number) {
+interface Look {
+  readonly colour?: string
+  readonly align?: 'right'
+}
+function textIn(
+  text: string,
+  x: number,
+  y: number,
+  w: number,
+  fonts: ParagraphCache,
+  size: number,
+  { colour = usualInk, align }: Look = {},
+) {
   const paragraphs = text
     .split(/\r?\n/)
     .map((part) =>
-      plainParagraph([{ text: part, font: { family: 'Arial', bold: false, italic: false }, size, colour: '#202933' }]),
+      plainParagraph(
+        [{ text: part, font: { family: 'Arial', bold: false, italic: false }, size, colour }],
+        align === undefined ? {} : { align },
+      ),
     )
   return layoutText(paragraphs, { frame: { x, y, width: w, height }, wrap: true, anchor: 'top' }, fonts)
 }
-function framed(pages: Pages, fields: ReturnType<typeof printMaster>, fonts: ParagraphCache): Pages {
-  const stamp = (text: string, y: number) => {
-    const field = textIn(text, margin, y, width - 2 * margin, fonts, 10)
-    return field.lines.length <= 1 ? field : textIn(text, margin, y, width - 2 * margin, fonts, 7)
+interface Around {
+  readonly fields: PrintFields
+  readonly ink: string
+}
+function framed(pages: Pages, around: (index: number) => Around, fonts: ParagraphCache): Pages {
+  const stamp = (text: string, y: number, w: number, look: Look) => {
+    const x = look.align === 'right' ? width - margin - w : margin,
+      field = textIn(text, x, y, w, fonts, 10, look)
+    return field.lines.length <= 1 ? field : textIn(text, x, y, w, fonts, 7, look)
   }
-  const fieldsOnPaper = [stamp(fields.header, 12), stamp(fields.footer, height - 23)]
-  const printed = fieldsOnPaper.flatMap(drawText)
   return {
     ...pages,
     page: (i) => {
       const page = pages.page(i)
-      return page === undefined
-        ? undefined
-        : {
-            ...page,
-            instructions: [...page.instructions, ...printed],
-            notExact: [...page.notExact, ...fieldsOnPaper.flatMap((field) => field.notExact)],
-          }
+      if (page === undefined) return undefined
+      const { fields, ink: colour } = around(i),
+        whole = width - 2 * margin,
+        half = (whole - gap) / 2
+      const fieldsOnPaper = [
+        stamp(fields.header, 12, fields.date === undefined ? whole : half, { colour }),
+        ...(fields.date === undefined ? [] : [stamp(fields.date, 12, half, { colour, align: 'right' })]),
+        stamp(fields.footer, height - 23, whole, { colour }),
+      ]
+      return {
+        ...page,
+        instructions: [...page.instructions, ...fieldsOnPaper.flatMap(drawText)],
+        notExact: [...page.notExact, ...fieldsOnPaper.flatMap((field) => field.notExact)],
+      }
     },
   }
 }
@@ -86,6 +111,8 @@ function handouts(slides: Pages, slots: number, fonts: ParagraphCache): Pages {
 }
 function speakers(deck: DeckReader, slides: Pages, fonts: ParagraphCache): Pages | Refusal {
   const sheets: PageDrawing[] = [],
+    around: Around[] = [],
+    master = printMaster(deck, 'notes'),
     w = width - 2 * margin,
     preview = 312
   for (let i = 0; i < slides.count; i++) {
@@ -93,13 +120,14 @@ function speakers(deck: DeckReader, slides: Pages, fonts: ParagraphCache): Pages
       entry = deck.slides[(page?.sourceNumber ?? 0) - 1]
     if (page === undefined || entry === undefined)
       return refuse('unsupported', 'Cannot draw a slide on its speaker page')
-    const notes = textIn(notesOf(deck, entry.path), margin, 0, w, fonts, 12)
+    const { text: notes, ink, background, notExact } = notesText(deck, entry, { width, height, margin }, fonts),
+      fields = notesFields(deck, entry.path, master)
     let start = 0
     do {
       const first = start === 0,
         top = margin + gap * 2 + (first ? preview + gap : 0)
       const label = 'Slide ' + page.sourceNumber + (first ? '' : ' (continued)')
-      const header = textIn(label, margin, margin, w, fonts, 14)
+      const header = textIn(label, margin, margin, w, fonts, 14, { colour: ink })
       const lines: PlacedLine[] = [],
         offset = notes.lines[start]?.top ?? 0
       for (let i = start; i < notes.lines.length; i++) {
@@ -112,12 +140,15 @@ function speakers(deck: DeckReader, slides: Pages, fonts: ParagraphCache): Pages
       if (lines.length === 0 && start < notes.lines.length)
         return refuse('invalid', 'A speaker note line cannot fit on a page')
       start += lines.length
+      around.push({ fields, ink })
       sheets.push({
+        ...(first && page.sourceNumber !== undefined ? { sourceNumber: page.sourceNumber } : {}),
         title: label,
         width,
         height,
-        notExact: [...page.notExact, ...header.notExact, ...notes.notExact],
+        notExact: [...page.notExact, ...header.notExact, ...notExact],
         instructions: [
+          ...background,
           ...drawText(header),
           ...(first ? [fit(page, margin, margin + gap * 2, w, preview)] : []),
           ...drawText({ ...notes, lines }),
@@ -125,7 +156,11 @@ function speakers(deck: DeckReader, slides: Pages, fonts: ParagraphCache): Pages
       })
     } while (start < notes.lines.length)
   }
-  return { count: sheets.length, page: (i) => sheets[i], media: slides.media }
+  return framed(
+    { count: sheets.length, page: (i) => sheets[i], media: slides.media },
+    (i) => around[i] ?? { fields: master, ink: usualInk },
+    fonts,
+  )
 }
 export function printSlides(deck: DeckReader, fonts: FontBook | ParagraphCache, options: SlideOutput): Pages | Refusal {
   const cache = fonts instanceof ParagraphCache ? fonts : new ParagraphCache(fonts),
@@ -151,17 +186,15 @@ export function printSlides(deck: DeckReader, fonts: FontBook | ParagraphCache, 
     },
   }
   switch (options.layout) {
-    case 'notes': {
-      const notes = speakers(deck, slides, cache)
-      return 'refused' in notes ? notes : framed(notes, printMaster(deck, 'notes'), cache)
-    }
+    case 'notes':
+      return speakers(deck, slides, cache)
     case 'handouts':
     case 'handouts2':
     case 'handouts4':
     case 'handouts6': {
       const fields = printMaster(deck, 'handout'),
         slots = options.layout === 'handouts' ? (fields.slots ?? 4) : Number(options.layout.slice(-1))
-      return framed(handouts(slides, slots, cache), fields, cache)
+      return framed(handouts(slides, slots, cache), () => ({ fields, ink: usualInk }), cache)
     }
     case undefined:
     case 'slides':

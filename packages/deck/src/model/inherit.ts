@@ -18,12 +18,13 @@ export interface Surroundings {
   readonly colourMap: ReadonlyMap<string, string>
 }
 const mapIn = (tree: Element | undefined): Element | undefined => at(tree, 'p:clrMapOvr', 'a:overrideClrMapping')
+const masters: readonly string[] = ['p:sldMaster', 'p:notesMaster', 'p:handoutMaster']
 export function surroundings(deck: Pick<DeckReader, 'tree' | 'related' | 'main'>, path: string): Surroundings | undefined {
   const slide = deck.tree(path)
   if (slide === undefined) return undefined
-  const isMaster = slide.name === 'p:sldMaster', isLayout = slide.name === 'p:sldLayout'
-  const layoutPath = isMaster || isLayout ? undefined : deck.related(path, 'slideLayout')
-  const masterPath = isMaster ? undefined : deck.related(isLayout ? path : layoutPath ?? '', 'slideMaster')
+  const isMaster = masters.includes(slide.name), isLayout = slide.name === 'p:sldLayout', isNotes = slide.name === 'p:notes'
+  const layoutPath = isMaster || isLayout || isNotes ? undefined : deck.related(path, 'slideLayout')
+  const masterPath = isMaster ? undefined : isNotes ? deck.related(path, 'notesMaster') : deck.related(isLayout ? path : layoutPath ?? '', 'slideMaster')
   const layout = layoutPath === undefined ? undefined : deck.tree(layoutPath), master = masterPath === undefined ? undefined : deck.tree(masterPath)
   const owner = isMaster ? path : masterPath, themePath = owner === undefined ? undefined : deck.related(owner, 'theme')
   const map = mapIn(slide) ?? mapIn(layout) ?? child(isMaster ? slide : master, 'p:clrMap')
