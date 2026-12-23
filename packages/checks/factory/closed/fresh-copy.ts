@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { cp, mkdir, mkdtemp, readFile, realpath, rename, rm, symlink, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { isThere, namesIn } from './if-there.ts'
@@ -28,30 +28,22 @@ export const placesFolder = async (): Promise<string> => {
   return realpath(folder)
 }
 
+const filesIn = async (folder: string): Promise<string> =>
+  (await must('find', ['.', '-type', 'f'], { in: folder })).split('\n').toSorted().join('\n')
 async function librariesOf(repository: string): Promise<string> {
-  const lock = join(repository, 'bun.lock'),
-    print = createHash('sha256')
-      .update(await readFile(lock))
+  const print = createHash('sha256')
+      .update(await readFile(join(repository, 'bun.lock')))
       .digest('hex')
       .slice(0, 16),
-    folder = join(await placesFolder(), `bun-libraries-${print}`)
-  if (await isThere(folder)) return folder
-  const making = await mkdtemp(`${folder}-`)
-  await must(
-    'cp',
-    [
-      process.platform === 'darwin' ? '-c' : '--reflink=auto',
-      '-R',
-      `${join(repository, 'node_modules/.bun')}/.`,
-      making,
-    ],
-    { minutes: 5 },
-  )
-  await rename(making, folder).catch(async (error: unknown) => {
-    await rm(making, { recursive: true, force: true })
-    if (/EEXIST|ENOTEMPTY/.test(String(error))) return
-    throw error
-  })
+    places = await placesFolder(),
+    ours = join(repository, 'node_modules/.bun'),
+    whole = await filesIn(ours)
+  for (const name of await namesIn(places)) {
+    const folder = join(places, name)
+    if (name.startsWith(`bun-libraries-${print}`) && (await filesIn(folder)) === whole) return folder
+  }
+  const folder = await mkdtemp(join(places, `bun-libraries-${print}-`))
+  await must('cp', [process.platform === 'darwin' ? '-c' : '--reflink=auto', '-R', `${ours}/.`, folder], { minutes: 5 })
   return folder
 }
 const copyLinks = (from: string, to: string, leftOut: RegExp): Promise<void> =>

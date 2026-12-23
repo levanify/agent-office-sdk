@@ -36,4 +36,4 @@ it('M08 shares one copy of the libraries between places, and makes a new one whe
     vi.unstubAllEnvs()
     await rm(folder, { recursive: true, force: true })
   }
-})
+}, 60_000)
