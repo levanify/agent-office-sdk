@@ -84,7 +84,7 @@ A server has a preview only if its owner turns it on. See [the settings](guide/r
 
 The release gate associates the pending owner checks with 19 build units. The list is in `bun run ready customers` and [build-units.md](build-units.md). This is separate from approval of lint exceptions.
 
-The local artifacts are in `packaging/dist/archives/` and `packaging/dist/office-0.1.0-arm64.tar.gz`. They stay outside Git. Run `bun run ready customers --run` from a clean commit for new evidence. A changed commit invalidates prior release evidence.
+The local artifacts are in `packaging/dist/archives/` and `packaging/dist/office-0.1.0-beta.1-arm64.tar.gz`. They stay outside Git. Run `bun run ready customers --run` from a clean commit for new evidence. A changed commit invalidates prior release evidence.
 
 ## Where it does not reach its own limits
 

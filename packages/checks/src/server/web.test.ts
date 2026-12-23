@@ -139,7 +139,7 @@ describe('the server over HTTP', () => {
     for (const path of ['/v1/description', '/v1/me', '/nothing', '/v1/nothing'])
       expect((await web.get(path)).headers.get('x-content-type-options')).toBe('nosniff')
     expect((await web.get('/v1/description')).json).toMatchObject({
-      version: '0.1.0',
+      version: '0.1.0-beta.1',
       actions: { edit: { role: 'commenter' } },
       edits: { document: holding({ name: 'setLine' }) },
     })

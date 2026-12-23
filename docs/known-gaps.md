@@ -199,6 +199,7 @@ What stays open:
 
 ## Known limits
 
+- When an administrator puts a person into a team, the server does not ask about values from other files. The new member can then open every file that the team can open, also one with a value from a file that they may not open. The page about teams says that everyone in a team has access, also those who join later. It does not mention such values. Sharing a file or a workspace does ask.
 - A workbook with more than about 1.5 million numbers, 240,000 simple formulas or 750,000 short texts cannot be changed on a server, whatever its memory is. It can be shared or moved only while it is as it was uploaded: a copy, or a file that was changed here, can hold something from another file, and the server cannot look into it to ask. `packages/checks/src/server/too-large-files.test.ts` checks this, and that the file comes back from the bin.
 - Somebody who may only view a workbook can read up to about 2 million cells of it. With 3 million, the server refuses the cells, because it makes a second workbook without the parts that a viewer may not see. An editor can read them.
 - A DATE or TIME field in a document prints the date that was saved last, not the date of today, and no note says so. Update the fields to change it.

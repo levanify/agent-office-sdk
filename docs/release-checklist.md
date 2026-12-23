@@ -5,9 +5,9 @@ This is the list for the person who releases Sheets, Documents and Decks as a be
 ## What blocks a release today
 
 - **The full check and the rehearsal must pass on the final commit.** Results of an earlier commit do not count.
-- **The ready command refuses a beta**, because its rule was made for the whole product. [The release rule](#the-release-rule) has a proposal. A person has to agree to it.
-- **The version and the date** are not written into the changelog, the policy and the notes yet.
-- **Nobody has decided to publish yet.** That decision, the signing key and the GitHub account belong to a person.
+- **The upload to GitHub** happens only after that. The owner approved the merge to `main` and a beta release on GitHub on the condition that everything required here passes.
+
+The version is `0.1.0-beta.1`, the tag is `v0.1.0-beta.1` and the date is 24 December 2026. They are written into the files already. If the date changes, the commit changes, and steps 4 and 5 count again.
 
 ## The steps
 
@@ -17,26 +17,32 @@ This is the list for the person who releases Sheets, Documents and Decks as a be
 | 2 | Look through every commit since the last public one for secrets, private files and names | Nothing private becomes public. A public commit cannot be taken back | 2 min 14 s for 2,979 commits, by a script outside the repository |
 | 3 | `bun install --frozen-lockfile` | The libraries are the ones in the lockfile | not measured: it may need the internet |
 | 4 | `bun run check` | Types, lint, formats and the main tests pass | about 34 min for 6,711 tests on an earlier commit. There are more tests now |
-| 5 | `bun --no-env-file --no-install packaging/rehearse.mjs --tag VERSION --from LAST_VERSION` | Everything in the next table, on one commit | see below |
-| 6 | Write the version and the date into `CHANGELOG.md`, `RELEASING.md`, `SECURITY.md` and the notes. Commit, and do 4 and 5 again | The checked commit is the one that people get | |
-| 7 | **A person decides to publish** | | |
-| 8 | `git tag --sign vVERSION COMMIT && git push origin main vVERSION` | The version has a signed name | not rehearsed |
+| 5 | `bun --no-env-file --no-install packaging/rehearse.mjs --tag 0.1.0-beta.1 --from origin/main` | Everything in the next table, on one commit | about 12 min |
+| 6 | `bun --no-env-file --no-install packages/checks/factory/expanded.ts` and `bun run ready beta --parts TESTS --speed-parts SPEED --all` | The first reports 0 errors, as on GitHub. The second says "beta: ready": each feature has the proof that the beta needs, or is named with a reason | not measured |
+| 7 | Look at the results of 2 to 6. All are about the same commit, and none failed | The condition of the owner is met | |
+| 8 | `git tag --annotate v0.1.0-beta.1 COMMIT && git push origin main v0.1.0-beta.1` | The version has a name. The tag is not signed | not rehearsed |
 | 9 | Make a GitHub prerelease with the [notes](release-notes.md), the archive, the packages and `SHA256SUMS` | People can download it | not rehearsed |
 | 10 | Download the files again, compare them with `SHA256SUMS`, and follow the guide on a clean computer | What people get is what was checked | not rehearsed |
 
+`TESTS` and `SPEED` in step 6 are the full paths of two folders with the test reports of the full run and of the speed run. Each report is JUnit XML with the name `FULL_COMMIT-PART.xml`. `--run` in place of both folders runs all tests again. The reasons for what the beta does without are in [beta-proof.json](coverage/beta-proof.json), and [v1.md](coverage/v1.md) explains them. "beta: ready" says nothing about types, lint, packaging, a fresh install, backup or restore: steps 4 and 5 prove those.
+
+Write everything, this page included, before the full run. After it, `ready beta` accepts changes only in `docs/coverage/claims.json` and `docs/coverage/evidence/`. The proofs are renewed from the logs of the full run, and that is one more commit. `expanded.ts` stops with an error until then. So the order is: freeze, full run and speed run, the commit with the proofs, step 6, and step 5 on that last commit.
+
+The run in one go took a little over 12 minutes. All its parts were good, but it does not count as a pass: files were changed during it, and the script refused it at the end for that reason. Leave the folder alone while it runs.
+
 `packaging/rehearse.mjs` stops at the first fault. It keeps a log of each part and a summary in `packaging/dist/rehearsal/COMMIT/`. It makes its own containers and removes only those. `--offline` uses libraries that are already on the computer.
 
-| Part | What it proves | Time when run alone |
-| --- | --- | --- |
-| app | The workspace builds | 46 s |
-| packages | The twelve packages build with their types, and every library has a licence that we accept | 15 to 42 s |
-| sdk-install | A new project can install the packages and follow the guide | 19 to 33 s |
-| image | The server and the tools build, and hold no file that does not belong there | 47 s |
-| bundle | The archive that people install, 599 MB | 20 s |
-| smoke | A fresh install starts, and spreadsheets, documents and decks work over HTTP and MCP | 25 s |
-| restore | Backup and restore: on a new server, over the old one, without the record and from a damaged backup | 3 min 48 s |
-| upgrade | Data of the last version works in the new one, in the old one again, and in the new one again | 39 s |
-| checksums | `SHA256SUMS` for every file that people download | not measured |
+| Part | What it proves | Time when run alone | Time in one go, on a busy Mac |
+| --- | --- | --- | --- |
+| app | The workspace builds | 46 s | 135 s |
+| packages | The twelve packages build with their types, and every library has a licence that we accept | 15 to 42 s | 54 s |
+| sdk-install | A new project can install the packages and follow the guide | 19 to 33 s | 31 s |
+| image | The server and the tools build, and hold no file that does not belong there | 47 s | 73 s |
+| bundle | The archive that people install, 599 MB | 20 s | 58 s |
+| smoke | A fresh install starts, and spreadsheets, documents and decks work over HTTP and MCP | 25 s | 32 s |
+| restore | Backup and restore: on a new server, over the old one, without the record and from a damaged backup | 3 min 48 s | 4 min 11 s |
+| upgrade | Data of the last version works in the new one, in the old one again, and in the new one again | 39 s | 103 s |
+| checksums | `SHA256SUMS` for every file that people download | not measured | 1 s |
 
 ## What could not be rehearsed
 
@@ -44,23 +50,11 @@ This is the list for the person who releases Sheets, Documents and Decks as a be
 - **amd64:** the image for Intel and AMD processors needs a download. Leave it out of the beta or try it first.
 - **The upgrade from a published version:** there is none. `--from origin/main` stands for it.
 
-## What needs a person
+## What a person has to know
 
-- The decision to publish, the signing key and the GitHub account.
-- The decision on the release rule below.
+- There is no signing key, so the tag is not signed, and there is no provenance. [Beta releases](../RELEASING.md#beta-releases) says so.
+- The push and the prerelease use the GitHub account of the owner.
 
 ## The release rule
 
-`bun run ready customers --run --all` was made for all 241 original lines and 406 roadmap entries, including Boards, Contact tables and PDF. For a beta of three products it still refuses, because:
-
-- 71 lines wait for a comparison with real Office (`officeSaid` in `packages/checks/factory/release/judged.data.ts` is empty);
-- the lines of the units 1.6 to 1.10, 1.12 to 1.15, 2.3 to 2.5, 3.3, 4.1, 4.4, 5.2, 5.3, 5.5 and 5.6 wait for the owner's look (`ownerSaid` is empty);
-- it wants a full speed run on the same commit;
-- `v1At` in `packages/checks/factory/expanded/v1.ts` makes all 406 entries active, also those of the previews.
-
-This is a proposal for a rule that fits the beta. Nothing of it is changed here:
-
-1. Add a release `beta` beside `app`, `chat` and `customers` in `releases.data.ts`, and leave `customers` as strict as it is.
-2. Give each line and entry its product. The beta counts Sheets, Documents, Decks and what they share. For Boards, Contact tables and PDF editing it uses the `deferred` list that `v1Report` has already, with the reason "preview".
-3. Let the beta accept a missing Office or speed proof only from a list with the feature, the proof that is missing and a short reason. The answer prints that list and never calls such a line proven.
-4. Keep refusing for a failed or skipped test, an unclean commit, a missing run and a missing rehearsal summary of the same commit.
+The strict command `bun run ready customers --run --all` is for full releases. It stays as strict as it is, and the beta does not need it. The beta has its own command, step 6, with a list of the proofs that it does without and a reason for each.
