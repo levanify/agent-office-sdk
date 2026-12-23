@@ -1,6 +1,6 @@
 # Version 1 Sheets audit
 
-Read on 23 December 2026 at `ad7b0a40f`. It asks one question of each feature: does it already work without a test that says so, or is something missing? The answers come from reading the edits, the editor and the readers, and from running each acceptance scenario against the public workbook session. SH-24 and SH-25 belong to the personal-views branch and are left out.
+First read on 23 December 2026 at `ad7b0a40f`, and brought up to date the same day after the work below. It asks one question of each feature: does it already work without a test that says so, or is something missing? The answers come from reading the edits, the editor and the readers, and from running each acceptance scenario against the public workbook session. SH-24 and SH-25 belong to the personal-views branch and are left out.
 
 ## What the features share
 
@@ -10,14 +10,14 @@ Read on 23 December 2026 at `ad7b0a40f`. It asks one question of each feature: d
 
 ## Per feature
 
-| ID | Already works | Missing |
+| ID | Worked at the start | Missing at the start |
 | --- | --- | --- |
 | SH-08 | Relative formulas, dates past a month end, months, weekdays, quarters and numbered words, by command and by the corner handle | A series that goes up or left from one cell counts forwards. 5 dragged up gives 8, 7, 6, 5 and Excel gives 2, 3, 4, 5 |
 | SH-09 | Search by value, shown text or formula, replacement with undo, the find panel | Only proof |
 | SH-10 | Part of a text styled in a linked cell keeps the other run and the link | Only proof |
-| SH-11 | Borders, fills, wrapping, alignment | Only proof |
+| SH-11 | Borders, fills, wrapping, alignment | The look of a cell did not say its alignment when read |
 | SH-12 | Currency, dates, colours for negatives, local month names, refusal of a broken code | Only proof |
-| SH-13 | 0 to 180 degrees and stacked letters, on screen, on the printed page and in a fitted column | Only proof |
+| SH-13 | 0 to 180 degrees and stacked letters, on screen, on the printed page and in a fitted row | 181 to 254 degrees were accepted, and no Excel file can hold them. The look of a cell did not say its alignment when read |
 | SH-14 | Floating pictures: add, replace, move, resize, delete, export | A picture inside a cell, which sorts with its row |
 | SH-15 | Four shapes, text, attached connectors that follow a moved shape | Only proof |
 | SH-26 | Preview, typed keys, first or last, undo | Keys that are formulas, and more than 10,000 rows |
@@ -29,10 +29,32 @@ Read on 23 December 2026 at `ad7b0a40f`. It asks one question of each feature: d
 | SH-42 | `PMT`, `PV`, `NPV`, `IRR`, `XIRR` with refusals to converge | Only proof |
 | SH-43 | Compound units, complex numbers, incompatible units | Only proof |
 
+## What was built
+
+- SH-08: a series that goes up or left from one cell counts away from it.
+- SH-11 and SH-13: reading a look says its alignment and angle in the words that set them. Angles that Excel cannot hold are refused.
+- SH-14: `addPicture` with `inCell` puts a picture inside a cell. It sorts, copies, clears, prints, saves to XLSX and opens from the form that Excel writes. Formats that cannot hold it say so.
+- SH-26: keys may be calculated or hold pictures, and lists may have 100,000 rows. Deleting many separate rows took time with the square of their number. It now takes one pass, for every edit that deletes rows or columns.
+- SH-28: `clearCells` with `what: "spaces"`, and **Clean up spaces** in the Data menu.
+- SH-30: a table column goes on with its formulas, however they came there.
+
+The other nine needed no change to the product.
+
+## Known limits
+
+- SH-14: a formula that reads a picture inside a cell gives `#VALUE!`. Excel can show the picture there through `=B2` or a lookup. Whether `ISERROR` and similar functions agree with Excel on such a cell has not been compared.
+- SH-26: a duplicate removes the whole row, so it is refused when that row holds cells outside the selection. Excel closes up only the selected columns.
+- SH-28: non-breaking spaces stay, as with `TRIM`. Text copied from web pages often holds them.
+- SH-43: `CONVERT(100,"C","F")` holds 211.99999999999997 and shows 212.
+
+## How the first failure of SH-28 was recorded
+
+The first test of SH-28 was run before the work and failed, because the option was unknown. It stopped on that refusal and not on a comparison, and the evidence rule does not accept that. `trimmed-in-place.test.ts` says the same thing as a comparison. It was written after the product. It was then run against the code of `664033a9e`, the commit just before the product change, where it failed on the comparison. Its commit stands on that one and was merged later.
+
 ## Not offered yet to people or agents
 
 `packages/server/src/contract/announced.json` holds back edits that no release has announced. `addPicture`, `addShape`, `setTextStyle` and `splitText` are among them, so a default installation carries them out and neither lists them for agents nor shows every control for them. SH-10, SH-14, SH-15 and SH-27 need the release owner to announce them. The tests here switch them on.
 
 ## Outside this audit
 
-No native Excel, performance or long-run checks were made. The private workbooks in `test-files/` were not used for the audit.
+No native Excel, performance or long-run checks were made, so every claim stays partial. The private workbooks in `test-files/` were not used for the audit.
