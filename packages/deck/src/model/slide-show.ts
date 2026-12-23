@@ -76,22 +76,34 @@ function withSettings(show: Element, loop: boolean | undefined, slides: SlideRan
     order.show,
   )
 }
-export function showChanges(
+export function slidesOnHandout(deck: DeckReader): number | undefined {
+  const path = settingsPath(deck),
+    print = child(path === undefined ? undefined : deck.tree(path), 'p:prnPr'),
+    count = Number(/^handouts(\d)$/.exec(print?.attributes['prnWhat'] ?? '')?.[1])
+  return Number.isFinite(count) ? count : undefined
+}
+export const handoutChanges = (deck: DeckReader, slots: number, context: Pick<Context, 'ids'>): readonly DeckChange[] =>
+  settingsChanges(deck, context, (tree) =>
+    withAttributes(child(tree, 'p:prnPr') ?? element('p:prnPr'), { prnWhat: 'handouts' + slots }),
+  )
+export const showChanges = (
   deck: DeckReader,
   loop: boolean | undefined,
   slides: SlideRange | null | undefined,
   context: Pick<Context, 'ids'>,
+): readonly DeckChange[] =>
+  settingsChanges(deck, context, (tree) => withSettings(child(tree, 'p:showPr') ?? element('p:showPr'), loop, slides))
+function settingsChanges(
+  deck: DeckReader,
+  context: Pick<Context, 'ids'>,
+  piece: (settings: Element) => Element,
 ): readonly DeckChange[] {
   const known = settingsPath(deck),
     before = known === undefined ? undefined : deck.tree(known),
     tree =
       before ??
       element('p:presentationPr', { 'xmlns:a': namespaces.a, 'xmlns:r': namespaces.r, 'xmlns:p': namespaces.p })
-  const after = withChild(
-    tree,
-    withSettings(child(tree, 'p:showPr') ?? element('p:showPr'), loop, slides),
-    order.presentationSettings,
-  )
+  const after = withChild(tree, piece(tree), order.presentationSettings)
   if (known !== undefined && before !== undefined)
     return [{ kind: 'partXml', path: UserText.parse(known), xml: keptXml(after) }]
   const path = `ppt/presProps-${newName(context)}.xml`

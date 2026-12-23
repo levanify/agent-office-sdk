@@ -4,6 +4,7 @@ import { placeholderType } from './inherit.ts'
 import { masterBox } from './notes.ts'
 import { targetIn } from './relations.ts'
 import { placeholderOf } from './shapes.ts'
+import { slidesOnHandout } from './slide-show.ts'
 import { mapTree, shapeElements, treeRoot } from './shape-tree.ts'
 import { bodyText, bodyWith, paragraphsOf } from './text-body.ts'
 
@@ -11,9 +12,9 @@ export type PrintKind = 'notes' | 'handout'
 interface Written {
   readonly header: string
   readonly footer: string
-  readonly slots?: number
 }
 export interface PrintFields extends Written {
+  readonly slots?: 2 | 4 | 6
   readonly date?: string
 }
 type Place = readonly [number, number, number, number]
@@ -26,8 +27,18 @@ const header: Readonly<Field> = { type: 'hdr', name: 'Office print header', plac
   footer: Readonly<Field> = { type: 'ftr', name: 'Office print footer', place: [27, 686, 486, 26] },
   preview = 'Office handout slide '
 const name = (shape: Element): string => at(shape, 'p:nvSpPr', 'p:cNvPr')?.attributes['name'] ?? ''
+const isPreview = (shape: Element): boolean => name(shape).startsWith(preview)
 const isOwn = (shape: Element): boolean =>
-  name(shape) === header.name || name(shape) === footer.name || name(shape).startsWith(preview)
+  name(shape) === header.name || name(shape) === footer.name || isPreview(shape)
+export const withoutPreviews = (master: Element): Element =>
+  shapeElements(treeRoot(master)).some(isPreview)
+    ? mapTree(master, (root) =>
+        withChildren(
+          root,
+          root.children.filter((c) => !isElement(c) || !isPreview(c)),
+        ),
+      )
+    : master
 const holds = (shape: Element, type: string): boolean => {
   const ph = placeholderOf(shape)
   return ph !== undefined && placeholderType(ph) === type && child(shape, 'p:txBody') !== undefined
@@ -53,7 +64,7 @@ function fieldsOn(tree: Element | undefined): PrintFields {
 export function printMaster(deck: DeckReader, kind: PrintKind): PrintFields {
   const path = masterPath(deck, kind),
     tree = path === undefined ? undefined : deck.tree(path),
-    slots = shapeElements(treeRoot(tree)).filter((s) => name(s).startsWith(preview)).length
+    slots = slidesOnHandout(deck) ?? shapeElements(treeRoot(tree)).filter(isPreview).length
   return { ...fieldsOn(tree), ...(kind === 'handout' ? { slots: slots === 2 || slots === 6 ? slots : 4 } : {}) }
 }
 export function notesFields(deck: DeckReader, slidePath: string, master: PrintFields): PrintFields {
@@ -86,15 +97,6 @@ export function filledMaster(master: Element, fields: Written): Element {
     }
     write(header, fields.header)
     write(footer, fields.footer)
-    if (fields.slots !== undefined) {
-      const columns = fields.slots === 2 ? 1 : 2,
-        w = 486 / columns,
-        h = 630 / (fields.slots / columns)
-      for (let i = 0; i < fields.slots; i++) {
-        const at: Place = [32 + (i % columns) * w, 50 + Math.floor(i / columns) * h, w - 10, h - 10]
-        extra.push(masterBox(++id, preview + (i + 1), 'sldImg', id, at, undefined))
-      }
-    }
     const isExtension = (c: Element | string): boolean => isElement(c) && c.name === 'p:extLst'
     return withChildren(root, [
       ...kept.filter((c) => !isExtension(c)).map((c) => (isElement(c) ? (changed.get(c) ?? c) : c)),

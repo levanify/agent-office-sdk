@@ -4,6 +4,7 @@ import type { Deck, DeckReader } from '../../model/deck.ts'
 import { newMaster } from '../../model/notes.ts'
 import { keptXml } from '../../model/parts.ts'
 import { filledMaster, masterPath, printMaster } from '../../model/print-master.ts'
+import { handoutChanges, slidesOnHandout } from '../../model/slide-show.ts'
 import { changes } from '../../model/targets.ts'
 import { asChanges } from '../undo/put-back.ts'
 
@@ -33,13 +34,17 @@ export const setPrintMaster = defineEdit<DeckReader, Deck>()({
     const fields = {
       header: header ?? before.header,
       footer: footer ?? before.footer,
-      ...(kind === 'handout' ? { slots: slots ?? before.slots ?? 4 } : {}),
     }
+    const wanted = slots ?? before.slots ?? 4,
+      grid = kind === 'notes' || wanted === (slidesOnHandout(deck) ?? 4) ? [] : handoutChanges(deck, wanted, context)
     if (path === undefined)
-      return changes(deck, newMaster(deck, context, kind, (tree) => filledMaster(tree, fields)).changes)
+      return changes(deck, [...newMaster(deck, context, kind, (tree) => filledMaster(tree, fields)).changes, ...grid])
     const tree = deck.tree(path)
     if (tree === undefined) return refuse('invalid', 'The print master part is missing')
-    return changes(deck, [{ kind: 'partXml', path: UserText.parse(path), xml: keptXml(filledMaster(tree, fields)) }])
+    return changes(deck, [
+      { kind: 'partXml', path: UserText.parse(path), xml: keptXml(filledMaster(tree, fields)) },
+      ...grid,
+    ])
   },
   example: { kind: 'handout', header: 'Team meeting', slots: 4 },
 })

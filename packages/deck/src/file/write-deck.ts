@@ -26,6 +26,7 @@ import { withScale, type TextFit } from '../model/read-body.ts'
 import { changeShape } from '../model/shape-tree.ts'
 import { readReference, referencesIn, relationTypes, type PartRelation } from '../model/relations.ts'
 import { CleanCopy, cleanRoot } from '../model/clean-copy.ts'
+import { masterPath, withoutPreviews } from '../model/print-master.ts'
 import { slideFieldValues, numberedTree } from '../model/slide-numbers.ts'
 import { ownSettings, ownText, ownTree } from './own-data.ts'
 import { contentTypes, mainTree, rootPart, slideNumbers, targetsOf } from '../model/main-part.ts'
@@ -67,6 +68,11 @@ function withoutDeadJumps(tree: Element, gone: (path: string) => boolean): Eleme
   return walk(tree)
 }
 
+function handoutPart(part: Part): Part {
+  const tree = treeOf(part),
+    kept = withoutPreviews(tree)
+  return kept === tree ? part : withTree(part, kept)
+}
 function composed(deck: DeckReader, choice: WriteChoice): ReadonlyMap<string, Part> {
   const copy = new CleanCopy(deck, choice.cut),
     made = new Map<string, Part>(),
@@ -80,7 +86,8 @@ function composed(deck: DeckReader, choice: WriteChoice): ReadonlyMap<string, Pa
     clean = choice.copy === 'clean',
     core = deck.related(rootPart, 'core-properties')
   if (main === undefined) throw new Error('This deck has no main part')
-  const counters = slideFieldValues(deck)
+  const counters = slideFieldValues(deck),
+    handout = masterPath(deck, 'handout')
   const mainPart = withTree(main, mainTree(deck, numbers))
   made.set(deck.main, mainPart)
   if (clean) {
@@ -105,7 +112,8 @@ function composed(deck: DeckReader, choice: WriteChoice): ReadonlyMap<string, Pa
     const value = counters.get(path)
     const tree = value === undefined ? undefined : treeOf(fitted)
     const refreshed = value === undefined || !tree ? undefined : numberedTree(tree, value)
-    const result = refreshed === undefined || tree === refreshed ? fitted : withTree(fitted, refreshed)
+    const numbered = refreshed === undefined || tree === refreshed ? fitted : withTree(fitted, refreshed),
+      result = path === handout ? handoutPart(numbered) : numbered
     return clean ? copy.part(result, path) : result
   }
   const waiting = [rootPart]
