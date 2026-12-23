@@ -1,0 +1,11 @@
+{
+  "id": "SH-78",
+  "kind": "red",
+  "build": "96d3b388df151e375507afde649a1651bfdc9185",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/binary-dimensions-red.xml ./packages/checks/src/engines/binary-dimensions.test.ts",
+  "fixture": "packages/checks/src/engines/binary-dimensions.test.ts",
+  "expected": "-   15.6,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   15.6,\n-   2764,\n+   15,\n+   0,\n  ]\n\n- Expected  - 2\n+ Received  + 2\n\n      at packages/checks/src/engines/binary-dimensions.test.ts:114:27",
+  "file": "packages/checks/src/engines/binary-dimensions.test.ts",
+  "title": "F02 reads BIFF12 row twips, default geometry and grouped column widths into XLSX and XLSB [cap:SH-78]"
+}

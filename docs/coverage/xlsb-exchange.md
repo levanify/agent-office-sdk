@@ -409,3 +409,23 @@ reader may measure the default font again and return to 15 points.
 Resized rows without cells do not extend the declared used range,
 which describes stored cells only. A hidden row that also carries a
 height still blocks export.
+
+### Dimension comparison
+
+At 96d3b388d three of four cases failed: a 15.6 point default became
+15, an oversized row was accepted and chosen widths were dropped. The
+hidden column refusal already held. At bee64f757 two further cases
+failed: a changed default height was not marked as chosen and a resized
+empty row stretched the used range. At d8048c7cc all 70 cases in 16
+binary and legacy suites pass, including the cached constant contract
+for XLS. Engine and server types, lint and format pass.
+
+Ten readable retained XLSB workbooks were imported, exported and
+compared record by record. All 20 worksheets kept their default height
+and default width, all six column widths returned with their original
+units and no row lost a height that differed from its default. Rows without
+cells or a chosen size are not written. All 2,234 compared values
+still match, and 1,846 of 1,862 forced recalculations, as before.
+The encrypted workbook stays refused. XLS copies still
+carry no dimensions. Outline levels, automatic height and native Excel
+opening remain open.
