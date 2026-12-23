@@ -8,7 +8,31 @@ A file holds the values of its own row only. It has no saved fragment, section t
 
 A client of the service makes a copy of the template with `create` and fills it with `populate` and `requireAll: true`, once for each row. Every copy is a file of its own with its own history and undo, and only its maker can open it until it is shared. A refused row leaves the copy as the template was. The template keeps its slots.
 
-Verify two recipients with different optional fields through the direct SDK, installed client, HTTP and MCP. Compare every part of both packages, their histories and reads by an outsider. One request that makes all files, delivery to recipients, native Word display and release qualification remain separate.
+## One request for all copies
+
+`download` with format `office` and `mergeJob` makes one ZIP with a clean DOCX for each recipient. It is `document.mailMerge` in the plan.
+
+| Field | Meaning |
+| --- | --- |
+| `action` | `document.mailMerge`, or `document.cancelMerge` with only `requestId` |
+| `requestId` | 8 to 64 letters, digits, `-` or `_`, chosen by the caller |
+| `revision` | The current revision of the template |
+| `name` | Name of the ZIP without an ending |
+| `recipients` | 1 to 500 entries, each with `values` as in `populate` and an optional `name` for its file |
+
+The caller needs editor access to the template, in the same organisation and outside the bin. A viewer or commenter is refused, and an outsider finds nothing. Refuse a draft, an older revision, another file type and every other export option. The request changes no file and writes nothing to the history of the template.
+
+The reply has `mergeOutput` with `files`, the row and the file name of every copy, and `refused`, the row, code and message of every recipient that got none. The two lists hold every row once. When no recipient can be filled, the request itself is refused with the first reasons and there is no ZIP.
+
+A file name is the given name without path characters, control characters, leading dots and names that Windows reserves. A second equal name gets ` (2)`, also when only capitals differ. A recipient without a name gets the ZIP name and its row number.
+
+The copies are made in groups of 25 outside the transaction, so other work goes on between them. Together they may hold at most 48 MiB. A larger merge is refused as a whole.
+
+Sending the same request again with the same `requestId` gives the same files and a new link, and the earlier link ends. Two calls at the same moment make one ZIP. The same `requestId` with other content is refused. A cancelled `requestId` makes no files: a merge that runs stops before its next group, a finished one loses its link, and one that comes later is refused. A `requestId` belongs to the person and the connected app that chose it. Nobody else can cancel it or fetch its files.
+
+The document editor offers Merge recipients in its Insert menu. The person pastes rows from a sheet with the slot names in the first row, chooses the column for the file names, reviews the count, makes the files, reads the refused rows and downloads the ZIP. A column such as `items.name` fills a repeated section, and a row whose other columns are empty adds a row to the recipient above it. The dialog can cancel a merge that runs.
+
+Verify two recipients with different optional fields through the direct SDK, installed client, HTTP and MCP, once with a file for each and once with the single request. Compare every part of all packages, their histories and reads by an outsider. Delivery to recipients, native Word display and release qualification remain separate.
 
 ## Using recipient merge
 
