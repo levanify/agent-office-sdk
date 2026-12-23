@@ -1,4 +1,5 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
+import type { UsageRightsProvider } from './usage-rights.ts'
 
 export interface ProtectedFile {
   readonly name: string
@@ -10,6 +11,7 @@ export interface ProtectionRequest extends ProtectedFile {
 export interface OfficeEncryption {
   readonly unlock: (file: Uint8Array, request: ProtectionRequest) => Promise<Uint8Array | Refusal>
   readonly lock: (file: Uint8Array, request: ProtectionRequest) => Promise<Uint8Array | Refusal>
+  readonly rights?: UsageRightsProvider
 }
 export interface FileProtection extends ProtectedFile {
   readonly provider: OfficeEncryption
@@ -42,9 +44,10 @@ export async function unlocked(
 export async function lockedCopy(
   file: Uint8Array,
   { provider, name, key }: FileProtection,
+  lock = provider.lock,
 ): Promise<Uint8Array | Refusal> {
   const request: ProtectionRequest = { name, key, purpose: 'save' },
-    locked = await asked(() => provider.lock(file.slice(), request))
+    locked = await asked(() => lock(file.slice(), request))
   if (isRefusal(locked)) return locked
   if (!isLocked(locked)) return failed()
   const restored = await asked(() => provider.unlock(locked.slice(), request))
