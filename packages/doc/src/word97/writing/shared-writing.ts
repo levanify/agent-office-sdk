@@ -37,6 +37,10 @@ export class Marks {
     return [...this.#all]
   }
 }
+export interface Media {
+  readonly bytes: Uint8Array
+  readonly type: string
+}
 export class Parts {
   readonly #pack: OfficePackage
   readonly #trees = new Map<string, Element | undefined>()
@@ -59,7 +63,7 @@ export class Parts {
   target(path: string, id: string | undefined): { readonly target: string; readonly external: boolean } | undefined {
     return this.#pack.relations(path).find((one) => one.id === id)
   }
-  media(path: string): { readonly bytes: Uint8Array; readonly type: string } | undefined {
+  media(path: string): Media | undefined {
     const bytes = this.#pack.bytes(path)
     return bytes === undefined ? undefined : { bytes, type: this.#pack.contentType(path) ?? '' }
   }

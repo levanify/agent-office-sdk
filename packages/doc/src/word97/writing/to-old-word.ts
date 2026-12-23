@@ -1,8 +1,9 @@
 import { attribute, child, childrenOf, elementsOf, type Element, type OfficePackage } from '@office/ooxml'
 import { flowing } from '../../model/flow.ts'
-import { switchOf } from '../../model/tree.ts'
+import { isOn, switchOf } from '../../model/tree.ts'
 import { Losses } from '../losses.ts'
 import { plex, wordTable, type Codes } from './bytes.ts'
+import { detailsOf } from './details-stream.ts'
 import { JoinedStories } from './joined-stories.ts'
 import { hasLetter, writeBookmarks, writeComments, writeFields, writeNotes } from './marks-tables.ts'
 import { OldWordFile } from './old-word-file.ts'
@@ -84,6 +85,13 @@ function headerStories(shared: SharedWriting, sections: readonly BodySection[]):
     ),
   ]
 }
+function addLostStates(parts: Parts, losses: Losses): void {
+  const states = childrenOf(parts.tree(parts.to(parts.main, 'commentsExtended')), 'w15:commentEx'),
+    answers = states.filter((one) => attribute(one, 'w15:paraIdParent') !== undefined).length,
+    resolved = states.filter((one) => isOn(attribute(one, 'w15:done') ?? '0')).length
+  if (answers > 0) losses.add('which comment a comment answers', answers)
+  if (resolved > 0) losses.add('that a comment is resolved', resolved)
+}
 export function toOldWord(pack: OfficePackage): ToOldWord {
   const losses = new Losses(),
     parts = new Parts(pack),
@@ -156,5 +164,7 @@ export function toOldWord(pack: OfficePackage): ToOldWord {
   file.part('reviewers', wordTable(shared.names.reviewers.names).done())
   file.part('fonts', fontTable(shared.names.fonts.names))
   if (switchOf(settings, 'w:documentProtection') !== undefined) losses.add('the editing lock of the document')
-  return { bytes: file.finish(joined, ends, shared.data), notes: losses.notes }
+  addLostStates(parts, losses)
+  const details = detailsOf(parts.tree(parts.to('', 'core-properties')))
+  return { bytes: file.finish(joined, ends, shared.data, details), notes: losses.notes }
 }
