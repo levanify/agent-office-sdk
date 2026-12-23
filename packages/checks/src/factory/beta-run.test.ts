@@ -51,9 +51,10 @@ it('M04 refuses parts of two commits, a file that ran twice, an incomplete part 
     await part(of, name, xml)
     await expect(joinRuns(repo.folder, parts, 'release')).rejects.toMatchObject(expected)
   }
+  const incomplete: unknown = expect.stringContaining('Incomplete')
   await refused('b', report(largest), { cause: 'two commits' }, '0'.repeat(40))
   await refused('b', report(cells), { cause: 'ran twice' })
-  await refused('b', report(largest, title, 2), { message: expect.stringContaining('Incomplete') })
+  await refused('b', report(largest, title, 2), { message: incomplete })
   await writeFile(join(parts, 'later.xml'), report(largest))
   await rm(join(parts, `${commit}-b.xml`))
   await expect(joinRuns(repo.folder, parts, 'release')).rejects.toMatchObject({ cause: 'nameless part' })

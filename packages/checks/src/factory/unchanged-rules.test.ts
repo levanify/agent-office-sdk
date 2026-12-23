@@ -23,7 +23,10 @@ async function proofWith(id: string, endings: readonly string[], file: string) {
   const receipts = await Promise.all(
     names.map(async (name) => {
       const path = evidence + name
-      return { kind: 'red' as const, report: { path, digest: fingerprint(await readFile(join(ourRepository, path), 'utf8')) } }
+      return {
+        kind: 'red' as const,
+        report: { path, digest: fingerprint(await readFile(join(ourRepository, path), 'utf8')) },
+      }
     }),
   )
   const digest = fingerprint(await readFile(join(ourRepository, file), 'utf8'))
@@ -31,6 +34,7 @@ async function proofWith(id: string, endings: readonly string[], file: string) {
   return verifyProof(ourRepository, { ...claim, tests, receipts })
 }
 
+const refusedAsOld: unknown = expect.stringMatching(/^(changed|older) test$/)
 it('M04 refuses a first failure of a test that was edited afterwards, also when it failed again [cap:WORK-G1]', async () => {
   await expect(
     proofWith(
@@ -38,7 +42,7 @@ it('M04 refuses a first failure of a test that was edited afterwards, also when 
       ['sl-60-c6608a4b-controls.json', 'sl-60-f00ad1b4-controls.json'],
       'packages/checks/src/decks/inactive-controls.test.ts',
     ),
-  ).rejects.toThrow(/changed after the failure|already present before red commit/)
+  ).rejects.toMatchObject({ cause: refusedAsOld })
 })
 it('M04 refuses the first failure of the PDF batch after its test was edited [cap:WORK-G1]', async () => {
   await expect(
@@ -47,7 +51,7 @@ it('M04 refuses the first failure of the PDF batch after its test was edited [ca
       ['cmd-pdf-set-bookmarks-atomic-eba0808a-red.json'],
       'packages/pdf/src/file/atomic-edits.test.ts',
     ),
-  ).rejects.toThrow('changed after the failure')
+  ).rejects.toMatchObject({ cause: 'changed test' })
 })
 it('C02 M04 refuses any change to the refusal codes of a registered command [cap:WORK-G1]', async () => {
   const rows = z.array(specification).parse(JSON.parse(await original(ourRepository, 'specifications.json')))

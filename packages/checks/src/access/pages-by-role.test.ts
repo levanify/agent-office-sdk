@@ -66,7 +66,7 @@ const files: readonly (readonly [string, string, (types: Registry) => Uint8Array
 ]
 
 describe('pages that the server draws', () => {
-  const drawn = async (wanted: string): Promise<void> => {
+  const drawn = async (wanted: string): Promise<readonly (readonly [string, Role, boolean, boolean])[]> => {
     const found = files.find(([type]) => type === wanted)
     if (found === undefined) throw new Error('There is no file for a ' + wanted)
     const [type, name, made] = found
@@ -114,10 +114,12 @@ describe('pages that the server draws', () => {
     const seen: (readonly [string, Role, boolean, boolean])[] = []
     for (const task of ['picture', 'pdf', ...(type === 'spreadsheet' ? ['view' as const] : [])] as const)
       for (const role of ['editor', 'viewer', 'commenter', 'editor'] as const) seen.push(await tells(task, role))
-    expect(seen.filter(([, role, refused, told]) => refused || told !== (role === 'editor'))).toEqual([])
+    return seen.filter(([, role, refused, told]) => refused || told !== (role === 'editor'))
   }
-  it('P11 P08 draws the pages of a document from what the person who asks may see, whatever somebody else asked for before [cap:WORK-H1]', () =>
-    drawn('document'))
-  it('P11 P08 draws the pages of a spreadsheet from what the person who asks may see, whatever somebody else asked for before [cap:SH-80]', () =>
-    drawn('spreadsheet'))
+  it('P11 P08 draws the pages of a document from what the person who asks may see, whatever somebody else asked for before [cap:WORK-H1]', async () => {
+    expect(await drawn('document')).toEqual([])
+  })
+  it('P11 P08 draws the pages of a spreadsheet from what the person who asks may see, whatever somebody else asked for before [cap:SH-80]', async () => {
+    expect(await drawn('spreadsheet')).toEqual([])
+  })
 })

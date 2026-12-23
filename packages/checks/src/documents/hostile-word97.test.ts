@@ -39,22 +39,24 @@ describe('DOC files made to break something', () => {
       { type: 'document', from: { kind: 'office', name: 'Old.doc', bytes }, now: '2026-12-23T09:00:00.000Z' },
       ['acme'],
     )
-  const refuses = async (_what: string, make: () => Uint8Array, message: string): Promise<void> => {
+  it.each(never)(
+    'F01 P05 refuses a DOC with %s and says why',
+    async (_what, make, message) => {
       expect(await opens(make())).toMatchObject({ refused: 'invalid', message })
     },
-    reads = async (_what: string, make: () => Uint8Array): Promise<void> => {
+    400_000,
+  )
+  it.each(still)(
+    'F01 P05 opens a DOC with %s without repeating the work',
+    async (_what, make) => {
       expect(await opens(make())).toHaveProperty('snapshot')
-    }
-  it.each(never)('F01 P05 refuses a DOC with %s and says why', refuses, 400_000)
-  it.each(still)('F01 P05 opens a DOC with %s without repeating the work', reads, 400_000)
-  it(
-    'F01 P05 refuses a DOC with 3,000 runs that share 21,000 settings and says why [cap:DO-68]',
-    () => refuses('runs', () => made.pieceSettingsForEveryRun(3_000), repeats),
+    },
     400_000,
   )
-  it(
-    'F01 P05 opens a DOC with a text box that holds itself 60 times without repeating the work [cap:DO-68]',
-    () => reads('boxes', () => made.boxesInsideThemselves(60)),
-    400_000,
-  )
+  it('F01 P05 refuses a DOC with 3,000 runs that share 21,000 settings and says why [cap:DO-68]', async () => {
+    expect(await opens(made.pieceSettingsForEveryRun(3_000))).toMatchObject({ refused: 'invalid', message: repeats })
+  }, 400_000)
+  it('F01 P05 opens a DOC with a text box that holds itself 60 times without repeating the work [cap:DO-68]', async () => {
+    expect(await opens(made.boxesInsideThemselves(60))).toHaveProperty('snapshot')
+  }, 400_000)
 })
