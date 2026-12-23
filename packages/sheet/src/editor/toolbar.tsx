@@ -276,6 +276,7 @@ export function Toolbar({ view }: Open): ReactNode {
       <BarGap />
       <Shapes view={view} off={!look.canEdit} />
       <PictureFile view={view} off={!look.canEdit} />
+      <PictureFile view={view} off={!look.canEdit} inCell />
       <Menu
         says="Insert and delete"
         shown="Insert"
