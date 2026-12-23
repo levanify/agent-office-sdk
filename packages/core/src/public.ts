@@ -120,13 +120,6 @@ export {
   type SplitFields,
 } from './define/sheet-requests.ts'
 export {
-  cell,
-  type CellReply,
-  type PdfReply,
-  type PdfLayerReply,
-  type FrameReply,
-  type TableFieldReply,
-  type RecordReply,
   fileKinds,
   artifactKinds,
   type ArtifactKind,
@@ -134,6 +127,15 @@ export {
   fileKindForName,
   type FileKind,
   kinds,
+} from './define/file-formats.ts'
+export {
+  cell,
+  type CellReply,
+  type PdfReply,
+  type PdfLayerReply,
+  type FrameReply,
+  type TableFieldReply,
+  type RecordReply,
   stateWords,
 } from './define/fields.ts'
 
@@ -154,6 +156,20 @@ export const actions = Object.freeze({
   session,
 })
 export type ActionName = keyof typeof actions
+export { decide as decideAction } from './actions/decide.ts'
+export { delete_ as deleteAction } from './actions/delete.ts'
+export { edit as editAction } from './actions/edit.ts'
+export { merge as mergeAction } from './actions/merge.ts'
+export { open as openAction } from './actions/open.ts'
+export { restore as restoreAction } from './actions/restore.ts'
+export { search as searchAction } from './actions/search.ts'
+export { session as sessionAction } from './actions/session.ts'
+export { share as shareAction } from './actions/share.ts'
+export { undo as undoAction } from './actions/undo.ts'
+export { upload as uploadAction } from './actions/upload.ts'
+export { createReply } from './define/create-reply.ts'
+export { downloadReply } from './define/download-reply.ts'
+export { fetchReply } from './define/fetch-reply.ts'
 export { LocalSession, type EditCommand, type SessionHost, type SessionEvent } from './changes/local-session.ts'
 
 import { clientFor, type ActionClientFactory } from './define/action-client.ts'

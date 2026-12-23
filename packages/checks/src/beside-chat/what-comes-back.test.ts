@@ -111,6 +111,7 @@ describe('what comes back to the workspace, and what it stands on', () => {
       }
     expect(await offered()).toEqual([
       'Excel file',
+      'Excel file with a password',
       'Excel file with numbers instead of formulas',
       'PDF',
       'This sheet as CSV',
@@ -127,6 +128,7 @@ describe('what comes back to the workspace, and what it stands on', () => {
     await page.getByRole('button', { name: 'Brought', description: 'Rename', exact: true }).waitFor()
     expect(await offered()).toEqual([
       'Excel file',
+      'Excel file with a password',
       'Excel file with numbers instead of formulas',
       'PDF',
       'This sheet as CSV',
