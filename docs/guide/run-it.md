@@ -85,6 +85,19 @@ If a setting is wrong, the server does not start, and `start.sh` shows a sentenc
 
 To let others in, put a web server with a certificate in front, such as Caddy or nginx. Let it pass on WebSocket connections too, and set `OFFICE_ADDRESS` to the `https` address. Do not open the port to a network without this, because passwords would travel without protection.
 
+### Memory and large files
+
+The server keeps the files that people work on in its memory. It lets go of the ones that nobody uses, and opens them again from the database when somebody needs them. No saved change is lost by that.
+
+MEASURED
+
+- **Opening or changing a very large file pauses everybody on that server for a moment,** because one process holds all open files. If you need such files every day, give them a server of their own.
+- **"Not enough free memory at the moment"** means that the memory of another large file is not free yet. This can take some minutes after somebody closed a very large file. The browser keeps what was typed and tries again by itself.
+- **A file that is too large to change** can still be read and downloaded. Split it, or give the server more memory. Formulas in it that use today's date keep their last result.
+- **One organisation gets at most three quarters** of the memory for files, so that another one can always work.
+
+Without a limit for the container, the server uses at most about 60% of the computer's memory while it opens a file. With `mem_limit` it uses at most about 90% of that limit. The two processes that read and write Office files need up to 2 GB each, besides that.
+
 ### Settings for previews
 
 Boards, Contact tables and PDF editing are previews. Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet. The [known limits](../release-1.md#preview) of each are in the draft for version 1.
