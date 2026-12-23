@@ -22,7 +22,7 @@ export function ReportDialog({ view }: Open): ReactNode {
     setChecked({ version, shown: resultsWith(view.book, here.results, changes) })
   }
   const go = (): void => {
-    const edits = [...changes.map(({ at, value }) => setCells(at, [[value]], true)), recalculate()]
+    const edits = [...changes.map(({ at, value }) => setCells(at, [[value]], true)), recalculate(false)]
     if (view.edit(edits, 'Run report')) close(view)
   }
   return (

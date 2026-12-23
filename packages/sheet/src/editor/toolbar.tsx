@@ -1,11 +1,6 @@
 import { HistoryControls } from './history-controls.tsx'
 import type { MouseEvent, ReactNode } from 'react'
-import type { CellReply } from '@office/core'
-import { BarGap, Press, Menu, usePart, useRead, type MenuItem } from '@office/draw/editor'
-import { cellReply } from '../read/cell-reply.ts'
-import { checkboxText } from '../model/checkbox-state.ts'
-import { setCells } from './raw-edits.ts'
-import { oneCell } from './states/choosing.ts'
+import { BarGap, Press, Menu, usePart, type MenuItem } from '@office/draw/editor'
 import { pictureEntries, Shapes } from './drawing-panel.tsx'
 import { Do, Looks } from './look-tools.tsx'
 import { itemsOf } from './menu-choices.ts'
@@ -24,34 +19,6 @@ function CurrentFilter({ view }: Open): ReactNode {
         view.applyView(undefined)
       }}
     />
-  )
-}
-function checkboxSays({ checked, unchecked, state }: NonNullable<CellReply['checkbox']>): string {
-  if (state === 'checked') return checkboxText(checked)
-  if (state === 'unchecked') return checkboxText(unchecked)
-  return state === 'blank' ? 'Empty' : `Not ${checkboxText(checked)} or ${checkboxText(unchecked)}`
-}
-function Checkbox({ view }: Open): ReactNode {
-  const look = usePart(view.followers, 'state', () => view.look)
-  const active = look.choice.active
-  const cell = useRead(view.host, ({ reader }) => cellReply(reader, { sheet: view.sheet, ...active }))
-  const box = cell.checkbox
-  if (box === undefined) return null
-  const toggle = (): void => {
-    const at = view.addressOf(oneCell(active).picks[0])
-    const next = box.on ? box.unchecked : box.checked
-    view.edit([setCells(at, [[typeof next === 'string' ? { kind: 'text', text: next } : next]])], 'Toggle checkbox')
-  }
-  return (
-    <label className="ao-field">
-      <input
-        type="checkbox"
-        checked={box.on}
-        disabled={!look.canEdit || (cell.state !== 'typed' && cell.state !== 'empty')}
-        onChange={toggle}
-      />
-      {checkboxSays(box)}
-    </label>
   )
 }
 const moved = [
@@ -103,7 +70,6 @@ export function Toolbar({ view }: Open): ReactNode {
   return (
     <div data-round="bar" className="ao-bar ao-sheet-bar" role="toolbar" aria-label="Formatting" onMouseDown={keep}>
       <CurrentFilter view={view} />
-      <Checkbox view={view} />
       <HistoryControls view={view} />
       <BarGap />
       <Looks view={view} />
