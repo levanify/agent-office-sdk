@@ -9,7 +9,7 @@ import { picture } from '../decks/try-deck.ts'
 import { partOf } from '../engines/changed-package.ts'
 import { given, sent, textsOf } from '../server/changed-in-office.ts'
 import { idIn } from '../server/test-office.ts'
-import { until } from './hands.ts'
+import { saved as everythingSaved, until } from './hands.ts'
 import { Site } from './site.ts'
 
 const sentence =
@@ -90,6 +90,7 @@ it('W01 W04 W05 W06 lays out a long report by hand, takes every step back, repea
     })
     const caretReady = () => page.locator('textarea:focus').waitFor()
     const go = async (words: string) => {
+      await everythingSaved(page)
       await page.goto(new URL(`/files/${id}?place=${await at(words)}`, page.url()).href)
       await caretReady()
       await page.keyboard.press('Home')
