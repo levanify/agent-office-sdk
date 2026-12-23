@@ -17,7 +17,8 @@ const opened = (bytes: Uint8Array) => {
 }
 const words = (pack: OfficePackage | undefined, path: string): string =>
   textOfBytes(pack?.bytes(path) ?? new Uint8Array())
-const plain = (xml: string): string => xml.replaceAll(/<w:p[ >/]/g, '|$&').replaceAll(/<[^>]+>/g, '')
+const plain = (xml: string): string =>
+  [...xml.matchAll(/<w:p[ >/]|<w:(?:t|delText|instrText)(?: [^>]*)?>([^<]*)/g)].map(([, text]) => text ?? '|').join('')
 
 it('F01 F04 opens a Word 97 document with its text, headings, lists, tables, fields and sections [cap:DO-68]', () => {
   const { parts, notes } = opened(oldReport()),
@@ -80,7 +81,7 @@ it('F01 says which parts of a Word 97 document it left out [cap:DO-68]', () => {
     tracked,
   ])
 })
-it('F01 P05 refuses locked, earlier, cut, looping, boasting and misnamed Word files with a reason [cap:DO-68]', () => {
+it('F01 P05 refuses locked, earlier, cut, looping, boasting, misnamed and huge Word files with a reason [cap:DO-68]', () => {
   const whole = oldReport(),
     cut = whole.subarray(0, 4096),
     looping = Buffer.from(whole),
@@ -96,6 +97,7 @@ it('F01 P05 refuses locked, earlier, cut, looping, boasting and misnamed Word fi
     looping,
     boasting,
     misnamed,
+    Buffer.concat([whole, Buffer.alloc(32 * 1024 * 1024)]),
     whole.subarray(0, 100),
   ].map((bytes) => opened(bytes).notes[0])
   expect(refused).toEqual([
@@ -105,6 +107,7 @@ it('F01 P05 refuses locked, earlier, cut, looping, boasting and misnamed Word fi
     'This file is damaged. A part of it is missing or used twice',
     'This Word 97–2003 file is damaged. A part of it lies outside the file',
     'This file is damaged. Its list of parts is broken',
+    'This Word 97–2003 file is over 32 MB',
     'This file is damaged. It does not begin as an Office container',
   ])
 })
