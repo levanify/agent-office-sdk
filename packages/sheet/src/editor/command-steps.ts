@@ -1,5 +1,5 @@
 import { wordsOfCell } from './cell-words.ts'
-import { mergeCells } from './raw-edits.ts'
+import { clearCells, mergeCells, setReferences } from './raw-edits.ts'
 import { addressesOf, quickTotals, sumHere, restyle } from './command-edits.ts'
 import { regionAround } from './moves.ts'
 import type { SheetView } from './sheet-view.ts'
@@ -88,4 +88,16 @@ export const mergeOrSplit = (v: SheetView) => {
       'Split cells',
     )
   else v.send({ kind: 'ask', question: { kind: 'merge', message: 'Keep the first filled cell in each merged area.' } })
+}
+export const clearAs = (view: SheetView, what: Parameters<typeof clearCells>[1], says: string): void => {
+  view.edit(
+    addressesOf(view).map((range) => clearCells(range, what)),
+    says,
+  )
+}
+export const holdReferences = (view: SheetView, fixed: 'all' | 'none', says: string): void => {
+  view.edit(
+    addressesOf(view).map((range) => setReferences(range, fixed)),
+    says,
+  )
 }

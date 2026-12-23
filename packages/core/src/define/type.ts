@@ -31,6 +31,14 @@ export type ProposedChange =
   | { readonly kind: 'edit'; readonly edit: string; readonly recorded: unknown; readonly touches: readonly Touch[] }
   | { readonly kind: 'settled'; readonly touches: readonly Touch[] }
 
+export interface EditsDone {
+  readonly edits: readonly EditDone[]
+  readonly undo: readonly EditDone[]
+}
+interface EditDone {
+  readonly edit: string
+  readonly recorded: unknown
+}
 export interface TypeDefinition<Name extends string, Reader, Writer extends Reader> {
   readonly name: Name
   readonly edits: readonly ListedEdit<Reader, Writer>[]
@@ -47,6 +55,7 @@ export interface TypeDefinition<Name extends string, Reader, Writer extends Read
   readonly selections?: {
     readonly at: (reader: Reader, address: string) => Place | Refusal | undefined
     readonly address: (reader: Reader, place: string) => string | undefined
+    readonly follow?: (reader: Reader, place: string, change: EditsDone) => Place | undefined
   }
   readonly overlaps: (state: Reader, a: Place | Gap, b: Place) => boolean
   readonly settle: (state: Writer, context: SettleContext) => Settled | undefined

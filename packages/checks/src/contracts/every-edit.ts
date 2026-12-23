@@ -6,7 +6,7 @@ import { ownerRange, policyGuard, calculated, contextOf } from '../../../sheet/s
 import { everyEdit as sheetEdits, onOldResults } from '../../../sheet/src/changing/every-edit.data.ts'
 import { everyEdit as deckEdits } from '../decks/edit-cases.ts'
 import { filled, TryDeck } from '../decks/try-deck.ts'
-import { editsOfExample } from '../documents/edit-cases.ts'
+import { editsOfExample, formGuard } from '../documents/edit-cases.ts'
 import { contextFrom, sampleDocument } from '../documents/sample-document.ts'
 import { trackedDocument } from '../documents/tracked-document.ts'
 
@@ -130,7 +130,15 @@ export const trialsOfDocuments = (): Trials =>
         edit = last?.edit === 'setFinanceParts' ? { ...last, totals: ['2025'] } : last
       return edit === undefined
         ? []
-        : [{ start: e.name === 'reviewChanges' ? 1 : 0, before: all.slice(0, -1), edit, context: contextFrom('e') }]
+        : [
+            {
+              start: e.name === 'reviewChanges' ? 1 : 0,
+              before: all.slice(0, -1),
+              edit,
+              context: contextFrom('e'),
+              ...(e.name === 'form' ? { guard: formGuard() } : {}),
+            },
+          ]
     }),
     doc.edits,
   )

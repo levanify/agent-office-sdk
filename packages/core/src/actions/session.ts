@@ -30,18 +30,17 @@ export const pdfSession = Object.freeze({
   input: taking({ id, changeId: callId, ...basis, command: pdfCommand }),
   reply: giving({ ...opened, status: privateStatus, screen: pdfScreen, ...answer }).meta(privateForms),
 })
-const privateOutline = Object.freeze({
-  does: 'Fold headings in a private view with document.collapse',
-  input: taking({ id, changeId: callId, ...basis, command: foldCommand }),
-  reply: giving({ ...opened, status: privateStatus, screen: foldScreen, ...answer }).meta(privateForms),
-})
-const selection = z.string().min(1).max(500).describe('A cell or rectangle on a named sheet, such as Plan!B2:C4')
+const selection = z
+  .string()
+  .min(1)
+  .max(500)
+  .describe('Cells on a named sheet, such as Plan!B2:C4, or a paragraph or words in it, such as paragraph 3 "net debt"')
 const selecting = { selection, baseRevision: version } as const
 export const mostPeopleListed = 500
 const participant = giving({ name: z.string(), selection: z.string().optional() })
 const selected = {
   revision: version.optional(),
-  selection: z.string().optional(),
+  selection: z.string().optional().describe('Where the selection is now. Other changes can move or remove it'),
   people: z.array(participant).max(mostPeopleListed).optional(),
   others: z.int().positive().optional().describe('How many more people are here than people lists'),
 } as const
@@ -77,7 +76,7 @@ const fits = (reply: Readonly<Record<string, unknown>>): boolean => {
 }
 export const session = writes({
   role: 'editor',
-  does: 'Control a shared deck presentation, navigate a PDF with pdf.navigate or fold headings in a private document.collapse session, share a live spreadsheet selection or save private views with spreadsheet.filterView, prepare notes with board.brainstorm or join rooms with board.breakout',
+  does: 'Control a shared deck presentation, navigate a PDF with pdf.navigate or fold headings in a private document.collapse session, share a live spreadsheet or document selection or save private views with spreadsheet.filterView, prepare notes with board.brainstorm or join rooms with board.breakout',
   input: taking({
     id,
     changeId: callId,
@@ -110,6 +109,20 @@ const spreadsheetSession = Object.freeze({
     .refine(fits, unfit)
     .meta(forms('status', spreadsheetStates, sessionFields)),
 })
+const documentStates = { ...privateStates, ...selectionStates } as const
+const documentSession = Object.freeze({
+  does: 'Share a live document selection or fold headings in a private view with document.collapse',
+  input: taking({ id, changeId: callId, ...basis, command: z.union([foldCommand, selectionCommand]) }),
+  reply: giving({
+    ...opened,
+    status: word(['active', 'closed', 'selecting', 'left']),
+    screen: foldScreen.optional(),
+    ...selected,
+    ...answer,
+  })
+    .refine(fits, unfit)
+    .meta(forms('status', documentStates, sessionFields)),
+})
 const privateBoard = Object.freeze({
   does: 'Prepare private notes with board.brainstorm and explicitly reveal them with edit and boardReveal or manage rooms with board.breakout',
   input: taking({ id, changeId: callId, ...basis, command: boardCommand }),
@@ -124,7 +137,7 @@ const providers = [
     also: { pending: presentation.pending },
   },
   { name: 'pdf', offer: pdfSession, screen: pdfScreen, states: privateStates, also: {} },
-  { name: 'document', offer: privateOutline, screen: foldScreen, states: privateStates, also: {} },
+  { name: 'document', offer: documentSession, screen: foldScreen, states: documentStates, also: selected },
   { name: 'spreadsheet', offer: spreadsheetSession, screen: filterScreen, states: spreadsheetStates, also: selected },
   { name: 'board', offer: privateBoard, screen: boardView, states: privateStates, also: {} },
 ] as const

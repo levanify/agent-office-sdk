@@ -1,14 +1,14 @@
 import { refuse, type Refusal } from '@office/core'
 import { NumberFormats } from '@office/draw'
 import { element, type Element, type Node } from '@office/ooxml'
-import { shownValue, type Scalar } from '../model/cell.ts'
+import { pictureIn, shownValue, type Scalar } from '../model/cell.ts'
 import { pivotsOn } from '../model/pivot-status.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { dateIn } from './csv-values.ts'
 import { openFormula, writeOdsNames } from './ods-formulas.ts'
 import { odsPackage, odsType } from './ods-package.ts'
 import type { Left } from './office-file.ts'
-import { shownText, whatLeaves, type Copy } from './what-leaves.ts'
+import { picturesLeftOut, shownText, whatLeaves, type Copy } from './what-leaves.ts'
 
 function dateStyles(time: boolean): readonly Element[] {
   const name = time ? 'Timestamp' : 'Date'
@@ -145,6 +145,7 @@ export function leaveAsOds(book: WorkbookReader, copy: Copy): Left | Refusal {
       for (const [column, original] of listed) {
         const cell = leaving.cell(sheet.id, row, column, original),
           value = shownValue(cell)
+        if (pictureIn(cell) !== undefined) note(picturesLeftOut)
         if (value === null && cell.formula === undefined) continue
         const formula =
           cell.formula === undefined ? undefined : openFormula(cell.formula, { book, sheet, row, column }, names)

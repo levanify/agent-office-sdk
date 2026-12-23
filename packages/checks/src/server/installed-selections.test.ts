@@ -49,17 +49,24 @@ it('T16 E01 publishes only installed session controls to spreadsheet agents and 
     await office.close()
     await place.drop()
   }
+}, 120000)
+
+it('T16 E01 names only the session controls of the installed file types for all fifteen combinations [cap:SH-63] [cap:DO-57] [cap:ACTION-SESSION]', () => {
+  const selecting = new Set(['spreadsheet', 'document'])
   const variants = [
-    ['spreadsheet', 'baseRevision', 'people'],
     ['deck', 'allowControl', 'pending'],
     ['pdf', 'pdf.navigate', 'matrix'],
     ['document', 'document.collapse', 'folded'],
   ] as const
+  const types = ['spreadsheet', ...variants.map(([name]) => name)]
   for (let mask = 1; mask < 16; mask++) {
-    const installed = new Set<string>(variants.filter((_, i) => (mask & (1 << i)) !== 0).map(([name]) => name))
+    const installed = new Set<string>(types.filter((_, i) => (mask & (1 << i)) !== 0))
     const contract = sessionFor(installed)
     const input = JSON.stringify(z.toJSONSchema(contract.input, { io: 'input', unrepresentable: 'any' }))
     const reply = JSON.stringify(z.toJSONSchema(contract.reply))
+    const canSelect = [...installed].some((name) => selecting.has(name))
+    expect(input.includes('"baseRevision"'), 'selection').toBe(canSelect)
+    expect(reply.includes('"people"'), 'selection').toBe(canSelect)
     for (const [name, request, response] of variants) {
       expect(input.includes(JSON.stringify(request)), name).toBe(installed.has(name))
       expect(reply.includes(JSON.stringify(response)), name).toBe(installed.has(name))

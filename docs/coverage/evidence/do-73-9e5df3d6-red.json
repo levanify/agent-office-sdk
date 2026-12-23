@@ -1,0 +1,11 @@
+{
+  "id": "DO-73",
+  "kind": "red",
+  "build": "9e5df3d631f444545e848f22398ac0f58870d95f",
+  "run": "bun test --isolate --parallel=1 --timeout=180000 --reporter=junit --reporter-outfile=.local/v1doc/do73-red.xml ./packages/checks/src/documents/pdf-destinations.test.ts",
+  "fixture": "packages/checks/src/documents/pdf-destinations.test.ts",
+  "expected": "\"words\": \"Results entry\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- [\n-   {\n-     \"page\": 1,\n-     \"to\": \"page 2\",\n-     \"words\": \"Results entry\",\n-   },\n-   {\n-     \"page\": 1,\n-     \"to\": \"page 3\",\n-     \"words\": \"Costs entry\",\n-   },\n-   {\n-     \"page\": 1,\n-     \"to\": \"page 3\",\n-     \"words\": \"Costs 2026\",\n-   },\n-   {\n-     \"page\": 1,\n-     \"to\": \"https://example.com/filing\",\n-     \"words\": \"Filing\",\n-   },\n- ]\n+ []\n\n- Expected  - 22\n+ Received  + 1\n\n      at packages/checks/src/documents/pdf-destinations.test.ts:45:24",
+  "file": "packages/checks/src/documents/pdf-destinations.test.ts",
+  "title": "T14 jumps from contents, bookmark links and references to their page and lists headings by level [cap:DO-73]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-UPDATE-WORD-FIELDS",
+  "kind": "red",
+  "build": "3a7037a738c40a34007a9891324e06094dbbf9a5",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Open Insert in the document editor, add a date, reopen the field inspector and wait for a concurrent style edit.",
+  "expected": "Expected: 1",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n",
+  "file": "packages/checks/src/beside-chat/word-fields.test.ts",
+  "title": "W09 inserts a date, inspects its code after reload and blocks a stale refresh in the document editor [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]"
+}
