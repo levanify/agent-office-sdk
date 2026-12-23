@@ -2,7 +2,7 @@ import { videoPoster } from './video-poster.ts'
 import { Lifetime, type Stop } from './lifetime.ts'
 
 export type Recording =
-  | { readonly step: 'idle' | 'requesting' | 'preparing' | 'unavailable' | 'attaching' }
+  | { readonly step: 'idle' | 'requesting' | 'preparing' | 'unavailable' | 'cannot film' | 'attaching' }
   | { readonly step: 'recording'; readonly seconds: number }
   | { readonly step: 'review'; readonly url: string; readonly file: File }
 
@@ -67,7 +67,11 @@ export function narration(update: (state: Recording) => void) {
     const open = async () => {
       if (typeof MediaRecorder === 'undefined' || typeof OfflineAudioContext === 'undefined')
         throw new Error('Recording not supported')
-      if (camera && !MediaRecorder.isTypeSupported(cameraFormat)) throw new Error('No MP4 recorder')
+      if (camera && !MediaRecorder.isTypeSupported(cameraFormat)) {
+        close()
+        update({ step: 'cannot film' })
+        return
+      }
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: camera })
       if (!life.open) {
         release(stream)

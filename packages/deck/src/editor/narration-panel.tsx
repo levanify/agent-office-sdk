@@ -34,10 +34,15 @@ export function NarrationPanel({ view, slide }: Open & { readonly slide: string 
   return (
     <Part title="Narration">
       <div ref={mount}>
-        {take.step === 'idle' || take.step === 'unavailable' ? (
+        {take.step === 'idle' || take.step === 'unavailable' || take.step === 'cannot film' ? (
           <>
             {take.step === 'unavailable' ? (
               <p role="alert">Recording unavailable. Check device access and try again.</p>
+            ) : null}
+            {take.step === 'cannot film' ? (
+              <p role="alert">
+                This browser cannot record a camera. Record only your voice, or use Chrome on a Mac or on Windows.
+              </p>
             ) : null}
             <p>
               Record up to five minutes for this slide. Review before attaching. Leaving this slide discards unsaved
