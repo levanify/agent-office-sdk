@@ -332,6 +332,7 @@ export function Toolbar({ view }: Open): ReactNode {
           'sortDown',
           'sortMore',
           'splitText',
+          'cleanSpaces',
           'duplicates',
           'personal',
           'filter',

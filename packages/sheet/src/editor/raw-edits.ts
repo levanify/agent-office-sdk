@@ -20,7 +20,7 @@ export const setCells = (at: string, values: readonly (readonly Written[])[], va
   values,
   ...(validate ? { validate } : {}),
 })
-export const clearCells = (range: string, what: 'content' | 'formats' | 'everything'): RawEdit => ({
+export const clearCells = (range: string, what: 'content' | 'spaces' | 'formats' | 'everything'): RawEdit => ({
   edit: 'clearCells',
   range,
   what,
