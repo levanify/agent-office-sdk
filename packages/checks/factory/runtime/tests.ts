@@ -1,4 +1,4 @@
-import { realpath, rm, writeFile } from 'node:fs/promises'
+import { appendFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, relative } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -7,6 +7,7 @@ import { discover, parallelism } from './discovery.ts'
 import { testsOf } from './feature-tests.ts'
 import { requireBaseline } from './inventory.ts'
 import { runnable } from './mac-only.ts'
+import { asAnnotation, asSummary, type Problem } from './problems.ts'
 import { knownSeconds, shareOf } from './shares.ts'
 
 const { values, positionals } = parseArgs({
@@ -46,7 +47,18 @@ const chosen = runnable(selected.size === 0 ? all : [...selected].sort(), values
 if (files.length === 0) throw new Error('No tests found')
 if (values.list === true) process.stdout.write(files.join('\n') + '\n')
 else {
-  const { xml, inventory, failed } = await execute(root, files, workers, true)
+  const problems: Problem[] = [],
+    summary = process.env['GITHUB_STEP_SUMMARY'],
+    { xml, inventory, failed } = await execute(
+      root,
+      files,
+      workers,
+      true,
+      values.share === undefined ? undefined : (found) => problems.push(...found),
+    ).finally(async () => {
+      for (const problem of problems) process.stdout.write(asAnnotation(problem))
+      if (problems.length > 0 && summary !== undefined) await appendFile(summary, asSummary(problems))
+    })
   if (failed) throw new Error('Test process failed')
   if (!speed) await requireBaseline(root, inventory, files.length === all.length ? 'every file' : files)
   if (report !== undefined) await writeFile(report, xml, { flag: 'wx', mode: 0o600 })

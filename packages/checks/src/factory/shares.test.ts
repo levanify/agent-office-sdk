@@ -2,12 +2,13 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
+import { run } from '../../factory/closed/programs.ts'
 import { discover } from '../../factory/runtime/discovery.ts'
 import { missingCases, verifiedIn } from '../../factory/runtime/inventory.ts'
 import { InvalidRun } from '../../factory/runtime/junit.ts'
 import { onlyOnAMac, runnable } from '../../factory/runtime/mac-only.ts'
 import { knownSeconds, putTogether, shareOf, sharesOf } from '../../factory/runtime/shares.ts'
-import { ourRepository } from './small-repository.ts'
+import { ourRepository, SmallRepository } from './small-repository.ts'
 
 const report = (file: string, state = ''): string =>
   `<testsuites tests="1" failures="${state === '' ? 0 : 1}" skipped="0"><testsuite name="${file}" file="${file}" tests="1" failures="${state === '' ? 0 : 1}" skipped="0"><testcase name="M07 works" classname="" file="${file}">${state}</testcase></testsuite></testsuites>`
@@ -68,4 +69,32 @@ it('M07 asks a partial run for the verified cases of its own files only', () => 
     ran = { [one]: [['M07 works']], [two]: [['M07 has a new name']] }
   expect(missingCases(verifiedIn(verified, [one]), ran)).toEqual([])
   expect(missingCases(verifiedIn(verified, [one, two]), ran)).toEqual([[two, 'M07 is renamed']])
+})
+it('M07 goes on after a file that breaks in a share, and names every failing test for GitHub', async () => {
+  const repo = await SmallRepository.make(),
+    summary = join(repo.folder, 'summary.md'),
+    fails = (what: string) => `import { expect, it } from 'vitest'\nit('M07 fails', () => { ${what} })\n`,
+    crashing = 'packages/checks/src/access/crashing.test.ts',
+    wrong = 'packages/doc/src/model/wrong.test.ts'
+  try {
+    await repo.put({
+      'packages/checks/factory/runtime/seconds.json': '{}',
+      [crashing]: fails("throw new RangeError('no such program | here')"),
+      [wrong]: fails('expect(1).toBe(2)'),
+    })
+    const runner = join(ourRepository, 'packages/checks/factory/runtime/tests.ts'),
+      ran = await run(process.execPath, ['--no-env-file', '--no-install', runner, '--share=1/1', '--workers=1'], {
+        in: repo.folder,
+        env: { ...process.env, GITHUB_STEP_SUMMARY: summary },
+      }),
+      told = await readFile(summary, 'utf8')
+    expect(ran.code).not.toBe(0)
+    for (const file of [crashing, wrong]) {
+      expect(ran.out).toContain(`::error file=${file}::M07 fails: `)
+      expect(told).toContain(`| ${file} | M07 fails | `)
+    }
+    expect(told.trim().split('\n')).toHaveLength(4)
+  } finally {
+    await repo.remove()
+  }
 })
