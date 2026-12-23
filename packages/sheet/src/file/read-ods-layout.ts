@@ -12,7 +12,7 @@ const usualWidth = 8.43,
   wholeSheet = 1_000,
   mostMerges = 200_000
 const lineOf = (size: number): LineSize =>
-  LineSize.parse({ size, hidden: false, level: Amount.parse(0), folded: false })
+  LineSize.parse({ size: Amount.parse(size), hidden: false, level: Amount.parse(0), folded: false })
 interface Run {
   readonly from: number
   readonly to: number
@@ -34,7 +34,7 @@ export class OdsLayout {
       }),
       rest = sized.find((run) => run.to - run.from >= wholeSheet),
       standard = rest?.size ?? usualWidth
-    if (rest !== undefined) this.#sheet.putPart('standardWidth', standard)
+    if (rest !== undefined) this.#sheet.putPart('standardWidth', Amount.parse(standard))
     for (const { from, to, size } of sized)
       if (size !== standard) for (let at = from; at <= to; at++) this.#sheet.putColumnSize(columnKey(at), lineOf(size))
   }
