@@ -1,5 +1,6 @@
 import type { ErrorCode, Formula } from '../model/cell.ts'
 import { typedNumber } from '../model/digits.ts'
+import { excelJoins, wrongCellInput } from './cell-inputs.ts'
 import { excelCounts } from './excel-counts.data.ts'
 import { firstFunctions } from './first-functions.data.ts'
 import { partsOf } from './formula-text.ts'
@@ -11,7 +12,7 @@ import { laterFunctions, sheetFunctions } from './later-functions.data.ts'
 interface Slip {
   readonly from: number
   readonly to: number
-  readonly why: string
+  readonly why: string | undefined
   readonly gives: ErrorCode
 }
 const largest = 9.999_999_999_999_99e307,
@@ -55,7 +56,7 @@ function isInRange(text: string): boolean {
 interface Open {
   readonly at: number
   readonly called: string | undefined
-  readonly commas: number
+  readonly commas: readonly number[]
   readonly filled: boolean
 }
 function slipsIn(tokens: readonly Token[]): readonly Slip[] {
@@ -78,7 +79,7 @@ function slipsIn(tokens: readonly Token[]): readonly Slip[] {
       open.pop()
       const name = inside?.called,
         counts = name === undefined ? undefined : countsOf(name),
-        count = inside === undefined || (inside.commas === 0 && !inside.filled) ? 0 : inside.commas + 1
+        count = inside === undefined || (inside.commas.length === 0 && !inside.filled) ? 0 : inside.commas.length + 1
       if (inside !== undefined && name !== undefined && counts !== undefined && !excelLoadsCount(name, count))
         slips.push({
           from: inside.at,
@@ -86,13 +87,20 @@ function slipsIn(tokens: readonly Token[]): readonly Slip[] {
           why: `${name} takes ${takes(counts)}, this has ${count}`,
           gives: '#VALUE!',
         })
+      else if (inside !== undefined && name !== undefined && count > 0) {
+        const wrong = wrongCellInput(
+          name,
+          [inside.at + 1, ...inside.commas].map((from, i, all) => tokens.slice(from + 1, all[i + 1] ?? at)),
+        )
+        if (wrong !== undefined) slips.push({ from: inside.at, to: at, why: undefined, gives: '#VALUE!' })
+      }
       continue
     }
     if (inside !== undefined)
       open[open.length - 1] = {
         ...inside,
         filled: inside.filled || token.kind !== 'space',
-        commas: inside.commas + (mark === ',' && braces === 0 ? 1 : 0),
+        commas: mark === ',' && braces === 0 ? [...inside.commas, at] : inside.commas,
       }
     if (mark !== '(') continue
     const before = tokens[at - 1],
@@ -100,10 +108,11 @@ function slipsIn(tokens: readonly Token[]): readonly Slip[] {
     open.push({
       at: called ? at - 1 : at,
       called: called ? before.text : undefined,
-      commas: 0,
+      commas: [],
       filled: false,
     })
   }
+  if (!excelJoins(tokens)) slips.push({ from: 0, to: tokens.length - 1, why: undefined, gives: '#VALUE!' })
   return slips
 }
 const templateOf = ({ parts }: Formula): string => parts.map((p) => (typeof p === 'string' ? p : '\u0002')).join('')
@@ -116,7 +125,8 @@ export function readerOfLoads(): (formula: Formula) => boolean {
     return loads
   }
 }
-export const whyExcelCannotLoad = (formula: Formula): string | undefined => slipsIn(tokensRead(formula))[0]?.why
+export const whyExcelCannotLoad = (formula: Formula): string | undefined =>
+  slipsIn(tokensRead(formula)).find(({ why }) => why !== undefined)?.why
 export function asExcelLoads(formula: Formula): Formula {
   const tokens = tokensRead(formula),
     slips = slipsIn(tokens)

@@ -13,7 +13,7 @@ const now = '2026-12-19T00:00:00Z',
   rows =
     '<row r="1"><c r="A1"><v>5</v></c><c r="B1" t="e"><f>ROUND(A1)</f><v>#VALUE!</v></c><c r="C1"><f>IFERROR(ABS(1,2),7)</f><v>7</v></c><c r="D1"><f>A1+1</f><v>6</v></c></row>',
   cells =
-    'Excel cannot load the formula in Sheet1!B1, Sheet1!C1, because a function has the wrong number of arguments or a number is too large. This copy holds the last values instead.'
+    'Excel cannot load the formula in Sheet1!B1, Sheet1!C1, because a function has the wrong number of arguments or a calculation where it needs cells, or a number is too large. This copy holds the last values instead.'
 function taken(left: Left | Refusal): Left {
   if (isRefusal(left)) throw new Error(left.message)
   return left
@@ -84,7 +84,7 @@ it('F05 puts an error value where a name, a rule or a table holds a part that Ex
   expect(sheet).toContain('<formula1>AND(A1&gt;0,#VALUE!)</formula1>')
   expect(left.notes).toEqual([
     cells,
-    'Excel cannot load the formula of the name Rate, an input rule on Sheet1, a format rule on Sheet1, because a function has the wrong number of arguments or a number is too large. This copy holds an error value in place of that part.',
+    'Excel cannot load the formula of the name Rate, an input rule on Sheet1, a format rule on Sheet1, because a function has the wrong number of arguments or a calculation where it needs cells, or a number is too large. This copy holds an error value in place of that part.',
   ])
 })
 it('F05 gives a workbook back unchanged when Excel can load every formula [cap:SH-73]', () => {
