@@ -207,6 +207,17 @@ export const fetch = (presenting: Presenting, { cursor, continuing } = continuat
         return refuse('invalid', 'Preview a split with an object read on one column without find')
       if (input.find !== undefined && input.what !== 'object')
         return refuse('invalid', 'Use find with a spreadsheet object read')
+      if (input.categories !== undefined && input.comparedWith === undefined)
+        return refuse('invalid', 'Choose categories for a comparison with another document, named in comparedWith')
+      if (
+        input.comparedWith !== undefined &&
+        (input.what !== 'comparison' ||
+          input.since !== undefined ||
+          input.revision !== undefined ||
+          input.draft !== undefined ||
+          !input.id.startsWith('a_'))
+      )
+        return refuse('invalid', 'Compare the current versions of two documents, without since, revision or draft')
       if (input.what === 'capabilities') {
         if (
           input.revision !== undefined ||

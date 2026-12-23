@@ -23,6 +23,11 @@ export const create = writes({
       .describe(
         'An upload, or a file to copy. An upload that was downloaded here and changed in Excel, PowerPoint or Word becomes a draft of the file it came from',
       ),
+    comparedWith: id
+      .optional()
+      .describe(
+        'Makes a document that shows how this second document differs from the one in "from", as tracked changes. Accept all for the second, or reject all for the first',
+      ),
     cameFrom: z
       .strictObject({ id, revision: version, copy: z.enum(['full', 'clean', 'numbers', 'refresh']).optional() })
       .optional()

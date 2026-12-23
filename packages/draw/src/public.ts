@@ -233,7 +233,7 @@ export {
   type ProtectedFile,
   type ProtectionRequest,
 } from './sdk/protected-office.ts'
-export { passwordEncryption, type PasswordKeeper } from './sdk/password-encryption.ts'
+export { passwordEncryption, takesPassword, type PasswordKeeper } from './sdk/password-encryption.ts'
 export { rankedCategories } from './charts/pareto.ts'
 export {
   diagramChanges,

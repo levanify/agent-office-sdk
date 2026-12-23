@@ -176,7 +176,11 @@ function edgesOf(doc: DocReader, { properties }: Section): ReadonlyMap<string, s
 const storyIn = (doc: DocReader, path: string | undefined): Element | undefined =>
   path === undefined ? undefined : doc.story(path)?.container
 
-export function trackComparison(left: DocReader, right: DocReader, context: Context): TrackedComparison {
+export function trackComparison(
+  left: DocReader,
+  right: DocReader,
+  context: Pick<Context, 'ids' | 'author' | 'authorName' | 'now'>,
+): TrackedComparison {
   const styles = new Set(
       elementsOf(right.tree(right.related('styles') ?? '') ?? element('w:styles')).map(
         (s) => s.attributes['w:styleId'],
@@ -210,11 +214,13 @@ export function trackComparison(left: DocReader, right: DocReader, context: Cont
   keep(right.main, main)
   for (const [i, section] of right.sections.entries()) {
     const was = left.sections[i],
-      before = was === undefined ? new Map<string, string>() : edgesOf(left, was)
-    for (const [name, path] of edgesOf(right, section)) {
-      const [old, now] = [storyIn(left, before.get(name)), storyIn(right, path)]
-      if (old === undefined || now === undefined) missing++
-      else if (!trees.has(path)) keep(path, tracking.inside(settledLeft(old), settledIn(now)))
+      before = was === undefined ? new Map<string, string>() : edgesOf(left, was),
+      after = edgesOf(right, section)
+    missing += [...before.keys()].filter((name) => !after.has(name)).length
+    for (const [name, path] of after) {
+      const now = storyIn(right, path)
+      if (now !== undefined && !trees.has(path))
+        keep(path, tracking.inside(settledLeft(storyIn(left, before.get(name)) ?? element(now.name)), settledIn(now)))
     }
   }
   const bodyPairs = tracking.pairs
@@ -277,7 +283,7 @@ export function trackComparison(left: DocReader, right: DocReader, context: Cont
       ...(notCompared.length === 0
         ? []
         : [`Pictures, charts and equations were not compared in ${notCompared.join(', ')}`]),
-      ...(missing === 0 ? [] : ['Headers or footers that only one document has are not tracked']),
+      ...(missing === 0 ? [] : ['Headers or footers that only the first document has are left out']),
     ],
   }
 }

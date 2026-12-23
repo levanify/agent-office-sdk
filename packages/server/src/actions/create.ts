@@ -22,7 +22,9 @@ import { workspace } from '../store/workspace.ts'
 import { folders } from '../store/together/folders.ts'
 import { freshId } from '../store/together/transaction.ts'
 import { addressOfFile } from './address.ts'
+import { comparedContent } from './compared-documents.ts'
 import { comeBack, nothingChanged, type AsNew, type CameFrom } from './coming-back.ts'
+import { orAsksPassword } from './locked-files.ts'
 import { doneBefore, answered, carry, type Answer, type Call, type Carried } from './handler.ts'
 
 interface Input extends BoardUploads {
@@ -31,6 +33,7 @@ interface Input extends BoardUploads {
   readonly in?: string | undefined
   readonly cameFrom?: CameFrom | undefined
   readonly asNew?: boolean | undefined
+  readonly comparedWith?: string | undefined
   readonly boardTemplate?: { readonly tags: readonly string[] } | undefined
   readonly changeId: string
 }
@@ -51,6 +54,10 @@ async function contentOf(work: Work, type: Served, input: Input, workspace: stri
   if (input.boardPages) {
     const made = await start('boardPages', () => gatherBoardPages(work, input))
     return isRefusal(made) ? made : { ...made, also: [], origin: null, original: undefined }
+  }
+  if (input.comparedWith !== undefined && from !== undefined) {
+    const made = await comparedContent(work, start, { from, comparedWith: input.comparedWith, title: input.title })
+    return isRefusal(made) ? made : { ...made, original: undefined }
   }
   if (from === undefined) {
     if (type.name === 'pdf') return refuse('invalid', 'Upload a PDF or copy an existing PDF')
@@ -148,88 +155,93 @@ export const create = (): Carried =>
       }
       return doneBefore(did)
     },
-    run: async (work, call, input: Input) => {
-      if (
-        input.boardPages &&
-        (input.type !== 'board' ||
-          input.boardTemplate !== undefined ||
-          input.cameFrom !== undefined ||
-          input.asNew !== undefined)
-      )
-        return refuse('invalid', 'Import pages into a new Board without template or return settings')
-      if (
-        (input.type === 'board' || input.type === 'records' || input.type === 'pdf') &&
-        !work.world.types.has(input.type)
-      )
-        return refuse('invalid', 'Choose an installed artifact kind')
-      if (
-        input.boardTemplate !== undefined &&
-        (input.type !== 'board' ||
-          !ArtifactId.safeParse(input.from).success ||
-          input.cameFrom !== undefined ||
-          input.asNew !== undefined)
-      )
-        return refuse('invalid', 'Make a template from a saved Board file only')
-      if (
-        input.delimited !== undefined &&
-        (input.type !== 'spreadsheet' || input.from?.startsWith('up_') !== true || input.cameFrom !== undefined)
-      )
-        return refuse('invalid', 'Choose text settings for a new spreadsheet from a delimited upload')
-      const type = input.type === 'folder' ? undefined : work.world.types.get(input.type),
-        back =
-          type === undefined || input.delimited !== undefined
-            ? { becomesNew: [] }
-            : await cameBack(work, call, type, input)
-      if (!('becomesNew' in back)) return back
-      const at = await movingThings(() =>
-        locate(work.tx, call.who, input.in, input.type === 'folder' ? call.request : undefined),
-      )
-      if (isRefusal(at)) return at
-      const no = needs(roleFrom((await work.tx.one(workspace.one, { id: at.workspace }))?.role), 'editor')
-      if (no !== undefined) return no
-      if (input.type === 'folder')
-        return input.from === undefined
-          ? makeFolder(work, call, input, at)
-          : refuse('invalid', 'A folder cannot be made from a file')
-      if (type === undefined) return refuse('unsupported', `This server cannot make a ${input.type} yet`)
-      const content = await contentOf(work, type, input, at.workspace)
-      if (isRefusal(content)) return content
-      const id = freshId('a'),
-        change = freshId('h'),
-        notes = shortened([...back.becomesNew, ...content.notes, ...content.also])
-      const made = await movingThings(() =>
-        work.tx.one(folders.addFile, {
-          workspace: at.workspace,
-          id,
-          type: input.type,
-          title: input.title,
-          in: at.folder,
-          alone: content.origin !== null,
-          origin: content.origin,
-          change,
-          request: call.request,
-        }),
-      )
-      if (isRefusal(made)) return made
-      if (input.type === 'pdf' && content.pdfBates !== undefined) {
-        const issue = await reserveBates(work, id, content.pdfBates)
-        if (issue !== undefined) return issue
-      }
-      await begin(work, id, content, content.original)
-      work.later(() => {
-        call.desk.folderChanged(call.who.organisation_id, at.workspace)
-      })
-      const body = {
-        status: 'done',
-        change,
-        id,
-        type: input.type,
-        revision: 0,
-        in: at.folder ?? at.workspace,
-        url: addressOfFile(call.desk.origin, id),
-        existed: false,
-        ...(notes.length === 0 ? {} : { notes }),
-      }
-      return answered(body, [{ id, role: 'editor' }])
-    },
+    run: async (work, call, input: Input) =>
+      orAsksPassword(await make(work, call, input), call.desk.origin, input.from),
   })
+async function make(work: Work, call: Call, input: Input): Promise<Answer | Refusal> {
+  if (
+    input.boardPages &&
+    (input.type !== 'board' ||
+      input.boardTemplate !== undefined ||
+      input.cameFrom !== undefined ||
+      input.asNew !== undefined)
+  )
+    return refuse('invalid', 'Import pages into a new Board without template or return settings')
+  if ((input.type === 'board' || input.type === 'records' || input.type === 'pdf') && !work.world.types.has(input.type))
+    return refuse('invalid', 'Choose an installed artifact kind')
+  if (
+    input.boardTemplate !== undefined &&
+    (input.type !== 'board' ||
+      !ArtifactId.safeParse(input.from).success ||
+      input.cameFrom !== undefined ||
+      input.asNew !== undefined)
+  )
+    return refuse('invalid', 'Make a template from a saved Board file only')
+  if (
+    input.delimited !== undefined &&
+    (input.type !== 'spreadsheet' || input.from?.startsWith('up_') !== true || input.cameFrom !== undefined)
+  )
+    return refuse('invalid', 'Choose text settings for a new spreadsheet from a delimited upload')
+  if (
+    input.comparedWith !== undefined &&
+    (input.type !== 'document' ||
+      input.from?.startsWith('a_') !== true ||
+      input.cameFrom !== undefined ||
+      input.asNew !== undefined)
+  )
+    return refuse('invalid', 'Compare two documents, the first in "from" and the second in "comparedWith"')
+  const type = input.type === 'folder' ? undefined : work.world.types.get(input.type),
+    back =
+      type === undefined || input.delimited !== undefined ? { becomesNew: [] } : await cameBack(work, call, type, input)
+  if (!('becomesNew' in back)) return back
+  const at = await movingThings(() =>
+    locate(work.tx, call.who, input.in, input.type === 'folder' ? call.request : undefined),
+  )
+  if (isRefusal(at)) return at
+  const no = needs(roleFrom((await work.tx.one(workspace.one, { id: at.workspace }))?.role), 'editor')
+  if (no !== undefined) return no
+  if (input.type === 'folder')
+    return input.from === undefined
+      ? makeFolder(work, call, input, at)
+      : refuse('invalid', 'A folder cannot be made from a file')
+  if (type === undefined) return refuse('unsupported', `This server cannot make a ${input.type} yet`)
+  const content = await contentOf(work, type, input, at.workspace)
+  if (isRefusal(content)) return content
+  const id = freshId('a'),
+    change = freshId('h'),
+    notes = shortened([...back.becomesNew, ...content.notes, ...content.also])
+  const made = await movingThings(() =>
+    work.tx.one(folders.addFile, {
+      workspace: at.workspace,
+      id,
+      type: input.type,
+      title: input.title,
+      in: at.folder,
+      alone: content.origin !== null,
+      origin: content.origin,
+      change,
+      request: call.request,
+    }),
+  )
+  if (isRefusal(made)) return made
+  if (input.type === 'pdf' && content.pdfBates !== undefined) {
+    const issue = await reserveBates(work, id, content.pdfBates)
+    if (issue !== undefined) return issue
+  }
+  await begin(work, id, content, content.original)
+  work.later(() => {
+    call.desk.folderChanged(call.who.organisation_id, at.workspace)
+  })
+  const body = {
+    status: 'done',
+    change,
+    id,
+    type: input.type,
+    revision: 0,
+    in: at.folder ?? at.workspace,
+    url: addressOfFile(call.desk.origin, id),
+    existed: false,
+    ...(notes.length === 0 ? {} : { notes }),
+  }
+  return answered(body, [{ id, role: 'editor' }])
+}

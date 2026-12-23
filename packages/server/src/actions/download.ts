@@ -3,6 +3,7 @@ import { pdfExport, validJob } from './pdf-exports.ts'
 import type { PdfInputs, PdfFiles } from '../artifacts/pdf-files.ts'
 import type { z } from 'zod'
 import { actions, isRefusal, refuse, type Refusal } from '@office/core'
+import { takesPassword } from '@office/draw'
 import { needs, notThere, rankOf } from '../access/roles.ts'
 import type { About, Work } from '../artifacts/keeper.ts'
 import { restOf } from '../access/still-stands.ts'
@@ -17,6 +18,7 @@ import { asOfToday, tellHistory } from '../artifacts/save.ts'
 import { artifact } from '../store/artifact.ts'
 import { export_ } from '../store/export.ts'
 import { freshId, freshKey, printOf } from '../store/together/transaction.ts'
+import { pageForCopy } from './locked-files.ts'
 import { authorOf } from './edit.ts'
 import { carry, type Call, type Carried } from './handler.ts'
 import { branchOf, nameOfCopy } from './which-draft.ts'
@@ -297,7 +299,7 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
         bytes: Uint8Array,
         name: string,
         type: string,
-      ): Promise<{ readonly url: string; readonly expires: string } | undefined> => {
+      ): Promise<{ readonly url: string; readonly expires: string; readonly protectUrl?: string } | undefined> => {
         const id = freshId('e'),
           key = freshKey('ek'),
           path = await work.world.files.put(work.asking.organisation, 'exports', bytes)
@@ -317,7 +319,11 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
           sources: made.sources === undefined ? null : JSON.stringify(made.sources),
         })
         if (!ends) return undefined
-        return { url: `${call.desk.origin}/v1/downloads/${id}?key=${key}`, expires: ends.ends_at.toISOString() }
+        return {
+          url: `${call.desk.origin}/v1/downloads/${id}?key=${key}`,
+          expires: ends.ends_at.toISOString(),
+          ...(takesPassword(name) ? { protectUrl: pageForCopy(call.desk.origin, id, key) } : {}),
+        }
       }
       const from = Number(input.after ?? 0),
         needsList =

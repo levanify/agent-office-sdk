@@ -40,6 +40,7 @@ alone. The person who compares is the author.
   removed or added. A moved paragraph is a deletion and an insertion. A
   table with other columns is replaced as a whole.
 - Headers, footers and notes that both documents have are compared too.
+  A header or footer that only the right one has is tracked as added.
 - Changes that were still tracked in either document are accepted first,
   as Word does.
 

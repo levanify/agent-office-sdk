@@ -11,6 +11,7 @@ const tasks: Readonly<Record<TaskName, true>> = {
   send: true,
   read: true,
   compare: true,
+  compareFiles: true,
   links: true,
   cites: true,
   cellHistory: true,
@@ -26,6 +27,7 @@ const tasks: Readonly<Record<TaskName, true>> = {
   comeBack: true,
   cut: true,
   countPages: true,
+  password: true,
 }
 export const request = z.strictObject({
   name: z.string().refine((key) => Object.hasOwn(tasks, key)),
