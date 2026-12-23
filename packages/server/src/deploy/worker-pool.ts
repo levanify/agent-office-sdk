@@ -210,7 +210,7 @@ export class WorkerPool implements Workshop {
       return refuse('again', 'This server is busy with many large files. Try again in a minute')
     const done = await this.#line.turn(whose)
     try {
-      return await this.#carryOut(name, takes, paper)
+      return await this.#carryOut(name, takes, paper, 'first')
     } finally {
       done()
     }
@@ -219,6 +219,7 @@ export class WorkerPool implements Workshop {
     name: K,
     takes: Tasks[K]['takes'],
     paper: string,
+    which: 'first' | 'last',
   ): Promise<Tasks[K]['gives'] | Refusal> {
     const { seconds, secondsToStart, megabytes, report } = this.#limits
     this.#entry ??=
@@ -227,7 +228,7 @@ export class WorkerPool implements Workshop {
         : Promise.resolve({ file: this.#options.entry })
     const { file } = await this.#entry
     if (this.#isClosed) return refuse('again', 'This server is stopping. Try again in a minute')
-    const hand = this.#pick(paper, file)
+    const hand = which === 'first' ? this.#pick(paper, file) : this.#newHand(file)
     const { didWork } = hand
     this.#busy.add(hand)
     let ended: Ended<Tasks[K]['gives']>
@@ -240,7 +241,8 @@ export class WorkerPool implements Workshop {
       this.#busy.delete(hand)
     }
     if (!hand.isGone) this.#idle.push(hand)
-    if (didWork && ended.kind === 'stopped' && ended.by === 'memory') return this.#carryOut(name, takes, '')
+    if (which === 'first' && didWork && ended.kind === 'stopped' && ended.by === 'memory')
+      return this.#carryOut(name, takes, paper, 'last')
     if ('reports' in ended) for (const line of ended.reports) report(new Error(line))
     switch (ended.kind) {
       case 'made':
@@ -284,9 +286,11 @@ export class WorkerPool implements Workshop {
       ),
       [hand] = ready.splice(at, 1)
     this.#idle.push(...ready)
-    if (hand !== undefined) return hand
+    return hand ?? this.#newHand(entry)
+  }
+  #newHand(entry: URL): Hand {
     const sockets = this.#options.sockets,
-      used = new Set([...this.#busy].map((item) => item.socket))
+      used = new Set([...this.#busy, ...this.#idle].filter((h) => !h.isGone).map((h) => h.socket))
     if (sockets === undefined) return new Hand({ ...this.#options, entry }, this.#limits, undefined)
     for (let attempt = 0; attempt < sockets.length; attempt++) {
       const socket = sockets[this.#nextSocket]
