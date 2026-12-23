@@ -26,3 +26,11 @@ This boundary has no built-in encryption provider. Choosing one adds a
 dependency or a service and needs the owner's decision. Uploads and
 downloads over HTTP, MCP and the app, and comparison with native Word,
 also remain open. An agent cannot open a protected file by itself.
+
+## Checked on 74e1f843dde46e45212bad16645f36b22bab04bb
+
+Three Word cases failed on a missing entry before the implementation and
+pass now. Types, lint, formatting, the consumer archive case and the
+Word and drawing suites passed, except for the older case that finds no
+editor control for the drawing command. The encryption provider in the
+cases is synthetic. No real encrypted Word file was opened or written.
