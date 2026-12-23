@@ -45,7 +45,7 @@ export class TwinRows {
     this.#forget()
   }
   end(): void {
-    const row = rowKey(this.#row || 1),
+    const row = rowKey(Math.max(this.#row, 1)),
       lent = this.#lender?.cellsIn(row)
     if (this.#isWhole && this.#cells.length === lent?.size && this.#sheet.cellsIn(row) === undefined) {
       if (this.#lender !== undefined) this.#sheet.borrowRow(row, this.#lender)
