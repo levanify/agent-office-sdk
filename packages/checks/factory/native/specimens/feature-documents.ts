@@ -304,6 +304,7 @@ export const featureDocuments: readonly Specimen[] = [
   one({
     name: 'pages-word-counts',
     line: 'W06',
+    caps: ['DO-24', 'DO-48'],
     did: 'without a layout a page reference stays a question mark on screen, and Word fills it in when it prints',
     edits: numbered,
     ...pagesTold,
