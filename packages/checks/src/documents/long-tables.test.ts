@@ -31,12 +31,8 @@ it('D09 fills 3,600 cells of one table, replaces a word in 1,200 of them and und
     ]),
   )
   const plain = shown()
-  done(
-    session.edit([{ edit: 'setTableCells', table: 'table 1', cells: `A1:C${rows}`, style: { fill: '#FFEE00' } }]),
-  )
-  done(
-    session.edit([{ edit: 'replaceText', find: 'Paid', matchCase: true, wholeWords: true, replacement: 'Settled' }]),
-  )
+  done(session.edit([{ edit: 'setTableCells', table: 'table 1', cells: `A1:C${rows}`, style: { fill: '#FFEE00' } }]))
+  done(session.edit([{ edit: 'replaceText', find: 'Paid', matchCase: true, wholeWords: true, replacement: 'Settled' }]))
   expect(shown()).toContain('Settled')
   expect(shown()).not.toContain('Paid')
   done(session.undo())

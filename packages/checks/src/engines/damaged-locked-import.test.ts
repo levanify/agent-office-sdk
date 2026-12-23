@@ -56,10 +56,15 @@ it('F04 refuses a protected document that is damaged inside as an answer and nev
     ]),
   )
   const plain = damaged(done(session.exportOffice()).bytes, 'word/comments.xml', /w:id="\d+"/, 'w:id="1:2"'),
-    answer = await documents.openProtected(flatCompound(new Map([['Locked', new Uint8Array(8)]])), 'Plan.docx', host(), {
-      keyHandle: 'vault/plan',
-      provider: { unlock: () => Promise.resolve(plain), lock: () => Promise.resolve(undefined) },
-    })
+    answer = await documents.openProtected(
+      flatCompound(new Map([['Locked', new Uint8Array(8)]])),
+      'Plan.docx',
+      host(),
+      {
+        keyHandle: 'vault/plan',
+        provider: { unlock: () => Promise.resolve(plain), lock: () => Promise.resolve(undefined) },
+      },
+    )
   expect(answer).toHaveProperty('refused', 'invalid')
   expect(answer).toHaveProperty('message', expect.stringMatching(/could not read this file/))
 })
