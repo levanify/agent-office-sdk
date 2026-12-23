@@ -24,6 +24,7 @@ export type Ended = 'checking' | 'no_access' | 'deleted' | 'unreadable'
 export interface WorkView<Reader, K extends ArtifactKind = EditorKind> extends FileView<Reader> {
   readonly kind: K
   readonly ended: Ended | undefined
+  readonly isTooLarge?: boolean
   readonly hasRole: Role
   readonly signed: boolean
   readonly uploaded: boolean

@@ -52,6 +52,7 @@ class Hand {
   #isGone = false
   #lastPaper = ''
   #waitedToStart = 0
+  #didWork = false
   readonly socket: string | undefined
   constructor(
     { entry, gives, boardFrames, contactTables, scalarFields, pdfPages, recordOutlines }: PoolOptions,
@@ -106,6 +107,9 @@ class Hand {
   get isGone(): boolean {
     return this.#isGone
   }
+  get didWork(): boolean {
+    return this.#didWork
+  }
   get lastPaper(): string {
     return this.#lastPaper
   }
@@ -136,6 +140,7 @@ class Hand {
     worker.send({ name, takes, ...this.#providers })
     const made = await this.#within(seconds, promise)
     this.#end = undefined
+    this.#didWork = true
     worker.off('message', resolve)
     worker.unref()
     return made
@@ -204,7 +209,7 @@ export class WorkerPool implements Workshop {
       return refuse('again', 'This server is busy with many large files. Try again in a minute')
     const done = await this.#line.turn(whose)
     try {
-      return await this.#carryOut(name, takes, paper, this.#limits)
+      return await this.#carryOut(name, takes, paper)
     } finally {
       done()
     }
@@ -213,8 +218,8 @@ export class WorkerPool implements Workshop {
     name: K,
     takes: Tasks[K]['takes'],
     paper: string,
-    { seconds, secondsToStart, megabytes, report }: Limits,
   ): Promise<Tasks[K]['gives'] | Refusal> {
+    const { seconds, secondsToStart, megabytes, report } = this.#limits
     this.#entry ??=
       this.#options.sockets === undefined
         ? workerEntry(this.#options.entry)
@@ -222,6 +227,7 @@ export class WorkerPool implements Workshop {
     const { file } = await this.#entry
     if (this.#isClosed) return refuse('again', 'This server is stopping. Try again in a minute')
     const hand = this.#pick(paper, file)
+    const { didWork } = hand
     this.#busy.add(hand)
     let ended: Ended<Tasks[K]['gives']>
     try {
@@ -233,6 +239,7 @@ export class WorkerPool implements Workshop {
       this.#busy.delete(hand)
     }
     if (!hand.isGone) this.#idle.push(hand)
+    if (didWork && ended.kind === 'stopped' && ended.by === 'memory') return this.#carryOut(name, takes, '')
     if ('reports' in ended) for (const line of ended.reports) report(new Error(line))
     switch (ended.kind) {
       case 'made':

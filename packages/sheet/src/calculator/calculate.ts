@@ -48,6 +48,7 @@ export class Calculator {
     this.#workings = new Workings(book, this.#evaluation, readsLines)
     this.#doubted = this.#open()
   }
+  close(): void { this.#workings.cells.close() }
   get workings(): Workings { this.#catchUp(); return this.#workings }
   get doubted(): boolean { return this.#doubted }
   get unfinished(): boolean { return this.#evaluation.unfinished }
@@ -206,7 +207,9 @@ export class Calculator {
     this.#unsure = []
     this.#restart = false
     this.#differing.clear()
-    this.#workings = new Workings(this.#book, this.#evaluation, this.#readsLines, this.#workings.desk)
+    const { cells: before, desk } = this.#workings
+    before.close()
+    this.#workings = new Workings(this.#book, this.#evaluation, this.#readsLines, desk)
     const { calculating, orphans } = this.#workings
     for (const node of calculating) if (reliant.has(node.name)) node.relies = true
     this.#evaluation.starts = this.#startingValues()
