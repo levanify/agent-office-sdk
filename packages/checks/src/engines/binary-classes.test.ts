@@ -57,6 +57,10 @@ const inExcel = {
     'SUMPRODUCT(VLOOKUP(E2:E3,E1:F4,2,FALSE))',
     'SUM(INDEX(B1:C6,0,1)*2)',
     'SUM(ROW(B1:B6))',
+    'ROWS(IF(A1:A6="x",B1:B6,0))',
+    'ROWS(INDEX(B1:C6,D1:D6,1))',
+    'COLUMNS(CHOOSE(H1:H6,B1:C6,B1:B6))',
+    'DSUM(IF(H1:H6>0,E1:F4),2,E1:E2)',
   ] as const
 const letters = { reference: 'R', value: 'V', array: 'A' } as const
 function classesIn(kind: CopyKind) {
