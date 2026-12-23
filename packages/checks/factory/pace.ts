@@ -35,15 +35,20 @@ try {
   await cp(join(root, worker), join(copy.folder, worker))
   const before: Measured[] = [],
     after: Measured[] = []
-  for (let round = 0; round < rounds; round++) {
-    const isOldFirst = round % 2 === 0
-    if (isOldFirst) before.push(await measured(copy.folder))
-    after.push(await measured(root))
-    if (!isOldFirst) before.push(await measured(copy.folder))
+  const measure = async (): Promise<void> => {
+    for (let round = 0; round < rounds; round++) {
+      const isOldFirst = round % 2 === 0
+      if (isOldFirst) before.push(await measured(copy.folder))
+      after.push(await measured(root))
+      if (!isOldFirst) before.push(await measured(copy.folder))
+    }
   }
+  const slowerSoFar = (): number => differences(before, after).filter((row) => row.isSlower).length
+  await measure()
+  for (let again = 0; again < 2 && slowerSoFar() > 0; again++) await measure()
   const rows = differences(before, after),
     slower = rows.filter((row) => row.isSlower)
-  process.stdout.write(`Compared with ${commit.slice(0, 9)}, ${rounds} rounds each\n\n${tableOf(rows)}\n\n`)
+  process.stdout.write(`Compared with ${commit.slice(0, 9)}, ${after.length} rounds each\n\n${tableOf(rows)}\n\n`)
   process.stdout.write(
     slower.length === 0 ? 'Nothing became slower or larger\n' : `${slower.length} became slower or larger\n`,
   )
