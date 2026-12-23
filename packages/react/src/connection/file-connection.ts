@@ -363,6 +363,7 @@ export class FileConnection<
       connected,
       line: connected && this.#session.catchUp.running ? 'connecting' : this.#session.state,
       ended: this.#session.ended ?? (isOpen ? undefined : 'checking'),
+      isTooLarge: this.#session.isTooLarge,
       kept: isLive && !isOpen ? this.#session.allKept() : this.#session.kept,
       canUndo: may && this.#session.steps.canUndo,
       canRedo: may && this.#session.steps.canRedo,
