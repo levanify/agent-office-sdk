@@ -49,7 +49,7 @@ it('F01 S02 keeps the number format of every cell through ODS, with its sections
   expect(trimmed(shown(book, at))).toEqual(expected)
   const output = accepted(book.exportOds()),
     text = content(output.bytes)
-  expect(output.notes.join(' ')).not.toContain('number format')
+  expect(output.notes?.join(' ')).not.toContain('number format')
   expect(text).toMatch(/<number:percentage-style [^>]*><number:number [^>]*number:decimal-places="1"/)
   expect(text).toContain('fo:color="#FF0000"')
   expect(text).toContain('style:condition="value()&gt;=0"')
@@ -105,7 +105,7 @@ it('F06 says when a number format has no form in the other file and keeps the va
     ]),
   )
   const output = accepted(book.exportOds())
-  expect(output.notes.join(' ')).toContain('Some number formats')
+  expect(output.notes?.join(' ')).toContain('Some number formats')
   expect(cells(open(output.bytes), 'Sheet1!A1:B1').map((row) => row.map((one) => one.value))).toEqual([[45351, 0.5]])
   made.dispose()
   book.dispose()

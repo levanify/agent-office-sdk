@@ -49,7 +49,7 @@ it('F01 N05 keeps lookup, criteria, finance and newer functions live through ODS
   expect(cells(book, at).map((row) => row.map((cell) => cell.value))).toEqual(answers())
   const output = accepted(book.exportOds()),
     text = content(output.bytes)
-  expect(output.notes.join(' ')).not.toContain('cached')
+  expect(output.notes?.join(' ')).not.toContain('cached')
   for (const [, written] of model) expect(text).toContain(`table:formula="${written}"`)
   expect(text).toContain('table:use-wildcards="true"')
   const again = open(output.bytes)
@@ -64,7 +64,7 @@ it('F02 F06 freezes a function that means something else in the other file, in b
   accepted(book.edit([{ edit: 'setCells', at: 'Sheet1!A1', values: [[7, '=INDIRECT("A1")', '=CEILING(-2.5,-2)']] }]))
   const output = accepted(book.exportOds()),
     text = content(output.bytes)
-  expect(output.notes.join(' ')).toContain('cached')
+  expect(output.notes?.join(' ')).toContain('cached')
   expect(text).not.toContain('INDIRECT')
   expect(text).toContain('of:=COM.MICROSOFT.CEILING(-2.5;-2)')
   const cell = (formula: string, value: number) =>
