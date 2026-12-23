@@ -10,6 +10,7 @@ import {
   type Change,
   type ChangesAsked,
   type Context,
+  type EditsDone,
   type EditRole,
   type EditPrincipal,
   type ArtifactKind,
@@ -87,6 +88,8 @@ export interface OpenFile {
   readonly placeOf: (address: string) => Place | undefined
   readonly selectionAt: (address: string) => Place | Refusal | undefined
   readonly selectionAddress: (place: string) => string | undefined
+  readonly selectionAfter: (place: string, change: EditsDone) => string | undefined
+  readonly caretAfter: (place: string, change: EditsDone) => string | undefined
   readonly shownAt: (place: Place) => string | undefined
   readonly valueAt: (address: string) => SourceValue | undefined
   readonly markOf: (place: Place) => string | undefined
@@ -268,6 +271,15 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
       placeOf: (address) => type.placeOf(file.reader, address),
       selectionAt: (address) => type.core.selections?.at(file.reader, address),
       selectionAddress: (place) => type.core.selections?.address(file.reader, place),
+      selectionAfter: (place, recorded) => {
+        const { selections } = type.core
+        if (selections?.follow !== undefined) return selections.follow(file.reader, place, recorded)
+        return selections?.address(file.reader, place) === undefined ? undefined : place
+      },
+      caretAfter: (place, recorded) => {
+        const { selections } = type.core
+        return selections?.follow === undefined ? place : selections.follow(file.reader, place, recorded)
+      },
       shownAt: (place) => type.shownAt(file.reader, place),
       valueAt: (address) => type.valueAt?.(file.reader, address),
       markOf: (place) => type.marks(file.reader)(place),

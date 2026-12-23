@@ -85,6 +85,20 @@ If a setting is wrong, the server does not start, and `start.sh` shows a sentenc
 
 To let others in, put a web server with a certificate in front, such as Caddy or nginx. Let it pass on WebSocket connections too, and set `OFFICE_ADDRESS` to the `https` address. Do not open the port to a network without this, because passwords would travel without protection.
 
+### Settings for previews
+
+Boards, Contact tables and PDF editing are previews. Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet. The [known limits](../release-1.md#preview) of each are in the draft for version 1.
+
+They are off unless you turn them on:
+
+| Setting | What it turns on |
+| --- | --- |
+| `OFFICE_BOARD_FRAMES=true` | Boards |
+| `OFFICE_CONTACT_TABLES=true` | Contact tables |
+| `OFFICE_PDF_PAGES=true` | PDF editing |
+
+They work with `bun run start` and with the server [as a program](#without-our-container). The container does not pass them on yet, so it has none of the three.
+
 ### Without our container
 
 You can also run the server as a program, with your own Postgres 16. Set `OFFICE_DATABASE` to `postgres://office_owner@localhost:5432/office`, `OFFICE_DATABASE_PASSWORD` or `OFFICE_DATABASE_PASSWORD_FILE`, `OFFICE_FILES` to a folder, `OFFICE_RECORD` to a folder on another disk, and `OFFICE_ADDRESS`. Then run `bun --no-env-file --no-install app/src/server/serve.ts`. `OFFICE_HOST` says who can reach it, and is `127.0.0.1` without a setting.

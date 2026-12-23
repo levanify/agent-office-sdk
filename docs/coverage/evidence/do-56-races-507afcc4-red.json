@@ -1,0 +1,11 @@
+{
+  "id": "DO-56",
+  "kind": "red",
+  "build": "507afcc4f44ea10bda80aefdf1a0aaef1cf94bf0",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Fill a header slot, undo it and accept a prepared fill after another paragraph and then its own paragraph changed.",
+  "expected": "A document has no edit called popu",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refusal\"\n\nReceived value: Refused {\n  refused: \"invalid\",\n  message: \"A document has no edit called populate\",\n  tryAgainIn: undefined,\n  old: [],\n}\n",
+  "file": "packages/checks/src/documents/document-templates.test.ts",
+  "title": "W01 A05 fills headers and refuses a prepared population after its paragraph changed [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+}

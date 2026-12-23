@@ -32,3 +32,11 @@ Run `bun run test --workers=1` with the five suites in `packages/checks/src/cont
 At `5af2e59e` all 399 dated observations matched the original engine byte for byte, and all 399 ordinary observations matched `b0078251` byte for byte. This comparison covers the serialized display described above. Engine, browser and server strict types passed. All 14 changed source and test files passed formatting. The structural audit accepted 1,492 specifications with zero errors and retained all 1,492 holds without a full run.
 
 GATE-527 remains partial. This work supplies no installed client, HTTP or MCP compatibility proof, native trial, performance qualification or owner approval. The full combined run belongs to integration. The other listed surfaces, including permissions, isolation, retry and concurrency, remain open in the ledger. Keep the 300 review items for human assessment.
+
+## Spreadsheets on the dated display
+
+The 108 spreadsheet histories need the same option. `readSheet` accepts `historyDisplay: '2026-12-19'`, and the comparison passes it for spreadsheets as it does for the other two kinds. A dated cell holds only the seven fields that the protected contract names: `state`, `value`, `shown`, `lastKnown`, `asOf`, `error` and `formula`. This is a list of what may be shown, so a field added to cells tomorrow cannot change a recorded display either. A dated outline entry holds `place`, `id` and `title`. Its title leaves out the text inside a shape and the later chart notes. A function that is not portable stays hidden, because that is a rule about access.
+
+Ordinary reads keep every later field. The rows, places, marks, page size, cursor, role, file bytes, calculation, replay and undo are the same on both displays. Nothing recorded is written again.
+
+The cause is `fixedArray`, which `7b62edbb` added to each member of an array formula with fixed bounds. The sample workbook holds two such cells. Read with that one field left out, all 108 openings and all 108 replays gave the recorded fingerprints, so no value, formula, format or place had changed.

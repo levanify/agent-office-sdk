@@ -4,6 +4,7 @@ import { access, cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/pro
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
+import { about } from './about.ts'
 import { script, withJs } from './compile.mjs'
 import { compilerConfig, stopAtStrangers } from './only-this-copy.mjs'
 import { publicPackages, thirdParty } from './third-party.mjs'
@@ -13,20 +14,6 @@ const run = promisify(execFile),
   out = join(root, 'packaging/dist'),
   version = '0.1.0'
 const names = await publicPackages(root)
-const about = {
-  board: 'Boards, frames, media and diagrams',
-  table: 'Relational tables and workflows',
-  pdf: 'PDF reading and editing',
-  'office-addins': 'Excel and PowerPoint host adapters',
-  core: 'Edits, changes, undo and the actions of Agent Office',
-  ooxml: 'Reads and writes the parts of Office files',
-  draw: 'Fonts, text, shapes and charts',
-  sheet: 'Spreadsheets: the engine and the editor',
-  deck: 'Decks: the engine',
-  doc: 'Documents: the engine',
-  server: 'The server: files, access, history, live editing, HTTP and MCP',
-  react: 'The workspace as a React component',
-}
 for (const name of names)
   if (!Object.hasOwn(about, name)) throw new Error('Describe the public package before packing it: ' + name)
 const extra = { draw: ['fonts'], server: ['migrations'] }

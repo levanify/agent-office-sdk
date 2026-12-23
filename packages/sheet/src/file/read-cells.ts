@@ -1,5 +1,5 @@
 import { attribute, at, BrokenXml, childrenOf, numberAt, readXml, SheetRows, type Element } from '@office/ooxml'
-import type { Cell, ErrorValue, Formula, Result, Scalar } from '../model/cell.ts'
+import { shownValue, type Cell, type Formula, type Result, type Typed } from '../model/cell.ts'
 import { columnKey, mostColumns, mostRows, rowKey } from '../model/ids.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
 import { LineSize } from '../model/sheet-parts.ts'
@@ -14,7 +14,7 @@ export interface CellSource {
   readonly texts: readonly FileText[]
   readonly theme: Theme
   readonly spilling: ReadonlySet<number>
-  readonly errors: ReadonlyMap<number, ErrorValue>
+  readonly errors: ReadonlyMap<number, Typed>
   readonly date1904: boolean
   readonly formulas: FormulaReader
 }
@@ -50,7 +50,7 @@ export function readRowSize(tag: string): LineSize | undefined {
 }
 
 interface Seen {
-  readonly value: Scalar
+  readonly value: Typed
   readonly rich: FileText['rich']
 }
 function valueOf(rows: SheetRows, source: CellSource): Seen | undefined {
@@ -164,7 +164,12 @@ export function readCells(text: string, sheet: Sheet, source: CellSource): void 
       rows.formula === '' &&
       readFormulaTag(rows.formulaTag ?? '').kind === 'normal'
     if (rows.hasFormula && !literalError)
-      withFormula(seen === undefined ? { state: 'missing' } : { state: 'saved', value: seen.value }, style)
+      withFormula(
+        seen === undefined
+          ? { state: 'missing' }
+          : { state: 'saved', value: shownValue({ typed: seen.value, result: undefined }) },
+        style,
+      )
     else if (seen === undefined)
       put(
         row,
@@ -217,7 +222,7 @@ function markSpilled(sheet: Sheet, { formula, row, column }: Master, room: numbe
         sheet.putCell(rowKey(r), columnKey(c), {
           ...cell,
           typed: null,
-          result: { state: 'saved', value: cell.typed },
+          result: { state: 'saved', value: shownValue(cell) },
           spilledFrom,
         })
       else if (formula.kind !== 'dynamic')

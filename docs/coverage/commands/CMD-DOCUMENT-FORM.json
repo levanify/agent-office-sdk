@@ -1,0 +1,18 @@
+{
+  "id": "CMD-DOCUMENT-FORM",
+  "operation": "document.edit.form",
+  "family": "Command",
+  "purpose": "Protect a Word form with bound choices, or stop protection. Only a document owner acting in person can manage the form.",
+  "inputs": "owner v1 {\"lockMode\":\"forms\",\"fields\":[{\"at\":\"paragraph 1\",\"binding\":\"review\"}]} under schema a5dd47b8625c1680b69188f056bbc6cc89ef87f0c71762ead8160d9ebf2906bc",
+  "outputs": "Change only resolved document targets. Compare the stored revision and undo. Check refusals invalid, deleted, changed_since, not_allowed, unsupported",
+  "route": "edit",
+  "acceptance": "Exercise form on an independent document fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "DO-54"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}

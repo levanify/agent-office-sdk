@@ -2,7 +2,7 @@
   "id": "CMD-DOCUMENT-DIAGRAM",
   "operation": "document.edit.diagram",
   "family": "Command",
-  "purpose": "Create a Word hierarchy at a paragraph. Add, move, promote, demote, rename or remove nodes at a picture address, or change the layout. Inspect diagram nodes with object at picture 1.",
+  "purpose": "Create a Word hierarchy at a paragraph, or change one at a picture address. Inspect with object at picture 1.",
   "inputs": "editor v1 {\"at\":\"paragraph 1\",\"change\":{\"action\":\"create\",\"width\":300,\"height\":144,\"layout\":\"down\",\"nodes\":[{\"id\":1,\"parent\":null,\"text\":\"Sales\"},{\"id\":2,\"parent\":1,\"text\":\"West\"}]}} under schema 899350de44940fa4f338ac2b7da448476a3803508d3b8545d3e073b609518dba",
   "outputs": "Change only resolved document targets. Compare the stored revision and undo. Check refusals invalid, deleted, changed_since, not_allowed, unsupported",
   "route": "edit",

@@ -1,9 +1,10 @@
 import { skippedSlide } from '../model/slide-visibility.ts'
-import { writeXml } from '@office/ooxml'
+import { writeXml, type Element } from '@office/ooxml'
 import { bodyIn } from '../model/shape-body.ts'
 import { anchorOf, shapeAddress, slideAddress } from '../model/address.ts'
 import type { DeckReader } from '../model/deck.ts'
 import { shapesOn, type ShapeView } from '../model/shapes.ts'
+import { numberedOn } from '../model/slide-numbers.ts'
 import { outlineTitle } from '../model/slide-title.ts'
 import type { SlideEntry } from '../model/slides.ts'
 import { columnIds, rowIds, tableIn } from '../model/table-ids.ts'
@@ -22,6 +23,8 @@ interface Side {
   readonly shape: ShapeView
 }
 const look = ({ deck, slide, shape }: Side): string => lookOfShape(deck, slide, shape)
+const drawn = (deck: DeckReader, slide: SlideEntry, page: Element): string =>
+  writeXml(numberedOn(deck, slide, page), false)
 const said = ({ deck, slide, shape }: Side): string => {
   const words = wordsOf(deck, slide, shape)
   return words === '' ? `A ${kindInWords(shape)}` : words
@@ -84,7 +87,12 @@ function ofSlide(before: DeckReader, after: DeckReader, a: SlideEntry, b: SlideE
       textBefore: skippedSlide(tree) ? 'Hidden' : 'Shown',
       textAfter: skippedSlide(next) ? 'Hidden' : 'Shown',
     })
-  if (found.length === 0 && tree !== undefined && next !== undefined && writeXml(tree, false) !== writeXml(next, false))
+  if (
+    found.length === 0 &&
+    tree !== undefined &&
+    next !== undefined &&
+    drawn(before, a, tree) !== drawn(after, b, next)
+  )
     found.push({ place: slideAddress(after, b), textAfter: 'Looks different' })
   return found
 }

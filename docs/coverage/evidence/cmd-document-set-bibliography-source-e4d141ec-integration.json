@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE",
+  "kind": "integration",
+  "build": "e4d141ecec1137083e4ffd797ca2a36f50d953b7",
+  "run": "2026-12-23T05:05:17Z",
+  "fixture": "Managed citations for a report and an audit in shared body text, editor and read-only agents, viewer, commenter and unrelated tenant.",
+  "scope": "Discover and inspect saved publications, reject mixed and stale changes, reopen DOCX, remove only the report, verify replay, history, undo and revoked access.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "66 matched",
+  "actual": "66 matched",
+  "path": "docs/coverage/evidence/cmd-document-set-bibliography-source-e4d141ec-observations.json",
+  "digest": "3fb1174ff25e3550672ce2ef01f3cd6641a7e38246861abb57b2b62232b58d1c"
+}
