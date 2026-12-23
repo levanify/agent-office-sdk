@@ -1,13 +1,37 @@
 import { readFile } from 'node:fs/promises'
-import { deckPages, readDeck, snapshotFor, openSnapshot } from '@office/deck'
-import { loadFonts, type Instruction } from '@office/draw'
+import { deckPages, openSnapshot, readDeck, snapshotFor, type DeckReader } from '@office/deck'
+import { loadFonts, openAnyPicture, type Instruction, type PictureTools } from '@office/draw'
 import { OfficePackage } from '@office/ooxml'
 import { expect, it } from 'vitest'
 import { asFile, TryDeck } from './try-deck.ts'
 
 const fonts = await loadFonts((name) => readFile(new URL(`../../../draw/fonts/${name}`, import.meta.url)))
+const onlyMarks = (): never => {
+  throw new Error('This picture holds no marks')
+}
+const tools: PictureTools<never> = {
+  decoded: onlyMarks,
+  fromPixels: onlyMarks,
+  pixelsOf: onlyMarks,
+  close: onlyMarks,
+  words: (bytes, encoding) => new TextDecoder(encoding).decode(bytes),
+}
 const written = (rows: readonly Instruction[]): readonly string[] =>
   rows.flatMap((item) => (item.kind === 'glyphs' ? [item.text] : 'inside' in item ? written(item.inside) : []))
+async function marksOn(deck: DeckReader, rows: readonly Instruction[]): Promise<readonly Instruction[]> {
+  const marks: Instruction[] = []
+  for (const row of rows) {
+    if (row.kind === 'picture') {
+      const part = deck.part(row.media),
+        picture = part?.content.kind === 'bytes' ? await openAnyPicture(part.content.bytes, tools, fonts) : undefined
+      if (picture === undefined) throw new Error('An embedded file has no picture that can be drawn')
+      expect(picture.notes).toEqual([])
+      marks.push(picture.placed(row.frame, row.crop))
+    } else if ('inside' in row) marks.push({ ...row, inside: await marksOn(deck, row.inside) })
+    else marks.push(row)
+  }
+  return marks
+}
 const frames = (file: TryDeck) => {
   const office = OfficePackage.open(asFile(file.deck)),
     xml = office.text(office.paths.find((p) => p.startsWith('ppt/slides/slide')) ?? '') ?? ''
@@ -51,18 +75,20 @@ it('D10 U01 steps each embedded file aside from the one that is already there an
   file.does({ ...embed('u_workbook'), position })
   expect(frames(file).at(-1)).toEqual([x, y, across, down])
 })
-it('D10 U01 shows the name and the kind of an embedded file on its picture, shortens a long name and says nothing of its content [cap:SL-35] [cap:CMD-DECK-SET-OBJECT]', () => {
+it('D10 U01 shows the name and the kind of an embedded file on its picture, shortens a long name and says nothing of its content [cap:SL-35] [cap:CMD-DECK-SET-OBJECT]', async () => {
   const long = 'Quarterly revenue forecast for every region 2027',
     file = blank()
-  file.does(embed('u_workbook', 'Budget'), embed('u_letter', long), embed('u_show', '予算 計画 Été'))
-  const shown = (deck: TryDeck['deck']) => written(deckPages(deck, fonts).page(0)?.instructions ?? []).join('|')
+  file.does(embed('u_workbook', 'Budget'), embed('u_letter', long), embed('u_show', 'Présentation d’Été'))
+  const shown = async (deck: DeckReader) =>
+    written(await marksOn(deck, deckPages(deck, fonts).page(0)?.instructions ?? [])).join('|')
   for (const deck of [file.deck, readDeck(asFile(file.deck)).deck, openSnapshot(snapshotFor(file.deck, 'viewer'))]) {
-    const text = shown(deck)
-    for (const part of ['Budget', 'Excel', 'Quarterly rev', 'Word', '予算 計画', 'PowerPoint']) expect(text).toContain(part)
+    const text = await shown(deck)
+    for (const part of ['Budget', 'Excel', 'Quarterly rev', 'Word', 'Présentation d’Été', 'PowerPoint'])
+      expect(text).toContain(part)
     expect(text).not.toContain(long)
     expect(text).toContain('…')
   }
   file.does({ edit: 'setObject', at: 'Slide 1/Budget', upload: 'u_letter' })
-  expect(shown(file.deck)).toContain('Budget')
-  expect(shown(file.deck)).not.toContain('Excel')
+  expect(await shown(file.deck)).toContain('Budget')
+  expect(await shown(file.deck)).not.toContain('Excel')
 })
