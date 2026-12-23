@@ -159,11 +159,6 @@
       "reason": "product"
     },
     {
-      "path": "packages/checks/src/access/pages-by-role.test.ts",
-      "digest": "bbd7256c025e0e53858bb0c7eaab7faa9858e6166affb579589425d7656e5399",
-      "reason": "test"
-    },
-    {
       "path": "packages/checks/src/beside-chat/document-copies-panel.test.ts",
       "digest": "138a8a318a5bd38fba449f7da85dc4f0fb24e632fc688b5ede66f6fe82ba9760",
       "reason": "test"
@@ -296,16 +291,6 @@
     {
       "path": "packages/checks/src/documents/exchanged-document.ts",
       "digest": "913459ec80d41cd4ba1b99a64b17f196c7f23b7d0fa67730ae55b09dd280fa23",
-      "reason": "helper"
-    },
-    {
-      "path": "packages/checks/src/documents/hostile-word97.test.ts",
-      "digest": "99edd5a49d4f0120e26fd9af74a493f27d74e73e4819e7d3911ab922215d1626",
-      "reason": "test"
-    },
-    {
-      "path": "packages/checks/src/documents/hostile-word97.ts",
-      "digest": "921fc6e9e57eb6e8eda3c524dda1765ce515cb4d3400c10a0e188c4576a9d9f4",
       "reason": "helper"
     },
     {
@@ -504,11 +489,6 @@
       "reason": "test"
     },
     {
-      "path": "packages/checks/src/long-runs/deck-runs.ts",
-      "digest": "12c77c15634804495f326da28f7258ba1fbe5cb2c3f180721ef9e4e27db41400",
-      "reason": "helper"
-    },
-    {
       "path": "packages/checks/src/server/deck-edits-among-people.test.ts",
       "digest": "b596e839fc5a462394d9d006c3530c9c2d4221da2fcab0662da080d1703a49e4",
       "reason": "test"
@@ -597,11 +577,6 @@
       "path": "packages/checks/src/server/typist.ts",
       "digest": "4d53e7e7574381752947fe757f5968c7e2a58a698656b724ab0379bcbb104b31",
       "reason": "helper"
-    },
-    {
-      "path": "packages/checks/src/server/uploaded-original.test.ts",
-      "digest": "bc71a212c8fb26eb9bdfefa3ed088b433ed476b33651285c3bae77e3ee5707e7",
-      "reason": "test"
     },
     {
       "path": "packages/core/src/define/preview.ts",
