@@ -54,20 +54,12 @@ export class ReportRun {
     const over = (refused?: NotTaken): void => {
         if (turn !== this.#turn) return
         this.#turn++
-        stop()
         draft.cancel()
         if (refused !== undefined) this.#refused(refused, allowed)
         else if (this.#hasMore) this.#set(ready)
         else this.leave()
       },
-      draft = host.begin({ place, was: '', finish: () => undefined, refused: over }),
-      look = (): void => {
-        if (this.#state.kind !== 'saving' || host.view().waiting > 0) return
-        view.lifetime.after(0, () => {
-          if (this.#state.kind === 'saving' && host.view().waiting === 0) over()
-        })
-      },
-      stop = view.lifetime.follow(host.subscribe, look)
+      draft = host.begin({ place, was: '', finish: () => undefined, refused: over, saved: over })
     const writes = changes.map(({ at, value }) => setCells(at, [[value]], true)),
       edits = allowed === undefined ? writes : writes.map((edit) => ({ ...edit, [allowed]: true })),
       message = view.request([...edits, recalculate()], says, { draft })
@@ -75,9 +67,7 @@ export class ReportRun {
       over({ reason: 'refused', message, by: undefined })
       return
     }
-    if (turn !== this.#turn) return
-    this.#set({ kind: 'saving' })
-    look()
+    if (turn === this.#turn) this.#set({ kind: 'saving' })
   }
   #placeOf({ sheet, spot }: ReportCell): string | undefined {
     const home = this.#view.sheetOf(sheet)
