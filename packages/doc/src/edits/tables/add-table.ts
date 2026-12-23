@@ -35,7 +35,7 @@ const fields = z.toJSONSchema(placement.extend({ ...conversion.shape, source: li
 export const addTable = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'addTable',
-  says: 'Puts a table into the document. Columns of numbers stand on the right, and the heading rows repeat on each page',
+  says: 'Adds a table. Columns of numbers align right, and the heading rows repeat on each page',
   input: z.union([placement, conversion, live]).meta({ type: 'object', properties: fields.properties }),
   resolve: (doc, request, context) => {
     if ('convert' in request) return convertTable(doc, request.convert, context)
