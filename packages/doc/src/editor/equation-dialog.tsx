@@ -3,6 +3,7 @@ import { Press, Question, usePart } from '@office/draw/editor'
 import { equationsIn, parseFormula, type MathStyle } from '../model/equations.ts'
 import { readBlockId } from '../model/ids.ts'
 import { Chosen, Entry, type Open } from './panel-fields.tsx'
+import { behindText, insertHere } from './caret-behind.ts'
 import { wordsHere } from './link-target.ts'
 import { equation } from './raw-edits.ts'
 
@@ -43,7 +44,10 @@ export function EquationDialog({ view, close }: Open & { readonly close: () => v
     if (!view.canEdit || !view.can('equation') || paragraph() !== original || id === undefined) return
     const target = selected ? { index: selected.index } : { offset: initialHere.from }
     const edit = equation(id, remove ? null : expression, remove ? target : { ...target, mathStyle: style })
-    if (view.edit([edit], remove ? 'Remove equation' : selected ? 'Update equation' : 'Insert equation')) close()
+    const isDone = selected
+      ? view.edit([edit], remove ? 'Remove equation' : 'Update equation')
+      : insertHere(view, [edit], 'Insert equation', behindText(view, { block: id, at: initialHere.from }))
+    if (isDone) close()
   }
   return (
     <Question
