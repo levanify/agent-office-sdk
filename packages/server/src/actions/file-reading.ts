@@ -1,8 +1,14 @@
 import {
   isRefusal,
+  PersonId,
   refuse,
   type CellFind,
   type FilterView,
+  type RecordOrder,
+  type BoardAt,
+  type RecordGrid,
+  type RecordFilter,
+  type RecordGroup,
   type DuplicateKeys,
   type SplitFields,
   type Refusal,
@@ -21,6 +27,7 @@ import { person } from '../store/person.ts'
 import { snapshot } from '../store/snapshot.ts'
 import { sourceFor } from '../artifacts/source-files.ts'
 import type { Marks } from '../store/look.ts'
+import { boardProjection, visibleCells } from '../artifacts/board-binding.ts'
 import { authorOf } from './edit.ts'
 import type { Answer, Call } from './handler.ts'
 import type { Paged } from './past.ts'
@@ -55,6 +62,11 @@ export interface Input extends Paged {
     | 'approval'
   readonly place?: string | undefined
   readonly places?: readonly string[] | undefined
+  readonly recordGroup?: RecordGroup | undefined
+  readonly recordFilter?: RecordFilter | undefined
+  readonly boardAt?: BoardAt | undefined
+  readonly recordGrid?: RecordGrid | undefined
+  readonly recordOrder?: RecordOrder | undefined
   readonly filterView?: FilterView | undefined
   readonly duplicates?: DuplicateKeys | undefined
   readonly split?: SplitFields | undefined
@@ -268,7 +280,13 @@ async function reading(work: Work, about: About, input: Input, what: ReadKind): 
     branch = its?.draft_id ?? 'main',
     revision = input.revision ?? now(about),
     isNow = revision === now(about),
+    actor = PersonId.safeParse(work.asking.who?.person_id),
     ask = {
+      editingAs:
+        actor.success && work.asking.who?.only_reads === false && needs(role, 'editor') === undefined
+          ? actor.data
+          : undefined,
+      revision,
       what,
       place: input.place,
       after: input.after,
@@ -279,6 +297,10 @@ async function reading(work: Work, about: About, input: Input, what: ReadKind): 
       split: input.split,
       duplicates: input.duplicates,
       filterView: input.filterView,
+      recordOrder: input.recordOrder,
+      recordGrid: input.recordGrid,
+      recordFilter: input.recordFilter,
+      recordGroup: input.recordGroup,
     }
   if (isNow && (await isLight(work, about)) && (await lostIn(work, about)).length === 0) {
     const opened = work.file(input.id, branch)
@@ -329,7 +351,9 @@ export async function readingOf(
   input: Input,
   what: ReadKind,
 ): Promise<Found | Refusal> {
-  const found = await reading(work, about, input, what)
+  const view = input.boardAt === undefined ? undefined : boardProjection(work, input.boardAt, input)
+  if (view !== undefined && isRefusal(view)) return view
+  const found = await reading(work, about, view === undefined ? input : { ...input, ...view }, what)
   if (isRefusal(found)) return found
   const {
       part: { marks: _, sources: steps, comments, ...part },
@@ -343,7 +367,7 @@ export async function readingOf(
     revision,
     marks,
     body: {
-      ...part,
+      ...(view === undefined || input.recordGrid === undefined ? part : visibleCells(part, input.recordGrid.columns)),
       ...(comments === undefined ? {} : { comments: await named(work, comments) }),
       ...(traced !== undefined
         ? { sources: traced }

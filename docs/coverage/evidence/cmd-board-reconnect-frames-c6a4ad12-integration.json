@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-RECONNECT-FRAMES",
+  "kind": "integration",
+  "build": "c6a4ad127a993b0dde4f75a6efb1b65a5b89ba3d",
+  "run": "Bun 1.5.0 focused tests 059bd871daa5433d",
+  "fixture": "Attached arrow between nested frames, moving one port to another frame through an announced Board worker",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Compare discovery, guarded edits, concurrent changes, retries and undo across three clients. Include only the listed operations from the restart and export scenario.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/cmd-board-reconnect-frames-c6a4ad12-observations.json",
+  "digest": "56cbd47a67b38cf8ecfe8be623ebbc2b309631084e4eddf0cfac9c1735f095d3"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "SH-74",
+  "kind": "red",
+  "build": "a396b34134076db1f99863d21cb48c6de84442d6",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/xls-implicit-red.xml ./packages/checks/src/engines/binary-intersection.test.ts",
+  "fixture": "packages/checks/src/engines/binary-intersection.test.ts",
+  "expected": "Expected: 3.5",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 3.5\nReceived: 8.75\n\n      at vertical (packages/checks/src/engines/binary-intersection.test.ts:59:34)\n      at packages/checks/src/engines/binary-intersection.test.ts:90:10",
+  "file": "packages/checks/src/engines/binary-intersection.test.ts",
+  "title": "F02 uses the calling row to scalarize an XLS range after conversion, edit and undo [cap:SH-74] [cap:SH-75]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "DO-32",
+  "kind": "red",
+  "build": "c461ac483fd2f4a45572c7578d7b2d24caec5c4b",
+  "run": "Bun 1.5.0 isolated JUnit do31-red",
+  "fixture": "Two pages with the same header and a split four-line body row",
+  "expected": "-     \"flow\": {",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n    \"documentCell\": {\n-     \"flow\": {\n-       \"headingRows\": 1,\n-       \"rowsMayBreak\": true,\n-     },\n+     \"anchor\": \"A3\",\n+     \"columnSpan\": 1,\n+     \"rowSpan\": 1,\n+     \"table\": \"k_00000011\",\n    },\n+   \"id\": \"k_00000008\",\n+   \"kind\": \"table cell\",\n+   \"place\": \"table 1 A3\",\n+   \"text\": \n+ \"A\n+ B\n+ C\n+ D\"\n+ ,\n  }\n\n- Expected  - 4\n+ Received  + 13\n\n      at packages/doc/src/read/cell-layout.test.ts:126:30",
+  "file": "packages/doc/src/read/cell-layout.test.ts",
+  "title": "W03 keeps the same entry across two pages, repeats the header and switches to whole rows [cap:DO-32]"
+}

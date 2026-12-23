@@ -1,0 +1,1065 @@
+{
+  "id": "BO-11",
+  "kind": "integration",
+  "build": "84429dd34b67e187d628e262fb6d3603726d4064",
+  "run": "Bun 1.5.0 focused tests 19dbdadd9d3ed72b",
+  "fixture": "A Board label restyled and renamed on an announced worker across a restart",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "styleFrame discovery",
+      "expected": [
+        "board.styleFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.styleFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T13 A02 styles and renames a Board diamond across restart through the installed client [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "styleFrame tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T13 A02 styles and renames a Board diamond across restart through the installed client [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "styleFrame viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T13 A02 styles and renames a Board diamond across restart through the installed client [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "styleFrame invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T13 A02 styles and renames a Board diamond across restart through the installed client [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "styleFrame retry",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T13 A02 styles and renames a Board diamond across restart through the installed client [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "styleFrame competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T13 A02 styles and renames a Board diamond across restart through the installed client [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "measured label style",
+      "expected": [
+        2,
+        true,
+        "Plan",
+        {
+          "preset": "diamond",
+          "fill": "#ffffff",
+          "colour": "#214263",
+          "size": 18,
+          "bold": true,
+          "italic": true,
+          "degrees": 0
+        }
+      ],
+      "actual": [
+        2,
+        true,
+        "Plan",
+        {
+          "preset": "diamond",
+          "fill": "#ffffff",
+          "colour": "#214263",
+          "size": 18,
+          "degrees": 0,
+          "bold": true,
+          "italic": true
+        }
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T13 A02 styles and renames a Board diamond across restart through the installed client [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject bad preset",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T13 A02 styles and renames a Board diamond across restart through the installed client [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject malformed color",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T13 A02 styles and renames a Board diamond across restart through the installed client [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "renameFrame discovery",
+      "expected": [
+        "board.renameFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.renameFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T13 A02 styles and renames a Board diamond across restart through the installed client [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "renameFrame tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T13 A02 styles and renames a Board diamond across restart through the installed client [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "renameFrame viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T13 A02 styles and renames a Board diamond across restart through the installed client [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "renameFrame invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T13 A02 styles and renames a Board diamond across restart through the installed client [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "renameFrame retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T13 A02 styles and renames a Board diamond across restart through the installed client [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "renameFrame competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T13 A02 styles and renames a Board diamond across restart through the installed client [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "rename preserves typography",
+      "expected": [
+        3,
+        true,
+        "Goals < now & later",
+        {
+          "preset": "diamond",
+          "fill": "#ffffff",
+          "colour": "#214263",
+          "size": 18,
+          "bold": true,
+          "italic": true,
+          "degrees": 0
+        }
+      ],
+      "actual": [
+        3,
+        true,
+        "Goals < now & later",
+        {
+          "preset": "diamond",
+          "fill": "#ffffff",
+          "colour": "#214263",
+          "size": 18,
+          "degrees": 0,
+          "bold": true,
+          "italic": true
+        }
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T13 A02 styles and renames a Board diamond across restart through the installed client [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "saved typography",
+      "expected": [
+        3,
+        true,
+        "Goals < now & later",
+        {
+          "preset": "diamond",
+          "fill": "#ffffff",
+          "colour": "#214263",
+          "size": 18,
+          "bold": true,
+          "italic": true,
+          "degrees": 0
+        }
+      ],
+      "actual": [
+        3,
+        true,
+        "Goals < now & later",
+        {
+          "preset": "diamond",
+          "fill": "#ffffff",
+          "colour": "#214263",
+          "size": 18,
+          "degrees": 0,
+          "bold": true,
+          "italic": true
+        }
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T13 A02 styles and renames a Board diamond across restart through the installed client [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "renameFrame undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T13 A02 styles and renames a Board diamond across restart through the installed client [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo only name",
+      "expected": [
+        4,
+        true,
+        "Plan",
+        {
+          "preset": "diamond",
+          "fill": "#ffffff",
+          "colour": "#214263",
+          "size": 18,
+          "bold": true,
+          "italic": true,
+          "degrees": 0
+        }
+      ],
+      "actual": [
+        4,
+        true,
+        "Plan",
+        {
+          "preset": "diamond",
+          "fill": "#ffffff",
+          "colour": "#214263",
+          "size": 18,
+          "degrees": 0,
+          "bold": true,
+          "italic": true
+        }
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T13 A02 styles and renames a Board diamond across restart through the installed client [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "styleFrame undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T13 A02 styles and renames a Board diamond across restart through the installed client [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "restore original shape",
+      "expected": [
+        5,
+        true,
+        "Plan",
+        null
+      ],
+      "actual": [
+        5,
+        true,
+        "Plan",
+        null
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T13 A02 styles and renames a Board diamond across restart through the installed client [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "style blocked by lock",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T13 A02 styles and renames a Board diamond across restart through the installed client [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "rename blocked by lock",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T13 A02 styles and renames a Board diamond across restart through the installed client [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "failed edits unchanged",
+      "expected": [
+        6,
+        true,
+        "Plan",
+        null
+      ],
+      "actual": [
+        6,
+        true,
+        "Plan",
+        null
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T13 A02 styles and renames a Board diamond across restart through the installed client [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "http",
+      "operation": "styleFrame discovery",
+      "expected": [
+        "board.styleFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.styleFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "http",
+      "operation": "styleFrame tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "http",
+      "operation": "styleFrame viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "http",
+      "operation": "styleFrame invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "http",
+      "operation": "styleFrame retry",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "http",
+      "operation": "styleFrame competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "http",
+      "operation": "measured label style",
+      "expected": [
+        2,
+        true,
+        "Plan",
+        {
+          "preset": "diamond",
+          "fill": "#ffffff",
+          "colour": "#214263",
+          "size": 18,
+          "bold": true,
+          "italic": true,
+          "degrees": 0
+        }
+      ],
+      "actual": [
+        2,
+        true,
+        "Plan",
+        {
+          "preset": "diamond",
+          "fill": "#ffffff",
+          "colour": "#214263",
+          "size": 18,
+          "degrees": 0,
+          "bold": true,
+          "italic": true
+        }
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject bad preset",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject malformed color",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "http",
+      "operation": "renameFrame discovery",
+      "expected": [
+        "board.renameFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.renameFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "http",
+      "operation": "renameFrame tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "http",
+      "operation": "renameFrame viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "http",
+      "operation": "renameFrame invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "http",
+      "operation": "renameFrame retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "http",
+      "operation": "renameFrame competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "http",
+      "operation": "rename preserves typography",
+      "expected": [
+        3,
+        true,
+        "Goals < now & later",
+        {
+          "preset": "diamond",
+          "fill": "#ffffff",
+          "colour": "#214263",
+          "size": 18,
+          "bold": true,
+          "italic": true,
+          "degrees": 0
+        }
+      ],
+      "actual": [
+        3,
+        true,
+        "Goals < now & later",
+        {
+          "preset": "diamond",
+          "fill": "#ffffff",
+          "colour": "#214263",
+          "size": 18,
+          "degrees": 0,
+          "bold": true,
+          "italic": true
+        }
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "http",
+      "operation": "saved typography",
+      "expected": [
+        3,
+        true,
+        "Goals < now & later",
+        {
+          "preset": "diamond",
+          "fill": "#ffffff",
+          "colour": "#214263",
+          "size": 18,
+          "bold": true,
+          "italic": true,
+          "degrees": 0
+        }
+      ],
+      "actual": [
+        3,
+        true,
+        "Goals < now & later",
+        {
+          "preset": "diamond",
+          "fill": "#ffffff",
+          "colour": "#214263",
+          "size": 18,
+          "degrees": 0,
+          "bold": true,
+          "italic": true
+        }
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "http",
+      "operation": "renameFrame undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo only name",
+      "expected": [
+        4,
+        true,
+        "Plan",
+        {
+          "preset": "diamond",
+          "fill": "#ffffff",
+          "colour": "#214263",
+          "size": 18,
+          "bold": true,
+          "italic": true,
+          "degrees": 0
+        }
+      ],
+      "actual": [
+        4,
+        true,
+        "Plan",
+        {
+          "preset": "diamond",
+          "fill": "#ffffff",
+          "colour": "#214263",
+          "size": 18,
+          "degrees": 0,
+          "bold": true,
+          "italic": true
+        }
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "http",
+      "operation": "styleFrame undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "http",
+      "operation": "restore original shape",
+      "expected": [
+        5,
+        true,
+        "Plan",
+        null
+      ],
+      "actual": [
+        5,
+        true,
+        "Plan",
+        null
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "http",
+      "operation": "style blocked by lock",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "http",
+      "operation": "rename blocked by lock",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "http",
+      "operation": "failed edits unchanged",
+      "expected": [
+        6,
+        true,
+        "Plan",
+        null
+      ],
+      "actual": [
+        6,
+        true,
+        "Plan",
+        null
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "styleFrame discovery",
+      "expected": [
+        "board.styleFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.styleFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "styleFrame tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "styleFrame viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "styleFrame invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "styleFrame retry",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "styleFrame competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "measured label style",
+      "expected": [
+        2,
+        true,
+        "Plan",
+        {
+          "preset": "diamond",
+          "fill": "#ffffff",
+          "colour": "#214263",
+          "size": 18,
+          "bold": true,
+          "italic": true,
+          "degrees": 0
+        }
+      ],
+      "actual": [
+        2,
+        true,
+        "Plan",
+        {
+          "preset": "diamond",
+          "fill": "#ffffff",
+          "colour": "#214263",
+          "size": 18,
+          "degrees": 0,
+          "bold": true,
+          "italic": true
+        }
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject bad preset",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject malformed color",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "renameFrame discovery",
+      "expected": [
+        "board.renameFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.renameFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "renameFrame tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "renameFrame viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "renameFrame invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "renameFrame retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "renameFrame competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "rename preserves typography",
+      "expected": [
+        3,
+        true,
+        "Goals < now & later",
+        {
+          "preset": "diamond",
+          "fill": "#ffffff",
+          "colour": "#214263",
+          "size": 18,
+          "bold": true,
+          "italic": true,
+          "degrees": 0
+        }
+      ],
+      "actual": [
+        3,
+        true,
+        "Goals < now & later",
+        {
+          "preset": "diamond",
+          "fill": "#ffffff",
+          "colour": "#214263",
+          "size": 18,
+          "degrees": 0,
+          "bold": true,
+          "italic": true
+        }
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "saved typography",
+      "expected": [
+        3,
+        true,
+        "Goals < now & later",
+        {
+          "preset": "diamond",
+          "fill": "#ffffff",
+          "colour": "#214263",
+          "size": 18,
+          "bold": true,
+          "italic": true,
+          "degrees": 0
+        }
+      ],
+      "actual": [
+        3,
+        true,
+        "Goals < now & later",
+        {
+          "preset": "diamond",
+          "fill": "#ffffff",
+          "colour": "#214263",
+          "size": 18,
+          "degrees": 0,
+          "bold": true,
+          "italic": true
+        }
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "renameFrame undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo only name",
+      "expected": [
+        4,
+        true,
+        "Plan",
+        {
+          "preset": "diamond",
+          "fill": "#ffffff",
+          "colour": "#214263",
+          "size": 18,
+          "bold": true,
+          "italic": true,
+          "degrees": 0
+        }
+      ],
+      "actual": [
+        4,
+        true,
+        "Plan",
+        {
+          "preset": "diamond",
+          "fill": "#ffffff",
+          "colour": "#214263",
+          "size": 18,
+          "degrees": 0,
+          "bold": true,
+          "italic": true
+        }
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "styleFrame undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "restore original shape",
+      "expected": [
+        5,
+        true,
+        "Plan",
+        null
+      ],
+      "actual": [
+        5,
+        true,
+        "Plan",
+        null
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "style blocked by lock",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "rename blocked by lock",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "failed edits unchanged",
+      "expected": [
+        6,
+        true,
+        "Plan",
+        null
+      ],
+      "actual": [
+        6,
+        true,
+        "Plan",
+        null
+      ],
+      "file": "packages/checks/src/server/board-typography.test.ts",
+      "title": "T16 A02 styles and renames a Board diamond across restart through HTTP and MCP [cap:BO-08] [cap:BO-11]"
+    }
+  ]
+}

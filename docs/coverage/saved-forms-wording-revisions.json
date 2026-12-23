@@ -1,0 +1,22 @@
+[
+  {
+    "id": "CMD-SPREADSHEET-SET-FILTER",
+    "prior": "Show only the rows that fit, or take a filter away. Each table has its own filter, and the rest of a sheet has one",
+    "current": "Filter rows by value or displayed fill or font colour, or clear the filter. One per table and one for the rest of a sheet"
+  },
+  {
+    "id": "CMD-SPREADSHEET-SORT",
+    "prior": "Sort visible rows by value or saved fill or font colour. Colour matches come first unless descending",
+    "current": "Sort visible rows by value, displayed fill or font colour. Repeat a column for a palette. Matches first unless descending"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-SECTION",
+    "prior": "Set paper, margins, binding, borders and columns for one section or all",
+    "current": "Set paper, margins, binding, borders or columns for a section, or hyphenation for all"
+  },
+  {
+    "id": "CMD-DOCUMENT-INSERT-CONTENTS",
+    "prior": "Puts a table of contents into the document, made of its headings, with their pages",
+    "current": "Lists headings or captions by label, with links and page numbers"
+  }
+]

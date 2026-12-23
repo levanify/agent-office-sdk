@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-PROTECT-SHEET",
+  "kind": "red",
+  "build": "146aca2e769c75a5c2b03781fb33694f5baab7e2",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Accept a saved grant to A2:B2 after a second author removes row 2",
+  "expected": "\"refused\": \"deleted\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"refusal\": {\n-     \"refused\": \"deleted\",\n-   },\n+   \"edits\": [\n+     {\n+       \"edit\": \"protectSheet\",\n+       \"recorded\": {\n+         \"editable\": [\n+           {\n+             \"fromColumn\": 1,\n+             \"fromRow\": 2,\n+             \"toColumn\": 2,\n+             \"toRow\": 2,\n+           },\n+         ],\n+         \"protection\": {\n+           \"allowed\": [\n+             \"selectLockedCells\",\n+             \"selectUnlockedCells\",\n+           ],\n+         },\n+         \"sheet\": \"w_1\",\n+       },\n+       \"version\": 1,\n+     },\n+   ],\n+   \"moved\": 0,\n+   \"results\": undefined,\n+   \"resultsBefore\": undefined,\n+   \"touched\": [\n+     {\n+       \"what\": \"content\",\n+       \"writes\": \"w_1/protection\",\n+     },\n+     {\n+       \"uses\": \"w_1\",\n+       \"what\": \"existence\",\n+     },\n+   ],\n+   \"undo\": [\n+     {\n+       \"edit\": \"putBack\",\n+       \"recorded\": {\n+         \"steps\": [\n+           {\n+             \"do\": \"protection\",\n+             \"from\": {\n+               \"allowed\": [\n+                 \"selectLockedCells\",\n+                 \"selectUnlockedCells\",\n+               ],\n+             },\n+             \"sheet\": \"w_1\",\n+             \"to\": null,\n+           },\n+         ],\n+       },\n+       \"version\": 1,\n+     },\n+   ],\n  }\n\n- Expected  - 3\n+ Received  + 57\n",
+  "file": "packages/sheet/src/changing/sheet-policy-races.test.ts",
+  "title": "S18 refuses a stored editable exception when another author deleted its row [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]"
+}

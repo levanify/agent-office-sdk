@@ -1,0 +1,11 @@
+{
+  "id": "DO-27",
+  "kind": "red",
+  "build": "a4a9c7f10584251833cf2233abcc6330c3a7ec1a",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "External picture reference and mixed Word drawing run",
+  "expected": "Unable to find property",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"invalid\"\n\nUnable to find property\n",
+  "file": "packages/doc/src/layout/foreground-logo.test.ts",
+  "title": "W05 refuses to replace a mixed drawing run or copy an external logo without changing the document [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+}

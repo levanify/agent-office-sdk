@@ -294,11 +294,12 @@ export function ChartPanel({ numbers, source, ...given }: ChartPanelGiven): Reac
       <Whole {...given} />
       {numbers ?? (
         <Part title="Numbers">
-          {facts.linked ? (
+          {facts.links.length > 0 ? (
             <p className="ao-quiet">These numbers come from a spreadsheet. Typing here ends that link</p>
           ) : null}
           <ChartGrid
-            key={`${chart} ${facts.grid.heads.length} ${facts.grid.rows.length}`}
+            key={chart}
+            links={facts.links}
             grid={facts.grid}
             off={off}
             onSave={(grid) => send([setChartData(chart, dataOfGrid(grid))], 'Change the numbers of a chart')}

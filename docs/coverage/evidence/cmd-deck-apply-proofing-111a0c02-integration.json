@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-APPLY-PROOFING",
+  "kind": "integration",
+  "build": "111a0c028b6fe7a84176dc7bf08e406c54c5ee3a",
+  "run": "Bun 1.5.0 isolated proofing comparison 231a7f09fac3165c",
+  "fixture": "Two slides with private notes, two editors, a viewer, a commenter and another organization.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Inspect two suggestions and change one, then compare retries, restricted roles, stale fingerprints, invalid spans, rollback, restart, undo and concurrent rewrites.",
+  "expected": "96 matched",
+  "actual": "96 matched",
+  "path": "docs/coverage/evidence/cmd-deck-apply-proofing-111a0c02-observations.json",
+  "digest": "6dee12e069fcae1d91b0e13704275f137b1c296c9644c087ba242fca58dd3584"
+}

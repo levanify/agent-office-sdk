@@ -7,17 +7,36 @@ import { filledMaster, masterPath, printMaster } from '../../model/print-master.
 import { changes } from '../../model/targets.ts'
 import { asChanges } from '../undo/put-back.ts'
 
-const line = z.string().max(70).regex(/^[^\r\n]*$/).optional()
+const line = z
+  .string()
+  .max(70)
+  .regex(/^[^\r\n]*$/)
+  .optional()
 export const setPrintMaster = defineEdit<DeckReader, Deck>()({
-  ...asChanges, name: 'setPrintMaster', role: 'editor', refuses: ['invalid', 'deleted'],
-  says: 'Set repeated headers and footers or the handout grid. Fetch object at Notes Master or Handout Master to inspect. Empty text removes a field.',
-  input: z.strictObject({ kind: z.enum(['notes', 'handout']), header: line, footer: line, slots: z.union([z.literal(2), z.literal(4), z.literal(6)]).optional() }),
+  ...asChanges,
+  name: 'setPrintMaster',
+  role: 'editor',
+  refuses: ['invalid', 'deleted'],
+  says: 'Repeat header/footer or set handout grid. See Notes Master or Handout Master. Blank clears.',
+  input: z.strictObject({
+    kind: z.enum(['notes', 'handout']),
+    header: line,
+    footer: line,
+    slots: z.union([z.literal(2), z.literal(4), z.literal(6)]).optional(),
+  }),
   resolve: (deck, { kind, slots, header, footer }, context) => {
     if (kind === 'notes' && slots !== undefined) return refuse('invalid', 'Only handouts have multiple slides per page')
-    if (header === undefined && footer === undefined && slots === undefined) return refuse('invalid', 'Supply a header, footer or grid')
-    const before = printMaster(deck, kind), path = masterPath(deck, kind)
-    const fields = { header: header ?? before.header, footer: footer ?? before.footer, ...kind === 'handout' ? { slots: slots ?? before.slots ?? 4 } : {} }
-    if (path === undefined) return changes(deck, newMaster(deck, context, kind, (tree) => filledMaster(tree, fields)).changes)
+    if (header === undefined && footer === undefined && slots === undefined)
+      return refuse('invalid', 'Supply a header, footer or grid')
+    const before = printMaster(deck, kind),
+      path = masterPath(deck, kind)
+    const fields = {
+      header: header ?? before.header,
+      footer: footer ?? before.footer,
+      ...(kind === 'handout' ? { slots: slots ?? before.slots ?? 4 } : {}),
+    }
+    if (path === undefined)
+      return changes(deck, newMaster(deck, context, kind, (tree) => filledMaster(tree, fields)).changes)
     const tree = deck.tree(path)
     if (tree === undefined) return refuse('invalid', 'The print master part is missing')
     return changes(deck, [{ kind: 'partXml', path: UserText.parse(path), xml: keptXml(filledMaster(tree, fields)) }])

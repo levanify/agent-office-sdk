@@ -4,7 +4,8 @@ import { expect, it } from 'vitest'
 import { setBookmarks } from '../edits/outline/set-bookmarks.ts'
 import { setLinkTarget } from '../edits/links/set-link-target.ts'
 import { pageId, type Outline } from '../model/outline.ts'
-import { openPdf, pdf } from '../public.ts'
+import { openPdf } from '../public.ts'
+import { initialCommands } from './registered-commands.cases.ts'
 import { pageBytes } from './physical-page.cases.ts'
 
 function accepted<T>(value: T | Refusal): T {
@@ -20,7 +21,7 @@ function usePdf(bytes: Uint8Array) {
   return { draft, targets }
 }
 it('A04 preserves both PDF destination IDs after prepending a page [cap:CMD-PDF-SET-BOOKMARKS] [cap:CMD-PDF-SET-LINK-TARGET]', () => {
-  expect(pdf.edits.map((edit) => edit.name).sort()).toEqual(['setBookmarks', 'setLinkTarget'])
+  expect(initialCommands()).toEqual(['imageRotation', 'setBookmarks', 'setLinkTarget'])
   const { draft, targets } = usePdf(pageBytes(1, false, true, true))
   const [link] = draft.links(),
     [first, second] = targets

@@ -1,0 +1,14 @@
+{
+  "id": "SH-76",
+  "kind": "integration",
+  "build": "7b791189f4f77e3531613485bb2974cd6270c737",
+  "run": "2026-12-22T14:02:44Z",
+  "fixture": "Saved and current worksheet values requested by a writer, viewer and a different tenant.",
+  "scope": "Tab-separated downloads, media type, value preservation, permissions, version selection and retries.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "33 matched",
+  "actual": "33 matched",
+  "path": "docs/coverage/evidence/sh-76-7b791189-observations.json",
+  "digest": "69273b3fbe89d7211378eb08639d613c352c2b8644dad7f9581c6d0953a4b6c2"
+}

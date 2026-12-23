@@ -1,3 +1,4 @@
+import { RangePolicy } from './range-policy.ts'
 import { z } from 'zod'
 import { Amount, ArtifactId, KeptXml, UserText, lastingId, listOf, record, type LastingIdSchema } from '@office/core'
 import { Area, FontChange, StoredFormula } from './cell.ts'
@@ -88,6 +89,7 @@ export const FormatRule = record({
   icons: UserText.optional(),
   reversed: z.boolean().optional(),
   valueShown: z.boolean().optional(),
+  signedBar: z.literal(true).optional(),
   style: RuleStyle.optional(),
   kept: KeptXml.optional(),
 })
@@ -142,6 +144,10 @@ export const Note = record({
 })
 export type Note = z.infer<typeof Note>
 export const View = record({
+  watches: listOf(Area).optional(),
+  foreignWatches: z.boolean().optional(),
+  summaryAbove: z.literal(true).optional(),
+  summaryLeft: z.literal(true).optional(),
   frozenRows: Amount,
   frozenColumns: Amount,
   gridLines: z.boolean(),
@@ -234,6 +240,8 @@ export const LineSize = record({
   size: Amount.optional(),
   hidden: z.boolean(),
   filtered: z.boolean().optional(),
+  manuallyHidden: z.literal(true).optional(),
+  closedLevels: Amount.optional(),
   level: Amount,
   folded: z.boolean(),
   style: Amount.optional(),
@@ -241,6 +249,8 @@ export const LineSize = record({
 export type LineSize = z.infer<typeof LineSize>
 
 export const aggregations = ['sum', 'count', 'average', 'min', 'max'] as const
+export const timelineUnits = ['day', 'month', 'quarter', 'year'] as const
+export type TimelineUnit = (typeof timelineUnits)[number]
 export const dateGroups = ['none', 'month', 'quarter', 'year'] as const
 export const pivotOrders = ['label', 'largest', 'smallest'] as const
 export const pivotDisplays = ['value', 'runningTotal', 'shareOfRow', 'shareOfColumn', 'shareOfTotal', 'rank'] as const
@@ -262,7 +272,12 @@ export const Pivot = record({
   ...pivotGrouping,
   filtersFrom: record({ sheet: SheetId, row: RowKey, column: ColumnKey }).optional(),
   filter: selection.optional(),
-  dateWindow: record({ column: ColumnKey, from: UserText, through: UserText }).optional(),
+  dateWindow: record({
+    column: ColumnKey,
+    from: UserText,
+    through: UserText,
+    granularity: z.enum(timelineUnits).optional(),
+  }).optional(),
   area: Area,
   source: SheetId,
   table: TableId,
@@ -292,6 +307,7 @@ export const SavedRowReport = record({
 export type SavedRowReport = z.infer<typeof SavedRowReport>
 
 export const SheetParts = record({
+  rangePolicies: listOf(RangePolicy).optional(),
   chartTab: z.literal(true).optional(),
   savedRowReports: listOf(SavedRowReport).optional(),
   scenarios: listOf(Scenario).optional(),

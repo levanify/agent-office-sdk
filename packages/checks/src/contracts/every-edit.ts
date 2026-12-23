@@ -1,8 +1,8 @@
-import type { Context, RawEdit } from '@office/core'
+import type { Guard, Context, RawEdit } from '@office/core'
 import { deck } from '@office/deck'
 import { doc } from '@office/doc'
 import { sheet } from '@office/sheet'
-import { calculated, contextOf } from '../../../sheet/src/changing/on-the-rich-workbook.ts'
+import { ownerRange, policyGuard, calculated, contextOf } from '../../../sheet/src/changing/on-the-rich-workbook.ts'
 import { everyEdit as sheetEdits, onOldResults } from '../../../sheet/src/changing/every-edit.data.ts'
 import { everyEdit as deckEdits } from '../decks/edit-cases.ts'
 import { filled, TryDeck } from '../decks/try-deck.ts'
@@ -11,6 +11,7 @@ import { contextFrom, sampleDocument } from '../documents/sample-document.ts'
 import { trackedDocument } from '../documents/tracked-document.ts'
 
 export interface Trial {
+  readonly guard?: Guard
   readonly start: number
   readonly before: readonly RawEdit[]
   readonly edit: RawEdit
@@ -73,6 +74,7 @@ export function trialsOfSheets(): Trials {
       ...sheetEdits.flatMap(({ edit, inputs }) => inputs.map((input) => trial({ edit, ...input }))),
       ...onOldResults.flatMap(({ edit, inputs, first }) => inputs.map((input) => trial({ edit, ...input }, first))),
       ...charts,
+      { ...trial(ownerRange), guard: policyGuard(ownerRange.edit) },
     ],
     sheet.edits,
   )

@@ -1,0 +1,11 @@
+{
+  "id": "WORK-G1",
+  "kind": "red",
+  "build": "91dbc1bf9a273fa85ea4a8a31d0422893939d041",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/factory/artifact-contracts.test.ts",
+  "fixture": "packages/checks/src/factory/artifact-contracts.test.ts",
+  "expected": "Received: \"string\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"object\"\nReceived: \"string\"\n\n      at packages/checks/src/factory/artifact-contracts.test.ts:11:28",
+  "file": "packages/checks/src/factory/artifact-contracts.test.ts",
+  "title": "C02 M04 keeps the typed checklist reply and subsequent artifact schemas registered in order [cap:WORK-G1]"
+}

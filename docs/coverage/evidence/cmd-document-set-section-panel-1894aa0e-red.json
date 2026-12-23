@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-SET-SECTION",
+  "kind": "red",
+  "build": "1894aa0e46fb63aba65181cf383b6ab3dbc65217",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Document editor with two sections and author spelling preferences",
+  "expected": "Expected: 1",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n",
+  "file": "packages/checks/src/beside-chat/word-break-panel.test.ts",
+  "title": "W04 sets hyphenation for every section and keeps an invalid draft out of the saved document [cap:DO-26] [cap:CMD-DOCUMENT-SET-SECTION]"
+}

@@ -1,0 +1,23 @@
+# DO-50 · Subject index
+
+The document command `setSubjectIndex` manages a generated subject index and paragraph marks in a single undoable edit. Only editors and owners can change it. A mark belongs to the start of a specific body paragraph and moves with it across sections. Use the same permanent IDs as other paragraph edits. Keep existing unrelated bookmarks and native fields intact.
+
+Supply `at` and `levels` to mark a subject and up to two subentries. Trim each level, preserve its spelling, require 1–80 characters and exclude field delimiters, quotation marks, backslashes and controls. Pass `remove: true` with both to remove the exact mark. Send neither address nor levels to rebuild from the remaining marks, or add `remove: true` alone to remove the managed index and all of its marks. Default to English collation. Support English, German and Swedish sorting and preserve the selected collation during refresh. Limit managed marks to 1,000. Reject incomplete pairs, ambiguous targets, marking an index line, missing removals and duplicate marks at the same place. Never erase user-added content while rebuilding.
+
+Show one entry per distinct path in collation order below a Subject index heading. Link to the marked paragraphs, deduplicate marks on the same page and collapse consecutive decimal pages into ranges. Follow the page labels assigned by final document layout. Retain separate destinations when sections restart numbering. A local session without fonts retains unresolved page fields until supplied a layout. Provide structured marks and destinations for authorized inspection without publishing hidden field instructions in viewer copies. Use native Word XE entries, page references, bookmarks and hyperlinks for interoperable destinations. Preserve unrecognized instructions and external document content.
+
+Exercise the editor for marking, inspecting, refreshing and removing terms, reopening and undo. Exercise the typed edit through the local SDK, installed client, HTTP and MCP. Verify discovery, role checks, stale input, atomic refusal, idempotent submission and reversal. Inspect DOCX independently, move a term across sections, refresh, reopen and check the new page and destination. Record combined checks, performance and native Word validation separately.
+
+## Using the subject index
+
+Select a body paragraph, then choose Insert and Subject index. Enter a subject and up to two narrower entries. The editor offers English sorting, German phonebook substitutions and Swedish letter ordering. It can navigate to a marked paragraph, refresh a reordered index, remove one mark or confirm removal of the whole index.
+
+An editor can submit `{"edit":"setSubjectIndex","at":"paragraph 1","levels":["Income","Retail"],"collation":"sv"}`. Use `{"edit":"setSubjectIndex"}` after a move to refresh the order. Content and object reads expose `subjectMarks` at the source paragraph, `subjectCollation` at the heading and `subjectEntry` with the ordered bookmark names for each label. Matching the destination name to a mark gives the address of the paragraph for another operation.
+
+## Evidence and limits
+
+From cd2ac3773, the independent engine cases at 1bdd2dbd5 failed on the missing command. Revision 71d578ff7 passed the engine cases and every-document-edit replay. Cases bdd26c839 and 24db6f0c2 found missing inspection and editor controls. Both passed after d521ff175. The editor reopens the document, changes sorting, removes and restores a mark, then confirms full removal. The multi-author test initially reported the new command while a generated destination was held. Revision 106bc4a92 separately requires a lock refusal on the existing source paragraph. All 15 multi-author and catalogue cases passed.
+
+Three clients matched 72 subject observations on 106bc4a92. The same run matched all 66 earlier publication observations and the existing code sample browser case was replayed. The independent Word package exercise verifies a native XE field, a bookmark and hyperlink, a section restart at page seven, up-to-date layout, DOCX reopen and preservation of annotations. A second fixture checks grouped numeric ranges and Swedish order.
+
+Marks apply to paragraph starts in the main story. Generated entries are managed Word controls with hyperlinks and PAGEREF fields. Word XE entries are preserved. Updating an arbitrary imported Word INDEX instruction, full linguistic collation and direct native Word editing remain outside this evidence. A local SDK session without pagination can inspect the links and measure the document with fonts before writing a numbered copy. Combined inventory counts, native Office compatibility, performance and full release gates remain open.

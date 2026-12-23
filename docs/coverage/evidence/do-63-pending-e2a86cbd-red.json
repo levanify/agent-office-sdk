@@ -1,0 +1,11 @@
+{
+  "id": "DO-63",
+  "kind": "red",
+  "build": "e2a86cbdada7675f150a2d3afb3901d96980ffff",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "A host permits a private edit journal. Close the editor after writing 91 to A without a connection.",
+  "expected": "expect(received).toBeDefined()",
+  "actual": "AssertionError: expect(received).toBeDefined()\n\nReceived: undefined\n",
+  "file": "packages/react/src/connection/recovered-edits.test.ts",
+  "title": "E05 recovers a queued edit on a fresh connection without repeating it or losing independent work [cap:SH-67] [cap:DO-63]"
+}

@@ -1,3 +1,4 @@
+import { setModelView } from './edits/shapes/set-model-view.ts'
 import { setMedia } from './edits/pictures/set-media.ts'
 import { setBuilds } from './edits/slides/set-builds.ts'
 import { setNavigation } from './edits/shapes/set-navigation.ts'
@@ -38,9 +39,12 @@ import { updateLinks } from './edits/links/update-links.ts'
 import { addPicture } from './edits/pictures/add-picture.ts'
 import { cropPicture } from './edits/pictures/crop-picture.ts'
 import { replacePicture } from './edits/pictures/replace-picture.ts'
+import { setShapePath } from './edits/shapes/set-shape-path.ts'
+import { setDiagram } from './edits/shapes/set-diagram.ts'
 import { addInk } from './edits/shapes/add-ink.ts'
 import { addShape } from './edits/shapes/add-shape.ts'
 import { arrangeShapes } from './edits/shapes/arrange-shapes.ts'
+import { copyFormat } from './edits/shapes/copy-format.ts'
 import { copyShapes } from './edits/shapes/copy-shapes.ts'
 import { deleteShapes } from './edits/shapes/delete-shapes.ts'
 import { groupShapes } from './edits/shapes/group-shapes.ts'
@@ -56,6 +60,11 @@ import { setPrintMaster } from './edits/slides/set-print-master.ts'
 import { setNotes } from './edits/slides/set-notes.ts'
 import { setShow } from './edits/slides/set-show.ts'
 import { setSlide } from './edits/slides/set-slide.ts'
+import { setSlideNumbers } from './edits/slides/set-slide-numbers.ts'
+import { setSection } from './edits/slides/set-section.ts'
+import { setDesignLayout } from './edits/slides/set-design-layout.ts'
+import { setTheme } from './edits/slides/set-theme.ts'
+import { setSlideSize } from './edits/slides/set-slide-size.ts'
 import { addTable } from './edits/tables/add-table.ts'
 import { deleteTableColumns } from './edits/tables/delete-table-columns.ts'
 import { deleteTableRows } from './edits/tables/delete-table-rows.ts'
@@ -66,6 +75,8 @@ import { setTableCells } from './edits/tables/set-table-cells.ts'
 import { setTableLayout } from './edits/tables/set-table-layout.ts'
 import { replaceText } from './edits/text/replace-text.ts'
 import { setHyperlink } from './edits/text/set-hyperlink.ts'
+import { applyProofing } from './edits/text/apply-proofing.ts'
+import { moveParagraphs } from './edits/text/move-paragraphs.ts'
 import { setParagraphStyle } from './edits/text/set-paragraph-style.ts'
 import { setTextStyle } from './edits/text/set-text-style.ts'
 import { setText } from './edits/text/set-text.ts'
@@ -82,10 +93,14 @@ const registered = [
   cropPicture,
   replacePicture,
   addShape,
+  setDiagram,
+  setModelView,
+  setShapePath,
   addInk,
   addMekko,
   arrangeShapes,
   copyShapes,
+  copyFormat,
   deleteShapes,
   groupShapes,
   setPosition,
@@ -100,6 +115,11 @@ const registered = [
   setPrintMaster,
   setShow,
   setSlide,
+  setSlideSize,
+  setTheme,
+  setSlideNumbers,
+  setSection,
+  setDesignLayout,
   addTable,
   deleteTableColumns,
   deleteTableRows,
@@ -113,6 +133,8 @@ const registered = [
   setNavigation,
   setHyperlink,
   setParagraphStyle,
+  moveParagraphs,
+  applyProofing,
   setTextStyle,
   setText,
   addChart,

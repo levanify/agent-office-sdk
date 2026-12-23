@@ -1,14 +1,24 @@
+import { DesignPanel } from './design-panel.tsx'
+import { ThemePanel } from './theme-panel.tsx'
+import { TableStylePanel } from './table-style-panel.tsx'
+import { TableGridPanel } from './table-grid-panel.tsx'
+import { InsertModelView, ModelViewPanel } from './model-view-panel.tsx'
 import { MediaPanel } from './media-panel.tsx'
 import { BuildPanel } from './build-panel.tsx'
 import { NavigationPanel } from './navigation-panel.tsx'
 import type { ReactNode } from 'react'
 import { Panel, usePart } from '@office/draw/editor'
+import { InsertPolygon, PathPanel } from './path-panel.tsx'
+import { DiagramPanel, InsertDiagram } from './diagram-panel.tsx'
+import { GradientPanel } from './gradient-panel.tsx'
+import { ConnectorPanel } from './connector-panel.tsx'
 import { Charted } from './charted.tsx'
 import { ChecksPanel } from './checks-panel.tsx'
 import type { PanelName } from './deck-view.ts'
 import { FindPanel } from './find-panel.tsx'
 import type { Open } from './panel-fields.tsx'
 import { CommentsPanel, LinksPanel, SourcesPanel } from './review-panels.tsx'
+import { PictureEffectsPanel } from './picture-effects-panel.tsx'
 import { ShapePanel } from './shape-panel.tsx'
 import { pressedInPanel } from './slide-keys.ts'
 import { SlidePanel } from './slide-panel.tsx'
@@ -29,19 +39,38 @@ function Format({ view }: Open): ReactNode {
   if (first === undefined)
     return (
       <>
+        <ThemePanel view={view} />
+        <InsertPolygon view={view} />
+        <InsertDiagram view={view} />
+        <DesignPanel view={view} />
+        <InsertModelView view={view} />
         <SlidePanel view={view} />
         <MediaPanel view={view} />
         <BuildPanel view={view} />
       </>
     )
-  if (shapes.length > 1) return <ShapePanel view={view} />
+  if (shapes.length > 1)
+    return (
+      <>
+        <PathPanel key={first.id} view={view} />
+        <ShapePanel view={view} />
+      </>
+    )
   return (
     <>
+      {first.kind === 'shape' ? <PathPanel key={first.id} view={view} /> : null}
+      {first.kind === 'kept' ? <ModelViewPanel view={view} /> : null}
+      {first.kind === 'kept' ? <DiagramPanel view={view} /> : null}
+      {first.kind === 'table' ? <TableGridPanel key={first.id} view={view} /> : null}
       {first.kind === 'table' ? <TablePanel view={view} /> : null}
+      {first.kind === 'table' ? <TableStylePanel key={'style/' + first.id} view={view} /> : null}
+      {first.kind === 'shape' || first.kind === 'text' ? <GradientPanel view={view} /> : null}
+      {first.kind === 'line' ? <ConnectorPanel view={view} /> : null}
+      {first.kind === 'picture' ? <PictureEffectsPanel view={view} /> : null}
       <BuildPanel key={'build-' + first.id} view={view} />
       <MediaPanel view={view} key={first.id + '-media'} />
       <NavigationPanel view={view} />
-      <ShapePanel key={first.id} view={view} />
+      <ShapePanel key={'shape/' + first.id} view={view} />
     </>
   )
 }

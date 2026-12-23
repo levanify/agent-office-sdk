@@ -1,0 +1,11 @@
+{
+  "id": "WORK-G1",
+  "kind": "red",
+  "build": "dfe3a699f8b8245701900c8e6383cac7c3a4801e",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/factory/document-fixtures.test.ts",
+  "fixture": "packages/checks/src/factory/document-fixtures.test.ts",
+  "expected": "packages/doc/src/layout/section-widths.cases.ts",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- [\n-   \"packages/doc/src/layout/section-widths.cases.ts\",\n- ]\n+ []\n\n- Expected  - 3\n+ Received  + 1\n\n      at packages/checks/src/factory/document-fixtures.test.ts:14:49",
+  "file": "packages/checks/src/factory/document-fixtures.test.ts",
+  "title": "M04 binds document readers to the exact section widths case builder they import [cap:WORK-G1]"
+}

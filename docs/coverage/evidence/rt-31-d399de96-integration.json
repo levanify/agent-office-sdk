@@ -1,0 +1,14 @@
+{
+  "id": "RT-31",
+  "kind": "integration",
+  "build": "d399de96cf9db34917d7c969da62ae7305787ed8",
+  "run": "Bun 1.5.0 isolated clients d399de96cf9d",
+  "fixture": "Queue with nullable Boolean and rating cells and repeated regions",
+  "path": "docs/coverage/evidence/rt-31-d399de96-observations.json",
+  "digest": "328fb0cd1d478db3cb8afede4883c86550a2fe0cc4f09b6efad19a882c2acc2c",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in records provider",
+  "scope": "Compare nested Boolean filters, numeric and null comparisons, clearing, invalid fields, denied reads, changed cursors and revision handling.",
+  "expected": "42 matched",
+  "actual": "42 matched"
+}

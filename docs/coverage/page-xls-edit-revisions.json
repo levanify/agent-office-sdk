@@ -1,0 +1,14 @@
+[
+  {
+    "id": "CMD-SPREADSHEET-SET-PIVOT",
+    "field": "inputs",
+    "prior": "15f1efd4e66ab5676cdb20459b9037f0ad7b7253b62904a1a662fae21f8a6795",
+    "current": "dc6dbae87ee5b1bac7ff87e9302710c6f7f760df5de21ddcff9fc57be9418569"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-SECTION",
+    "field": "inputs",
+    "prior": "0d9778c0817637651c02850915134123cd6bbbe0b8aac5d3099593902c3c3cb1",
+    "current": "67a23efa494a541347e6161544f2a1c9dcf40f7ee3c0fa9292456d624c89f171"
+  }
+]

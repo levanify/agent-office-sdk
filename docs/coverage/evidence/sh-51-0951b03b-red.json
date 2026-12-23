@@ -1,0 +1,11 @@
+{
+  "id": "SH-51",
+  "kind": "red",
+  "build": "0951b03bbe04b4828d8ec7fca8a1edb013bb19ce",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/p51-menu.xml ./packages/checks/src/beside-chat/pivot-measures.test.ts ./packages/checks/src/server/measure-clients.test.ts",
+  "fixture": "A pivot-enabled editor without setTable permission opens the Insert menu.",
+  "expected": "Expected: 1",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n",
+  "file": "packages/checks/src/beside-chat/pivot-measures.test.ts",
+  "title": "S11 changes a filtered summary between parent shares, running totals and tied ranks by keyboard [cap:SH-51]"
+}

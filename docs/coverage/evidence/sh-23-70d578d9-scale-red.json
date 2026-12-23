@@ -1,0 +1,11 @@
+{
+  "id": "SH-23",
+  "kind": "red",
+  "build": "70d578d9fb98bc423c1b5671e00c71bf6d84a7c5",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/order/imported.xml ./packages/checks/src/engines/imported-order.test.ts",
+  "fixture": "Sort by an imported color scale maximum. The first two records must be pen and pad in their original relative order.",
+  "expected": "-   \"pad\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"pen\",\n-   \"pad\",\n    \"ink\",\n+   \"pen\",\n    \"desk\",\n+   \"pad\",\n  ]\n\n- Expected  - 2\n+ Received  + 2\n",
+  "file": "packages/checks/src/engines/imported-order.test.ts",
+  "title": "S12 sorts by the highest displayed endpoint of an imported color scale and retains both ties [cap:SH-23] [cap:CMD-SPREADSHEET-SORT]"
+}

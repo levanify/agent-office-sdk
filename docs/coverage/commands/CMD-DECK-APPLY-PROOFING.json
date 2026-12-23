@@ -1,0 +1,18 @@
+{
+  "id": "CMD-DECK-APPLY-PROOFING",
+  "operation": "deck.edit.applyProofing",
+  "family": "Command",
+  "purpose": "Apply selected corrections to one shape or cell. Fetch Proofing en-US of Slide 1 for offsets and was.",
+  "inputs": "editor v1 {\"at\":\"Slide 1/Content Placeholder 2\",\"language\":\"en-US\",\"was\":\"6b813ed750fc76851668efaec5df7c0c\",\"fixes\":[{\"from\":0,\"to\":5,\"replacement\":\"Opening\"}]} under schema 1dd57175393be1aa3b36762c58155221ff1a22a665700bb71fa9237bd33cd8a3",
+  "outputs": "Change only resolved deck targets. Compare the stored revision and undo. Check refusals invalid, deleted, changed_since, not_allowed",
+  "route": "edit",
+  "acceptance": "Exercise applyProofing on an independent deck fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "SL-15"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}

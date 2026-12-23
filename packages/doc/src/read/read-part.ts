@@ -1,9 +1,19 @@
-import { isRefusal, type Place, type Refusal, type Role } from '@office/core'
+import { choiceOf, type WordChoice } from '../model/word-choices.ts'
+import { noteDetails } from '../model/footnote-numbers.ts'
+import { equationsIn } from '../model/equations.ts'
+import { diagramDetails } from '../model/word-hierarchy.ts'
+import { bookmarkName, namedEntries, type NamedEntry } from '../model/named-bookmarks.ts'
+import { refuse, isRefusal, type Place, type Refusal, type Role } from '@office/core'
 import type { SessionRead, SourceKind, TraceStep } from '@office/draw'
-import { readSpot } from '../model/address.ts'
+import { addressOf, readSpot } from '../model/address.ts'
+import { cellLayout, type PagesForCells } from './cell-layout.ts'
 import type { DocReader } from '../model/doc.ts'
+import { lineNumbersOf, type LineNumbers } from '../model/line-numbers.ts'
+import { sectionOf } from '../model/measures.ts'
 import { taskOf, type Task } from '../model/list-task.ts'
 import { scriptOf, textBackground } from '../model/run-format.ts'
+import { drawingDetails } from '../model/word-drawing.ts'
+import { pictureLayout } from '../model/picture-wrap.ts'
 import { readBlockId } from '../model/ids.ts'
 import { contentOf, type Content, type TextEntry } from './content.ts'
 import { readerFor } from './for-role.ts'
@@ -56,16 +66,61 @@ interface FontRange {
   readonly highlight?: string
 }
 interface DocumentObject extends TextEntry {
+  readonly bookmark?: NamedEntry['bookmark']
+  readonly documentControl?: WordChoice
+  readonly documentNote?: NonNullable<ReturnType<typeof noteDetails>>
+  readonly equations?: readonly Omit<ReturnType<typeof equationsIn>[number], 'node'>[]
+  readonly diagram?: NonNullable<ReturnType<typeof diagramDetails>>
+  readonly documentDrawing?: NonNullable<ReturnType<typeof drawingDetails>>
+  readonly documentPicture?: NonNullable<ReturnType<typeof pictureLayout>>
+  readonly documentCell?: NonNullable<ReturnType<typeof cellLayout>>
   readonly runs?: readonly FontRange[]
   readonly task?: Task
+  readonly lineNumbers?: LineNumbers & { readonly suppressed: boolean }
 }
-function objectOf(doc: DocReader, entry: TextEntry): DocumentObject {
+function objectOf(
+  doc: DocReader,
+  entry: TextEntry,
+  original: boolean,
+  pagesFor: PagesForCells | undefined,
+): DocumentObject {
+  if (!original && entry.kind === 'picture') {
+    const documentPicture = pictureLayout(doc, entry.id)
+    if (documentPicture !== undefined) return { ...entry, documentPicture }
+    const diagram = diagramDetails(doc, entry.id)
+    if (diagram) return { ...entry, diagram }
+    const documentDrawing = drawingDetails(doc, entry.id)
+    return documentDrawing === undefined ? entry : { ...entry, documentDrawing }
+  }
   const id = readBlockId(entry.id),
     index = id === undefined ? undefined : doc.blockAt(id)
+  if (!original && id !== undefined && (entry.kind === 'footnote' || entry.kind === 'endnote')) {
+    const note = doc.find(id)
+    const documentNote = note === undefined ? undefined : noteDetails(doc, note)
+    return documentNote === undefined ? entry : { ...entry, documentNote }
+  }
+  if (!original && id !== undefined && entry.kind === 'table cell') {
+    const documentCell = cellLayout(doc, id, pagesFor)
+    return documentCell === undefined ? entry : { ...entry, documentCell }
+  }
   const block = index === undefined ? undefined : doc.blocks[index]
   if (block?.kind !== 'paragraph' || block.id !== entry.id) return entry
   const inline = doc.inline(block.element)
-  if (inline.text.replaceAll('\v', '\n') !== entry.text) return entry
+  const equations = original
+    ? []
+    : equationsIn(doc, block.element).map(({ index, offset, expression, mathStyle }) => ({
+        index,
+        offset,
+        expression,
+        mathStyle,
+      }))
+  const documentControl = original ? undefined : choiceOf(block.element)
+  const inspected = {
+    ...entry,
+    ...(equations.length > 0 ? { equations } : {}),
+    ...(documentControl === undefined ? {} : { documentControl }),
+  }
+  if (inline.text.replaceAll('\v', '\n') !== entry.text) return inspected
   const runs = inline.pieces.flatMap(({ deleted, from, to, run }) => {
     if (deleted !== undefined || from === to || run === undefined) return []
     const look = doc.formatting.run(run, block.element)
@@ -88,7 +143,15 @@ function objectOf(doc: DocReader, entry: TextEntry): DocumentObject {
     ]
   })
   const task = taskOf(block.element, entry.text)
-  return { ...entry, runs, ...(task === undefined ? {} : { task }) }
+  const rule = lineNumbersOf(sectionOf(doc, block.id)?.properties)
+  return {
+    ...inspected,
+    runs,
+    ...(rule === undefined
+      ? {}
+      : { lineNumbers: { ...rule, suppressed: doc.formatting.paragraph(block.element).suppressLineNumbers } }),
+    ...(task === undefined ? {} : { task }),
+  }
 }
 interface Cut<T> {
   readonly items: readonly T[]
@@ -119,6 +182,7 @@ export function read(
   full: DocReader,
   asked: ReadAsk | StatisticsAsk | ProofreadAsk,
   pages?: PageNumbers,
+  pagesFor?: PagesForCells,
 ): DocumentPart | Refusal {
   if (asked.what === 'proofread') {
     const result = proofread(full, asked)
@@ -147,13 +211,33 @@ export function read(
     }
     case 'object':
     case 'content': {
+      if (!original && ask.what === 'object' && ask.place !== undefined) {
+        const name = bookmarkName(ask.place)
+        if (name !== undefined || ask.place === 'bookmarks') {
+          const entries = namedEntries(doc)
+          const selected =
+            name === undefined
+              ? entries
+              : [...entries].filter((e) => e.bookmark.name.toLowerCase() === name.toLowerCase())
+          const { items, next } = cut(selected, ask)
+          if (name !== undefined && items.length === 0) return refuse('invalid', 'Choose an existing bookmark')
+          return {
+            objects: items,
+            marks: marksOf(
+              doc,
+              items.map((t) => blockOf(doc, t.id)),
+            ),
+            ...next,
+          }
+        }
+      }
       const all = contentOf(doc, ask.place, pages, original)
       if (isRefusal(all)) return all
       const { items, next } = cut(all.text, ask),
         here = ask.place === undefined ? undefined : placeOf(doc, ask.place)
       return {
         ...(ask.what === 'object'
-          ? { objects: ask.place === undefined ? items : items.map((item) => objectOf(doc, item)) }
+          ? { objects: ask.place === undefined ? items : items.map((item) => objectOf(doc, item, original, pagesFor)) }
           : { ...all, text: items }),
         marks: marksOf(doc, [here, ...items.map((t) => blockOf(doc, t.id))]),
         ...next,
@@ -166,7 +250,7 @@ export function read(
       return { comments: items, marks: new Map(), ...next }
     }
     case 'trace': {
-      const all = traceOf(doc, ask.place, ask.only)
+      const all = traceOf(doc, ask.place, ask.only, original)
       if (isRefusal(all)) return all
       const { items, next } = cut(all, ask)
       return {
@@ -180,7 +264,7 @@ export function read(
     }
   }
 }
-function commentsOf(doc: DocReader, { role, place }: ReadAsk): readonly ReadComment[] | Refusal {
+function commentsOf(doc: DocReader, { role, place, historyDisplay }: ReadAsk): readonly ReadComment[] | Refusal {
   const only = place === undefined ? undefined : reachOf(doc, place)
   if (isRefusal(only)) return only
   if (role === 'viewer') return []
@@ -200,7 +284,7 @@ function commentsOf(doc: DocReader, { role, place }: ReadAsk): readonly ReadComm
   return doc.margin.comments
     .filter((c) => near(c.at))
     .flatMap((c) => {
-      const at = doc.addressOf(c.at) ?? 'A place that was deleted'
+      const at = addressOf(doc, c.at, historyDisplay === '2026-12-19') ?? 'A place that was deleted'
       return [
         { id: c.id, place: at, by: c.byName, text: c.text, open: c.open, at: c.when },
         ...c.replies.map((r) => ({

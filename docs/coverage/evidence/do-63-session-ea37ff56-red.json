@@ -1,0 +1,11 @@
+{
+  "id": "DO-63",
+  "kind": "red",
+  "build": "ea37ff568dcbb7876c146d583994b824d08ec007",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "End the journal session while disconnected, then refresh the live connection",
+  "expected": "Expected length: 0",
+  "actual": "AssertionError: expect(received).toHaveLength(expected)\n\nExpected length: 0\nReceived length: 1\n",
+  "file": "packages/react/src/connection/recovery-boundaries.test.ts",
+  "title": "P03 stops replay when the current session ends during an outage [cap:SH-67] [cap:DO-63]"
+}

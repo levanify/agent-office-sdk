@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-SET-FILTER",
+  "kind": "red",
+  "build": "37f255e3522a6860f8fa9e4b407df5da38b12096",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/order/masks.xml ./packages/checks/src/engines/visible-masks.test.ts",
+  "fixture": "Intersect a list and a date condition. Row 3 already hidden by hand must remain hidden.",
+  "expected": "-   3,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    2,\n-   3,\n    4,\n    6,\n  ]\n\n- Expected  - 1\n+ Received  + 0\n",
+  "file": "packages/checks/src/engines/visible-masks.test.ts",
+  "title": "S13 keeps both matching and excluded manually hidden rows separate from the list and date filter [cap:SH-20] [cap:CMD-SPREADSHEET-SET-FILTER]"
+}

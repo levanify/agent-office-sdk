@@ -1,0 +1,405 @@
+{
+  "id": "SH-71",
+  "kind": "integration",
+  "build": "c1d84ca92d57d4694ba6178301192906892e99b0",
+  "run": "2026-12-22T16:07:06Z",
+  "fixture": "A shared workbook with B1:D1 granted to an editor and a commenter, and C1 denied to everyone. The permitted writer then locks every cell except D1.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "overlapping rules on values and a blank",
+      "expected": [
+        null,
+        "allowed",
+        "denied",
+        "allowed"
+      ],
+      "actual": [
+        null,
+        "allowed",
+        "denied",
+        "allowed"
+      ],
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks installed SDK cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "inspect cells without disclosing recipients",
+      "expected": [
+        null,
+        "allowed",
+        "denied",
+        "allowed"
+      ],
+      "actual": [
+        null,
+        "allowed",
+        "denied",
+        "allowed"
+      ],
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks installed SDK cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "read-only agent of permitted editor",
+      "expected": [
+        null,
+        "denied",
+        "denied",
+        "denied"
+      ],
+      "actual": [
+        null,
+        "denied",
+        "denied",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks installed SDK cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter named in the rule",
+      "expected": [
+        null,
+        "denied",
+        "denied",
+        "denied"
+      ],
+      "actual": [
+        null,
+        "denied",
+        "denied",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks installed SDK cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "agent of unlisted owner",
+      "expected": [
+        null,
+        "denied",
+        "denied",
+        "denied"
+      ],
+      "actual": [
+        null,
+        "denied",
+        "denied",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks installed SDK cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "write the allowed cell",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks installed SDK cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "refuse at the intersection",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks installed SDK cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "sheet lock still applies",
+      "expected": [
+        null,
+        "denied",
+        "denied",
+        "allowed"
+      ],
+      "actual": [
+        null,
+        "denied",
+        "denied",
+        "allowed"
+      ],
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks installed SDK cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "refuse after locking the cell",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks installed SDK cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "overlapping rules on values and a blank",
+      "expected": [
+        null,
+        "allowed",
+        "denied",
+        "allowed"
+      ],
+      "actual": [
+        null,
+        "allowed",
+        "denied",
+        "allowed"
+      ],
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks HTTP and MCP cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "inspect cells without disclosing recipients",
+      "expected": [
+        null,
+        "allowed",
+        "denied",
+        "allowed"
+      ],
+      "actual": [
+        null,
+        "allowed",
+        "denied",
+        "allowed"
+      ],
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks HTTP and MCP cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "read-only agent of permitted editor",
+      "expected": [
+        null,
+        "denied",
+        "denied",
+        "denied"
+      ],
+      "actual": [
+        null,
+        "denied",
+        "denied",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks HTTP and MCP cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter named in the rule",
+      "expected": [
+        null,
+        "denied",
+        "denied",
+        "denied"
+      ],
+      "actual": [
+        null,
+        "denied",
+        "denied",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks HTTP and MCP cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "agent of unlisted owner",
+      "expected": [
+        null,
+        "denied",
+        "denied",
+        "denied"
+      ],
+      "actual": [
+        null,
+        "denied",
+        "denied",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks HTTP and MCP cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "write the allowed cell",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks HTTP and MCP cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "refuse at the intersection",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks HTTP and MCP cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "sheet lock still applies",
+      "expected": [
+        null,
+        "denied",
+        "denied",
+        "allowed"
+      ],
+      "actual": [
+        null,
+        "denied",
+        "denied",
+        "allowed"
+      ],
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks HTTP and MCP cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "refuse after locking the cell",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks HTTP and MCP cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "overlapping rules on values and a blank",
+      "expected": [
+        null,
+        "allowed",
+        "denied",
+        "allowed"
+      ],
+      "actual": [
+        null,
+        "allowed",
+        "denied",
+        "allowed"
+      ],
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks HTTP and MCP cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "inspect cells without disclosing recipients",
+      "expected": [
+        null,
+        "allowed",
+        "denied",
+        "allowed"
+      ],
+      "actual": [
+        null,
+        "allowed",
+        "denied",
+        "allowed"
+      ],
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks HTTP and MCP cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "read-only agent of permitted editor",
+      "expected": [
+        null,
+        "denied",
+        "denied",
+        "denied"
+      ],
+      "actual": [
+        null,
+        "denied",
+        "denied",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks HTTP and MCP cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter named in the rule",
+      "expected": [
+        null,
+        "denied",
+        "denied",
+        "denied"
+      ],
+      "actual": [
+        null,
+        "denied",
+        "denied",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks HTTP and MCP cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "agent of unlisted owner",
+      "expected": [
+        null,
+        "denied",
+        "denied",
+        "denied"
+      ],
+      "actual": [
+        null,
+        "denied",
+        "denied",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks HTTP and MCP cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "write the allowed cell",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks HTTP and MCP cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "refuse at the intersection",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks HTTP and MCP cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "sheet lock still applies",
+      "expected": [
+        null,
+        "denied",
+        "denied",
+        "allowed"
+      ],
+      "actual": [
+        null,
+        "denied",
+        "denied",
+        "allowed"
+      ],
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks HTTP and MCP cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "refuse after locking the cell",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/range-access-clients.test.ts",
+      "title": "P10 S18 checks HTTP and MCP cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]"
+    }
+  ]
+}

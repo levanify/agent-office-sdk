@@ -1,0 +1,11 @@
+{
+  "id": "RT-31",
+  "kind": "red",
+  "build": "b8d804488722d850d27fb09741024f7384a014af",
+  "run": "Bun 1.5.0 isolated filter provider test",
+  "fixture": "packages/checks/src/served/record-filter.test.ts",
+  "expected": "- Expected  - 0\n+ Received  + 2",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    \"0\",\n+   \"1\",\n+   \"2\",\n    \"3\",\n  ]\n\n- Expected  - 0\n+ Received  + 2",
+  "file": "packages/checks/src/served/record-filter.test.ts",
+  "title": "T01 distinguishes an unset flag from false before projecting filtered names [cap:RT-31]"
+}

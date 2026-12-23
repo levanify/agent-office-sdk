@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-RESIZE-PICTURE",
+  "kind": "integration",
+  "build": "8aeb060f9536e1d5bb03f94fdf864b851a5c6109",
+  "run": "Bun 1.5.0 focused tests c569e9ecec9683b1",
+  "fixture": "Board picture and pressure stroke through the announced file worker and local slide renderer",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Compare discovery, guarded edits, concurrent changes, retries and undo across three clients. Include only the listed operations from the restart and export scenario.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "30 matched",
+  "actual": "30 matched",
+  "path": "docs/coverage/evidence/cmd-board-resize-picture-8aeb060f-observations.json",
+  "digest": "430cfd2009c479e88fc5b28327a711cdf44adce5192eae2ed1921702bc10a418"
+}

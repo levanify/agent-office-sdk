@@ -1,0 +1,14 @@
+{
+  "id": "BO-06",
+  "kind": "integration",
+  "build": "cca133976927a6814510f60193c47ad0994d22d4",
+  "run": "Bun 1.5.0 focused tests 3d85f62fee9306aa",
+  "fixture": "A Board with a locked root, nested member and independent frame in a restarted worker",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Verify permission boundaries, typing, independent lock bits, explicit unlock, retry, rollback, stale edit, restart and undo.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "66 matched",
+  "actual": "66 matched",
+  "path": "docs/coverage/evidence/bo-06-cca13397-observations.json",
+  "digest": "2db32b12ef0f3f4be321c12b61723865e16a14e20e33f8fb6639fbbb02f7d743"
+}

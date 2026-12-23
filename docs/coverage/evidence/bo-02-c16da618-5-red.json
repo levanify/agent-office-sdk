@@ -1,0 +1,11 @@
+{
+  "id": "BO-02",
+  "kind": "red",
+  "build": "c16da618f9115469b763fffd7181b2bad6b11bba",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T08:35:44.124Z",
+  "fixture": "packages/checks/src/beside-chat/board-capture.test.ts",
+  "file": "packages/checks/src/beside-chat/board-capture.test.ts",
+  "title": "U02 U03 captures a Board drag beyond the canvas and previews clipped descendants without edits [cap:BO-02] [cap:CMD-BOARD-MOVE-FRAME]",
+  "expected": "-   \"x\": 930",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  {\n    \"height\": 60,\n    \"width\": 60,\n-   \"x\": 930,\n-   \"y\": 490,\n+   \"x\": 898,\n+   \"y\": 466,\n  }\n\n- Expected  - 2\n+ Received  + 2\n\n      at packages/checks/src/beside-chat/board-capture.test.ts:49:48\n"
+}

@@ -16,6 +16,7 @@ import { freeRelation } from './notes.ts'
 import { order } from './order.data.ts'
 import { keptXml, treePart } from './parts.ts'
 import { relationTypes } from './relations.ts'
+import { skippedSlide } from './slide-visibility.ts'
 import type { SlideEntry } from './slides.ts'
 import { newName } from './targets.ts'
 
@@ -42,9 +43,8 @@ export function showOf(deck: DeckReader): ShowSettings {
     slides: from === undefined || to === undefined || from < 1 || to < from ? undefined : { from, to },
   }
 }
-const isVisible = (deck: DeckReader, slide: SlideEntry): boolean => deck.tree(slide.path)?.attributes['show'] !== '0'
 export const visibleWithin = (deck: DeckReader, { from, to }: SlideRange): readonly SlideEntry[] =>
-  deck.slides.slice(from - 1, to).filter((slide) => isVisible(deck, slide))
+  deck.slides.slice(from - 1, to).filter((slide) => !skippedSlide(deck.tree(slide.path)))
 function rangeInUse(deck: DeckReader): SlideRange | undefined {
   const { slides } = showOf(deck)
   return slides === undefined || visibleWithin(deck, slides).length === 0 ? undefined : slides

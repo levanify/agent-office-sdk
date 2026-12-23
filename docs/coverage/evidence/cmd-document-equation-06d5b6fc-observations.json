@@ -1,0 +1,819 @@
+{
+  "id": "CMD-DOCUMENT-EQUATION",
+  "build": "06d5b6fcb0b7d2b7cf90f26fff108b93caae34df",
+  "kind": "integration",
+  "fixture": "Two adjacent Word equations with an indexed root, editor, reader and separate organization",
+  "run": "Bun 1.5.0 isolated CMD-DOCUMENT-EQUATION 9291704e4dfc0a93",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover equation",
+      "expected": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 T13 edits and undoes indexed Word equations through the installed client [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry both equations",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 T13 edits and undoes indexed Word equations through the installed client [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "read indexed math after creation",
+      "expected": [
+        2,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\sqrt{a^{2}+b^{2}}",
+          "inline"
+        ]
+      ],
+      "actual": [
+        2,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\sqrt{a^{2}+b^{2}}",
+          "inline"
+        ]
+      ],
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 T13 edits and undoes indexed Word equations through the installed client [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "only the chosen equation changed",
+      "expected": [
+        3,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 T13 edits and undoes indexed Word equations through the installed client [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale equation",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 T13 edits and undoes indexed Word equations through the installed client [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "rollback invalid radical",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 T13 edits and undoes indexed Word equations through the installed client [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unchanged after rejection",
+      "expected": [
+        3,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 T13 edits and undoes indexed Word equations through the installed client [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "visible mathematics for reader",
+      "expected": [
+        3,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 T13 edits and undoes indexed Word equations through the installed client [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny viewer write",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 T13 edits and undoes indexed Word equations through the installed client [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "removed only first equation",
+      "expected": [
+        4,
+        [
+          1,
+          5,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "actual": [
+        4,
+        [
+          1,
+          5,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 T13 edits and undoes indexed Word equations through the installed client [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo removal",
+      "expected": [
+        5,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "actual": [
+        5,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 T13 edits and undoes indexed Word equations through the installed client [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 T13 edits and undoes indexed Word equations through the installed client [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover equation",
+      "expected": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 compares Word math and permissions on HTTP and MCP [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry both equations",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 compares Word math and permissions on HTTP and MCP [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "http",
+      "operation": "read indexed math after creation",
+      "expected": [
+        2,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\sqrt{a^{2}+b^{2}}",
+          "inline"
+        ]
+      ],
+      "actual": [
+        2,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\sqrt{a^{2}+b^{2}}",
+          "inline"
+        ]
+      ],
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 compares Word math and permissions on HTTP and MCP [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "http",
+      "operation": "only the chosen equation changed",
+      "expected": [
+        3,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 compares Word math and permissions on HTTP and MCP [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale equation",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 compares Word math and permissions on HTTP and MCP [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "http",
+      "operation": "rollback invalid radical",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 compares Word math and permissions on HTTP and MCP [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "http",
+      "operation": "unchanged after rejection",
+      "expected": [
+        3,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 compares Word math and permissions on HTTP and MCP [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "http",
+      "operation": "visible mathematics for reader",
+      "expected": [
+        3,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 compares Word math and permissions on HTTP and MCP [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny viewer write",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 compares Word math and permissions on HTTP and MCP [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "http",
+      "operation": "removed only first equation",
+      "expected": [
+        4,
+        [
+          1,
+          5,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "actual": [
+        4,
+        [
+          1,
+          5,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 compares Word math and permissions on HTTP and MCP [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo removal",
+      "expected": [
+        5,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "actual": [
+        5,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 compares Word math and permissions on HTTP and MCP [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 compares Word math and permissions on HTTP and MCP [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover equation",
+      "expected": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 compares Word math and permissions on HTTP and MCP [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry both equations",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 compares Word math and permissions on HTTP and MCP [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "read indexed math after creation",
+      "expected": [
+        2,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\sqrt{a^{2}+b^{2}}",
+          "inline"
+        ]
+      ],
+      "actual": [
+        2,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\sqrt{a^{2}+b^{2}}",
+          "inline"
+        ]
+      ],
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 compares Word math and permissions on HTTP and MCP [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "only the chosen equation changed",
+      "expected": [
+        3,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 compares Word math and permissions on HTTP and MCP [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale equation",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 compares Word math and permissions on HTTP and MCP [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "rollback invalid radical",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 compares Word math and permissions on HTTP and MCP [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unchanged after rejection",
+      "expected": [
+        3,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 compares Word math and permissions on HTTP and MCP [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "visible mathematics for reader",
+      "expected": [
+        3,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 compares Word math and permissions on HTTP and MCP [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny viewer write",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 compares Word math and permissions on HTTP and MCP [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "removed only first equation",
+      "expected": [
+        4,
+        [
+          1,
+          5,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "actual": [
+        4,
+        [
+          1,
+          5,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 compares Word math and permissions on HTTP and MCP [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo removal",
+      "expected": [
+        5,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "actual": [
+        5,
+        [
+          1,
+          5,
+          "\\frac{x_{i}^{2}}{\\sqrt{\\sqrt[3]{y}}}",
+          "inline"
+        ],
+        [
+          2,
+          6,
+          "\\frac{z}{\\sqrt{x}}",
+          "inline"
+        ]
+      ],
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 compares Word math and permissions on HTTP and MCP [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/equation-clients.test.ts",
+      "title": "W04 compares Word math and permissions on HTTP and MCP [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+    }
+  ]
+}

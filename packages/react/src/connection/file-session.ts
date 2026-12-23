@@ -1,3 +1,4 @@
+import { unsavedWork } from './unsaved-work.ts'
 import {
   atLeast,
   contractVersion,
@@ -12,10 +13,13 @@ import {
 } from '@office/core'
 import { Drafts, Lifetime, type Kept } from '@office/draw/editor'
 import type { HasMargin } from '@office/draw'
+import { EditJournal, changeMessage } from './edit-journal.ts'
 import { CatchUp } from './catch-up.ts'
 import { isPassing, report, type Failure } from './failure.ts'
 import { Holds } from './holds.ts'
+import { localGuard } from './local-guard.ts'
 import { LiveLine } from './live-line.ts'
+import { checkedTicket } from './recovery-policy.ts'
 import { OwnSteps } from './own-steps.ts'
 import { ServerWork } from './server-work.ts'
 import type { Snapshot, Wire } from './wire.ts'
@@ -27,12 +31,14 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
   readonly #wire: Wire
   readonly life = new Lifetime()
   readonly copy: LocalCopy<Reader, Writer>
+  readonly journal: EditJournal | undefined
   readonly line: LiveLine
   readonly holds: Holds
   readonly steps: OwnSteps
   readonly catchUp: CatchUp
   readonly drafts: Drafts
   readonly work: ServerWork
+  #acknowledged = 0
   #state: LineState = 'connecting'
   #ended: Exclude<Ended, 'checking'> | undefined
   #isHidden = false
@@ -49,19 +55,25 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
   constructor(parts: FileParts<Reader, Writer, ArtifactKind>, activity: Activity) {
     this.#activity = activity
     this.#parts = parts
+    this.journal = parts.recovery === undefined ? undefined : new EditJournal(parts.recovery, parts)
     this.#wire = parts.wire
     this.#title = parts.snapshot.title
     this.#role = parts.snapshot.role
     this.#isSigned = parts.snapshot.signed
     this.#kept = parts.kept
-    this.copy = new LocalCopy(parts.type, parts.snapshot.bytes, parts.snapshot.revision)
+    const guard = localGuard(parts.me.id, () => this.may)
+    this.copy = new LocalCopy(parts.type, parts.snapshot.bytes, parts.snapshot.revision, guard)
     this.catchUp = new CatchUp(
       () => this.#wire.snapshot(parts.id),
       (failure) => this.#failed(failure),
       (snapshot, saved, later) => this.#reload(snapshot, saved, later),
     )
     this.steps = new OwnSteps({
-      undo: (change) => this.#wire.calls.act('undo', { of: [change] }, this.#lastConnection),
+      undo: async (change) => {
+        const reply = await this.#wire.calls.act('undo', { of: [change] }, this.#lastConnection)
+        if (reply.status === 'done') this.#acknowledged = Math.max(this.#acknowledged, reply.revision ?? 0)
+        return reply
+      },
       tell: activity.tell,
       toReview: parts.toReview,
       toApprove: parts.toApprove,
@@ -70,7 +82,7 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
     this.line = new LiveLine({
       door: parts.wire.door,
       life: this.life,
-      ticket: parts.wire.ticket,
+      ticket: checkedTicket(parts.wire.ticket, parts.recovery),
       hello: (ticket) => ({
         kind: 'hello',
         version: contractVersion,
@@ -79,16 +91,14 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
         ticket,
         ...(this.#lastConnection === undefined ? {} : { connection: this.#lastConnection }),
       }),
-      heard: (message) => {
-        this.#hear(message)
-      },
-      moved: (state) => {
-        this.#moved(state)
-      },
-      failed: (failure) => {
-        this.#failed(failure)
-      },
-      waitsForAnswer: () => this.#connection === undefined || this.copy.waiting.length > 0 || this.holds.unanswered,
+      heard: (message) => this.#hear(message),
+      moved: (state) => this.#moved(state),
+      failed: (failure) => this.#failed(failure),
+      waitsForAnswer: () =>
+        this.#connection === undefined ||
+        this.copy.waiting.length > 0 ||
+        this.journal?.pending === true ||
+        this.holds.unanswered,
     })
     this.holds = new Holds({
       send: (message) => {
@@ -116,6 +126,7 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
       connection: () => this.#lastConnection,
       online: () => this.#state === 'connected',
       done: (changeId, reply) => {
+        if (reply.status === 'done') this.#acknowledged = Math.max(this.#acknowledged, reply.revision ?? 0)
         if (reply.status === 'done' && reply.change !== undefined) this.steps.saved(changeId, reply.change)
         else
           parts.toApprove(reply.approvalUrl, () => {
@@ -132,6 +143,9 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
         this.#activity.changed()
       },
     })
+  }
+  get awaitingRevision() {
+    return this.#acknowledged > this.copy.revision
   }
   get state() {
     return this.#state
@@ -163,6 +177,9 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
   get kept() {
     return this.#kept
   }
+  restoreReview(lost: Lost) {
+    this.#lost = [...this.#lost, lost]
+  }
   dismissLost(id: string) {
     this.#lost = this.#lost.filter((lost) => String(lost.turn) !== id)
   }
@@ -176,16 +193,8 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
     this.life.close()
   }
   readonly send = (waiting: LocalCopy<Reader, Writer>['waiting'][number]): void => {
-    this.line.send({
-      kind: 'change',
-      turn: waiting.turn,
-      baseRevision: waiting.base,
-      changeId: waiting.changeId,
-      edits: waiting.recorded.edits,
-      says: waiting.says,
-    })
+    this.line.send(changeMessage(waiting))
   }
-
   #hear(message: FromServer): void {
     switch (message.kind) {
       case 'welcome':
@@ -250,6 +259,7 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
     this.#activity.greeted()
   }
   #take(change: Change): void {
+    this.journal?.committed(change.changeId)
     this.steps.saved(change.changeId, change.id)
     this.#takeIn(change)
     this.drafts.saved(change.changeId)
@@ -275,6 +285,10 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
     if (mine !== undefined) this.#add(this.copy.refused(mine.turn, { refused: 'deleted', message: '' }).slice(1))
   }
   #refused(message: Extract<FromServer, { readonly kind: 'refused' }>): void {
+    if (message.turn === 0 && this.journal !== undefined) {
+      this.journal.refused(this, message)
+      return
+    }
     const person = this.#people.find((p) => p.id === message.by || p.connection === message.by || p.name === message.by)
     if (this.holds.refused(message.turn, { reason: message.refused, message: message.message, by: person })) return
     this.#add(this.copy.refused(message.turn, { refused: message.refused, message: message.message }), person)
@@ -297,8 +311,10 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
     if (why === 'maintenance' || why === 'moved') {
       this.holds.lineLost()
       this.line.closedBy(why)
-    } else if (why === 'restored') this.line.dial()
-    else if (why === 'deleted') this.#end(why)
+    } else if (why === 'restored') {
+      this.#acknowledged = 0
+      this.line.dial()
+    } else if (why === 'deleted') this.#end(why)
     else {
       const doubt = (this.#doubt = {}),
         still = (then: () => void): void => {
@@ -381,14 +397,6 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
     }
   }
   allKept(): readonly Kept[] {
-    const unsaved = [...this.copy.waiting, ...this.work.waiting]
-      .filter(({ changeId, says }) => says !== '' && !this.drafts.owns(changeId))
-      .map(({ says }) => ({ place: '', text: says, message: 'This was not saved' }))
-    return [
-      ...this.#kept,
-      ...this.drafts.kept,
-      ...this.#lost.map(({ says, message }) => ({ place: '', text: says, message })),
-      ...unsaved,
-    ]
+    return unsavedWork(this.#kept, this.drafts, this.#lost, [...this.copy.waiting, ...this.work.waiting])
   }
 }

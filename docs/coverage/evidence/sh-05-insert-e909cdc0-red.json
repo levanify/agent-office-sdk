@@ -1,0 +1,11 @@
+{
+  "id": "SH-05",
+  "kind": "red",
+  "build": "e909cdc0ac225e6c299f8ccc06254ac4afbb3a77",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Insert one row and column within two frozen headers with two hidden rows and columns immediately beyond them.",
+  "expected": "-   \"F6\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    3,\n    3,\n-   \"F6\",\n+   \"D4\",\n  ]\n\n- Expected  - 1\n+ Received  + 1\n",
+  "file": "packages/checks/src/engines/worksheet-panes.test.ts",
+  "title": "S08 adjusts the first visible pane after inserting above hidden rows and columns and reopening [cap:SH-05]"
+}

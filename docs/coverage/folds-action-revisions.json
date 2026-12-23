@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ACTION-SESSION",
+    "field": "inputs",
+    "prior": "2e40fd51431101a1a1703ff80f1c81d9e79ad6f5e3c0788822766cf0acd2592d",
+    "current": "adc9a1caee4e89fbc6ab5ffb988e851c449398f27de4acb8a12aaec9af1258f5"
+  },
+  {
+    "id": "ACTION-SESSION",
+    "field": "outputs",
+    "prior": "c10d08eb45dd24de769d8730104426da1b3d085806ff717b3dff1719390f4ad0",
+    "current": "407845b361d10e0c994c6184ba83856b60c3d616f2431fab3b50aba3a9669236"
+  }
+]

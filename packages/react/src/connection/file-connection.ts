@@ -1,5 +1,6 @@
 import {
   refuse,
+  PersonId,
   UserText,
   type ArtifactKind,
   type FileKind,
@@ -13,6 +14,7 @@ import {
 } from '@office/core'
 import { z } from 'zod'
 import type { HasMargin } from '@office/draw'
+import { PersonPages } from './person-pages.ts'
 import { EditContext } from './edit-context.ts'
 import { standing, type Finished } from './standing.ts'
 import type { Wire } from './wire.ts'
@@ -20,6 +22,7 @@ import { FileSession } from './file-session.ts'
 import type { CitedPage, FileParts, WorkHost, WorkView } from './work-host.ts'
 export type { CitedPage, Ended, FileParts, WorkHost, WorkView } from './work-host.ts'
 const mostSeldom = 120
+const revisionGrace = 1_500
 const uploaded = 'up_'
 const pageIn = (place: string | undefined): number | undefined => {
   const [, page] = /^page (\d+)$/.exec(place ?? '') ?? []
@@ -64,9 +67,11 @@ export class FileConnection<
   #placeAt: string | undefined
   #placing = false
   #sending = 0
+  #confirmation: (() => void) | undefined
   #whenFinished: readonly ((end: Finished) => void)[] = []
   #view: WorkView<Reader, K>
 
+  #greeted = false
   readonly #session: FileSession<Reader, Writer>
   constructor(parts: FileParts<Reader, Writer, K>) {
     this.#parts = parts
@@ -81,6 +86,7 @@ export class FileConnection<
         this.#tell(message)
       },
       greeted: () => {
+        this.#greeted = true
         this.#placeSent = undefined
         this.#sayPlace()
       },
@@ -144,7 +150,14 @@ export class FileConnection<
     })
   }
   readonly ask: FileHost<Reader>['ask'] = (action, input, reply) =>
-    this.#wire.calls.ask(action, input, reply, this.#session.lastConnection)
+    this.#wire.calls.ask(
+      action,
+      action === 'session' && input['changeId'] === undefined
+        ? { ...input, changeId: this.#wire.calls.freshChangeId() }
+        : input,
+      reply,
+      this.#session.lastConnection,
+    )
   readonly sendFile: FileHost<Reader>['sendFile'] = async (file) => {
     this.#sending++
     this.#changed()
@@ -153,6 +166,13 @@ export class FileConnection<
     } finally {
       this.#sending--
       this.#changed()
+    }
+  }
+  get memberDirectory(): FileHost<Reader>['memberDirectory'] {
+    if (!this.#parts.snapshot.ownerControls || this.#session.may !== 'owner') return undefined
+    return async () => {
+      const { people } = await new PersonPages(this.#wire.calls).people()
+      return this.#session.may === 'owner' ? people.map(({ id, name }) => ({ id: PersonId.parse(id), name })) : []
     }
   }
   readonly canDo = (edit: string): boolean => this.#parts.serverDoes?.has(edit) ?? true
@@ -169,6 +189,7 @@ export class FileConnection<
     this.#changed()
   }
   readonly forget = (id: string): void => {
+    if (id === 'recovery') this.#session.journal?.dismiss()
     this.#session.dismissLost(id)
     this.#notices = this.#notices.filter((notice) => notice.id !== id)
     this.#changed()
@@ -248,6 +269,8 @@ export class FileConnection<
     otherwise?: (changeId: string) => void,
     scope?: string,
   ): string | Attempt {
+    if (this.#session.journal?.pending === true)
+      return { index: 0, refusal: refuse('changed_since', 'Wait for the pending changes to finish before editing') }
     if (!this.#session.isOpen) return { index: 0, refusal: refuse('not_allowed', 'This file is closed') }
     if (this.#session.isSigned)
       return {
@@ -283,6 +306,25 @@ export class FileConnection<
     this.#changed()
   }
   #changed(): void {
+    const session = this.#session
+    if (session.isOpen) {
+      const warning = session.journal?.update(session, this.#greeted, this.#wire.calls.generation, () =>
+        this.#changed(),
+      )
+      if (warning !== undefined)
+        this.#notices = [...this.#notices, { id: `notice-${++this.#noticed}`, message: warning }]
+    }
+    if (!session.awaitingRevision || !session.line.isWelcome || session.catchUp.running) {
+      this.#confirmation?.()
+      this.#confirmation = undefined
+    } else {
+      this.#confirmation ??= session.life.after(revisionGrace, () => {
+        this.#confirmation = undefined
+        session.catchUp.begin(session.copy.waiting.map((change) => change.turn))
+        session.catchUp.look()
+        this.#changed()
+      })
+    }
     this.#view = this.#look()
     this.#sayAddress()
     for (const listener of this.#listeners) listener()
@@ -309,8 +351,11 @@ export class FileConnection<
       people: isOpen ? this.#session.people.filter((p) => p.connection !== this.#session.connection) : [],
       held: this.#session.holds.others,
       waiting: isLive
-        ? this.#session.copy.waiting.length +
+        ? (this.#session.journal?.count ?? 0) +
+          (this.#session.journal?.writing ?? 0) +
+          this.#session.copy.waiting.length +
           this.#session.work.waiting.length +
+          Number(this.#session.awaitingRevision || this.#session.catchUp.running) +
           this.#session.steps.running +
           this.#sending
         : 0,
@@ -324,7 +369,10 @@ export class FileConnection<
       lost: [],
       toAsk: isOpen ? this.#session.lost : [],
       source: isOpen ? this.#source : undefined,
-      notices: this.#notices,
+      notices:
+        isOpen && !connected && this.#session.journal?.stored === true
+          ? [...this.#notices, { id: 'recovery', message: 'Pending changes saved on this device' }]
+          : this.#notices,
       goTo: this.#goTo,
       comments: isOpen ? reader.margin.comments : [],
       sources: isOpen ? reader.margin.sources : [],

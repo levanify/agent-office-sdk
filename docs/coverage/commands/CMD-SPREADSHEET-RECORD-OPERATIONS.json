@@ -1,0 +1,20 @@
+{
+  "id": "CMD-SPREADSHEET-RECORD-OPERATIONS",
+  "operation": "spreadsheet.edit.recordOperations",
+  "family": "Command",
+  "purpose": "Replay a recorded formatting sequence at a target cell as one undoable change.",
+  "inputs": "editor v1 {\"action\":\"replay\",\"steps\":[{\"edit\":\"setStyle\",\"range\":\"A1:B1\",\"font\":{\"bold\":true}},{\"edit\":\"setStyle\",\"range\":\"B2:B4\",\"numberFormat\":\"0.00\"}],\"parameters\":{\"target\":\"Revenue!B3\"}} under schema 8aaaf29abdb171384b94819617541bf077faf56983092f1010e0278de3e6f67d",
+  "outputs": "Change only resolved spreadsheet targets. Compare the stored revision and undo. Check refusals deleted, not_allowed",
+  "route": "edit",
+  "acceptance": "Exercise recordOperations on an independent spreadsheet fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "SH-82"
+  ],
+  "lines": [
+    215,
+    1443,
+    2135,
+    2189
+  ]
+}

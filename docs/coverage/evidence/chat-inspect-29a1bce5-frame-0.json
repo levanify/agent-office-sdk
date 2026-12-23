@@ -1,0 +1,11 @@
+{
+  "id": "CHAT-INSPECT",
+  "kind": "red",
+  "build": "29a1bce5a69706f685519d61552c3c0007433e35",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/beside-chat/frame-selection.test.ts ./app/src/server/frames-inputs.test.ts",
+  "fixture": "packages/checks/src/beside-chat/frame-selection.test.ts",
+  "expected": "Select text or spreadsheet cells first",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"kind\": \"text\",\n-   \"text\": \"First\",\n+   \"kind\": \"error\",\n+   \"text\": \"Select text or spreadsheet cells first\",\n  }\n\n- Expected  - 2\n+ Received  + 2\n\n      at packages/checks/src/beside-chat/frame-selection.test.ts:64:40",
+  "file": "packages/checks/src/beside-chat/frame-selection.test.ts",
+  "title": "U03 reads and renames only a selected Board label and undoes by request [cap:CHAT-INSPECT] [cap:CHAT-EDIT]"
+}

@@ -1,3 +1,5 @@
+import { watchSpots } from '../model/watched.ts'
+import { registrationOf, portableFunction, type PortableFunction } from './named-functions.ts'
 import type { Refusal } from '@office/core'
 import { textInShape } from '../model/shape-text.ts'
 import { quotedSheet } from '../model/address.ts'
@@ -18,6 +20,8 @@ export interface OutlineEntry {
   readonly place: string
   readonly title: string
   readonly id?: string
+  readonly registeredFunction?: NonNullable<ReturnType<typeof registrationOf>>
+  readonly namedFunction?: PortableFunction
 }
 export interface OutlineAsk {
   readonly place: string | undefined
@@ -123,7 +127,7 @@ function ofSheet(book: WorkbookReader, sheet: SheetReader): readonly OutlineEntr
     }) => ({
       place: at,
       title: shorter(
-        `Pivot · ${state} · ${source ?? 'Missing source'}${filtersFrom === undefined ? '' : ' · filters from ' + filtersFrom}${chart === undefined ? '' : ' · chart ' + chart}${expression === undefined ? '' : ' · ' + expression.name + ' (' + expression.scope + ') ' + expression.formula}${showAs === undefined ? '' : ' · ' + showAs}${dateWindow === undefined ? '' : ' · ' + dateWindow.field + ' ' + dateWindow.from + ' to ' + dateWindow.through}${filter === undefined ? '' : ' · ' + filter.field + ' in ' + JSON.stringify(filter.members)} · ${aggregate} of ${values ?? '?'} by ${rows ?? '?'} and ${columns ?? '?'}${rowDates === undefined ? '' : ' · rows by ' + rowDates}${columnDates === undefined ? '' : ' · columns by ' + columnDates}${rowOrder === undefined ? '' : ' · ' + rowOrder + ' first'}`,
+        `Pivot · ${state} · ${source ?? 'Missing source'}${filtersFrom === undefined ? '' : ' · filters from ' + filtersFrom}${chart === undefined ? '' : ' · chart ' + chart}${expression === undefined ? '' : ' · ' + expression.name + ' (' + expression.scope + ') ' + expression.formula}${showAs === undefined ? '' : ' · ' + showAs}${dateWindow === undefined ? '' : ' · ' + dateWindow.field + ' ' + dateWindow.from + ' to ' + dateWindow.through + (dateWindow.granularity === undefined ? '' : ' (' + dateWindow.granularity + ')')}${filter === undefined ? '' : ' · ' + filter.field + ' in ' + JSON.stringify(filter.members)} · ${aggregate} of ${values ?? '?'} by ${rows ?? '?'} and ${columns ?? '?'}${rowDates === undefined ? '' : ' · rows by ' + rowDates}${columnDates === undefined ? '' : ' · columns by ' + columnDates}${rowOrder === undefined ? '' : ' · ' + rowOrder + ' first'}`,
       ),
     }),
   )
@@ -135,7 +139,11 @@ function ofSheet(book: WorkbookReader, sheet: SheetReader): readonly OutlineEntr
       ),
     })),
   )
-  return [whole, ...blocks, ...tables, ...pivots, ...cases, ...drawings]
+  const watches = watchSpots(sheet).map(({ row, column }) => ({
+    place: cellName(sheet, row, column),
+    title: 'Watched cell',
+  }))
+  return [whole, ...blocks, ...tables, ...pivots, ...cases, ...drawings, ...watches]
 }
 function ofDrawing(book: WorkbookReader, { sheet, drawing }: DrawingPlace): OutlineEntry {
   const from = cornerUnder(book, sheet, drawing),
@@ -164,15 +172,22 @@ function namesOf(book: WorkbookReader): readonly OutlineEntry[] {
     .filter((n) => !n.hidden)
     .flatMap((n) => {
       const sheet = n.sheet === undefined ? book.sheets[0] : book.sheet(n.sheet)
-      return sheet === undefined
-        ? []
-        : [
-            {
-              place: n.name,
-              title: shorter(
-                `Name${n.sheet === undefined ? '' : ` in ${sheet.name}`}: ${writeFormula(loadFormula(n.means), { book, sheet })}`,
-              ),
-            },
-          ]
+      if (sheet === undefined) return []
+      const registeredFunction = registrationOf(n)
+      const namedFunction = portableFunction(book, n)
+      const title =
+        namedFunction === null
+          ? 'Workbook-specific function'
+          : shorter(
+              `Name${n.sheet === undefined ? '' : ' in ' + sheet.name}: ${writeFormula(loadFormula(n.means), { book, sheet })}`,
+            )
+      return [
+        {
+          place: n.name,
+          title,
+          ...(registeredFunction ? { registeredFunction } : {}),
+          ...(namedFunction ? { namedFunction } : {}),
+        },
+      ]
     })
 }

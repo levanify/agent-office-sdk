@@ -1,0 +1,11 @@
+{
+  "id": "SH-01",
+  "kind": "red",
+  "build": "06b74bdf40739d9f46aa2b0f3bafeb164d176413",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Copy an imported sheet with a local source range and a chart on a different tab.",
+  "expected": "Expected: \"Plan!A1:C4\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"Plan!A1:C4\"\nReceived: \"Sheet1!A1:C4\"\n",
+  "file": "packages/checks/src/engines/copied-pivots.test.ts",
+  "title": "S09 refreshes a copied range report from its own cells and keeps an external chart with the original [cap:SH-01]"
+}

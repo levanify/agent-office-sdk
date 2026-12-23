@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-SLIDE-SIZE",
+  "kind": "red",
+  "build": "eaa45f0eb07fbc6cf050e8694d793d3dbc6174ea",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/decks/sl02-peer.xml ./packages/checks/src/server/size-clients.test.ts ./packages/checks/src/beside-chat/size-controls.test.ts",
+  "fixture": "Resize a two-slide presentation to portrait. The second thumbnail must not overlap the first.",
+  "expected": "Expected: >= 352",
+  "actual": "AssertionError: expect(received).toBeGreaterThanOrEqual(expected)\n\nExpected: >= 352\nReceived: 227\n",
+  "file": "packages/checks/src/beside-chat/size-controls.test.ts",
+  "title": "D08 changes all slides to portrait using fit, undoes, then crops and reopens the presentation [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]"
+}

@@ -1,0 +1,137 @@
+import { filterScreen, type actions, type FilterView } from '@office/core'
+import { Press, useRead } from '@office/draw/editor'
+import { useState, type ReactNode } from 'react'
+import { z } from 'zod'
+import { quotedSheet, readSpot, writeBox, type Box } from '../model/address.ts'
+import { areaIn } from '../model/boxes.ts'
+import type { Open } from './panel-fields.tsx'
+import type { PersonalFilter } from './personal-filters.ts'
+
+const reply = z.object({ session: z.string(), sequence: z.int().positive(), screen: filterScreen })
+type Command = Extract<z.output<typeof actions.session.input>['command'], { readonly action: 'spreadsheet.filterView' }>
+interface Options extends Open {
+  readonly box: Box
+  readonly proposed: FilterView | undefined
+  readonly activate: (choice: PersonalFilter) => void
+}
+export function AccountFilters({ view, box, proposed, activate }: Options): ReactNode {
+  const [latest, setLatest] = useState<z.output<typeof reply>>()
+  const [busy, setBusy] = useState(false)
+  const [problem, setProblem] = useState('')
+  const { allowed, id, revision, ready, sheetName } = useRead(
+    view.host,
+    ({ role, id, revision, connected, waiting, unfinished }) => ({
+      sheetName: view.sheet.name,
+      allowed: role === 'editor' || role === 'owner',
+      id,
+      revision,
+      ready: connected && waiting === 0 && unfinished === 0,
+    }),
+  )
+  if (!allowed) return null
+  const action = 'spreadsheet.filterView'
+  const report = (error: unknown): void => {
+    setProblem(error instanceof Error ? error.message : 'Could not load your filters. Refresh and try again.')
+    setBusy(false)
+  }
+  const ask = (command: Command): void => {
+    setBusy(true)
+    setProblem('')
+    view.host.ask('session', { id, command }, reply).then((result) => {
+      setLatest(result)
+      setBusy(false)
+    }, report)
+  }
+  const disabled = busy || !ready
+  const current =
+    latest === undefined
+      ? undefined
+      : ({ action, session: latest.session, sequence: latest.sequence, revision: latest.screen.revision } as const)
+  const screen = latest?.screen
+  const stale = screen !== undefined && screen.revision !== revision
+  const replace = screen?.views.some((item) => item.view.name === proposed?.name) === true
+  const save = (): void => {
+    if (proposed === undefined || current === undefined) return
+    ask({
+      ...current,
+      step: 'save',
+      place: quotedSheet(view.sheet.name) + '!' + writeBox(box),
+      view: proposed,
+      ...(replace ? { replace: true as const } : {}),
+    })
+  }
+  return (
+    <div className="ao-stack">
+      <div className="ao-level">
+        <Press
+          says={screen === undefined ? 'Account views' : 'Refresh account views'}
+          off={disabled}
+          onPress={() => {
+            ask({ action, step: 'inspect' })
+          }}
+        />
+        {screen === undefined ? null : (
+          <Press
+            says={replace ? 'Replace saved ' + proposed?.name : 'Save to account'}
+            off={disabled || stale || proposed === undefined}
+            onPress={save}
+          />
+        )}
+      </div>
+      {problem !== '' ? <p role="alert">{problem}</p> : null}
+      {!ready || stale ? (
+        <p role="status">
+          {!ready
+            ? 'Wait for the workbook to sync before using saved filters.'
+            : 'The workbook changed. Refresh your account views.'}
+        </p>
+      ) : null}
+      {screen === undefined || current === undefined ? null : (
+        <>
+          <p>Personal to your account. Apply a saved view to use it in this tab.</p>
+          {screen.views.map(({ view: filter, place }) => {
+            const spot = place === undefined ? undefined : readSpot(place)
+            const range = spot?.sheet === sheetName ? spot.box : undefined
+            return (
+              <div className="ao-level" key={filter.name}>
+                <span>{place ?? 'Range unavailable'}</span>
+                <Press
+                  says={'Apply saved ' + filter.name}
+                  off={disabled || stale || range === undefined}
+                  onPress={(): void => {
+                    const area = range === undefined ? undefined : areaIn(view.sheet, range)
+                    if (area !== undefined) activate({ area, view: filter })
+                  }}
+                />
+                <Press
+                  says={'Remove saved ' + filter.name}
+                  look="plain"
+                  off={disabled || stale}
+                  onPress={() => {
+                    ask({ ...current, step: 'remove', name: filter.name })
+                  }}
+                />
+              </div>
+            )
+          })}
+          <div className="ao-pair">
+            <Press
+              says="Undo account change"
+              off={disabled || stale || !screen.canUndo}
+              onPress={() => {
+                ask({ ...current, step: 'undo' })
+              }}
+            />
+            <Press
+              says="Redo account change"
+              off={disabled || stale || !screen.canRedo}
+              onPress={() => {
+                ask({ ...current, step: 'redo' })
+              }}
+            />
+          </div>
+        </>
+      )}
+    </div>
+  )
+}

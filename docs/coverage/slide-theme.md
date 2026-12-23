@@ -1,0 +1,15 @@
+# SL-05 · Shared slide themes
+
+Edit the shared design used by a particular slide or every slide master. A slide address identifies its shared design, so other slides that use it change together. The all option includes masters with no slides in use. It does not target themes used only by handouts or notes. Read the current theme before applying colors and fonts. Show the affected slides and preview the selected colors and typefaces before submitting a single change.
+
+The command accepts partial maps of the twelve standard colors, heading and body Latin typefaces and the corresponding East Asian and complex script faces. A blank optional script face restores font fallback. An empty edit, invalid color, blank Latin font, missing slide, non-slide address or unsupported source must leave the whole presentation unchanged. Preserve unedited colors, fonts, script exceptions, inherited references and explicit overrides. The read reply must contain no package paths, XML, metadata names or unrelated content. Limit raw typeface information to editors.
+
+Use a reopened presentation with a custom design and explicit overrides. Compare physical theme slots, inherited backgrounds, explicit values and restoration after undo and redo. Include a second master to distinguish scope. Exercise discovery, retry, authorization, restart and overlapping and independent changes through the installed SDK, HTTP and MCP. Continue native PowerPoint and performance qualification separately.
+
+## Verification
+
+The imported two-slide case at [b455cab0](evidence/sl-05-b455cab0-red.json) read the original theme color and received an invalid refusal for the missing command. Changes at `61761620` and `e60b2d4e` added the shared design operation, role-aware inspection and a preview based on a private slide copy. A first browser run at `29008f2c` timed out locating the preview picker after verifying the new color. The rerun used the accessible combobox name.
+
+At `f064cbc8`, 153 tests passed across 14 files with 4,708 assertions. The browser sampled the original color, applied color and unaffected slide pixels before saving, checked that the file had not changed, then verified apply, undo, redo and reload. An independent imported theme fixture retained the explicit font and supplemental Japanese face. Copying a layout from another presentation exercised a second master, applying one design, editing both and leaving the notes design intact. Related role, registry, batch rollback, slide targeting and background tests passed.
+
+The [integration record](evidence/sl-05-f064cbc8-integration.json) covers 72 [observations](evidence/sl-05-f064cbc8-observations.json) from the installed typed client, HTTP and MCP. A further [78 background observations](evidence/sl-03-f064cbc8-integration.json) used the revised reader. Both the roadmap feature and the [registered command](commands/CMD-DECK-SET-THEME.json) remain partial until their other gates pass. No native PowerPoint or timed qualification was attempted. The preview uses available fonts, so installation-specific substitutions remain a native comparison concern.

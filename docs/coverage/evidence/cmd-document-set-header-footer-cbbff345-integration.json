@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-SET-HEADER-FOOTER",
+  "kind": "integration",
+  "build": "cbbff34561440a488c0050b4ff040f5fb60680c7",
+  "run": "Bun 1.5.0 watermark clients, one worker",
+  "fixture": "Two Word sections and a synthetic uploaded stamp",
+  "scope": "Discover and apply the mark, retry, refuse a stale revision and invalid opacity, undo, redo, deny viewer and outsider access, upload a PNG, replace and inspect the mark.",
+  "client": "Installed offline SDK, HTTP and MCP",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "39 matched",
+  "actual": "39 matched",
+  "path": "docs/coverage/evidence/cmd-document-set-header-footer-cbbff345-observations.json",
+  "digest": "4ca78916d164a4db7af2786b215b05d67d1d7d7b8fe36f063be783c82f052d34"
+}

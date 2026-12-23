@@ -1,0 +1,11 @@
+{
+  "id": "SH-75",
+  "kind": "red",
+  "build": "f020ae32da501cb03a56687900cf17a4a64bb6b7",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/xls-write-red.xml ./packages/checks/src/engines/legacy-write.test.ts",
+  "fixture": "packages/checks/src/engines/legacy-write.test.ts",
+  "expected": "Expected path: \"exportXls\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path)\n\nExpected path: \"exportXls\"\n\nUnable to find property\n\n      at send (packages/checks/src/engines/legacy-write.test.ts:31:16)\n      at packages/checks/src/engines/legacy-write.test.ts:124:26",
+  "file": "packages/checks/src/engines/legacy-write.test.ts",
+  "title": "F02 preserves long Unicode text across multiple XLS continuation records through the final cell [cap:SH-75]"
+}

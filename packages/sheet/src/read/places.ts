@@ -135,7 +135,7 @@ export function sheetAt(book: WorkbookReader, place: string | undefined): SheetI
         ? spot.sheet.id
         : refuse(
             'invalid',
-            `A csv file holds one whole sheet. Name only the sheet, such as ${quotedSheet(spot.sheet.name)}`,
+            `A delimited file holds one whole sheet. Name only the sheet, such as ${quotedSheet(spot.sheet.name)}`,
           )
   return first === undefined ? notThere(book, 'the first sheet') : first.id
 }

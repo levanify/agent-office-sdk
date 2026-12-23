@@ -1,0 +1,14 @@
+{
+  "id": "PD-03",
+  "kind": "integration",
+  "build": "a392d0f2c9c7c6d4fe4462861878b44a8aacb083",
+  "run": "Bun 1.5.0 isolated clients a392d0f2c9c7",
+  "fixture": "Two-page PDF with a rotated crop, a blue vector rectangle and an embedded RGB scan",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF-only Office service with isolated PostgreSQL",
+  "scope": "Discover and start a private PDF navigation session, anchor a zoom, race repeated changes, go back and forward and close. Refuse access to another user, session or organization. Verify expiration and restart behavior independently of file history.",
+  "expected": "60 matched",
+  "actual": "60 matched",
+  "path": "docs/coverage/evidence/pd-03-a392d0f2-observations.json",
+  "digest": "99376fc3728b650ce25f863f151684ee35d6b3581b8a1fbad4ac56b1dc441ef8"
+}

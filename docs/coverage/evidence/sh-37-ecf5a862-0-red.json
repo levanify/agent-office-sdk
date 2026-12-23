@@ -1,0 +1,11 @@
+{
+  "id": "SH-37",
+  "kind": "red",
+  "build": "ecf5a8624c5648fd9502ca217938bb021422ad69",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/name-scope-red.xml ./packages/sheet/src/editor/name-scope.test.ts",
+  "fixture": "packages/sheet/src/editor/name-scope.test.ts",
+  "expected": "Received: \"Basis\"",
+  "actual": "AssertionError: expect(received).toBeUndefined()\n\nReceived: \"Basis\"\n\n      at packages/sheet/src/editor/name-scope.test.ts:18:40",
+  "file": "packages/sheet/src/editor/name-scope.test.ts",
+  "title": "S10 shows only names that resolve back to the selected address in the active sheet [cap:SH-37]"
+}

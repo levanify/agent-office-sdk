@@ -1,10 +1,21 @@
+import type { FontBook } from '@office/draw'
+import { DiagramControls } from './diagrams.tsx'
+import { RecordControls, type RecordView } from './record-controls.tsx'
+import { FrameFace } from './frame-face.tsx'
+import { AddMedia, SelectedMedia, type Brush } from './media-controls.tsx'
+import { ConnectorLayer, ConnectorControls } from './connectors.tsx'
+import { MindMaps } from './mind-map.tsx'
+import { InkPad } from './ink-pad.tsx'
 import { useState, type ReactNode, type PointerEvent } from 'react'
 import { atLeast, isRefusal, type FileHost, type FileView, type Refusal } from '@office/core'
-import { IconPress, Press, pointIn, scrolledTo, useRead, watchSize } from '@office/draw/editor'
+import { IconPress, Press, pointIn, scrolledTo, useRead, usePart, watchSize } from '@office/draw/editor'
 import { scene, type BoardReader } from '../model/frame.ts'
 import { spatialIndex, type SpatialIndex } from '../model/spatial-index.ts'
 import { viewport, type Viewport } from '../model/viewport.ts'
-import { FrameProperties, type Command, type Controls, type WorldFrame } from './frame-properties.tsx'
+import { LayerControls } from './layer-controls.tsx'
+import { LayoutControls } from './layout-controls.tsx'
+import { LaneControls } from './lane-controls.tsx'
+import { FrameProperties, middle, newFrame, type Controls, type WorldFrame } from './frame-properties.tsx'
 
 type Host = FileHost<BoardReader>
 interface Position {
@@ -17,8 +28,16 @@ interface Drag extends Position {
   readonly start: Viewport
   readonly revision: number
 }
-interface Canvas {
+interface Editor {
+  readonly records?: RecordView
+  readonly fonts: FontBook
   readonly host: Host
+  readonly sessions?: (center: Position, revision: number, active: string | undefined) => ReactNode
+  readonly template?: (tags: readonly string[] | undefined) => ReactNode
+  readonly download?: (roots: readonly WorldFrame[], current: string | undefined, revision: number) => ReactNode
+}
+interface Canvas extends Editor {
+  readonly tags: readonly string[] | undefined
   readonly view: FileView<BoardReader>
   readonly frames: readonly WorldFrame[]
   readonly byId: ReadonlyMap<string, WorldFrame>
@@ -26,8 +45,21 @@ interface Canvas {
   readonly index: SpatialIndex
 }
 
-export function BoardEditor({ host }: { readonly host: Host }): ReactNode {
-  const { view, frames } = useRead(host, (view) => ({ view, frames: scene(view.reader) }))
+function paintBoxes(frames: ReturnType<typeof scene>) {
+  return frames.flatMap(({ id, paint }) =>
+    paint === null
+      ? []
+      : [{ id, x: paint.left, y: paint.top, width: paint.right - paint.left, height: paint.bottom - paint.top }],
+  )
+}
+
+export function BoardEditor(props: Editor): ReactNode {
+  const { host } = props
+  const { view, frames, tags } = useRead(host, (view) => ({
+    view,
+    frames: scene(view.reader),
+    tags: view.reader.template?.tags,
+  }))
   const byId = new Map<string, WorldFrame>(),
     blocked = new Set<string>()
   for (const frame of frames) {
@@ -35,18 +67,13 @@ export function BoardEditor({ host }: { readonly host: Host }): ReactNode {
     if (frame.parent !== null && (byId.get(frame.parent)?.locked === true || blocked.has(frame.parent)))
       blocked.add(frame.id)
   }
-  const index = spatialIndex(
-    frames.flatMap(({ id, paint }) =>
-      paint === null
-        ? []
-        : [{ id, x: paint.left, y: paint.top, width: paint.right - paint.left, height: paint.bottom - paint.top }],
-    ),
-  )
+  const index = spatialIndex(paintBoxes(frames))
   if (isRefusal(index)) return <p role="alert">{index.message}</p>
   return (
     <FrameCanvas
       key={view.goTo?.turn ?? 0}
-      host={host}
+      {...props}
+      tags={tags}
       view={view}
       frames={frames}
       byId={byId}
@@ -56,19 +83,21 @@ export function BoardEditor({ host }: { readonly host: Host }): ReactNode {
   )
 }
 
-function middle(frame: WorldFrame | undefined) {
-  return frame === undefined ? { x: 0, y: 0 } : { x: frame.x + frame.width / 2, y: frame.y + frame.height / 2 }
-}
-
-function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): ReactNode {
+function FrameCanvas(props: Canvas): ReactNode {
+  const { host, fonts, view, frames, byId, blocked, index, download, template, tags } = props
   const destination = view.goTo?.place.split('/')[0]
-  const initial = byId.get(destination ?? '') ?? frames[0]
+  const edges = useRead(host, (snapshot) => Array.from(snapshot.reader.edges.values()))
+  const edge = edges.find((e) => e.id === destination)
+  const initial = byId.get(edge?.from.id ?? destination ?? '') ?? frames[0]
+  const faces = usePart({ follow: (_part, notify) => fonts.whenLate(notify) }, 'fonts', () => fonts.arrived)
   const [selected, setSelected] = useState(() => initial?.id),
     [position, setPosition] = useState(() => ({ center: middle(initial), zoom: 1 }))
+  const [brush, ink] = useState<Brush>()
+  const [presenting, setPresenting] = useState(false)
   const [size, setSize] = useState({ width: 1, height: 1 }),
     [issue, setIssue] = useState<string>(),
     [drag, setDrag] = useState<Drag>(),
-    [preview, setPreview] = useState<Position>()
+    [preview, setPreview] = useState<ReturnType<typeof scene>>()
   const [measure] = useState(() => (box: HTMLDivElement | null) => {
     if (box === null) return
     const read = () => {
@@ -83,13 +112,19 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
   if (isRefusal(current)) return <p role="alert">{current.message}</p>
   const { zoom, center } = current.camera,
     active = byId.get(selected ?? '')
-  const can: Controls['can'] = (edit) => atLeast(view.role, 'editor') && host.canDo?.(edit) === true
+  const can: Controls['can'] = (edit) =>
+    tags === undefined && !presenting && atLeast(view.role, 'editor') && host.canDo?.(edit) === true
   const send: Controls['send'] = (edits, message, since) => {
     if (!edits.every(({ edit }) => can(edit))) return false
+    if (since !== undefined && since !== host.view().revision) {
+      setIssue('The Board changed. Check the current layout and try again.')
+      return false
+    }
     const failure = host.edit(edits, message, since)
     setIssue(failure?.refusal.message)
     return failure === undefined
   }
+  const styling = { frames, blocked, actor: view.me?.id, revision: view.revision, can, send }
   const select = (item: WorldFrame, recenter: boolean) => {
     setSelected(item.id)
     setIssue(undefined)
@@ -107,18 +142,7 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
   const scale = (factor: number, anchor: Position = { x: size.width / 2, y: size.height / 2 }) =>
     navigate(current.zoomAt({ ...anchor, space: 'pixel' }, Math.max(1 / 64, Math.min(64, zoom * factor))))
   const add = (): void => {
-    const width = 240,
-      height = 140
-    const input = {
-      edit: 'addFrame',
-      x: center.x - width / 2,
-      y: center.y - height / 2,
-      width,
-      height,
-      label: 'Frame ' + String(frames.length + 1),
-      clip: true,
-    } satisfies Command
-    if (send([input], 'Add frame')) {
+    if (send([newFrame(center, frames.length)], 'Add frame')) {
       const created = Array.from(host.view().reader.frames.values()).at(-1)
       if (created !== undefined) select(created, false)
     }
@@ -143,28 +167,36 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
     setDrag(undefined)
     setPreview(undefined)
   }
-  const move = (event: PointerEvent, done: boolean) => {
+  const move = (event: PointerEvent, done: boolean): void => {
     if (!drag || event.pointerId !== drag.pointer) return
     const x = event.clientX - drag.x,
       y = event.clientY - drag.y
     if (done) cancel()
     const item = drag.frame
     if (item === undefined) navigate(drag.start.pan({ space: 'pixel', x, y }))
-    else if (!done) setPreview({ x, y })
-    else if (x !== 0 || y !== 0)
-      send(
-        [
-          {
-            edit: 'moveFrame',
-            id: item.id,
-            x: item.x + x / drag.start.camera.zoom,
-            y: item.y + y / drag.start.camera.zoom,
-          },
-        ],
-        'Move frame',
-        drag.revision,
-      )
+    else {
+      const target = { id: item.id, x: item.x + x / drag.start.camera.zoom, y: item.y + y / drag.start.camera.zoom }
+      if (!done) setPreview(scene(host.view().reader, target))
+      else if (x !== 0 || y !== 0) send([{ edit: 'moveFrame', ...target }], 'Move frame', drag.revision)
+    }
   }
+  const omitted = new Set<string>()
+  if (presenting)
+    for (const frame of frames) {
+      if (frame.hidden || (frame.parent !== null && omitted.has(frame.parent))) omitted.add(frame.id)
+    }
+  const moving = drag?.revision === view.revision ? preview : undefined
+  const displayed = moving === undefined ? byId : new Map(moving.map((frame) => [frame.id, frame]))
+  const visible =
+    moving === undefined
+      ? index.visible(current)
+      : paintBoxes(moving).filter(
+          ({ x, y, width, height }) =>
+            x <= current.region.right &&
+            x + width >= current.region.left &&
+            y <= current.region.bottom &&
+            y + height >= current.region.top,
+        )
   return (
     <div className="ao-board">
       <div className="ao-board-tools" role="group" aria-label="Board controls">
@@ -178,14 +210,42 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
           }}
         >
           {active === undefined ? <option value="">Choose a frame</option> : null}
-          {frames.map((frame) => (
-            <option key={frame.id} value={frame.id}>
-              {frame.label === '' ? frame.id : frame.label}
-            </option>
-          ))}
+          {frames
+            .filter((frame) => !omitted.has(frame.id))
+            .map((frame) => (
+              <option key={frame.id} value={frame.id}>
+                {frame.label === '' ? frame.id : frame.label}
+              </option>
+            ))}
         </select>
+        {presenting
+          ? null
+          : download?.(
+              frames.filter((frame) => frame.parent === null && !frame.hidden),
+              active?.id,
+              view.revision,
+            )}
+        {presenting ? null : template?.(tags)}
+        {!presenting && can('addFrame') ? props.sessions?.(center, view.revision, active?.id) : null}
+        <AddMedia
+          host={host}
+          revision={view.revision}
+          center={center}
+          issue={setIssue}
+          brush={brush}
+          ink={ink}
+          can={can}
+          send={send}
+        />
+        <DiagramControls {...styling} center={center} />
         {can('addFrame') ? <Press icon="plus" says="Add frame" look="main" onPress={add} /> : null}
-        {atLeast(view.role, 'editor') ? (
+        {presenting || frames.some((frame) => frame.hidden) ? (
+          <Press
+            says={presenting ? 'Exit preview' : 'Presentation preview'}
+            onPress={() => setPresenting(!presenting)}
+          />
+        ) : null}
+        {!presenting && atLeast(view.role, 'editor') ? (
           <>
             <IconPress
               icon="undo"
@@ -217,6 +277,20 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
         />
         <IconPress says="Zoom in" icon="plus" onPress={() => scale(1.25)} />
       </div>
+      {active !== undefined &&
+      !active.locked &&
+      !blocked.has(active.id) &&
+      (can('styleFrame') || can('arrangeFrames') || can('addBranch') || can('moveBranch')) ? (
+        <LayoutControls key={active.id} frame={active} {...styling} />
+      ) : null}
+      {active !== undefined &&
+      !presenting &&
+      !active.locked &&
+      !blocked.has(active.id) &&
+      (can('stackFrame') || can('hideFrame')) ? (
+        <LayerControls key={active.id} frame={active} frames={frames} can={can} send={send} revision={view.revision} />
+      ) : null}
+      {presenting ? null : <RecordControls active={active} view={props.records} {...styling} />}
       {issue === undefined ? null : (
         <p className="ao-wrong" role="alert">
           {issue}
@@ -230,51 +304,91 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
         onWheel={(event) => {
           if (!drag) scale(event.deltaY < 0 ? 1.125 : 1 / 1.125, pointIn(event.currentTarget, event))
         }}
+        onPointerDownCapture={(event) => {
+          if (event.isPrimary && event.button === 0) event.currentTarget.setPointerCapture(event.pointerId)
+        }}
         onPointerDown={(event) => begin(event)}
         onPointerMove={(event) => move(event, false)}
         onPointerUp={(event) => move(event, true)}
-        onPointerCancel={cancel}
-        onPointerLeave={cancel}
+        onPointerCancel={(event) => {
+          if (event.pointerId === drag?.pointer) cancel()
+        }}
+        onLostPointerCapture={(event) => {
+          if (event.pointerId === drag?.pointer) cancel()
+        }}
       >
         {frames.length === 0 ? (
           <p className="ao-board-empty">
             {can('addFrame') ? 'Add a frame to start your board.' : 'This board has no frames.'}
           </p>
         ) : null}
-        {index.visible(current).map(({ id, x, y, width, height }) => {
-          const item = byId.get(id),
+        {visible.map(({ id, x, y, width, height }) => {
+          if (omitted.has(id)) return null
+          const item = displayed.get(id),
             at = current.project({ space: 'world', x, y })
           if (item === undefined || isRefusal(at)) return null
-          const shift = drag?.frame?.id === id ? preview : undefined
           return (
-            <button
+            <FrameFace
               key={id}
-              type="button"
-              aria-label={item.label === '' ? id : item.label}
-              aria-pressed={id === active?.id}
-              className="ao-board-frame"
-              style={{
-                left: at.x + (shift?.x ?? 0),
-                top: at.y + (shift?.y ?? 0),
-                width: width * zoom,
-                height: height * zoom,
-              }}
-              onPointerDown={(event) => begin(event, item)}
-              onClick={(event) => {
-                if (event.detail === 0) select(item, false)
-              }}
-            >
-              <span>{item.label === '' ? id : item.label}</span>
-            </button>
+              item={item}
+              x={x}
+              y={y}
+              left={at.x}
+              top={at.y}
+              width={width}
+              height={height}
+              zoom={zoom}
+              selected={id === active?.id}
+              fonts={fonts}
+              faces={faces}
+              begin={begin}
+              select={select}
+            />
           )
         })}
+        <MindMaps frames={moving ?? frames} omitted={omitted} viewport={current} />
+        <ConnectorLayer frames={moving ?? frames} edges={edges} omitted={omitted} viewport={current} />
+        {brush !== undefined && can('drawStroke') ? (
+          <InkPad
+            brush={brush}
+            revision={view.revision}
+            viewport={current}
+            send={send}
+            finish={(message) => {
+              ink(undefined)
+              if (message !== undefined) setIssue(message)
+            }}
+          />
+        ) : null}
       </div>
-      {active === undefined ? null : (
+      <ConnectorControls
+        initial={edge?.id}
+        frames={frames}
+        edges={edges}
+        blocked={blocked}
+        can={can}
+        send={send}
+        revision={view.revision}
+      />
+      {active !== undefined && !active.locked && !blocked.has(active.id) && active.artwork !== undefined ? (
+        <SelectedMedia
+          key={active.id + '/' + view.revision}
+          item={active}
+          revision={view.revision}
+          send={send}
+          can={can}
+        />
+      ) : null}
+      {active !== undefined && !active.locked && !blocked.has(active.id) && can('resizeLane') ? (
+        <LaneControls key={active.id} frame={active} frames={frames} revision={view.revision} send={send} />
+      ) : null}
+      {active === undefined || presenting ? null : (
         <FrameProperties
           key={JSON.stringify([active.id, active.label, active.x, active.y, active.locked, blocked.has(active.id)])}
           frame={active}
           frames={frames}
-          blocked={blocked.has(active.id)}
+          blocked={blocked}
+          actor={view.me?.id}
           can={can}
           send={send}
         />

@@ -1,0 +1,11 @@
+{
+  "id": "SH-03",
+  "kind": "red",
+  "build": "9df93814c025be542861151171ed00a445379a8d",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Turn a 24-point label 90 degrees, fit its column and compare the exported width to the loaded face height.",
+  "expected": "Expected: 46",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 46\nReceived: NaN\n",
+  "file": "packages/checks/src/engines/worksheet-sizing.test.ts",
+  "title": "S08 fits vertical labels to the face height and stacked labels to the widest glyph [cap:SH-03]"
+}

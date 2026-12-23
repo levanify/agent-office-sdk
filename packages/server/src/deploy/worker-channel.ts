@@ -6,12 +6,14 @@ import type { TaskName } from '../artifacts/workbench.ts'
 
 const tasks: Readonly<Record<TaskName, true>> = {
   begin: true,
+  pdfFiles: true,
   save: true,
   send: true,
   read: true,
   compare: true,
   links: true,
   cites: true,
+  cellHistory: true,
   whoWrote: true,
   entries: true,
   marks: true,
@@ -30,6 +32,9 @@ export const request = z.strictObject({
   takes: z.looseObject({}),
   boardFrames: z.literal(true).optional(),
   contactTables: z.literal(true).optional(),
+  scalarFields: z.literal(true).optional(),
+  pdfPages: z.literal(true).optional(),
+  recordOutlines: z.literal(true).optional(),
 })
 const reports = z.array(z.string())
 export const response = z.discriminatedUnion('kind', [

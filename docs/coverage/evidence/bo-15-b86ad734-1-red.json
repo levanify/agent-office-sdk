@@ -1,0 +1,11 @@
+{
+  "id": "BO-15",
+  "kind": "red",
+  "build": "b86ad734a0146047ee9dda48d20b972700e8f77a",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T15:04:16.379Z",
+  "fixture": "packages/checks/src/served/board-diagrams.test.ts",
+  "file": "packages/checks/src/served/board-diagrams.test.ts",
+  "title": "A02 T13 loads a flow on a host which announced only flow import and keeps other commands unavailable [cap:BO-15] [cap:CMD-BOARD-IMPORT-FLOW]",
+  "expected": "Expected path: not \"refusal\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refusal\"\n\nReceived value: Refused {\n  refused: \"invalid\",\n  message: \"A board has no edit called importFlow\",\n  tryAgainIn: undefined,\n  old: [],\n}\n\n      at packages/checks/src/served/board-diagrams.test.ts:65:53\n"
+}

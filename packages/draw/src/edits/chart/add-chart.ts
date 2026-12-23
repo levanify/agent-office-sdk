@@ -15,7 +15,7 @@ export const addChart = defineEdit<HasCharts<string>, WritesCharts<string>>()({
   ...asNewChart,
   name: 'addChart',
   refuses: chartReasons,
-  says: 'Create an editable chart from cells or values. Use snapshotBins for frequencies or Pareto.',
+  says: 'Chart cells or values. Use snapshotBins for frequencies or Pareto.',
   input: ChartInput,
   resolve: (file, { on, position, ...made }, context) =>
     addedChart(file, file.charts.seat({ on, name: made.name, ...position }, context), made, context),

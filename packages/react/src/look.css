@@ -4,6 +4,8 @@
 @import "@office/deck/editor.css";
 @import "@office/doc/editor.css";
 @import "@office/board/editor.css";
+@import "@office/table/editor.css";
+@import "@office/pdf/editor.css";
 .ao-office { position: relative; display: block; width: 100%; height: 100%; min-height: 0; container-type: inline-size; background: var(--desk); }
 .ao-kept { height: 100%; }
 .ao-shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); height: 100%; min-height: 0; position: relative; }
@@ -163,6 +165,9 @@ button.ao-title:hover { background: var(--hover); }
 .ao-side-by-side[data-sides="four"] > .ao-heads, .ao-side-by-side[data-sides="four"] li { grid-template-columns: minmax(110px, 1fr) repeat(4, minmax(100px, 2fr)); min-width: 600px; }
 .ao-heads { color: var(--ink-3); font-size: 12px; } .ao-side-by-side li > div { margin: 0; } .ao-side-by-side > .ao-press { margin: 8px 14px; }
 .ao-before { background: var(--bad-soft); } .ao-after { background: var(--good-soft); }
+.ao-saved-values { border-collapse: collapse; width: 100%; }
+.ao-saved-values caption { padding-bottom: 8px; text-align: left; font-weight: 500; overflow-wrap: anywhere; }
+.ao-saved-values td { padding: 6px 8px; border: 1px solid var(--line); vertical-align: top; min-width: 64px; overflow-wrap: anywhere; }
 .ao-value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-variant-numeric: tabular-nums; }
 .ao-value b { font-weight: 500; } .ao-value code { color: var(--ink-3); font: var(--mono); overflow-wrap: anywhere; } .ao-value small { color: var(--warn); }
 .ao-which { flex-direction: row; align-items: center; justify-content: space-between; padding: 6px 14px 6px 6px; color: var(--ink-3); }

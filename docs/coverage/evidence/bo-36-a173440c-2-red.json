@@ -1,0 +1,11 @@
+{
+  "id": "BO-36",
+  "kind": "red",
+  "build": "a173440cdea2bd15ae3c32cf87c9d37b83464a99",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T17:39:44.132Z",
+  "fixture": "packages/checks/src/server/board-breakout-guard.test.ts",
+  "file": "packages/checks/src/server/board-breakout-guard.test.ts",
+  "title": "P03 T06 keeps room assignments separate from access and checks deleted rooms, removed members and disconnected agents on retries [cap:BO-36]",
+  "expected": "\"refused\": \"not_allowed\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"refused\": \"not_allowed\",\n+ Refused {\n+   \"message\": \"command: Invalid input\",\n+   \"old\": [],\n+   \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 2\n+ Received  + 5\n\n      at packages/checks/src/server/board-breakout-guard.test.ts:52:91\n"
+}

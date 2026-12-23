@@ -1,0 +1,11 @@
+{
+  "id": "BO-50",
+  "kind": "red",
+  "build": "0de8ab0496aadb939a806cd1d80eadb3a6a3b81c",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T18:21:32.285Z",
+  "fixture": "packages/checks/src/server/board-import-pages-guard.test.ts",
+  "file": "packages/checks/src/server/board-import-pages-guard.test.ts",
+  "title": "T13 A02 offers board.importPages only with installed layout commands and keeps plain uploads unsupported [cap:BO-50]",
+  "expected": "Expected to contain: \"board.importPages\"",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"board.importPages\"\nReceived: \"{\\\"id\\\":\\\"a_tALowArP3YXG7Xpxg7S4fP\\\",\\\"type\\\":\\\"board\\\",\\\"what\\\":\\\"outline\\\",\\\"title\\\":\\\"Team\\\",\\\"revision\\\":0,\\\"notes\\\":[\\\"Publish a private template with create, type board, from this file ID and boardTemplate containing tags. Download selected visible roots as PowerPoint using format office and place board.pptx:1:b_1,b_2. Substitute scale in slide points per world unit and the ordered root IDs. Viewers can fetch a private Board region. Use a world center, width and height in pixels and zoom in pixels per world unit. Add the file ID to {\\\\\\\"what\\\\\\\":\\\\\\\"object\\\\\\\",\\\\\\\"place\\\\\\\":\\\\\\\"board.viewport:{\\\\\\\\\\\\\\\"center\\\\\\\\\\\\\\\":{\\\\\\\\\\\\\\\"x\\\\\\\\\\\\\\\":0,\\\\\\\\\\\\\\\"y\\\\\\\\\\\\\\\":0},\\\\\\\\\\\\\\\"zoom\\\\\\\\\\\\\\\":1,\\\\\\\\\\\\\\\"width\\\\\\\\\\\\\\\":800,\\\\\\\\\\\\\\\"height\\\\\\\\\\\\\\\":600}\\\\\\\"}\\\",\\\"Use session with board.brainstorm, step start, this revision and scope board. Keep notes private with step set. Use edit with boardReveal only when ready to share with everyone who can read the Board.\\\",\\\"Use session with board.breakout, step inspect to find rooms or start to assign frames to existing editors. Join with the room ID, session, sequence and revision. Rename one assigned frame via edit with boardRoom and exactRevision true. Leave to return to this Board.\\\"],\\\"outline\\\":[],\\\"request\\\":\\\"q_YyuxKqG29OFrG2iXBu2Kzi\\\",\\\"seen\\\":\\\"q_YyuxKqG29OFrG2iXBu2Kzi.1\\\",\\\"generation\\\":\\\"g1\\\"}\"\n\n      at packages/checks/src/server/board-import-pages-guard.test.ts:54:72\n"
+}

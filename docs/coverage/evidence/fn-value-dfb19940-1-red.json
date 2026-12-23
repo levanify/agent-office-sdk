@@ -1,0 +1,11 @@
+{
+  "id": "FN-VALUE",
+  "kind": "red",
+  "build": "dfb19940991e6db79b2c19067e06d8dd6313e494",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/regional-input-red.xml ./packages/checks/src/engines/regional-input.test.ts",
+  "fixture": "packages/checks/src/engines/regional-input.test.ts",
+  "expected": "-     \"-\u00a31,234.50\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    [\n+     \"\u00a31,234.50\",\n      \"#VALUE!\",\n-     \"-\u00a31,234.50\",\n+     1234.5,\n      \"#VALUE!\",\n-     -1234.5,\n      \"#VALUE!\",\n      \"#VALUE!\",\n      1234.5,\n      \"#VALUE!\",\n    ],\n  ]\n\n- Expected  - 2\n+ Received  + 2\n\n      at packages/checks/src/engines/regional-input.test.ts:79:24",
+  "file": "packages/checks/src/engines/regional-input.test.ts",
+  "title": "N05 overrides the imported currency for both text conversions through undo, redo and XLS conversion [cap:FN-DOLLAR] [cap:FN-VALUE] [cap:SH-74] [cap:SH-75] [cap:CMD-SPREADSHEET-SET-CALCULATION]"
+}

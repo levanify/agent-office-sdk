@@ -1,0 +1,11 @@
+{
+  "id": "DO-44",
+  "kind": "red",
+  "build": "7f952cd6640c6f0d6325104132565b4c9eee3911",
+  "run": "Bun 1.5.0 isolated JUnit do44-runs-red",
+  "fixture": "Reject a non-Word script name on a superscript note marker",
+  "expected": "Expected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/core/src/define/footnote-runs.test.ts:12:66",
+  "file": "packages/core/src/define/footnote-runs.test.ts",
+  "title": "T13 checks the optional script, strike and highlight of Word runs beside a footnote mark [cap:DO-44]"
+}

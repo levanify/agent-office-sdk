@@ -1,0 +1,11 @@
+{
+  "id": "SH-01",
+  "kind": "red",
+  "build": "06b74bdf40739d9f46aa2b0f3bafeb164d176413",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Copy an imported sheet after adding a report with a linked chart and a second report following its filters.",
+  "expected": "Expected to contain: \"chart Plan!Trend\"",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"chart Plan!Trend\"\nReceived: \"Pivot · current · Deals · chart Sheet1!Trend · sum of Sales by Region and Quarter\"\n",
+  "file": "packages/checks/src/engines/copied-pivots.test.ts",
+  "title": "S09 copies a local report, filter link and chart without retaining control of the originals [cap:SH-01]"
+}

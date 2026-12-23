@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-RESIZE-LANE",
+  "kind": "integration",
+  "build": "66bccdde403adf2ad6eed07557403cad4afa131b",
+  "run": "Bun 1.5.0 focused tests c61e0eaff2e0cf7c",
+  "fixture": "Adjacent vertical lanes, a child card and an independent worker restart under explicit host announcements",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Discovery, denied viewer and foreign tenant, minimum and containment refusals, stale resize, retry, local position and undo after restart.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/cmd-board-resize-lane-66bccdde-observations.json",
+  "digest": "b53b49598c81bb591d62e1a25a7a6f66422c61a08781f1e88989a70fd455eaba"
+}

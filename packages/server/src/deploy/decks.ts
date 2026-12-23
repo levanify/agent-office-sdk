@@ -42,7 +42,7 @@ export const decks = (fonts: FontBook): Served<'deck'> =>
     readOffice,
     writeOffice: (file, ask) =>
       writeOffice(file, { ...ask, copy: ask.copy === 'refresh' ? 'full' : ask.copy, fits: textFits(file, fonts) }),
-    read,
+    read: (file, ask) => read(file, ask, fonts),
     searchEntries,
     pages: (file, place, _title, slides) => pages(file, place, fonts, slides),
     seen: (file, place) => seenSlide(file, place, new ParagraphCache(fonts)),

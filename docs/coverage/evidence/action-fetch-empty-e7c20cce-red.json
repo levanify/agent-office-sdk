@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-FETCH",
+  "kind": "red",
+  "build": "e7c20ccefc7c53cb4d75e7db23e8f4e11a421d9a",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Sheet1 contains discussions on A1 and on an otherwise blank J50, plus a separate second sheet thread",
+  "expected": "-   \"Future\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    \"Data\",\n-   \"Future\",\n  ]\n\n- Expected  - 1\n+ Received  + 0\n",
+  "file": "packages/checks/src/server/discussion-scope.test.ts",
+  "title": "P05 S26 finds discussions on otherwise blank cells when reading an entire sheet [cap:SH-64] [cap:ACTION-FETCH]"
+}

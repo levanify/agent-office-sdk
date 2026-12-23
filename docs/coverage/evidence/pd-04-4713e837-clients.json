@@ -1,0 +1,14 @@
+{
+  "id": "PD-04",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF-only Office service with local painter and isolated PostgreSQL",
+  "fixture": "Handmade PDF with adjacent text runs, repeated letters, a rotated crop, double-sized physical units, cropped-out text and a second page",
+  "scope": "Discover search and compare coordinates, continuation, case, selected pages, hidden text, viewer authorization, other-tenant refusal, retry and reopening after restart.",
+  "build": "4713e8376c61c80280b57d75edf96dcae7dcf0e1",
+  "run": "Bun 1.5.0 isolated PDF comparisons 3382bc48bc16c003",
+  "expected": "51 matched",
+  "actual": "51 matched",
+  "path": "docs/coverage/evidence/pd-04-4713e837-observations.json",
+  "digest": "b887ee9c6bf0275cea6aa6042ed97e58b10dfd7a721f971db9841558d6bd36c6"
+}

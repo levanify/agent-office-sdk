@@ -1,4 +1,11 @@
+import { boardAt } from '../define/board-at.ts'
+import { traceSources } from '../define/trace-sources.ts'
+import { cellFind, filterView, duplicateKeys, splitFields } from '../define/sheet-requests.ts'
+import { registeredFunction } from '../define/registered-function.ts'
+import { namedFunction } from '../define/named-function.ts'
 import { z } from 'zod'
+import { recordObjectFields, recordProjections } from '../define/record-projections.ts'
+import { recordReads } from '../define/record-grid.ts'
 import { presentation, presentationStates, showFields } from '../define/presentation.ts'
 import { forms, giving, reads, taking, word } from '../define/action.ts'
 import { viewOfPart } from '../define/view-of-part.ts'
@@ -6,20 +13,16 @@ import {
   answer,
   basis,
   cell,
+  contentCell,
   inspectedObjects,
   contentEntries,
   decision,
-  cellFind,
-  filterView,
-  duplicateKeys,
-  splitFields,
   dependents,
   id,
   lately,
   next,
   page,
   staleNumbers,
-  traceState,
   type,
   version,
 } from '../define/fields.ts'
@@ -81,7 +84,7 @@ export const fetch = reads({
       .max(2_000)
       .optional()
       .describe(
-        'Such as Revenue!A1:F20, or an ID from the outline. For edits, the names of the edits you want in full',
+        'Such as Revenue!A1:F20, or an ID from the outline. For a deck object use Slide sections, Slide numbers, Slide designs, Background of Slide 1, Theme of Slide 1, Text fit of Slide 1/Title 1 or Text format of Slide 1/Title 1. Substitute addresses from the outline. For edits, the names of the edits you want in full. For spreadsheet history, name one cell at revision to follow its values and authors after since through sorts and moves. Keep following next even on empty pages',
       ),
     places: z
       .array(z.string().max(2_000))
@@ -89,6 +92,12 @@ export const fetch = reads({
       .max(8)
       .optional()
       .describe('For picture: several slides, pages or ranges at once, instead of "place"'),
+    ...recordReads,
+    boardAt: boardAt
+      .optional()
+      .describe(
+        'Board id, bound frame ID and current Board revision. Supply the Records ID, table ID as place and a matching object grid. Repeat for each page.',
+      ),
     filterView: filterView
       .optional()
       .describe(
@@ -135,12 +144,15 @@ export const fetch = reads({
           title: z.string(),
           id: z.string().optional(),
           depth: z.int().min(1).max(9).optional(),
+          namedFunction,
+          registeredFunction,
           parent: id.optional(),
         }),
       )
       .optional(),
-    cells: z.array(z.array(cell)).optional(),
+    cells: z.array(z.array(contentCell)).optional(),
     objects: inspectedObjects,
+    ...recordProjections,
     range: z.string().optional(),
     text: contentEntries,
     picture: z.string().optional().describe('A PNG as base64'),
@@ -184,6 +196,9 @@ export const fetch = reads({
         giving({
           id,
           revision: z.int(),
+          cellChange: giving({ place: z.string(), before: cell.optional(), after: cell })
+            .optional()
+            .describe('Historical cell address, previous and resulting values for this change'),
           by: z.string(),
           at: z.string(),
           says: z.string().optional(),
@@ -215,27 +230,7 @@ export const fetch = reads({
       .optional()
       .describe('Only a complete trace can rule out missing sources. Follow next even when sources is empty'),
     stopped: word(['page_limit', 'work_limit']).optional().describe('Why this trace needs another page'),
-    sources: z
-      .array(
-        giving({
-          place: z.string(),
-          id: id.optional(),
-          link: z.string().optional().describe('The ID of the link, for a linked number'),
-          from: z.string(),
-          state: word(traceState)
-            .optional()
-            .describe(
-              'cited: a source is named. no_source: typed, and nothing says where it is from. calculated: from what stands below it, one step deeper. The others are about a linked number, as in notCurrent',
-            ),
-          by: z.string().optional().describe('Who typed it last. With "when", for a number without a source'),
-          when: z.string().optional(),
-          depth: z.int().optional(),
-          value: z.string().optional(),
-          lastKnown: z.string().optional().describe('For gone: what the source said last. Not a number to use'),
-          now: z.string().optional().describe('What the source says now, when that has changed'),
-        }),
-      )
-      .optional(),
+    sources: traceSources,
     notCurrent: z.optional(staleNumbers.notCurrent),
     notCheckable: staleNumbers.notCheckable,
     notes: z.array(z.string()).optional(),
@@ -360,7 +355,7 @@ export const fetch = reads({
       'what',
       {
         outline: ['outline', 'notCurrent?', 'notCheckable?', 'notes?'],
-        object: ['objects', 'notCurrent?', 'notCheckable?', 'notes?'],
+        object: recordObjectFields,
         content: ['cells|text', 'range?', 'notCurrent?', 'notCheckable?', 'notes?'],
         picture: ['picture|pictures', 'notExact?', 'notCurrent?', 'notCheckable?', 'notes?'],
         view: ['mayEdit', 'view?', 'notCurrent?', 'notCheckable?', 'notes?'],

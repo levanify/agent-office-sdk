@@ -11,21 +11,31 @@ import { ChartAt } from '../../changing/chart-words.ts'
 import { asStep } from './put-chart-back.ts'
 
 export const setChartData = defineEdit<HasCharts, WritesCharts>()({
-  ...asStep, name: 'setChartData', refuses: chartReasons, says: 'Replace chart data. Named rows keep their marks. Pareto takes one series',
+  ...asStep,
+  name: 'setChartData',
+  refuses: chartReasons,
+  says: 'Replace data. Keep named row marks. Pareto needs one series.',
   input: z.strictObject({ chart: ChartAt, data: WholeChartSource }),
   resolve: (file, input, context) => {
     const found = chartAt(file, input.chart)
     if (isRefusal(found)) return found
     const gathered = gather(file.charts, context, input.data, found.at)
     if (isRefusal(gathered)) return gathered
-    const original = dataOf(found), pareto = original.spec.pareto
-    const numbers = numbersGiven(original.spec, gathered.data), links = feeding(gathered.links, numbers)
+    const original = dataOf(found),
+      pareto = original.spec.pareto
+    const numbers = numbersGiven(original.spec, gathered.data),
+      links = feeding(gathered.links, numbers)
     const keyed = keyedData(original.spec, { data: gathered.data, numbers }, linksOf(file, found.at), links)
     if (isRefusal(keyed)) return keyed
     const data = pareto === undefined ? keyed : rankedCategories(keyed, pareto)
     if (isRefusal(data)) return data
     const next = withData(original, data, found.house, found.source)
-    return isRefusal(next) ? next : chartStep(found, next, [...oldLinks(file, found.at), ...newLinks(links)], 'all_numbers')
+    return isRefusal(next)
+      ? next
+      : chartStep(found, next, [...oldLinks(file, found.at), ...newLinks(links)], 'all_numbers')
   },
-  example: { chart: 'Slide 1/Chart 1', data: { labels: ['2024', '2025'], series: [{ name: 'Revenue', values: [112, 131] }] } },
+  example: {
+    chart: 'Slide 1/Chart 1',
+    data: { labels: ['2024', '2025'], series: [{ name: 'Revenue', values: [112, 131] }] },
+  },
 })

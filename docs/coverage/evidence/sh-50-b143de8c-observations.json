@@ -1,0 +1,1299 @@
+{
+  "id": "SH-50",
+  "kind": "integration",
+  "build": "b143de8c161ec1273bd9e7eb88f2d5ac14605fa5",
+  "run": "Bun 1.5.0 isolated quarter comparison bfcd07665a6b1a0b",
+  "fixture": "Orders with a filtered-out sale, one typed and one calculated contribution and a separate Totals worksheet.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover grouping and sort",
+      "expected": [
+        "allowed",
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 drills to persistent row identities after regrouping quarters with the installed client [cap:SH-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "create grouped quarters once",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 drills to persistent row identities after regrouping quarters with the installed client [cap:SH-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "largest filtered subtotal first",
+      "expected": [
+        [
+          "Team",
+          "2024 Q1",
+          "2024 Q2",
+          "Grand Total"
+        ],
+        [
+          "Z",
+          null,
+          16,
+          16
+        ],
+        [
+          "A",
+          5,
+          null,
+          5
+        ]
+      ],
+      "actual": [
+        [
+          "Team",
+          "2024 Q1",
+          "2024 Q2",
+          "Grand Total"
+        ],
+        [
+          "Z",
+          null,
+          16,
+          16
+        ],
+        [
+          "A",
+          5,
+          null,
+          5
+        ]
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 drills to persistent row identities after regrouping quarters with the installed client [cap:SH-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "one step per page",
+      "expected": [
+        "Totals!C3",
+        "Sheet1!C3",
+        "Sheet1!C4",
+        "Sheet1!E4"
+      ],
+      "actual": [
+        "Totals!C3",
+        "Sheet1!C3",
+        "Sheet1!C4",
+        "Sheet1!E4"
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 drills to persistent row identities after regrouping quarters with the installed client [cap:SH-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "row identity only on direct contributors",
+      "expected": [
+        false,
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        false,
+        true,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 drills to persistent row identities after regrouping quarters with the installed client [cap:SH-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "two unique rows",
+      "expected": 2,
+      "actual": 2,
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 drills to persistent row identities after regrouping quarters with the installed client [cap:SH-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "resolve whole row identifiers",
+      "expected": [
+        [
+          "Z",
+          45383,
+          7,
+          true,
+          null
+        ],
+        [
+          "Z",
+          45412,
+          9,
+          true,
+          9
+        ]
+      ],
+      "actual": [
+        [
+          "Z",
+          45383,
+          7,
+          true,
+          null
+        ],
+        [
+          "Z",
+          45412,
+          9,
+          true,
+          9
+        ]
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 drills to persistent row identities after regrouping quarters with the installed client [cap:SH-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer sees only included source addresses and no note",
+      "expected": [
+        [
+          "Totals!C3",
+          "Sheet1!C3",
+          "Sheet1!C4",
+          "Sheet1!E4"
+        ],
+        false
+      ],
+      "actual": [
+        [
+          "Totals!C3",
+          "Sheet1!C3",
+          "Sheet1!C4",
+          "Sheet1!E4"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 drills to persistent row identities after regrouping quarters with the installed client [cap:SH-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer cannot reuse the editor cursor",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 drills to persistent row identities after regrouping quarters with the installed client [cap:SH-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "different organization cannot drill",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 drills to persistent row identities after regrouping quarters with the installed client [cap:SH-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "different organization cannot resolve row",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 drills to persistent row identities after regrouping quarters with the installed client [cap:SH-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale continuation",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 drills to persistent row identities after regrouping quarters with the installed client [cap:SH-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale report withholds contributors",
+      "expected": [
+        {
+          "place": "Totals!C3"
+        }
+      ],
+      "actual": [
+        {
+          "place": "Totals!C3"
+        }
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 drills to persistent row identities after regrouping quarters with the installed client [cap:SH-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "refresh changes order",
+      "expected": [
+        [
+          "Team",
+          "2024 Q1",
+          "2024 Q2",
+          "Grand Total"
+        ],
+        [
+          "A",
+          25,
+          null,
+          25
+        ],
+        [
+          "Z",
+          null,
+          16,
+          16
+        ]
+      ],
+      "actual": [
+        [
+          "Team",
+          "2024 Q1",
+          "2024 Q2",
+          "Grand Total"
+        ],
+        [
+          "A",
+          25,
+          null,
+          25
+        ],
+        [
+          "Z",
+          null,
+          16,
+          16
+        ]
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 drills to persistent row identities after regrouping quarters with the installed client [cap:SH-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "follow contributors after insertion",
+      "expected": [
+        "Sheet1!C4",
+        "Sheet1!C5"
+      ],
+      "actual": [
+        "Sheet1!C4",
+        "Sheet1!C5"
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 drills to persistent row identities after regrouping quarters with the installed client [cap:SH-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "same ids after move",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 drills to persistent row identities after regrouping quarters with the installed client [cap:SH-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "prior ids still resolve",
+      "expected": [
+        [
+          "Z",
+          45383,
+          7,
+          true,
+          null
+        ],
+        [
+          "Z",
+          45412,
+          9,
+          true,
+          9
+        ]
+      ],
+      "actual": [
+        [
+          "Z",
+          45383,
+          7,
+          true,
+          null
+        ],
+        [
+          "Z",
+          45412,
+          9,
+          true,
+          9
+        ]
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 drills to persistent row identities after regrouping quarters with the installed client [cap:SH-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo regrouping",
+      "expected": [
+        [
+          "Team",
+          "2024 Q1",
+          "2024 Q2",
+          "Grand Total"
+        ],
+        [
+          "Z",
+          null,
+          16,
+          16
+        ],
+        [
+          "A",
+          5,
+          null,
+          5
+        ]
+      ],
+      "actual": [
+        [
+          "Team",
+          "2024 Q1",
+          "2024 Q2",
+          "Grand Total"
+        ],
+        [
+          "Z",
+          null,
+          16,
+          16
+        ],
+        [
+          "A",
+          5,
+          null,
+          5
+        ]
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 drills to persistent row identities after regrouping quarters with the installed client [cap:SH-50]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo regrouping",
+      "expected": [
+        [
+          "Team",
+          "2024 Q1",
+          "2024 Q2",
+          "Grand Total"
+        ],
+        [
+          "A",
+          25,
+          null,
+          25
+        ],
+        [
+          "Z",
+          null,
+          16,
+          16
+        ]
+      ],
+      "actual": [
+        [
+          "Team",
+          "2024 Q1",
+          "2024 Q2",
+          "Grand Total"
+        ],
+        [
+          "A",
+          25,
+          null,
+          25
+        ],
+        [
+          "Z",
+          null,
+          16,
+          16
+        ]
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 drills to persistent row identities after regrouping quarters with the installed client [cap:SH-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover grouping and sort",
+      "expected": [
+        "allowed",
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "create grouped quarters once",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "largest filtered subtotal first",
+      "expected": [
+        [
+          "Team",
+          "2024 Q1",
+          "2024 Q2",
+          "Grand Total"
+        ],
+        [
+          "Z",
+          null,
+          16,
+          16
+        ],
+        [
+          "A",
+          5,
+          null,
+          5
+        ]
+      ],
+      "actual": [
+        [
+          "Team",
+          "2024 Q1",
+          "2024 Q2",
+          "Grand Total"
+        ],
+        [
+          "Z",
+          null,
+          16,
+          16
+        ],
+        [
+          "A",
+          5,
+          null,
+          5
+        ]
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "one step per page",
+      "expected": [
+        "Totals!C3",
+        "Sheet1!C3",
+        "Sheet1!C4",
+        "Sheet1!E4"
+      ],
+      "actual": [
+        "Totals!C3",
+        "Sheet1!C3",
+        "Sheet1!C4",
+        "Sheet1!E4"
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "row identity only on direct contributors",
+      "expected": [
+        false,
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        false,
+        true,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "two unique rows",
+      "expected": 2,
+      "actual": 2,
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "resolve whole row identifiers",
+      "expected": [
+        [
+          "Z",
+          45383,
+          7,
+          true,
+          null
+        ],
+        [
+          "Z",
+          45412,
+          9,
+          true,
+          9
+        ]
+      ],
+      "actual": [
+        [
+          "Z",
+          45383,
+          7,
+          true,
+          null
+        ],
+        [
+          "Z",
+          45412,
+          9,
+          true,
+          9
+        ]
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer sees only included source addresses and no note",
+      "expected": [
+        [
+          "Totals!C3",
+          "Sheet1!C3",
+          "Sheet1!C4",
+          "Sheet1!E4"
+        ],
+        false
+      ],
+      "actual": [
+        [
+          "Totals!C3",
+          "Sheet1!C3",
+          "Sheet1!C4",
+          "Sheet1!E4"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer cannot reuse the editor cursor",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "different organization cannot drill",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "different organization cannot resolve row",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale continuation",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale report withholds contributors",
+      "expected": [
+        {
+          "place": "Totals!C3"
+        }
+      ],
+      "actual": [
+        {
+          "place": "Totals!C3"
+        }
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "refresh changes order",
+      "expected": [
+        [
+          "Team",
+          "2024 Q1",
+          "2024 Q2",
+          "Grand Total"
+        ],
+        [
+          "A",
+          25,
+          null,
+          25
+        ],
+        [
+          "Z",
+          null,
+          16,
+          16
+        ]
+      ],
+      "actual": [
+        [
+          "Team",
+          "2024 Q1",
+          "2024 Q2",
+          "Grand Total"
+        ],
+        [
+          "A",
+          25,
+          null,
+          25
+        ],
+        [
+          "Z",
+          null,
+          16,
+          16
+        ]
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "follow contributors after insertion",
+      "expected": [
+        "Sheet1!C4",
+        "Sheet1!C5"
+      ],
+      "actual": [
+        "Sheet1!C4",
+        "Sheet1!C5"
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "same ids after move",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "prior ids still resolve",
+      "expected": [
+        [
+          "Z",
+          45383,
+          7,
+          true,
+          null
+        ],
+        [
+          "Z",
+          45412,
+          9,
+          true,
+          9
+        ]
+      ],
+      "actual": [
+        [
+          "Z",
+          45383,
+          7,
+          true,
+          null
+        ],
+        [
+          "Z",
+          45412,
+          9,
+          true,
+          9
+        ]
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo regrouping",
+      "expected": [
+        [
+          "Team",
+          "2024 Q1",
+          "2024 Q2",
+          "Grand Total"
+        ],
+        [
+          "Z",
+          null,
+          16,
+          16
+        ],
+        [
+          "A",
+          5,
+          null,
+          5
+        ]
+      ],
+      "actual": [
+        [
+          "Team",
+          "2024 Q1",
+          "2024 Q2",
+          "Grand Total"
+        ],
+        [
+          "Z",
+          null,
+          16,
+          16
+        ],
+        [
+          "A",
+          5,
+          null,
+          5
+        ]
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo regrouping",
+      "expected": [
+        [
+          "Team",
+          "2024 Q1",
+          "2024 Q2",
+          "Grand Total"
+        ],
+        [
+          "A",
+          25,
+          null,
+          25
+        ],
+        [
+          "Z",
+          null,
+          16,
+          16
+        ]
+      ],
+      "actual": [
+        [
+          "Team",
+          "2024 Q1",
+          "2024 Q2",
+          "Grand Total"
+        ],
+        [
+          "A",
+          25,
+          null,
+          25
+        ],
+        [
+          "Z",
+          null,
+          16,
+          16
+        ]
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover grouping and sort",
+      "expected": [
+        "allowed",
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "create grouped quarters once",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "largest filtered subtotal first",
+      "expected": [
+        [
+          "Team",
+          "2024 Q1",
+          "2024 Q2",
+          "Grand Total"
+        ],
+        [
+          "Z",
+          null,
+          16,
+          16
+        ],
+        [
+          "A",
+          5,
+          null,
+          5
+        ]
+      ],
+      "actual": [
+        [
+          "Team",
+          "2024 Q1",
+          "2024 Q2",
+          "Grand Total"
+        ],
+        [
+          "Z",
+          null,
+          16,
+          16
+        ],
+        [
+          "A",
+          5,
+          null,
+          5
+        ]
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "one step per page",
+      "expected": [
+        "Totals!C3",
+        "Sheet1!C3",
+        "Sheet1!C4",
+        "Sheet1!E4"
+      ],
+      "actual": [
+        "Totals!C3",
+        "Sheet1!C3",
+        "Sheet1!C4",
+        "Sheet1!E4"
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "row identity only on direct contributors",
+      "expected": [
+        false,
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        false,
+        true,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "two unique rows",
+      "expected": 2,
+      "actual": 2,
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "resolve whole row identifiers",
+      "expected": [
+        [
+          "Z",
+          45383,
+          7,
+          true,
+          null
+        ],
+        [
+          "Z",
+          45412,
+          9,
+          true,
+          9
+        ]
+      ],
+      "actual": [
+        [
+          "Z",
+          45383,
+          7,
+          true,
+          null
+        ],
+        [
+          "Z",
+          45412,
+          9,
+          true,
+          9
+        ]
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer sees only included source addresses and no note",
+      "expected": [
+        [
+          "Totals!C3",
+          "Sheet1!C3",
+          "Sheet1!C4",
+          "Sheet1!E4"
+        ],
+        false
+      ],
+      "actual": [
+        [
+          "Totals!C3",
+          "Sheet1!C3",
+          "Sheet1!C4",
+          "Sheet1!E4"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer cannot reuse the editor cursor",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "different organization cannot drill",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "different organization cannot resolve row",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale continuation",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale report withholds contributors",
+      "expected": [
+        {
+          "place": "Totals!C3"
+        }
+      ],
+      "actual": [
+        {
+          "place": "Totals!C3"
+        }
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "refresh changes order",
+      "expected": [
+        [
+          "Team",
+          "2024 Q1",
+          "2024 Q2",
+          "Grand Total"
+        ],
+        [
+          "A",
+          25,
+          null,
+          25
+        ],
+        [
+          "Z",
+          null,
+          16,
+          16
+        ]
+      ],
+      "actual": [
+        [
+          "Team",
+          "2024 Q1",
+          "2024 Q2",
+          "Grand Total"
+        ],
+        [
+          "A",
+          25,
+          null,
+          25
+        ],
+        [
+          "Z",
+          null,
+          16,
+          16
+        ]
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "follow contributors after insertion",
+      "expected": [
+        "Sheet1!C4",
+        "Sheet1!C5"
+      ],
+      "actual": [
+        "Sheet1!C4",
+        "Sheet1!C5"
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "same ids after move",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "prior ids still resolve",
+      "expected": [
+        [
+          "Z",
+          45383,
+          7,
+          true,
+          null
+        ],
+        [
+          "Z",
+          45412,
+          9,
+          true,
+          9
+        ]
+      ],
+      "actual": [
+        [
+          "Z",
+          45383,
+          7,
+          true,
+          null
+        ],
+        [
+          "Z",
+          45412,
+          9,
+          true,
+          9
+        ]
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo regrouping",
+      "expected": [
+        [
+          "Team",
+          "2024 Q1",
+          "2024 Q2",
+          "Grand Total"
+        ],
+        [
+          "Z",
+          null,
+          16,
+          16
+        ],
+        [
+          "A",
+          5,
+          null,
+          5
+        ]
+      ],
+      "actual": [
+        [
+          "Team",
+          "2024 Q1",
+          "2024 Q2",
+          "Grand Total"
+        ],
+        [
+          "Z",
+          null,
+          16,
+          16
+        ],
+        [
+          "A",
+          5,
+          null,
+          5
+        ]
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo regrouping",
+      "expected": [
+        [
+          "Team",
+          "2024 Q1",
+          "2024 Q2",
+          "Grand Total"
+        ],
+        [
+          "A",
+          25,
+          null,
+          25
+        ],
+        [
+          "Z",
+          null,
+          16,
+          16
+        ]
+      ],
+      "actual": [
+        [
+          "Team",
+          "2024 Q1",
+          "2024 Q2",
+          "Grand Total"
+        ],
+        [
+          "A",
+          25,
+          null,
+          25
+        ],
+        [
+          "Z",
+          null,
+          16,
+          16
+        ]
+      ],
+      "file": "packages/checks/src/server/quarter-drill.test.ts",
+      "title": "S11 L05 checks sorted quarter contributors, paging and denied access over HTTP and MCP [cap:SH-50]"
+    }
+  ]
+}

@@ -56,7 +56,7 @@ async function exercise<R, W extends R>(
         .success,
       name,
     ).toBe(true)
-    const recorded = file.request(input.edits, context, settle)
+    const recorded = file.request(input.edits, context, settle, trial.guard)
     if ('refusal' in recorded) throw Error(name + ': ' + recorded.refusal.message)
     const delivered = Recorded.parse(JSON.parse(JSON.stringify(recorded)))
     expect(
@@ -74,13 +74,13 @@ async function exercise<R, W extends R>(
   return [found.commands.length, registered.length]
 }
 it('T12 maps every Sheets command and exercises the public workbook edits after reopen [cap:ACTION-EDIT] [cap:ACTION-FETCH] [cap:ACTION-UNDO]', async () => {
-  expect(await exercise('sheet', sheetActions, sheetControls, players.spreadsheet, trialsOfSheets())).toEqual([104, 76])
+  expect(await exercise('sheet', sheetActions, sheetControls, players.spreadsheet, trialsOfSheets())).toEqual([104, 80])
 }, 30000)
 it('T12 maps every Decks command and exercises the public slide edits after reopen [cap:ACTION-EDIT] [cap:ACTION-FETCH] [cap:ACTION-UNDO]', async () => {
-  expect(await exercise('deck', deckActions, deckControls, players.deck, trialsOfDecks())).toEqual([72, 55])
+  expect(await exercise('deck', deckActions, deckControls, players.deck, trialsOfDecks())).toEqual([72, 68])
 }, 30000)
 it('T12 maps every Docs command and exercises the public document edits after reopen [cap:ACTION-EDIT] [cap:ACTION-FETCH] [cap:ACTION-UNDO]', async () => {
-  expect(await exercise('doc', docActions, docControls, players.document, trialsOfDocuments())).toEqual([77, 58])
+  expect(await exercise('doc', docActions, docControls, players.document, trialsOfDocuments())).toEqual([77, 60])
 }, 30000)
 it('T12 rejects missing routes, unsupported controls and screen exclusions that hide file edits [cap:ACTION-EDIT]', async () => {
   const trees = new SourceTrees()

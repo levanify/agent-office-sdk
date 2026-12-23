@@ -1,0 +1,945 @@
+{
+  "id": "PD-13",
+  "kind": "integration",
+  "build": "e7917892d660c8d9547c7f90fd178ac1f8e76a1e",
+  "run": "Bun 1.5.0 isolated PDF comparisons a20e89bc8c11c7e7",
+  "fixture": "Two-page PDF containing a blank page and a red rectangle",
+  "rows": [
+    {
+      "operation": "history original",
+      "surface": "sdk",
+      "expected": [
+        0,
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [],
+        true
+      ],
+      "actual": [
+        0,
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [],
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 reverses a grouped PDF page and story change after navigating away through the installed client [cap:PD-13]"
+    },
+    {
+      "operation": "reject mixed request",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 reverses a grouped PDF page and story change after navigating away through the installed client [cap:PD-13]"
+    },
+    {
+      "operation": "unchanged refusal revision",
+      "surface": "sdk",
+      "expected": 0,
+      "actual": 0,
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 reverses a grouped PDF page and story change after navigating away through the installed client [cap:PD-13]"
+    },
+    {
+      "operation": "one history item for two edits",
+      "surface": "sdk",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 reverses a grouped PDF page and story change after navigating away through the installed client [cap:PD-13]"
+    },
+    {
+      "operation": "saved mixed change",
+      "surface": "sdk",
+      "expected": [
+        1,
+        [
+          "3 0 R",
+          "8 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "8 0 R",
+          "4 0 R"
+        ],
+        [
+          "Alpha"
+        ],
+        true
+      ],
+      "actual": [
+        1,
+        [
+          "3 0 R",
+          "8 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "8 0 R",
+          "4 0 R"
+        ],
+        [
+          "Alpha"
+        ],
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 reverses a grouped PDF page and story change after navigating away through the installed client [cap:PD-13]"
+    },
+    {
+      "operation": "navigate away without changing undo target",
+      "surface": "sdk",
+      "expected": [
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 reverses a grouped PDF page and story change after navigating away through the installed client [cap:PD-13]"
+    },
+    {
+      "operation": "viewer history",
+      "surface": "sdk",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 reverses a grouped PDF page and story change after navigating away through the installed client [cap:PD-13]"
+    },
+    {
+      "operation": "other tenant history",
+      "surface": "sdk",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 reverses a grouped PDF page and story change after navigating away through the installed client [cap:PD-13]"
+    },
+    {
+      "operation": "viewer reversal",
+      "surface": "sdk",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 reverses a grouped PDF page and story change after navigating away through the installed client [cap:PD-13]"
+    },
+    {
+      "operation": "other tenant reversal",
+      "surface": "sdk",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 reverses a grouped PDF page and story change after navigating away through the installed client [cap:PD-13]"
+    },
+    {
+      "operation": "one concurrent reversal",
+      "surface": "sdk",
+      "expected": [
+        "done",
+        "invalid"
+      ],
+      "actual": [
+        "done",
+        "invalid"
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 reverses a grouped PDF page and story change after navigating away through the installed client [cap:PD-13]"
+    },
+    {
+      "operation": "retry one reversal",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 reverses a grouped PDF page and story change after navigating away through the installed client [cap:PD-13]"
+    },
+    {
+      "operation": "second reversal",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 reverses a grouped PDF page and story change after navigating away through the installed client [cap:PD-13]"
+    },
+    {
+      "operation": "restored mixed change",
+      "surface": "sdk",
+      "expected": [
+        2,
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [],
+        true
+      ],
+      "actual": [
+        2,
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [],
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 reverses a grouped PDF page and story change after navigating away through the installed client [cap:PD-13]"
+    },
+    {
+      "operation": "reopened undo target",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 reverses a grouped PDF page and story change after navigating away through the installed client [cap:PD-13]"
+    },
+    {
+      "operation": "reopened original order",
+      "surface": "sdk",
+      "expected": [
+        2,
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [],
+        true
+      ],
+      "actual": [
+        2,
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [],
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 reverses a grouped PDF page and story change after navigating away through the installed client [cap:PD-13]"
+    },
+    {
+      "operation": "retry redo",
+      "surface": "sdk",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 reverses a grouped PDF page and story change after navigating away through the installed client [cap:PD-13]"
+    },
+    {
+      "operation": "redone mixed change",
+      "surface": "sdk",
+      "expected": [
+        3,
+        [
+          "3 0 R",
+          "8 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "8 0 R",
+          "4 0 R"
+        ],
+        [
+          "Alpha"
+        ],
+        true
+      ],
+      "actual": [
+        3,
+        [
+          "3 0 R",
+          "8 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "8 0 R",
+          "4 0 R"
+        ],
+        [
+          "Alpha"
+        ],
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 reverses a grouped PDF page and story change after navigating away through the installed client [cap:PD-13]"
+    },
+    {
+      "operation": "untouched upload",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 reverses a grouped PDF page and story change after navigating away through the installed client [cap:PD-13]"
+    },
+    {
+      "operation": "history original",
+      "surface": "http",
+      "expected": [
+        0,
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [],
+        true
+      ],
+      "actual": [
+        0,
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [],
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "reject mixed request",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "unchanged refusal revision",
+      "surface": "http",
+      "expected": 0,
+      "actual": 0,
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "one history item for two edits",
+      "surface": "http",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "saved mixed change",
+      "surface": "http",
+      "expected": [
+        1,
+        [
+          "3 0 R",
+          "8 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "8 0 R",
+          "4 0 R"
+        ],
+        [
+          "Alpha"
+        ],
+        true
+      ],
+      "actual": [
+        1,
+        [
+          "3 0 R",
+          "8 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "8 0 R",
+          "4 0 R"
+        ],
+        [
+          "Alpha"
+        ],
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "navigate away without changing undo target",
+      "surface": "http",
+      "expected": [
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "viewer history",
+      "surface": "http",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "other tenant history",
+      "surface": "http",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "viewer reversal",
+      "surface": "http",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "other tenant reversal",
+      "surface": "http",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "one concurrent reversal",
+      "surface": "http",
+      "expected": [
+        "done",
+        "invalid"
+      ],
+      "actual": [
+        "done",
+        "invalid"
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "retry one reversal",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "second reversal",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "restored mixed change",
+      "surface": "http",
+      "expected": [
+        2,
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [],
+        true
+      ],
+      "actual": [
+        2,
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [],
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "reopened undo target",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "reopened original order",
+      "surface": "http",
+      "expected": [
+        2,
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [],
+        true
+      ],
+      "actual": [
+        2,
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [],
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "retry redo",
+      "surface": "http",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "redone mixed change",
+      "surface": "http",
+      "expected": [
+        3,
+        [
+          "3 0 R",
+          "8 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "8 0 R",
+          "4 0 R"
+        ],
+        [
+          "Alpha"
+        ],
+        true
+      ],
+      "actual": [
+        3,
+        [
+          "3 0 R",
+          "8 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "8 0 R",
+          "4 0 R"
+        ],
+        [
+          "Alpha"
+        ],
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "untouched upload",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "history original",
+      "surface": "mcp",
+      "expected": [
+        0,
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [],
+        true
+      ],
+      "actual": [
+        0,
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [],
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "reject mixed request",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "unchanged refusal revision",
+      "surface": "mcp",
+      "expected": 0,
+      "actual": 0,
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "one history item for two edits",
+      "surface": "mcp",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "saved mixed change",
+      "surface": "mcp",
+      "expected": [
+        1,
+        [
+          "3 0 R",
+          "8 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "8 0 R",
+          "4 0 R"
+        ],
+        [
+          "Alpha"
+        ],
+        true
+      ],
+      "actual": [
+        1,
+        [
+          "3 0 R",
+          "8 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "8 0 R",
+          "4 0 R"
+        ],
+        [
+          "Alpha"
+        ],
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "navigate away without changing undo target",
+      "surface": "mcp",
+      "expected": [
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "viewer history",
+      "surface": "mcp",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "other tenant history",
+      "surface": "mcp",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "viewer reversal",
+      "surface": "mcp",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "other tenant reversal",
+      "surface": "mcp",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "one concurrent reversal",
+      "surface": "mcp",
+      "expected": [
+        "done",
+        "invalid"
+      ],
+      "actual": [
+        "done",
+        "invalid"
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "retry one reversal",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "second reversal",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "restored mixed change",
+      "surface": "mcp",
+      "expected": [
+        2,
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [],
+        true
+      ],
+      "actual": [
+        2,
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [],
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "reopened undo target",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "reopened original order",
+      "surface": "mcp",
+      "expected": [
+        2,
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [],
+        true
+      ],
+      "actual": [
+        2,
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "4 0 R"
+        ],
+        [],
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "retry redo",
+      "surface": "mcp",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "redone mixed change",
+      "surface": "mcp",
+      "expected": [
+        3,
+        [
+          "3 0 R",
+          "8 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "8 0 R",
+          "4 0 R"
+        ],
+        [
+          "Alpha"
+        ],
+        true
+      ],
+      "actual": [
+        3,
+        [
+          "3 0 R",
+          "8 0 R",
+          "4 0 R"
+        ],
+        [
+          "3 0 R",
+          "8 0 R",
+          "4 0 R"
+        ],
+        [
+          "Alpha"
+        ],
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    },
+    {
+      "operation": "untouched upload",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-history.test.ts",
+      "title": "L09 compares PDF history permissions, concurrent undo, restart and redo over HTTP and MCP [cap:PD-13]"
+    }
+  ]
+}

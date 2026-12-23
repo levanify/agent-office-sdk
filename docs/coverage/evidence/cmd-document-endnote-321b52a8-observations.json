@@ -1,0 +1,1629 @@
+{
+  "id": "CMD-DOCUMENT-ENDNOTE",
+  "build": "321b52a832aab1fdad9380c5f494c8fcb3bfca2a",
+  "kind": "integration",
+  "fixture": "Three Word endnotes across three sections, editor, reader and another organization",
+  "run": "Bun 1.5.0 isolated CMD-DOCUMENT-ENDNOTE ef8ec0c3c018925a",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover endnotes",
+      "expected": [
+        "allowed",
+        "allowed",
+        true
+      ],
+      "actual": [
+        "allowed",
+        "allowed",
+        true
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word endnotes across sections through the installed client [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry three notes",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word endnotes across sections through the installed client [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "initial section restarts",
+      "expected": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Later",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "actual": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Later",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word endnotes across sections through the installed client [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "section and document placement after move",
+      "expected": [
+        [
+          "Later",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "actual": [
+        [
+          "Later",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word endnotes across sections through the installed client [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stable note and paragraph anchors",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word endnotes across sections through the installed client [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale endnote body",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word endnotes across sections through the installed client [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no body offset on an endnote",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word endnotes across sections through the installed client [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "atomic rejection",
+      "expected": [
+        [
+          "Later",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "actual": [
+        [
+          "Later",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word endnotes across sections through the installed client [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reader labels",
+      "expected": [
+        [
+          "Later",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "actual": [
+        [
+          "Later",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word endnotes across sections through the installed client [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer cannot edit",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word endnotes across sections through the installed client [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "revised note",
+      "expected": [
+        "Updated",
+        1,
+        4,
+        "IV",
+        "upperRoman",
+        4,
+        "eachSect",
+        "section",
+        "endnote"
+      ],
+      "actual": [
+        "Updated",
+        1,
+        4,
+        "IV",
+        "upperRoman",
+        4,
+        "eachSect",
+        "section",
+        "endnote"
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word endnotes across sections through the installed client [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "remaining document notes",
+      "expected": [
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "actual": [
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word endnotes across sections through the installed client [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo restores section note",
+      "expected": [
+        [
+          "Updated",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "actual": [
+        [
+          "Updated",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word endnotes across sections through the installed client [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word endnotes across sections through the installed client [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover endnotes",
+      "expected": [
+        "allowed",
+        "allowed",
+        true
+      ],
+      "actual": [
+        "allowed",
+        "allowed",
+        true
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry three notes",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "http",
+      "operation": "initial section restarts",
+      "expected": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Later",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "actual": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Later",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "http",
+      "operation": "section and document placement after move",
+      "expected": [
+        [
+          "Later",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "actual": [
+        [
+          "Later",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "http",
+      "operation": "stable note and paragraph anchors",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale endnote body",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "http",
+      "operation": "no body offset on an endnote",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "http",
+      "operation": "atomic rejection",
+      "expected": [
+        [
+          "Later",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "actual": [
+        [
+          "Later",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "http",
+      "operation": "reader labels",
+      "expected": [
+        [
+          "Later",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "actual": [
+        [
+          "Later",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer cannot edit",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "http",
+      "operation": "revised note",
+      "expected": [
+        "Updated",
+        1,
+        4,
+        "IV",
+        "upperRoman",
+        4,
+        "eachSect",
+        "section",
+        "endnote"
+      ],
+      "actual": [
+        "Updated",
+        1,
+        4,
+        "IV",
+        "upperRoman",
+        4,
+        "eachSect",
+        "section",
+        "endnote"
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "http",
+      "operation": "remaining document notes",
+      "expected": [
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "actual": [
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo restores section note",
+      "expected": [
+        [
+          "Updated",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "actual": [
+        [
+          "Updated",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover endnotes",
+      "expected": [
+        "allowed",
+        "allowed",
+        true
+      ],
+      "actual": [
+        "allowed",
+        "allowed",
+        true
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry three notes",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "initial section restarts",
+      "expected": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Later",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "actual": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Later",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "section and document placement after move",
+      "expected": [
+        [
+          "Later",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "actual": [
+        [
+          "Later",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stable note and paragraph anchors",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale endnote body",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no body offset on an endnote",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "atomic rejection",
+      "expected": [
+        [
+          "Later",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "actual": [
+        [
+          "Later",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reader labels",
+      "expected": [
+        [
+          "Later",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "actual": [
+        [
+          "Later",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer cannot edit",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "revised note",
+      "expected": [
+        "Updated",
+        1,
+        4,
+        "IV",
+        "upperRoman",
+        4,
+        "eachSect",
+        "section",
+        "endnote"
+      ],
+      "actual": [
+        "Updated",
+        1,
+        4,
+        "IV",
+        "upperRoman",
+        4,
+        "eachSect",
+        "section",
+        "endnote"
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "remaining document notes",
+      "expected": [
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "actual": [
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo restores section note",
+      "expected": [
+        [
+          "Updated",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "actual": [
+        [
+          "Updated",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "section",
+          "endnote"
+        ],
+        [
+          "Prior",
+          2,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ],
+        [
+          "Annex",
+          3,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect",
+          "document",
+          "endnote"
+        ]
+      ],
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/endnote-clients.test.ts",
+      "title": "W05 compares Word endnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+    }
+  ]
+}

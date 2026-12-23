@@ -1,11 +1,35 @@
 import { z } from 'zod'
 import { count, defineTable, given, sql } from './db/table.ts'
 
-export const ExportRow = z.object({ id: z.string(), artifact_id: z.string(), draft_id: z.string().nullable(), revision: count, role: count, copy: z.string(), name: z.string(), type: z.string(), path: z.string(), usable: z.boolean() }).readonly()
+export const ExportRow = z
+  .object({
+    id: z.string(),
+    artifact_id: z.string(),
+    draft_id: z.string().nullable(),
+    revision: count,
+    role: count,
+    copy: z.string(),
+    name: z.string(),
+    type: z.string(),
+    path: z.string(),
+    usable: z.boolean(),
+  })
+  .readonly()
 const made = defineTable('export', {
-  add: { gives: z.object({ ends_at: z.date() }), run: sql`insert into export (id, artifact_id, draft_id, revision, format, copy, role, name, type, path, size, key_print) values (${given('id')}, ${given('artifact')}, ${given('draft')}, ${given('revision')}, ${given('format')}, ${given('copy')}, ${given('role')}, ${given('name')}, ${given('type')}, ${given('path')}, ${given('size')}, ${given('print')}) returning ends_at` },
-  byKey: { gives: ExportRow, run: sql`select id, artifact_id, draft_id, revision, role, copy, name, type, path, ends_at > now() and not exists (select from artifact a where a.id = artifact_id and a.gone) as usable from export where id = ${given('id')} and key_print = ${given('print')}` },
-  forget: { gives: z.object({ path: z.string() }), run: sql`delete from export where ends_at < now() - interval '1 hour' returning path` },
-  used: { run: sql`update export set used_at = now() where id = ${given('id')} and used_at is null` },
+  add: {
+    gives: z.object({ ends_at: z.date() }),
+    run: sql`insert into export (id, artifact_id, draft_id, revision, format, copy, role, name, type, path, size, key_print, pdf_sources) select ${given('id')}, ${given('artifact')}, ${given('draft')}, ${given('revision')}, ${given('format')}, ${given('copy')}, ${given('role')}, ${given('name')}, ${given('type')}, ${given('path')}, ${given('size')}, ${given('print')}, ${given('sources')}::text::jsonb where current_pdf_sources(${given('sources')}::text::jsonb) returning ends_at`,
+  },
+  byKey: {
+    gives: ExportRow,
+    run: sql`select id, artifact_id, draft_id, revision, role, copy, name, type, path, ends_at > now() and not exists (select from artifact a where a.id = artifact_id and a.gone) as usable from export where id = ${given('id')} and key_print = ${given('print')}`,
+  },
+  forget: {
+    gives: z.object({ path: z.string() }),
+    run: sql`delete from export where ends_at < now() - interval '1 hour' returning path`,
+  },
+  used: {
+    run: sql`update export set used_at = now() where id = ${given('id')} and used_at is null and ends_at > now() and current_pdf_sources(pdf_sources)`,
+  },
 })
 export { made as export_ }

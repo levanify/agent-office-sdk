@@ -1,0 +1,11 @@
+{
+  "id": "BO-18",
+  "kind": "red",
+  "build": "87a3038b07ffc23543ef66c826c06a5807a66bd1",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T15:45:14.032Z",
+  "fixture": "packages/checks/src/served/board-record-links.test.ts",
+  "file": "packages/checks/src/served/board-record-links.test.ts",
+  "title": "T13 announces Board context only on hosts with both Boards and records [cap:BO-18] [cap:BO-21]",
+  "expected": "Expected path: \"properties.boardAt\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path)\n\nExpected path: \"properties.boardAt\"\n\nUnable to find property\n\n      at packages/checks/src/served/board-record-links.test.ts:48:69\n"
+}

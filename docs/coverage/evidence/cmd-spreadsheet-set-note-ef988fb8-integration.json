@@ -1,0 +1,14 @@
+{
+  "id": "CMD-SPREADSHEET-SET-NOTE",
+  "kind": "integration",
+  "build": "ef988fb8cb85fa10d231e894f62d935276509973",
+  "run": "2026-12-22T15:51:16Z",
+  "fixture": "Costs with a value at A1 and an independent discussion at B1",
+  "scope": "File-specific discovery and permission, note edit and retry, stable identity and history after a server restart, restricted roles, unrelated organization, malformed and conflicting requests, concurrent update, removal, undo and redo.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "69 matched",
+  "actual": "69 matched",
+  "path": "docs/coverage/evidence/cmd-spreadsheet-set-note-ef988fb8-integration-results.json",
+  "digest": "d9677112e086293b846c8146865518bbd9a2ce8edbcacc35c6b1f645fccebf3c"
+}

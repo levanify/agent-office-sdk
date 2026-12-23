@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-SET-INK-POINT",
+  "kind": "integration",
+  "build": "f544781a0033ac54ee6d8309b46c3594534296fc",
+  "run": "Bun 1.5.0 focused tests 252046df8aa14976",
+  "fixture": "Board picture and pressure stroke through the announced file worker and local slide renderer",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Compare discovery, guarded edits, concurrent changes, retries and undo across three clients. Include only the listed operations from the restart and export scenario.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "33 matched",
+  "actual": "33 matched",
+  "path": "docs/coverage/evidence/cmd-board-set-ink-point-f544781a-observations.json",
+  "digest": "db3d82720d73ce2e2d86458d6f55876ebe5d8734eaf9bc0720e94fe8276cfe64"
+}

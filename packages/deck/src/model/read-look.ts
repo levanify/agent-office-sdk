@@ -6,25 +6,64 @@ import { order } from './order.data.ts'
 import { fillIn, readFill, type Fill } from './read-fill.ts'
 import { merged } from './text-layers.ts'
 
-export interface Line extends LineForm { readonly ink: Ink }
-export interface OuterShadow { readonly ink: Ink; readonly blur: number; readonly distance: number; readonly angle: number; readonly turns: boolean; readonly scaled: boolean }
-export interface Effects { readonly shadow: OuterShadow | undefined; readonly notes: readonly string[] }
+export interface Line extends LineForm {
+  readonly ink: Ink
+}
+export interface OuterShadow {
+  readonly ink: Ink
+  readonly blur: number
+  readonly distance: number
+  readonly angle: number
+  readonly turns: boolean
+  readonly scaled: boolean
+}
+export interface Effects {
+  readonly shadow: OuterShadow | undefined
+  readonly notes: readonly string[]
+}
 
-const formats = (around: Surroundings, list: string): readonly Element[] => { const found = at(around.theme, 'a:themeElements', 'a:fmtScheme', list); return found === undefined ? [] : elementsOf(found) }
+const formats = (around: Surroundings, list: string): readonly Element[] => {
+  const found = at(around.theme, 'a:themeElements', 'a:fmtScheme', list)
+  return found === undefined ? [] : elementsOf(found)
+}
 export const styleOf = (chain: Chain): Element | undefined => firstIn(chain, (shape) => child(shape, 'p:style'))
-function uptoStyle(chain: Chain): Chain { const last = chain.shapes.findIndex((shape) => child(shape, 'p:style') !== undefined); return last < 0 ? chain : { ...chain, shapes: chain.shapes.slice(0, last + 1) } }
+function uptoStyle(chain: Chain): Chain {
+  const last = chain.shapes.findIndex((shape) => child(shape, 'p:style') !== undefined)
+  return last < 0 ? chain : { ...chain, shapes: chain.shapes.slice(0, last + 1) }
+}
 export function themedFill(reference: Element | undefined, around: Surroundings, palette: Palette): Fill | undefined {
-  const index = numberAt(reference, 'idx') ?? 0, e = index >= 1001 ? formats(around, 'a:bgFillStyleLst')[index - 1001] : index >= 1 && index < 1000 ? formats(around, 'a:fillStyleLst')[index - 1] : undefined
+  const index = numberAt(reference, 'idx') ?? 0,
+    e =
+      index >= 1001
+        ? formats(around, 'a:bgFillStyleLst')[index - 1001]
+        : index >= 1 && index < 1000
+          ? formats(around, 'a:fillStyleLst')[index - 1]
+          : undefined
   return e === undefined ? undefined : readFill(e, palette, inkIn(reference, palette))
 }
+export function groupFill(groups: readonly Element[], palette: Palette): Fill | undefined {
+  for (const group of [...groups].reverse()) {
+    const e = fillIn(child(group, 'p:grpSpPr'))
+    if (e !== undefined && e.name !== 'a:grpFill') return readFill(e, palette)
+  }
+  return undefined
+}
+
 export function fillOf(chain: Chain, around: Surroundings, palette: Palette, group: Fill | undefined): Fill {
-  const themed = themedFill(child(styleOf(chain), 'a:fillRef'), around, palette), e = firstIn(themed === undefined ? chain : uptoStyle(chain), (shape) => fillIn(lookOf(shape)))
+  const themed = themedFill(child(styleOf(chain), 'a:fillRef'), around, palette),
+    e = firstIn(themed === undefined ? chain : uptoStyle(chain), (shape) => fillIn(lookOf(shape)))
   if (e?.name === 'a:grpFill') return group ?? { kind: 'none' }
-  return e === undefined || e.name === 'a:gradFill' && child(e, 'a:gsLst') === undefined ? themed ?? { kind: 'none' } : readFill(e, palette)
+  return e === undefined || (e.name === 'a:gradFill' && child(e, 'a:gsLst') === undefined)
+    ? (themed ?? { kind: 'none' })
+    : readFill(e, palette)
 }
 export function lineOf(chain: Chain, around: Surroundings, palette: Palette): Line | undefined {
-  const reference = child(styleOf(chain), 'a:lnRef'), index = numberAt(reference, 'idx') ?? 0, themed = index > 0 ? formats(around, 'a:lnStyleLst')[index - 1] : undefined
-  const whole = [...(themed === undefined ? chain : uptoStyle(chain)).shapes].reverse().reduce<Element | undefined>((now, shape) => merged(now, child(lookOf(shape), 'a:ln'), order.line), themed)
+  const reference = child(styleOf(chain), 'a:lnRef'),
+    index = numberAt(reference, 'idx') ?? 0,
+    themed = index > 0 ? formats(around, 'a:lnStyleLst')[index - 1] : undefined
+  const whole = [...(themed === undefined ? chain : uptoStyle(chain)).shapes]
+    .reverse()
+    .reduce<Element | undefined>((now, shape) => merged(now, child(lookOf(shape), 'a:ln'), order.line), themed)
   return whole === undefined ? undefined : readLine(whole, palette, inkIn(reference, palette))
 }
 export function themedLine(reference: Element | undefined, around: Surroundings, palette: Palette): Line | undefined {
@@ -32,29 +71,96 @@ export function themedLine(reference: Element | undefined, around: Surroundings,
   return e === undefined ? undefined : readLine(e, palette, inkIn(reference, palette))
 }
 export function readLine(e: Element, palette: Palette, holder?: Ink): Line | undefined {
-  const found = fillIn(e), fill = found === undefined ? undefined : readFill(found, palette, holder), notes: string[] = []
-  const ink = fill?.kind === 'solid' ? fill.ink : fill?.kind === 'gradient' ? fill.stops.reduce((now, s, i) => (i === 0 ? s : { colour: mixed(s.colour, now.colour, 1 / (i + 1)), opacity: now.opacity }), fill.stops[0] ?? { colour: '#000000', opacity: 1 }) : fill?.kind === 'pattern' ? fill.fore : undefined
+  const found = fillIn(e),
+    fill = found === undefined ? undefined : readFill(found, palette, holder),
+    notes: string[] = []
+  const ink =
+    fill?.kind === 'solid'
+      ? fill.ink
+      : fill?.kind === 'gradient'
+        ? fill.stops.reduce(
+            (now, s, i) => (i === 0 ? s : { colour: mixed(s.colour, now.colour, 1 / (i + 1)), opacity: now.opacity }),
+            fill.stops[0] ?? { colour: '#000000', opacity: 1 },
+          )
+        : fill?.kind === 'pattern'
+          ? fill.fore
+          : undefined
   if (ink === undefined) return undefined
-  if (fill?.kind === 'gradient' || fill?.kind === 'pattern') notes.push('A line with a gradient or a pattern is drawn in one colour')
+  if (fill?.kind === 'gradient' || fill?.kind === 'pattern')
+    notes.push('A line with a gradient or a pattern is drawn in one colour')
   const form = readLineForm(e)
   return { ...form, ink: { colour: ink.colour, opacity: ink.opacity }, notes: [...notes, ...form.notes] }
 }
-const effectNames: ReadonlyMap<string, string> = new Map([['a:glow', 'A glow'], ['a:innerShdw', 'An inner shadow'], ['a:reflection', 'A reflection'], ['a:softEdge', 'A soft edge'], ['a:blur', 'A blur'], ['a:prstShdw', 'A shadow of an old kind'], ['a:fillOverlay', 'A fill laid over another']])
-export function readEffects(holder: Element | undefined, palette: Palette, colour?: Ink): Effects {
-  const list = child(holder, 'a:effectLst'), shadow = child(list, 'a:outerShdw'), ink = inkIn(shadow, palette, colour)
-  const notes = [...(list === undefined ? [] : elementsOf(list)).flatMap((e) => { const name = effectNames.get(e.name); return name === undefined ? [] : [`${name} is not drawn`] }), ...(child(holder, 'a:effectDag') === undefined ? [] : ['A chain of effects is not drawn'])]
+const effectNames: ReadonlyMap<string, string> = new Map([
+  ['a:glow', 'A glow'],
+  ['a:innerShdw', 'An inner shadow'],
+  ['a:reflection', 'A reflection'],
+  ['a:softEdge', 'A soft edge'],
+  ['a:blur', 'A blur'],
+  ['a:prstShdw', 'A shadow of an old kind'],
+  ['a:fillOverlay', 'A fill laid over another'],
+])
+export function readEffects(
+  holder: Element | undefined,
+  palette: Palette,
+  colour?: Ink,
+  painted: readonly string[] = [],
+): Effects {
+  const list = child(holder, 'a:effectLst'),
+    shadow = child(list, 'a:outerShdw'),
+    ink = inkIn(shadow, palette, colour)
+  const notes = [
+    ...(list === undefined ? [] : elementsOf(list)).flatMap((e) => {
+      const name = effectNames.get(e.name)
+      return name === undefined || painted.includes(e.name) ? [] : [`${name} is not drawn`]
+    }),
+    ...(child(holder, 'a:effectDag') === undefined ? [] : ['A chain of effects is not drawn']),
+  ]
   if (shadow === undefined || ink === undefined) return { shadow: undefined, notes }
-  const scaled = ['sx', 'sy'].some((n) => (shareAt(shadow, n) ?? 1) !== 1) || ['kx', 'ky'].some((n) => (numberAt(shadow, n) ?? 0) !== 0)
-  return { shadow: { ink, blur: (numberAt(shadow, 'blurRad') ?? 0) / 12_700, distance: (numberAt(shadow, 'dist') ?? 0) / 12_700, angle: (numberAt(shadow, 'dir') ?? 0) / 60_000, turns: shadow.attributes['rotWithShape'] !== '0', scaled }, notes: scaled ? [...notes, 'A shadow of another size or slant is drawn plainly'] : notes }
+  const scaled =
+    ['sx', 'sy'].some((n) => (shareAt(shadow, n) ?? 1) !== 1) ||
+    ['kx', 'ky'].some((n) => (numberAt(shadow, n) ?? 0) !== 0)
+  return {
+    shadow: {
+      ink,
+      blur: (numberAt(shadow, 'blurRad') ?? 0) / 12_700,
+      distance: (numberAt(shadow, 'dist') ?? 0) / 12_700,
+      angle: (numberAt(shadow, 'dir') ?? 0) / 60_000,
+      turns: shadow.attributes['rotWithShape'] !== '0',
+      scaled,
+    },
+    notes: scaled ? [...notes, 'A shadow of another size or slant is drawn plainly'] : notes,
+  }
 }
-export function effectsOf(chain: Chain, around: Surroundings, palette: Palette): Effects {
-  const own = firstIn(chain, (shape) => { const look = lookOf(shape); return child(look, 'a:effectLst') === undefined && child(look, 'a:effectDag') === undefined ? undefined : look })
-  const reference = child(styleOf(chain), 'a:effectRef'), index = numberAt(reference, 'idx') ?? 0, themed = own === undefined && index > 0 ? formats(around, 'a:effectStyleLst')[index - 1] : undefined
-  const effects = readEffects(own ?? themed, palette, inkIn(reference, palette)), depth = firstIn(chain, (shape) => child(lookOf(shape), 'a:sp3d') ?? child(lookOf(shape), 'a:scene3d')) ?? child(themed, 'a:sp3d')
-  return isFlat(depth) && isFlat(child(themed, 'a:scene3d')) ? effects : { ...effects, notes: [...effects.notes, 'A shape with depth is drawn flat'] }
+export function effectsOf(
+  chain: Chain,
+  around: Surroundings,
+  palette: Palette,
+  painted: readonly string[] = [],
+): Effects {
+  const own = firstIn(chain, (shape) => {
+    const look = lookOf(shape)
+    return child(look, 'a:effectLst') === undefined && child(look, 'a:effectDag') === undefined ? undefined : look
+  })
+  const reference = child(styleOf(chain), 'a:effectRef'),
+    index = numberAt(reference, 'idx') ?? 0,
+    themed = own === undefined && index > 0 ? formats(around, 'a:effectStyleLst')[index - 1] : undefined
+  const effects = readEffects(own ?? themed, palette, inkIn(reference, palette), painted),
+    depth =
+      firstIn(chain, (shape) => child(lookOf(shape), 'a:sp3d') ?? child(lookOf(shape), 'a:scene3d')) ??
+      child(themed, 'a:sp3d')
+  return isFlat(depth) && isFlat(child(themed, 'a:scene3d'))
+    ? effects
+    : { ...effects, notes: [...effects.notes, 'A shape with depth is drawn flat'] }
 }
 function isFlat(e: Element | undefined): boolean {
   if (e === undefined) return true
-  if (e.name === 'a:scene3d') { const camera = child(e, 'a:camera'); return camera === undefined || camera.attributes['prst'] === 'orthographicFront' && child(camera, 'a:rot') === undefined }
+  if (e.name === 'a:scene3d') {
+    const camera = child(e, 'a:camera')
+    return (
+      camera === undefined ||
+      (camera.attributes['prst'] === 'orthographicFront' && child(camera, 'a:rot') === undefined)
+    )
+  }
   return elementsOf(e).length === 0 && (numberAt(e, 'extrusionH') ?? 0) === 0
 }

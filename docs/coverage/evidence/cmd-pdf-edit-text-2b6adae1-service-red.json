@@ -1,0 +1,11 @@
+{
+  "id": "CMD-PDF-EDIT-TEXT",
+  "kind": "red",
+  "build": "2b6adae1d5e2d6d2ebff0b2f8d372840f7bc6653",
+  "run": "Bun 1.5.0 isolated JUnit PDF service",
+  "fixture": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]",
+  "expected": "Expected: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n",
+  "file": "packages/checks/src/server/pdf-imported.test.ts",
+  "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+}

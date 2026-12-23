@@ -1,0 +1,11 @@
+{
+  "id": "SL-18",
+  "kind": "red",
+  "build": "d381b1ad7acd12c97dbe6190d7c0268f09ddb012",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/decks/sl18-caret-red.xml ./packages/draw/src/text/path-caret.test.ts",
+  "fixture": "On two lines with real fonts, compare the curved insertion point with the original straight line and inverse pointer hit.",
+  "expected": "Received: 12",
+  "actual": "AssertionError: expect(received).toBeCloseTo(expected, precision)\n\nExpected: 44.3349609375\nReceived: 12\n\nExpected precision: 5\nExpected difference: < 0.000005\nReceived difference: 32.3349609375\n",
+  "file": "packages/draw/src/text/path-caret.test.ts",
+  "title": "D08 projects insertion, hit testing and the whole selection onto a curved first line without moving flat text [cap:SL-18]"
+}

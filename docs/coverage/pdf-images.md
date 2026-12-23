@@ -1,0 +1,17 @@
+# PD-14 and PD-15. Insert and position PDF images
+
+An editor uploads a supported baseline RGB JPEG to the authorized host, then submits an `insertImage` edit with a unique placement ID, one-based page, upload ID in `asset` and a box of x, y, width and height in PDF points from the visible top left before page rotation. A placement ID starts with `i_` and uses letters and digits. Accept only a complete supported image up to 512 KiB. Keep the existing limits of 128 placements and 4 MiB of distinct image data per PDF. Preserve existing unsupported-content restrictions. Use blank supported pages and managed picture pages only.
+
+Use `fetch` with `what` set to `object` and `place` set to `pdf.images 1` to inspect placements on page one. Bound each reply to the requested limit and continue in painting order. Return stable IDs, source pixel dimensions, page number, local clockwise angle and the editable box. Preserve the existing displayed selection matrix in the page object. Keep upload handles, JPEG bytes and the original document out of placement metadata, change summaries and the live page count snapshot.
+
+An editor can use `setImageBounds` with the ID and new box to move or scale a single placement. Keep its angle. Check all transformed corners against the visible crop. Keep other placements untouched, including another use of exactly the same JPEG. Reuse a single image stream for identical data. Changing a placement must be inspectable in the saved file, changed places and version comparison. Undoing the last use of a new asset must remove its unneeded content and JPEG streams while retaining any image data still used elsewhere. Never overwrite unrelated content.
+
+Exercise both commands through the installed client, HTTP, MCP and browser with synthetic input. Verify eligibility, upload ownership and expiry, read-only and cross-tenant restrictions, rejection without partial writes, concurrency, exact retry, reload, restart, undo and redo. In the browser use the file picker and visible placement controls while a reader follows changes on a second screen. Keep independent native checks, performance and combined checks separate.
+
+A picture insertion must list the changed placement in its summary without inventing a text deletion. Reject a late PUT to an expired upload address. If a new image uses the same JPEG as two existing placements, undo the insertion and keep both earlier placements and their single stream intact.
+
+## Focused results
+
+On 846b359d the missing edit commands failed the engine, installed client and service cases. The browser could not register the missing commands and did not reach its assertions. Later the insertion summary included a fictitious deletion. The corrected page-two assertion on a60f75f8 reproduced the extra “Removed PDF text box” entry. The summary now uses the stored text edit targets. This latter regression has a passing test, separate from the isolated command failures.
+
+On 518cccf2 all 97 PDF engine tests passed with 1,032 assertions. The 35 service tests passed with 1,361 assertions, including 105 matching picture observations across the installed client, HTTP and MCP. Four browser tests passed with 50 assertions across insertion, rotation, stories and history. The saved stream, reopen, browser and local renderer checks do not establish independent reader acceptance. Combined development checks, external readers and performance remain open.

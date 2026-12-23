@@ -1,3 +1,10 @@
+import { setDependencies } from './edits/records/set-dependencies.ts'
+import { freezeBaseline } from './edits/records/freeze-baseline.ts'
+import { restorePlan } from './edits/undo/restore-plan.ts'
+export { projectSchedule } from './read/project-schedule.ts'
+export { cardLanes } from './read/kanban.ts'
+export { reportForRows } from './read/record-report.ts'
+import { createTable as createScalarTable, scalarFields } from './edits/scalars/create-table.ts'
 import { createTable as createContactTable, contactFields } from './edits/contacts/create-table.ts'
 import { addRecord as addContactRecord } from './edits/contacts/add-record.ts'
 import { importXlsx } from './file/xlsx.ts'
@@ -70,6 +77,8 @@ const edits = Object.freeze([
   resolveComment,
   deleteComment,
   createTable,
+  setDependencies,
+  freezeBaseline,
   moveRecord,
   collapseRecord,
   renameOption,
@@ -88,7 +97,7 @@ export type TableEdit = EditCommand<(typeof edits)[number]>
 export const records = defineType<BaseReader, Base>()({
   name: 'records',
   edits,
-  inverses: [putMarginBack, restoreRecord, restoreLinks, restoreCalculations, restoreSync, restoreOutline],
+  inverses: [putMarginBack, restoreRecord, restoreLinks, restoreCalculations, restoreSync, restoreOutline, restorePlan],
   empty: (title) => saveBase(new Base(title)),
   open: (bytes) => {
     const parsed = readBase(bytes)
@@ -220,28 +229,45 @@ export const tables = Object.freeze({
 
 export type { BaseReader, TableReader, Row } from './model/records.ts'
 export { tableId, recordId, ordered } from './model/records.ts'
+export { outline }
+function providerBase(bytes: Uint8Array, accepts: typeof contactFields, nested = false) {
+  const base = records.open(bytes)
+  if (
+    base.margin.comments.length > 0 ||
+    base.forms.size > 0 ||
+    base.mappings.size > 0 ||
+    base.calculations.size > 0 ||
+    base.relations.size > 0
+  )
+    throw new Error('Expected an ordinary contact base')
+  for (const table of base.tables.values()) {
+    if (!accepts(table.definition)) throw new Error('Unsupported flat table field')
+    if (!nested)
+      for (const row of table.rows.values())
+        if (row.placement !== undefined) throw new Error('Expected flat contact records')
+  }
+  return base
+}
 export const contactEngine = defineType<BaseReader, Base>()({
   ...records,
   edits: [createContactTable, addContactRecord, setField, deleteRecord],
   inverses: [restoreRecord],
-  open: (bytes) => {
-    const base = records.open(bytes)
-    if (
-      base.margin.comments.length > 0 ||
-      base.forms.size > 0 ||
-      base.mappings.size > 0 ||
-      base.calculations.size > 0 ||
-      base.relations.size > 0
-    )
-      throw new Error('Expected an ordinary contact base')
-    for (const table of base.tables.values()) {
-      if (!contactFields(table.definition)) throw new Error('Expected text, URL, email or phone fields')
-      for (const row of table.rows.values())
-        if (row.placement !== undefined) throw new Error('Expected flat contact records')
-    }
-    return base
-  },
+  open: (bytes) => providerBase(bytes, contactFields),
 })
+export const scalarEngine = defineType<BaseReader, Base>()({
+  ...records,
+  edits: [createScalarTable, addContactRecord, setField, deleteRecord, renameOption, setDependencies, freezeBaseline],
+  inverses: [restoreRecord, restorePlan],
+  open: (bytes) => providerBase(bytes, scalarFields),
+})
+export const outlineEngine = defineType<BaseReader, Base>()({
+  ...records,
+  edits: [...scalarEngine.edits, moveRecord, collapseRecord],
+  inverses: [restoreRecord, restorePlan, restoreOutline],
+  open: (bytes) => providerBase(bytes, scalarFields, true),
+})
+export { query }
+export { privateRows, type ProjectedRow } from './read/private-rows.ts'
 export function contactSnapshot(base: BaseReader, title = base.title) {
   return saveBase({
     title,

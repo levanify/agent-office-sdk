@@ -1,0 +1,11 @@
+{
+  "id": "SH-78",
+  "kind": "red",
+  "build": "6a440049e142ccf476cdc8b43537df41ae89b085",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/xlsb-panel-red.xml ./packages/checks/src/beside-chat/xlsb-exchange-panel.test.ts",
+  "fixture": "packages/checks/src/beside-chat/xlsb-exchange-panel.test.ts",
+  "expected": "Expected to contain: \"xlsb\"",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"xlsb\"\nReceived: [ \"office\", \"pdf\", \"png\", \"jpeg\", \"csv\", \"tsv\", \"ods\", \"xls\", \"original\" ]\n\n      at packages/checks/src/beside-chat/xlsb-exchange-panel.test.ts:38:91",
+  "file": "packages/checks/src/beside-chat/xlsb-exchange-panel.test.ts",
+  "title": "T14 F01 U10 exchanges an XLSB workbook with selection, replay and historical access over HTTP and MCP [cap:SH-78]"
+}

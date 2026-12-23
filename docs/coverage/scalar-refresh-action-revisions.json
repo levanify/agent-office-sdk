@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ACTION-FETCH",
+    "field": "inputs",
+    "prior": "68a14fa9358891e495fec298120f51a55afabcc7739b3ece8eff0410859637d2",
+    "current": "718011dbfb5a8a8ebe8008be34569ca3fbb7e2e27c0a02da94ae827c149fdbda"
+  },
+  {
+    "id": "ACTION-FETCH",
+    "field": "outputs",
+    "prior": "12606ebb13aa279a1b76334a53584ba9fd22fb7c5e0b57435c4db0399746ecd6",
+    "current": "c6956a11d68ac277e9c1aed2240902d70e6b4b34e0da14dd7217c024004e777c"
+  }
+]

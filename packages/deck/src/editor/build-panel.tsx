@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Chosen, Entry, Part, Press, usePart } from '@office/draw/editor'
-import { PathPanel } from './path-panel.tsx'
+import { PathPanel } from './motion-path-panel.tsx'
 import { canTrigger } from '../model/motion-path.ts'
 import { timelineOn, type BuildInput, type BuildPhase } from '../model/builds.ts'
 import { shapesOn } from '../model/shapes.ts'

@@ -1,0 +1,11 @@
+{
+  "id": "SH-76",
+  "kind": "red",
+  "build": "d0e17a2430e525bb406ef5e8332432f111e2130b",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Store identifiers in an open browser workbook.",
+  "expected": "Expected: 1",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n",
+  "file": "packages/checks/src/beside-chat/separated-download.test.ts",
+  "title": "U10 T14 saves the open sheet as UTF-8 tab-separated values without changing it [cap:SH-76]"
+}

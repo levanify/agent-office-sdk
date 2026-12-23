@@ -1,0 +1,14 @@
+{
+  "id": "SH-53",
+  "kind": "integration",
+  "build": "57d3c4fab521d9c65e49a4f1c3347c7f50bd2863",
+  "run": "Bun 1.5.0 isolated timeline comparison bc18b8314bef51e8",
+  "fixture": "Four West sales of 8, 5, 1 and 4 inside 2024 Q4 and 2025 Q1. Two East sales outside the selected periods. Shared count and sum plus a chart.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared spreadsheets on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Discover calendar units, narrow to two quarters through New Year, restart and compare totals, chart and drill. Reject unauthorized, stale, conflicting and invalid operations. Undo, redo and switch to exact days.",
+  "expected": "78 matched",
+  "actual": "78 matched",
+  "path": "docs/coverage/evidence/sh-53-57d3c4fa-observations.json",
+  "digest": "907e1c7d308cd041f794ad81a4943d9d1dbeb0869d7db787f89665426d6ff61f"
+}

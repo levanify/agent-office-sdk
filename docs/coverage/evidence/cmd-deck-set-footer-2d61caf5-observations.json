@@ -1,0 +1,2907 @@
+{
+  "id": "CMD-DECK-SET-FOOTER",
+  "kind": "integration",
+  "build": "2d61caf513ad25cb267db482f979dbacccda8c92",
+  "run": "Bun 1.5.0 isolated number comparison 8a98270d3262975a",
+  "fixture": "A three-slide presentation with two editors, a viewer, a commenter and a client from an outside organization.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover setFooter",
+      "expected": [
+        "deck.setFooter",
+        "editor",
+        "allowed",
+        [
+          "date",
+          "number",
+          "text"
+        ]
+      ],
+      "actual": [
+        "deck.setFooter",
+        "editor",
+        "allowed",
+        [
+          "date",
+          "number",
+          "text"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "discover setSlideNumbers",
+      "expected": [
+        "deck.setSlideNumbers",
+        "editor",
+        "allowed",
+        [
+          "format",
+          "slides",
+          "start"
+        ]
+      ],
+      "actual": [
+        "deck.setSlideNumbers",
+        "editor",
+        "allowed",
+        [
+          "format",
+          "slides",
+          "start"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "initial values without fields",
+      "expected": [
+        [
+          0,
+          1,
+          1,
+          false,
+          null,
+          null
+        ],
+        [
+          1,
+          1,
+          2,
+          false,
+          null,
+          null
+        ],
+        [
+          2,
+          1,
+          3,
+          false,
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          0,
+          1,
+          1,
+          false,
+          null,
+          null
+        ],
+        [
+          1,
+          1,
+          2,
+          false,
+          null,
+          null
+        ],
+        [
+          2,
+          1,
+          3,
+          false,
+          null,
+          null
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "apply footer and counter once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "number skipped slide too",
+      "expected": [
+        [
+          0,
+          7,
+          7,
+          true,
+          "{n}",
+          "7"
+        ],
+        [
+          1,
+          7,
+          8,
+          true,
+          "Page {n}",
+          "Page 8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          0,
+          7,
+          7,
+          true,
+          "{n}",
+          "7"
+        ],
+        [
+          1,
+          7,
+          8,
+          true,
+          "Page {n}",
+          "Page 8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after restart",
+      "expected": [
+        [
+          0,
+          7,
+          7,
+          true,
+          "{n}",
+          "7"
+        ],
+        [
+          1,
+          7,
+          8,
+          true,
+          "Page {n}",
+          "Page 8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          0,
+          7,
+          7,
+          true,
+          "{n}",
+          "7"
+        ],
+        [
+          1,
+          7,
+          8,
+          true,
+          "Page {n}",
+          "Page 8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no change",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "missing field",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "repeated placeholder",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "invalid start",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "repeated slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "missing slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "rollback after invalid footer",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no partial changes",
+      "expected": [
+        [
+          0,
+          7,
+          7,
+          true,
+          "{n}",
+          "7"
+        ],
+        [
+          1,
+          7,
+          8,
+          true,
+          "Page {n}",
+          "Page 8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          0,
+          7,
+          7,
+          true,
+          "{n}",
+          "7"
+        ],
+        [
+          1,
+          7,
+          8,
+          true,
+          "Page {n}",
+          "Page 8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale request",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "peer move changes counter",
+      "expected": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo fields but keep peer move",
+      "expected": [
+        [
+          1,
+          1,
+          1,
+          false,
+          null,
+          null
+        ],
+        [
+          0,
+          1,
+          2,
+          false,
+          null,
+          null
+        ],
+        [
+          2,
+          1,
+          3,
+          false,
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          1,
+          1,
+          false,
+          null,
+          null
+        ],
+        [
+          0,
+          1,
+          2,
+          false,
+          null,
+          null
+        ],
+        [
+          2,
+          1,
+          3,
+          false,
+          null,
+          null
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo on correct slide",
+      "expected": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer may read labels",
+      "expected": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer discovery setFooter",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer refusal setFooter",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer discovery setSlideNumbers",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer refusal setSlideNumbers",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter may read labels",
+      "expected": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter discovery setFooter",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter refusal setFooter",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter discovery setSlideNumbers",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter refusal setSlideNumbers",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "remove one field",
+      "expected": [
+        [
+          1,
+          7,
+          7,
+          false,
+          null,
+          null
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          7,
+          7,
+          false,
+          null,
+          null
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "restore removed format",
+      "expected": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "new start keeps all formats",
+      "expected": [
+        [
+          1,
+          2,
+          2,
+          true,
+          "Page {n}",
+          "Page 2"
+        ],
+        [
+          0,
+          2,
+          3,
+          true,
+          "{n}",
+          "3"
+        ],
+        [
+          2,
+          2,
+          4,
+          true,
+          "{n}",
+          "4"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          2,
+          2,
+          true,
+          "Page {n}",
+          "Page 2"
+        ],
+        [
+          0,
+          2,
+          3,
+          true,
+          "{n}",
+          "3"
+        ],
+        [
+          2,
+          2,
+          4,
+          true,
+          "{n}",
+          "4"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "competing starts require review",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "keep peer counter",
+      "expected": [
+        [
+          1,
+          18,
+          18,
+          true,
+          "Page {n}",
+          "Page 18"
+        ],
+        [
+          0,
+          18,
+          19,
+          true,
+          "{n}",
+          "19"
+        ],
+        [
+          2,
+          18,
+          20,
+          true,
+          "{n}",
+          "20"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          18,
+          18,
+          true,
+          "Page {n}",
+          "Page 18"
+        ],
+        [
+          0,
+          18,
+          19,
+          true,
+          "{n}",
+          "19"
+        ],
+        [
+          2,
+          18,
+          20,
+          true,
+          "{n}",
+          "20"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 numbers a deck and inspects reordered labels using the installed client [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover setFooter",
+      "expected": [
+        "deck.setFooter",
+        "editor",
+        "allowed",
+        [
+          "date",
+          "number",
+          "text"
+        ]
+      ],
+      "actual": [
+        "deck.setFooter",
+        "editor",
+        "allowed",
+        [
+          "date",
+          "number",
+          "text"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover setSlideNumbers",
+      "expected": [
+        "deck.setSlideNumbers",
+        "editor",
+        "allowed",
+        [
+          "format",
+          "slides",
+          "start"
+        ]
+      ],
+      "actual": [
+        "deck.setSlideNumbers",
+        "editor",
+        "allowed",
+        [
+          "format",
+          "slides",
+          "start"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "initial values without fields",
+      "expected": [
+        [
+          0,
+          1,
+          1,
+          false,
+          null,
+          null
+        ],
+        [
+          1,
+          1,
+          2,
+          false,
+          null,
+          null
+        ],
+        [
+          2,
+          1,
+          3,
+          false,
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          0,
+          1,
+          1,
+          false,
+          null,
+          null
+        ],
+        [
+          1,
+          1,
+          2,
+          false,
+          null,
+          null
+        ],
+        [
+          2,
+          1,
+          3,
+          false,
+          null,
+          null
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "apply footer and counter once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "number skipped slide too",
+      "expected": [
+        [
+          0,
+          7,
+          7,
+          true,
+          "{n}",
+          "7"
+        ],
+        [
+          1,
+          7,
+          8,
+          true,
+          "Page {n}",
+          "Page 8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          0,
+          7,
+          7,
+          true,
+          "{n}",
+          "7"
+        ],
+        [
+          1,
+          7,
+          8,
+          true,
+          "Page {n}",
+          "Page 8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "after restart",
+      "expected": [
+        [
+          0,
+          7,
+          7,
+          true,
+          "{n}",
+          "7"
+        ],
+        [
+          1,
+          7,
+          8,
+          true,
+          "Page {n}",
+          "Page 8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          0,
+          7,
+          7,
+          true,
+          "{n}",
+          "7"
+        ],
+        [
+          1,
+          7,
+          8,
+          true,
+          "Page {n}",
+          "Page 8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "no change",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "missing field",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "repeated placeholder",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "invalid start",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "repeated slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "missing slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "rollback after invalid footer",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "no partial changes",
+      "expected": [
+        [
+          0,
+          7,
+          7,
+          true,
+          "{n}",
+          "7"
+        ],
+        [
+          1,
+          7,
+          8,
+          true,
+          "Page {n}",
+          "Page 8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          0,
+          7,
+          7,
+          true,
+          "{n}",
+          "7"
+        ],
+        [
+          1,
+          7,
+          8,
+          true,
+          "Page {n}",
+          "Page 8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale request",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "peer move changes counter",
+      "expected": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo fields but keep peer move",
+      "expected": [
+        [
+          1,
+          1,
+          1,
+          false,
+          null,
+          null
+        ],
+        [
+          0,
+          1,
+          2,
+          false,
+          null,
+          null
+        ],
+        [
+          2,
+          1,
+          3,
+          false,
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          1,
+          1,
+          false,
+          null,
+          null
+        ],
+        [
+          0,
+          1,
+          2,
+          false,
+          null,
+          null
+        ],
+        [
+          2,
+          1,
+          3,
+          false,
+          null,
+          null
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo on correct slide",
+      "expected": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer may read labels",
+      "expected": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer discovery setFooter",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer refusal setFooter",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer discovery setSlideNumbers",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer refusal setSlideNumbers",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter may read labels",
+      "expected": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter discovery setFooter",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter refusal setFooter",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter discovery setSlideNumbers",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter refusal setSlideNumbers",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "remove one field",
+      "expected": [
+        [
+          1,
+          7,
+          7,
+          false,
+          null,
+          null
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          7,
+          7,
+          false,
+          null,
+          null
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "restore removed format",
+      "expected": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "new start keeps all formats",
+      "expected": [
+        [
+          1,
+          2,
+          2,
+          true,
+          "Page {n}",
+          "Page 2"
+        ],
+        [
+          0,
+          2,
+          3,
+          true,
+          "{n}",
+          "3"
+        ],
+        [
+          2,
+          2,
+          4,
+          true,
+          "{n}",
+          "4"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          2,
+          2,
+          true,
+          "Page {n}",
+          "Page 2"
+        ],
+        [
+          0,
+          2,
+          3,
+          true,
+          "{n}",
+          "3"
+        ],
+        [
+          2,
+          2,
+          4,
+          true,
+          "{n}",
+          "4"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "competing starts require review",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "keep peer counter",
+      "expected": [
+        [
+          1,
+          18,
+          18,
+          true,
+          "Page {n}",
+          "Page 18"
+        ],
+        [
+          0,
+          18,
+          19,
+          true,
+          "{n}",
+          "19"
+        ],
+        [
+          2,
+          18,
+          20,
+          true,
+          "{n}",
+          "20"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          18,
+          18,
+          true,
+          "Page {n}",
+          "Page 18"
+        ],
+        [
+          0,
+          18,
+          19,
+          true,
+          "{n}",
+          "19"
+        ],
+        [
+          2,
+          18,
+          20,
+          true,
+          "{n}",
+          "20"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover setFooter",
+      "expected": [
+        "deck.setFooter",
+        "editor",
+        "allowed",
+        [
+          "date",
+          "number",
+          "text"
+        ]
+      ],
+      "actual": [
+        "deck.setFooter",
+        "editor",
+        "allowed",
+        [
+          "date",
+          "number",
+          "text"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover setSlideNumbers",
+      "expected": [
+        "deck.setSlideNumbers",
+        "editor",
+        "allowed",
+        [
+          "format",
+          "slides",
+          "start"
+        ]
+      ],
+      "actual": [
+        "deck.setSlideNumbers",
+        "editor",
+        "allowed",
+        [
+          "format",
+          "slides",
+          "start"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "initial values without fields",
+      "expected": [
+        [
+          0,
+          1,
+          1,
+          false,
+          null,
+          null
+        ],
+        [
+          1,
+          1,
+          2,
+          false,
+          null,
+          null
+        ],
+        [
+          2,
+          1,
+          3,
+          false,
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          0,
+          1,
+          1,
+          false,
+          null,
+          null
+        ],
+        [
+          1,
+          1,
+          2,
+          false,
+          null,
+          null
+        ],
+        [
+          2,
+          1,
+          3,
+          false,
+          null,
+          null
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "apply footer and counter once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "number skipped slide too",
+      "expected": [
+        [
+          0,
+          7,
+          7,
+          true,
+          "{n}",
+          "7"
+        ],
+        [
+          1,
+          7,
+          8,
+          true,
+          "Page {n}",
+          "Page 8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          0,
+          7,
+          7,
+          true,
+          "{n}",
+          "7"
+        ],
+        [
+          1,
+          7,
+          8,
+          true,
+          "Page {n}",
+          "Page 8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after restart",
+      "expected": [
+        [
+          0,
+          7,
+          7,
+          true,
+          "{n}",
+          "7"
+        ],
+        [
+          1,
+          7,
+          8,
+          true,
+          "Page {n}",
+          "Page 8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          0,
+          7,
+          7,
+          true,
+          "{n}",
+          "7"
+        ],
+        [
+          1,
+          7,
+          8,
+          true,
+          "Page {n}",
+          "Page 8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no change",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "missing field",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "repeated placeholder",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "invalid start",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "repeated slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "missing slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "rollback after invalid footer",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no partial changes",
+      "expected": [
+        [
+          0,
+          7,
+          7,
+          true,
+          "{n}",
+          "7"
+        ],
+        [
+          1,
+          7,
+          8,
+          true,
+          "Page {n}",
+          "Page 8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          0,
+          7,
+          7,
+          true,
+          "{n}",
+          "7"
+        ],
+        [
+          1,
+          7,
+          8,
+          true,
+          "Page {n}",
+          "Page 8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale request",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "peer move changes counter",
+      "expected": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo fields but keep peer move",
+      "expected": [
+        [
+          1,
+          1,
+          1,
+          false,
+          null,
+          null
+        ],
+        [
+          0,
+          1,
+          2,
+          false,
+          null,
+          null
+        ],
+        [
+          2,
+          1,
+          3,
+          false,
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          1,
+          1,
+          false,
+          null,
+          null
+        ],
+        [
+          0,
+          1,
+          2,
+          false,
+          null,
+          null
+        ],
+        [
+          2,
+          1,
+          3,
+          false,
+          null,
+          null
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo on correct slide",
+      "expected": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer may read labels",
+      "expected": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer discovery setFooter",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer refusal setFooter",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer discovery setSlideNumbers",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer refusal setSlideNumbers",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter may read labels",
+      "expected": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter discovery setFooter",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter refusal setFooter",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter discovery setSlideNumbers",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter refusal setSlideNumbers",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "remove one field",
+      "expected": [
+        [
+          1,
+          7,
+          7,
+          false,
+          null,
+          null
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          7,
+          7,
+          false,
+          null,
+          null
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "restore removed format",
+      "expected": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          7,
+          7,
+          true,
+          "Page {n}",
+          "Page 7"
+        ],
+        [
+          0,
+          7,
+          8,
+          true,
+          "{n}",
+          "8"
+        ],
+        [
+          2,
+          7,
+          9,
+          true,
+          "{n}",
+          "9"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "new start keeps all formats",
+      "expected": [
+        [
+          1,
+          2,
+          2,
+          true,
+          "Page {n}",
+          "Page 2"
+        ],
+        [
+          0,
+          2,
+          3,
+          true,
+          "{n}",
+          "3"
+        ],
+        [
+          2,
+          2,
+          4,
+          true,
+          "{n}",
+          "4"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          2,
+          2,
+          true,
+          "Page {n}",
+          "Page 2"
+        ],
+        [
+          0,
+          2,
+          3,
+          true,
+          "{n}",
+          "3"
+        ],
+        [
+          2,
+          2,
+          4,
+          true,
+          "{n}",
+          "4"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "competing starts require review",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "keep peer counter",
+      "expected": [
+        [
+          1,
+          18,
+          18,
+          true,
+          "Page {n}",
+          "Page 18"
+        ],
+        [
+          0,
+          18,
+          19,
+          true,
+          "{n}",
+          "19"
+        ],
+        [
+          2,
+          18,
+          20,
+          true,
+          "{n}",
+          "20"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          18,
+          18,
+          true,
+          "Page {n}",
+          "Page 18"
+        ],
+        [
+          0,
+          18,
+          19,
+          true,
+          "{n}",
+          "19"
+        ],
+        [
+          2,
+          18,
+          20,
+          true,
+          "{n}",
+          "20"
+        ]
+      ],
+      "file": "packages/checks/src/server/number-clients.test.ts",
+      "title": "D06 compares counter rendering, conflict review and restoration over HTTP and MCP [cap:SL-09] [cap:CMD-DECK-SET-SLIDE-NUMBERS] [cap:CMD-DECK-SET-FOOTER]"
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { setCellWatch } from './edits/calculation/set-cell-watch.ts'
 export type { FunctionImport, NamedFunction } from './read/named-functions.ts'
 import { defineType, type EditCommand } from '@office/core'
 import { WorkbookFactory } from './sdk/workbook-session.ts'
@@ -60,6 +61,8 @@ import { setGroup } from './edits/look/set-group.ts'
 import { setHidden } from './edits/look/set-hidden.ts'
 import { setSize } from './edits/look/set-size.ts'
 import { setTextStyle } from './edits/look/set-text-style.ts'
+import { recordOperations } from './edits/look/record-operations.ts'
+export { captureFormatting, inspectFormatting, type FormattingStep } from './changing/formatting-recipe.ts'
 import { setStyle } from './edits/look/set-style.ts'
 import { deleteShapes } from './edits/drawings/delete-shapes.ts'
 import { addShape } from './edits/drawings/add-shape.ts'
@@ -76,6 +79,9 @@ import { copySheet } from './edits/sheets/copy-sheet.ts'
 import { deleteSheet } from './edits/sheets/delete-sheet.ts'
 import { moveSheet } from './edits/sheets/move-sheet.ts'
 import { protectWorkbook } from './edits/sheets/protect-workbook.ts'
+import { rangePolicy } from './edits/sheets/range-policy.ts'
+import { spreadsheetSelections } from './read/spreadsheet-selections.ts'
+import { authorizeRanges } from './changing/authorize-ranges.ts'
 import { protectSheet } from './edits/sheets/protect-sheet.ts'
 import { renameSheet } from './edits/sheets/rename-sheet.ts'
 import { setPageSetup } from './edits/sheets/set-page-setup.ts'
@@ -95,6 +101,7 @@ import type { WorkbookReader } from './model/workbook.ts'
 const registered = () => [
   confirmResults,
   goalSeek,
+  setCellWatch,
   recalculate,
   setArrayFormula,
   setCalculation,
@@ -126,6 +133,7 @@ const registered = () => [
   setHidden,
   setSize,
   setStyle,
+  recordOperations,
   setTextStyle,
   moveAxes,
   linkTo,
@@ -140,6 +148,7 @@ const registered = () => [
   moveSheet,
   protectWorkbook,
   protectSheet,
+  rangePolicy,
   renameSheet,
   setPageSetup,
   setSheetView,
@@ -166,6 +175,10 @@ export const sheet = defineType<WorkbookReader, Workbook>()({
   name: 'spreadsheet',
   inverses: [putBack, restoreAxes, putMarginBack, ...chartInverses()],
   edits: registered(),
+  restrictions: (book) =>
+    book.sheets.flatMap(({ id, parts }) => parts.rangePolicies?.map((rule) => ({ id, rule })) ?? []),
+  authorize: authorizeRanges,
+  selections: spreadsheetSelections,
   checkpoint: (book) => book.checkpoint(),
   empty: (title) => saveSnapshot(emptyWorkbook(title)),
   open: (snapshot) => {
@@ -193,6 +206,9 @@ export { contentIn } from './read/content-in.ts'
 export { emptyWorkbook, openSnapshot, saveSnapshot }
 export { chartsRead, chartsWritten } from './changing/book-charts.ts'
 export { readWorkbook, type ReadOptions } from './file/read-workbook.ts'
+export { leaveAsXls } from './file/write-xls.ts'
+export { leaveAsXlsb } from './file/write-xlsb.ts'
+export { leaveAsOds } from './file/write-ods.ts'
 export { arrive, leaveAsCsv, leaveAsOffice, officeEndings, type Arrived, type Left } from './file/office-file.ts'
 export { pagesAt } from './read/shown-pages.ts'
 export { writeWorkbook, type HowToWrite, type Written } from './file/write-workbook.ts'

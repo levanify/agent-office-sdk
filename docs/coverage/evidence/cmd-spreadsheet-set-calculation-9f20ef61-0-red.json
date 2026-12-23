@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-SET-CALCULATION",
+  "kind": "red",
+  "build": "9f20ef61e872ea727b3eff1e5fa3f3fb085fce0f",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/currency-panel-red.xml ./packages/checks/src/beside-chat/currency-region-panel.test.ts",
+  "fixture": "packages/checks/src/beside-chat/currency-region-panel.test.ts",
+  "expected": "Expected path: not \"refused\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n\n      at packages/checks/src/beside-chat/currency-region-panel.test.ts:30:26",
+  "file": "packages/checks/src/beside-chat/currency-region-panel.test.ts",
+  "title": "N05 A07 changes the workbook DOLLAR region with editor and agent permissions and keeps it in a copy [cap:FN-DOLLAR] [cap:CMD-SPREADSHEET-SET-CALCULATION]"
+}

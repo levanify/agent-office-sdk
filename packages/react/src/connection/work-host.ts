@@ -14,6 +14,7 @@ import type { Kept } from '@office/draw/editor'
 import type { Comment, Source } from '@office/draw'
 import type { EditorKind } from './library.ts'
 import type { Finished } from './standing.ts'
+import type { Recovery } from './edit-journal.ts'
 import type { Snapshot, Wire } from './wire.ts'
 export interface CitedPage {
   readonly id: string
@@ -50,6 +51,7 @@ export interface FileParts<Reader, Writer extends Reader, K extends ArtifactKind
   readonly wire: Wire
   readonly id: string
   readonly kind: K
+  readonly recovery?: Recovery | undefined
   readonly snapshot: Snapshot
   readonly me: PersonHere
   readonly serverDoes: ReadonlySet<string> | undefined

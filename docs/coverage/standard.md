@@ -156,3 +156,34 @@ Only reconcile original failed comparisons that identify a test, revision, full 
 ### D08 • TC15 imported PowerPoint drawing numbers
 
 Preserve the drawing numbers of every imported nonvisual shape property on a slide, including the shape tree root and any alternate representation. A chart group and its children must reserve distinct native numbers even if an existing number is the one that would otherwise be assigned next. Use one reservation set for the operation, populated in a single scan. Never rewrite the imported owner. Keep stable shape references and names after export and reopen. Check an actual PPTX with a non-default root number in addition to the two-author scenario. Existing edit authorization and transaction refusal, undo and replay requirements still apply. Native PowerPoint confirmation remains independent.
+
+### M04 • WORK-G1 changes to evidence tests
+
+Every factory test named in a WORK-G1 claim must be visible to the changed-file check.
+Compare exact repository paths, including the document fixture and original failure checks.
+Fail if a linked test would be filtered out. Keep unrelated factory modules outside the evidence set.
+This check reads tracked claims locally, makes no changes and needs no service or user data.
+A test path alone grants no credit. Source links, titles, executed cases and first failures still apply.
+
+### M04 • WORK-G1 repeated viewer contract failure
+
+Keep the first failing download contract check and its immediately following typed rerun together.
+The two tests must have the same assertions and observations. Only the typed list of invalid inputs
+may differ. Refuse either missing report, a different revision, an altered test or changed feedback.
+Verify the exact source and reports using local Git history and tracked evidence.
+
+### M04 • WORK-G1 PDF command additions
+
+Check the two original PDF batch failures against the exact reviewed combination
+of layer, link, page arrangement and text box commands. Preserve the earlier
+accepted inventories. Compare the merged additions to both individual revisions.
+Reject a missing operation, extra operation, changed initial assertion or substituted
+fixture. Verify from local Git objects without reading user files or starting a service.
+
+### M04 • WORK-G1 Imported PDF text and page operations
+
+Retain the two original PDF batch failures when the reviewed imported text edits
+join page arrangement and managed text. Compare the whole fixture to each
+independent revision including ordering. Reject changes to the original tests,
+missing commands, other additions and unreviewed fixture fingerprints.
+Use committed synthetic inputs only. Verify locally without Office or a service.

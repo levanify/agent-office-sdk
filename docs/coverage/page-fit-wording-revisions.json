@@ -1,0 +1,7 @@
+[
+  {
+    "id": "CMD-DOCUMENT-SET-SECTION",
+    "prior": "Changes the paper, the direction, the margins and the columns of one section, or of all",
+    "current": "Set paper, margins, binding, borders and columns for one section or all"
+  }
+]

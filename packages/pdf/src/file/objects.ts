@@ -1,12 +1,24 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
 
-export type Value = number | string | { readonly kind: 'array'; readonly items: readonly Value[] } | { readonly kind: 'dictionary'; readonly fields: Dictionary }
+export type Value =
+  | number
+  | string
+  | { readonly kind: 'array'; readonly items: readonly Value[] }
+  | { readonly kind: 'dictionary'; readonly fields: Dictionary }
 export type Dictionary = ReadonlyMap<string, Value>
-export interface PdfObject { readonly fields: Dictionary; readonly stream?: Uint8Array }
+export interface PdfObject {
+  readonly fields: Dictionary
+  readonly stream?: Uint8Array
+}
 export type Resolve = (ref: Value | undefined) => PdfObject | Refusal
 export const invalid = () => refuse('invalid', 'The PDF cross-reference table, object or stream length is invalid')
-export const unsupported = () => refuse('unsupported', 'This reader needs unencrypted PDF objects with a single classic cross-reference table and supported streams')
-export const reference = (v: Value | undefined): string | undefined => typeof v === 'string' && /^\d+ \d+ R$/.test(v) ? v : undefined
+export const unsupported = () =>
+  refuse(
+    'unsupported',
+    'This reader needs unencrypted PDF objects with a single classic cross-reference table and supported streams',
+  )
+export const reference = (v: Value | undefined): string | undefined =>
+  typeof v === 'string' && /^\d+ \d+ R$/.test(v) ? v : undefined
 export function latin(bytes: Uint8Array): string {
   let text = ''
   for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192))
@@ -17,10 +29,17 @@ class Reader {
   readonly source: string
   #at: number
   #remaining = 65536
-  constructor(source: string, at: number) { this.source = source; this.#at = at }
+  constructor(source: string, at: number) {
+    this.source = source
+    this.#at = at
+  }
 
-  get at(): number { return this.#at }
-  advance(length: number): void { this.#at += length }
+  get at(): number {
+    return this.#at
+  }
+  advance(length: number): void {
+    this.#at += length
+  }
   take(pattern: RegExp): string | undefined {
     pattern.lastIndex = this.#at
     const match = pattern.exec(this.source)
@@ -28,8 +47,10 @@ class Reader {
     this.#at = pattern.lastIndex
     return match[0]
   }
-  space(): void { this.take(/(?:[\0\t\n\f\r ]+|%[^\r\n]*)+/y) }
-  value(depth = 0): Value | Refusal {
+  space(): void {
+    this.take(/(?:[\0\t\n\f\r ]+|%[^\r\n]*)+/y)
+  }
+  value(depth = 0, uri = false): Value | Refusal {
     if (depth > 32 || --this.#remaining < 0) return unsupported()
     this.space()
     if (this.take(/<</y) !== undefined) {
@@ -39,7 +60,7 @@ class Reader {
         if (this.take(/>>/y) !== undefined) return { kind: 'dictionary', fields }
         const key = this.take(/\/[\w.-]+/y)
         if (key === undefined || fields.has(key)) return invalid()
-        const value = this.value(depth + 1)
+        const value = this.value(depth + 1, key === '/URI')
         if (isRefusal(value)) return value
         fields.set(key, value)
       }
@@ -54,7 +75,9 @@ class Reader {
         list.push(value)
       }
     }
-    const literal = this.take(/\((?:[\x20-\x27\x2a-\x5b\x5d-\x7e]|\\[()\\]){0,200}\)/y)
+    const literal = uri
+      ? this.take(/\((?:[\x20-\x27\x2a-\x5b\x5d-\x7e]|\\[()\\]){0,2000}\)/y)
+      : this.take(/\((?:[\x20-\x27\x2a-\x5b\x5d-\x7e]|\\[()\\]){0,200}\)/y)
     if (literal !== undefined) return literal
     const hex = this.take(/<[a-fA-F0-9]{0,804}>/y)
     if (hex !== undefined) return hex
@@ -81,16 +104,20 @@ export interface ObjectFile {
 export function openObjects(input: Uint8Array): ObjectFile | Refusal {
   if (!(input instanceof Uint8Array) || input.length < 20) return invalid()
   if (input.length > 16 * 1024 * 1024) return unsupported()
-  const bytes = new Uint8Array(input), source = latin(bytes)
+  const bytes = new Uint8Array(input),
+    source = latin(bytes)
   const end = /startxref\s+(\d{1,10})\s+%%EOF\s*$/.exec(source.slice(-1024))
   if (!source.startsWith('%PDF-') || end === null) return invalid()
-  const start = Number(end[1]), reader = new Reader(source, start)
+  const start = Number(end[1]),
+    reader = new Reader(source, start)
   if (reader.take(/xref\s+/y) === undefined) return unsupported()
   const offsets = new Map<string, number>()
-  const seen = new Set<number>(), free = new Map<number, number>()
+  const seen = new Set<number>(),
+    free = new Map<number, number>()
   let budget = 50000
   while (reader.take(/trailer\b/y) === undefined) {
-    const first = Number(reader.take(/\d{1,10}\s+/y)), count = Number(reader.take(/\d{1,10}\s+/y))
+    const first = Number(reader.take(/\d{1,10}\s+/y)),
+      count = Number(reader.take(/\d{1,10}\s+/y))
     if (!Number.isInteger(first) || !Number.isInteger(count) || count < 1 || count > budget) return invalid()
     budget -= count
     for (let i = 0; i < count; i++) {
@@ -104,7 +131,8 @@ export function openObjects(input: Uint8Array): ObjectFile | Refusal {
         if (id !== 0) free.set(id, generation)
         continue
       }
-      const key = `${id} ${generation} R`, offset = Number(entry.slice(0, 10))
+      const key = `${id} ${generation} R`,
+        offset = Number(entry.slice(0, 10))
       if (id === 0 || offset >= start) return invalid()
       offsets.set(key, offset)
     }
@@ -112,10 +140,12 @@ export function openObjects(input: Uint8Array): ObjectFile | Refusal {
   const trailer = reader.value()
   if (isRefusal(trailer)) return trailer
   if (typeof trailer !== 'object' || trailer.kind !== 'dictionary') return invalid()
-  if (trailer.fields.has('/Encrypt') || trailer.fields.has('/Prev') || trailer.fields.has('/XRefStm')) return unsupported()
+  if (trailer.fields.has('/Encrypt') || trailer.fields.has('/Prev') || trailer.fields.has('/XRefStm'))
+    return unsupported()
   const root = reference(trailer.fields.get('/Root'))
   if (root === undefined) return invalid()
-  const objects = new Map<string, PdfObject>(), raw = new Map<string, Uint8Array>()
+  const objects = new Map<string, PdfObject>(),
+    raw = new Map<string, Uint8Array>()
   const resolve: Resolve = (value) => {
     const ref = reference(value)
     if (ref === undefined) return unsupported()
@@ -144,7 +174,15 @@ export function openObjects(input: Uint8Array): ObjectFile | Refusal {
     objects.set(ref, result)
     return result
   }
-  return { root, resolve, trailer: trailer.fields, count: offsets.size + free.size, free, raw: (ref) => raw.get(ref), bytes }
+  return {
+    root,
+    resolve,
+    trailer: trailer.fields,
+    count: offsets.size + free.size,
+    free,
+    raw: (ref) => raw.get(ref),
+    bytes,
+  }
 }
 
 export function dictionary(value: Value | undefined, resolve: Resolve): Dictionary | Refusal {

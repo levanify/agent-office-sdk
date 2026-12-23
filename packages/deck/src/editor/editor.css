@@ -39,7 +39,11 @@
 .ao-strip-slide[data-hidden="yes"] .ao-strip-number { text-decoration: line-through; }
 .ao-strip-people { position: absolute; inset: 4px 18px auto auto; display: flex; gap: 2px; }
 .ao-strip-people i { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; color: #fff; font: 600 10px/1 ui-sans-serif, system-ui, sans-serif; box-shadow: 0 0 0 1.5px #fff; }
-.ao-strip-section { position: absolute; inset-inline: 0; padding: 4px 14px 0 8px; color: var(--ink-2); font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ao-strip-section button { color: inherit; background: transparent; padding: 0 5px; font: inherit; border: 0; cursor: pointer; }
+.ao-strip-section button:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
+.ao-strip-section button:disabled { opacity: .4; cursor: default; }
+.ao-strip-section button:hover:not(:disabled) { color: var(--accent); }
+.ao-strip-section { display: flex; position: absolute; inset-inline: 0; padding: 4px 14px 0 8px; color: var(--ink-2); font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ao-strip-drop { position: absolute; inset-inline: 36px 14px; height: 2px; border-radius: 1px; background: var(--accent); pointer-events: none; }
 .ao-deck .ao-slide-count { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ao-deck .ao-fourths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }

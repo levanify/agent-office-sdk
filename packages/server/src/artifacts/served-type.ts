@@ -1,17 +1,38 @@
-import type { CellFind, FilterView, DuplicateKeys, SplitFields, SlideOutput } from '@office/core'
+import type { Navigation, Viewport } from '@office/pdf'
+import type {
+  DelimitedInput,
+  DelimitedOutput,
+  BoardPlacement,
+  CellFind,
+  RecordOrder,
+  RecordGrid,
+  RecordSchedule,
+  RecordBoard,
+  RecordDashboard,
+  RecordFilter,
+  RecordGroup,
+  FilterView,
+  DuplicateKeys,
+  SplitFields,
+  SlideOutput,
+} from '@office/core'
 import type {
   Address,
   ArtifactId,
   ArtifactType,
   CameBack,
   CellReply,
+  PdfReply,
+  PdfLayerReply,
   FrameReply,
+  EdgeReply,
   TableFieldReply,
   RecordReply,
   ChangesAsked,
   Context,
   ArtifactKind,
   LinkedRange,
+  PersonId,
   Place,
   RawEdit,
   Recorded,
@@ -21,15 +42,21 @@ import type {
   StoredEdit,
   WhatChanged,
 } from '@office/core'
-import type { Pages, PictureCutter, SeenPart, SourceKind, TraceStep } from '@office/draw'
+import type { FontBook, Pages, PictureCutter, SeenPart, SourceKind, TraceStep } from '@office/draw'
 
 export type ReadKind = 'outline' | 'content' | 'object' | 'comments' | 'trace'
 export interface ReadAsk {
+  readonly editingAs?: PersonId | undefined
+  readonly revision?: number
   readonly what: ReadKind
   readonly place: string | undefined
   readonly after: string | undefined
   readonly limit: number
   readonly role: Role
+  readonly recordGroup?: RecordGroup | undefined
+  readonly recordFilter?: RecordFilter | undefined
+  readonly recordGrid?: RecordGrid | undefined
+  readonly recordOrder?: RecordOrder | undefined
   readonly filterView?: FilterView | undefined
   readonly duplicates?: DuplicateKeys | undefined
   readonly split?: SplitFields | undefined
@@ -46,13 +73,19 @@ export interface Comment {
   readonly replyTo?: string
 }
 export interface ReadPart {
+  readonly recordSchedule?: RecordSchedule
+  readonly recordBoard?: RecordBoard
+  readonly recordDashboard?: RecordDashboard
   readonly notes?: readonly string[]
   readonly objects?: readonly {
     readonly place: string
     readonly id: string
     readonly kind: string
     readonly text?: string
+    readonly pdf?: PdfReply
+    readonly pdfLayer?: PdfLayerReply
     readonly frame?: FrameReply
+    readonly edge?: EdgeReply
     readonly fields?: readonly TableFieldReply[]
     readonly record?: RecordReply
     readonly cell?: CellReply
@@ -110,7 +143,32 @@ export interface NotCurrent {
   readonly formulaRemoved?: true
   readonly noted?: boolean
 }
+export interface OfficeSelection {
+  readonly title: string
+  readonly place: string
+  readonly copy: Copy
+  readonly renderer?: {
+    readonly fonts: FontBook
+    readonly picture: (
+      pages: Pages,
+      index: number,
+    ) => Promise<{ readonly bytes: Uint8Array; readonly notExact: readonly string[] } | Refusal>
+  }
+}
+export interface BoardSource {
+  readonly kind: 'boardPages'
+  readonly title: string
+  readonly from: string
+  readonly pages: readonly BoardPlacement[]
+  readonly files: readonly { readonly id: string; readonly name: string; readonly bytes: Uint8Array }[]
+}
+export type ImportPages = (
+  source: BoardSource,
+  renderer: NonNullable<OfficeSelection['renderer']>,
+) => Promise<{ readonly snapshot: Uint8Array; readonly notes: readonly string[] } | Refusal>
 export interface Written {
+  readonly notes?: readonly string[]
+  readonly notExact?: readonly string[]
   readonly bytes: Uint8Array
   readonly type: string
   readonly ending: string
@@ -133,6 +191,7 @@ export interface GuardedPart {
   readonly from: ArtifactId | undefined
 }
 export interface CopyOf {
+  readonly boardTemplate?: { readonly tags: readonly string[] } | undefined
   readonly role: Role
   readonly from: ArtifactId
   readonly cut?: PictureCutter
@@ -161,6 +220,24 @@ export interface FormulaListing {
   readonly syntax: string
 }
 interface ArtifactProvider<Reader, Writer extends Reader> {
+  readonly writeXls?: (reader: Reader, copy: Copy, place?: string) => Written | Refusal
+  readonly delimited?: {
+    readonly read: (
+      bytes: Uint8Array,
+      name: string,
+      settings: DelimitedInput,
+    ) => ReturnType<OfficeProvider<Reader>['readOffice']>
+    readonly write: (
+      reader: Reader,
+      format: 'csv' | 'tsv',
+      place: string | undefined,
+      settings: DelimitedOutput,
+    ) => Written | Refusal
+  }
+  readonly writeXlsb?: (reader: Reader, copy: Copy, place?: string) => Written | Refusal
+  readonly writeOds?: (reader: Reader, copy: Copy) => Written | Refusal
+  readonly importPages?: ImportPages
+  readonly exportSelection?: (reader: Reader, selection: OfficeSelection) => Promise<Written | Refusal>
   readonly formulas?: readonly FormulaListing[]
   readonly name: ArtifactKind
   readonly core: ArtifactType<string, Reader, Writer>
@@ -178,8 +255,17 @@ interface ArtifactProvider<Reader, Writer extends Reader> {
   readonly changed: (reader: Reader, recorded: Recorded, asked: ChangesAsked) => WhatChanged
   readonly differences: (before: Reader, after: Reader) => readonly Difference[]
   readonly guarded: (reader: Reader) => readonly GuardedPart[]
-  readonly copy: (reader: Reader, of: CopyOf) => Uint8Array
-  readonly snapshotFor: (reader: Reader, role: Role, cut?: PictureCutter, title?: string) => Uint8Array
+  readonly copy: (reader: Reader, of: CopyOf) => Uint8Array | Refusal
+  readonly pdfBates?: (reader: Reader) => readonly string[]
+  readonly pdfViewport?: (reader: Reader, request: Navigation) => Viewport | Refusal
+  readonly clientSnapshot?: (reader: Reader, role: Role) => Uint8Array
+  readonly snapshotFor: (
+    reader: Reader,
+    role: Role,
+    cut?: PictureCutter,
+    title?: string,
+    editingAs?: PersonId,
+  ) => Uint8Array
   readonly cameBack?: (how: Returning) => CameBack | Refusal
   readonly contentIn?: (reader: Reader, place: Place) => ReadonlyMap<Place, string>
   readonly cellsWritten?: (reader: Reader, edit: StoredEdit) => readonly Place[]
@@ -203,7 +289,7 @@ interface OfficeProvider<Reader> {
     reader: Reader,
     how: {
       readonly copy: Copy
-      readonly format: 'office' | 'csv'
+      readonly format: 'office' | 'csv' | 'tsv'
       readonly place: string | undefined
       readonly cut?: PictureCutter
       readonly title: string

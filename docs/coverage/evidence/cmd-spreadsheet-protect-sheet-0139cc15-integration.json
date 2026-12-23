@@ -1,0 +1,14 @@
+{
+  "id": "CMD-SPREADSHEET-PROTECT-SHEET",
+  "kind": "integration",
+  "build": "0139cc1599d1cdbc9d3861736ed3a8e722180e8e",
+  "run": "2026-12-22T08:57:38Z",
+  "fixture": "A protected worksheet and two adjacent cells. Check the writer, viewer, another organization and an intervening owner change.",
+  "scope": "Compare action discovery and allowed values, viewer and tenant checks, invalid requests, retry, undo, redo, mixed writes and a stale update.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/cmd-spreadsheet-protect-sheet-0139cc15-observations.json",
+  "digest": "8dc2f976d8943e5182b6aed5d46029fc68a2938e8e8dc105a0cd336dde23983a"
+}

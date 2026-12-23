@@ -10,7 +10,9 @@ import { promisify } from 'node:util'
 
 export type Built = 'app' | 'chat' | 'chat-while-developing'
 const root = fileURLToPath(new URL('../../../../', import.meta.url)),
-  packages = ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc', 'board', 'react'].map((name) => `packages/${name}`)
+  packages = ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc', 'board', 'table', 'pdf', 'react'].map(
+    (name) => `packages/${name}`,
+  )
 const parts = [
     'bun.lock',
     'bunfig.toml',
@@ -37,7 +39,8 @@ async function unless<T>(code: string, does: () => Promise<T>): Promise<T | unde
   }
 }
 
-async function contentsIn(from: string): Promise<string> {
+const hostPath = 'app/src/web/our-app.tsx'
+async function contentsIn(from: string, guest?: string): Promise<string> {
   const print = createHash('sha256')
   for (const part of parts) {
     const path = join(from, part),
@@ -48,7 +51,8 @@ async function contentsIn(from: string): Promise<string> {
             .map((entry) => join(entry.parentPath, entry.name))
             .sort()
     for (const file of files) {
-      const bytes = await readFile(file)
+      const bytes =
+        guest !== undefined && file === join(from, hostPath) ? new TextEncoder().encode(guest) : await readFile(file)
       print.update(`${relative(from, file)} ${bytes.length}\n`).update(bytes)
     }
   }
@@ -104,11 +108,12 @@ async function alone<T>(lock: string, does: () => Promise<T>): Promise<T> {
     await rm(lock, { force: true })
   }
 }
-async function make(which: Built, home: string): Promise<string> {
+async function make(which: Built, home: string, guest?: string): Promise<string> {
   const sources = join(home, `sources-${randomUUID()}`),
     out = join(home, `${which}-${randomUUID()}`)
   try {
     await copyTo(sources)
+    if (guest !== undefined) await writeFile(join(sources, hostPath), guest)
     const folder = join(home, `${which}-${await contentsIn(sources)}`)
     if (await isInUse(folder)) return folder
     await promisify(execFile)(
@@ -138,14 +143,14 @@ async function make(which: Built, home: string): Promise<string> {
     for (const left of [sources, out]) await rm(left, { recursive: true, force: true })
   }
 }
-export async function builtPage(which: Built): Promise<string> {
+export async function builtPage(which: Built, guest?: string): Promise<string> {
   const home = join(await realpath(tmpdir()), 'agent-office-pages')
   await mkdir(home, { recursive: true })
-  const folder = join(home, `${which}-${await contentsIn(root)}`)
+  const folder = join(home, `${which}-${await contentsIn(root, guest)}`)
   if (await isInUse(folder)) return folder
   return alone(`${folder}.lock`, async () => {
     if (await isInUse(folder)) return folder
     await tidy(home)
-    return make(which, home)
+    return make(which, home, guest)
   })
 }

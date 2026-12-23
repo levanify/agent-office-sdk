@@ -1,0 +1,11 @@
+{
+  "id": "CMD-PDF-FILL",
+  "kind": "red",
+  "build": "7d3d51e32eae7cf2a519eac44b4bf6938e16d6d1",
+  "run": "Bun 1.5.0 isolated PDF AcroForm test",
+  "fixture": "packages/pdf/src/file/fill.test.ts",
+  "expected": "Expected path: \"fields\"\n\nUnable to find property",
+  "actual": "AssertionError: expect(received).toHaveProperty(path)\n\nExpected path: \"fields\"\n\nUnable to find property",
+  "file": "packages/pdf/src/file/fill.test.ts",
+  "title": "L09 updates the parent value and every visible widget without changing another field sharing an appearance [cap:PD-36] [cap:CMD-PDF-FILL]"
+}

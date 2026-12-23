@@ -1,18 +1,130 @@
-import type { ReactNode } from 'react'
-import { Chosen, Colours, Empty, Part, Press, Tick, usePart, Written } from '@office/draw/editor'
+import { useState, type ReactNode } from 'react'
+import { Chosen, Colours, Empty, Entry, Part, Press, Tick, usePart, Written } from '@office/draw/editor'
 import type { Open } from './panel-fields.tsx'
 import { MorphPanel } from './morph-panel.tsx'
 import { ShowPanel } from './show-panel.tsx'
 import { printMaster } from '../model/print-master.ts'
-import { setBackground, setFooter, setSlide, setPrintMaster } from './raw-edits.ts'
+import { setSlideNumbers, setBackground, setFooter, setSlide, setSlideSize, setPrintMaster } from './raw-edits.ts'
+import { SlideGradient } from './slide-gradient.tsx'
 import { inkFor, useTheme } from './theme-ink.ts'
 
+function Canvas({ view }: Open): ReactNode {
+  const { width, height } = view.deck.size
+  const [wide, setWide] = useState(String(width)),
+    [high, setHigh] = useState(String(height))
+  const [resizePolicy, choose] = useState<'fit' | 'crop'>('fit')
+  const w = Number(wide),
+    h = Number(high),
+    portrait = w <= h
+  const valid = [w, h].every((n) => n >= 72 && n <= 4032)
+  return (
+    <Part title="Slide size">
+      <Chosen
+        says="Orientation"
+        value={portrait ? 'portrait' : 'landscape'}
+        options={[
+          { value: 'portrait', says: 'Portrait' },
+          { value: 'landscape', says: 'Landscape' },
+        ]}
+        onChoose={() => {
+          setWide(high)
+          setHigh(wide)
+        }}
+      />
+      <div className="ao-pair">
+        <Entry says="Slide width (pt)" kind="number" value={wide} onChange={setWide} />
+        <Entry says="Slide height (pt)" kind="number" value={high} onChange={setHigh} />
+      </div>
+      <Chosen
+        says="Resize content"
+        value={resizePolicy}
+        options={[
+          { value: 'fit', says: 'Fit inside' },
+          { value: 'crop', says: 'Crop to fill' },
+        ]}
+        onChoose={choose}
+      />
+      <p>
+        {!valid
+          ? 'Enter 72 to 4032 points for each dimension.'
+          : resizePolicy === 'fit'
+            ? 'Center the original slide on the new page. Text sizes stay the same.'
+            : 'Content outside the page stays editable. Text sizes stay the same.'}
+      </p>
+      <Press
+        says="Resize all slides"
+        look="main"
+        off={!valid || (w === width && h === height)}
+        onPress={() => {
+          view.edit([setSlideSize(w, h, resizePolicy)], 'Resize all slides')
+        }}
+      />
+    </Part>
+  )
+}
+
+function Counters({
+  view,
+  first,
+  initialFormat,
+  number,
+}: Open & { readonly first: number; readonly initialFormat: string; readonly number: number }): ReactNode {
+  const [begin, setBegin] = useState(String(first)),
+    [format, setFormat] = useState(initialFormat),
+    [all, changeAll] = useState(false)
+  const start = Number(begin),
+    validStart = /^\d+$/.test(begin) && start <= 1000000
+  const validFormat = format.length <= 200 && format.split('{n}').length === 2 && !/[\r\n\v]/.test(format)
+  return (
+    <>
+      <Entry says="Start numbering at" kind="number" value={begin} onChange={setBegin} />
+      <Entry says="Number format" value={format} onChange={setFormat} />
+      <p>
+        {!validStart
+          ? 'Enter a whole number from 0 to 1,000,000.'
+          : !validFormat
+            ? 'Use {n} once in up to 200 characters.'
+            : 'This slide shows ' +
+              format.replace('{n}', String(start + number - 1)) +
+              '. The starting number applies to the entire deck.'}
+      </p>
+      <Tick says="Number all slides" on={all} onTurn={changeAll} />
+      <Press
+        says="Apply slide numbers"
+        look="plain"
+        off={!validStart || !validFormat}
+        onPress={() => {
+          view.edit(
+            [
+              setSlideNumbers({
+                format,
+                ...(first === start ? {} : { start }),
+                ...(all ? {} : { slides: view.choice.slides }),
+              }),
+            ],
+            'Apply slide numbers',
+          )
+        }}
+      />
+    </>
+  )
+}
 export function SlidePanel({ view }: Open): ReactNode {
   const facts = usePart(view.followers, 'state', () => view.facts.slide),
     { canEdit, chosenSlides, number } = usePart(view.followers, 'state', () => view.look),
     theme = useTheme(view),
     off = !canEdit
-  if (facts === undefined) return <Empty>This deck has no slides</Empty>
+  const canvas =
+    canEdit && view.can('setSlideSize') ? (
+      <Canvas key={view.deck.size.width + 'x' + view.deck.size.height} view={view} />
+    ) : null
+  if (facts === undefined)
+    return (
+      <>
+        <Empty>This deck has no slides</Empty>
+        {canvas}
+      </>
+    )
   const one = chosenSlides === 1,
     title = one ? `Slide ${number}` : `${chosenSlides} slides`,
     swatches = theme.map((t) => t.colour)
@@ -38,13 +150,13 @@ export function SlidePanel({ view }: Open): ReactNode {
           }}
         />
         <div className="ao-row">
-          <span>Background{facts.background === 'other' ? ', a gradient or a picture' : ''}</span>
+          <span>Background</span>
           <Colours
             says="Background colour"
             icon="fill"
-            value={facts.background === 'other' ? undefined : facts.background}
+            value={facts.background?.fill.kind === 'solid' ? facts.background.fill.ink.colour : undefined}
             none="As in the layout"
-            off={off}
+            off={off || !view.can('setBackground')}
             theme={swatches}
             onChoose={(colour) => {
               view.edit(
@@ -54,12 +166,19 @@ export function SlidePanel({ view }: Open): ReactNode {
             }}
           />
         </div>
-        <label className="ao-press ao-choose-file" data-look="plain" data-off={off ? 'yes' : undefined}>
+        {facts.background === undefined ? null : (
+          <SlideGradient view={view} source={facts.background.source} fill={facts.background.fill} />
+        )}
+        <label
+          className="ao-press ao-choose-file"
+          data-look="plain"
+          data-off={off || !view.can('setBackground') ? 'yes' : undefined}
+        >
           Picture as background
           <input
             type="file"
             accept="image/*"
-            disabled={off}
+            disabled={off || !view.can('setBackground')}
             onChange={(event) => {
               const [file] = event.currentTarget.files ?? []
               if (file !== undefined) view.putBackground(file)
@@ -76,6 +195,7 @@ export function SlidePanel({ view }: Open): ReactNode {
           }}
         />
       </Part>
+      {canvas}
       <Part title="Slide show">
         <Chosen
           says="Transition"
@@ -137,6 +257,15 @@ export function SlidePanel({ view }: Open): ReactNode {
             foot({ number: on }, false, 'Slide number')
           }}
         />
+        {canEdit && view.can('setSlideNumbers') ? (
+          <Counters
+            view={view}
+            key={JSON.stringify([number, facts.numbering])}
+            first={facts.numbering.start}
+            initialFormat={facts.numbering.format ?? '{n}'}
+            number={number}
+          />
+        ) : null}
         <Tick
           says="Date"
           on={facts.date !== undefined}
@@ -160,9 +289,14 @@ export function SlidePanel({ view }: Open): ReactNode {
             look="plain"
             off={off}
             onPress={() => {
-              foot(
-                { number: facts.number, date: facts.date === undefined ? false : true, text: facts.footer ?? null },
-                true,
+              const format = facts.numbering.format
+              view.edit(
+                [
+                  setFooter({ number: facts.number, date: facts.date !== undefined, text: facts.footer ?? null }),
+                  ...(format === null || format === '{n}' || !view.can('setSlideNumbers')
+                    ? []
+                    : [setSlideNumbers({ format })]),
+                ],
                 'Footer on every slide',
               )
             }}

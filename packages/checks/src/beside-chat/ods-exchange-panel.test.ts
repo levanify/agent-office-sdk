@@ -1,0 +1,87 @@
+import { readFile } from 'node:fs/promises'
+import { fileKindForName, isRefusal } from '@office/core'
+import { textOfBytes, unpackFiles } from '@office/ooxml'
+import { expect, it } from 'vitest'
+import { z } from 'zod'
+import { cellsIn, given, sent, sheetWith } from '../server/changed-in-office.ts'
+import { overHttp } from '../server/over-http.ts'
+import { askMcp, overMcp } from '../server/over-mcp.ts'
+import { agentOf, company, idIn, joins, numberIn } from '../server/test-office.ts'
+import { WorkingAgent } from '../server/working-agent.ts'
+import { Site } from './site.ts'
+
+const Tools = z.object({
+  result: z.object({
+    tools: z.array(
+      z.object({
+        name: z.string(),
+        inputSchema: z.object({
+          properties: z.object({ format: z.object({ enum: z.array(z.string()).optional() }).optional() }),
+        }),
+      }),
+    ),
+  }),
+})
+const content = (data: Uint8Array) => textOfBytes(unpackFiles(data).get('content.xml') ?? new Uint8Array())
+it('T14 F01 U10 exchanges a workbook with review, replay and historical access over HTTP and MCP [cap:SH-79]', async () => {
+  const site = await Site.open()
+  try {
+    const acme = await site.found(),
+      { boss, shared } = acme,
+      auth = await agentOf(boss),
+      http = overHttp(auth, site.address).caller,
+      mcp = overMcp(auth, site.address)
+    const id = await sheetWith(boss, 'Invoice', [[5, 6, '=A1*B1']], shared)
+    const revision = numberIn(await boss.read(id)),
+      request = { id, format: 'ods' }
+    const tools = Tools.parse((await askMcp(site.address, auth.key, 'tools/list')).json).result.tools
+    expect(tools.find((t) => t.name === 'download')?.inputSchema.properties.format?.enum).toContain('ods')
+    expect(fileKindForName('Example.ODS')).toBe('spreadsheet')
+    const result = await http.send('download', request)
+    expect(result).toMatchObject({
+      status: 'ready',
+      revision,
+    })
+    expect(result).toHaveProperty('notes', expect.arrayContaining([expect.stringMatching(/ODS/)]))
+    if (isRefusal(result)) throw Error(result.message)
+    const response = await fetch(idIn(result, 'url'))
+    expect(response.headers.get('content-type')).toMatch(/^application\/vnd\.oasis\.opendocument\.spreadsheet/)
+    const bytes = new Uint8Array(await response.arrayBuffer())
+    expect(content(bytes)).toContain('of:=[.A1]*[.B1]')
+    const agent = new WorkingAgent(mcp)
+    expect(await agent.bytesOf(await agent.does('download', request))).toEqual(bytes)
+    expect(content(await given(mcp, id, { format: 'ods', numbersOnly: true }))).not.toContain('table:formula')
+    const viewer = overMcp(await agentOf(await joins(site.office, acme, 'reader', 'viewer')), site.address)
+    const foreign = overHttp(await agentOf((await company(site.office, 'outside')).boss), site.address).caller
+    expect(await given(viewer, id, { format: 'ods' })).toEqual(bytes)
+    expect(await foreign.send('download', request)).toHaveProperty('refused', 'not_found')
+    expect(await mcp.send('download', { ...request, place: 'Sheet1!A1' })).toHaveProperty('refused', 'invalid')
+    const deck = idIn(await boss.do('create', { title: 'Slides', type: 'deck', in: shared }))
+    expect(await http.send('download', { id: deck, format: 'ods' })).toHaveProperty('refused', 'invalid')
+    await http.edit(id, [{ edit: 'setCells', at: 'Sheet1!B1', values: [[7]] }])
+    expect(await given(mcp, id, { format: 'ods' })).not.toEqual(bytes)
+    expect(await given(http, id, { format: 'ods', revision })).toEqual(bytes)
+    expect(await viewer.send('download', { ...request, revision })).toHaveProperty('refused', 'not_allowed')
+    const from = await sent(boss, 'Invoice.ods', bytes)
+    const create = { type: 'spreadsheet', title: 'Opened', in: shared, from, changeId: boss.changeId() }
+    const fresh = idIn(await boss.do('create', create))
+    expect(idIn(await boss.do('create', create))).toBe(fresh)
+    expect(await cellsIn(http, fresh, 'Sheet1!A1:C1')).toEqual([[5, 6, 30]])
+    await mcp.edit(fresh, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[9]] }])
+    expect(await cellsIn(http, fresh, 'Sheet1!C1')).toEqual([[54]])
+    const before = numberIn(await boss.read(fresh))
+    const { page, problems } = await site.as(boss, '/files/' + fresh, { width: 1360, height: 880 })
+    await page.getByRole('grid').waitFor()
+    const button = (name: string) => page.getByRole('button', { name, exact: true })
+    await button('Download').click({ timeout: 8000 })
+    await page.getByRole('menuitem', { name: 'OpenDocument spreadsheet (ODS)', exact: true }).click({ timeout: 8000 })
+    await page.getByText(/ODS conversion/).waitFor({ timeout: 8000 })
+    const [download] = await Promise.all([page.waitForEvent('download'), button('Download it anyway').click()])
+    expect(download.suggestedFilename()).toMatch(/\.ods$/)
+    expect(content(await readFile(await download.path()))).toContain('office:value="54"')
+    expect(numberIn(await boss.read(fresh))).toBe(before)
+    expect(problems).toEqual([])
+  } finally {
+    await site.close()
+  }
+}, 120000)

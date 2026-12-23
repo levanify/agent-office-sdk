@@ -1,0 +1,14 @@
+{
+  "id": "SL-06",
+  "kind": "integration",
+  "build": "2d61caf513ad25cb267db482f979dbacccda8c92",
+  "run": "Bun 1.5.0 isolated design comparison 8a98270d3262975a",
+  "fixture": "A title slide and blank slide, a cloned master, one added body placeholder and two editors.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Inspect master, layout and placeholder identities. Create and bind a design, reopen, retry, deny unauthorized inspection, verify rollback, undo geometry over independent peer work and surface conflicting changes.",
+  "expected": "75 matched",
+  "actual": "75 matched",
+  "path": "docs/coverage/evidence/sl-06-2d61caf5-observations.json",
+  "digest": "8a739a6fb24c9a6b1898681b655a9334dea34f383b330436816a95be9b0ec3f1"
+}

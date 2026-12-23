@@ -1,0 +1,11 @@
+{
+  "id": "WORK-G1",
+  "kind": "red",
+  "build": "e72fa7a6c62be667dd6b83a851761c5667ee7248",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/factory/placement-history.test.ts",
+  "fixture": "packages/checks/src/factory/placement-history.test.ts",
+  "expected": "Received: \"rejected\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"fulfilled\"\nReceived: \"rejected\"\n\n      at packages/checks/src/factory/placement-history.test.ts:47:29",
+  "file": "packages/checks/src/factory/placement-history.test.ts",
+  "title": "M04 accepts only the exact added PDF placement, stacking and page box registrations for prior batch failures [cap:WORK-G1]"
+}

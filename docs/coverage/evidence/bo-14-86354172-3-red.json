@@ -1,0 +1,11 @@
+{
+  "id": "BO-14",
+  "kind": "red",
+  "build": "863541723c1358613687f0019f407e8b6f715f59",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T14:35:46.375Z",
+  "fixture": "packages/checks/src/served/board-mind-map.test.ts",
+  "file": "packages/checks/src/served/board-mind-map.test.ts",
+  "title": "F09 renders branch labels in a cropped SVG after the Board root moves outside the crop [cap:BO-14]",
+  "expected": "Totals &amp; tax",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"Totals &amp; tax\"\nReceived: \"<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\" standalone=\\\"yes\\\"?>\\r\\n<svg xmlns=\\\"http://www.w3.org/2000/svg\\\" width=\\\"200\\\" height=\\\"80\\\" viewBox=\\\"0 0 200 80\\\" overflow=\\\"hidden\\\"><defs/></svg>\"\n\n      at packages/checks/src/served/board-mind-map.test.ts:115:21\n"
+}

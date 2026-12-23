@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-SET-PDF-LINK",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF-only Office service with local painter and isolated PostgreSQL",
+  "fixture": "Three-page PDF with rotated, clipped and hidden annotations, a bookmark and a new named destination replaced with a passive web address",
+  "scope": "Create and inspect links, check revision refusals, access, retries and rollback, verify physical annotations, original and editable downloads, restart and history.",
+  "build": "e7917892d660c8d9547c7f90fd178ac1f8e76a1e",
+  "run": "Bun 1.5.0 isolated PDF comparisons a20e89bc8c11c7e7",
+  "expected": "72 matched",
+  "actual": "72 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-set-pdf-link-e7917892-observations.json",
+  "digest": "75d872ffb93812e919a6a77dc9444e89ce98c1c1bcd25feea7ae7153e753f527"
+}

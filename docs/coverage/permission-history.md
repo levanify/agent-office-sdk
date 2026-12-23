@@ -1,0 +1,7 @@
+# WORK-G1 · Workbook permission evidence
+
+The SH-71 guard module first exercised a batch and acceptance of recorded changes at 0075ae68. Its third case could not inspect a formula result until e6363ec3 supplied a dependent formula. The private JUnit records contain two matching assertion failures in both runs. The third case initially stopped during fixture setup. That setup error earns no credit.
+
+Retain the original two assertion records, the two repetitions and the additional assertion after the formula correction. Keep the latter three as supplementary evidence. None can replace an original assertion. Require the exact first module, corrected module, immediate parent and all five digests. Both commits must remain free of product changes and the prior specification, later product changes and bound case titles must be checked. Require the same original title on both sides for repetitions. Only accept a fixture correction when the original and corrected modules match an independently checked single-line edit. Never award first-failure credit for a fixture error or an unreviewed change.
+
+The review reads local synthetic reports and the committed Git history. Reject a changed assertion, title, module, receipt, revision, missing first run, omitted rerun or unexplained extra record. Keep the original capability partial until the remaining product, permission, native, integration and timing requirements have been demonstrated independently.

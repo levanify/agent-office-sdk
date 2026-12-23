@@ -1,0 +1,12 @@
+[
+  {
+    "id": "ACTION-SESSION",
+    "prior": "Control a shared deck presentation, navigate a PDF with pdf.navigate or fold headings in a private document.collapse session, share a live spreadsheet selection or prepare a private Board batch using board.brainstorm",
+    "current": "Control a shared deck presentation, navigate a PDF with pdf.navigate or fold headings in a private document.collapse session, share a live spreadsheet selection, prepare notes with board.brainstorm or join rooms with board.breakout"
+  },
+  {
+    "id": "CMD-DECK-SET-MEDIA",
+    "prior": "Add uploaded PCM WAV audio to a slide or change its playback by shape address. Times are absolute milliseconds, end exclusive.",
+    "current": "Add WAV or MP4 with a poster upload, or edit a clip. Times in ms, end excluded."
+  }
+]

@@ -104,7 +104,9 @@ async function agreed(
   parts: readonly Part[],
   input: Input,
 ): Promise<Answer | Refusal> {
-  const { open, toReview } = await compared(work, call, its, parts)
+  const review = await compared(work, call, its, parts)
+  if (isRefusal(review)) return review
+  const { open, toReview } = review
   const no = open > 0 || its.state !== 'review' ? await toReview() : undefined
   return no ?? (open > 0 ? reviewed(call, input) : agrees(work, call, its, parts, input, waitsFor.others))
 }
@@ -116,7 +118,9 @@ async function mergeAll(
   input: Input,
 ): Promise<Answer | Refusal> {
   for (const part of parts) await freshen(work, part.main, () => Promise.resolve(authorOf(call)))
-  const { open, going, decided, shown, toReview } = await compared(work, call, its, parts),
+  const review = await compared(work, call, its, parts)
+  if (isRefusal(review)) return review
+  const { open, going, decided, shown, toReview } = review,
     files = new Set(parts.map((p) => p.main.row.id))
   if (open > 0) return (await toReview()) ?? reviewed(call, input)
   if (!parts.every(isMine) && !(await mayConfirm(work, its, parts, shown)))
@@ -143,13 +147,15 @@ async function mergeAll(
           ? 'Merged a draft'
           : its.why,
       decided: chosen,
+      principal: part.principal,
+      makesAgain: part.main.held.file.restrictions() !== undefined,
       judge: (touches) => someoneHolds(part.main.held, touches, call.connection),
       endsSignature: endsSignature(call),
       make: (held, context, settle) =>
         held.file.accept(
-          withNewest(held, edits, inside, context, settle).edits,
+          withNewest(held, edits, inside, context, settle, part.principal).edits,
           settle,
-          { allow: (touches) => someoneHolds(held, touches, call.connection) },
+          { principal: part.principal, allow: (touches) => someoneHolds(held, touches, call.connection) },
           'undo',
         ),
     })

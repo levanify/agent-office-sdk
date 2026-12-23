@@ -1,0 +1,11 @@
+{
+  "id": "DO-27",
+  "kind": "red",
+  "build": "475ef20feba68950fa3956c4d16701c348bae591",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "DOCX letterhead with a title table, embedded logo, page field and new image mark",
+  "expected": "Received value: \"invalid\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n",
+  "file": "packages/doc/src/layout/letterhead.test.ts",
+  "title": "W05 retains a letterhead table, image and page field through watermark replacement and removal [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+}

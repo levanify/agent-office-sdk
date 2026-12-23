@@ -1,0 +1,11 @@
+{
+  "id": "SH-07",
+  "kind": "red",
+  "build": "ab396c627a6744b22cd2b14473dd7486bffd8997",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Copy from a locked result to an input that must stay editable.",
+  "expected": "Expected: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n",
+  "file": "packages/checks/src/engines/paste-permissions.test.ts",
+  "title": "S19 S18 retains the destination input exception when a locked format is pasted [cap:SH-07]"
+}

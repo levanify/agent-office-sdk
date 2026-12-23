@@ -1,0 +1,1401 @@
+{
+  "id": "RT-03",
+  "kind": "integration",
+  "build": "a392d0f2c9c7c6d4fe4462861878b44a8aacb083",
+  "run": "Bun 1.5.0 isolated clients a392d0f2c9c7",
+  "fixture": "Ledger with nullable currency, calendar date, decimal units, two choices, rating and toggle",
+  "rows": [
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "advertised fields",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "viewer schema",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "blocked reference",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "field definitions",
+      "expected": [
+        {
+          "id": "f_1",
+          "label": "Amount",
+          "kind": "currency",
+          "currency": "SGD",
+          "precision": 4,
+          "required": false
+        },
+        {
+          "id": "f_2",
+          "label": "Due",
+          "kind": "date",
+          "required": false
+        },
+        {
+          "id": "f_3",
+          "label": "Mass",
+          "kind": "decimal",
+          "unit": "kg",
+          "precision": 4,
+          "required": false
+        },
+        {
+          "id": "f_4",
+          "label": "Status",
+          "kind": "choice",
+          "multiple": false,
+          "options": [
+            {
+              "id": "o_1",
+              "label": "Open"
+            },
+            {
+              "id": "o_2",
+              "label": "Closed"
+            }
+          ],
+          "required": false
+        },
+        {
+          "id": "f_5",
+          "label": "Tags",
+          "kind": "choice",
+          "multiple": true,
+          "options": [
+            {
+              "id": "o_1",
+              "label": "Open"
+            },
+            {
+              "id": "o_2",
+              "label": "Closed"
+            }
+          ],
+          "required": false
+        },
+        {
+          "id": "f_6",
+          "label": "Priority",
+          "kind": "rating",
+          "maximum": 4,
+          "required": false
+        },
+        {
+          "id": "f_7",
+          "label": "Paid",
+          "kind": "flag",
+          "required": false
+        }
+      ],
+      "actual": [
+        {
+          "id": "f_1",
+          "label": "Amount",
+          "kind": "currency",
+          "required": false,
+          "precision": 4,
+          "currency": "SGD"
+        },
+        {
+          "id": "f_2",
+          "label": "Due",
+          "kind": "date",
+          "required": false
+        },
+        {
+          "id": "f_3",
+          "label": "Mass",
+          "kind": "decimal",
+          "required": false,
+          "precision": 4,
+          "unit": "kg"
+        },
+        {
+          "id": "f_4",
+          "label": "Status",
+          "kind": "choice",
+          "required": false,
+          "multiple": false,
+          "options": [
+            {
+              "id": "o_1",
+              "label": "Open"
+            },
+            {
+              "id": "o_2",
+              "label": "Closed"
+            }
+          ]
+        },
+        {
+          "id": "f_5",
+          "label": "Tags",
+          "kind": "choice",
+          "required": false,
+          "multiple": true,
+          "options": [
+            {
+              "id": "o_1",
+              "label": "Open"
+            },
+            {
+              "id": "o_2",
+              "label": "Closed"
+            }
+          ]
+        },
+        {
+          "id": "f_6",
+          "label": "Priority",
+          "kind": "rating",
+          "required": false,
+          "maximum": 4
+        },
+        {
+          "id": "f_7",
+          "label": "Paid",
+          "kind": "flag",
+          "required": false
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "exact values",
+      "expected": [
+        "9007199254740993.009",
+        "2028-02-29",
+        "-0.0001",
+        "o_1",
+        "o_2,o_1",
+        4,
+        false
+      ],
+      "actual": [
+        "9007199254740993.009",
+        "2028-02-29",
+        "-0.0001",
+        "o_1",
+        "o_2,o_1",
+        4,
+        false
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "tri state",
+      "expected": [
+        false,
+        null,
+        true,
+        null
+      ],
+      "actual": [
+        false,
+        null,
+        true,
+        null
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "different sort cursor",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "stable decimal date pages",
+      "expected": [
+        [
+          "9007199254740993.0009",
+          null
+        ],
+        [
+          "9007199254740993.0090",
+          "2029-01-01"
+        ],
+        [
+          "9007199254740993.0090",
+          "2028-02-29"
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "9007199254740993.0009",
+          null
+        ],
+        [
+          "9007199254740993.0090",
+          "2029-01-01"
+        ],
+        [
+          "9007199254740993.0090",
+          "2028-02-29"
+        ],
+        [
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "projection does not write",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "unknown sort field",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "misplaced order",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "atomic refusal f_1",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "atomic refusal f_2",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "atomic refusal f_4",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "atomic refusal f_6",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "atomic refusal f_7",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "refused edits unchanged",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "viewer rename",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "retry once",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "concurrent rename",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "labels and IDs",
+      "expected": [
+        [
+          "Pending",
+          "o_1"
+        ],
+        [
+          "Closed, Pending",
+          "o_2,o_1"
+        ],
+        [
+          "4",
+          4
+        ],
+        [
+          "true",
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "Pending",
+          "o_1"
+        ],
+        [
+          "Closed, Pending",
+          "o_2,o_1"
+        ],
+        [
+          "4",
+          4
+        ],
+        [
+          "true",
+          true
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "SDK export read",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "restart",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "import",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "undo after restart",
+      "expected": [
+        "done",
+        true
+      ],
+      "actual": [
+        "done",
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T13 A02 reopens and undoes scalar edits through the installed SDK [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "sdk",
+      "operation": "independent copy",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "advertised fields",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "viewer schema",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "blocked reference",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "field definitions",
+      "expected": [
+        {
+          "id": "f_1",
+          "label": "Amount",
+          "kind": "currency",
+          "currency": "SGD",
+          "precision": 4,
+          "required": false
+        },
+        {
+          "id": "f_2",
+          "label": "Due",
+          "kind": "date",
+          "required": false
+        },
+        {
+          "id": "f_3",
+          "label": "Mass",
+          "kind": "decimal",
+          "unit": "kg",
+          "precision": 4,
+          "required": false
+        },
+        {
+          "id": "f_4",
+          "label": "Status",
+          "kind": "choice",
+          "multiple": false,
+          "options": [
+            {
+              "id": "o_1",
+              "label": "Open"
+            },
+            {
+              "id": "o_2",
+              "label": "Closed"
+            }
+          ],
+          "required": false
+        },
+        {
+          "id": "f_5",
+          "label": "Tags",
+          "kind": "choice",
+          "multiple": true,
+          "options": [
+            {
+              "id": "o_1",
+              "label": "Open"
+            },
+            {
+              "id": "o_2",
+              "label": "Closed"
+            }
+          ],
+          "required": false
+        },
+        {
+          "id": "f_6",
+          "label": "Priority",
+          "kind": "rating",
+          "maximum": 4,
+          "required": false
+        },
+        {
+          "id": "f_7",
+          "label": "Paid",
+          "kind": "flag",
+          "required": false
+        }
+      ],
+      "actual": [
+        {
+          "id": "f_1",
+          "label": "Amount",
+          "kind": "currency",
+          "required": false,
+          "precision": 4,
+          "currency": "SGD"
+        },
+        {
+          "id": "f_2",
+          "label": "Due",
+          "kind": "date",
+          "required": false
+        },
+        {
+          "id": "f_3",
+          "label": "Mass",
+          "kind": "decimal",
+          "required": false,
+          "precision": 4,
+          "unit": "kg"
+        },
+        {
+          "id": "f_4",
+          "label": "Status",
+          "kind": "choice",
+          "required": false,
+          "multiple": false,
+          "options": [
+            {
+              "id": "o_1",
+              "label": "Open"
+            },
+            {
+              "id": "o_2",
+              "label": "Closed"
+            }
+          ]
+        },
+        {
+          "id": "f_5",
+          "label": "Tags",
+          "kind": "choice",
+          "required": false,
+          "multiple": true,
+          "options": [
+            {
+              "id": "o_1",
+              "label": "Open"
+            },
+            {
+              "id": "o_2",
+              "label": "Closed"
+            }
+          ]
+        },
+        {
+          "id": "f_6",
+          "label": "Priority",
+          "kind": "rating",
+          "required": false,
+          "maximum": 4
+        },
+        {
+          "id": "f_7",
+          "label": "Paid",
+          "kind": "flag",
+          "required": false
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "exact values",
+      "expected": [
+        "9007199254740993.009",
+        "2028-02-29",
+        "-0.0001",
+        "o_1",
+        "o_2,o_1",
+        4,
+        false
+      ],
+      "actual": [
+        "9007199254740993.009",
+        "2028-02-29",
+        "-0.0001",
+        "o_1",
+        "o_2,o_1",
+        4,
+        false
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "tri state",
+      "expected": [
+        false,
+        null,
+        true,
+        null
+      ],
+      "actual": [
+        false,
+        null,
+        true,
+        null
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "different sort cursor",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "stable decimal date pages",
+      "expected": [
+        [
+          "9007199254740993.0009",
+          null
+        ],
+        [
+          "9007199254740993.0090",
+          "2029-01-01"
+        ],
+        [
+          "9007199254740993.0090",
+          "2028-02-29"
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "9007199254740993.0009",
+          null
+        ],
+        [
+          "9007199254740993.0090",
+          "2029-01-01"
+        ],
+        [
+          "9007199254740993.0090",
+          "2028-02-29"
+        ],
+        [
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "projection does not write",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "unknown sort field",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "misplaced order",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "atomic refusal f_1",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "atomic refusal f_2",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "atomic refusal f_4",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "atomic refusal f_6",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "atomic refusal f_7",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "refused edits unchanged",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "viewer rename",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "retry once",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "concurrent rename",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "labels and IDs",
+      "expected": [
+        [
+          "Pending",
+          "o_1"
+        ],
+        [
+          "Closed, Pending",
+          "o_2,o_1"
+        ],
+        [
+          "4",
+          4
+        ],
+        [
+          "true",
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "Pending",
+          "o_1"
+        ],
+        [
+          "Closed, Pending",
+          "o_2,o_1"
+        ],
+        [
+          "4",
+          4
+        ],
+        [
+          "true",
+          true
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "SDK export read",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "restart",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "import",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "undo after restart",
+      "expected": [
+        "done",
+        true
+      ],
+      "actual": [
+        "done",
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "http",
+      "operation": "independent copy",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "advertised fields",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "viewer schema",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "blocked reference",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "field definitions",
+      "expected": [
+        {
+          "id": "f_1",
+          "label": "Amount",
+          "kind": "currency",
+          "currency": "SGD",
+          "precision": 4,
+          "required": false
+        },
+        {
+          "id": "f_2",
+          "label": "Due",
+          "kind": "date",
+          "required": false
+        },
+        {
+          "id": "f_3",
+          "label": "Mass",
+          "kind": "decimal",
+          "unit": "kg",
+          "precision": 4,
+          "required": false
+        },
+        {
+          "id": "f_4",
+          "label": "Status",
+          "kind": "choice",
+          "multiple": false,
+          "options": [
+            {
+              "id": "o_1",
+              "label": "Open"
+            },
+            {
+              "id": "o_2",
+              "label": "Closed"
+            }
+          ],
+          "required": false
+        },
+        {
+          "id": "f_5",
+          "label": "Tags",
+          "kind": "choice",
+          "multiple": true,
+          "options": [
+            {
+              "id": "o_1",
+              "label": "Open"
+            },
+            {
+              "id": "o_2",
+              "label": "Closed"
+            }
+          ],
+          "required": false
+        },
+        {
+          "id": "f_6",
+          "label": "Priority",
+          "kind": "rating",
+          "maximum": 4,
+          "required": false
+        },
+        {
+          "id": "f_7",
+          "label": "Paid",
+          "kind": "flag",
+          "required": false
+        }
+      ],
+      "actual": [
+        {
+          "id": "f_1",
+          "label": "Amount",
+          "kind": "currency",
+          "required": false,
+          "precision": 4,
+          "currency": "SGD"
+        },
+        {
+          "id": "f_2",
+          "label": "Due",
+          "kind": "date",
+          "required": false
+        },
+        {
+          "id": "f_3",
+          "label": "Mass",
+          "kind": "decimal",
+          "required": false,
+          "precision": 4,
+          "unit": "kg"
+        },
+        {
+          "id": "f_4",
+          "label": "Status",
+          "kind": "choice",
+          "required": false,
+          "multiple": false,
+          "options": [
+            {
+              "id": "o_1",
+              "label": "Open"
+            },
+            {
+              "id": "o_2",
+              "label": "Closed"
+            }
+          ]
+        },
+        {
+          "id": "f_5",
+          "label": "Tags",
+          "kind": "choice",
+          "required": false,
+          "multiple": true,
+          "options": [
+            {
+              "id": "o_1",
+              "label": "Open"
+            },
+            {
+              "id": "o_2",
+              "label": "Closed"
+            }
+          ]
+        },
+        {
+          "id": "f_6",
+          "label": "Priority",
+          "kind": "rating",
+          "required": false,
+          "maximum": 4
+        },
+        {
+          "id": "f_7",
+          "label": "Paid",
+          "kind": "flag",
+          "required": false
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "exact values",
+      "expected": [
+        "9007199254740993.009",
+        "2028-02-29",
+        "-0.0001",
+        "o_1",
+        "o_2,o_1",
+        4,
+        false
+      ],
+      "actual": [
+        "9007199254740993.009",
+        "2028-02-29",
+        "-0.0001",
+        "o_1",
+        "o_2,o_1",
+        4,
+        false
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "tri state",
+      "expected": [
+        false,
+        null,
+        true,
+        null
+      ],
+      "actual": [
+        false,
+        null,
+        true,
+        null
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "different sort cursor",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "stable decimal date pages",
+      "expected": [
+        [
+          "9007199254740993.0009",
+          null
+        ],
+        [
+          "9007199254740993.0090",
+          "2029-01-01"
+        ],
+        [
+          "9007199254740993.0090",
+          "2028-02-29"
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "9007199254740993.0009",
+          null
+        ],
+        [
+          "9007199254740993.0090",
+          "2029-01-01"
+        ],
+        [
+          "9007199254740993.0090",
+          "2028-02-29"
+        ],
+        [
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "projection does not write",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "unknown sort field",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "misplaced order",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "atomic refusal f_1",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "atomic refusal f_2",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "atomic refusal f_4",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "atomic refusal f_6",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "atomic refusal f_7",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "refused edits unchanged",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "viewer rename",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "retry once",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "concurrent rename",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "labels and IDs",
+      "expected": [
+        [
+          "Pending",
+          "o_1"
+        ],
+        [
+          "Closed, Pending",
+          "o_2,o_1"
+        ],
+        [
+          "4",
+          4
+        ],
+        [
+          "true",
+          true
+        ]
+      ],
+      "actual": [
+        [
+          "Pending",
+          "o_1"
+        ],
+        [
+          "Closed, Pending",
+          "o_2,o_1"
+        ],
+        [
+          "4",
+          4
+        ],
+        [
+          "true",
+          true
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "SDK export read",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "restart",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "import",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "undo after restart",
+      "expected": [
+        "done",
+        true
+      ],
+      "actual": [
+        "done",
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/scalar-clients.test.ts",
+      "title": "T16 A02 compares scalar reads and revisions on HTTP and MCP [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]",
+      "surface": "mcp",
+      "operation": "independent copy",
+      "expected": true,
+      "actual": true
+    }
+  ]
+}

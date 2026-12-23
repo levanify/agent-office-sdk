@@ -1,0 +1,14 @@
+{
+  "id": "PD-07",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF-only Office service with local painter and isolated PostgreSQL",
+  "fixture": "One PDF page with two independently switched layers and one locked stamp",
+  "scope": "Read the ordered list and settings, exchange screen and print choices, inspect rendered pixels and saved groups, compare access, refusals, retries, restart and undo.",
+  "build": "4713e8376c61c80280b57d75edf96dcae7dcf0e1",
+  "run": "Bun 1.5.0 isolated PDF comparisons 3382bc48bc16c003",
+  "expected": "81 matched",
+  "actual": "81 matched",
+  "path": "docs/coverage/evidence/pd-07-4713e837-observations.json",
+  "digest": "6508acfa8328efc25cd41381a59e159c1845e533480848c652c52e33994fa4e1"
+}

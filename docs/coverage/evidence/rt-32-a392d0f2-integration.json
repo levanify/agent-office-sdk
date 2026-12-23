@@ -1,0 +1,14 @@
+{
+  "id": "RT-32",
+  "kind": "integration",
+  "build": "a392d0f2c9c7c6d4fe4462861878b44a8aacb083",
+  "run": "Bun 1.5.0 isolated clients a392d0f2c9c7",
+  "fixture": "Roster with repeated names, nullable regions and notes omitted from the projected view",
+  "path": "docs/coverage/evidence/rt-32-a392d0f2-observations.json",
+  "digest": "7f9db6f5244596e6c96b98b819b987d340f1f245ba19714363dda6d706eec8d2",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in records provider",
+  "scope": "Compare private projections, client permissions, stable sort ties, bound cursors, refusals and a concurrent update.",
+  "expected": "51 matched",
+  "actual": "51 matched"
+}

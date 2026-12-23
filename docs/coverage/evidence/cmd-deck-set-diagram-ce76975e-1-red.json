@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-DIAGRAM",
+  "kind": "red",
+  "build": "ce76975ebba6f4225964b49102b406b46dff3d90",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/diagram-copy-red.xml ./packages/checks/src/engines/diagram-copy.test.ts",
+  "fixture": "packages/checks/src/engines/diagram-copy.test.ts",
+  "expected": "AlphaStaff",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"AlphaStaff\",\n    \"BravoStaff\",\n    \"DeltaStaff\",\n  ]\n\n- Expected  - 1\n+ Received  + 0\n\n      at packages/checks/src/engines/diagram-copy.test.ts:91:39",
+  "file": "packages/checks/src/engines/diagram-copy.test.ts",
+  "title": "D08 assigns independent drawings when retitling a diagram copied on the same slide [cap:SL-26] [cap:CMD-DECK-SET-DIAGRAM] [cap:CMD-DECK-COPY-SHAPES]"
+}

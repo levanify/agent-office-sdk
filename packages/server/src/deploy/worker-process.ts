@@ -12,6 +12,9 @@ const task = z.strictObject({
   takes: z.unknown(),
   boardFrames: z.literal(true).optional(),
   contactTables: z.literal(true).optional(),
+  scalarFields: z.literal(true).optional(),
+  pdfPages: z.literal(true).optional(),
+  recordOutlines: z.literal(true).optional(),
 })
 
 function start(input: unknown): void {

@@ -1,0 +1,459 @@
+{
+  "id": "RT-31",
+  "kind": "integration",
+  "build": "d399de96cf9db34917d7c969da62ae7305787ed8",
+  "run": "Bun 1.5.0 isolated clients d399de96cf9d",
+  "fixture": "Queue with nullable Boolean and rating cells and repeated regions",
+  "rows": [
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T13 discovers private filters and reads typed predicates with the installed SDK [cap:RT-31]",
+      "surface": "sdk",
+      "operation": "other tenant",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T13 discovers private filters and reads typed predicates with the installed SDK [cap:RT-31]",
+      "surface": "sdk",
+      "operation": "other session cursor",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T13 discovers private filters and reads typed predicates with the installed SDK [cap:RT-31]",
+      "surface": "sdk",
+      "operation": "different predicate",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T13 discovers private filters and reads typed predicates with the installed SDK [cap:RT-31]",
+      "surface": "sdk",
+      "operation": "nested pages",
+      "expected": [
+        "South",
+        "West",
+        true
+      ],
+      "actual": [
+        "South",
+        "West",
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T13 discovers private filters and reads typed predicates with the installed SDK [cap:RT-31]",
+      "surface": "sdk",
+      "operation": "Boolean alternatives",
+      "expected": [
+        "East",
+        "East",
+        "South",
+        "West"
+      ],
+      "actual": [
+        "East",
+        "East",
+        "South",
+        "West"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T13 discovers private filters and reads typed predicates with the installed SDK [cap:RT-31]",
+      "surface": "sdk",
+      "operation": "null flag",
+      "expected": [
+        "North"
+      ],
+      "actual": [
+        "North"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T13 discovers private filters and reads typed predicates with the installed SDK [cap:RT-31]",
+      "surface": "sdk",
+      "operation": "contradictory clauses",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T13 discovers private filters and reads typed predicates with the installed SDK [cap:RT-31]",
+      "surface": "sdk",
+      "operation": "unknown field",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T13 discovers private filters and reads typed predicates with the installed SDK [cap:RT-31]",
+      "surface": "sdk",
+      "operation": "text flag",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T13 discovers private filters and reads typed predicates with the installed SDK [cap:RT-31]",
+      "surface": "sdk",
+      "operation": "text rating",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T13 discovers private filters and reads typed predicates with the installed SDK [cap:RT-31]",
+      "surface": "sdk",
+      "operation": "no table",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T13 discovers private filters and reads typed predicates with the installed SDK [cap:RT-31]",
+      "surface": "sdk",
+      "operation": "clearing restores all rows",
+      "expected": [
+        2,
+        5,
+        true
+      ],
+      "actual": [
+        2,
+        5,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T13 discovers private filters and reads typed predicates with the installed SDK [cap:RT-31]",
+      "surface": "sdk",
+      "operation": "stale filter page",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T13 discovers private filters and reads typed predicates with the installed SDK [cap:RT-31]",
+      "surface": "sdk",
+      "operation": "react to revision",
+      "expected": [
+        3,
+        "West",
+        true
+      ],
+      "actual": [
+        3,
+        "West",
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "http",
+      "operation": "other tenant",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "http",
+      "operation": "other session cursor",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "http",
+      "operation": "different predicate",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "http",
+      "operation": "nested pages",
+      "expected": [
+        "South",
+        "West",
+        true
+      ],
+      "actual": [
+        "South",
+        "West",
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "http",
+      "operation": "Boolean alternatives",
+      "expected": [
+        "East",
+        "East",
+        "South",
+        "West"
+      ],
+      "actual": [
+        "East",
+        "East",
+        "South",
+        "West"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "http",
+      "operation": "null flag",
+      "expected": [
+        "North"
+      ],
+      "actual": [
+        "North"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "http",
+      "operation": "contradictory clauses",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "http",
+      "operation": "unknown field",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "http",
+      "operation": "text flag",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "http",
+      "operation": "text rating",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "http",
+      "operation": "no table",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "http",
+      "operation": "clearing restores all rows",
+      "expected": [
+        2,
+        5,
+        true
+      ],
+      "actual": [
+        2,
+        5,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "http",
+      "operation": "stale filter page",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "http",
+      "operation": "react to revision",
+      "expected": [
+        3,
+        "West",
+        true
+      ],
+      "actual": [
+        3,
+        "West",
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "mcp",
+      "operation": "other tenant",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "mcp",
+      "operation": "other session cursor",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "mcp",
+      "operation": "different predicate",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "mcp",
+      "operation": "nested pages",
+      "expected": [
+        "South",
+        "West",
+        true
+      ],
+      "actual": [
+        "South",
+        "West",
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "mcp",
+      "operation": "Boolean alternatives",
+      "expected": [
+        "East",
+        "East",
+        "South",
+        "West"
+      ],
+      "actual": [
+        "East",
+        "East",
+        "South",
+        "West"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "mcp",
+      "operation": "null flag",
+      "expected": [
+        "North"
+      ],
+      "actual": [
+        "North"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "mcp",
+      "operation": "contradictory clauses",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "mcp",
+      "operation": "unknown field",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "mcp",
+      "operation": "text flag",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "mcp",
+      "operation": "text rating",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "mcp",
+      "operation": "no table",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "mcp",
+      "operation": "clearing restores all rows",
+      "expected": [
+        2,
+        5,
+        true
+      ],
+      "actual": [
+        2,
+        5,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "mcp",
+      "operation": "stale filter page",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-filter.test.ts",
+      "title": "T16 compares nullable filtered pages and predicate refusals on HTTP and MCP [cap:RT-31]",
+      "surface": "mcp",
+      "operation": "react to revision",
+      "expected": [
+        3,
+        "West",
+        true
+      ],
+      "actual": [
+        3,
+        "West",
+        true
+      ]
+    }
+  ]
+}

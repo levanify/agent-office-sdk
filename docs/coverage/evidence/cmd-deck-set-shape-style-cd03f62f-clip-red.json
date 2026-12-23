@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-SHAPE-STYLE",
+  "kind": "red",
+  "build": "cd03f62fb45a5b32840f31cb07593a9775dc3c2a",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/decks/sl17-width-red.xml ./packages/checks/src/decks/fit-width.test.ts",
+  "fixture": "Reopen text with horizontal clipping. The overflow at the side is clipped and the visible range remains readable.",
+  "expected": "Received: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false\n",
+  "file": "packages/checks/src/decks/fit-width.test.ts",
+  "title": "D08 identifies only the part outside an imported horizontal clip [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE]"
+}

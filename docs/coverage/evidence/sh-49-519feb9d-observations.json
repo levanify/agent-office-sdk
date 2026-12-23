@@ -1,0 +1,1737 @@
+{
+  "id": "SH-49",
+  "kind": "integration",
+  "build": "519feb9de5d0f3c568211b566c0831e5c235000d",
+  "run": "Bun 1.5.0 isolated pivot comparison 8ff51d37703108fe",
+  "fixture": "Orders with two Open rows under an empty team, two under North, two Closed rows and an occupied neighbor at K2.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover grouped sum with filters",
+      "expected": [
+        "spreadsheet.setPivot",
+        "edit",
+        1,
+        "editor",
+        "allowed",
+        [
+          "at"
+        ],
+        [
+          "source",
+          "rows",
+          "columns",
+          "values",
+          "aggregate",
+          "filter"
+        ]
+      ],
+      "actual": [
+        "spreadsheet.setPivot",
+        "edit",
+        1,
+        "editor",
+        "allowed",
+        [
+          "at"
+        ],
+        [
+          "source",
+          "rows",
+          "columns",
+          "values",
+          "aggregate",
+          "filter"
+        ]
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "acknowledge once on retry",
+      "expected": [
+        2,
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        2,
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "inspect persisted definition",
+      "expected": [
+        3,
+        "Pivot · current · Orders · Channel in [\"Open\"] · sum of Sales by Team and Quarter"
+      ],
+      "actual": [
+        3,
+        "Pivot · current · Orders · Channel in [\"Open\"] · sum of Sales by Team and Quarter"
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reopen filtered pivot after restart",
+      "expected": [
+        3,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            15,
+            null,
+            15
+          ],
+          [
+            "Grand Total",
+            17,
+            8,
+            25
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            15,
+            null,
+            15
+          ],
+          [
+            "Grand Total",
+            17,
+            8,
+            25
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "inspect blank team contributions",
+      "expected": [
+        "Pivot · sum of Sales · 2 source rows",
+        [
+          "Sheet1!H5",
+          "Sheet1!B2",
+          "Sheet1!B3"
+        ]
+      ],
+      "actual": [
+        "Pivot · sum of Sales · 2 source rows",
+        [
+          "Sheet1!H5",
+          "Sheet1!B2",
+          "Sheet1!B3"
+        ]
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer write permission",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer removal",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter write permission",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter removal",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "other organization trace",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "other organization discovery",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "empty selection",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "overwrite derived result",
+      "expected": "pivot",
+      "actual": "pivot",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "atomic refusal on filter expansion",
+      "expected": "in_the_way",
+      "actual": "in_the_way",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "occupied neighbor intact",
+      "expected": 91,
+      "actual": 91,
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no partial change",
+      "expected": [
+        3,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            15,
+            null,
+            15
+          ],
+          [
+            "Grand Total",
+            17,
+            8,
+            25
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            15,
+            null,
+            15
+          ],
+          [
+            "Grand Total",
+            17,
+            8,
+            25
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject stale replacement",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "withhold stale contributors",
+      "expected": [
+        "Refresh the pivot at Sheet1!G2 before tracing source rows"
+      ],
+      "actual": [
+        "Refresh the pivot at Sheet1!G2 before tracing source rows"
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "refresh after source edit",
+      "expected": [
+        5,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            21,
+            null,
+            21
+          ],
+          [
+            "Grand Total",
+            23,
+            8,
+            31
+          ]
+        ]
+      ],
+      "actual": [
+        5,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            21,
+            null,
+            21
+          ],
+          [
+            "Grand Total",
+            23,
+            8,
+            31
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo refresh",
+      "expected": [
+        6,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            15,
+            null,
+            15
+          ],
+          [
+            "Grand Total",
+            17,
+            8,
+            25
+          ]
+        ]
+      ],
+      "actual": [
+        6,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            15,
+            null,
+            15
+          ],
+          [
+            "Grand Total",
+            17,
+            8,
+            25
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo refresh",
+      "expected": [
+        7,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            21,
+            null,
+            21
+          ],
+          [
+            "Grand Total",
+            23,
+            8,
+            31
+          ]
+        ]
+      ],
+      "actual": [
+        7,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            21,
+            null,
+            21
+          ],
+          [
+            "Grand Total",
+            23,
+            8,
+            31
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover grouped sum with filters",
+      "expected": [
+        "spreadsheet.setPivot",
+        "edit",
+        1,
+        "editor",
+        "allowed",
+        [
+          "at"
+        ],
+        [
+          "source",
+          "rows",
+          "columns",
+          "values",
+          "aggregate",
+          "filter"
+        ]
+      ],
+      "actual": [
+        "spreadsheet.setPivot",
+        "edit",
+        1,
+        "editor",
+        "allowed",
+        [
+          "at"
+        ],
+        [
+          "source",
+          "rows",
+          "columns",
+          "values",
+          "aggregate",
+          "filter"
+        ]
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "acknowledge once on retry",
+      "expected": [
+        2,
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        2,
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "inspect persisted definition",
+      "expected": [
+        3,
+        "Pivot · current · Orders · Channel in [\"Open\"] · sum of Sales by Team and Quarter"
+      ],
+      "actual": [
+        3,
+        "Pivot · current · Orders · Channel in [\"Open\"] · sum of Sales by Team and Quarter"
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "reopen filtered pivot after restart",
+      "expected": [
+        3,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            15,
+            null,
+            15
+          ],
+          [
+            "Grand Total",
+            17,
+            8,
+            25
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            15,
+            null,
+            15
+          ],
+          [
+            "Grand Total",
+            17,
+            8,
+            25
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "inspect blank team contributions",
+      "expected": [
+        "Pivot · sum of Sales · 2 source rows",
+        [
+          "Sheet1!H5",
+          "Sheet1!B2",
+          "Sheet1!B3"
+        ]
+      ],
+      "actual": [
+        "Pivot · sum of Sales · 2 source rows",
+        [
+          "Sheet1!H5",
+          "Sheet1!B2",
+          "Sheet1!B3"
+        ]
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer write permission",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer removal",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter write permission",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter removal",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "other organization trace",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "other organization discovery",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "empty selection",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "overwrite derived result",
+      "expected": "pivot",
+      "actual": "pivot",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "atomic refusal on filter expansion",
+      "expected": "in_the_way",
+      "actual": "in_the_way",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "occupied neighbor intact",
+      "expected": 91,
+      "actual": 91,
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "no partial change",
+      "expected": [
+        3,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            15,
+            null,
+            15
+          ],
+          [
+            "Grand Total",
+            17,
+            8,
+            25
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            15,
+            null,
+            15
+          ],
+          [
+            "Grand Total",
+            17,
+            8,
+            25
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject stale replacement",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "withhold stale contributors",
+      "expected": [
+        "Refresh the pivot at Sheet1!G2 before tracing source rows"
+      ],
+      "actual": [
+        "Refresh the pivot at Sheet1!G2 before tracing source rows"
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "refresh after source edit",
+      "expected": [
+        5,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            21,
+            null,
+            21
+          ],
+          [
+            "Grand Total",
+            23,
+            8,
+            31
+          ]
+        ]
+      ],
+      "actual": [
+        5,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            21,
+            null,
+            21
+          ],
+          [
+            "Grand Total",
+            23,
+            8,
+            31
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo refresh",
+      "expected": [
+        6,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            15,
+            null,
+            15
+          ],
+          [
+            "Grand Total",
+            17,
+            8,
+            25
+          ]
+        ]
+      ],
+      "actual": [
+        6,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            15,
+            null,
+            15
+          ],
+          [
+            "Grand Total",
+            17,
+            8,
+            25
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo refresh",
+      "expected": [
+        7,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            21,
+            null,
+            21
+          ],
+          [
+            "Grand Total",
+            23,
+            8,
+            31
+          ]
+        ]
+      ],
+      "actual": [
+        7,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            21,
+            null,
+            21
+          ],
+          [
+            "Grand Total",
+            23,
+            8,
+            31
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover grouped sum with filters",
+      "expected": [
+        "spreadsheet.setPivot",
+        "edit",
+        1,
+        "editor",
+        "allowed",
+        [
+          "at"
+        ],
+        [
+          "source",
+          "rows",
+          "columns",
+          "values",
+          "aggregate",
+          "filter"
+        ]
+      ],
+      "actual": [
+        "spreadsheet.setPivot",
+        "edit",
+        1,
+        "editor",
+        "allowed",
+        [
+          "at"
+        ],
+        [
+          "source",
+          "rows",
+          "columns",
+          "values",
+          "aggregate",
+          "filter"
+        ]
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "acknowledge once on retry",
+      "expected": [
+        2,
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        2,
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "inspect persisted definition",
+      "expected": [
+        3,
+        "Pivot · current · Orders · Channel in [\"Open\"] · sum of Sales by Team and Quarter"
+      ],
+      "actual": [
+        3,
+        "Pivot · current · Orders · Channel in [\"Open\"] · sum of Sales by Team and Quarter"
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reopen filtered pivot after restart",
+      "expected": [
+        3,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            15,
+            null,
+            15
+          ],
+          [
+            "Grand Total",
+            17,
+            8,
+            25
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            15,
+            null,
+            15
+          ],
+          [
+            "Grand Total",
+            17,
+            8,
+            25
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "inspect blank team contributions",
+      "expected": [
+        "Pivot · sum of Sales · 2 source rows",
+        [
+          "Sheet1!H5",
+          "Sheet1!B2",
+          "Sheet1!B3"
+        ]
+      ],
+      "actual": [
+        "Pivot · sum of Sales · 2 source rows",
+        [
+          "Sheet1!H5",
+          "Sheet1!B2",
+          "Sheet1!B3"
+        ]
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer write permission",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer removal",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter write permission",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter removal",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "other organization trace",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "other organization discovery",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "empty selection",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "overwrite derived result",
+      "expected": "pivot",
+      "actual": "pivot",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "atomic refusal on filter expansion",
+      "expected": "in_the_way",
+      "actual": "in_the_way",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "occupied neighbor intact",
+      "expected": 91,
+      "actual": 91,
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no partial change",
+      "expected": [
+        3,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            15,
+            null,
+            15
+          ],
+          [
+            "Grand Total",
+            17,
+            8,
+            25
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            15,
+            null,
+            15
+          ],
+          [
+            "Grand Total",
+            17,
+            8,
+            25
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject stale replacement",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "withhold stale contributors",
+      "expected": [
+        "Refresh the pivot at Sheet1!G2 before tracing source rows"
+      ],
+      "actual": [
+        "Refresh the pivot at Sheet1!G2 before tracing source rows"
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "refresh after source edit",
+      "expected": [
+        5,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            21,
+            null,
+            21
+          ],
+          [
+            "Grand Total",
+            23,
+            8,
+            31
+          ]
+        ]
+      ],
+      "actual": [
+        5,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            21,
+            null,
+            21
+          ],
+          [
+            "Grand Total",
+            23,
+            8,
+            31
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo refresh",
+      "expected": [
+        6,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            15,
+            null,
+            15
+          ],
+          [
+            "Grand Total",
+            17,
+            8,
+            25
+          ]
+        ]
+      ],
+      "actual": [
+        6,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            15,
+            null,
+            15
+          ],
+          [
+            "Grand Total",
+            17,
+            8,
+            25
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo refresh",
+      "expected": [
+        7,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            21,
+            null,
+            21
+          ],
+          [
+            "Grand Total",
+            23,
+            8,
+            31
+          ]
+        ]
+      ],
+      "actual": [
+        7,
+        [
+          [
+            "sum of Sales",
+            "Quarter",
+            null,
+            null
+          ],
+          [
+            "Team",
+            "Q1",
+            "Q2",
+            "Grand Total"
+          ],
+          [
+            "North",
+            2,
+            8,
+            10
+          ],
+          [
+            "(blank)",
+            21,
+            null,
+            21
+          ],
+          [
+            "Grand Total",
+            23,
+            8,
+            31
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pivot-clients.test.ts",
+      "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    }
+  ]
+}

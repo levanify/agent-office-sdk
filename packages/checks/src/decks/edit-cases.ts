@@ -1,3 +1,4 @@
+import { playbackCases } from './playback-cases.ts'
 export interface EditCase {
   readonly edit: string
   readonly proves: string
@@ -66,6 +67,56 @@ export const everyEdit: readonly EditCase[] = [
     ],
   },
   {
+    edit: 'setDiagram',
+    proves: 'D08',
+    inputs: [
+      {
+        action: 'create',
+        slide: 'Slide 1',
+        layout: 'down',
+        nodes: [{ id: 1, parent: null, text: 'Team' }],
+        position: { x: 100, y: 50, width: 600, height: 280 },
+      },
+    ],
+  },
+  {
+    edit: 'setModelView',
+    proves: 'D10',
+    inputs: [
+      {
+        action: 'create',
+        slide: 'Slide 1',
+        position: { x: 50, y: 50, width: 220, height: 150 },
+        asset: {
+          vertices: [
+            { x: 1, y: 1, z: 1 },
+            { x: 1, y: -1, z: 1 },
+            { x: -1, y: 0, z: 0 },
+          ],
+          triangles: [{ a: 0, b: 1, c: 2 }],
+          colour: '#6655DD',
+        },
+        camera: { distance: 5, fieldOfView: 48 },
+        rotation: { x: 20, y: 10, z: 40 },
+      },
+    ],
+  },
+  {
+    edit: 'setShapePath',
+    proves: 'D04',
+    inputs: [
+      {
+        operation: 'create',
+        slide: 'Slide 1',
+        vertices: [
+          { x: 10, y: 20 },
+          { x: 50, y: 70 },
+          { x: 10, y: 140 },
+        ],
+      },
+    ],
+  },
+  {
     edit: 'arrangeShapes',
     proves: 'D08',
     inputs: [
@@ -80,6 +131,11 @@ export const everyEdit: readonly EditCase[] = [
       { shapes: [chart], to: 'Slide 1' },
       { shapes: [table, 'Slide 2/Picture 3'], to: 'Slide 2' },
     ],
+  },
+  {
+    edit: 'copyFormat',
+    proves: 'D08',
+    inputs: [{ source: 'Slide 3/TextBox 4', targets: ['Slide 3/Oval 2'], attributes: ['fill', 'line'] }],
   },
   { edit: 'deleteShapes', proves: 'D11', inputs: [{ shapes: [title] }, { shapes: [chart, 'Slide 3/Title 1'] }] },
   {
@@ -179,6 +235,44 @@ export const everyEdit: readonly EditCase[] = [
     ],
   },
   {
+    edit: 'setSlideNumbers',
+    proves: 'D06',
+    inputs: [{ slides: ['Slide 2'], format: 'Page {n}', start: 5 }, { format: '{n}' }, { start: 0 }],
+  },
+  {
+    edit: 'setSection',
+    proves: 'D06',
+    inputs: [
+      { slides: ['Slide 2'], name: 'Review', collapsed: true },
+      { slides: ['Slide 2', 'Slide 3'], name: 'Appendix' },
+    ],
+  },
+  {
+    edit: 'setDesignLayout',
+    proves: 'D03',
+    inputs: [
+      { action: 'bind', layout: 'Two Content', slide: 'Slide 1' },
+      { action: 'createMaster', layout: 'Blank', name: 'Review' },
+      { action: 'createLayout', layout: 'Title Only', name: 'Start' },
+    ],
+  },
+  {
+    edit: 'setTheme',
+    proves: 'D03',
+    inputs: [
+      { scope: { slide: 'Slide 1' }, colors: { accent1: '#115577' }, fonts: { heading: 'Georgia' } },
+      { scope: 'all', fonts: { body: 'Aptos' } },
+    ],
+  },
+  {
+    edit: 'setSlideSize',
+    proves: 'D08',
+    inputs: [
+      { width: 480, height: 720, orientation: 'portrait', resizePolicy: 'fit' },
+      { width: 720, height: 480, orientation: 'landscape', resizePolicy: 'crop' },
+    ],
+  },
+  {
     edit: 'setSlide',
     proves: 'D06',
     inputs: [
@@ -227,35 +321,18 @@ export const everyEdit: readonly EditCase[] = [
       { find: 'GREW', replacement: '', matchCase: false },
     ],
   },
+  ...playbackCases(title),
+  { edit: 'moveParagraphs', proves: 'D07', inputs: [{ at: words, paragraphs: [2], to: 1 }] },
   {
-    edit: 'setBuilds',
-    proves: 'D11',
+    edit: 'applyProofing',
+    proves: 'D07',
     inputs: [
       {
-        slide: 'Slide 1',
-        builds: [
-          { at: title, phase: 'entrance', durationMs: 500 },
-          { at: title, phase: 'emphasis', durationMs: 600 },
-          { at: title, phase: 'exit', durationMs: 400 },
-        ],
+        at: words,
+        language: 'en-US',
+        was: '6b813ed750fc76851668efaec5df7c0c',
+        fixes: [{ from: 0, to: 5, replacement: 'Opening' }],
       },
-    ],
-  },
-  {
-    edit: 'setNavigation',
-    proves: 'D07',
-    inputs: [
-      { at: title, trigger: 'click', action: { slide: 'Slide 2' } },
-      { at: title, trigger: 'hover', action: { sequence: ['Slide 3', 'Slide 2'] } },
-      { at: title, trigger: 'click', action: { return: true } },
-    ],
-  },
-  {
-    edit: 'setHyperlink',
-    proves: 'D07',
-    inputs: [
-      { at: title, to: 'Slide 3', part: { find: 'grew' } },
-      { at: title, to: 'https://example.com/?a=1&b=2', whole: true },
     ],
   },
   {

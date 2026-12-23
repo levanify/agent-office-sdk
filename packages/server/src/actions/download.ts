@@ -1,3 +1,6 @@
+import { doubtOf, pageOf, type Inspection } from './download-warnings.ts'
+import { pdfExport, validJob } from './pdf-exports.ts'
+import type { PdfInputs, PdfFiles } from '../artifacts/pdf-files.ts'
 import type { z } from 'zod'
 import { actions, isRefusal, refuse, type Refusal } from '@office/core'
 import { needs, notThere, rankOf } from '../access/roles.ts'
@@ -20,6 +23,9 @@ import { branchOf, nameOfCopy } from './which-draft.ts'
 
 type Input = z.output<typeof actions.download.input>
 interface Made {
+  readonly notes?: readonly string[]
+  readonly sources?: PdfInputs['sources']
+  readonly output?: PdfFiles['output']
   readonly bytes: Uint8Array
   readonly type: string
   readonly name: string
@@ -50,15 +56,8 @@ function whyNotToRefresh(
     return refuse('invalid', 'Only the Excel file of a spreadsheet as it is now can be a copy to refresh')
   return needs(role, 'editor')
 }
-const doubtOf = ({ place, state, lastKnown, formulaRemoved, confirmable }: NotCurrent): Doubt => ({
-  place,
-  state,
-  ...(confirmable === true ? { confirmable } : {}),
-  ...(lastKnown === undefined ? {} : { lastKnown }),
-  ...(formulaRemoved === true ? { formulaRemoved } : {}),
-})
-
 async function make(work: Work, about: About, input: Input, copy: Copy): Promise<Made | Refusal> {
+  if (input.pdfJob !== undefined) return pdfExport(work, about, input.pdfJob)
   const { row, type, draft: its, role = 'viewer' } = about,
     { place, format } = input,
     revision = input.revision ?? its?.revision ?? row.revision,
@@ -68,11 +67,11 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
     const { original: path = null, original_name: name = null } =
       (await work.tx.one(artifact.original, { id: row.id })) ?? {}
     if (path === null) return refuse('not_found', 'This file was not uploaded, so there is no original')
-    if (type.name === 'records')
+    if (type.name === 'records' || type.name === 'pdf')
       return {
         bytes: await work.world.files.get(work.asking.organisation, path),
         type: 'application/octet-stream',
-        name: name ?? title + '.records',
+        name: name ?? title + '.' + type.name,
         notCurrent: [],
         links: [],
         revision: 0,
@@ -113,16 +112,29 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       revision: sent.revision,
     }
   }
-  if (format === 'office' || format === 'csv') {
+  if (
+    format === 'office' ||
+    format === 'csv' ||
+    format === 'tsv' ||
+    format === 'ods' ||
+    format === 'xls' ||
+    format === 'xlsb'
+  ) {
+    if ((format === 'xls' || format === 'xlsb') && row.type !== 'spreadsheet')
+      return refuse('invalid', 'Only a workbook can be downloaded as ' + format.toUpperCase())
+    if (format === 'ods' && row.type !== 'spreadsheet')
+      return refuse('invalid', 'Only a workbook can be downloaded as ODS')
+    if (format === 'tsv' && row.type !== 'spreadsheet')
+      return refuse('invalid', 'Only a workbook can be downloaded as TSV')
     const written = await work.apart('write', copy, async () => ({
-      takes: { of: await gather(), how: { copy, format, place } },
+      takes: { of: await gather(), how: { copy, format, place, delimited: input.delimited } },
       revision,
     }))
     if (isRefusal(written)) return written
     const no = await whyNotGiven(work, about, { copy, revision: written.revision, faults: written.made.faults })
     if (no !== undefined) return no
     const bytes =
-      format === 'csv' || type.cameBack === undefined || its !== undefined
+      format !== 'office' || type.cameBack === undefined || its !== undefined
         ? written.made.bytes
         : await markedCopy(work, { artifact: row.id, revision: written.revision, copy }, written.made.bytes)
     return { ...written.made, bytes, name: `${title}.${written.made.ending}`, revision: written.revision }
@@ -162,22 +174,14 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
         revision: drawn.revision,
       }
 }
-interface Inspection {
-  readonly scope: string
-  readonly expires: number
-  readonly warnings: readonly Doubt[]
-  readonly body: Readonly<Record<string, unknown>>
-}
-const pageOf = (key: string, { body, warnings }: Inspection, from: number, limit: number) => ({
-  body: {
-    ...body,
-    notCurrent: warnings.slice(from, from + limit),
-    ...(from + limit < warnings.length ? { next: `${key}:${from + limit}` } : {}),
-  },
-})
 export const download = (inspections = new Map<string, Inspection>()): Carried =>
   carry(actions.download, {
     run: async (work, call, input: Input) => {
+      if (input.pdfJob !== undefined && !validJob(input, input.pdfJob))
+        return refuse(
+          'invalid',
+          'Choose current PDF files, distinct output names and format pdf without other export options',
+        )
       const branch = await branchOf(work, input)
       if (isRefusal(branch)) return branch
       if (branch !== 'main' && (input.revision !== undefined || input.format === 'original'))
@@ -185,7 +189,7 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
           'invalid',
           'A draft has no older version here. Leave out the revision, and take another format than "original"',
         )
-      const opened = await (input.revision === undefined && input.format !== 'original'
+      const opened = await (input.pdfJob === undefined && input.revision === undefined && input.format !== 'original'
         ? asOfToday(work, input.id, branch, authorOf(call))
         : work.about(input.id))
       if (isRefusal(opened)) return opened
@@ -194,6 +198,8 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
         no = older || input.slides?.layout === 'notes' ? needs(role, 'editor') : undefined
       if (role === undefined || no !== undefined) return no ?? notThere()
       if (row.gone) return refuse('deleted', 'This file is in the bin')
+      if (input.delimited !== undefined && (row.type !== 'spreadsheet' || !['csv', 'tsv'].includes(input.format)))
+        return refuse('invalid', 'Choose text settings only for a worksheet CSV or TSV')
       if (input.slides !== undefined) {
         if (row.type !== 'deck' || input.place !== undefined || !['pdf', 'png', 'jpeg'].includes(input.format))
           return refuse('invalid', 'Use slides only for a deck PDF or images, without place')
@@ -221,6 +227,7 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
         input.place,
         input.width,
         input.slides,
+        input.delimited,
         input.numbersOnly,
         input.toRefresh,
         input.revision,
@@ -255,9 +262,19 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
         ),
         old: readonly Doubt[] = [...linked.moved, ...made.notCurrent.map(doubtOf)],
         { revision, notExact = [] } = made
-      if (input.format === 'csv' && old.length > 0) {
+      if (
+        (input.format === 'ods' || input.format === 'xls' || input.format === 'xlsb') &&
+        (old.length > 0 || linked.notCheckable > 0)
+      )
+        return refuse(
+          'unconfirmed',
+          'Check and refresh linked values before converting to ' + input.format.toUpperCase(),
+        )
+      const delimited = input.format === 'csv' || input.format === 'tsv'
+      if (delimited && old.length > 0) {
+        const kind = input.format.toUpperCase()
         call.confirmations.ask({
-          says: `Give out "${nameOfCopy(opened)}" as a CSV, in which ${old.length === 1 ? 'one number is' : `${old.length} numbers are`} not current. A CSV has no notes that could say so`,
+          says: `Give out "${nameOfCopy(opened)}" as a ${kind}, in which ${old.length === 1 ? 'one number is' : `${old.length} numbers are`} not current. A ${kind} has no notes that could say so`,
           items: doubtsToConfirm(old),
           belongsTo: { id: row.id, branch, revision },
           rests: [restOf(opened)],
@@ -280,7 +297,7 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
         bytes: Uint8Array,
         name: string,
         type: string,
-      ): Promise<{ readonly url: string; readonly expires: string }> => {
+      ): Promise<{ readonly url: string; readonly expires: string } | undefined> => {
         const id = freshId('e'),
           key = freshKey('ek'),
           path = await work.world.files.put(work.asking.organisation, 'exports', bytes)
@@ -297,13 +314,15 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
           path,
           size: bytes.length,
           print: printOf(key),
+          sources: made.sources === undefined ? null : JSON.stringify(made.sources),
         })
-        return { url: `${call.desk.origin}/v1/downloads/${id}?key=${key}`, expires: ends?.ends_at.toISOString() ?? '' }
+        if (!ends) return undefined
+        return { url: `${call.desk.origin}/v1/downloads/${id}?key=${key}`, expires: ends.ends_at.toISOString() }
       }
       const from = Number(input.after ?? 0),
         needsList =
           old.length > 0 &&
-          (input.format === 'csv' ||
+          (delimited ||
             (input.format === 'office' &&
               row.type === 'spreadsheet' &&
               (linked.moved.length > 0 || made.notCurrent.some((n) => n.noted !== true))))
@@ -315,10 +334,10 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
                 `${nameOfCopy(opened)}, numbers that are not current.csv`,
                 'text/csv; charset=utf-8',
               )
-            ).url,
+            )?.url,
           }
         : {}
-      const notes =
+      const instructions =
         copy === 'refresh'
           ? [forTheAddIn]
           : input.format === 'original'
@@ -326,9 +345,12 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
             : input.format === 'office' && branch !== 'main' && opened.type.cameBack !== undefined
               ? [ofADraft]
               : []
+      const notes = [...instructions, ...(made.notes ?? [])]
       const issued = await give(made.bytes, made.name, made.type)
+      if (!issued) return refuse('changed_since', 'Read the current files before exporting')
       const body = {
         status: 'ready',
+        ...(made.output === undefined ? {} : { pdfOutput: made.output }),
         ...issued,
         copy,
         revision,

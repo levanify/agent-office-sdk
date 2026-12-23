@@ -1,3 +1,5 @@
+import { diagramParts } from '../model/diagram-parts.ts'
+import { firstSlideNumber, numberedTree } from '../model/slide-numbers.ts'
 import { chartSays, openChart } from '@office/draw'
 import { child, childrenOf, writeXml } from '@office/ooxml'
 import { anchorOf } from '../model/address.ts'
@@ -50,7 +52,8 @@ export function chartWords(deck: DeckReader, slide: SlideEntry, shape: ShapeView
 }
 export function lookOfShape(deck: DeckReader, slide: SlideEntry, shape: ShapeView): string {
   const files = shape.kind === 'chart' ? deck.charts.files(anchorOf({ slide, shape })) : undefined
-  return [shape.element, files?.xml, files?.overlay]
+  const diagram = shape.kind === 'kept' ? diagramParts(deck, slide, shape.shown) : undefined
+  return [shape.element, files?.xml, files?.overlay, diagram ? deck.tree(diagram.data) : undefined]
     .flatMap((e) => (e === undefined ? [] : [writeXml(withoutOwn(e), false)]))
     .join('\n')
 }
@@ -60,6 +63,15 @@ export function wordsOf(deck: DeckReader, slide: SlideEntry, shape: ShapeView, o
       .map((row) => row.map(oneLine).join(' | '))
       .join('\n')
   if (shape.kind === 'chart') return chartWords(deck, slide, shape, original)
-  const text = bodyText(textBodyOf(shape.shown)).replaceAll('\v', '\n')
+  if (!original && shape.kind === 'kept') {
+    const diagram = diagramParts(deck, slide, shape.shown)
+    if (diagram) return diagram.tree.nodes.map((row) => row.text).join('\n')
+  }
+  const body = textBodyOf(shape.shown)
+  const shown =
+    body === undefined || original
+      ? body
+      : numberedTree(body, String(firstSlideNumber(deck) + (deck.numberOf(slide.id) ?? 1) - 1))
+  const text = bodyText(shown).replaceAll('\v', '\n')
   return text === '' && shape.kind !== 'text' ? shape.description : text
 }

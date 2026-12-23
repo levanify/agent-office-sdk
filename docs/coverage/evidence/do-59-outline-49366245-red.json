@@ -1,0 +1,11 @@
+{
+  "id": "DO-59",
+  "kind": "red",
+  "build": "493662457ee5a7e1f043ced69cf5ce190e7a99b2",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Earlier document revision and a collaborating editor in History",
+  "expected": "Expected: 1",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n",
+  "file": "packages/checks/src/beside-chat/preview-saved.test.ts",
+  "title": "U10 previews Word sections before restoring and reopens the intervening section break [cap:DO-59]"
+}

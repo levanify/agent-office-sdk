@@ -1,3 +1,4 @@
+import { readCellWatches } from './cell-watches.ts'
 import { readScenarios } from './scenarios.ts'
 import { digitOf } from '../model/column-width.ts'
 import { addAll } from '../model/extremes.ts'
@@ -22,6 +23,7 @@ import { OutsideBook, Sheet, type Theme, type WorkbookStart } from '../model/wor
 import { doubtIn, readCalculation } from './calculation-settings.ts'
 import { foundChartData } from './chart-data-found.ts'
 import { readColumnSizes } from './column-sizes.ts'
+import { readOutlines } from './outline-visibility.ts'
 import { markFiltered, readFilter } from './filters.ts'
 import { readFormatRules } from './format-rules.ts'
 import { readInputRules } from './input-rules.ts'
@@ -112,7 +114,12 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
         }
       : undefined
   const calcPr = treesNamed(workbook, 'calcPr')[0],
-    calculation = readCalculation(calcPr, treesNamed(workbook, 'workbookPr')[0], options.zone)
+    calculation = readCalculation(
+      calcPr,
+      treesNamed(workbook, 'workbookPr')[0],
+      options.zone,
+      treesNamed(workbook, 'extLst')[0],
+    )
   const places = file.parts.relations(file.workbook),
     entries = childrenOf(treesNamed(workbook, 'sheets')[0], 'sheet'),
     used = new Set<string>()
@@ -186,7 +193,11 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
       margin: new Margin({ comments, links: [], sources: [] }),
     },
     book = new Workbook(start)
-  for (const sheet of sheets) markFiltered(book, sheet)
+  for (const sheet of sheets) {
+    markFiltered(book, sheet)
+    const sliced = slices.get(sheet.id)
+    if (sliced !== undefined) readOutlines(sheet, sliced)
+  }
   for (const sheet of sheets)
     if (sheet.parts.drawings.some((d) => d.kind === 'chart'))
       sheet.putPart(
@@ -247,7 +258,7 @@ function readParts(
     tables: sheet.parts.tables,
     filter: readFilter(source.one('autoFilter'), styles.ruleStyles) ?? null,
     notes: notes === undefined ? [] : readNotes(notes, theme, said),
-    view: readView(source),
+    view: { ...readView(source), ...readCellWatches(source) },
     page: readPage(source, names.print.get(sheet.id) ?? { areas: [], rows: undefined, columns: undefined }),
     protection: readProtection(source, protections, keptXml),
     drawings: withPreviews(

@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-INSERT-IMAGE",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF service with local painter and isolated PostgreSQL",
+  "fixture": "A blank page and a red rectangle on a separate page, plus one 12 by 16 pixel baseline JPEG",
+  "scope": "Compare inspection, upload permissions, retry, JPEG reuse, independent placement, physical transforms, rollback, restart and reversal.",
+  "build": "e7917892d660c8d9547c7f90fd178ac1f8e76a1e",
+  "run": "Bun 1.5.0 isolated PDF comparisons a20e89bc8c11c7e7",
+  "expected": "105 matched",
+  "actual": "105 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-insert-image-e7917892-observations.json",
+  "digest": "44c855b7b9fdaaff6d27ba54840afa841e586bcd6c455edfd55e595db6212328"
+}

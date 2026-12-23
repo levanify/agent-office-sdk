@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-SET-NOTES",
+  "kind": "integration",
+  "build": "8fb6d9381f7bf257eb4c3810d1bc593ffe89e8f5",
+  "run": "Bun 1.5.0 single worker presenter-clients on the combined session schema",
+  "fixture": "A real presenter and audience window on a three-slide deck with a hidden middle slide, a private note, one consented agent, an unrelated editor and a viewer.",
+  "scope": "Edit private notes, compare retry, stale changes, viewer filtering, PPTX recovery, undo and redo. Test consent, agent and editor isolation, hidden slide refusal, jump, blackout, return and revocation against a live audience.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "141 matched",
+  "actual": "141 matched",
+  "path": "docs/coverage/evidence/cmd-deck-set-notes-8fb6d938-observations.json",
+  "digest": "7b6acbac89b83162a1451cddd5a5d3aea1261f2e66f628f602c3060e2f11e3ab"
+}

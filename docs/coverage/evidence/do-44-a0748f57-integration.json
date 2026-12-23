@@ -1,0 +1,14 @@
+{
+  "id": "DO-44",
+  "build": "a0748f576499e115a2ed321909f4cdea75b4cbbb",
+  "kind": "integration",
+  "fixture": "Three Word footnotes across two sections, editor, reader and another organization",
+  "run": "Bun 1.5.0 isolated DO-44 c9539462cf377aed",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Set Roman section numbering, insert before a note, retry, inspect printed numbers and anchors, reject stale and prohibited edits, change bodies and undo deletion.",
+  "expected": "39 matched",
+  "actual": "39 matched",
+  "path": "docs/coverage/evidence/do-44-a0748f57-observations.json",
+  "digest": "866952cc9585f16cb8965d8b2327460afd973cbf1af42e82075f1a98102a9daf"
+}

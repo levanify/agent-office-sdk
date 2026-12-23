@@ -1,0 +1,11 @@
+{
+  "id": "SH-78",
+  "kind": "red",
+  "build": "179ed5f7ce395a89d54f9719dc1c8d786db708be",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/xls-functions-red.xml ./packages/checks/src/engines/binary-functions.test.ts",
+  "fixture": "packages/checks/src/engines/binary-functions.test.ts",
+  "expected": "Expected: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false\n\n      at operands (packages/checks/src/engines/binary-functions.test.ts:116:49)\n      at packages/checks/src/engines/binary-functions.test.ts:132:10",
+  "file": "packages/checks/src/engines/binary-functions.test.ts",
+  "title": "F01 writes BIFF12 function numbers and distinguishes scalar, reference and matrix operands [cap:SH-78]"
+}

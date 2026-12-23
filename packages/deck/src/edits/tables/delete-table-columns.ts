@@ -12,7 +12,7 @@ export const deleteTableColumns = defineEdit<DeckReader, Deck>()({
   name: 'deleteTableColumns',
   role: 'editor',
   refuses: ['deleted'],
-  says: 'Deletes columns of a table. The others keep their width',
+  says: 'Delete columns without resizing others.',
   input: z.strictObject({
     table: At,
     columns: z.array(z.int().min(1)).min(1).max(75).describe('Their numbers, from 1'),

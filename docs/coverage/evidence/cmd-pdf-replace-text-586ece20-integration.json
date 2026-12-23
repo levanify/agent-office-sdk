@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-REPLACE-TEXT",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF service with local painter and isolated PostgreSQL",
+  "fixture": "Three imported PDF pages with adjacent strings, a second matching page and a third word entirely outside its crop",
+  "scope": "Rewrite a selected imported range, review next and all, compare geometry, protect clipped content and original streams, refuse stale and altered hit lists and verify restart and undo.",
+  "build": "586ece20c07935f43584175d0b70ea6bdce81465",
+  "run": "Bun 1.5.0 focused PDF service comparisons 586ece20c079",
+  "expected": "117 matched",
+  "actual": "117 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-replace-text-586ece20-observations.json",
+  "digest": "c82943ff36a6717e9215afe6f2cb866a2e0d7c94ba93ee1ea8400d044a0cd6c2"
+}

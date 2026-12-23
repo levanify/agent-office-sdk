@@ -93,7 +93,7 @@ export interface ChartFacts {
   readonly turned: number | undefined
   readonly overlap: number | undefined
   readonly points: readonly string[]
-  readonly linked: boolean
+  readonly links: HasCharts['margin']['links']
 }
 export const axisNames = ['labels', 'values', 'second_values'] as const
 export type AxisName = (typeof axisNames)[number]
@@ -118,7 +118,7 @@ const nothing = {
   turned: undefined,
   overlap: undefined,
   points: [],
-  linked: false,
+  links: [],
 } as const
 const pointsWide = 12_700
 function inkIn(look: Element | undefined): SeriesInk | undefined {
@@ -346,6 +346,6 @@ export function chartFacts(
     turned: plot.kind === 'rings' || plot.kind === 'pie' ? plot.turned : undefined,
     overlap: spacing?.overlap,
     points: names,
-    linked: file.margin.links.some((l) => l.at === at || l.at.startsWith(`${at}/`)),
+    links: file.margin.links.filter((l) => l.at === at || l.at.startsWith(`${at}/`)),
   }
 }

@@ -1,4 +1,6 @@
-import { isRefusal, type CellReply, type Refusal } from '@office/core'
+import { subjectInfo, type SortLanguage } from '../model/index-marks.ts'
+import { publicationInfo } from '../model/publication.ts'
+import { isRefusal, type PublicationEntry, type CellReply, type Refusal } from '@office/core'
 import { elementsOf, type Element } from '@office/ooxml'
 import { describe, footnotesIn, picturesIn, picturesOf, type Picture } from '../model/address.ts'
 import type { DocReader } from '../model/doc.ts'
@@ -14,6 +16,11 @@ import type { PageNumbers } from './outline.ts'
 import { reachOf } from './reach.ts'
 
 export interface TextEntry {
+  readonly subjectMarks?: readonly { readonly levels: readonly string[]; readonly name: string }[]
+  readonly subjectCollation?: SortLanguage
+  readonly subjectEntry?: { readonly label: string; readonly destinations: readonly string[] }
+  readonly publications?: readonly PublicationEntry[]
+  readonly citations?: readonly string[]
   readonly place: string
   readonly text: string
   readonly id: string
@@ -54,6 +61,7 @@ const entry = (doc: DocReader, place: string, id: BlockId, e: Element, live?: Li
   id,
   kind: kindOfBlock(doc, id, e),
   text: textOfBlock(doc, e, live),
+  ...(e.name === 'w:p' ? { ...publicationInfo(e), ...subjectInfo(e) } : {}),
 })
 function* ofBlocks(
   doc: DocReader,
@@ -150,7 +158,7 @@ export function contentOf(
   if (isRefusal(at)) return at
   if (at.kind === 'blocks') return { text: ofBlocks(doc, at.blocks, original, live) }
   const { id, element } = at,
-    address = describe(doc, id, element),
+    address = describe(doc, id, element, !original),
     own = (element.name === 'w:footnote' || element.name === 'w:endnote' ? noteEntry : entry)(
       doc,
       address,
@@ -164,7 +172,7 @@ export function contentOf(
   if (element.name !== 'w:tc') return { text }
   const inside = [...paragraphsIn(elementsOf(element))].flatMap((p) => {
     const own = idOf(p)
-    return own === undefined ? [] : [entry(doc, describe(doc, own, p), own, p, live)]
+    return own === undefined ? [] : [entry(doc, describe(doc, own, p, !original), own, p, live)]
   })
   return {
     text: inside.length > 1 ? [...text, ...inside] : text,

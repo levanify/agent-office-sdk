@@ -9,6 +9,7 @@ export interface Snapshot {
   readonly revision: number
   readonly title: string
   readonly role: Role
+  readonly ownerControls?: boolean
   readonly signed: boolean
   readonly uploaded: boolean
 }
@@ -49,6 +50,7 @@ export class Wire {
       revision: Number(said.data.revision),
       title: decodeURIComponent(said.data.title),
       role: said.data.role,
+      ownerControls: answer.header('x-office-owner-controls') === 'yes',
       signed: answer.header('x-office-signed') === 'yes',
       uploaded: answer.header('x-office-uploaded') === 'yes',
     }

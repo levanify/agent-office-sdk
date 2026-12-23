@@ -1,0 +1,2073 @@
+{
+  "id": "SL-10",
+  "kind": "integration",
+  "build": "8a3823aad0409410b3bf869d8e3675a48d116dbd",
+  "run": "Bun 1.5.0 isolated type comparison 683fa9f8a3fd66ac",
+  "fixture": "A shared title, two editors, a viewer, a commenter and an outside organization.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover setTextStyle",
+      "expected": [
+        "deck.setTextStyle",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "part",
+          "style"
+        ]
+      ],
+      "actual": [
+        "deck.setTextStyle",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "part",
+          "style"
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "discover setText",
+      "expected": [
+        "deck.setText",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "part",
+          "text"
+        ]
+      ],
+      "actual": [
+        "deck.setText",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "part",
+          "text"
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "read initial defaults",
+      "expected": [
+        [
+          1,
+          0,
+          7,
+          "Q1 East",
+          {},
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          7,
+          "Q1 East",
+          {},
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "style the words and replace the selection once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "expanded styled title",
+      "expected": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after restart",
+      "expected": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unknown style target",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "missing words",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "invalid size",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "selection past end",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no such shape",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "atomic rollback",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no partial changes",
+      "expected": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale request",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo replacement and both styles",
+      "expected": [
+        [
+          1,
+          0,
+          7,
+          "Q1 East",
+          {},
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          7,
+          "Q1 East",
+          {},
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo on the same words",
+      "expected": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "peer notes survive",
+      "expected": "Peer notes",
+      "actual": "Peer notes",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer may inspect runs",
+      "expected": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer discovery setTextStyle",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer refusal setTextStyle",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer discovery setText",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer refusal setText",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter may inspect runs",
+      "expected": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter discovery setTextStyle",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter refusal setTextStyle",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter discovery setText",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter refusal setText",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "competing text style needs review",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "leave peer style intact",
+      "expected": [
+        [
+          1,
+          0,
+          4,
+          "Plan",
+          {
+            "bold": true,
+            "size": 31,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          4,
+          "Plan",
+          {
+            "bold": true,
+            "size": 31,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover setTextStyle",
+      "expected": [
+        "deck.setTextStyle",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "part",
+          "style"
+        ]
+      ],
+      "actual": [
+        "deck.setTextStyle",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "part",
+          "style"
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover setText",
+      "expected": [
+        "deck.setText",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "part",
+          "text"
+        ]
+      ],
+      "actual": [
+        "deck.setText",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "part",
+          "text"
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "read initial defaults",
+      "expected": [
+        [
+          1,
+          0,
+          7,
+          "Q1 East",
+          {},
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          7,
+          "Q1 East",
+          {},
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "style the words and replace the selection once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "expanded styled title",
+      "expected": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "after restart",
+      "expected": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "unknown style target",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "missing words",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "invalid size",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "selection past end",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "no such shape",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "atomic rollback",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "no partial changes",
+      "expected": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale request",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo replacement and both styles",
+      "expected": [
+        [
+          1,
+          0,
+          7,
+          "Q1 East",
+          {},
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          7,
+          "Q1 East",
+          {},
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo on the same words",
+      "expected": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "peer notes survive",
+      "expected": "Peer notes",
+      "actual": "Peer notes",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer may inspect runs",
+      "expected": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer discovery setTextStyle",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer refusal setTextStyle",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer discovery setText",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer refusal setText",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter may inspect runs",
+      "expected": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter discovery setTextStyle",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter refusal setTextStyle",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter discovery setText",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter refusal setText",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "competing text style needs review",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "http",
+      "operation": "leave peer style intact",
+      "expected": [
+        [
+          1,
+          0,
+          4,
+          "Plan",
+          {
+            "bold": true,
+            "size": 31,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          4,
+          "Plan",
+          {
+            "bold": true,
+            "size": 31,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover setTextStyle",
+      "expected": [
+        "deck.setTextStyle",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "part",
+          "style"
+        ]
+      ],
+      "actual": [
+        "deck.setTextStyle",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "part",
+          "style"
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover setText",
+      "expected": [
+        "deck.setText",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "part",
+          "text"
+        ]
+      ],
+      "actual": [
+        "deck.setText",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "part",
+          "text"
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "read initial defaults",
+      "expected": [
+        [
+          1,
+          0,
+          7,
+          "Q1 East",
+          {},
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          7,
+          "Q1 East",
+          {},
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "style the words and replace the selection once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "expanded styled title",
+      "expected": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after restart",
+      "expected": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unknown style target",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "missing words",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "invalid size",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "selection past end",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no such shape",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "atomic rollback",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no partial changes",
+      "expected": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale request",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo replacement and both styles",
+      "expected": [
+        [
+          1,
+          0,
+          7,
+          "Q1 East",
+          {},
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          7,
+          "Q1 East",
+          {},
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo on the same words",
+      "expected": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "peer notes survive",
+      "expected": "Peer notes",
+      "actual": "Peer notes",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer may inspect runs",
+      "expected": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer discovery setTextStyle",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer refusal setTextStyle",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer discovery setText",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer refusal setText",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter may inspect runs",
+      "expected": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          4,
+          "FY25",
+          {
+            "bold": true,
+            "size": 28,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter discovery setTextStyle",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter refusal setTextStyle",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter discovery setText",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter refusal setText",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "competing text style needs review",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "leave peer style intact",
+      "expected": [
+        [
+          1,
+          0,
+          4,
+          "Plan",
+          {
+            "bold": true,
+            "size": 31,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          0,
+          4,
+          "Plan",
+          {
+            "bold": true,
+            "size": 31,
+            "font": "heading"
+          },
+          "centre",
+          6
+        ],
+        [
+          1,
+          4,
+          11,
+          " Europe",
+          {
+            "italic": true,
+            "highlight": "#FEEDBA"
+          },
+          "centre",
+          6
+        ]
+      ],
+      "file": "packages/checks/src/server/typography-clients.test.ts",
+      "title": "D07 compares mixed title styles, rollback and conflict review over HTTP and MCP [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    }
+  ]
+}

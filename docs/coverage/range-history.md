@@ -1,0 +1,9 @@
+# WORK-G1 – protected spreadsheet history
+
+Reviewers and agents must be able to distinguish an assertion repeated after a fixture repair from a newly introduced test or an aborted setup. Verify SH-71 and CMD-SPREADSHEET-RANGE-POLICY independently on disk, with local Git history, without network access or credentials. Keep all reports immutable. No application behavior or answer is changed by this check.
+
+* Require all four failing draft assertions at 83b691f8 and their four repetitions at its child cf8de6a1. The second run compares the retry payload separately from the refreshed observation token. Require the fifth case about a revoked earlier edit to be new at that child.
+* At bad96806 the formula fixture asked an undo response for a revision it does not carry. The setup error is ineligible as a first failure. At its direct child 4a6a09fa the case checks undo status and reads the saved revision. Require the resulting assertion failure and the newly added departure case. Verify that the test file first appeared in the isolated setup commit and the specification existed beforehand.
+* SH-70 keeps its original and repeated browser failures. A later four-line addition may check an explicit deep link and then open the bare file address. Verify that exact addition and both prior modules and preserve the original bare-file assertion.
+
+For each reviewed pair require exact module and report fingerprints, all case names, immediate ancestry, earlier specification and subsequent implementation. Reject omissions, duplicates, substitutions, rewritten tests and setup errors represented as results. Keep ordinary new cases under the existing first-introduction rule. Use the existing batched history lookup. No extra process per assertion, evaluation of historical code or change to SDK, HTTP, MCP, Office or stored artifact formats.

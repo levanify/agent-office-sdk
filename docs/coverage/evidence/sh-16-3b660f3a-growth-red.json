@@ -1,0 +1,11 @@
+{
+  "id": "SH-16",
+  "kind": "red",
+  "build": "3b660f3a4bd2aeb9045da09b9cf3259a5eb3a698",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/rules/red.xml ./packages/checks/src/engines/growing-formats.test.ts ./packages/checks/src/engines/inspect-formats.test.ts",
+  "fixture": "Append two rows to a table with text, value and formula rules over its body, plus partial and adjacent rules.",
+  "expected": "Expected to contain: \"B2:B5\"",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"B2:B5\"\nReceived: [ \"D2:D3\", \"A3:B3\", \"B2:B3\", \"B2:B3\", \"A2:A3\" ]\n",
+  "file": "packages/checks/src/engines/growing-formats.test.ts",
+  "title": "S14 grows competing text, numeric and relative formula rules only with the complete table body [cap:SH-16] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]"
+}

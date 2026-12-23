@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-BIND-RECORDS",
+  "kind": "integration",
+  "build": "8aeb060f9536e1d5bb03f94fdf864b851a5c6109",
+  "run": "Bun 1.5.0 focused tests c569e9ecec9683b1",
+  "fixture": "A nested Board record card view with nullable projected fields, grouped and filtered reads and a move into a different lane",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Check discovery, binding, both revisions, permissions, projected data, current locks and visibility, and independent child undo after reopen.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "84 matched",
+  "actual": "84 matched",
+  "path": "docs/coverage/evidence/cmd-board-bind-records-8aeb060f-observations.json",
+  "digest": "e621592f89fe9fc9f110763b03272020361646e89ebc7f269abfcd91abeb5c81"
+}

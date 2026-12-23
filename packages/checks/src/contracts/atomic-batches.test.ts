@@ -1,4 +1,4 @@
-import { board, frameEngine } from '@office/board'
+import { basicFrameEngine, board, frameEngine, presentationFrameEngine } from '@office/board'
 import {
   isRefusal,
   LocalSession,
@@ -25,7 +25,7 @@ function exercise<R, W extends R>(
   type: ArtifactType<string, R, W>,
   start: Uint8Array,
   prefix: RawEdit,
-  { before, edit, context }: Trial,
+  { before, edit, context, guard }: Trial,
 ) {
   const prepared = new OpenArtifact(type, start)
   if (before.length > 0) {
@@ -38,6 +38,7 @@ function exercise<R, W extends R>(
   const session: LocalSession<R, W, RawEdit> = new LocalSession(type, prepared.save(), {
     context: () => context,
     guard: {
+      ...guard,
       allow: (_touches, command, index) => {
         if (index !== stop) return undefined
         if (Buffer.from(value(session.save())).equals(initial)) throw new Error('prefix never applied')
@@ -99,18 +100,20 @@ function verify<R, W extends R>(type: ArtifactType<string, R, W>, trials: Trials
 }
 const rename = { edit: 'rename', title: 'Pending revision' }
 it('A08 restores bytes and history on each spreadsheet batch refusal [cap:SDK-LOCAL-BATCH]', () => {
-  expect(verify(sheet, trialsOfSheets(), rename)).toBe(76)
+  expect(verify(sheet, trialsOfSheets(), rename)).toBe(80)
 }, 120000)
 it('A08 restores bytes and history on each presentation batch refusal [cap:SDK-LOCAL-BATCH]', () => {
-  expect(verify(deck, trialsOfDecks(), rename)).toBe(55)
+  expect(verify(deck, trialsOfDecks(), rename)).toBe(68)
 }, 120000)
 it('A08 restores bytes and history on each document batch refusal [cap:SDK-LOCAL-BATCH]', () => {
-  expect(verify(doc, trialsOfDocuments(), rename)).toBe(58)
+  expect(verify(doc, trialsOfDocuments(), rename)).toBe(60)
 }, 120000)
 it('A08 restores bytes and history on every Board batch refusal including the frame provider [cap:SDK-LOCAL-BATCH]', () => {
   expect(verify(board, examples(board), frame)).toBe(33)
-  expect(verify(frameEngine, examples(frameEngine), frame)).toBe(5)
+  expect(verify(basicFrameEngine, examples(basicFrameEngine), frame)).toBe(5)
+  expect(verify(frameEngine, examples(frameEngine), frame)).toBe(8)
+  expect(verify(presentationFrameEngine, examples(presentationFrameEngine), frame)).toBe(10)
 })
 it('A08 restores bytes and history on each Records batch refusal [cap:SDK-LOCAL-BATCH]', () => {
-  expect(verify(records, examples(records), table)).toBe(19)
+  expect(verify(records, examples(records), table)).toBe(21)
 })

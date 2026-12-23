@@ -1,0 +1,14 @@
+[
+  {
+    "id": "CMD-SPREADSHEET-SET-SERIES",
+    "field": "inputs",
+    "prior": "d030174b4a29d6d3c24605bfdb6285f357af6f58a5c70377dde727adb28dc867",
+    "current": "6f4239027a44248013a591ff7b0d9ce13fa656d35c1f37b16d58dba1e4f5988d"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-TABLE-CELLS",
+    "field": "inputs",
+    "prior": "73472a27978a687cebf156b54e54d98766491d8344b50fdd9e41d998e8e78424",
+    "current": "08c1944b1e07b0d11f7ffd62ac2ff477251eee7fef7b86e53992a0646b38f4f7"
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "id": "SH-71",
+  "kind": "red",
+  "build": "e6363ec32c94fdc2f67b0cab9f6a6d2d8513d143",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Accept an existing edit after changing the subject",
+  "expected": "\"not_allowed\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"refusal\": {\n-     \"refused\": \"not_allowed\",\n-   },\n+   \"edits\": [\n+     {\n+       \"edit\": \"setCells\",\n+       \"recorded\": {\n+         \"sheet\": \"w_1\",\n+         \"writes\": [\n+           {\n+             \"column\": 2,\n+             \"content\": {\n+               \"typed\": 42,\n+             },\n+             \"row\": 1,\n+           },\n+         ],\n+       },\n+       \"version\": 1,\n+     },\n+   ],\n+   \"moved\": 0,\n+   \"results\": undefined,\n+   \"resultsBefore\": undefined,\n+   \"touched\": [\n+     {\n+       \"what\": \"content\",\n+       \"writes\": \"w_1/r_1:r_1/c_2:c_2\",\n+     },\n+     {\n+       \"uses\": \"w_1/r_1:r_1/c_2:c_2\",\n+       \"what\": \"meaning\",\n+     },\n+   ],\n+   \"undo\": [\n+     {\n+       \"edit\": \"putBack\",\n+       \"recorded\": {\n+         \"steps\": [\n+           {\n+             \"cells\": [\n+               {\n+                 \"column\": 2,\n+                 \"content\": {\n+                   \"typed\": 3,\n+                 },\n+                 \"row\": 1,\n+               },\n+             ],\n+             \"do\": \"cells\",\n+             \"sheet\": \"w_1\",\n+             \"styles\": [],\n+           },\n+         ],\n+       },\n+       \"version\": 1,\n+     },\n+   ],\n  }\n\n- Expected  - 3\n+ Received  + 55\n",
+  "file": "packages/sheet/src/changing/principal-gate.test.ts",
+  "title": "S18 P10 rechecks a new principal before applying recorded writes or inverses [cap:SH-71]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "SH-41",
+  "kind": "red",
+  "build": "abfbfefcf7e2120adeeca5485a28729aaa8fab08",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/matrices-red.xml ./packages/sheet/src/calculator/seed-wrap.test.ts ./packages/checks/src/engines/matrix-edits.test.ts",
+  "fixture": "packages/checks/src/engines/matrix-edits.test.ts",
+  "expected": "Expected path: \"fixedArray\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"fixedArray\"\n\nExpected value: {\n  range: \"C1:D2\",\n  origin: \"C1\",\n}\n\nUnable to find property\n\n      at replace (packages/checks/src/engines/matrix-edits.test.ts:90:64)\n      at packages/checks/src/engines/matrix-edits.test.ts:139:5",
+  "file": "packages/checks/src/engines/matrix-edits.test.ts",
+  "title": "N05 S10 identifies the complete fixed region on every member and preserves its dimensions on replacement [cap:SH-41]"
+}

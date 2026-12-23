@@ -1,0 +1,14 @@
+{
+  "id": "SH-66",
+  "kind": "integration",
+  "build": "2a1693c8b4018741d3b4a791814bc215c5ec1f1c",
+  "run": "2026-12-22T13:05:30Z",
+  "fixture": "Shared budget with saved formula, intervening change, restricted guests and an unrelated organization.",
+  "scope": "Historical fetch, authorization, conflict, restore, retry, actors, formula export, undo, redo and reopening.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "57 matched",
+  "actual": "57 matched",
+  "path": "docs/coverage/evidence/sh-66-2a1693c8-observations.json",
+  "digest": "d57b50232092c048a160658e3b9172fc5ba614b5f272bacf4e242a76ae5a9a0d"
+}

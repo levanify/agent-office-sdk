@@ -1,0 +1,11 @@
+{
+  "id": "CMD-PDF-DELETE-PAGES",
+  "kind": "red",
+  "build": "f34eae3304e71ea01bbf11a154851b64204261fc",
+  "run": "Bun 1.5.0 isolated PDF page arrangement test",
+  "fixture": "packages/pdf/src/file/page-arrangement.test.ts",
+  "expected": "Expected path: \"deletePages\"\n\nUnable to find property",
+  "actual": "AssertionError: expect(received).toHaveProperty(path)\n\nExpected path: \"deletePages\"\n\nUnable to find property",
+  "file": "packages/pdf/src/file/page-arrangement.test.ts",
+  "title": "L09 refuses a broken PDF destination until the editor supplies a surviving page [cap:PD-20] [cap:CMD-PDF-DELETE-PAGES]"
+}

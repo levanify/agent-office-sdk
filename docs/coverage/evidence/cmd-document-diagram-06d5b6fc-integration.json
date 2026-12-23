@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-DIAGRAM",
+  "build": "06d5b6fcb0b7d2b7cf90f26fff108b93caae34df",
+  "kind": "integration",
+  "fixture": "A four-node Word hierarchy and a viewer from the same organization",
+  "run": "Bun 1.5.0 isolated CMD-DOCUMENT-DIAGRAM 7e3d91ea85ffd4b4",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Create, retry, move and rename a branch, switch orientation, refuse a cycle after removal, undo and reject an unrelated reader and a viewer write.",
+  "expected": "33 matched",
+  "actual": "33 matched",
+  "path": "docs/coverage/evidence/cmd-document-diagram-06d5b6fc-observations.json",
+  "digest": "5ded7707f7fd36f01652d99a80190e7b6195015b08d9f3ffc9974f4e8785f263"
+}

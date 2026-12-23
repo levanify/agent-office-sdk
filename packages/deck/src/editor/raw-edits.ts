@@ -1,4 +1,12 @@
 import type { Stroke } from '../model/slide-ink.ts'
+import type { ShapePathEdit } from '../model/path-input.ts'
+import type { z } from 'zod'
+import type { DiagramEdit } from '../model/diagram-tree.ts'
+import type { ProofSelection } from '../model/proofing.ts'
+import type { FormatGroup } from '../model/format-transfer.ts'
+import type { PlaceholderEdit } from '../model/design-placeholders.ts'
+import type { ThemeTokens } from '../model/theme-tokens.ts'
+import type { ModelViewEdit } from '../model/model-view-input.ts'
 import type { Clip } from '../model/media.ts'
 import type { PathInput } from '../model/motion-path.ts'
 import type { BuildInput } from '../model/builds.ts'
@@ -73,6 +81,7 @@ export const addShape = (
   more: Readonly<Record<string, unknown>> = {},
 ): RawEdit => ({ edit: 'addShape', slide, kind, position: rounded({ ...position }), ...more })
 
+export const setModelView = (input: ModelViewEdit): Say<'setModelView'> => ({ edit: 'setModelView', ...input })
 export const addPicture = (
   at: string,
   upload: string,
@@ -108,6 +117,13 @@ export const moveSlides = (slides: readonly string[], where: SlideSpot): RawEdit
   where,
 })
 export const deleteSlides = (slides: readonly string[]): RawEdit => ({ edit: 'deleteSlides', slides })
+export const setSlideSize = (width: number, height: number, resizePolicy: 'fit' | 'crop'): RawEdit => ({
+  edit: 'setSlideSize',
+  width,
+  height,
+  orientation: width > height ? 'landscape' : 'portrait',
+  resizePolicy,
+})
 export const setSlide = (
   slide: string,
   to: SlideTiming & {
@@ -121,11 +137,35 @@ export const setShow = (to: { readonly loop?: boolean; readonly slides?: SlideRa
   edit: 'setShow',
   ...to,
 })
+export const setSection = (
+  slides: readonly string[],
+  to: {
+    readonly collapsed?: boolean
+    readonly name?: string
+    readonly where?: { readonly before: string } | { readonly after: string }
+  },
+): RawEdit => ({ edit: 'setSection', slides, ...to })
+export const setDesignLayout = (
+  action: 'createMaster' | 'createLayout' | 'editMaster' | 'editLayout' | 'bind',
+  layout: number,
+  fields: { readonly name?: string; readonly slide?: string; readonly placeholders?: readonly PlaceholderEdit[] },
+): RawEdit => ({ edit: 'setDesignLayout', action, layout, ...fields })
+export const setTheme = (scope: 'all' | { readonly slide: string }, { colors, fonts }: ThemeTokens): RawEdit => ({
+  edit: 'setTheme',
+  scope,
+  colors,
+  fonts,
+})
 export const setBackground = (slides: readonly string[], background: unknown): RawEdit => ({
   edit: 'setBackground',
   slides,
   background,
 })
+export const setSlideNumbers = (to: {
+  readonly start?: number
+  readonly slides?: readonly string[]
+  readonly format?: string | null
+}): RawEdit => ({ edit: 'setSlideNumbers', ...to })
 export const setFooter = (to: {
   readonly slides?: readonly string[]
   readonly number?: boolean
@@ -206,16 +246,28 @@ export const setTextStyle = (at: string, style: Readonly<Record<string, unknown>
   style,
   ...within(part),
 })
+export const moveParagraphs = (at: string, paragraphs: readonly number[], to: number): RawEdit => ({
+  edit: 'moveParagraphs',
+  at,
+  paragraphs,
+  to,
+})
 export const setParagraphStyle = (at: string, style: Readonly<Record<string, unknown>>, part?: Part): RawEdit => ({
   edit: 'setParagraphStyle',
   at,
   style,
   ...within(part),
 })
+export const applyProofing = (selection: ProofSelection): RawEdit => ({ edit: 'applyProofing', ...selection })
 export const replaceText = (
   find: string,
   replacement: string,
-  how: { readonly in?: readonly string[]; readonly matchCase: boolean; readonly wholeWords: boolean },
+  how: {
+    readonly in?: readonly string[]
+    readonly includeNotes?: boolean
+    readonly matchCase: boolean
+    readonly wholeWords: boolean
+  },
 ): RawEdit => ({ edit: 'replaceText', find, replacement, ...how })
 export const setMedia = (
   at: string,
@@ -294,3 +346,15 @@ export const citeSource = (at: string, source: Readonly<Record<string, unknown>>
   ...source,
 })
 export const removeSource = (at: string): RawEdit => ({ edit: 'removeSource', at })
+
+type DiagramRequest = z.input<typeof DiagramEdit>
+type Fields<T> = T extends { readonly diagram: string } ? Omit<T, 'diagram'> : never
+export type DiagramChange = Fields<DiagramRequest>
+export const setDiagram = (request: DiagramRequest): RawEdit => ({ edit: 'setDiagram', ...request })
+
+export const setShapePath = (request: z.input<typeof ShapePathEdit>): RawEdit => ({ edit: 'setShapePath', ...request })
+export const copyFormat = (
+  source: string,
+  targets: readonly string[],
+  attributes: readonly FormatGroup[],
+): RawEdit => ({ edit: 'copyFormat', source, targets, attributes })

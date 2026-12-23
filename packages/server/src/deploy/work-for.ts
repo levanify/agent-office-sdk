@@ -18,6 +18,9 @@ interface WorkerTasks {
     readonly takes: Tasks[K]['takes']
     readonly boardFrames?: true
     readonly contactTables?: true
+    readonly scalarFields?: true
+    readonly pdfPages?: true
+    readonly recordOutlines?: true
   }) => Promise<Tasks[K]['gives'] | Refusal>
 }
 export function workFor(bench: (report: (error: unknown) => void) => Promise<WorkerTasks>): void {

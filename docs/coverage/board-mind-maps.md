@@ -1,0 +1,13 @@
+# BO-14 · Editing and inspecting mind maps
+
+Apply the [mind map contract](../coordination/units/boards/BO-14.md) through the existing addBranch and moveBranch operations. A host opts in by announcing each command. Keep the default frame providers unchanged. A permitted editor or agent can add a branch under the selected root or a sibling’s parent, and move an existing branch with its subtree to a chosen zero-based position. Deny cycles, invalid slots, stale edits, denied roles, cross-file reads and locked ancestors. Keep each request atomic. Restore the prior tree on undo.
+
+Use frame.mindMap.count on lists. An authorized object read by frame ID also gives ordered nodes with the original IDs, parent references, labels and current world centers. A null parent identifies the root frame. Recompute on root motion without writing geometry to snapshots. Include visible branch boxes when inspecting a region and do not copy the entire branch list into every viewport, mark or difference. Keep the complete label available when a display preview is shortened.
+
+Show the map to viewers and editors, and hide it in presentation when the root is hidden. Check the visible branch layout, ports and labels against SVG after reopen. Independent Board copies and template instances allocate new branch IDs and remap every internal reference within its own root. Exports that cannot carry a mind map must warn clearly. Compare installed SDK, HTTP and MCP observations at restart, retry, undo, competing edits and denied operations. The host and renderer checks supply no new native Office qualification.
+
+## Focused evidence
+
+At 86354172 commands were absent from the host, copied branches retained their old IDs and SVG omitted a visible branch outside its root. At 3d324c75 the editor also lacked map controls. The changes in ec68a286 and c8b64baf make these cases pass. At 6310e85f all 232 focused tests in 75 files passed. The browser drew a child, moved the containing subtree, undid and redid it, then reopened the file as an editor and a viewer. A separate case restored 1000 levels, rejected overflow and preserved the original file. The [72 observations](evidence/bo-14-6310e85f-integration.json) compare the installed client, HTTP and MCP through restart and undo.
+
+An SVG preview shortens long labels and reports the change. Direct reads keep the full label. PowerPoint frame exports report that only the root is included. The optional frame.mindMap field changes the ACTION-FETCH reply digest to 3b9cc6afe9afd463d30179088634543a790afc9f5e02e46bbd3f75078236d530 on this branch. Native, performance, rollout and combined verification remain open.

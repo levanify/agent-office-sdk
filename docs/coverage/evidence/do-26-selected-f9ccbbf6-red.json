@@ -1,0 +1,11 @@
+{
+  "id": "DO-26",
+  "kind": "red",
+  "build": "f9ccbbf6fc1a95ad4e7fa4cb471de34dd744c3b8",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "A single word in wide and narrow layouts",
+  "expected": "-   \"alphabeta\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"alphabeta\",\n+   \"alpha­beta\",\n  ]\n\n- Expected  - 1\n+ Received  + 1\n",
+  "file": "packages/draw/src/text/discretionary.test.ts",
+  "title": "D01 hides authored soft hyphens until the measured break fits at the end of a line [cap:DO-26]"
+}

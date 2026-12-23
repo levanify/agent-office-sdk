@@ -1,11 +1,32 @@
+import { subjectFields } from './subject-index.ts'
+import { publicationFields } from './publication.ts'
+import { plain, cell, inspectedCell } from './cell-reply.ts'
+export { plain, cell, contentCell, inspectedCell, type CellReply } from './cell-reply.ts'
+import { documentControl } from './document-control.ts'
+import { documentBookmark } from './document-bookmark.ts'
+import { documentNote } from './document-note.ts'
+import { equations } from './document-equation.ts'
+import { rowOutline } from './record-outline.ts'
+import { recordHighlight } from './record-highlight.ts'
+import { tableFieldOf } from './table-field.ts'
+import { pdfReply, pdfLayerReply } from './pdf-reply.ts'
+export type { PdfReply, PdfLayerReply } from './pdf-reply.ts'
 import { buildFields } from './build-fields.ts'
 import { hyperlinks, navigation } from './hyperlink-fields.ts'
 import { z } from 'zod'
+import { shownDetail } from './record-detail.ts'
+import { subtotal } from './record-group.ts'
+import { documentDrawing } from './document-drawing.ts'
+import { documentPicture } from './document-picture.ts'
+import { documentCell } from './document-cell.ts'
+import { frameAppearance, picture, ink, edge } from './board-media.ts'
 import { frozen } from './refusal.ts'
+import { shapeInspection } from './shape-inspection.ts'
+import { picturePlacement } from './picture-placement.ts'
 import { forms, giving, taking, word } from './action.ts'
 
 export const fileKinds = ['spreadsheet', 'deck', 'document'] as const
-export const artifactKinds = [...fileKinds, 'board', 'records'] as const
+export const artifactKinds = [...fileKinds, 'board', 'records', 'pdf'] as const
 export type ArtifactKind = (typeof artifactKinds)[number]
 export const kinds = [...artifactKinds, 'folder'] as const
 export type FileKind = (typeof fileKinds)[number]
@@ -16,7 +37,7 @@ export const fileFormats = frozen({
     icon: 'sheet',
     office: 'Excel file',
     csv: true,
-    endings: ['xlsx', 'xlsm', 'xltx', 'csv', 'tsv'],
+    endings: ['xlsx', 'xlsm', 'xltx', 'csv', 'tsv', 'ods', 'xls', 'xlsb'],
   },
   deck: {
     title: 'Deck',
@@ -96,115 +117,6 @@ export const answered = giving({
   ...answer,
 }).meta(forms('status', outcome, ['revision?']))
 
-export const plain = z.union([z.string(), z.number(), z.boolean(), z.null()])
-export const cell = giving({
-  structure: giving({ allowed: z.array(z.string()), managed: z.boolean() }).optional(),
-  protection: giving({ allowed: z.array(z.string()), locked: z.boolean() }).optional(),
-  sparkline: giving({
-    kind: word(['line', 'column', 'winLoss']),
-    source: z.string(),
-    shared: z.boolean(),
-    empty: word(['gap', 'zero', 'span']),
-    markers: z.boolean(),
-    axis: z.boolean(),
-  }).optional(),
-  checkbox: giving({ checked: z.string(), unchecked: z.string(), on: z.boolean() }).optional(),
-  runs: z
-    .array(
-      giving({
-        text: z.string(),
-        font: giving({
-          name: z.string().optional(),
-          size: z.number().optional(),
-          bold: z.boolean().optional(),
-          italic: z.boolean().optional(),
-          strike: z.boolean().optional(),
-          underline: word(['none', 'single', 'double']).optional(),
-          colour: z.string().optional(),
-          raised: word(['none', 'superscript', 'subscript']).optional(),
-        }).optional(),
-      }),
-    )
-    .optional(),
-  state: word(['empty', 'typed', 'calculated', 'saved', 'may_be_old', 'out_of_date', 'missing']),
-  value: plain.optional(),
-  shown: z.string().optional(),
-  lastKnown: plain.optional(),
-  asOf: z.string().optional(),
-  error: z.string().optional(),
-  formula: z.string().optional(),
-}).meta(
-  forms(
-    'state',
-    {
-      empty: [],
-      typed: ['value/error', 'runs?'],
-      calculated: ['value/error'],
-      saved: ['value/error'],
-      may_be_old: ['lastKnown'],
-      out_of_date: ['lastKnown'],
-      missing: [],
-    },
-    ['shown?', 'asOf?', 'formula?', 'checkbox?', 'sparkline?', 'structure?', 'protection?'],
-  ),
-)
-const predicates = ['equal', 'notEqual', 'greaterThan', 'greaterThanOrEqual', 'lessThan', 'lessThanOrEqual'] as const
-const filterColour = z
-  .string()
-  .regex(/^#[0-9a-fA-F]{6}$/)
-  .optional()
-export const FilterAsk = z.strictObject({
-  fill: filterColour,
-  font: filterColour,
-  column: z.string().min(1).max(300).describe('The heading of the column, or its letter'),
-  values: z
-    .array(z.union([z.string(), z.number()]))
-    .max(10_000)
-    .optional()
-    .describe('Show only these, as the cells show them'),
-  blanks: z.boolean().optional().describe('Show empty cells too'),
-  conditions: z
-    .array(
-      z.strictObject({
-        is: z.enum(predicates),
-        value: z.union([z.string(), z.number()]).describe('In text, * stands for any letters and ? for one'),
-      }),
-    )
-    .min(1)
-    .max(2)
-    .optional(),
-  both: z.boolean().optional().describe('true when both conditions must hold'),
-  top: z.int().min(1).max(500).optional().describe('Show only the largest numbers, such as 10'),
-})
-export type FilterAsk = z.infer<typeof FilterAsk>
-export const filterView = taking({ name: z.string().trim().min(1).max(80), columns: z.array(FilterAsk).min(1).max(64) })
-export type FilterView = z.infer<typeof filterView>
-export const duplicateKeys = taking({
-  keys: z
-    .array(z.string().regex(/^[a-zA-Z]{1,3}$/))
-    .min(1)
-    .max(64),
-  keep: z.enum(['first', 'last']).optional(),
-  headings: z.boolean().optional(),
-  matchCase: z.boolean().optional(),
-})
-export type DuplicateKeys = z.infer<typeof duplicateKeys>
-export const splitFields = taking({
-  delimiter: z.string().min(1).max(32),
-  quote: z.string().max(1).optional(),
-  destination: z.string().min(1).max(500).optional(),
-})
-export type SplitFields = z.infer<typeof splitFields>
-export const cellFind = taking({
-  text: z.string().min(1).max(10_000),
-  inside: z.enum(['value', 'shown', 'formula']),
-  matchCase: z.boolean().optional(),
-  wholeCell: z.boolean().optional(),
-})
-export type CellFind = z.infer<typeof cellFind>
-export const inspectedCell = cell.extend({ note: z.string().optional() })
-export type CellReply = z.infer<typeof inspectedCell>
-
 const fontRange = giving({
   from: z.int().nonnegative(),
   to: z.int().nonnegative(),
@@ -213,8 +125,12 @@ const fontRange = giving({
   bold: z.boolean(),
   italic: z.boolean(),
   colour: z.string().optional(),
+  raised: z.enum(['super', 'sub']).optional(),
+  highlight: z.string().optional(),
+  strike: z.boolean().optional(),
 })
 const frameReply = giving({
+  ...frameAppearance.shape,
   parent: id.nullable(),
   x: z.number(),
   y: z.number(),
@@ -222,10 +138,17 @@ const frameReply = giving({
   height: z.number().positive(),
   clip: z.boolean(),
   locked: z.boolean(),
+  picture,
+  ink,
 })
 export type FrameReply = Readonly<z.infer<typeof frameReply>>
-const tableField = giving({ id, label: z.string(), kind: z.string(), required: z.boolean() })
+const tableField = tableFieldOf(id)
 const contactRecord = giving({
+  outline: rowOutline(id).optional(),
+  highlight: recordHighlight.optional(),
+  detail: shownDetail.optional(),
+  groups: z.array(subtotal).readonly().optional(),
+  frozen: z.int().nonnegative().optional(),
   table: id,
   cells: z.array(giving({ field: id, kind: z.string(), display: z.string().nullable(), value: plain })),
 })
@@ -234,10 +157,14 @@ export type RecordReply = Readonly<z.infer<typeof contactRecord>>
 export const contentEntries = z
   .array(
     giving({
+      ...publicationFields,
+      ...subjectFields,
       place: z.string(),
       text: z.string(),
       id: z.string().optional(),
       kind: z.string().optional(),
+      picture: picturePlacement,
+      ...shapeInspection,
       hyperlinks,
       navigation,
       ...buildFields,
@@ -247,6 +174,8 @@ export const contentEntries = z
 export const inspectedObjects = z
   .array(
     giving({
+      ...publicationFields,
+      ...subjectFields,
       id: z.string(),
       place: z.string(),
       kind: z.string(),
@@ -258,10 +187,37 @@ export const inspectedObjects = z
       record: contactRecord
         .optional()
         .describe('Cells with original display and validated value. Use this object’s place to reread the record'),
+      pdf: pdfReply
+        .optional()
+        .describe('Selected PDF page, drawing dimensions, PDF-to-drawing matrix and fidelity warnings'),
+      pdfLayer: pdfLayerReply
+        .optional()
+        .describe('PDF layer name, screen visibility, print visibility, lock and one-based position in the layer list'),
       frame: frameReply
         .optional()
         .describe('Board frame in world coordinates, with its stable parent ID or null at the root'),
+      picture: picturePlacement,
+      ...shapeInspection,
+      edge,
       runs: z.array(fontRange).optional(),
+      lineNumbers: giving({
+        step: z.int().positive(),
+        start: z.int().positive(),
+        restart: z.enum(['page', 'section', 'continuous']),
+        suppressed: z.boolean(),
+      })
+        .optional()
+        .describe('Section line numbering for a body paragraph. Suppressed paragraphs are omitted from the count.'),
+      task: giving({ checked: z.boolean(), label: z.string() })
+        .optional()
+        .describe('Document checklist state and its label without the checkbox. Pass this item ID to setList.'),
+      documentCell: documentCell.optional(),
+      documentPicture: documentPicture.optional(),
+      equations: equations.optional(),
+      documentNote: documentNote.optional(),
+      bookmark: documentBookmark.optional(),
+      documentControl: documentControl.optional(),
+      documentDrawing: documentDrawing.optional(),
       cell: inspectedCell.optional(),
       numberFormat: z.string().optional(),
     }),

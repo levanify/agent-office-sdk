@@ -1,0 +1,14 @@
+{
+  "id": "PD-32",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF service with local painter and isolated PostgreSQL",
+  "fixture": "A cropped 90 degree page with user unit two and a second page",
+  "scope": "Compare pressure paths, explicit dates, saved appearances, edits by ID, discovery, permissions, atomic rollback, conflicting revisions, retries, restart, undo and redo.",
+  "build": "b249744d9570bb7d2323c838e41fc9e5686e4365",
+  "run": "Bun 1.5.0 isolated PDF comparisons 2733a045abb7d9a3",
+  "expected": "117 matched",
+  "actual": "117 matched",
+  "path": "docs/coverage/evidence/pd-32-b249744d-observations.json",
+  "digest": "9059ec859fa8fc27ec31897cf35942b23e6043289160cbb88d8e7705dff1ac22"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "SH-46",
+  "kind": "red",
+  "build": "80b4d17675965761289e37979a955d681f0ee62d",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/expression-red.xml ./packages/core/src/define/expression-steps.test.ts ./packages/sheet/src/read/expression-steps.test.ts ./packages/checks/src/engines/expression-steps.test.ts",
+  "fixture": "packages/sheet/src/read/expression-steps.test.ts",
+  "expected": "Expected path: \"evaluation\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"evaluation\"\n\nExpected value: {\n  state: \"unavailable\",\n  reason: \"restricted\",\n}\n\nUnable to find property\n\n      at packages/sheet/src/read/expression-steps.test.ts:47:3",
+  "file": "packages/sheet/src/read/expression-steps.test.ts",
+  "title": "N05 L05 refuses to disclose intermediate values when a precedent is hidden, restricted or stale [cap:SH-46]"
+}

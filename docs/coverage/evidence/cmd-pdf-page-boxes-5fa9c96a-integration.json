@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-PAGE-BOXES",
+  "kind": "integration",
+  "build": "5fa9c96ac89a8d392511a79833cc67caf4310ed6",
+  "run": "Bun 1.5.0 isolated page-boxes 5fa9c96ac89a",
+  "fixture": "Two cropped PDF pages with rotated image placements",
+  "path": "docs/coverage/evidence/cmd-pdf-page-boxes-5fa9c96a-observations.json",
+  "digest": "bfeafd258f655828bdf18abd7510899510204abb56860782251f92f7541797cf",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in PDF provider",
+  "scope": "Compare command discovery, permissions, tenant isolation, page geometry, scaling, clipped picture rejection, revision comparison, stale writes, retry, undo, redo and independent reopen.",
+  "expected": "72 matched",
+  "actual": "72 matched"
+}

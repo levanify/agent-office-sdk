@@ -1,0 +1,14 @@
+{
+  "id": "CMD-RECORDS-MOVE-RECORD",
+  "kind": "integration",
+  "build": "2b5d4f716a03f995faf18a6738823fc827eb9802",
+  "run": "Bun 1.5.0 isolated record-outline 2b5d4f716a03",
+  "fixture": "A scalar table with four records and a collapsed subtree moved between branches",
+  "path": "docs/coverage/evidence/cmd-records-move-record-2b5d4f71-observations.json",
+  "digest": "f3aa2571c97d243c02220816f72082369a6c3b88190978be3ec819be6fcb197e",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in records provider",
+  "scope": "Compare outline discovery, nested and flat projections, parent moves, sibling positions, expansion, rejected cycles, cursor binding, permissions, tenant isolation, stale writes, retry, undo, redo and independent reopen.",
+  "expected": "105 matched",
+  "actual": "105 matched"
+}

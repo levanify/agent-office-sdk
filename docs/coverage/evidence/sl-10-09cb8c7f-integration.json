@@ -1,0 +1,14 @@
+{
+  "id": "SL-10",
+  "kind": "integration",
+  "build": "09cb8c7fff2ebab426039fa50dc9c9acdf2f6e95",
+  "run": "Bun 1.5.0 isolated type comparison ef5411df90365683",
+  "fixture": "A shared title, two editors, a viewer, a commenter and an outside organization.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Style both words and replace a title. Compare discovery, formatting inspection, invalid selections, permissions, retries, restart, rollback, peer notes and conflicting text edits.",
+  "expected": "90 matched",
+  "actual": "90 matched",
+  "path": "docs/coverage/evidence/sl-10-09cb8c7f-observations.json",
+  "digest": "5511ddc879fa0605556e4cc30cdf879f80f26a91362be49b71e7e7b28a423f8d"
+}

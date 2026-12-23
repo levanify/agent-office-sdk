@@ -1,18 +1,31 @@
 import { inkOf, type Stroke } from '../model/slide-ink.ts'
 import type { Clip } from '../model/media.ts'
-import { morphInfo, type MorphTarget } from '../model/morph.ts'
 import type { PathDetail } from '../model/motion-path.ts'
-import { buildInfo, type BuildTiming, type Motion } from '../model/builds.ts'
+import { tableGrid, tableCell } from './table-grid.ts'
+import { modelView } from '../model/model-view.ts'
+import { shapePath, type ShapePath } from '../model/shape-path.ts'
+import { diagramParts } from '../model/diagram-parts.ts'
+import { morphInfo, type MorphTarget } from '../model/morph.ts'
 import { navigationFor, type Navigation } from '../model/navigation.ts'
 import { refuse, isRefusal, type CellReply, type Refusal, type Role } from '@office/core'
+import { connectionSites, endpoints } from '../model/connector-ports.ts'
+import { buildInfo, type BuildTiming, type Motion } from '../model/builds.ts'
 import { bodyIn } from '../model/shape-body.ts'
 import { anchorOf, shapeAddress, slideAddress } from '../model/address.ts'
 import type { DeckReader } from '../model/deck.ts'
-import { placeholderType } from '../model/inherit.ts'
+import { child } from '@office/ooxml'
+import { placeholderType, surroundings } from '../model/inherit.ts'
+import { ownPosition } from '../model/moving.ts'
+import { cropOf, type Crop } from '../model/picture.ts'
+import { pictureAppearance, type PictureAppearance } from '../model/picture-bounds.ts'
+import { pictureSource, type Rendition } from '../model/picture-media.ts'
+import { onSlide, type ShapePosition } from '../model/position.ts'
 import { notesOf } from '../model/notes.ts'
 import { placeholderOf, shapesOn, type ShapeView } from '../model/shapes.ts'
 import type { SlideEntry } from '../model/slides.ts'
 import { bodyText } from '../model/text-body.ts'
+import { shapePaint, type ShapePaint } from '../model/shape-paint.ts'
+import { shapePlacement } from './shape-placement.ts'
 import { hyperlinkTargets, type Hyperlink } from './hyperlink-targets.ts'
 import { found } from './places.ts'
 import { kindInWords, tableRows, wordsOf } from './shape-words.ts'
@@ -22,6 +35,21 @@ export interface TextEntry {
   readonly text: string
   readonly id: string
   readonly kind: string
+  readonly connectionSites?: ReturnType<typeof connectionSites>
+  readonly shapePath?: ShapePath
+  readonly tableGrid?: ReturnType<typeof tableGrid>
+  readonly tableCell?: ReturnType<typeof tableCell>
+  readonly model3d?: ReturnType<typeof modelView>
+  readonly diagram?: import('../model/diagram-tree.ts').DiagramTree
+  readonly shapePaint?: ShapePaint
+  readonly shapePlacement?: ReturnType<typeof shapePlacement>
+  readonly connector?: ReturnType<typeof endpoints>
+  readonly picture?: {
+    readonly crop: Crop
+    readonly frame: ShapePosition
+    readonly rendition: Rendition
+    readonly effects: PictureAppearance
+  }
   readonly morph?: MorphTarget
   readonly media?: Clip
   readonly ink?: readonly Stroke[]
@@ -39,12 +67,72 @@ export interface Content {
 export const seesNotes = (role: Role): boolean => role === 'editor' || role === 'owner'
 const typed = (value: string): CellReply => ({ state: 'typed', value })
 
+function shapeEntry(
+  deck: DeckReader,
+  slide: SlideEntry,
+  shape: ShapeView,
+  original: boolean,
+  place: string,
+  inspect = false,
+): TextEntry {
+  const entry = {
+    place,
+    id: anchorOf({ slide, shape }),
+    kind: kindInWords(shape),
+    text: wordsOf(deck, slide, shape, original),
+    ...(!original && inspect ? hyperlinkTargets(deck, shape) : {}),
+    ...(!original && inspect ? navigationFor(deck, shape.element) : {}),
+    ...(!original && inspect ? morphInfo(deck, slide, shape) : {}),
+  }
+  if (original) return entry
+  if (!inspect && shape.kind !== 'picture') return entry
+  const around = surroundings(deck, slide.path)
+  const position = around === undefined ? undefined : ownPosition(around, shape.shown)
+  if (position === undefined || around === undefined) return entry
+  const frame = onSlide(position, shape.groups)
+  const painted =
+    inspect && (shape.kind === 'shape' || shape.kind === 'text' || shape.kind === 'line')
+      ? { shapePaint: shapePaint(around, shape) }
+      : {}
+  const grid = inspect && shape.kind === 'table' ? tableGrid(shape.shown) : undefined
+  const model3d = inspect && shape.kind === 'kept' ? modelView(deck, shape) : undefined
+  const polygon = inspect ? shapePath(shape) : undefined
+  const diagram = inspect && shape.kind === 'kept' ? diagramParts(deck, slide, shape.shown)?.tree : undefined
+  const placed = inspect
+    ? {
+        ...entry,
+        ...painted,
+        ...(polygon ? { shapePath: polygon } : {}),
+        ...(grid ? { tableGrid: grid } : {}),
+        ...(model3d ? { model3d } : {}),
+        ...(diagram ? { diagram } : {}),
+        shapePlacement: shapePlacement(slide, around.slide, shape, frame),
+      }
+    : entry
+  if (shape.kind === 'line')
+    return { ...placed, connector: endpoints(slide, shapesOn(around.slide), shape.shown, frame) }
+  const sites = inspect ? connectionSites(shape, frame) : []
+  const inspected = sites.length === 0 ? placed : { ...placed, connectionSites: sites }
+  if (shape.kind !== 'picture') return inspected
+  const fill = child(shape.shown, 'p:blipFill')
+  return {
+    ...inspected,
+    picture: {
+      crop: cropOf(fill),
+      rendition: pictureSource(deck, fill).rendition,
+      frame,
+      effects: pictureAppearance(shape.shown, around, frame),
+    },
+  }
+}
 function ofShape(deck: DeckReader, slide: SlideEntry, shape: ShapeView, original: boolean): readonly TextEntry[] {
-  const text = wordsOf(deck, slide, shape, original),
-    kind = kindInWords(shape)
-  return text === '' && placeholderOf(shape.shown) === undefined && shape.kind !== 'picture' && shape.kind !== 'kept'
+  const entry = shapeEntry(deck, slide, shape, original, shapeAddress(deck, slide, shape))
+  return entry.text === '' &&
+    placeholderOf(shape.shown) === undefined &&
+    shape.kind !== 'picture' &&
+    shape.kind !== 'kept'
     ? []
-    : [{ place: shapeAddress(deck, slide, shape), id: anchorOf({ slide, shape }), kind, text }]
+    : [entry]
 }
 function ofNotes(deck: DeckReader, slide: SlideEntry, role: Role): readonly TextEntry[] {
   const text = seesNotes(role) ? notesOf(deck, slide.path) : ''
@@ -85,6 +173,7 @@ export function contentOf(
   const address = deck.addressOf(anchorOf(at)) ?? place
   if (cell !== undefined) {
     const text = bodyText(bodyIn(shape, cell))
+    const target = original ? undefined : tableCell(deck, slide.path, shape.shown, cell)
     return {
       text: [
         {
@@ -93,6 +182,7 @@ export function contentOf(
           kind: 'table cell',
           text,
           ...(original ? {} : hyperlinkTargets(deck, shape, cell)),
+          ...(target ? { tableCell: target } : {}),
         },
       ],
       cells: [[typed(text)]],
@@ -108,14 +198,8 @@ export function contentOf(
   const ink = inkOf(deck, shape)
   const text = [
     {
+      ...shapeEntry(deck, slide, shape, original, address, true),
       ...(ink === undefined ? {} : { ink }),
-      place: address,
-      id: anchorOf({ slide, shape }),
-      kind: kindInWords(shape),
-      text: wordsOf(deck, slide, shape, original),
-      ...(original ? {} : hyperlinkTargets(deck, shape)),
-      ...(original ? {} : navigationFor(deck, shape.element)),
-      ...(original ? {} : morphInfo(deck, slide, shape)),
       ...(original ? {} : buildInfo(deck, slide, shape, seesNotes(role), atMs)),
     },
     ...inside,

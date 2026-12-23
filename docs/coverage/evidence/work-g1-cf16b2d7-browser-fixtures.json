@@ -1,0 +1,11 @@
+{
+  "id": "WORK-G1",
+  "kind": "red",
+  "build": "cf16b2d78d56edab1ec955f639d314e5cba8a159",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/factory/browser-fixtures.test.ts",
+  "fixture": "packages/checks/src/factory/browser-fixtures.test.ts",
+  "expected": "packages/checks/src/server/placed-pdf.cases.ts",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- [\n-   \"packages/checks/src/server/placed-pdf.cases.ts\",\n- ]\n+ []\n\n- Expected  - 3\n+ Received  + 1\n\n      at packages/checks/src/factory/browser-fixtures.test.ts:9:49",
+  "file": "packages/checks/src/factory/browser-fixtures.test.ts",
+  "title": "M04 binds direct browser use of a service fixture without adding its dependencies [cap:WORK-G1]"
+}

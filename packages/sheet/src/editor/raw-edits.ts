@@ -1,5 +1,6 @@
+import type { FormattingStep } from '../changing/formatting-recipe.ts'
 import type { RangeMapping } from '../changing/outside-books.ts'
-import type { DuplicateKeys, RawEdit, SplitFields } from '@office/core'
+import type { DuplicateKeys, PersonId, RawEdit, SplitFields } from '@office/core'
 import type { chartKindNames } from '@office/draw/editor'
 import type { Typed } from '../changing/typed-text.ts'
 
@@ -51,11 +52,18 @@ export const setTextStyle = (at: string, from: number, to: number, font: StyleCh
   to,
   font,
 })
+export const recordOperations = (steps: readonly FormattingStep[], target: string): RawEdit => ({
+  edit: 'recordOperations',
+  action: 'replay',
+  steps,
+  parameters: { target },
+})
 export const setStyle = (range: string, style: StyleChange): RawEdit => ({ edit: 'setStyle', range, ...style })
-export const mergeCells = (range: string, merge: boolean): RawEdit => ({
+export const mergeCells = (range: string, how: 'merge' | 'across' | 'split', contentMayGo = false): RawEdit => ({
   edit: 'mergeCells',
   range,
-  how: merge ? 'merge' : 'split',
+  how,
+  ...(contentMayGo ? { contentMayGo } : {}),
 })
 export const insertRows = (before: string, count: number): RawEdit => ({ edit: 'insertRows', before, count })
 export const insertColumns = (before: string, count: number): RawEdit => ({ edit: 'insertColumns', before, count })
@@ -150,16 +158,17 @@ export const resolveComment = (comment: string, open: boolean): RawEdit => ({ ed
 export const deleteComment = (comment: string): RawEdit => ({ edit: 'deleteComment', comment })
 type To = StyleChange
 export const editComment = (comment: string, text: string): RawEdit => ({ edit: 'editComment', comment, text })
-export const goalSeek = (result: string, wanted: number, input: string): RawEdit => ({
-  edit: 'goalSeek',
-  result,
-  wanted,
-  input,
-})
+export const goalSeek = (
+  result: string,
+  wanted: number,
+  input: string,
+  limits: { readonly from?: number; readonly to?: number; readonly close?: number; readonly tries?: number } = {},
+): RawEdit => ({ edit: 'goalSeek', result, wanted, input, ...limits })
 export const setConditionalFormats = (to: To): RawEdit => ({ edit: 'setConditionalFormats', ...to })
 export const setInputRule = (to: To): RawEdit => ({ edit: 'setInputRule', ...to })
 export const setArrayFormula = (to: To): RawEdit => ({ edit: 'setArrayFormula', ...to })
 export const setSensitivityTable = (to: To): RawEdit => ({ edit: 'setSensitivityTable', ...to })
+export const setCellWatch = (cell: string, watched: boolean): RawEdit => ({ edit: 'setCellWatch', cell, watched })
 export const setScenario = (to: To): RawEdit => ({ edit: 'setScenario', ...to })
 export const setPivot = (to: To): RawEdit => ({ edit: 'setPivot', ...to })
 export const setTable = (to: To): RawEdit => ({ edit: 'setTable', ...to })
@@ -168,6 +177,11 @@ export const protectWorkbook = (on: boolean, allowed: readonly string[]): RawEdi
   edit: 'protectWorkbook',
   on,
   allowed,
+})
+export const rangePolicy = (range: string, grants: readonly PersonId[] | null): RawEdit => ({
+  edit: 'rangePolicy',
+  range,
+  grants,
 })
 export const protectSheet = (sheet: string, to: To): RawEdit => ({ edit: 'protectSheet', sheet, ...to })
 export const setCalculation = (to: To): RawEdit => ({ edit: 'setCalculation', ...to })

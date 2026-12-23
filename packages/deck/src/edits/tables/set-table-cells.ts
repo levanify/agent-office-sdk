@@ -13,7 +13,7 @@ export const setTableCells = defineEdit<DeckReader, Deck>()({
   name: 'setTableCells',
   role: 'editor',
   refuses: ['deleted'],
-  says: 'Write table cells, link them to a spreadsheet range or change their appearance',
+  says: 'Write or style cells, or link a sheet range.',
   input: z.strictObject({
     table: At,
     cells: z.string().min(1).max(50).describe('B2, A1:C3 or all'),

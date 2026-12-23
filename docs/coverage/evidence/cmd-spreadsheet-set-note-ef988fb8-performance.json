@@ -1,0 +1,14 @@
+{
+  "id": "CMD-SPREADSHEET-SET-NOTE",
+  "kind": "performance",
+  "build": "ef988fb8cb85fa10d231e894f62d935276509973",
+  "run": "2026-12-22T15:53:27Z",
+  "fixture": "A 20,000-cell workbook with 2,000 SUM formulas and 100 successive notes on B1000",
+  "scope": "Time each setNote from request dispatch to service acknowledgement. Verify the final note, value, formula result and 100 successive revisions.",
+  "client": "Bun 1.5.0 local service client",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "1 matched",
+  "actual": "1 matched",
+  "path": "docs/coverage/evidence/cmd-spreadsheet-set-note-ef988fb8-performance-results.json",
+  "digest": "27630e9a564da0cf6022c8a49ccc186337f123bdf79ffa2d1fa7da405d3df8fd"
+}

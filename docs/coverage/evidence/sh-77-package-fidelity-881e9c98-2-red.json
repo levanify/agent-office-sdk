@@ -1,0 +1,11 @@
+{
+  "id": "SH-77",
+  "kind": "red",
+  "build": "881e9c981ce739ae26d466ed17394ade96a21b87",
+  "run": "Bun 1.5.0 isolated JUnit. Assertion excerpt before the workbook bytes.",
+  "fixture": "A workbook containing a formula, a synthetic project, a companion and an opaque vendor object.",
+  "expected": "VBA project 1 was omitted",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"notes\": [\n-     \"VBA project 1 was omitted from this copy.\",\n-     \"Unrecognized workbook part 1 was omitted from this copy.\",",
+  "file": "packages/sheet/src/file/package-fidelity.test.ts",
+  "title": "F05 reports removal of opaque workbook projects and other objects without revealing their names [cap:SH-77] [cap:SH-73]"
+}

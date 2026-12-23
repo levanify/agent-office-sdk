@@ -1,0 +1,14 @@
+{
+  "id": "RT-34",
+  "kind": "integration",
+  "build": "4c6dcccddd5299727ae30c7d649d4d497e97c90a",
+  "run": "Bun 1.5.0 isolated record-colors 4c6dcccddd52",
+  "fixture": "Roster with competing colors on nullable flags, groups and region filters",
+  "path": "docs/coverage/evidence/rt-34-4c6dcccd-observations.json",
+  "digest": "8964e0eeaa50ade74ec28c4c8f23d1a140422c594a755b83b05b3354c7a13941",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in records provider",
+  "scope": "Compare color priority, filtering, omitted fields, refusal results, cursor binding, retries, undo, redo and independent reopen.",
+  "expected": "66 matched",
+  "actual": "66 matched"
+}

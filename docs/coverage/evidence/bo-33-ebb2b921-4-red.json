@@ -1,0 +1,11 @@
+{
+  "id": "BO-33",
+  "kind": "red",
+  "build": "ebb2b921cbdaa9850064ffbcfd43df384da9aae1",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T17:15:44.462Z",
+  "fixture": "packages/checks/src/server/board-brainstorm-resume.test.ts",
+  "file": "packages/checks/src/server/board-brainstorm-resume.test.ts",
+  "title": "A09 P03 resumes a private Board batch after a page reload on its original sign-in and keeps the earliest reveal time [cap:BO-33]",
+  "expected": "Expected path: not \"refused\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"again\"\n\n      at packages/checks/src/server/board-brainstorm-resume.test.ts:18:23\n"
+}

@@ -13,6 +13,7 @@ import { authorOf } from './edit.ts'
 import { editListing, operationsOf } from './edit-listing.ts'
 import { readFolder } from './folder-reading.ts'
 import { carry, type Answer, type Call, type Carried } from './handler.ts'
+import { authorHistory } from './author-history.ts'
 import { history } from './past.ts'
 import { branchOf } from './which-draft.ts'
 import { comparison, now, picture, readingOf, view, type Input, type Found } from './file-reading.ts'
@@ -87,8 +88,13 @@ async function found(
         ? listed
         : here({ ...listed, capabilities: { ...about.type.capabilities, endings: about.type.endings } })
     }
-    case 'history':
-      return here(needs(role, 'editor') ?? (await history(work, about, input)))
+    case 'history': {
+      const denied = needs(role, 'editor')
+      if (denied) return denied
+      return input.place === undefined
+        ? here(await history(work, about, input))
+        : authorHistory(work, about, input, input.place)
+    }
     case 'comparison':
       return comparison(work, about, input)
     case 'dependents':
@@ -169,6 +175,18 @@ export const fetch = (presenting: Presenting, { cursor, continuing } = continuat
     run: async (work, call, asked: Input) => {
       const input = fromAddress(call.desk.origin, asked)
       if (
+        input.boardAt !== undefined &&
+        (input.recordGrid === undefined || input.draft !== undefined || input.revision !== undefined)
+      )
+        return refuse('invalid', 'Use a live Records object grid from a Board')
+      const records =
+        input.recordOrder !== undefined ||
+        input.recordGrid !== undefined ||
+        input.recordFilter !== undefined ||
+        input.recordGroup !== undefined
+      if (records && (input.what !== 'object' || input.place === undefined || !input.id.startsWith('a_')))
+        return refuse('invalid', 'Read, sort, group or filter a grid using the table ID as place')
+      if (
         input.filterView !== undefined &&
         (input.what !== 'object' ||
           input.find !== undefined ||
@@ -231,6 +249,9 @@ export const fetch = (presenting: Presenting, { cursor, continuing } = continuat
       if (isRefusal(about)) return about
       const { role, row } = about
       if (role === undefined || (row.gone && role !== 'owner')) return notThere()
+      if (input.boardAt !== undefined && row.gone) return notThere()
+      if (records && row.type !== 'records')
+        return refuse('invalid', 'Read, sort, group or filter a grid in a records file')
       if (
         (input.find !== undefined ||
           input.split !== undefined ||
@@ -240,6 +261,7 @@ export const fetch = (presenting: Presenting, { cursor, continuing } = continuat
       )
         return refuse('invalid', 'Choose a spreadsheet for cell search')
       if (
+        (input.what === 'history' && input.place !== undefined) ||
         input.what === 'trace' ||
         input.what === 'capabilities' ||
         input.what === 'object' ||
@@ -255,11 +277,17 @@ export const fetch = (presenting: Presenting, { cursor, continuing } = continuat
           branch,
           input.revision ?? now(about),
           input.place,
+          input.since,
           input.only,
           input.find,
           input.split,
           input.duplicates,
           input.filterView,
+          input.recordOrder,
+          input.recordGrid,
+          input.boardAt,
+          input.recordFilter,
+          input.recordGroup,
         ])
         const after = cursor(input.after, scope)
         if (isRefusal(after)) return after

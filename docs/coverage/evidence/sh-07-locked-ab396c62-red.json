@@ -1,0 +1,11 @@
+{
+  "id": "SH-07",
+  "kind": "red",
+  "build": "ab396c627a6744b22cd2b14473dd7486bffd8997",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Allow formatting on a locked result without changing its lock.",
+  "expected": "Expected: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n",
+  "file": "packages/checks/src/engines/paste-permissions.test.ts",
+  "title": "S19 S18 allows a format paste on a locked result without copying the input lock [cap:SH-07]"
+}

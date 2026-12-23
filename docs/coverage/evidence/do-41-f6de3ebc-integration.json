@@ -1,0 +1,14 @@
+{
+  "id": "DO-41",
+  "build": "f6de3ebc9fa160322100b6cdc99299f6ea3f9236",
+  "kind": "integration",
+  "fixture": "Document, two linked spreadsheet series, a same-organization viewer and an unrelated reader",
+  "run": "Bun 1.5.0 isolated DO-41 55a08b3ae7350e67",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Retry insertion, style a series, reject stale writes and stale refreshes, update the chart and workbook, reopen a copy, undo, switch orientation, roll back an invalid batch and check permissions.",
+  "expected": "51 matched",
+  "actual": "51 matched",
+  "path": "docs/coverage/evidence/do-41-f6de3ebc-observations.json",
+  "digest": "5b6ef0e8129587fc6abeba4b4f5a53d27ae8063decf4de88296b5afecf3bec7a"
+}

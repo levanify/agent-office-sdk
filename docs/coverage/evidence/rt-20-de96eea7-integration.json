@@ -1,0 +1,14 @@
+{
+  "id": "RT-20",
+  "kind": "integration",
+  "build": "de96eea78903a81643a349da2bdce18ea7f8cbdb",
+  "run": "Bun 1.5.0 isolated record-kanban de96eea78903",
+  "fixture": "Four tasks with numeric rank and an optional single-choice stage",
+  "path": "docs/coverage/evidence/rt-20-de96eea7-observations.json",
+  "digest": "6bc794eff9199ae6220ba4a9c856792a87b6e068e4a3d54dff0b2fd0a67bec81",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in records provider",
+  "scope": "Compare card pages, lane counts, atomic rank edits, cursor binding, permissions, stale writes, retry, undo, redo and independent reopen.",
+  "expected": "87 matched",
+  "actual": "87 matched"
+}

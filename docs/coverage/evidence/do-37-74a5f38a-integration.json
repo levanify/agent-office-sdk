@@ -1,0 +1,14 @@
+{
+  "id": "DO-37",
+  "build": "74a5f38a6d401d4b683a17b849b98875ec899551",
+  "kind": "integration",
+  "fixture": "Small PNG inside a paragraph with a 25% crop and a 45 degree turn",
+  "run": "Bun 1.5.0 isolated DO-37 a79654552f0df297",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Inspect image identity and dimensions, retry insertion, wrap, reject stale and ambiguous edits, refuse viewer changes and outside inspection and undo.",
+  "expected": "33 matched",
+  "actual": "33 matched",
+  "path": "docs/coverage/evidence/do-37-74a5f38a-observations.json",
+  "digest": "5b2cfc7b2dea0872647ee9de366854051f9e7ab11b25d029100d5e3f1defed54"
+}

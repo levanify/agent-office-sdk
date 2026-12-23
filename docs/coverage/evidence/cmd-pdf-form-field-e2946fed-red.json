@@ -1,0 +1,11 @@
+{
+  "id": "CMD-PDF-FORM-FIELD",
+  "kind": "red",
+  "build": "e2946fed997b622013f64b4e27dd69adcfb752bc",
+  "run": "Bun 1.5.0 isolated PDF AcroForm test",
+  "fixture": "packages/pdf/src/file/form-field.test.ts",
+  "expected": "Expected path: \"formField\"\n\nUnable to find property",
+  "actual": "AssertionError: expect(received).toHaveProperty(path)\n\nExpected path: \"formField\"\n\nUnable to find property",
+  "file": "packages/pdf/src/file/form-field.test.ts",
+  "title": "L09 authors named PDF fields in focus order while retaining links and repeated controls [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]"
+}

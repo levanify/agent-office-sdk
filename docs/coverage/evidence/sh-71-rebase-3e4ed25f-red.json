@@ -1,0 +1,11 @@
+{
+  "id": "SH-71",
+  "kind": "red",
+  "build": "3e4ed25f6c151c2cc158ddc282bf22119f53b172",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "The authorized writer submits B1 against an earlier revision after another person changed only A1",
+  "expected": "\"revision\": 4",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"revision\": 4,\n-   \"status\": \"done\",\n+ Refused {\n+   \"message\": \"A workbook range rule prevents this change\",\n+   \"old\": [],\n+   \"refused\": \"not_allowed\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 3\n+ Received  + 5\n",
+  "file": "packages/checks/src/server/range-policy-rebase.test.ts",
+  "title": "P10 T03 T21 rechecks the range on rebase and preserves an acknowledged retry without a second write [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY]"
+}

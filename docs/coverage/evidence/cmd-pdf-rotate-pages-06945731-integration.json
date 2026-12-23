@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-ROTATE-PAGES",
+  "kind": "integration",
+  "build": "069457312c21abc2b4eeea2da222782cbd1728b5",
+  "run": "Bun 1.5.0 isolated pdf-arrangement 069457312c21",
+  "fixture": "Two cropped PDF pages with rotated image placements and a separate two-page PDF with an editable Courier story",
+  "path": "docs/coverage/evidence/cmd-pdf-rotate-pages-06945731-observations.json",
+  "digest": "ec9b25c94db58586ae2616be0859518434be10bc1bae79b7385197da8467bdca",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in PDF provider",
+  "scope": "Compare command discovery, permissions, tenant isolation, page index, rotation, reorder, deletion, revision comparison, stale writes, retry, undo, redo and independent reopen.",
+  "expected": "177 matched",
+  "actual": "177 matched"
+}

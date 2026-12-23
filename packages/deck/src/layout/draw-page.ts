@@ -1,11 +1,11 @@
+import { firstSlideNumber } from '../model/slide-numbers.ts'
 import { matrixOf, mayOpen, rectangle, type Frame, type Instruction, type ParagraphCache } from '@office/draw'
 import { at, child, type Element } from '@office/ooxml'
-import { inkIn, paletteOf } from '../model/colour.ts'
+import { paletteOf } from '../model/colour.ts'
 import type { DeckReader } from '../model/deck.ts'
-import { surroundings, type Surroundings } from '../model/inherit.ts'
+import { surroundings } from '../model/inherit.ts'
 import { onSlide, outline, readTransform, transformOf, type ShapePosition } from '../model/position.ts'
-import { fillIn, readFill, type Fill } from '../model/read-fill.ts'
-import { themedFill } from '../model/read-look.ts'
+import { slideBackground } from '../model/slide-background.ts'
 import { readReference } from '../model/relations.ts'
 import { aboutShape, idOfShape, shapeElements, shownChoice, treeRoot } from '../model/shape-tree.ts'
 import { placeholderOf } from '../model/shapes.ts'
@@ -19,55 +19,163 @@ import { paintingFor, themeFonts, type PageWork } from './page-work.ts'
 import type { KnownShape, PlacedShape } from './placed-shape.ts'
 
 export type { PlacedShape } from './placed-shape.ts'
-export interface DrawnPage { readonly background: readonly Instruction[]; readonly behind: readonly PlacedShape[]; readonly shapes: readonly PlacedShape[]; readonly notExact: readonly string[] }
+export interface DrawnPage {
+  readonly background: readonly Instruction[]
+  readonly behind: readonly PlacedShape[]
+  readonly shapes: readonly PlacedShape[]
+  readonly notExact: readonly string[]
+}
 
-function frameOf(shown: Element, groups: readonly Element[], of: string, work: PageWork): Omit<PlacedShape, 'id' | 'place'> | undefined {
-  const transform = transformOf(shown), table = tableIn(shown)
+function frameOf(
+  shown: Element,
+  groups: readonly Element[],
+  of: string,
+  work: PageWork,
+): Omit<PlacedShape, 'id' | 'place'> | undefined {
+  const transform = transformOf(shown),
+    table = tableIn(shown)
   if (transform === undefined) return undefined
   const position = onSlide(readTransform(transform), groups)
-  if (table !== undefined) { const drawn = drawTable(table, position.x, position.y, of, work); return { position: { ...position, height: drawn.height }, instructions: [{ kind: 'group', matrix: [1, 0, 0, 1, 0, 0], inside: drawn.instructions, ...owned(of) }], cells: drawn.cells } }
-  const local = (inside: readonly Instruction[]): readonly Instruction[] => [{ kind: 'group', matrix: matrixOf(position), inside, ...owned(of) }], uri = at(shown, 'a:graphic', 'a:graphicData')?.attributes['uri'] ?? ''
-  if (uri.endsWith('/chart') || uri.endsWith('/chartex')) { const { instructions, targets } = drawChartFrame(shown, position, of, work); return { position, instructions: local(instructions), targets } }
-  const diagram = diagramGroup(shown, work), poster = objectPicture(shown)
-  const within = diagram === undefined ? [] : shapesIn(diagram, [...groups, diagram], of, work).flatMap((s) => s.instructions)
+  if (table !== undefined) {
+    const drawn = drawTable(table, position.x, position.y, of, work)
+    return {
+      position: { ...position, height: drawn.height },
+      instructions: [{ kind: 'group', matrix: [1, 0, 0, 1, 0, 0], inside: drawn.instructions, ...owned(of) }],
+      cells: drawn.cells,
+    }
+  }
+  const local = (inside: readonly Instruction[]): readonly Instruction[] => [
+      { kind: 'group', matrix: matrixOf(position), inside, ...owned(of) },
+    ],
+    uri = at(shown, 'a:graphic', 'a:graphicData')?.attributes['uri'] ?? ''
+  if (uri.endsWith('/chart') || uri.endsWith('/chartex')) {
+    const { instructions, targets } = drawChartFrame(shown, position, of, work)
+    return { position, instructions: local(instructions), targets }
+  }
+  const diagram = diagramGroup(shown, work),
+    poster = objectPicture(shown)
+  const within =
+    diagram === undefined ? [] : shapesIn(diagram, [...groups, diagram], of, work).flatMap((s) => s.instructions)
   if (within.length > 0) return { position, instructions: within }
-  const pictured = poster === undefined ? undefined : drawShape({ shape: { ...poster, children: poster.children.map((c) => (typeof c === 'string' || c.name !== 'p:spPr' ? c : { ...c, children: [{ ...transform, name: 'a:xfrm' }, ...c.children.filter((d) => typeof d === 'string' || d.name !== 'a:xfrm')] })) }, groups, of }, work)
-  return pictured === undefined ? { position, instructions: local(unknownFrame(shown, position, of, work)) } : { position, instructions: pictured.instructions }
+  const pictured =
+    poster === undefined
+      ? undefined
+      : drawShape(
+          {
+            shape: {
+              ...poster,
+              children: poster.children.map((c) =>
+                typeof c === 'string' || c.name !== 'p:spPr'
+                  ? c
+                  : {
+                      ...c,
+                      children: [
+                        { ...transform, name: 'a:xfrm' },
+                        ...c.children.filter((d) => typeof d === 'string' || d.name !== 'a:xfrm'),
+                      ],
+                    },
+              ),
+            },
+            groups,
+            of,
+          },
+          work,
+        )
+  return pictured === undefined
+    ? { position, instructions: local(unknownFrame(shown, position, of, work)) }
+    : { position, instructions: pictured.instructions }
 }
 function linkOver(shape: Element, position: ShapePosition, { deck }: PageWork): readonly Instruction[] {
   const reference = readReference(child(aboutShape(shape), 'a:hlinkClick')?.attributes['r:id'])
   if (reference === undefined) return []
-  const number = deck.slides.findIndex((s) => s.path === reference.target) + 1, { x, y, width, height } = outline(position), to = reference.external ? (mayOpen(reference.target) ? reference.target : undefined) : number > 0 ? `#${number}` : undefined
+  const number = deck.slides.findIndex((s) => s.path === reference.target) + 1,
+    { x, y, width, height } = outline(position),
+    to = reference.external
+      ? mayOpen(reference.target)
+        ? reference.target
+        : undefined
+      : number > 0
+        ? `#${number}`
+        : undefined
   return to === undefined ? [] : [{ kind: 'link', frame: { x, y, width, height }, to }]
 }
-const isHidden = (shape: Element): boolean => { const about = aboutShape(shape); return about?.attributes['hidden'] === '1' || about?.attributes['hidden'] === 'true' }
-function shapesIn(parent: Element, groups: readonly Element[], fixed: string | undefined, work: PageWork, slide = '', own = true): readonly PlacedShape[] {
+const isHidden = (shape: Element): boolean => {
+  const about = aboutShape(shape)
+  return about?.attributes['hidden'] === '1' || about?.attributes['hidden'] === 'true'
+}
+function shapesIn(
+  parent: Element,
+  groups: readonly Element[],
+  fixed: string | undefined,
+  work: PageWork,
+  slide = '',
+  own = true,
+): readonly PlacedShape[] {
   return shapeElements(parent).flatMap((shape): readonly PlacedShape[] => {
-    const shown = shownChoice(shape), id = idOfShape(shape), place = fixed ?? (id === undefined ? '' : `${slide}/${id}`)
+    const shown = shownChoice(shape),
+      id = idOfShape(shape),
+      place = fixed ?? (id === undefined ? '' : `${slide}/${id}`)
     if (shown === undefined || isHidden(shape) || (!own && placeholderOf(shown) !== undefined)) return []
     if (shown.name === 'p:grpSp') return shapesIn(shown, [...groups, shown], fixed, work, slide, own)
     const before = own && id !== undefined ? work.known?.(id, shape, groups) : undefined
     if (before !== undefined) return [before]
-    const drawn = shown.name === 'p:graphicFrame' ? frameOf(shown, groups, place, work) : drawShape({ shape: shown, groups, of: place }, work)
-    return drawn === undefined ? [] : [{ id, place, ...drawn, instructions: [...drawn.instructions, ...linkOver(shape, drawn.position, work)] }]
+    const drawn =
+      shown.name === 'p:graphicFrame'
+        ? frameOf(shown, groups, place, work)
+        : drawShape({ shape: shown, groups, of: place }, work)
+    return drawn === undefined
+      ? []
+      : [{ id, place, ...drawn, instructions: [...drawn.instructions, ...linkOver(shape, drawn.position, work)] }]
   })
 }
-function backgroundOf(tree: Element | undefined, around: Surroundings, work: PageWork): Fill | undefined {
-  const bg = at(tree, 'p:cSld', 'p:bg'), own = fillIn(child(bg, 'p:bgPr')), reference = child(bg, 'p:bgRef')
-  if (own !== undefined) return readFill(own, work.palette)
-  if (reference === undefined) return undefined
-  const ink = inkIn(reference, work.palette)
-  return themedFill(reference, around, work.palette) ?? (ink === undefined ? undefined : { kind: 'solid', ink })
-}
-const shows = (tree: Element | undefined): boolean => tree?.attributes['showMasterSp'] !== '0' && tree?.attributes['showMasterSp'] !== 'false'
+const shows = (tree: Element | undefined): boolean =>
+  tree?.attributes['showMasterSp'] !== '0' && tree?.attributes['showMasterSp'] !== 'false'
 
-export function drawPage(deck: DeckReader, entry: SlideEntry, cache: ParagraphCache, known?: KnownShape): DrawnPage | undefined {
-  const around = surroundings(deck, entry.path), number = deck.numberOf(entry.id)
+export function drawPage(
+  deck: DeckReader,
+  entry: SlideEntry,
+  cache: ParagraphCache,
+  known?: KnownShape,
+): DrawnPage | undefined {
+  const around = surroundings(deck, entry.path),
+    number = deck.numberOf(entry.id)
   if (around === undefined || number === undefined) return undefined
-  const notes = new Set<string>(), first = Number(around.main?.attributes['firstSlideNum'] ?? 1), work: PageWork = { deck, around, palette: paletteOf(around), fonts: themeFonts(around.theme), cache, slideNumber: number - 1 + first, note: (text) => { notes.add(text) }, known }
-  const frame: Frame = { x: 0, y: 0, ...deck.size }, fill = backgroundOf(around.slide, around, work) ?? backgroundOf(around.layout, around, work) ?? backgroundOf(around.master, around, work) ?? { kind: 'solid', ink: { colour: '#FFFFFF', opacity: 1 } }
-  const background = [{ kind: 'path', path: rectangle(0, 0, frame.width, frame.height), fill: { kind: 'solid', colour: '#FFFFFF' } } as const, ...filled(rectangle(0, 0, frame.width, frame.height), frame, fill, 0, paintingFor(work, ''))]
-  const from = (tree: Element | undefined): readonly PlacedShape[] => { const root = treeRoot(tree); return root === undefined ? [] : shapesIn(root, [], '', work, '', false) }
-  const behind = shows(around.slide) ? [...(shows(around.layout) ? from(around.master) : []), ...from(around.layout)] : [], root = treeRoot(around.slide)
-  return { background, behind, shapes: root === undefined ? [] : shapesIn(root, [], undefined, work, entry.id), notExact: [...notes] }
+  const notes = new Set<string>(),
+    first = firstSlideNumber(deck),
+    work: PageWork = {
+      deck,
+      around,
+      palette: paletteOf(around),
+      fonts: themeFonts(around.theme),
+      cache,
+      slideNumber: number - 1 + first,
+      note: (text) => {
+        notes.add(text)
+      },
+      known,
+    }
+  const frame: Frame = { x: 0, y: 0, ...deck.size },
+    fill = slideBackground(around, work.palette).fill
+  const background = [
+    {
+      kind: 'path',
+      path: rectangle(0, 0, frame.width, frame.height),
+      fill: { kind: 'solid', colour: '#FFFFFF' },
+    } as const,
+    ...filled(rectangle(0, 0, frame.width, frame.height), frame, fill, 0, paintingFor(work, '')),
+  ]
+  const from = (tree: Element | undefined): readonly PlacedShape[] => {
+    const root = treeRoot(tree)
+    return root === undefined ? [] : shapesIn(root, [], '', work, '', false)
+  }
+  const behind = shows(around.slide)
+      ? [...(shows(around.layout) ? from(around.master) : []), ...from(around.layout)]
+      : [],
+    root = treeRoot(around.slide)
+  return {
+    background,
+    behind,
+    shapes: root === undefined ? [] : shapesIn(root, [], undefined, work, entry.id),
+    notExact: [...notes],
+  }
 }

@@ -1,0 +1,11 @@
+{
+  "id": "DO-38",
+  "kind": "red",
+  "build": "aeb5166f3e5c005250a68632f4e29bb2cebfd039",
+  "run": "Bun 1.5.0 isolated JUnit do37-red",
+  "fixture": "Square wrap on an inline picture after a page break",
+  "expected": "Expected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/doc/src/layout/picture-wrap.test.ts:95:5",
+  "file": "packages/doc/src/layout/picture-wrap.test.ts",
+  "title": "W01 reserves rotated crop bounds after a page break and returns the same picture to inline [cap:CMD-DOCUMENT-SET-POSITION] [cap:DO-38]"
+}

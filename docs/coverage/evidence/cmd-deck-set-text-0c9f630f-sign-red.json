@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-TEXT",
+  "kind": "red",
+  "build": "0c9f630ff0b5496bcc3f296a897dd839ffbac07f",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/decks/sl10-red.xml ./packages/checks/src/decks/title-typography.test.ts",
+  "fixture": "Replace two selected paragraphs while preserving the emoji and the right alignment of the second paragraph.",
+  "expected": "+   \"👩‍💻Q\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"👩‍💻\",\n-   \"Q\",\n+   \"👩‍💻Q\",\n  ]\n\n- Expected  - 2\n+ Received  + 1\n",
+  "file": "packages/checks/src/decks/title-typography.test.ts",
+  "title": "D07 maps each selected line to its own paragraph settings and keeps combined signs intact [cap:SL-10] [cap:CMD-DECK-SET-TEXT]"
+}

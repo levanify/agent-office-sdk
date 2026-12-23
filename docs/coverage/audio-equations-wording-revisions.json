@@ -1,0 +1,7 @@
+[
+  {
+    "id": "CMD-DECK-SET-BUILDS",
+    "prior": "Set ordered slide builds. Fade in, pulse or fade out. [] clears. Inspect a shape at a time with /at 250 ms",
+    "current": "Set builds or click paths. [] clears that list. Inspect a shape with /at 250 ms."
+  }
+]

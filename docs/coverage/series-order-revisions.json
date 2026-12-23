@@ -1,0 +1,20 @@
+[
+  {
+    "id": "CMD-SPREADSHEET-MOVE-SERIES",
+    "field": "inputs",
+    "prior": "bd847e14099780e8bc540a2e06f6ee9fda10e25fbd52a54fe5c149412a9f355f",
+    "current": "e269ddbbde6690d9d38811584925596fc3a19d122d61eebd7155ad1be9d6739f"
+  },
+  {
+    "id": "CMD-DOCUMENT-MOVE-SERIES",
+    "field": "inputs",
+    "prior": "bd847e14099780e8bc540a2e06f6ee9fda10e25fbd52a54fe5c149412a9f355f",
+    "current": "e269ddbbde6690d9d38811584925596fc3a19d122d61eebd7155ad1be9d6739f"
+  },
+  {
+    "id": "CMD-DECK-MOVE-SERIES",
+    "field": "inputs",
+    "prior": "bd847e14099780e8bc540a2e06f6ee9fda10e25fbd52a54fe5c149412a9f355f",
+    "current": "e269ddbbde6690d9d38811584925596fc3a19d122d61eebd7155ad1be9d6739f"
+  }
+]

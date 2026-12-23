@@ -1,0 +1,11 @@
+{
+  "id": "DO-29",
+  "kind": "red",
+  "build": "2c6aa958e99369b200f3356b349536651d42f026",
+  "run": "Bun 1.5.0 isolated JUnit do29-red",
+  "fixture": "Move row three to second position in the table",
+  "expected": "Expected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/doc/src/read/retained-grid.test.ts:45:29",
+  "file": "packages/doc/src/read/retained-grid.test.ts",
+  "title": "W03 retains a cell through a row move, column insertion, column move and undo [cap:DO-29]"
+}

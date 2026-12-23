@@ -241,6 +241,8 @@ export function Toolbar({ view }: Open): ReactNode {
       view.edit([{ edit: 'setSheetView', sheet: look.sheetName, ...change }], says)
     },
   })
+  const analysis = (needs: 'setPivot' | 'setScenario', says: string): readonly MenuItem[] =>
+    view.can(needs) ? [{ says, off: !look.canEdit, onPress: () => view.openPanel('tables') }] : []
   const chart = usePart(view.followers, 'state', () =>
     view.sheet.parts.chartTab === true ? view.measured().marks.drawings[0]?.drawing.id : undefined,
   )
@@ -277,51 +279,50 @@ export function Toolbar({ view }: Open): ReactNode {
       <Menu
         says="Insert and delete"
         shown="Insert"
-        items={itemsOf(view, look, [
-          'insertRows',
-          'insertColumns',
-          'insertCellsDown',
-          'insertCellsRight',
-          'line',
-          'rowsUp',
-          'rowsDown',
-          'columnsLeft',
-          'columnsRight',
-          'line',
-          'deleteRows',
-          'deleteColumns',
-          'deleteCellsUp',
-          'deleteCellsLeft',
-          'line',
-          'chart',
-          'sparklines',
-          'table',
-          'link',
-          'comment',
-          'fileLink',
-          'source',
-        ])}
+        items={[
+          ...itemsOf(view, look, [
+            'insertRows',
+            'insertColumns',
+            'insertCellsDown',
+            'insertCellsRight',
+            'line',
+            'rowsUp',
+            'rowsDown',
+            'columnsLeft',
+            'columnsRight',
+            'line',
+            'deleteRows',
+            'deleteColumns',
+            'deleteCellsUp',
+            'deleteCellsLeft',
+            'line',
+            'chart',
+            'sparklines',
+            'table',
+          ]),
+          ...analysis('setPivot', 'Pivot table'),
+          ...itemsOf(view, look, ['link', 'comment', 'fileLink', 'source']),
+        ]}
       />
       <Menu
         says="Formulas"
         shown="Formulas"
-        items={itemsOf(view, look, [
-          'total',
-          'functions',
-          'names',
-          'line',
-          'trace',
-          'checks',
-          'line',
-          'goalSeek',
-          'fixedArray',
-          'sensitivity',
-          'calculation',
-          'line',
-          'fixReferences',
-          'freeReferences',
-          'recalculate',
-        ])}
+        items={[
+          ...itemsOf(view, look, [
+            'total',
+            'functions',
+            'names',
+            'line',
+            'trace',
+            'checks',
+            'line',
+            'goalSeek',
+            'fixedArray',
+            'sensitivity',
+          ]),
+          ...analysis('setScenario', 'Scenarios'),
+          ...itemsOf(view, look, ['calculation', 'line', 'fixReferences', 'freeReferences', 'recalculate']),
+        ]}
       />
       <Menu
         says="Data"

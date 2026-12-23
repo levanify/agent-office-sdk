@@ -1,0 +1,18 @@
+{
+  "id": "CMD-SPREADSHEET-MOVE-CHART-TO-SHEET",
+  "operation": "spreadsheet.edit.moveChartToSheet",
+  "family": "Command",
+  "purpose": "Move an editable chart from a visible worksheet to a new printable chart tab. Its original source cells still supply the data.",
+  "inputs": "editor v1 {\"chart\":\"Revenue!Chart 1\",\"name\":\"Dashboard\",\"position\":2} under schema a2dadd87ea12d7d919257f0c9d9e138530c8343875e7732db538eca15ec9ae76",
+  "outputs": "Change only resolved spreadsheet targets. Compare the stored revision and undo. Check refusals deleted, not_allowed, name_taken, bad_name, unsupported",
+  "route": "edit",
+  "acceptance": "Exercise moveChartToSheet on an independent spreadsheet fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "SH-57"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}

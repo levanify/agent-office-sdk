@@ -5,7 +5,7 @@ export function OurApp({ server }: { readonly server: string }): ReactNode {
   return (
     <StrictMode>
       <OfficeProvider server={server}>
-        <OfficeWorkspace boardFrames ownApp />
+        <OfficeWorkspace boardFrames contactTables pdfPages ownApp />
       </OfficeProvider>
     </StrictMode>
   )

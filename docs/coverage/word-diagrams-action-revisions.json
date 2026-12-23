@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ACTION-FETCH",
+    "field": "outputs",
+    "prior": "5684f50b8ebff08e0e03ebbe5503a6b45ba09b725eb903677ed2669c013f979b",
+    "current": "0080a037b35c812bee814eae624b54a14038e2ff407f28cf35d6c6233f9f05ca"
+  },
+  {
+    "id": "ACTION-EDIT",
+    "field": "outputs",
+    "prior": "ad7425b66f6cb626290032d8179b033e2c3e61587060915a2706a17e2333679a",
+    "current": "59f7308d56e88ea5701253e11e300fa4e05938461adf0ab86b323078068bac61"
+  },
+  {
+    "id": "ACTION-UNDO",
+    "field": "outputs",
+    "prior": "b31d457728ad5a04fdf6da0dd60db2f5fe7607f98dad653977c27ec33498bd36",
+    "current": "38376e8751d641b5d03b9d9e3aca5193d250a5837f3fba11920c9903ba36322c"
+  },
+  {
+    "id": "ACTION-RESTORE",
+    "field": "outputs",
+    "prior": "50a6b55d6b58fb861b6360592e3c20598ce3df3f45d7166494c97b8bc32f417c",
+    "current": "fa1c33c0e70cd340107853c0112c43153b4c3cfc4f09e827b1a7f2661ab12769"
+  },
+  {
+    "id": "ACTION-MERGE",
+    "field": "outputs",
+    "prior": "edf9f3dfe85dc5ea38c3f4125af596dcef92417b14ebb12d2ae5b09bd5328e36",
+    "current": "a08c5c28b20e327fc7d4f1562287486200e81bbcd772318f0c73bec11f1d545b"
+  }
+]

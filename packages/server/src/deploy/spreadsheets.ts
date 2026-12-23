@@ -1,4 +1,4 @@
-import { isRefusal, refuse } from '@office/core'
+import { type DelimitedOutput, isRefusal, refuse } from '@office/core'
 import type { FontBook } from '@office/draw'
 import {
   workbooks,
@@ -13,6 +13,9 @@ import {
   guardedParts,
   halvesOf,
   leaveAsCsv,
+  leaveAsOds,
+  leaveAsXls,
+  leaveAsXlsb,
   leaveAsOffice,
   linksIn,
   marks,
@@ -39,6 +42,22 @@ import {
 import { serve, type Served } from '../artifacts/open-file.ts'
 import { citedFiles } from './cited-files.ts'
 
+function textSheet(book: WorkbookReader, format: 'csv' | 'tsv', place: string | undefined, settings?: DelimitedOutput) {
+  const on = sheetAt(book, place)
+  return isRefusal(on) ? on : leaveAsCsv(book, on, format, settings)
+}
+
+function binaryWriter(write: typeof leaveAsXls, format: 'XLS' | 'XLSB'): typeof leaveAsXls {
+  return (book, copy, place) => {
+    if (place === undefined) return write(book, copy)
+    const on = sheetAt(book, place)
+    if (isRefusal(on)) return refuse('invalid', `Choose a worksheet name for an ${format} copy or leave out place`)
+    const selected = book.sheet(on)
+    return selected === undefined
+      ? refuse('invalid', 'The selected worksheet is missing')
+      : write(book, copy, selected.name)
+  }
+}
 export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
   serve<WorkbookReader, Workbook, 'spreadsheet'>({
     name: 'spreadsheet',
@@ -47,18 +66,37 @@ export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
     common: ['setCells', 'insertRows', 'setStyle', 'fillCells', 'linkTo', 'addChart'],
     endings: officeEndings,
     readOffice: arrive,
+    delimited: { read: arrive, write: textSheet },
+    writeOds: leaveAsOds,
+    writeXls: binaryWriter(leaveAsXls, 'XLS'),
+    writeXlsb: binaryWriter(leaveAsXlsb, 'XLSB'),
     writeOffice: (book, { copy, format, place, cut, title }) => {
       if (format === 'office')
         return place === undefined
           ? leaveAsOffice(book, copy, new Date().toISOString(), cut, title)
           : refuse(
               'invalid',
-              'An Office file always holds the whole workbook. Leave out "place", or ask for csv, pdf or png',
+              'An Office file always holds the whole workbook. Leave out "place", or ask for csv, tsv, pdf or png',
             )
-      const on = sheetAt(book, place)
-      return isRefusal(on) ? on : leaveAsCsv(book, on)
+      return textSheet(book, format, place)
     },
-    read: (book, ask) => readSheet(book, { ...ask, includeNotes: true }),
+    read: (book, ask) => {
+      const result = readSheet(book, { ...ask, includeNotes: true })
+      if (
+        isRefusal(result) ||
+        ask.what !== 'outline' ||
+        ask.place !== undefined ||
+        ask.after !== undefined ||
+        (ask.role !== 'owner' && ask.role !== 'editor')
+      )
+        return result
+      return {
+        ...result,
+        notes: [
+          'Use session with spreadsheet.filterView to inspect, save or remove personal filters. Fetch object with place and filterView to read matching rows.',
+        ],
+      }
+    },
     searchEntries,
     pages: (book, place, title) => pagesAt(book, place, fonts, title),
     seen: (book, place) => seenSheet(book, place, fonts, whyNotTyped(book)),

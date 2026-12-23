@@ -1,0 +1,11 @@
+{
+  "id": "DO-43",
+  "kind": "red",
+  "build": "6ad38099b11deb31f3d82e221a193b6a8db9a589",
+  "run": "Bun 1.5.0 isolated JUnit do43-equation-red",
+  "fixture": "A Word paragraph with a nested fraction, one subscript, one exponent and two radicals",
+  "expected": "Expected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/doc/src/layout/word-equation.test.ts:32:53",
+  "file": "packages/doc/src/layout/word-equation.test.ts",
+  "title": "W04 edits a nested Word fraction and returns indexed radicals, scripts and stacked ink after DOCX import [cap:CMD-DOCUMENT-EQUATION] [cap:DO-43]"
+}

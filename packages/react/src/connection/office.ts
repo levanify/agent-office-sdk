@@ -1,5 +1,7 @@
+import type { Extension } from './library.ts'
 import type { Connection, TakenBack } from './connection.ts'
 import { Failure } from './failure.ts'
+import type { OpenStore } from './recovery-policy.ts'
 import { Store } from './store.ts'
 
 export type Screen =
@@ -24,6 +26,7 @@ export interface Selection {
   readonly revision: number
 }
 export interface OfficeSettings {
+  readonly openStore?: OpenStore | undefined
   readonly server: string
   readonly token?: string | undefined
   readonly signIn?: (() => Promise<string>) | undefined
@@ -47,7 +50,7 @@ export class Office {
   readonly places = new Store<Readonly<Record<string, string>>>({})
   #token: string | undefined
   #standard: Connection | undefined
-  #extended: Connection<'board'> | undefined
+  #extended: Connection<Extension> | undefined
   get #connection() {
     return this.#standard ?? this.#extended
   }
@@ -192,13 +195,21 @@ export class Office {
       : { file: screen.id, place, revision }
   }
 
+  readonly displayedPlace = () => {
+    const selected = this.selection()
+    if (selected === undefined) return undefined
+    const { file, place } = selected
+    const current = this.#connection?.file(file).view()
+    return current?.state === 'open' ? { file, place, version: current.opened.host.view().version } : undefined
+  }
+
   readonly join = (make: (office: Office) => Connection): Connection => {
     if (this.#extended !== undefined) throw new Error('Mount separate Office providers for different editors')
     this.#standard ??= make(this)
     this.#joined?.()
     return this.#standard
   }
-  static withBoards(office: Office, make: (office: Office) => Connection<'board'>) {
+  static withExtensions(office: Office, make: (office: Office) => Connection<Extension>) {
     if (office.#standard !== undefined) throw new Error('Mount separate Office providers for different editors')
     office.#extended ??= make(office)
     office.#joined?.()

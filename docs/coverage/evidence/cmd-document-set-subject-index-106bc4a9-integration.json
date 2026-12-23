@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-SET-SUBJECT-INDEX",
+  "kind": "integration",
+  "build": "106bc4a92751f44ebdc1ed69e53d52457577f1d5",
+  "run": "2026-12-22T18:45:21Z",
+  "fixture": "Two paragraphs marked with the same two-level term in a shared document. Editor and read-only agents, viewer, commenter and unrelated tenant.",
+  "scope": "Discover the command, inspect the marks and destinations, preserve one displayed page label, reopen DOCX, reject duplicate and stale changes, remove a single mark, verify replay, history, undo and revoked access.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "72 matched",
+  "actual": "72 matched",
+  "path": "docs/coverage/evidence/cmd-document-set-subject-index-106bc4a9-observations.json",
+  "digest": "f8f89c8ca3cdde5833e9acd1eeed0424e4d5276087a832bcecb1390dc51be323"
+}

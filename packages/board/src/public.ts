@@ -44,9 +44,8 @@ import { copyBoard, templateLibrary } from './file/templates.ts'
 import { stackFrame } from './edits/frames/stack-frame.ts'
 export { viewport, viewportAt, type Viewport, type WorldPoint, type PixelPoint, type Region } from './model/viewport.ts'
 export { spatialIndex, type SpatialIndex, type Bounds } from './model/spatial-index.ts'
-import { defineType, isRefusal, LocalSession, type EditCommand, type SessionHost } from '@office/core'
-import { objectId } from './model/spatial-index.ts'
-import { ancestry, origin, Board, type BoardReader } from './model/frame.ts'
+import { defineType, isRefusal, refuse, LocalSession, type EditCommand, type SessionHost } from '@office/core'
+import { Board, type BoardReader } from './model/frame.ts'
 import { readBoard, saveBoard } from './file/snapshot.ts'
 import { connectFrames } from './edits/connectors/connect-frames.ts'
 import { reconnectFrames } from './edits/connectors/reconnect-frames.ts'
@@ -58,7 +57,8 @@ import { renameFrame } from './edits/frames/rename-frame.ts'
 import { reparentFrame } from './edits/frames/reparent-frame.ts'
 import { restoreFrame } from './edits/undo/restore-frame.ts'
 
-export { scene, type BoardReader, type Frame } from './model/frame.ts'
+export { copyBoard }
+export { ancestry, frameInWorld, scene, type BoardReader, type Frame } from './model/frame.ts'
 const edits = Object.freeze([
   arrangeFrames,
   bindSheet,
@@ -112,7 +112,8 @@ export const board = defineType<BoardReader, Board>()({
 })
 
 function duplicate(bytes: Uint8Array, title: string, host: SessionHost) {
-  const copy = copyBoard(bytes, title, host)
+  const ids = host.context().ids
+  const copy = copyBoard(bytes, title, () => ids.next())
   return isRefusal(copy) ? copy : new LocalSession<BoardReader, Board, BoardEdit>(board, copy, host)
 }
 
@@ -137,34 +138,123 @@ export const boards = Object.freeze({
     new LocalSession<BoardReader, Board, BoardEdit>(board, board.empty(title), host),
   open: (bytes: Uint8Array, host: SessionHost) => {
     const parsed = readBoard(bytes)
-    return isRefusal(parsed) ? parsed : new LocalSession<BoardReader, Board, BoardEdit>(board, bytes, host)
+    if (isRefusal(parsed)) return parsed
+    const access =
+      parsed.template === undefined
+        ? host
+        : {
+            context: () => host.context(),
+            guard: { allow: () => refuse('locked', 'Make an editable copy of this template first') },
+          }
+    return new LocalSession<BoardReader, Board, BoardEdit>(board, bytes, access)
   },
 })
+export { faceBounds } from './model/face.ts'
+export { boardPowerPoint, slideSelection, clippedFace } from './layout/powerpoint.ts'
+export { plain as plainFrame } from './layout/pages.ts'
 export { interact } from './layout/interaction.ts'
-export { routes } from './layout/routes.ts'
+export type { Connector } from './model/connector.ts'
+export { mapNodes, mapDiagram } from './layout/mind-map.ts'
+export { routes, routeEach, connectorAt } from './layout/routes.ts'
 
-export const frameEngine = defineType<BoardReader, Board>()({
+function openFrames(
+  bytes: Uint8Array,
+  {
+    styled = false,
+    visibility = false,
+    pictures = false,
+    ink = false,
+    connectors = false,
+    maps = false,
+    models = false,
+    records = false,
+    schedules = false,
+  } = {},
+) {
+  const state = board.open(bytes)
+  if ((!connectors && state.edges.size > 0) || state.margin.comments.length > 0)
+    throw new Error('A frame-only board cannot contain connectors or discussions')
+  for (const edge of state.edges.values())
+    if (!models && edge.semantic !== undefined) throw Error('Choose a Board engine that accepts diagram semantics')
+  for (const {
+    style,
+    noteOwner,
+    hidden,
+    artwork,
+    branches,
+    entity,
+    binding,
+    calendar,
+    ...item
+  } of state.frames.values()) {
+    if ((artwork?.kind === 'picture' && !pictures) || (artwork?.kind === 'ink' && !ink))
+      throw Error('Choose a Board engine that accepts this media')
+    if (
+      (!styled && (style !== undefined || noteOwner !== undefined)) ||
+      (!visibility && hidden !== undefined) ||
+      (!models && entity !== undefined) ||
+      (!records && binding !== undefined) ||
+      (!schedules && calendar !== undefined) ||
+      (!maps && branches !== undefined) ||
+      !ordinaryFrame(item)
+    )
+      throw new Error('A frame-only board cannot contain extended objects')
+  }
+  return state
+}
+export const basicFrameEngine = defineType<BoardReader, Board>()({
   ...board,
   edits: [addFrame, lockFrame, moveFrame, renameFrame, reparentFrame],
   inverses: [restoreFrame],
-  open: (bytes) => {
-    const state = board.open(bytes)
-    if (state.edges.size > 0 || state.margin.comments.length > 0)
-      throw new Error('A frame-only board cannot contain connectors or discussions')
-    for (const item of state.frames.values()) {
-      if (!ordinaryFrame(item)) throw new Error('A frame-only board cannot contain extended objects')
-    }
-    return state
-  },
+  open: (bytes) => openFrames(bytes),
 })
-
-export function frameInWorld(board: BoardReader, key: string) {
-  const id = objectId.safeParse(key)
-  if (!id.success) return undefined
-  const chain = ancestry(board, id.data)
-  if (isRefusal(chain)) return undefined
-  const item = chain.at(-1)
-  if (item === undefined) return undefined
-  const { id: place, label, width, height, parent, clip, locked } = item
-  return { id: place, label, width, height, parent, clip, locked, ...origin(chain) }
+const layoutEdits = Object.freeze([resizeLane, arrangeFrames, styleFrame])
+const presentationEdits = Object.freeze([...layoutEdits, stackFrame, hideFrame])
+export const frameEngine = defineType<BoardReader, Board>()({
+  ...basicFrameEngine,
+  edits: [...basicFrameEngine.edits, ...layoutEdits],
+  open: (bytes) => openFrames(bytes, { styled: true }),
+})
+export const presentationFrameEngine = defineType<BoardReader, Board>()({
+  ...basicFrameEngine,
+  edits: [...basicFrameEngine.edits, ...presentationEdits],
+  open: (bytes) => openFrames(bytes, { styled: true, visibility: true }),
+})
+export function frameEngineFor(allow: (name: string) => boolean) {
+  const layout = [
+    ...presentationEdits,
+    bindRecords,
+    setCalendar,
+    importFlow,
+    importDiagram,
+    insertDiagram,
+    insertPicture,
+    resizePicture,
+    drawStroke,
+    setInkPoint,
+    connectFrames,
+    reconnectFrames,
+    addBranch,
+    moveBranch,
+  ].filter((edit) => allow(edit.name))
+  const models = layout.includes(importDiagram) || layout.includes(insertDiagram),
+    graph = models || layout.includes(importFlow)
+  const connectors = layout.includes(connectFrames) || layout.includes(reconnectFrames)
+  return defineType<BoardReader, Board>()({
+    ...basicFrameEngine,
+    edits: [...basicFrameEngine.edits, ...layout],
+    inverses: [restoreFrame, ...(connectors ? [restoreConnector] : []), ...(graph ? [restoreFlow] : [])],
+    open: (bytes) =>
+      openFrames(bytes, {
+        styled: layout.includes(styleFrame) || layout.includes(importFlow),
+        models,
+        records: layout.includes(bindRecords),
+        schedules: layout.includes(setCalendar),
+        maps: layout.includes(addBranch) || layout.includes(moveBranch),
+        visibility: layout.includes(hideFrame),
+        pictures: layout.includes(insertPicture) || layout.includes(resizePicture),
+        ink: layout.includes(drawStroke) || layout.includes(setInkPoint),
+        connectors: connectors || graph,
+      }),
+  })
 }

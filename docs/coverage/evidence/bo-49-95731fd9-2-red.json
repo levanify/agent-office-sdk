@@ -1,0 +1,11 @@
+{
+  "id": "BO-49",
+  "kind": "red",
+  "build": "95731fd9ae949a020b54fa05858e309dc4225907",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T10:41:09.667Z",
+  "fixture": "packages/checks/src/served/board-powerpoint.test.ts",
+  "file": "packages/checks/src/served/board-powerpoint.test.ts",
+  "title": "A02 refuses missing, duplicate, hidden, invalid or oversized Board slide selections without changing Office import [cap:BO-49]",
+  "expected": "Expected: \"invalid\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected: \"invalid\"\nReceived: \"unsupported\"\n\n      at packages/checks/src/served/board-powerpoint.test.ts:116:49\n"
+}

@@ -10,12 +10,15 @@ import type { Office } from './office.ts'
 import type { Me } from './person-pages.ts'
 import type { Wire, Snapshot } from './wire.ts'
 import { isSaved, standing, type Finished } from './standing.ts'
+import type { Recovery } from './edit-journal.ts'
+import { privateRecovery } from './recovery-policy.ts'
 import { Store } from './store.ts'
 
 export interface OpenParts<E extends Extension = Extension> {
   readonly wire: Wire
   readonly id: string
   readonly kind: FileKind | E
+  readonly recovery?: Recovery | undefined
   readonly snapshot: Snapshot
   readonly me: PersonHere
   readonly serverDoes: ReadonlySet<string> | undefined
@@ -46,6 +49,7 @@ type Workspace<E extends Extension> = Pick<
   Connection<E>,
   | 'library'
   | 'papers'
+  | 'pages'
   | 'calls'
   | 'session'
   | 'wire'
@@ -283,10 +287,22 @@ export class OpenFiles<E extends Extension> {
       this.#workspace.library.learn({ id, kind, title: about.title ?? snapshot.title })
       const [open, serverDoes] = await Promise.all([load(), this.#editsOf(kind, id)])
       if (!current()) return
+      const recovery = await privateRecovery(
+        this.#office.settings,
+        this.#workspace.pages,
+        me,
+        () => this.#workspace.session.me,
+        id,
+        kind,
+        snapshot,
+      )
+      if (!current()) return
       const { person } = me,
         opened = await open({
           wire: this.#workspace.wire,
-          serverDoes: kind === 'board' ? (serverDoes ?? new Set<string>()) : serverDoes,
+          recovery,
+          serverDoes:
+            kind === 'board' || kind === 'records' || kind === 'pdf' ? (serverDoes ?? new Set<string>()) : serverDoes,
           toReview: this.#workspace.toReview,
           toApprove: (address, left) => {
             this.#workspace.follow(outcomeOf(address), () => undefined, left)
