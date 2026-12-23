@@ -3,7 +3,7 @@ import { model3d } from './model-view.ts'
 import { z } from 'zod'
 import { shapePath } from './shape-path.ts'
 import { shapePaint } from './shape-paint.ts'
-import { giving } from './action.ts'
+import { giving, word } from './action.ts'
 import { connectorFields } from './connector-fields.ts'
 import { picturePlacement } from './picture-placement.ts'
 
@@ -17,7 +17,7 @@ export const shapeInspection = {
   tableCell,
   tableGrid,
   diagram: giving({
-    layout: z.enum(['down', 'right']),
+    layout: word(['down', 'right']),
     nodes: z
       .array(
         giving({

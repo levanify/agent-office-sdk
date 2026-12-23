@@ -8,6 +8,8 @@ The page of a slide depends on what was asked for. With chosen numbers, a chosen
 
 No request, reply, edit or saved deck changes. A PDF of a deck without jumps has the same content as before. Read the destinations from the saved file itself and not from the drawing instructions. PowerPoint and other PDF readers stay open as separate checks.
 
+A picture that the deck shows is in the PDF too. That holds for every sound PNG: one stored in steps, as many web pictures are, and one with several clear colours. Such a file cannot go into a PDF byte for byte, so its pixels are written again.
+
 ## SL-61 · Notes pages that look like the notes
 
 A presenter who marked a word in bold or wrote a list in PowerPoint reads the same on paper. A notes page prints the words of the notes with their look: bold, italic, colour, size, lists, indents and links. What the notes leave open comes from the notes master and its theme, as in PowerPoint. Notes that say nothing about their look use the text of that master. Long notes still run on to further pages, and no line is lost or printed twice. A notes page has the background of the notes master, so light words stay readable.

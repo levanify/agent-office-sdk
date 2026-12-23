@@ -4,7 +4,6 @@ import { mayOpen, ShownPictures, type PictureCutter } from '@office/draw'
 import {
   bytesOfText,
   canonicalXml,
-  element,
   elementsOf,
   everyElement,
   readXml,
@@ -24,6 +23,7 @@ import { evenPages } from '../model/section-changes.ts'
 import type { CleanFor, Uses } from '../model/shown-memory.ts'
 import { acceptAll, settled } from '../model/tracked.ts'
 import { isSeparator, noteMarks, unusedEdges } from '../model/what-is-drawn.ts'
+import { corePart, coreProperties } from './core-properties.ts'
 import { pathForAll, relationForAll } from './names-in-copies.ts'
 import { pruned, reached } from './pruned-parts.ts'
 import { allUses, shownStory } from './shown-blocks.ts'
@@ -244,30 +244,15 @@ export function cleanCopy(doc: DocReader, trees: ReadonlyMap<string, Element>, a
       { id: 'rId1', type: relationTypes.document, target: pathForAll(doc.main), external: false },
       {
         id: 'rId2',
-        type: 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties',
+        type: relationTypes.core,
         target: 'docProps/core.xml',
         external: false,
       },
     ],
     content: { kind: 'bytes', bytes: new Uint8Array() },
   })
-  out.set('docProps/core.xml', {
-    type: contentTypes.core,
-    relations: [],
-    content: { kind: 'bytes', bytes: bytesOfText(writeXml(coreProperties(asked.title ?? doc.title))) },
-  })
+  out.set('docProps/core.xml', corePart(coreProperties(asked.title ?? doc.title)))
   const used = pruned(out, new Set(out.keys())),
     seen = reached(used)
   return { parts: new Map([...used].filter(([path]) => seen.has(path))), uncut: copy.uncut }
 }
-export const coreProperties = (title: string): Element =>
-  element(
-    'cp:coreProperties',
-    {
-      'xmlns:cp': 'http://schemas.openxmlformats.org/package/2006/metadata/core-properties',
-      'xmlns:dc': 'http://purl.org/dc/elements/1.1/',
-      'xmlns:dcterms': 'http://purl.org/dc/terms/',
-      'xmlns:xsi': 'http://www.w3.org/2001/XMLSchema-instance',
-    },
-    [element('dc:title', {}, [title])],
-  )

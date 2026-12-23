@@ -19,6 +19,7 @@ it('S10 T16 validates complete portable function fragments before exposing outli
   }
   expect(accepts(valid)).toBe(true)
   expect(accepts({ ...valid, sheet: 'Local' })).toBe(true)
+  expect(accepts({ ...valid, later: true })).toBe(true)
   for (const bad of [
     null,
     {},
@@ -27,7 +28,6 @@ it('S10 T16 validates complete portable function fragments before exposing outli
     { ...valid, parts: [{ sheet: 'Rates', address: 'Other!B3' }] },
     { ...valid, parts: [{ sheet: 'Rates', address: 'A1+5' }] },
     { ...valid, parts: [null] },
-    { ...valid, unknown: true },
   ])
     expect(accepts(bad)).toBe(false)
 })

@@ -1,0 +1,11 @@
+{
+  "id": "DO-55",
+  "kind": "red",
+  "build": "7da2cb3df81e4dab03cd43bb921a3ff484911aed",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Copy a template and fill the copy for one recipient.",
+  "expected": "Received value: \"invalid\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n",
+  "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+  "title": "W01 T12 fills one separate copy for each recipient through an installed client and finds no data of the other [cap:DO-55]"
+}

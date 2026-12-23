@@ -1,0 +1,11 @@
+{
+  "id": "DO-71",
+  "kind": "red",
+  "build": "3e5581439c25542cc2bbcae91b95f4df2ce9a1d2",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/rich-copies-red.xml ./packages/checks/src/engines/rich-copies.test.ts",
+  "fixture": "packages/checks/src/engines/rich-copies.test.ts",
+  "expected": "\"application/rtf\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"application/rtf\",\n+   \"application/vnd.oasis.opendocument.text\",\n    \"rtf\",\n  ]\n\n- Expected  - 1\n+ Received  + 1\n\n      at written (packages/checks/src/engines/rich-copies.test.ts:29:36)\n      at packages/checks/src/engines/rich-copies.test.ts:114:25",
+  "file": "packages/checks/src/engines/rich-copies.test.ts",
+  "title": "F04 keeps markup in text and links inert in RTF and HTML copies [cap:DO-71]"
+}
