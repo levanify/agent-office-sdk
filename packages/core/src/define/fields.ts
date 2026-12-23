@@ -214,6 +214,9 @@ export const inspectedObjects = z
           }),
         )
         .optional(),
+      fragment: giving({ name: z.string(), parameters: z.array(z.string()), blocks: z.int().positive() })
+        .optional()
+        .describe('Saved document fragment at @fragments. Insert it with buildingBlock and every listed parameter.'),
       documentPicture: documentPicture.optional(),
       documentDrawing: documentDrawing.optional(),
       cell: inspectedCell.optional(),

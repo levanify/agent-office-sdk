@@ -18,6 +18,7 @@ import { contentTypes, relationTypes, treeIn, type Part } from '../model/parts.t
 import { isThrough } from '../model/story.ts'
 import { sameTree, withoutIds } from '../model/tree.ts'
 import { cleanParts, coreProperties } from './clean-copy.ts'
+import { closedLibrary } from './library-part.ts'
 import { withNamespaces } from './namespaces.ts'
 import { withOwnNumbers } from './own-numbers.ts'
 import { writeOwnPart } from './own-part.ts'
@@ -125,7 +126,9 @@ export function writeDocument(
       new Map(
         [...ready].flatMap(([path, part]) => {
           const tree = treeIn(part)
-          return tree === undefined ? [] : [[path, withoutIds(tree)] as const]
+          return tree === undefined
+            ? []
+            : [[path, withoutIds(path === doc.related('glossary') ? closedLibrary(tree) : tree)] as const]
         }),
       ),
     ),

@@ -98,6 +98,7 @@ export const selections: Readonly<Record<Kind, Fields>> = {
       'addReference',
       'setSubjectIndex',
       'updateWordFields',
+      'buildingBlock',
       'linkTo',
       'removeLink',
       'addComment',

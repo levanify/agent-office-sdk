@@ -14,6 +14,7 @@ import { readBlockId } from '../model/ids.ts'
 import { contentOf, type Content, type TextEntry } from './content.ts'
 import { fieldsFor, type WordField } from '../model/word-fields.ts'
 import { changes, readerFor } from './for-role.ts'
+import { aboutFragment, fragmentsIn } from '../model/fragments.ts'
 import { markOf } from './marks.ts'
 import { outlineOf, type OutlineEntry, type PageNumbers } from './outline.ts'
 import { placeAt, placeOf } from './places.ts'
@@ -64,6 +65,7 @@ interface FontRange {
 }
 interface DocumentObject extends TextEntry {
   readonly wordFields?: readonly WordField[]
+  readonly fragment?: ReturnType<typeof aboutFragment>['fragment']
   readonly diagram?: NonNullable<ReturnType<typeof diagramDetails>>
   readonly documentDrawing?: NonNullable<ReturnType<typeof drawingDetails>>
   readonly documentPicture?: NonNullable<ReturnType<typeof pictureLayout>>
@@ -186,6 +188,11 @@ export function read(
     }
     case 'object':
     case 'content': {
+      if (ask.what === 'object' && ask.place === '@fragments' && !original && changes(ask.role)) {
+        const { items, next } = cut(fragmentsIn(doc), ask)
+        const listed = items.map((f) => ({ id: f.name, place: '@fragments', kind: 'fragment', ...aboutFragment(f) }))
+        return { objects: listed, marks: new Map(), ...next }
+      }
       const all = contentOf(doc, ask.place, pages, original)
       if (isRefusal(all)) return all
       const { items, next } = cut(all.text, ask),

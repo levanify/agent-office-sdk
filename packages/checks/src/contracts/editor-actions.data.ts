@@ -320,4 +320,5 @@ export const docControls = {
   charts: chartPanel,
   subject: ['setSubjectIndex'],
   fields: ['updateWordFields'],
+  fragments: ['buildingBlock'],
 } as const satisfies Decisions<DocumentEdit['edit']>

@@ -105,6 +105,14 @@ export const setPageNumbers = (
 export const addFootnote = (at: string, offset: number, text: string): RawEdit =>
   said('addFootnote', { at, offset, text })
 export const setFootnote = (footnote: string, text: string | null): RawEdit => said('setFootnote', { footnote, text })
+export const buildingBlock = (input: {
+  readonly library: string
+  readonly blocks?: readonly string[]
+  readonly where?: { readonly after: string }
+  readonly parameters?: Readonly<Record<string, string>>
+  readonly replace?: true
+  readonly remove?: true
+}): RawEdit => said('buildingBlock', input)
 export const updateWordFields = (input: {
   readonly at?: string
   readonly instructions?: readonly (typeof instructions)[number][]
