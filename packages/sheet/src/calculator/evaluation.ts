@@ -214,9 +214,10 @@ export class Evaluation {
       may = Math.max(smallWork, this.#together)
     this.#left = may
     try {
-      const value = this.#result(node)
-      node.value = value === 0 ? 0 : typeof value === 'number' && !Number.isFinite(value) ? failures.number : value
-      node.state = 'calculated'
+      const result = this.#result(node),
+        value = result === 0 ? 0 : typeof result === 'number' && !Number.isFinite(result) ? failures.number : result
+      if (this.#desk?.keepsFromFile(node, this.#before(node), value) === true) throw this.onlyExcel
+      put(node, 'calculated', value)
       this.#onlyExcelCells.delete(node)
     } catch (problem) {
       if (problem === this.onlyExcel) this.#askExcel(node)
@@ -282,6 +283,7 @@ export class Evaluation {
     this.#cache.takeOffered(node)
     if (this.#mood === 'opening') {
       if (was.state === 'none') put(node, 'missing', null)
+      else if (this.#desk?.onlyDoubted(node, was) === true) put(node, 'saved', was.value)
       else put(node, was.state === 'calculated' && node.kind !== 'data table' ? 'saved' : was.state, was.value)
     } else put(node, ...(this.#cache.answered(node) ?? old(was)))
     node.relies = true

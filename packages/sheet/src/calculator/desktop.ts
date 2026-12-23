@@ -9,10 +9,12 @@ import { legacyGeneration, type SheetReader, type WorkbookReader } from '../mode
 import type { CellFacts, Desk } from '../values/desk.ts'
 import type { LineIndex } from '../values/line-index.ts'
 import { Block, Lambda, LeftOut, Range, Several, failed, failures, rangesIn, type Value } from '../values/value.ts'
+import { agree } from './agreeing.ts'
 import type { CellNode } from './cell-node.ts'
 import type { Cells } from './cells.ts'
 import type { Workplace } from './compile.ts'
 import type { Evaluation } from './evaluation.ts'
+import { readerOfLoads } from './excel-loads.ts'
 import { factsOf } from './facts.ts'
 import type { SheetWords } from './formula-tokens.ts'
 import { Names } from './names.ts'
@@ -31,6 +33,7 @@ export class Desktop implements Workplace {
   readonly #book: WorkbookReader
   readonly #evaluation: Evaluation
   readonly #patterns = new Patterns()
+  readonly #loads = readerOfLoads()
   readonly #asking: ReadonlyMap<BesideCells, Set<CellNode>> = new Map(
     kindsBesideCells.map((kind) => [kind, new Set<CellNode>()]),
   )
@@ -59,6 +62,20 @@ export class Desktop implements Workplace {
     this.#draws.clear()
     return this.#programs
   }
+  #excelLoads(node: CellNode): boolean {
+    const formula = this.#cells.cellOf(node.owner ?? node)?.formula
+    return formula === undefined || this.#loads(formula)
+  }
+  readonly keepsFromFile = (
+    node: CellNode,
+    { state, value }: Pick<CellNode, 'state' | 'value'>,
+    ours: Scalar,
+  ): boolean =>
+    (state === 'saved' || state === 'may_be_old' || state === 'out_of_date') &&
+    !agree(value, ours) &&
+    !this.#excelLoads(node)
+  readonly onlyDoubted = (node: CellNode, { state }: Pick<CellNode, 'state'>): boolean =>
+    state === 'may_be_old' && this.#cells.cellOf(node)?.result?.state === 'saved' && !this.#excelLoads(node)
   get programs(): Programs {
     return this.#programs
   }

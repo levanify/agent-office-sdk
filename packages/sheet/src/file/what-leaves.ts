@@ -135,7 +135,7 @@ export function whatLeaves(book: WorkbookReader, copy: Copy): Leaving {
   const list = listOf(book, found, fixed)
   return {
     ...list,
-    replaced,
+    replaced: [...lost.values(), ...[...refused].flatMap(([key, one]) => (found.affected.has(key) ? [] : [one]))],
     recalculate: alone,
     cell: (sheet, row, column, cell) => {
       const key = cellAt(sheet, row, column)
