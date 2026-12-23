@@ -86,6 +86,15 @@ export function dataFor(c: Choices, kind: ChartKind | undefined, count = c.whole
       ],
     }
   if (kind === 'bridge') return { labels: labels(c, count), series: [{ name: 'Step', values: c.numbers(count) }] }
+  if (kind === 'gauge') {
+    const bands = c.whole(1, 5),
+      starts = c.whole(-50, 20),
+      values = [
+        c.whole(-80, 200),
+        ...Array.from({ length: bands + 1 }, (_, i) => starts + i * c.one([10, 10.5, 20]) + i * i * 11),
+      ]
+    return { labels: labels(c, values.length), series: [{ name: 'Score', values }] }
+  }
   const dated = c.chance(0.15),
     levels = c.chance(0.15)
   return {
@@ -187,7 +196,9 @@ export function nextStep(
         ? 'bridge'
         : spec.finance?.kind === 'football_field'
           ? 'football_field'
-          : 'column'
+          : spec.finance?.kind === 'gauge'
+            ? 'gauge'
+            : 'column'
   switch (c.whole(0, 13)) {
     case 0:
       return {
