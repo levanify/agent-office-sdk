@@ -13,6 +13,7 @@ import {
 import type { FontBook } from '../fonts/font-book.ts'
 import type { Pages } from '../model/drawing.ts'
 import type { SourceKind } from '../model/trace-step.ts'
+import { foreignFile } from './foreign-file.ts'
 
 export interface SessionRead {
   readonly historyDisplay?: '2026-12-19' | undefined
@@ -132,7 +133,7 @@ export class OfficeFactory<R, W extends R, Edit extends RawEdit, Part, Differenc
     name: string,
     host: SessionHost,
   ): OfficeSession<R, W, Edit, Part, Difference, Left> | Refusal {
-    const read = this.#provider.readOffice(bytes, name)
+    const read = foreignFile(() => this.#provider.readOffice(bytes, name))
     return isRefusal(read) ? read : new OfficeSession(this.#provider, read.snapshot, host, read.notes)
   }
 }
