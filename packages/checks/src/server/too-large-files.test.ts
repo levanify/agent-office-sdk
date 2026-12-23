@@ -93,6 +93,17 @@ describe('a file that is too large for this server', () => {
     })
     expect(isRefusal(await boss.send('fetch', { id: theirs, what: 'content', place: 'Sheet1!A1' }))).toBe(false)
   }, 120_000)
+  it('T14 T09 brings a copy back after a question when new readers came, as nobody can look into it', async () => {
+    const space = good(await small.settings.addWorkspace(boss.key, 'Copies', 'UTC')).id,
+      copy = idIn(await acme.boss.do('create', { type: 'spreadsheet', title: 'Copy', from: id, in: space }))
+    good(await acme.boss.approve(await acme.boss.do('share', { id: copy, change: { kind: 'restrict', on: false } })))
+    good(await boss.approve(await boss.do('delete', { id: copy })))
+    good(await boss.approve(await boss.do('share', gives(space, emailOfBen()))))
+    const back = await boss.do('restore', { id: copy, baseRevision: 0 })
+    expect(back).toMatchObject({ status: 'waiting_for_approval' })
+    good(await boss.approve(back))
+    expect(isRefusal(await ben.send('fetch', { id: copy, what: 'outline' }))).toBe(false)
+  }, 120_000)
   it('T14 brings it back from the bin', async () => {
     good(await boss.approve(await boss.do('delete', { id })))
     expect(await boss.send('download', { id, format: 'original' })).toMatchObject({ refused: 'deleted' })
