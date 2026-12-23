@@ -1,3 +1,12 @@
+export {
+  isPreview,
+  previewKinds,
+  previewMeaning,
+  previewOf,
+  previewsIn,
+  type PreviewKind,
+  type PreviewWords,
+} from './define/preview.ts'
 export { subjectLevels, sortLanguage } from './define/subject-index.ts'
 export { publication, type Publication, type PublicationEntry } from './define/publication.ts'
 export type { RecordSchedule, ScheduleWindow } from './define/record-schedule.ts'
