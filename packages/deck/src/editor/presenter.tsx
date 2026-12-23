@@ -4,7 +4,7 @@ import { slidesOfShow } from '../model/slide-show.ts'
 import { timingOf, type SlideTiming } from '../model/transition.ts'
 import { useState, type ReactNode } from 'react'
 import { isRefusal } from '@office/core'
-import { audienceWindow, Lifetime, Press, usePartOfFile, type Audience } from '@office/draw/editor'
+import { audienceWindow, Lifetime, Press, usePartOfFile, type Audience, useRead } from '@office/draw/editor'
 import { notesOf } from '../model/notes.ts'
 import type { DeckReader } from '../model/deck.ts'
 import type { DeckView } from './deck-view.ts'
@@ -162,8 +162,9 @@ export function Presenter({
   }
   const [inkMessage, sayInk] = useState<{ readonly revision: number; readonly text: string }>()
   const [paused, pause] = useState(false)
-  const deck = usePartOfFile(view.host, ({ reader }) => reader)
-  const current = deck.slides.find((s) => s.id === state.slide)
+  const slides = usePartOfFile(view.host, ({ reader }) => reader.slides),
+    choices = useRead(view.host, ({ reader }) => destinations(reader))
+  const current = slides.find((s) => s.id === state.slide)
   const notes = usePartOfFile(view.host, ({ role, reader }) =>
     current !== undefined && (role === 'owner' || role === 'editor') ? notesOf(reader, current.path) : '',
   )
@@ -184,11 +185,11 @@ export function Presenter({
       say('Ink added to this slide. New marks clear when you leave it.')
     }
   }
-  const timed = usePartOfFile(view.host, () =>
-    current === undefined ? undefined : (timingOf(deck.tree(current.path)).advanceMs ?? undefined),
+  const timed = usePartOfFile(view.host, ({ reader }) =>
+    current === undefined ? undefined : (timingOf(reader.tree(current.path)).advanceMs ?? undefined),
   )
   const playing = state.playback === 'looping' || state.playback === 'playing'
-  const number = (slide: string): number => deck.slides.findIndex((s) => s.id === slide) + 1
+  const number = (slide: string): number => slides.findIndex((s) => s.id === slide) + 1
   return (
     <div
       className="ao-presenter"
@@ -282,7 +283,7 @@ export function Presenter({
               session.send({ action: 'jump', revision: state.revision, slide: event.currentTarget.value })
             }}
           >
-            {destinations(deck).map(({ id, number }) => (
+            {choices.map(({ id, number }) => (
               <option key={id} value={id}>
                 Slide {number}
               </option>

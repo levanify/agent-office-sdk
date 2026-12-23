@@ -1,6 +1,6 @@
 import { NarrationPanel } from './narration-panel.tsx'
 import { useState, type ReactNode } from 'react'
-import { videoPoster, Chosen, Entry, Part, Press, usePart } from '@office/draw/editor'
+import { videoPoster, Chosen, Entry, Part, Press, usePart, useRead } from '@office/draw/editor'
 import { timelineOn } from '../model/builds.ts'
 import { mediaTrack, validClip, type Clip } from '../model/media.ts'
 import { shapesOn } from '../model/shapes.ts'
@@ -63,16 +63,19 @@ function MediaChoices({ view, slideId }: Open & { readonly slideId: string }): R
   const [selection, choose] = useState('')
   const [poster, pickPoster] = useState<File>()
   const [sending, setSending] = useState(false)
-  const slide = view.entry
+  const slide = view.entry,
+    tracks = useRead(view.host, ({ reader }) => {
+      const tree = slide === undefined ? undefined : reader.tree(slide.path),
+        timeline = timelineOn(tree)
+      return timeline === undefined
+        ? undefined
+        : shapesOn(tree).flatMap((shape) => {
+            const track = shape.hidden ? undefined : mediaTrack(reader, shape.element, timeline.media)
+            return track === undefined ? [] : [{ value: String(shape.id), says: shape.name, clip: track.clip }]
+          })
+    })
   if (!look.canEdit || !view.can('setMedia') || slide === undefined || look.chosenSlides !== 1) return null
-  const { deck } = view,
-    tree = deck.tree(slide.path),
-    timeline = timelineOn(tree)
-  if (timeline === undefined) return null
-  const tracks = shapesOn(tree).flatMap((shape) => {
-    const track = shape.hidden ? undefined : mediaTrack(deck, shape.element, timeline.media)
-    return track === undefined ? [] : [{ value: String(shape.id), says: shape.name, clip: track.clip }]
-  })
+  if (tracks === undefined) return null
   const current =
     tracks.find((t) => t.value === selection) ?? tracks.find((t) => t.value === look.shapes[0]?.id) ?? tracks[0]
 

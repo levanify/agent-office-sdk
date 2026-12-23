@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Chosen, Entry, Part, Press, usePart } from '@office/draw/editor'
+import { Chosen, Entry, Part, Press, usePart, useRead } from '@office/draw/editor'
 import { PathPanel } from './motion-path-panel.tsx'
 import { canTrigger } from '../model/motion-path.ts'
 import { timelineOn, type BuildInput, type BuildPhase } from '../model/builds.ts'
@@ -18,11 +18,10 @@ export function BuildPanel({ view }: Open): ReactNode {
     [phase, choosePhase] = useState<BuildPhase>('entrance')
   const [duration, setDuration] = useState('500'),
     [delay, setDelay] = useState('0')
-  const slide = view.entry
+  const slide = view.entry,
+    tree = useRead(view.host, ({ reader }) => (slide === undefined ? undefined : reader.tree(slide.path)))
   if (!view.can('setBuilds') || slide === undefined || look.chosenSlides !== 1) return null
-  const { deck } = view,
-    tree = deck.tree(slide.path),
-    timeline = timelineOn(tree)
+  const timeline = timelineOn(tree)
   if (timeline === undefined)
     return (
       <Part title="Object motion">

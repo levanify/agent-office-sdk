@@ -1,6 +1,6 @@
 import { setShapePath } from './raw-edits.ts'
 import { useState, type ReactNode } from 'react'
-import { Amount, Chosen, Part, Press, usePart } from '@office/draw/editor'
+import { Amount, Chosen, Part, Press, usePart, useRead } from '@office/draw/editor'
 import type { Vertex } from '../model/path-contours.ts'
 import { shapePath } from '../model/shape-path.ts'
 import { shapesOn } from '../model/shapes.ts'
@@ -41,14 +41,16 @@ export function PathPanel({ view }: Open): ReactNode {
   const [contour, chooseContour] = useState(0)
   const [vertex, chooseVertex] = useState(0)
   const [first] = shapes,
-    { page, deck } = view
-  if (!first || !page || shapes.length > 8) return null
-  const visible = new Set<string>(page.spots.map((s) => s.id))
-  const paths = shapesOn(deck.tree(page.entry.path)).flatMap((s) => {
-    if (!visible.has(s.id)) return []
-    const path = shapePath(s)
-    return path ? [{ id: s.id, name: s.name, path }] : []
+    { page } = view
+  const paths = useRead(view.host, ({ reader }) => {
+    const visible = new Set<string>(page?.spots.map((s) => s.id))
+    return shapesOn(page === undefined ? undefined : reader.tree(page.entry.path)).flatMap((s) => {
+      if (!visible.has(s.id)) return []
+      const path = shapePath(s)
+      return path ? [{ id: s.id, name: s.name, path }] : []
+    })
   })
+  if (!first || !page || shapes.length > 8) return null
   const selected = paths.find((p) => p.id === first.id)
   if (!selected || shapes.some((s) => !paths.some((p) => s.id === p.id))) return null
   const { contours } = selected.path

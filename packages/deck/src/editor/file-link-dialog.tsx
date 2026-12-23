@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { z } from 'zod'
-import { Chosen, Entry, Press, Question, setChartData, usePart } from '@office/draw/editor'
+import { Chosen, Entry, Press, Question, setChartData, usePart, useRead } from '@office/draw/editor'
 import { findPlace } from '../model/address.ts'
 import type { DeckView } from './deck-view.ts'
 import { numberPlaceOf } from './link-target.ts'
@@ -50,7 +50,6 @@ function link(view: DeckView, file: string, cells: string, format: string, inRow
 }
 export function FileLinkDialog({ view }: Open): ReactNode {
   const { shapes, slide } = usePart(view.followers, 'state', () => view.look),
-    { deck } = view,
     chart = shapes[0]?.kind === 'chart',
     [query, setQuery] = useState(''),
     [found, setFound] = useState<readonly FileFound[]>(),
@@ -75,7 +74,9 @@ export function FileLinkDialog({ view }: Open): ReactNode {
   const table = only?.kind === 'table' ? only : undefined
   const live = !chart && layout === 'live'
   const whole = table !== undefined && layout === 'whole'
-  const size = table === undefined ? undefined : tableSize(findPlace(deck, slide + '/' + table.id)?.shape?.shown)
+  const size = useRead(view.host, ({ reader }) =>
+    table === undefined ? undefined : tableSize(findPlace(reader, slide + '/' + table.id)?.shape?.shown),
+  )
   const kind = chart ? view.facts.chart?.kind : layout,
     point = kind === 'scatter' || kind === 'bubble'
   const range = cells.includes(':'),

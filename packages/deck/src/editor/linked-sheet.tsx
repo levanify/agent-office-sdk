@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from 'react'
 import { cellsIn } from '@office/draw'
-import { usePart, type SheetFrameInput } from '@office/draw/editor'
+import { usePart, type SheetFrameInput, useRead } from '@office/draw/editor'
 import { columnLetters, findPlace } from '../model/address.ts'
 import type { DeckReader } from '../model/deck.ts'
 import { columnIds, rowIds, tableIn } from '../model/table-ids.ts'
@@ -45,11 +45,10 @@ export function LinkedSheet({
   readonly Sheet: ComponentType<SheetFrameInput>
 }): ReactNode {
   const { shapes, canEdit, writing, slide } = usePart(view.followers, 'state', () => view.look),
-    [shape] = shapes
+    [shape] = shapes,
+    at = slide + '/' + (shape?.id ?? '')
+  const source = useRead(view.host, ({ reader }) => mappedRange(reader, at))
   if (writing || shapes.length !== 1 || shape?.kind !== 'table') return null
-  const { deck } = view,
-    at = slide + '/' + shape.id
-  const source = mappedRange(deck, at)
   if (source === undefined) return null
   const { artifact, range } = source
   const refresh = (revision: number): boolean => {

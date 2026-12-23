@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Chosen, Entry, Part, Press, usePart } from '@office/draw/editor'
+import { Chosen, Entry, Part, Press, usePart, useRead } from '@office/draw/editor'
 import { MorphMatch } from '../model/pair-shapes.ts'
 import { compatiblePair, morphable, morphPairs } from '../model/morph.ts'
 import { shapesOn, type ShapeView } from '../model/shapes.ts'
@@ -23,8 +23,12 @@ export function MorphPanel({ view }: Open): ReactNode {
   const [source, chooseSource] = useState(''),
     [target, chooseTarget] = useState(''),
     [name, rename] = useState('')
-  const { deck, entry: slide } = view,
-    previous = deck.slides[look.number - 2]
+  const { entry: slide } = view,
+    previous = view.deck.slides[look.number - 2]
+  const { before, current } = useRead(view.host, ({ reader }) => ({
+    before: previous === undefined ? undefined : reader.tree(previous.path),
+    current: slide === undefined ? undefined : reader.tree(slide.path),
+  }))
   if (
     !look.canEdit ||
     !view.can('setSlide') ||
@@ -33,8 +37,6 @@ export function MorphPanel({ view }: Open): ReactNode {
     look.chosenSlides !== 1
   )
     return null
-  const before = deck.tree(previous.path),
-    current = deck.tree(slide.path)
   const origins = shapesOn(before).filter(morphable)
   const from = origins.find((s) => s.id === source) ?? origins[0]
   if (from === undefined)

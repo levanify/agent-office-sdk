@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Amount, Chosen, Part, Press, usePart } from '@office/draw/editor'
+import { Amount, Chosen, Part, Press, usePart, useRead } from '@office/draw/editor'
 import { child } from '@office/ooxml'
 import { settingsOf } from '../layout/draw-table.ts'
 import { findPlace } from '../model/address.ts'
@@ -17,14 +17,14 @@ export function TableStylePanel({ view }: Open): ReactNode {
   const [side, setSide] = useState<SideName>('bottom')
   const [width, setWidth] = useState(1)
   const [colour, setColour] = useState('#1b2937')
-  const [active] = look.shapes
-  if (!active || !box) return null
-  const { deck } = view,
-    at = look.slide + '/' + active.id
-  const table = tableIn(findPlace(deck, at)?.shape?.shown)
-  if (!table) return null
-  const rows = rowsOf(table),
-    range = addressOfCells(box)
+  const [active] = look.shapes,
+    at = look.slide + '/' + (active?.id ?? '')
+  const rows = useRead(view.host, ({ reader }) => {
+    const table = tableIn(findPlace(reader, at)?.shape?.shown)
+    return table === undefined ? undefined : rowsOf(table)
+  })
+  if (!active || !box || !rows) return null
+  const range = addressOfCells(box)
   const off = !look.canEdit || !view.can('setTableCells')
   const parts = rows.slice(box.fromRow, box.toRow + 1).flatMap((row) =>
     cellsOf(row)

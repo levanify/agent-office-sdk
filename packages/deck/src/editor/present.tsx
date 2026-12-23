@@ -5,7 +5,7 @@ import { BuildPlayer } from './build-player.tsx'
 import { timingOf } from '../model/transition.ts'
 import type { NavigationAction } from '../model/navigation.ts'
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
-import { Lifetime, slideTransition, fullScreen, takeKeys, usePart } from '@office/draw/editor'
+import { Lifetime, slideTransition, fullScreen, takeKeys, usePart, useRead } from '@office/draw/editor'
 import { PlaybackLinks } from './playback-links.tsx'
 import type { DeckView } from './deck-view.ts'
 import { nextShown, presentedOn } from './presenting.ts'
@@ -31,16 +31,17 @@ function Show({ view, slide }: { readonly view: DeckView; readonly slide: string
       ),
     ),
     number = usePart(view.followers, 'state', () => view.deck.slides.findIndex((s) => s.id === slide) + 1)
-  const { deck } = view,
-    currentSlide = deck.slides[number - 1]
-  const tree = currentSlide === undefined ? undefined : deck.tree(currentSlide.path)
+  const currentSlide = view.deck.slides[number - 1]
+  const tree = useRead(view.host, ({ reader }) =>
+    currentSlide === undefined ? undefined : reader.tree(currentSlide.path),
+  )
   const timeline = timelineOn(tree)
   const builds = timeline?.steps ?? [],
     paths = timeline?.paths ?? []
   const { transition, transitionSpeed, advanceMs } = timingOf(tree)
   const duration = transitionSpeed === 'slow' ? 1000 : transitionSpeed === 'med' ? 650 : 350
   const arrival =
-    transition === 'morph' && previous !== undefined && deck.slides[number - 2]?.id === previous
+    transition === 'morph' && previous !== undefined && view.deck.slides[number - 2]?.id === previous
       ? morphArrival(view, previous, duration)
       : undefined
   const leave = (): void => {
