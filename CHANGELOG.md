@@ -4,7 +4,7 @@
 
 ## 0.1.0-beta.1 (24 December 2026)
 
-The first beta. It is for Sheets, Documents and Decks. Boards, Contact tables and PDF editing are previews. The [release notes](docs/release-notes.md) have the limits.
+The first beta. It is for Sheets, Documents and Decks. Boards, Contact tables, PDF editing and the Office add-ins are previews. The [release notes](docs/release-notes.md) have the limits.
 
 ### Security
 
@@ -20,6 +20,11 @@ The first beta. It is for Sheets, Documents and Decks. Boards, Contact tables an
 
 ### Added
 
+- Sheets: a form that runs a report with 1 to 64 inputs and shows the results first, tick boxes in their cells, filters by a typed date, and formulas shown in place of results.
+- Documents: a comparison of two separate documents, with the differences as tracked changes in a new document.
+- Decks: saving a deck as an MP4 film in the browser.
+- Office files with a password: a person can upload them and download locked copies. An agent never handles the password.
+- 43 more edits are announced to agents and apps: 13 for spreadsheets, 11 for documents and 19 for decks. The descriptions now list them.
 - Expanded editing, inspection, SDK, HTTP and MCP coverage across the six workstreams. The [verification ledger](docs/coverage/verification.md) records which parts still need evidence.
 - Regression checks for imported slide drawing IDs, test discovery, retained first failures and verification of prior specifications.
 
@@ -29,6 +34,8 @@ The first beta. It is for Sheets, Documents and Decks. Boards, Contact tables an
 
 ### Changed
 
+- Hidden rows, columns and sheets stay hidden in ODS copies.
+- A workbook that is too large to change can still be downloaded as it was uploaded. A file that uses up the memory of a file worker is tried once more at most and then refused.
 - Development, CI, builds and runtime require Bun 1.5.0. Use `bun install --frozen-lockfile` and `bun run check` with full Git history. Use the [operator guide](docs/guide/run-it.md) for the new container and worker layout.
 - The full check bounds compiler and test concurrency, checks changed source formatting, and preserves type-aware lint, original test identities and independent compiler comparisons.
 - Database migration 044 records revocations in the active transaction. Back up the database and files together before changing versions.
