@@ -46,7 +46,7 @@ export function declared(tree: Element, extra: readonly (readonly [string, strin
   return { ...inside(tree), attributes: { ...Object.fromEntries(always.map(([prefix, uri]) => [`xmlns:${prefix}`, uri])), ...named(prefixesUsed(tree, isExtension)), ...tree.attributes } }
 }
 export function carryingNames(tree: Element): Element {
-  const known = new Map(Object.entries(tree.attributes).flatMap(([n, uri]) => (n.startsWith('xmlns:') && !always.some(([prefix]) => n === `xmlns:${prefix}`) ? [[n.slice(6), uri] as const] : [])))
+  const root = `xmlns:${prefixOf(tree.name) ?? ''}`, known = new Map(Object.entries(tree.attributes).flatMap(([n, uri]) => (n.startsWith('xmlns:') && n !== root && !always.some(([prefix]) => n === `xmlns:${prefix}`) ? [[n.slice(6), uri] as const] : [])))
   if (known.size === 0) return tree
   const foreign = (e: Element): boolean => isExtension(e) || e.name === 'mc:Choice' || known.has(prefixOf(e.name) ?? '') || Object.keys(e.attributes).some((n) => known.has(prefixOf(n) ?? ''))
   const inside = (e: Element): Element => {

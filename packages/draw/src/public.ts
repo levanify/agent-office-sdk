@@ -188,6 +188,7 @@ export {
   chartGraphicNames,
   chartPartKind,
   insteadOfChart,
+  withoutWorkbookPointer,
   withWorkbookPointer,
   workbookPointerOf,
 } from './charts/chart-graphic.ts'
