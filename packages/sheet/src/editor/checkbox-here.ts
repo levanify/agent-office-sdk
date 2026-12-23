@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from 'react'
 import type { Frame } from '@office/draw'
 import { shownValue } from '../model/cell.ts'
 import { checkboxState, type CheckboxState, type CheckboxValue } from '../model/checkbox-state.ts'
@@ -7,6 +8,7 @@ import { frameInPane, type Pane, type Panes } from './panes.ts'
 import { setCells } from './raw-edits.ts'
 import type { SheetView } from './sheet-view.ts'
 import type { Spot } from './states/choosing.ts'
+import { fieldOf, questionShown } from './states/sheet-editor.ts'
 
 export interface CheckboxHere {
   readonly state: Exclude<CheckboxState, 'invalid'>
@@ -33,6 +35,20 @@ export function turnCheckbox(view: SheetView, spot: Spot): boolean {
   const { next } = here,
     at = view.addressOf({ from: spot, to: spot, whole: 'cells' })
   view.edit([setCells(at, [[typeof next === 'string' ? { kind: 'text', text: next } : next]])], 'Toggle checkbox')
+  return true
+}
+export function spaceTurnsCheckbox(view: SheetView, event: KeyboardEvent<HTMLTextAreaElement>): boolean {
+  const { state } = view,
+    plain = event.key === ' ' && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey,
+    busy =
+      event.nativeEvent.isComposing ||
+      questionShown(state) !== undefined ||
+      fieldOf(state) !== undefined ||
+      state.doing.kind === 'dragging' ||
+      view.drawing !== undefined
+  if (!plain || busy || !turnCheckbox(view, state.choice.active)) return false
+  event.preventDefault()
+  event.stopPropagation()
   return true
 }
 const size = 13
