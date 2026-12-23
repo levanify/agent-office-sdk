@@ -15,7 +15,7 @@ export const setPosition = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'setPosition',
   refuses: ['deleted', 'changed_since', 'not_allowed', 'unsupported'],
-  says: 'Sets the size, the turn, the place and the description of pictures, charts and shapes. They keep their proportions when only one size is given',
+  says: 'Sets the size, turn, place and description of pictures, charts and shapes. With only one size, they keep their proportions',
   input: z.strictObject({
     shapes: z.array(At).min(1).max(100).describe('Such as "picture 1"'),
     width: size.describe('Points'),

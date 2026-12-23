@@ -23,6 +23,7 @@ export const relationTypes = {
   hyperlink: `${office}/hyperlink`,
   comments: `${office}/comments`,
   customXml: `${office}/customXml`,
+  core: 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties',
   fontTable: `${office}/fontTable`,
   document: `${office}/officeDocument`,
   chart: `${office}/chart`,
@@ -61,3 +62,13 @@ export const declared = (...prefixes: readonly (keyof typeof namespaces)[]): Rea
   Object.fromEntries(prefixes.map((p) => [`xmlns:${p}`, namespaces[p]]))
 export const treeIn = (part: Part | undefined): Element | undefined =>
   part?.content.kind === 'tree' ? part.content.tree : undefined
+export class RelationIndex {
+  readonly #known = new WeakMap<Part['relations'], ReadonlyMap<string, Relation>>()
+  find(part: Part | undefined, id: string | undefined): Relation | undefined {
+    if (part === undefined || id === undefined) return undefined
+    const { relations } = part,
+      known = this.#known.get(relations) ?? new Map(relations.toReversed().map((r) => [r.id, r] as const))
+    this.#known.set(relations, known)
+    return known.get(id)
+  }
+}
