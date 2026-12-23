@@ -60,7 +60,12 @@ export interface SheetChange {
   readonly links: SheetLinks
 }
 type Old = Element | undefined
-export const sameMeaning = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b)
+const inOrder = (_: string, value: unknown): unknown =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)))
+    : value
+export const sameMeaning = (a: unknown, b: unknown): boolean =>
+  JSON.stringify(a) === JSON.stringify(b) || JSON.stringify(a, inOrder) === JSON.stringify(b, inOrder)
 
 export function writeSheet({ now, before, sliced, cells, looks, links }: SheetChange): string | undefined {
   const order = orderOf('s:CT_Worksheet')
