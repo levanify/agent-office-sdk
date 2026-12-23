@@ -23,8 +23,7 @@ import { closedLibrary } from './library-part.ts'
 import { withNamespaces } from './namespaces.ts'
 import { withOwnNumbers } from './own-numbers.ts'
 import { writeOwnPart } from './own-part.ts'
-import type { CountersAt } from '../model/page-fields.ts'
-import { pageNumbers, pagesToFill, type PageOf } from './page-numbers.ts'
+import { numbersIn, type Counted, type PageOf } from './page-numbers.ts'
 import { pruned, reached } from './pruned-parts.ts'
 import { hasUnknownPages, withoutEarlyRefresh } from './refresh-marks.ts'
 import { withWholeNumbers } from './whole-numbers.ts'
@@ -33,11 +32,8 @@ import { WrittenParts } from './written-parts.ts'
 import { commentKinds, withoutComments, writeComments } from './write-comments.ts'
 
 export type { PageOf }
-export interface WriteChoice {
+export interface WriteChoice extends Counted {
   readonly copy: 'full' | 'clean'
-  readonly pageOf?: PageOf
-  readonly countersAt?: CountersAt
-  readonly pageCount?: () => number
   readonly cut?: PictureCutter
   readonly title?: string
 }
@@ -62,7 +58,7 @@ const extensionOf = (path: string): string => path.slice(path.lastIndexOf('.') +
 
 export function writeDocument(
   doc: DocReader,
-  { copy, pageOf, countersAt, pageCount, cut, title }: WriteChoice = { copy: 'full' },
+  { copy, cut, title, ...counted }: WriteChoice = { copy: 'full' },
 ): WrittenDocument {
   const written = new WrittenParts(
     new Map(
@@ -104,7 +100,7 @@ export function writeDocument(
     if (doc.title !== doc.savedTitle) titled(written, doc.title)
   }
   const parts = written.all,
-    numbers = pageOf === undefined ? pagesToFill(doc) : pageNumbers(doc, pageOf, countersAt, pageCount)
+    numbers = numbersIn(doc, counted)
   const trees = new Map(
     [...parts].flatMap(([path]) => {
       const tree = doc.tree(path)

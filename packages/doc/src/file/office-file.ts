@@ -8,6 +8,7 @@ import { readOdt } from './read-odt.ts'
 import { shownDoc } from './shown-doc.ts'
 import { saveSnapshot } from './snapshot.ts'
 import type { CountersAt } from '../model/page-fields.ts'
+import { pagesNote } from './refresh-marks.ts'
 import { writeDocument, type PageOf } from './write-document.ts'
 
 export interface Arrived {
@@ -26,8 +27,6 @@ export interface Left {
   readonly notes?: readonly string[]
   readonly notCurrent: readonly NotCurrent[]
 }
-export const pagesNote =
-  'Page numbers show ? until Word updates the fields, because this copy was made without a page layout'
 export const endings = fileFormats.document.endings
 
 function readOldWord(bytes: Uint8Array, title: string): ReadDocument {

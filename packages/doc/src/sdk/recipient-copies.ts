@@ -1,5 +1,5 @@
 import { defineType, OpenArtifact, refuse, type Context, type Refusal } from '@office/core'
-import { pagesNote } from '../file/office-file.ts'
+import { pagesNote } from '../file/refresh-marks.ts'
 import { populate } from '../edits/fields/populate.ts'
 import { putBack } from '../edits/undo/put-back.ts'
 import { emptyDocument } from '../file/empty-document.ts'

@@ -3,6 +3,9 @@ import { fieldSeats, saidBy } from '../model/field-results.ts'
 import { fieldName } from '../model/inline.ts'
 import { isOn } from '../model/tree.ts'
 
+export const pagesNote =
+    'Page numbers show ? until Word updates the fields, because this copy was made without a page layout',
+  pagesInTextNote = 'Page numbers show ? because this copy was made without a page layout'
 class Field {
   readonly start: Element
   readonly inList: boolean
@@ -66,10 +69,7 @@ export function withoutEarlyRefresh(tree: Element): Element {
   }
   return calm.size === 0 ? tree : walk(tree)
 }
+export const refersToUnknownPage = (p: Element): boolean =>
+  fieldSeats(p).some((field) => fieldName(field.code) === 'PAGEREF' && saidBy(field).trim() === '?')
 export const hasUnknownPages = (tree: Element): boolean =>
-  !fieldsIn(tree).some(asks) &&
-  [...everyElement(tree)].some(
-    (p) =>
-      p.name === 'w:p' &&
-      fieldSeats(p).some((field) => fieldName(field.code) === 'PAGEREF' && saidBy(field).trim() === '?'),
-  )
+  !fieldsIn(tree).some(asks) && [...everyElement(tree)].some((p) => p.name === 'w:p' && refersToUnknownPage(p))

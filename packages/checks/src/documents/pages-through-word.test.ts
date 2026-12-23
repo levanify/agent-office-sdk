@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { convertDocument, doc, documents, recipientCopies, writeDocument, type DocReader } from '@office/doc'
 import { loadFonts } from '@office/draw'
-import { everyElement, OfficePackage, textOf, textOfBytes } from '@office/ooxml'
+import { everyElement, OfficePackage, textOf, textOfBytes, unpackFiles } from '@office/ooxml'
 import { isRefusal, type RawEdit, type Refusal, type SessionHost } from '@office/core'
 import { expect, it } from 'vitest'
 import { readRtf, rtfText } from '../engines/rtf-reader.ts'
@@ -84,7 +84,8 @@ it('W06 lays out the pages of recipient copies when it has fonts, and says so wh
 const isUnknown = (text: string): boolean => text.startsWith('Page numbers show ?')
 function convertedText(format: 'odt' | 'rtf' | 'html', bytes: Uint8Array): string {
   if (format === 'rtf') return rtfText(readRtf(bytes))
-  const text = format === 'odt' ? (OfficePackage.open(bytes).text('content.xml') ?? '') : textOfBytes(bytes)
+  const text =
+    format === 'odt' ? textOfBytes(unpackFiles(bytes).get('content.xml') ?? new Uint8Array()) : textOfBytes(bytes)
   return text.replace(/<[^>]*>/g, '')
 }
 it.each(['odt', 'rtf', 'html'] as const)(
