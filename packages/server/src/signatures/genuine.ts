@@ -12,8 +12,9 @@ function isSignedShortly(hash: string, content: Uint8Array, key: KeyObject, sign
   try {
     const signed = publicDecrypt({ key, padding: constants.RSA_PKCS1_PADDING }, signature)
     return signed.equals(Buffer.concat([Buffer.from(name, 'hex'), createHash(hash).update(content).digest()]))
-  } catch {
-    return false
+  } catch (error) {
+    if (error instanceof Error && 'code' in error) return false
+    throw error
   }
 }
 export const isGenuine = (hash: string, content: Uint8Array, key: KeyObject, signature: Uint8Array): boolean =>

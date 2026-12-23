@@ -116,9 +116,13 @@ describe('the digital signature of an uploaded document', () => {
   it.each<readonly [string, Signing, string]>([
     ['a key of somebody else', { withKeyOfAnother: true }, `${signedBy}It is damaged or was made with another key`],
     ['an unknown method', { method: 'https://example.test/none' }, 'Digital signature. It could not be checked'],
-    ['a hash that is named without its empty setting', { namesHashShortly: true }, matches],
     [
-      'a hash that is named so by somebody else',
+      'a hash named without parameters, which RFC 8017 A.2.4 and B.1 let a signer leave out',
+      { namesHashShortly: true },
+      matches,
+    ],
+    [
+      'such a hash made with the key of somebody else',
       { namesHashShortly: true, withKeyOfAnother: true },
       `${signedBy}It is damaged or was made with another key`,
     ],
