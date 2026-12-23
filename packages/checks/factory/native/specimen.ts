@@ -1,4 +1,4 @@
-import { isRefusal, type Refusal, type SessionHost } from '@office/core'
+import { isRefusal, PersonId, type Refusal, type SessionHost } from '@office/core'
 import { shelfContext } from '@office/draw'
 import { decks, type DeckEdit } from '@office/deck'
 import { documents, type DocumentEdit } from '@office/doc'
@@ -32,9 +32,16 @@ export function good<T>(value: T | Refusal): T {
   if (isRefusal(value)) throw new Unmade(value)
   return value
 }
+const picture = new Uint8Array(
+  Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAIAAAA8r+mnAAAAFUlEQVR4nGNQ8I/HihgGu4RC/H9sCAD6W0HxCqz0nwAAAABJRU5ErkJggg==',
+    'base64',
+  ),
+)
 export function host(): SessionHost {
-  const context = shelfContext()
-  return { context: () => context }
+  const context = { ...shelfContext(), upload: (id: string) => (id === 'u_picture' ? picture : undefined) },
+    owner = { person: PersonId.parse('u_1'), role: 'owner', via: 'person', member: () => true } as const
+  return { context: () => context, guard: { principal: owner } }
 }
 
 export function workbook(...steps: readonly (readonly WorkbookEdit[])[]): Uint8Array {
