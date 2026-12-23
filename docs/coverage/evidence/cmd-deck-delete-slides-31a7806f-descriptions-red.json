@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-DELETE-SLIDES",
+  "kind": "red",
+  "build": "31a7806f7b6f13f6c15c41ccfa92a6c2c0017dd3",
+  "run": "bun run test --workers=1 packages/checks/src/engines/short-descriptions.test.ts",
+  "fixture": "The registered edits of e01395327, the last build before their descriptions were shortened. The comparison was written after the product change and run on that older build.",
+  "expected": "Received: 41",
+  "actual": "AssertionError: expect(received).toBeLessThanOrEqual(expected)\n\nExpected: <= 40\nReceived: 41\n\n      at <anonymous> (packages/checks/src/engines/short-descriptions.test.ts:20:46)",
+  "file": "packages/checks/src/engines/short-descriptions.test.ts",
+  "title": "T20 describes the deck edit deleteSlides to agents in at most 40 characters [cap:CMD-DECK-DELETE-SLIDES]"
+}

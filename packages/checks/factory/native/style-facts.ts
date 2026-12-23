@@ -39,6 +39,8 @@ export function cellColour(element: PlainElement | undefined): string | undefine
   const own = rgb !== undefined ? '#' + rgb.slice(-6).toUpperCase() : theme !== undefined ? 'theme ' + theme : undefined
   return own === undefined || tint === undefined || tint === 0 ? own : own + ' tint ' + Math.round(tint * 1000) / 1000
 }
+const plainHyphens = (format: string): string => format.replace(/"[^"]*"|\\./g, (part) => (part === '\\-' ? '-' : part))
+
 export class Styles {
   readonly #sheet: PlainElement | undefined
   readonly #formats: ReadonlyMap<number, string>
@@ -47,7 +49,7 @@ export class Styles {
     this.#formats = new Map([
       ...builtIn,
       ...children(child(sheet, 'numFmts'), 'numFmt').map(
-        (one) => [Number(attribute(one, 'numFmtId')), attribute(one, 'formatCode') ?? ''] as const,
+        (one) => [Number(attribute(one, 'numFmtId')), plainHyphens(attribute(one, 'formatCode') ?? '')] as const,
       ),
     ])
   }

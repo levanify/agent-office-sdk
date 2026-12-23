@@ -31,6 +31,11 @@ const layouts = [
   { value: 'down', says: 'Top to bottom' },
   { value: 'right', says: 'Left to right' },
 ] as const
+function freeNumber(nodes: readonly Node[]): number {
+  let free = 1
+  while (nodes.some((n) => n.id === free)) free++
+  return free
+}
 export function HierarchyPanel({
   view,
   picture,
@@ -50,8 +55,7 @@ export function HierarchyPanel({
   const send = (change: Parameters<typeof changeDiagram>[1], says: string) =>
     view.edit([changeDiagram(picture, change)], says)
   const insert = (owner: number | null) => {
-    let next = 1
-    while (nodes.some((n) => n.id === next)) next++
+    const next = freeNumber(nodes)
     if (send({ action: 'add', item: { id: next, parent: owner, text: 'Item ' + String(next) } }, 'Add node'))
       select(String(next))
   }

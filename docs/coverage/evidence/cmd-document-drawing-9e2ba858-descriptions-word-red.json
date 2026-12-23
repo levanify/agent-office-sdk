@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-DRAWING",
+  "kind": "red",
+  "build": "9e2ba8589efb512e6c8f1eed2dec27694921664c",
+  "run": "bun run test --workers=1 packages/checks/src/engines/reworded-word-edits.test.ts",
+  "fixture": "The registered edits of 4998ebccd, which has today's command contracts and the older descriptions in the product. The comparison was written after the product change and run on that older build.",
+  "expected": "Received: 190",
+  "actual": "AssertionError: expect(received).toBeLessThanOrEqual(expected)\n\nExpected: <= 120\nReceived: 190\n\n      at <anonymous> (packages/checks/src/engines/reworded-word-edits.test.ts:17:44)",
+  "file": "packages/checks/src/engines/reworded-word-edits.test.ts",
+  "title": "T20 describes the document edit drawing to agents in at most 120 characters [cap:CMD-DOCUMENT-DRAWING]"
+}

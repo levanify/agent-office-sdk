@@ -26,7 +26,7 @@ export type SlideOutput = z.output<typeof slideOutput>
 
 export const download = reads({
   role: 'viewer',
-  does: 'Get a link to the Office file, a PDF, a picture, a CSV, a TSV, an ODS workbook or an Excel XLS or XLSB copy',
+  does: 'Get a link to the Office file, a PDF, a picture, a CSV, a TSV, an ODS, XLS or XLSB copy of a spreadsheet, or a DOC, ODT, RTF or HTML copy of a document',
   order: 'as it stands in the file',
   roles: { olderVersion: 'editor', original: 'editor', draft: 'editor', speakerNotes: 'editor', pdfJob: 'editor' },
   input: taking({
@@ -41,11 +41,31 @@ export const download = reads({
       .optional()
       .describe('Deck only. PDF or a ZIP of up to 32 PNG or JPEG files. Use place instead for a single image.'),
     format: z
-      .enum(['office', 'pdf', 'png', 'jpeg', 'csv', 'tsv', 'ods', 'xls', 'xlsb', 'original', 'records'])
+      .enum([
+        'office',
+        'pdf',
+        'png',
+        'jpeg',
+        'csv',
+        'tsv',
+        'ods',
+        'xls',
+        'xlsb',
+        'doc',
+        'odt',
+        'rtf',
+        'html',
+        'original',
+        'records',
+      ])
       .describe(
-        'Use ODS for a whole spreadsheet. Use XLS or XLSB for a whole spreadsheet or put a worksheet name in place. Check conversion notes for unsupported features.',
+        'Use ODS for a whole spreadsheet. Use XLS or XLSB for a whole spreadsheet or put a worksheet name in place. Use DOC, ODT, RTF or HTML for a whole document. Check conversion notes for unsupported features.',
       ),
-    place: z.string().max(2_000).optional(),
+    place: z
+      .string()
+      .max(2_000)
+      .optional()
+      .describe('One part of the file. A document PDF also takes pages in the order wanted, such as "pages 2-4, 6".'),
     width: z
       .int()
       .min(64)

@@ -1,0 +1,11 @@
+{
+  "id": "DO-57",
+  "kind": "red",
+  "build": "44e5cc403f38ed0d21df0580cd05a850b6fc1c5e",
+  "run": "bun test --isolate --parallel=1 --timeout=180000 --reporter=junit --reporter-outfile=.local/v1doc/do57-caret-red.xml ./packages/checks/src/server/document-carets.test.ts",
+  "fixture": "packages/checks/src/server/document-carets.test.ts",
+  "expected": "at_13",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"k_pZV4ppYsVv4hjRQAmKNJdU/at_13\"\nReceived: \"k_pZV4ppYsVv4hjRQAmKNJdU/at_6\"\n\n      at packages/checks/src/server/document-carets.test.ts:39:21",
+  "file": "packages/checks/src/server/document-carets.test.ts",
+  "title": "E05 E01 keeps the caret of another editor beside its word through insertions, a split and a deletion [cap:DO-57]"
+}

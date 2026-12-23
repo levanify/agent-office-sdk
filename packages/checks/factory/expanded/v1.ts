@@ -9,6 +9,64 @@ const baseline = z.strictObject({
   active: z.record(id, z.array(id).nonempty().readonly()),
   deferred: z.array(id).length(196).readonly(),
 })
+const named = z.array(id).nonempty().readonly()
+const decision = z.strictObject({
+  decided: z.iso.date(),
+  products: named,
+  preview: z.strictObject({ why: id, starts: named, families: named }),
+  leftOut: z.array(z.strictObject({ why: id, ids: named })).readonly(),
+})
+type Decision = Omit<z.infer<typeof decision>, 'decided'>
+type Place = 'version 1' | 'preview' | 'left out'
+export const firstReleaseAt = async (repository: string): Promise<Decision> =>
+  decision.parse(JSON.parse(await original(repository, 'first-release.json')))
+interface Placed {
+  readonly id: string
+  readonly family: string
+}
+const previews = ({ preview }: Decision, one: Placed): boolean =>
+  preview.families.includes(one.family) || preview.starts.some((start) => one.id.startsWith(start))
+export function placeOf(release: Decision, one: Placed): Place {
+  if (release.leftOut.some(({ ids }) => ids.includes(one.id))) return 'left out'
+  return previews(release, one) ? 'preview' : 'version 1'
+}
+interface Proven extends Placed {
+  readonly parents: readonly string[]
+  readonly missing: readonly string[]
+}
+function openIn(rows: readonly Proven[]): readonly string[] {
+  const inside = new Map(rows.map((row) => [row.id, row])),
+    open = new Set(rows.filter(({ missing }) => missing.length > 0).map(({ id }) => id))
+  for (const id of open) for (const parent of inside.get(id)?.parents ?? []) if (inside.has(parent)) open.add(parent)
+  return rows.filter(({ id }) => open.has(id)).map(({ id }) => id)
+}
+export function releaseReport(release: Decision, rows: readonly Proven[]) {
+  const errors: string[] = []
+  const known = new Map(rows.map((row) => [row.id, row])),
+    seen = new Set<string>()
+  for (const id of release.leftOut.flatMap(({ ids }) => ids)) {
+    const row = known.get(id)
+    if (row === undefined) errors.push(id + ' is left out of version 1 but is not registered')
+    else if (previews(release, row)) errors.push(id + ' is both preview and left out')
+    if (seen.has(id)) errors.push(id + ' is left out twice')
+    seen.add(id)
+  }
+  for (const start of release.preview.starts)
+    if (!rows.some(({ id }) => id.startsWith(start))) errors.push(start + ' names no registered row')
+  const at = (place: Place) => rows.filter((row) => placeOf(release, row) === place)
+  const version = at('version 1'),
+    preview = at('preview')
+  for (const start of release.products)
+    if (!version.some(({ id }) => id.startsWith(start))) errors.push(start + ' has nothing in version 1')
+  return {
+    errors,
+    version: version.map(({ id }) => id),
+    blocked: openIn(version),
+    preview: preview.map(({ id }) => id),
+    previewOpen: openIn(preview),
+    leftOut: release.leftOut.flatMap(({ why, ids }) => ids.map((id) => ({ id, why }))),
+  }
+}
 export async function v1At(repository: string) {
   const prior = baseline.parse(JSON.parse(await original(repository, 'v1-baseline.json')))
   const active: Record<string, readonly string[]> = { ...prior.active }
