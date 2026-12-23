@@ -1,7 +1,7 @@
 import type { Lifetime, Stop } from '@office/draw/editor'
 import { columnLetters } from '../model/address.ts'
 import { pictureIn, shownValue } from '../model/cell.ts'
-import { wordsOfCell } from './cell-words.ts'
+import { wordsSeen } from './cell-words.ts'
 import { reasonsAt } from './explaining.ts'
 import type { SheetView } from './sheet-view.ts'
 import { boxOfPick, currentPick, isInside } from './states/choosing.ts'
@@ -34,12 +34,14 @@ export function shownText(view: SheetView, row: number, column: number): string 
           metrics.looks.look(metrics.looks.styleOf(row, column, cell)).style.numberFormat,
         ).text
 }
+const readText = (view: SheetView, row: number, column: number): string =>
+  view.measured().metrics.formulas.textAt(view.ground.cellAt(row, column), row, column) ?? shownText(view, row, column)
 function saysChoice(view: SheetView): string {
   if (fieldOf(view.state) !== undefined) return ''
   const { active } = view.state.choice,
     box = boxOfPick(currentPick(view.state.choice)),
     text = shownText(view, active.row, active.column),
-    formula = wordsOfCell(view.book, view.sheet, active),
+    formula = wordsSeen(view.book, view.sheet, active) ?? '',
     size = `${box.toRow - box.fromRow + 1} rows and ${box.toColumn - box.fromColumn + 1} columns chosen. `
   return `${box.fromRow === box.toRow && box.fromColumn === box.toColumn ? '' : size}${columnLetters(active.column)}${active.row} ${text === '' ? 'empty' : text}${formula.startsWith('=') ? `, formula ${formula}` : ''}${reasonsAt(
     view,
@@ -96,7 +98,7 @@ export class ReadAloud {
           row,
           cells: across.map((column) => ({
             column,
-            text: shownText(view, row, column),
+            text: readText(view, row, column),
             chosen: boxes.some((box) => isInside(box, { row, column })),
           })),
         })),
