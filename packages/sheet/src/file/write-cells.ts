@@ -159,7 +159,12 @@ function placedRows(
         cells: PlacedCell[] = []
       if (here !== undefined && was !== undefined && position === key && sheet.columns.untouched)
         if (was === sheet.cellsIn(key) && sameSize(size, before.sheet.rowSizes.get(key)) && hasNumber(old, here)) {
-          const ends = lentEnds(was, here, old, (column, cell) => writing.leaving(sheet.id, position, column, cell) === cell)
+          const ends = lentEnds(
+            was,
+            here,
+            old,
+            (column, cell) => writing.leaving(sheet.id, position, column, cell) === cell,
+          )
           if (ends !== undefined)
             return [{ position, key, old: here, size, cells: ends, same: true, formulasMoved: false }]
         }
@@ -193,9 +198,7 @@ function placedRows(
         cells.length === here.last - here.first &&
         cells.every((c, n) => c.index === here.first + n && c.at === old.column(c.index))
       const isCopied = whole && hasNumber(old, here)
-      return [
-        { position, key, old: here, size, cells: isCopied ? endsOf(cells) : cells, same: whole, formulasMoved },
-      ]
+      return [{ position, key, old: here, size, cells: isCopied ? endsOf(cells) : cells, same: whole, formulasMoved }]
     })
   const dropped = [...old.rows.keys()].some(
     (n) =>

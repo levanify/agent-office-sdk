@@ -3,7 +3,18 @@ import { z } from 'zod'
 import { isRefusal, type Refusal } from '@office/core'
 import type { Office, Reply } from '@office/server'
 import { changing, goesLive, puts } from './live-person.ts'
-import { agentOf, company, idIn, listIn, makePlace, openOffice, toldOf, type Caller, type Company, type Place } from './test-office.ts'
+import {
+  agentOf,
+  company,
+  idIn,
+  listIn,
+  makePlace,
+  openOffice,
+  toldOf,
+  type Caller,
+  type Company,
+  type Place,
+} from './test-office.ts'
 
 const rounds = 12
 let place: Place, office: Office, acme: Company, other: Company, faults: string[]

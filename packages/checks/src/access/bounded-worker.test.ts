@@ -2,8 +2,20 @@ import { expect, it } from 'vitest'
 import { WorkerPool } from '@office/server'
 import { workerEntry } from './bounded-worker.ts'
 
-const poolFor = (atStartup: boolean, megabytes = 64): WorkerPool => new WorkerPool({ entry: workerEntry(), gives: { atStartup }, report: (error) => { throw error }, workers: 1, megabytes, secondsToStart: 5, seconds: 5 })
-const ask = (pool: WorkerPool, name: string, tenant: string) => pool.run('countPages', { name, bytes: Uint8Array.of(42) }, [tenant])
+const poolFor = (atStartup: boolean, megabytes = 64): WorkerPool =>
+  new WorkerPool({
+    entry: workerEntry(),
+    gives: { atStartup },
+    report: (error) => {
+      throw error
+    },
+    workers: 1,
+    megabytes,
+    secondsToStart: 5,
+    seconds: 5,
+  })
+const ask = (pool: WorkerPool, name: string, tenant: string) =>
+  pool.run('countPages', { name, bytes: Uint8Array.of(42) }, [tenant])
 
 it('V11 reuses an isolated process without passing the server environment to the file worker [cap:WORK-H1]', async () => {
   const pool = poolFor(false)

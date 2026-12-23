@@ -12,5 +12,4 @@ export const forTheAddIn =
 export const notChecked =
   'We could not check whether the results in this file are current, because it is too large or this server is too busy'
 export const goesOutUnchecked: ReadonlySet<Refusal['refused']> = new Set(['too_large', 'took_too_long', 'again'])
-export const endingOf = (name: string | null): string | undefined =>
-  /\.([a-z]+)$/i.exec(name ?? '')?.[1]?.toLowerCase()
+export const endingOf = (name: string | null): string | undefined => /\.([a-z]+)$/i.exec(name ?? '')?.[1]?.toLowerCase()

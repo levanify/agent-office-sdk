@@ -103,7 +103,9 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       bytes,
       notes: [...(checked === undefined ? [notChecked] : []), ...(signatures?.made ?? [])],
       type: 'application/octet-stream',
-      name: isAsSigned ? `${title}.${checked?.ending ?? endingOf(name) ?? type.endings[0] ?? 'bin'}` : (name ?? `${row.title}.${type.endings[0] ?? 'bin'}`),
+      name: isAsSigned
+        ? `${title}.${checked?.ending ?? endingOf(name) ?? type.endings[0] ?? 'bin'}`
+        : (name ?? `${row.title}.${type.endings[0] ?? 'bin'}`),
       notCurrent: (checked?.notCurrent ?? []).map(({ place: at, state, lastKnown }) => ({
         place: at,
         state,

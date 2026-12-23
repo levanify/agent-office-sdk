@@ -304,7 +304,11 @@ export class Keeper {
       },
       about: async (id, branch = 'main') => {
         const open = at(id, branch)
-        if (open !== undefined && !isRefusal(open) && open.held.revision === (open.draft?.revision ?? open.row.revision))
+        if (
+          open !== undefined &&
+          !isRefusal(open) &&
+          open.held.revision === (open.draft?.revision ?? open.row.revision)
+        )
           return asking.who !== undefined && open.role === undefined ? notThere() : open
         const row = await tx.one(artifact.one, { id }),
           draft = branch === 'main' ? undefined : await tx.one(draftFile.one, { draft: branch, artifact: id })
@@ -376,7 +380,14 @@ export class Keeper {
       held = undefined
     }
     if (held === undefined) {
-      held = await this.#history.version(tx, key, type, draft, draft === undefined ? row.revision : 0, keep.files.arrives)
+      held = await this.#history.version(
+        tx,
+        key,
+        type,
+        draft,
+        draft === undefined ? row.revision : 0,
+        keep.files.arrives,
+      )
       this.#open.keep(held)
     }
     keep.files.uses(held)
