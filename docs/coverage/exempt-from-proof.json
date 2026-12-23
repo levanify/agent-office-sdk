@@ -8,31 +8,12 @@
     "product": "Changed since the baseline without a feature beside it. Only the main suites guard it.",
     "test": "A test that names no feature. It runs in the main suites.",
     "helper": "A helper of tests, not a part of the product.",
-    "moved": "Rewritten in a new place, where a feature names it."
+    "moved": "Rewritten in a new place, where a feature names it.",
+    "worked-before": "Its tests describe what already worked. They were run on eight older builds: seven behaved correctly, and on the first build with decks they could not run. So no honest failing run exists."
   },
   "firstFailure": [
     {
-      "id": "CMD-DOCUMENT-ADD-FOOTNOTE",
-      "reason": "older",
-      "changedTest": true
-    },
-    {
-      "id": "CMD-DOCUMENT-ADD-REFERENCE",
-      "reason": "older",
-      "changedTest": false
-    },
-    {
       "id": "CMD-DOCUMENT-INSERT-CONTENTS",
-      "reason": "older",
-      "changedTest": false
-    },
-    {
-      "id": "CMD-DOCUMENT-SET-FOOTNOTE",
-      "reason": "older",
-      "changedTest": true
-    },
-    {
-      "id": "CMD-DOCUMENT-SET-HYPERLINK",
       "reason": "older",
       "changedTest": false
     },
@@ -43,11 +24,6 @@
     },
     {
       "id": "CMD-SPREADSHEET-CLEAR-CELLS",
-      "reason": "older",
-      "changedTest": true
-    },
-    {
-      "id": "CMD-SPREADSHEET-COPY-CELLS",
       "reason": "older",
       "changedTest": true
     },
@@ -77,27 +53,12 @@
       "changedTest": true
     },
     {
-      "id": "CMD-SPREADSHEET-SET-STYLE",
-      "reason": "older",
-      "changedTest": true
-    },
-    {
       "id": "CMD-SPREADSHEET-PLACE-ON-SHEET",
       "reason": "older",
       "changedTest": true
     },
     {
-      "id": "WORK-R3",
-      "reason": "unfinished-comparison",
-      "changedTest": false
-    },
-    {
       "id": "SH-11",
-      "reason": "surfaces",
-      "changedTest": false
-    },
-    {
-      "id": "SH-12",
       "reason": "surfaces",
       "changedTest": false
     },
@@ -142,8 +103,8 @@
       "changedTest": true
     },
     {
-      "id": "DO-67",
-      "reason": "older",
+      "id": "SL-58",
+      "reason": "worked-before",
       "changedTest": true
     }
   ],
