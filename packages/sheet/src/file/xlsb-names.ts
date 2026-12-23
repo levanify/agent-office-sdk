@@ -1,35 +1,13 @@
 import { UserText } from '@office/core'
-import { loadFormula, storeFormula, type Where } from '../calculator/formula-text.ts'
+import type { Where } from '../calculator/formula-text.ts'
 import { whyBadName } from '../model/defined-name.ts'
 import type { DefinedName, SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { long } from './xls-binary.ts'
-import { xlsFormula } from './xls-expression.ts'
-import { absoluteName, eligibleNames, namedArea } from './xls-names.ts'
+import { eligibleNames, nameDefinition, binaryNameTokens } from './xls-names.ts'
 import { Biff } from './xls-records.ts'
-import { formulaBytes } from './xls-tokens.ts'
 import { binaryRecord, binaryString } from './xlsb-output.ts'
 import { binaryText, invalidBinary } from './xlsb-records.ts'
 
-function scalar(bytes: Uint8Array) {
-  switch (bytes[0]) {
-    case 0x17:
-      return bytes.length >= 3 && bytes.length === 3 + 2 * new Biff(bytes).word(1)
-    case 0x1d:
-      return bytes.length === 2
-    case 0x1e:
-      return bytes.length === 3
-    case 0x1f:
-      return bytes.length === 9
-    case undefined:
-    default:
-      return false
-  }
-}
-function definition(tokens: Uint8Array, sheets: readonly (string | undefined)[], where: Where) {
-  if (!scalar(tokens)) return namedArea(tokens, sheets, where, 12)
-  const formula = xlsFormula(tokens, where, { version: 12, names: [], sheets, shared: false, lost: () => undefined })
-  return formula === undefined ? undefined : storeFormula(formula)
-}
 export function readBinaryNames(entries: readonly Biff[], sheets: readonly (string | undefined)[], where: Where) {
   const seen = new Set<string>(),
     duplicates = new Set<string>()
@@ -55,7 +33,7 @@ export function readBinaryNames(entries: readonly Biff[], sheets: readonly (stri
   const definitions: DefinedName[] = []
   const names = values.map((item) => {
     if (item === undefined || duplicates.has(item.key)) return undefined
-    const means = definition(item.tokens, sheets, where)
+    const means = nameDefinition(item.tokens, sheets, where, 12)
     if (means === undefined) return undefined
     definitions.push({ name: UserText.parse(item.name), means, hidden: false })
     return item.name
@@ -70,14 +48,9 @@ export function writeBinaryNames(
 ) {
   const fields = new Map<string, number>(),
     entries: Uint8Array[] = []
-  const sheet = sheets[0]
   for (const name of eligibleNames(names)) {
     if (fields.size >= 4096) break
-    let tokens = absoluteName(name, sheets, 12)
-    if (tokens === undefined && whole && sheet !== undefined) {
-      const maybe = formulaBytes(loadFormula(name.means), { book, sheet }, sheets, () => undefined, 12)
-      if (maybe !== undefined && scalar(maybe)) tokens = maybe
-    }
+    const tokens = binaryNameTokens(name, sheets, whole, book)
     if (tokens === undefined) continue
     fields.set(name.name.toLowerCase(), entries.length + 1)
     entries.push(
