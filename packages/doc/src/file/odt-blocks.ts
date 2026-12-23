@@ -116,8 +116,7 @@ export class OdtBlocks {
         : heading === undefined || outline === undefined
           ? undefined
           : ([heading, outline] as const)
-    const known = scope.sheet.made.find((s) => s.attributes['w:styleId'] === look.style)
-    const isOutlined = child(child(known, 'w:pPr'), 'w:outlineLvl')?.attributes['w:val'] === String(outline)
+    const isOutlined = outline !== undefined && scope.sheet.outlines.get(look.style ?? '') === String(outline)
     const properties = paragraphProperties(look.paragraph, {
       style: look.style,
       outline: isOutlined ? undefined : outline,

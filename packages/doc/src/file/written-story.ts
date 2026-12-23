@@ -20,6 +20,7 @@ const firstNamed = (e: Element, name: string): Element | undefined => {
 export class StoryReader {
   readonly #doc: DocReader
   readonly #note: (text: string) => void
+  readonly #notes = new Map<string, ReadonlyMap<string, Element>>()
   constructor(doc: DocReader, note: (text: string) => void) {
     this.#doc = doc
     this.#note = note
@@ -182,13 +183,19 @@ export class StoryReader {
     if (own !== undefined || field !== undefined) this.#note('Links that may not be opened were turned into text.')
     return undefined
   }
+  #notesIn(path: string, kind: StoryNote['kind']): ReadonlyMap<string, Element> {
+    const known = this.#notes.get(path)
+    if (known !== undefined) return known
+    const made = new Map(
+      childrenOf(this.#doc.tree(path), `w:${kind}`).map((e) => [e.attributes['w:id'] ?? '', e] as const),
+    )
+    this.#notes.set(path, made)
+    return made
+  }
   #footnote(node: Element): StoryNote | undefined {
     const kind = node.name === 'w:endnoteReference' ? 'endnote' : 'footnote',
       path = this.#doc.related(kind === 'endnote' ? 'endnotes' : 'footnotes'),
-      note =
-        path === undefined
-          ? undefined
-          : childrenOf(this.#doc.tree(path), `w:${kind}`).find((e) => e.attributes['w:id'] === node.attributes['w:id'])
+      note = path === undefined ? undefined : this.#notesIn(path, kind).get(node.attributes['w:id'] ?? '')
     if (path === undefined || note === undefined) return undefined
     const blocks = this.#blocks(elementsOf(note), path, noLayers, new Set(), true),
       [first, ...rest] = blocks

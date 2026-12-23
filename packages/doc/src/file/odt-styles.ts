@@ -1,6 +1,6 @@
 import { at, child, childrenOf, element, elementsOf, withChildren, type Element } from '@office/ooxml'
 import type { StyleSheet } from '../model/style-sheet.ts'
-import { put, setting } from '../model/tree.ts'
+import { put, setting, valueOf } from '../model/tree.ts'
 import { paragraphProperties, runProperties, sizeOf, type OdtLook, type OdtTabs } from './odt-looks.ts'
 import { badOdt } from './odt-package.ts'
 
@@ -54,6 +54,7 @@ export class OdtStyles {
   readonly #ids = new Map<string, string>()
   readonly #sizes = new Map<string, number>()
   readonly made: readonly Element[]
+  readonly outlines: ReadonlyMap<string, string>
   constructor(roots: readonly (Element | undefined)[], sheet: StyleSheet) {
     const common = roots.map((root) => child(root, 'office:styles'))
     this.faces = new Map(
@@ -73,6 +74,12 @@ export class OdtStyles {
     )
     if (this.#common.size > 4000) badOdt('Too many styles')
     this.made = this.#translated(sheet)
+    this.outlines = new Map(
+      this.made.flatMap((e) => {
+        const level = valueOf(child(e, 'w:pPr'), 'w:outlineLvl')
+        return level === undefined ? [] : [[e.attributes['w:styleId'] ?? '', level] as const]
+      }),
+    )
   }
   get defaults(): Element {
     const base = this.#defaults.get('paragraph'),

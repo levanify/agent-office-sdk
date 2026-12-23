@@ -9,19 +9,20 @@ import { badOdt, type OdtParts } from './odt-package.ts'
 
 export class Relations {
   readonly path: string
-  readonly #all: Relation[]
+  readonly #all: Map<string, Relation>
   constructor(path: string, before: readonly Relation[] = []) {
     this.path = path
-    this.#all = [...before]
+    this.#all = new Map(before.map((relation) => [`${relation.type} ${relation.target}`, relation]))
   }
   get all(): readonly Relation[] {
-    return this.#all
+    return [...this.#all.values()]
   }
   relate(type: string, target: string, external: boolean): string {
-    const there = this.#all.find((r) => r.type === type && r.target === target)
+    const key = `${type} ${target}`,
+      there = this.#all.get(key)
     if (there !== undefined) return there.id
-    const id = `r${sharedName(`${this.path} ${type} ${target}`)}`
-    this.#all.push({ id, type, target, external })
+    const id = `r${sharedName(`${this.path} ${key}`)}`
+    this.#all.set(key, { id, type, target, external })
     return id
   }
 }
