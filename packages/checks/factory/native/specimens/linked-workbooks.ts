@@ -97,7 +97,7 @@ export const linkedWorkbooks: readonly Specimen[] = [
       {
         line: 'L04',
         caps: ['SH-47'],
-        did: 'the answers of a linked workbook after a refresh are stored in the file as plain numbers, and Excel calculates from the new number',
+        did: 'the answers of a linked workbook after a refresh are stored in the file as plain numbers, and Excel calculates from the new number. Excel does not refresh the link itself',
         file: { 'Sheet1!A1 value': 42, 'Sheet1!A2 value': 43 },
       },
     ],

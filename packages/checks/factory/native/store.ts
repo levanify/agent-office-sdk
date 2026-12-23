@@ -81,8 +81,7 @@ export class Store {
     return join(this.#folder, 'kept', this.#stem(specimen.program, specimen.name, input) + ending)
   }
   keep(specimen: Specimen, input: string, papers: Papers, said: Outcome): Capture {
-    const
-      wrote = writtenByOffice(papers.saved) && sha(readFileSync(papers.saved)) !== input,
+    const wrote = writtenByOffice(papers.saved) && sha(readFileSync(papers.saved)) !== input,
       result: Outcome =
         said.kind === 'saved' && !wrote ? { kind: 'refused', says: 'It answered without saving a copy' } : said,
       done = result.kind === 'saved',

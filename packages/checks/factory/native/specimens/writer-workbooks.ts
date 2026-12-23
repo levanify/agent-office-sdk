@@ -8,8 +8,8 @@ const harbour: readonly (readonly WorkbookEdit[])[] = [
     { edit: 'addSheet', name: 'Totals' },
     cells('Sheet1!A1', [
       ['Quay', 'Ships', 'Fee', 'Income', 'Since'],
-      ['North', 12, 2.5, '=B2*C2', '2024-02-29'],
-      ['South', 30, 1.25, '=B3*C3', '2026-12-31'],
+      ['North', 12, 2.5, '=B2*C2', { kind: 'date', date: '2024-02-29' }],
+      ['South', 30, 1.25, '=B3*C3', { kind: 'date', date: '2026-12-31' }],
       ['Caf\u00E9 \u6771\u4EAC', 8, -4, '=B4*C4', null],
     ]),
   ],
@@ -24,6 +24,7 @@ const harbour: readonly (readonly WorkbookEdit[])[] = [
     ]),
     { edit: 'setStyle', range: 'Sheet1!A1:E1', font: { bold: true }, fill: yellow },
     { edit: 'setStyle', range: 'Sheet1!D2:D4', numberFormat: '#,##0.00' },
+    { edit: 'setStyle', range: 'Sheet1!E2:E3', numberFormat: 'yyyy-mm-dd' },
     { edit: 'mergeCells', range: 'Totals!A8:B8', how: 'merge' },
   ],
 ]
@@ -31,12 +32,19 @@ const live = {
   'Sheet1!A4 shown': 'Caf\u00E9 \u6771\u4EAC',
   'Sheet1!D2 shown': '30.00',
   'Sheet1!D4 shown': '-32.00',
+  'Sheet1!E2 shown': '2024-02-29',
+  'Sheet1!E3 shown': '2026-12-31',
   'Totals!B1 shown': '50',
   'Totals!B2 shown': '35.5',
   'Totals!B3 shown': 'yes',
   'Totals!B4 shown': '16.67',
   'Totals!B5 shown': 'South',
   'Totals!B6 shown': '#DIV/0!',
+}
+const formulas = {
+  'Sheet1!D2 formula in file': '=B2*C2',
+  'Totals!B1 formula in file': '=SUM(Sheet1!B2:B4)',
+  'Totals!B5 formula in file': '=INDEX(Sheet1!A2:A4,MATCH(30,Sheet1!B2:B4,0))',
 }
 interface Written {
   readonly name: string
@@ -49,12 +57,20 @@ interface Written {
 const written = ({ did, cap, ...rest }: Written): Specimen => ({
   ...rest,
   program: 'Excel',
-  claims: [{ line: 'F01', caps: cap === undefined ? [] : [cap], did, live }],
+  claims: [
+    {
+      line: 'F01',
+      caps: cap === undefined ? [] : [cap],
+      did,
+      live,
+      ...(cap === undefined ? {} : { file: formulas }),
+    },
+  ],
 })
 const limits = {
-  xls: '. Losses and warnings are not compared',
-  xlsb: '. Only our writing is compared, not our reading',
-  ods: '. Only our writing is compared, not our reading, and no named range',
+  xls: '. Losses, warnings and styles are not compared',
+  xlsb: '. Styles are not compared',
+  ods: '. Styles are not compared',
 } as const
 const secret = 'Z\u00FCrich \u6771\u4EAC 7!',
   locked = await lockedWorkbook(keyed('Harbour.xlsx', secret), ...harbour)
