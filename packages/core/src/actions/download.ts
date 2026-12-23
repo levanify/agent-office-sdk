@@ -94,6 +94,12 @@ export const download = reads({
     status: word(['ready', 'waiting_for_approval', 'cancelled']),
     url: z.string().optional(),
     expires: z.string().optional(),
+    protectUrl: z
+      .string()
+      .optional()
+      .describe(
+        'The page where a person can take this copy locked with a password instead. Pass it on, and never ask for the password in a chat',
+      ),
     approvalUrl: z.string().optional(),
     copy: word(['full', 'clean', 'numbers', 'refresh']).optional(),
     revision: z.int().optional(),
@@ -119,6 +125,7 @@ export const download = reads({
       ready: [
         'url',
         'expires',
+        'protectUrl?',
         'copy',
         'revision',
         'notCurrent',

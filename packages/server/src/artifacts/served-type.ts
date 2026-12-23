@@ -187,6 +187,29 @@ export interface Difference {
   readonly textBefore?: string
   readonly textAfter?: string
 }
+export interface FileDifference extends Omit<Difference, 'category'> {
+  readonly category: 'words' | 'formatting' | 'layout'
+  readonly change: 'inserted' | 'removed' | 'moved' | 'changed'
+  readonly left?: string
+  readonly right?: string
+  readonly uncertain?: true
+}
+export interface FilesCompared {
+  readonly differences: readonly FileDifference[]
+  readonly notCompared: readonly string[]
+}
+export interface Comparing {
+  readonly between: (
+    left: Uint8Array,
+    right: Uint8Array,
+    categories: readonly FileDifference['category'][] | undefined,
+  ) => FilesCompared
+  readonly tracked: (
+    left: Uint8Array,
+    right: Uint8Array,
+    context: Pick<Context, 'ids' | 'author' | 'authorName' | 'now'>,
+  ) => { readonly snapshot: Uint8Array; readonly notes: readonly string[] }
+}
 export interface GuardedPart {
   readonly place: string
   readonly what: string
@@ -245,6 +268,7 @@ interface ArtifactProvider<Reader, Writer extends Reader> {
     how: { readonly copy: Copy; readonly cut?: PictureCutter },
   ) => Written | Refusal
   readonly importPages?: ImportPages
+  readonly comparing?: Comparing
   readonly exportSelection?: (reader: Reader, selection: OfficeSelection) => Promise<Written | Refusal>
   readonly formulas?: readonly FormulaListing[]
   readonly name: ArtifactKind

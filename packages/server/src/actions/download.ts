@@ -20,6 +20,7 @@ import { asOfToday, tellHistory, zonedNow } from '../artifacts/save.ts'
 import { artifact } from '../store/artifact.ts'
 import { export_ } from '../store/export.ts'
 import { freshId, freshKey, printOf } from '../store/together/transaction.ts'
+import { addressesOf } from './locked-files.ts'
 import { authorOf } from './edit.ts'
 import { carry, type Call, type Carried } from './handler.ts'
 import { branchOf, nameOfCopy } from './which-draft.ts'
@@ -313,7 +314,7 @@ export const download = (inspections = new Shelf<Inspection>({ entries: 100, wei
         bytes: Uint8Array,
         name: string,
         type: string,
-      ): Promise<{ readonly url: string; readonly expires: string } | undefined> => {
+      ): Promise<{ readonly url: string; readonly expires: string; readonly protectUrl?: string } | undefined> => {
         const id = freshId('e'),
           key = freshKey('ek'),
           path = await work.world.files.put(work.asking.organisation, 'exports', bytes)
@@ -333,7 +334,7 @@ export const download = (inspections = new Shelf<Inspection>({ entries: 100, wei
           sources: made.sources === undefined ? null : JSON.stringify(made.sources),
         })
         if (!ends) return undefined
-        return { url: `${call.desk.origin}/v1/downloads/${id}?key=${key}`, expires: ends.ends_at.toISOString() }
+        return { ...addressesOf(call.desk.origin, { id, key, name }), expires: ends.ends_at.toISOString() }
       }
       const from = Number(input.after ?? 0),
         needsList =
