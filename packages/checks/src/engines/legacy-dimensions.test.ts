@@ -207,7 +207,17 @@ it('F04 keeps measured heights unmarked and names sizes beyond the XLS grid [cap
     book.dispose()
   }
 })
-it('F03 rejects XLS rows and default heights outside the limits of the format [cap:SH-78]', () => {
-  for (const wrong of [row(1, 8200, 64), words(0x225, 4, 1, 8200), words(0x225, 2, 0), words(0x208, 4, 1, 0)])
+it('F03 opens an XLS row that is higher than Excel shows at the highest size and says so [cap:SH-78]', () => {
+  const book = opened(withRecords(row(1, 13065, 64)), 'Tall.xls')
+  try {
+    expect(modernLines(book).rows).toEqual([{ ...line, at: 2, height: 409.5, chosen: true }])
+    expect(book.notes.join(' ')).toMatch(/409\.5 points/)
+    expect(raw(book).rows[1]).toEqual([2, 409.5, 64])
+  } finally {
+    book.dispose()
+  }
+})
+it('F03 rejects XLS row records and default heights outside the limits of the format [cap:SH-78]', () => {
+  for (const wrong of [words(0x225, 4, 1, 8200), words(0x225, 2, 0), words(0x208, 4, 1, 0)])
     expect(workbooks.importOffice(withRecords(wrong), 'Invalid.xls', lineHost())).toHaveProperty('refused', 'invalid')
 })
