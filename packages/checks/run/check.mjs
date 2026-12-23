@@ -14,6 +14,7 @@ const steps = [
   ['lint', 'packages/checks/run/lint.mjs'],
   ['format', 'packages/checks/run/format.mjs'],
   ['known gaps', 'packages/checks/run/capabilities.mjs'],
+  ['inventory', 'packages/checks/factory/inventory.ts'],
   ['tests', 'packages/checks/factory/runtime/tests.ts', '--report=' + report, ...(serial ? ['--workers=1'] : [])],
 ]
 const started = performance.now()

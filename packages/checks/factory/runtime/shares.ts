@@ -1,0 +1,50 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { z } from 'zod'
+import { missingCases, type Inventory } from './inventory.ts'
+import { InvalidRun, successfulRun } from './junit.ts'
+
+export type Seconds = Readonly<Record<string, number>>
+const secondsOfAnUnknownFile = 2,
+  Known = z.record(z.string(), z.number().nonnegative())
+export const knownSeconds = (repository: string): Seconds =>
+  Known.parse(JSON.parse(readFileSync(join(repository, 'packages/checks/factory/runtime/seconds.json'), 'utf8')))
+export function sharesOf(files: readonly string[], seconds: Seconds, count: number): readonly (readonly string[])[] {
+  const shares = Array.from({ length: count }, () => ({ total: 0, files: new Array<string>() })),
+    lasts = (file: string): number => seconds[file] ?? secondsOfAnUnknownFile
+  for (const file of [...files].sort().sort((a, b) => lasts(b) - lasts(a))) {
+    const lightest = shares.reduce((least, share) => (share.total < least.total ? share : least))
+    lightest.total += lasts(file)
+    lightest.files.push(file)
+  }
+  return shares.map((share) => share.files.sort())
+}
+export function shareOf(files: readonly string[], seconds: Seconds, asked: string): readonly string[] {
+  const [, part = '', parts = ''] = /^([1-9]\d?)\/([1-9]\d?)$/.exec(asked) ?? []
+  if (part === '' || Number(part) > Number(parts)) throw new InvalidRun(`Choose a share like 3/12, not ${asked}`)
+  const share = sharesOf(files, seconds, Number(parts))[Number(part) - 1] ?? []
+  if (share.length === 0) throw new InvalidRun(`There are fewer files than shares in ${asked}`)
+  return share
+}
+export function putTogether(
+  reports: readonly string[],
+  files: readonly string[],
+  expected: Inventory,
+): { readonly files: number; readonly cases: number } {
+  const together: Record<string, Inventory[string]> = {}
+  let cases = 0
+  for (const report of reports) {
+    const { tests, inventory } = successfulRun(report)
+    cases += tests.length
+    for (const [file, titles] of Object.entries(inventory)) {
+      if (Object.hasOwn(together, file)) throw new InvalidRun(`${file} ran in two shares`)
+      together[file] = titles
+    }
+  }
+  const left = files.filter((file) => !Object.hasOwn(together, file)),
+    lost = missingCases(expected, together)
+  if (left.length > 0) throw new InvalidRun(`${left.length} test files did not run, starting with ${left[0]}`)
+  if (lost.length > 0)
+    throw new InvalidRun(`${lost.length} verified cases missing, starting with ${JSON.stringify(lost[0])}`)
+  return { files: Object.keys(together).length, cases }
+}

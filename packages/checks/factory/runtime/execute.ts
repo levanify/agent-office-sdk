@@ -1,9 +1,11 @@
+import { existsSync } from 'node:fs'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { element, elementsOf, readXml, writeXml, type Element } from '@office/ooxml'
-import { run } from '../closed/programs.ts'
+import { run, type Ran } from '../closed/programs.ts'
 import { InvalidRun, nativeResults } from './junit.ts'
+import { problemsIn, type Problem } from './problems.ts'
 
 export function argumentsFor(files: readonly string[], workers: number, output: string): readonly string[] {
   if (files.length === 0 || !Number.isInteger(workers) || workers < 1 || workers > 6)
@@ -54,7 +56,27 @@ function* groupsOf(files: readonly string[], budget: number) {
   }
 }
 
-export async function execute(root: string, files: readonly string[], workers: number, shows: boolean) {
+function checked(result: Ran, raw: string, group: readonly string[]) {
+  if (result.tookTooLong) throw new InvalidRun('Test process timed out')
+  if (raw === '') throw new InvalidRun('Test process left no report')
+  const report = nativeResults(raw)
+  if (result.code !== (report.tests.some((one) => one.state !== 'passed') ? 1 : 0))
+    throw new InvalidRun('Process exit disagrees with test report')
+  if (
+    Object.keys(report.inventory).length !== group.length ||
+    group.some((path) => !Object.hasOwn(report.inventory, path))
+  )
+    throw new InvalidRun('Different suites ran than requested')
+  return report
+}
+
+export async function execute(
+  root: string,
+  files: readonly string[],
+  workers: number,
+  shows: boolean,
+  goesOnAfter?: (problems: readonly Problem[]) => void,
+) {
   if (!Number.isInteger(workers) || workers < 1 || workers > 6) throw new InvalidRun('Choose one to six workers')
   if (files.length === 0 || new Set(files).size !== files.length)
     throw new InvalidRun('Choose a nonempty set of distinct test files')
@@ -62,7 +84,8 @@ export async function execute(root: string, files: readonly string[], workers: n
     deadline = performance.now() + 240 * 60_000
   const suites: Element[] = []
   let tests = 0,
-    failures = 0
+    failures = 0,
+    broken = false
   try {
     for (const { group, workers: count } of groupsOf(files, workers)) {
       const output = join(folder, String(suites.length) + '.xml')
@@ -73,22 +96,26 @@ export async function execute(root: string, files: readonly string[], workers: n
         minutes: seconds / 60,
         shows,
       })
-      if (result.tookTooLong) throw new InvalidRun('Test process timed out')
-      const raw = await readFile(output, 'utf8'),
-        report = nativeResults(raw)
+      const raw = existsSync(output) ? await readFile(output, 'utf8') : ''
+      let report
+      try {
+        report = checked(result, raw, group)
+      } catch (error) {
+        if (goesOnAfter === undefined || !(error instanceof InvalidRun)) throw error
+        const found = problemsIn(raw)
+        goesOnAfter(found.length > 0 ? found : group.map((file) => ({ file, why: `Its group: ${error.message}` })))
+        broken = true
+        continue
+      }
       const failed = report.tests.filter((one) => one.state !== 'passed').length
-      if (result.code !== (failed > 0 ? 1 : 0)) throw new InvalidRun('Process exit disagrees with test report')
-      if (
-        Object.keys(report.inventory).length !== group.length ||
-        group.some((path) => !Object.hasOwn(report.inventory, path))
-      )
-        throw new InvalidRun('Different suites ran than requested')
+      if (failed > 0) goesOnAfter?.(problemsIn(raw))
       tests += report.tests.length
       failures += failed
       suites.push(...elementsOf(readXml(raw)))
     }
+    if (suites.length === 0 && broken) throw new InvalidRun('No group of tests gave a usable report')
     const xml = writeXml(element('testsuites', { tests, failures, skipped: 0, errors: 0 }, suites))
-    return { ...nativeResults(xml), xml, failed: failures > 0 }
+    return { ...nativeResults(xml), xml, failed: failures > 0 || broken }
   } finally {
     await rm(folder, { recursive: true, force: true })
   }

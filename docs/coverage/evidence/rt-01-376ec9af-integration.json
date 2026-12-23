@@ -1,0 +1,14 @@
+{
+  "id": "RT-01",
+  "kind": "integration",
+  "build": "376ec9af5c5afeb3247bab3627147bee3624d5a8",
+  "run": "Bun test run of contact-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/contact-clients.test.ts",
+  "scope": "26 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "78 matched",
+  "actual": "78 matched",
+  "path": "docs/coverage/evidence/rt-01-376ec9af-integration-results.json",
+  "digest": "dc4be2416e4f090653c3e9eafb3e02bd8bd202023d0d3295b1658f3588cd16a0"
+}
