@@ -453,6 +453,9 @@ heights and column widths, and groups. Heights are twentieths of a
 point and widths are 1/256 of a character, as in XLSB. An XLS sheet
 ends at row 65,536 and column 256. Sizes after that edge are left out
 and named in the notes. Heights over 409.5 points and widths over 255
-characters are refused, as are malformed records on reading. The
-default width in an XLS file may be given in whole characters or in
-exact units. The exact units win when both are present.
+characters are refused on export. One retained XLS file stores a row
+653.25 points high, which Excel shows at its highest size. Open such a
+file with the row at 409.5 points and say so. Refuse a default height
+over the limit and other malformed records. The default width in an XLS
+file may be given in whole characters or in exact units. The exact
+units win when both are present.
