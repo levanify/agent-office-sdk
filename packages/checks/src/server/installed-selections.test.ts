@@ -52,7 +52,7 @@ it('T16 E01 publishes only installed session controls to spreadsheet agents and 
 }, 120000)
 
 it('T16 E01 names only the session controls of the installed file types for all fifteen combinations [cap:SH-63] [cap:DO-57] [cap:ACTION-SESSION]', () => {
-  const selecting = new Set(['spreadsheet', 'document'])
+  const selecting = new Set(['spreadsheet', 'document', 'deck'])
   const variants = [
     ['deck', 'allowControl', 'pending'],
     ['pdf', 'pdf.navigate', 'matrix'],

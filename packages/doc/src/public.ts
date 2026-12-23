@@ -13,6 +13,7 @@ import { documentPages } from './layout/document-pages.ts'
 import { type EditCommand, type SessionHost, defineType, editThrough } from '@office/core'
 import { OfficeFactory, deleteComment, editComment, putMarginBack, replyToComment, resolveComment } from '@office/draw'
 import type { FileProtection } from '@office/draw'
+export { passwordEncryption, type FileProtection, type OfficeEncryption, type ProtectionRequest } from '@office/draw'
 import { chartEdits, chartInverses, inCharts } from './changing/chart-edits.ts'
 import { addChart } from './edits/charts/add-chart.ts'
 import { copyChart } from './edits/charts/copy-chart.ts'
@@ -241,7 +242,7 @@ export const documents = {
   create: (title: string, host: SessionHost) => factory().create(title, host),
   open: (snapshot: Uint8Array, host: SessionHost) => factory().open(snapshot, host),
   importOffice: (bytes: Uint8Array, name: string, host: SessionHost) => factory().importOffice(bytes, name, host),
-  openProtected: (bytes: Uint8Array, name: string, host: SessionHost, protection: FileProtection) =>
-    factory().openProtected(bytes, name, host, protection),
+  openProtected: (bytes: Uint8Array, host: SessionHost, protection: FileProtection) =>
+    factory().openProtected(bytes, host, protection),
 } as const
 export { recipientCopies, type Recipient, type RecipientCopy } from './sdk/recipient-copies.ts'
