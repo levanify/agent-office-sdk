@@ -38,9 +38,14 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     }
     const info = good(await client.act('fetch', { id, what: 'capabilities', place: 'document.addTable' }))
       .operations?.[0]
-    const properties = z
-      .object({ properties: z.object({ where: z.object({ anyOf: z.array(z.unknown()) }) }) })
-      .parse(info?.schema).properties
+    const { properties } = z
+      .object({
+        anyOf: z.tuple(
+          [z.object({ properties: z.object({ where: z.object({ anyOf: z.array(z.unknown()) }) }) })],
+          z.unknown(),
+        ),
+      })
+      .parse(info?.schema).anyOf[0]
     const nested = z.object({ properties: z.object({ inside: z.object({ type: z.string() }) }) })
     const fields = properties.where.anyOf.flatMap((member) => {
       const candidate = nested.safeParse(member)
