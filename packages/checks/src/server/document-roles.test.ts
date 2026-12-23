@@ -1,5 +1,5 @@
 import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
-import { readDocument } from '@office/doc'
+import { readDocument, type DocumentEdit } from '@office/doc'
 import { expect, it } from 'vitest'
 import { given, openFiles } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
@@ -22,7 +22,12 @@ async function roles(surface: 'sdk' | 'http' | 'mcp', access: (origin: string) =
       commenter = connect(reviewer),
       editor = connect(author)
     const foreign = connect(await agentOf((await company(office, 'foreign')).boss))
-    const rows: { surface: string; operation: string; expected: unknown; actual: unknown }[] = []
+    const rows: {
+      readonly surface: string
+      readonly operation: string
+      readonly expected: unknown
+      readonly actual: unknown
+    }[] = []
     function check(operation: string, expected: unknown, actual: unknown) {
       expect(actual).toEqual(expected)
       rows.push({ surface, operation, expected, actual })
@@ -31,8 +36,20 @@ async function roles(surface: 'sdk' | 'http' | 'mcp', access: (origin: string) =
       check(label, reason, isRefusal(reply) ? reply.refused : 'accepted')
     }
     const revision = async () => numberIn(await boss.read(id, { what: 'outline' }))
-    const paragraph = { edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Public answer' }] } as const
-    const note = { edit: 'addComment', at: 'paragraph 1', text: 'Private question' } as const
+    const paragraph = {
+      edit: 'insertBlocks',
+      where: 'end',
+      blocks: [{ paragraph: 'Public answer' }],
+    } satisfies DocumentEdit
+    const note = { edit: 'addComment', at: 'paragraph 1', text: 'Private question' } satisfies DocumentEdit
+    const looked = async (who: Caller, client: OfficeActionClient) => {
+      const view = good(await client.act('fetch', { id, what: 'outline' }))
+      return { id, request: view.request, seen: [view.seen], baseRevision: view.revision, changeId: who.changeId() }
+    }
+    const ask = async (who: Caller, client: OfficeActionClient, edits: readonly DocumentEdit[]) => ({
+      ...(await looked(who, client)),
+      edits: [...edits],
+    })
     await boss.edit(id, [paragraph])
     const baseRevision = await revision()
     const query = { id, what: 'comments' } as const
@@ -47,52 +64,34 @@ async function roles(surface: 'sdk' | 'http' | 'mcp', access: (origin: string) =
       ['comment', [note]],
       ['content', [paragraph]],
     ] as const) {
-      rejected(
-        'viewer cannot write ' + label,
-        await viewer.act('edit', { id, baseRevision, edits: [...edits], changeId: watcher.changeId() }),
-      )
+      rejected('viewer cannot write ' + label, await viewer.act('edit', await ask(watcher, viewer, edits)))
     }
     rejected(
       'viewer cannot draft',
-      await viewer.act('edit', { id, baseRevision, draft: 'new', edits: [paragraph], changeId: watcher.changeId() }),
+      await viewer.act('edit', { ...(await ask(watcher, viewer, [paragraph])), draft: 'new' }),
     )
-    rejected(
-      'mixed roles',
-      await commenter.act('edit', { id, baseRevision, edits: [note, paragraph], changeId: reviewer.changeId() }),
-    )
+    rejected('mixed roles', await commenter.act('edit', await ask(reviewer, commenter, [note, paragraph])))
     check('atomic refusal', baseRevision, await revision())
-    const post = good(commenter.prepare('edit', { id, baseRevision, edits: [note], changeId: reviewer.changeId() }))
+    const post = good(commenter.prepare('edit', await ask(reviewer, commenter, [note])))
     const first = good(await post.send())
     check('accepted comment', 'done', first.status)
     check('retry', true, idIn(first, 'change') === idIn(good(await post.send()), 'change'))
     const comments = async () => good(await commenter.act('fetch', query)).comments?.map((c) => [c.place, c.by, c.text])
     check('one anchored note', [['paragraph 1', 'reviewer', 'Private question']], await comments())
     const edit = good(
-      await editor.act('edit', {
-        id,
-        baseRevision: await revision(),
-        edits: [{ ...paragraph, where: 'start', blocks: [{ paragraph: 'Opening' }] }],
-        changeId: author.changeId(),
-      }),
+      await editor.act(
+        'edit',
+        await ask(author, editor, [{ ...paragraph, where: 'start', blocks: [{ paragraph: 'Opening' }] }]),
+      ),
     )
     check('editor writes', 'done', edit.status)
     check('anchor follows paragraph', [['paragraph 2', 'reviewer', 'Private question']], await comments())
     const current = await revision()
     const draft = idIn(
-      good(
-        await editor.act('edit', {
-          id,
-          baseRevision: current,
-          edits: [paragraph],
-          draft: 'new',
-          changeId: author.changeId(),
-        }),
-      ),
+      good(await editor.act('edit', { ...(await ask(author, editor, [paragraph])), draft: 'new' })),
       'draft',
     )
-    const delayed = good(
-      commenter.prepare('edit', { id, baseRevision: current, edits: [note], changeId: reviewer.changeId() }),
-    )
+    const delayed = good(commenter.prepare('edit', await ask(reviewer, commenter, [note])))
     const remove = async (name: string) =>
       good(
         await boss.approve(
