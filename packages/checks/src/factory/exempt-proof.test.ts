@@ -26,7 +26,7 @@ const claim = (change: object = {}) =>
 const list = {
   decided: '2026-12-23',
   reasons: { older: 'Built before first failures were kept.', moved: 'Rewritten in a new place.' },
-  firstFailure: [{ id, reason: 'older', changedTest: true }],
+  firstFailure: [{ id, reason: 'older' }],
   files: [{ path: loose, digest: hash('c'), reason: 'older' }],
   moved: [{ path: old, digest: hash('a'), now: moved, nowDigest: hash('d'), reason: 'moved' }],
 }
@@ -134,12 +134,11 @@ it('M04 always asks for a changed test, and refuses entries that are no longer n
 })
 
 it('M04 never takes more than the 27 claims and 200 files that the owner allowed [cap:WORK-G1]', () => {
-  const many = (length: number, changedTest = true) =>
-    Array.from({ length }, (_, at) => ({ id: 'SH-' + String(at), reason: 'older', changedTest }))
+  const many = (length: number) => Array.from({ length }, (_, at) => ({ id: 'SH-' + String(at), reason: 'older' }))
   const read = (change: object) => () => readExempt(JSON.stringify({ ...list, ...change }))
   expect(read({ firstFailure: many(27) })).not.toThrow()
   expect(read({ firstFailure: many(28) })).toThrow()
-  expect(read({ firstFailure: many(1, false) })).toThrow()
+  expect(read({ firstFailure: [{ ...list.firstFailure[0], changedTest: false }] })).toThrow()
   const paths = (length: number) =>
     Array.from({ length }, (_, at) => ({ path: `packages/a/src/f${at}.ts`, digest: hash('a'), reason: 'older' }))
   expect(read({ files: paths(199) })).not.toThrow()

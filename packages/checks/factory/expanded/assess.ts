@@ -205,17 +205,11 @@ export function assess({ specs, claims, before, files, changed, titles, ran, har
   }
   for (const id of registry.keys())
     if (id.startsWith('CMD-') && !work.has(id)) errors.push(id + ' missing behavioral claim')
-  const unfinished = new Set(
-    [...registry.keys()].filter((id) => {
-      const absent = stages.get(id)
-      return absent === undefined || absent.some((reason) => reason !== 'full run')
-    }),
-  )
-  for (const id of unfinished) for (const parent of registry.get(id)?.parents ?? []) unfinished.add(parent)
-  for (const id of unfinished)
-    if (work.get(id)?.stage === 'implemented' && children.get(id)?.some((child) => unfinished.has(child)))
+  const open = new Set([...registry.keys()].filter((id) => stages.get(id)?.length !== 0))
+  for (const id of open) for (const parent of registry.get(id)?.parents ?? []) open.add(parent)
+  for (const id of open)
+    if (work.get(id)?.stage === 'implemented' && children.get(id)?.some((child) => open.has(child)))
       errors.push(id + ' has unfinished children')
-  const open = ran === undefined ? new Set(registry.keys()) : unfinished
   const phases = new Map(
     specs.map(({ id, required }) => {
       const claim = work.get(id),
