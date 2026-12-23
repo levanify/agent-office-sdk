@@ -171,6 +171,7 @@ it('F01 keeps the error that an ODS cell shows instead of opening it as empty te
 it('F01 writes the style part that Excel needs to open an ODS file without a repair [cap:SH-79]', () => {
   const book = open(input(bookData))
   try {
+    value(book.recalculate())
     for (const copy of ['full', 'numbers'] as const) {
       const bytes = exported(book, copy),
         files = unpackFiles(bytes),
