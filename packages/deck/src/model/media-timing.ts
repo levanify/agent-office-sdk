@@ -5,13 +5,13 @@ export interface MediaTiming {
   readonly playback: 'click' | 'automatic'
   readonly durationMs: number
 }
-export function mediaNode(track: MediaTiming, id: number): Element {
+export function mediaNode(track: MediaTiming): Element {
   const target = element('p:tgtEl', {}, [element('p:spTgt', { spid: track.number })])
   const start =
     track.playback === 'click'
       ? element('p:cond', { evt: 'onClick', delay: 0 }, [target])
       : element('p:cond', { delay: 0 })
-  const clock = element('p:cTn', { id, dur: track.durationMs, fill: 'hold' }, [element('p:stCondLst', {}, [start])])
+  const clock = element('p:cTn', { dur: track.durationMs, fill: 'hold' }, [element('p:stCondLst', {}, [start])])
   return element(track.kind === 'audio' ? 'p:audio' : 'p:video', {}, [element('p:cMediaNode', {}, [clock, target])])
 }
 export function timingFromMedia(node: Element): MediaTiming | undefined {

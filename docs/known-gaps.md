@@ -122,7 +122,9 @@ These 23 workbooks were left out of the last round in Excel, because the beta co
 ### Limits that we know
 
 - A deck with 2 or 6 slides on each handout page, made before this version, prints 4 on a page until the number is set again.
-- A copy made without a page layout shows `?` for the page numbers of references. The notes of the copy say so.
+- A copy made without a page layout shows `?` for the page numbers of references. The notes of the copy say so. When Word opens such a copy, it asks whether it may update the fields. Yes fills in the page numbers.
+- A diagram that Word or PowerPoint has saved keeps all its items and texts and is shown in our editor, but `setDiagram` and `diagram` can no longer change it. They refuse and change nothing. The answer does not give the reason, and an agent that reads such a diagram does not get its texts.
+- A shape that moves along a path after a click on another shape: PowerPoint knows the movement, the shape and the length. We have not checked the click itself in PowerPoint, because its scripting on the Mac cannot read it.
 - A formula that reads another workbook becomes its last value when the file has no link to that workbook. The notes name the cells.
 - When such a cell is out of date, the copy says `#N/A` and gives the last number in the notes. A formula that could hide this `#N/A` is left out too. If somebody types the same number over it in Excel, the upload cannot tell that from no change and keeps our formula.
 - A sensitivity table whose input cells were deleted keeps its old numbers in our editor, marked as out of date. Excel shows `#REF!`.
