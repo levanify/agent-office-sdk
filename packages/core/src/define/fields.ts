@@ -125,7 +125,7 @@ const fontRange = giving({
   bold: z.boolean(),
   italic: z.boolean(),
   colour: z.string().optional(),
-  raised: z.enum(['super', 'sub']).optional(),
+  raised: word(['super', 'sub']).optional(),
   highlight: z.string().optional(),
   strike: z.boolean().optional(),
 })
@@ -203,7 +203,7 @@ export const inspectedObjects = z
       lineNumbers: giving({
         step: z.int().positive(),
         start: z.int().positive(),
-        restart: z.enum(['page', 'section', 'continuous']),
+        restart: word(['page', 'section', 'continuous']),
         suppressed: z.boolean(),
       })
         .optional()

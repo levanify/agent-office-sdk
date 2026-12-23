@@ -75,8 +75,7 @@ export const cell = giving({
 }).meta(cellForms())
 export const contentCell = cell
   .extend({
-    rangeAccess: z
-      .enum(['allowed', 'denied'])
+    rangeAccess: word(['allowed', 'denied'])
       .optional()
       .describe(
         'Your permission to edit a cell value in a restricted range. Includes file role, connection and sheet protection. Other edit checks still apply.',
