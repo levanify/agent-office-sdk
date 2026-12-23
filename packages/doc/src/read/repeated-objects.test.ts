@@ -39,7 +39,7 @@ const grid: Edit = {
     ['North', '4'],
   ],
 }
-function turns({ given, change, at, before, after }: Turn): void {
+function turns({ given, change, at }: Turn) {
   const session = new LocalSession(doc, doc.empty('Turns'), host)
   done(session.applyBatch(given))
   const seen = (saved = done(session.save())) =>
@@ -50,21 +50,20 @@ function turns({ given, change, at, before, after }: Turn): void {
       return /^(?:picture|chart) /.test(place) ? objects.filter((item) => item.kind !== 'paragraph') : objects
     })
   const original = seen()
-  expect(original).toMatchObject(before)
   done(session.applyBatch(change))
   const changed = seen()
-  expect(changed).toMatchObject(after)
   done(session.undo())
-  expect(seen()).toEqual(original)
+  const undone = seen()
   done(session.redo())
-  expect(seen()).toEqual(changed)
+  const redone = seen()
   const bytes = done(done(documents.open(done(session.save()), host)).exportOffice()).bytes
-  expect(seen(done(done(documents.importOffice(bytes, 'Turns.docx', host)).save()))).toMatchObject(after)
+  const reopened = seen(done(done(documents.importOffice(bytes, 'Turns.docx', host)).save()))
+  return { original, changed, undone, redone, reopened }
 }
 
 it('W03 undoes and redoes the width, fill and shared edge of a cell in one step [cap:DO-31]', () => {
   const border = { width: 2, colour: '#325784' }
-  turns({
+  const turn: Turn = {
     given: [grid],
     at: ['table 1 A2', 'table 1 B2'],
     before: [
@@ -84,19 +83,25 @@ it('W03 undoes and redoes the width, fill and shared edge of a cell in one step 
       [{ documentCell: { format: { width: 90, vertical: 'middle', fill: '#DDEEFF', borders: { right: border } } } }],
       [{ documentCell: { format: { width: 120, borders: { left: border } } } }],
     ],
-  })
+  }
+  const seen = turns(turn)
+  expect(seen).toMatchObject({ original: turn.before, changed: turn.after, reopened: turn.after })
+  expect([seen.undone, seen.redone]).toEqual([seen.original, seen.changed])
 })
 it('W03 undoes and redoes repeated heading rows and the split rule of a table [cap:DO-32]', () => {
   const flow = (headingRows: number, rowsMayBreak: boolean) => [
     [{ documentCell: { flow: { headingRows, rowsMayBreak } } }],
   ]
-  turns({
+  const turn: Turn = {
     given: [grid],
     at: ['table 1 A2'],
     before: flow(0, false),
     change: [{ edit: 'setTableLayout', table: 'table 1', headingRows: 1, rowsMayBreak: true }],
     after: flow(1, true),
-  })
+  }
+  const seen = turns(turn)
+  expect(seen).toMatchObject({ original: turn.before, changed: turn.after, reopened: turn.after })
+  expect([seen.undone, seen.redone]).toEqual([seen.original, seen.changed])
 })
 const pictured: readonly Edit[] = [
   lines('Prices moved across all regions during the quarter.'),
@@ -111,16 +116,19 @@ const pictured: readonly Edit[] = [
 ]
 const picture = (facts: Readonly<Record<string, unknown>>) => [[{ kind: 'picture', documentPicture: facts }]]
 it('W01 undoes and redoes the size of an inline picture without moving its anchor [cap:DO-37]', () => {
-  turns({
+  const turn: Turn = {
     given: pictured,
     at: ['picture 1'],
     before: picture({ width: 80, height: 60, wrap: 'inline' }),
     change: [{ edit: 'setPosition', shapes: ['picture 1'], width: 120 }],
     after: picture({ width: 120, height: 90, wrap: 'inline' }),
-  })
+  }
+  const seen = turns(turn)
+  expect(seen).toMatchObject({ original: turn.before, changed: turn.after, reopened: turn.after })
+  expect([seen.undone, seen.redone]).toEqual([seen.original, seen.changed])
 })
 it('W01 undoes and redoes a crop, a rotation and the wrap of a picture together [cap:DO-38]', () => {
-  turns({
+  const turn: Turn = {
     given: pictured,
     at: ['picture 1'],
     before: picture({ width: 80, height: 60, wrap: 'inline', rotation: 0 }),
@@ -129,7 +137,10 @@ it('W01 undoes and redoes a crop, a rotation and the wrap of a picture together 
       { edit: 'setPosition', shapes: ['picture 1'], wrap: 'square', rotation: 45 },
     ],
     after: picture({ width: 60, height: 60, wrap: 'square', rotation: 45, crop: { left: 0.25 } }),
-  })
+  }
+  const seen = turns(turn)
+  expect(seen).toMatchObject({ original: turn.before, changed: turn.after, reopened: turn.after })
+  expect([seen.undone, seen.redone]).toEqual([seen.original, seen.changed])
 })
 it('W01 undoes and redoes the text and place of a shape together with its connector [cap:DO-39]', () => {
   const first = {
@@ -147,7 +158,7 @@ it('W01 undoes and redoes the text and place of a shape together with its connec
   const drawn = (node: typeof first) => ({ nodes: [node, second], connectors })
   const planned = { ...first, text: 'Plan', box: { ...first.box, x: 30, y: 26 } }
   const shown = (node: typeof first) => [[{ documentDrawing: { kind: 'canvas', canvas: drawn(node) } }]]
-  turns({
+  const turn: Turn = {
     given: [
       lines('Lead time'),
       { edit: 'drawing', at: 'paragraph 1', change: { kind: 'create', canvas: drawn(first) } },
@@ -156,39 +167,44 @@ it('W01 undoes and redoes the text and place of a shape together with its connec
     before: shown(first),
     change: [{ edit: 'drawing', at: 'picture 1', change: { kind: 'replace', canvas: drawn(planned) } }],
     after: shown(planned),
-  })
+  }
+  const seen = turns(turn)
+  expect(seen).toMatchObject({ original: turn.before, changed: turn.after, reopened: turn.after })
+  expect([seen.undone, seen.redone]).toEqual([seen.original, seen.changed])
 })
 it('W01 undoes and redoes the values behind a chart and keeps them in Word [cap:DO-41]', () => {
   const data = (north: number) => ({ labels: ['North', 'South'], series: [{ name: 'Sales', values: [north, 415] }] })
-  const chart = (north: number) => [
-    [
-      {
-        kind: 'chart',
-        text: expect.stringContaining(`A column chart: Plan\nLabel | Sales\nNorth | ${north}\nSouth | 415`),
-      },
-    ],
-  ]
-  turns({
+  const chart = (north: number) => {
+    const text: unknown = expect.stringContaining(`A column chart: Plan\nLabel | Sales\nNorth | ${north}\nSouth | 415`)
+    return [[{ kind: 'chart', text }]]
+  }
+  const turn: Turn = {
     given: [lines('Plan'), { edit: 'addChart', kind: 'column', where: 'end', title: 'Plan', data: data(210) }],
     at: ['chart 1'],
     before: chart(210),
     change: [{ edit: 'setChartData', chart: 'chart 1', data: data(783) }],
     after: chart(783),
-  })
+  }
+  const seen = turns(turn)
+  expect(seen).toMatchObject({ original: turn.before, changed: turn.after, reopened: turn.after })
+  expect([seen.undone, seen.redone]).toEqual([seen.original, seen.changed])
 })
 it('W05 undoes and redoes a footnote put before another and renumbers both each time [cap:DO-44]', () => {
   const note = (label: string, text: string) => [{ kind: 'footnote', text, documentNote: { label } }]
-  turns({
+  const turn: Turn = {
     given: [lines('Sales', 'Cost'), { edit: 'addFootnote', at: 'paragraph 2', text: 'Later' }],
     at: ['footnote 1', 'footnote 2'],
     before: [note('1', 'Later'), 'invalid'],
     change: [{ edit: 'addFootnote', at: 'paragraph 1', text: 'Earlier' }],
     after: [note('1', 'Earlier'), note('2', 'Later')],
-  })
+  }
+  const seen = turns(turn)
+  expect(seen).toMatchObject({ original: turn.before, changed: turn.after, reopened: turn.after })
+  expect([seen.undone, seen.redone]).toEqual([seen.original, seen.changed])
 })
 it('W09 undoes and redoes a renamed bookmark together with the move of its paragraph [cap:DO-46]', () => {
   const marked = (name: string, first: string) => [[{ text: first }], [{ bookmark: { name, from: 4, to: 9 } }]]
-  turns({
+  const turn: Turn = {
     given: [
       lines('Report', 'Net sales', 'Appendix'),
       { edit: 'bookmark', at: 'paragraph 2', name: 'Sales', part: { find: 'sales' } },
@@ -201,5 +217,8 @@ it('W09 undoes and redoes a renamed bookmark together with the move of its parag
       { edit: 'moveBlocks', blocks: ['paragraph 2'], where: 'start' },
     ],
     after: marked('Turnover', 'Net sales'),
-  })
+  }
+  const seen = turns(turn)
+  expect(seen).toMatchObject({ original: turn.before, changed: turn.after, reopened: turn.after })
+  expect([seen.undone, seen.redone]).toEqual([seen.original, seen.changed])
 })
