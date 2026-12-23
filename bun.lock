@@ -17,7 +17,7 @@
     },
     "app": {
       "name": "@office/app",
-      "version": "0.1.0-beta.1",
+      "version": "0.1.0",
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
@@ -36,7 +36,7 @@
     },
     "packages/board": {
       "name": "@office/board",
-      "version": "0.1.0-beta.1",
+      "version": "0.1.0",
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
@@ -47,7 +47,7 @@
     },
     "packages/checks": {
       "name": "@office/checks",
-      "version": "0.1.0-beta.1",
+      "version": "0.1.0",
       "dependencies": {
         "@office/board": "workspace:*",
         "@office/core": "workspace:*",
@@ -72,14 +72,14 @@
     },
     "packages/core": {
       "name": "@office/core",
-      "version": "0.1.0-beta.1",
+      "version": "0.1.0",
       "dependencies": {
         "zod": "4.6.7",
       },
     },
     "packages/deck": {
       "name": "@office/deck",
-      "version": "0.1.0-beta.1",
+      "version": "0.1.0",
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
@@ -90,7 +90,7 @@
     },
     "packages/doc": {
       "name": "@office/doc",
-      "version": "0.1.0-beta.1",
+      "version": "0.1.0",
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
@@ -101,7 +101,7 @@
     },
     "packages/draw": {
       "name": "@office/draw",
-      "version": "0.1.0-beta.1",
+      "version": "0.1.0",
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/ooxml": "workspace:*",
@@ -113,7 +113,7 @@
     },
     "packages/office-addins": {
       "name": "@office/office-addins",
-      "version": "0.1.0-beta.1",
+      "version": "0.1.0",
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
@@ -128,14 +128,14 @@
     },
     "packages/ooxml": {
       "name": "@office/ooxml",
-      "version": "0.1.0-beta.1",
+      "version": "0.1.0",
       "dependencies": {
         "fflate": "0.8.4",
       },
     },
     "packages/pdf": {
       "name": "@office/pdf",
-      "version": "0.1.0-beta.1",
+      "version": "0.1.0",
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
@@ -145,7 +145,7 @@
     },
     "packages/react": {
       "name": "@office/react",
-      "version": "0.1.0-beta.1",
+      "version": "0.1.0",
       "dependencies": {
         "@office/board": "workspace:*",
         "@office/core": "workspace:*",
@@ -161,7 +161,7 @@
     },
     "packages/server": {
       "name": "@office/server",
-      "version": "0.1.0-beta.1",
+      "version": "0.1.0",
       "dependencies": {
         "@modelcontextprotocol/sdk": "1.32.3",
         "@napi-rs/canvas": "1.2.1",
@@ -182,7 +182,7 @@
     },
     "packages/sheet": {
       "name": "@office/sheet",
-      "version": "0.1.0-beta.1",
+      "version": "0.1.0",
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
@@ -193,7 +193,7 @@
     },
     "packages/table": {
       "name": "@office/table",
-      "version": "0.1.0-beta.1",
+      "version": "0.1.0",
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
@@ -204,7 +204,7 @@
     },
     "plugin": {
       "name": "@office/plugin",
-      "version": "0.1.0-beta.1",
+      "version": "0.1.0",
     },
   },
   "packages": {

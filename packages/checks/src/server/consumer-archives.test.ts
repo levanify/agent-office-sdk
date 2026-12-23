@@ -18,8 +18,8 @@ it('C09 resolves indirect SDK archives from the guide in a standalone Bun projec
       return z.record(z.string(), z.string()).parse(JSON.parse(stdout))
     }
     const dependencies = await projectValue('dependencies'), overrides = await projectValue('overrides')
-    for (const name of ['react', 'server']) expect(dependencies['@office/' + name]).toBe('file:archives/office-' + name + '-0.1.0-beta.1.tgz')
-    for (const name of ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc']) expect(overrides['@office/' + name]).toBe('file:archives/office-' + name + '-0.1.0-beta.1.tgz')
+    for (const name of ['react', 'server']) expect(dependencies['@office/' + name]).toBe('file:archives/office-' + name + '-0.1.0.tgz')
+    for (const name of ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc']) expect(overrides['@office/' + name]).toBe('file:archives/office-' + name + '-0.1.0.tgz')
     expect(await projectValue('engines')).toEqual({ bun: '1.5.0' })
   } finally {
     await rm(folder, { recursive: true, force: true })

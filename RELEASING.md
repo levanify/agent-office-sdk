@@ -1,6 +1,6 @@
 # Release policy
 
-**Current status: beta.** The first beta is `0.1.0-beta.1` of 24 December 2026. There is no production-qualified release. The version in a locally generated archive does not show that it is the published one. Compare it with the published `SHA256SUMS`.
+**Current status: beta.** The first beta is `0.1.0-beta.1` of 24 December 2026. There is no production-qualified release. Its packages, archives and images carry the version `0.1.0`, so that version in a locally generated archive does not show that it is the published one. Compare it with the published `SHA256SUMS`.
 
 ## Compatibility
 
@@ -19,6 +19,6 @@ If a release is defective, mark the affected versions and document mitigation. W
 
 ## Beta releases
 
-A beta is for trials. It is a GitHub prerelease with a version such as `0.1.0-beta.1`. It may do without a signed tag, provenance, an image for amd64 and the strict `bun run ready customers --run --all`. It then has an annotated tag, and `SHA256SUMS` for its files. Its notes name what is missing.
+A beta is for trials. It is a GitHub prerelease with a tag such as `v0.1.0-beta.1`. It may do without a signed tag, provenance, an image for amd64 and the strict `bun run ready customers --run --all`. It then has an annotated tag, and `SHA256SUMS` for its files. Its notes name what is missing.
 
 It may not do without these, all on the commit that is published: a look through the history for secrets, a clean installation of the libraries, `bun run check`, and `packaging/rehearse.mjs` with packaging, a fresh install, backup and restore, and an upgrade. After publication, somebody downloads the files again and compares them with `SHA256SUMS`. The [release checklist](docs/release-checklist.md) has the commands. The owner still has to approve the publication. A beta is never called ready for production.

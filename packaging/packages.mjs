@@ -12,7 +12,7 @@ import { publicPackages, thirdParty } from './third-party.mjs'
 const run = promisify(execFile),
   root = fileURLToPath(new URL('..', import.meta.url)),
   out = join(root, 'packaging/dist'),
-  version = '0.1.0-beta.1'
+  version = '0.1.0'
 const names = await publicPackages(root)
 for (const name of names)
   if (!Object.hasOwn(about, name)) throw new Error('Describe the public package before packing it: ' + name)

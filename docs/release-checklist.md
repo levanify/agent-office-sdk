@@ -7,7 +7,7 @@ This is the list for the person who releases Sheets, Documents and Decks as a be
 - **The full check and the rehearsal must pass on the final commit.** Results of an earlier commit do not count.
 - **The upload to GitHub** happens only after that. The owner approved the merge to `main` and a beta release on GitHub on the condition that everything required here passes.
 
-The version is `0.1.0-beta.1`, the tag is `v0.1.0-beta.1` and the date is 24 December 2026. They are written into the files already. If the date changes, the commit changes, and steps 4 and 5 count again.
+The release is called `0.1.0-beta.1`, the Git tag is `v0.1.0-beta.1` and the date is 24 December 2026. The packages, archives and images carry the version `0.1.0`. They are written into the files already. If the date changes, the commit changes, and steps 4 and 5 count again.
 
 ## The steps
 
@@ -17,7 +17,7 @@ The version is `0.1.0-beta.1`, the tag is `v0.1.0-beta.1` and the date is 24 Dec
 | 2 | Look through every commit since the last public one for secrets, private files and names | Nothing private becomes public. A public commit cannot be taken back | 2 min 14 s for 2,979 commits, by a script outside the repository |
 | 3 | `bun install --frozen-lockfile` | The libraries are the ones in the lockfile | not measured: it may need the internet |
 | 4 | `bun run check` | Types, lint, formats and the main tests pass | about 34 min for 6,711 tests on an earlier commit. There are more tests now |
-| 5 | `bun --no-env-file --no-install packaging/rehearse.mjs --tag 0.1.0-beta.1 --from origin/main` | Everything in the next table, on one commit | about 12 min |
+| 5 | `bun --no-env-file --no-install packaging/rehearse.mjs --tag 0.1.0 --from origin/main` | Everything in the next table, on one commit | about 12 min |
 | 6 | `bun --no-env-file --no-install packages/checks/factory/expanded.ts` and `bun run ready beta --parts TESTS --speed-parts SPEED --all` | The first reports 0 errors, as on GitHub. The second says "beta: ready": each feature has the proof that the beta needs, or is named with a reason | not measured |
 | 7 | Look at the results of 2 to 6. All are about the same commit, and none failed | The condition of the owner is met | |
 | 8 | `git tag --annotate v0.1.0-beta.1 COMMIT && git push origin main v0.1.0-beta.1` | The version has a name. The tag is not signed | not rehearsed |

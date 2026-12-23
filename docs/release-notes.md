@@ -52,7 +52,9 @@ We recommend 4 GB for the server and 2 GB for each of the two processes that rea
 
 ### Install
 
-Download `office-0.1.0-beta.1-arm64.tar.gz` and `SHA256SUMS`, compare the checksum, and follow [Start it](guide/run-it.md#start-it). The packages are not on npm. [Put it in your app](guide/put-it-in-your-app.md) shows how to install the archives.
+The packages, the archives and the images of this beta carry the version `0.1.0`. Only the tag and the name of the release say beta.
+
+Download `office-0.1.0-arm64.tar.gz` and `SHA256SUMS`, compare the checksum, and follow [Start it](guide/run-it.md#start-it). The packages are not on npm. [Put it in your app](guide/put-it-in-your-app.md) shows how to install the archives.
 
 The tag is not signed, and there is no proof of where the files were built. `SHA256SUMS` shows whether a file arrived whole.
 

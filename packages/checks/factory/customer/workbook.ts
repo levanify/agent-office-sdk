@@ -55,7 +55,7 @@ const write = (name: string, data: string) => writeFile(join(folder, name), data
 async function install(extra: readonly string[] = []) {
   const overrides: Record<string, string> = {}
   for (const name of ['sheet', 'core', 'draw', 'ooxml', ...extra]) {
-    const archive = 'office-' + name + '-0.1.0-beta.1.tgz'
+    const archive = 'office-' + name + '-0.1.0.tgz'
     await cp(join(here, 'dist/archives', archive), join(folder, archive))
     overrides['@office/' + name] = 'file:' + archive
   }
