@@ -1,9 +1,10 @@
 import { readFile } from 'node:fs/promises'
-import { doc, documents, recipientCopies, writeDocument, type DocReader } from '@office/doc'
+import { convertDocument, doc, documents, recipientCopies, writeDocument, type DocReader } from '@office/doc'
 import { loadFonts } from '@office/draw'
-import { everyElement, OfficePackage, textOf } from '@office/ooxml'
+import { everyElement, OfficePackage, textOf, textOfBytes } from '@office/ooxml'
 import { isRefusal, type RawEdit, type Refusal, type SessionHost } from '@office/core'
 import { expect, it } from 'vitest'
+import { readRtf, rtfText } from '../engines/rtf-reader.ts'
 import { contextFrom, did, openedFrom } from './sample-document.ts'
 
 const opening: RawEdit = {
@@ -79,4 +80,27 @@ it('W06 lays out the pages of recipient copies when it has fonts, and says so wh
     )
   expect(words(recipientCopies(template, rows, contextFrom('m'), fonts))).toEqual([['2', undefined]])
   expect(words(recipientCopies(template, rows, contextFrom('m')))).toEqual([['?', [note]]])
+})
+const isUnknown = (text: string): boolean => text.startsWith('Page numbers show ?')
+function convertedText(format: 'odt' | 'rtf' | 'html', bytes: Uint8Array): string {
+  if (format === 'rtf') return rtfText(readRtf(bytes))
+  const text = format === 'odt' ? (OfficePackage.open(bytes).text('content.xml') ?? '') : textOfBytes(bytes)
+  return text.replace(/<[^>]*>/g, '')
+}
+it.each(['odt', 'rtf', 'html'] as const)(
+  'W06 writes the page of a reference into a converted copy, and says so when the pages are unknown: %s [cap:DO-48] [cap:DO-71]',
+  (format) => {
+    const file = made(reference).reader,
+      known = good(convertDocument(file, format, { copy: 'full', pageOf: () => '3' })),
+      unknown = good(convertDocument(file, format))
+    expect(convertedText(format, known.bytes)).toContain('See 3')
+    expect(known.notes.filter(isUnknown)).toEqual([])
+    expect(convertedText(format, unknown.bytes)).toContain('See ?')
+    expect(unknown.notes.filter(isUnknown)).toHaveLength(1)
+  },
+)
+it('W06 says in the notes of a DOC copy that its pages are unknown [cap:DO-48] [cap:DO-71]', () => {
+  const file = made(reference).reader
+  expect(good(convertDocument(file, 'doc', { copy: 'full', pageOf: () => '3' })).notes.filter(isUnknown)).toEqual([])
+  expect(good(convertDocument(file, 'doc')).notes.filter(isUnknown)).toHaveLength(1)
 })
