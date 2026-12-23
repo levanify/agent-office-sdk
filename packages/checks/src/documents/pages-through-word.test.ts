@@ -1,6 +1,8 @@
-import { doc, writeDocument, type DocReader } from '@office/doc'
+import { readFile } from 'node:fs/promises'
+import { doc, documents, recipientCopies, writeDocument, type DocReader } from '@office/doc'
+import { loadFonts } from '@office/draw'
 import { everyElement, OfficePackage, textOf } from '@office/ooxml'
-import type { RawEdit } from '@office/core'
+import { isRefusal, type RawEdit, type Refusal, type SessionHost } from '@office/core'
 import { expect, it } from 'vitest'
 import { contextFrom, did, openedFrom } from './sample-document.ts'
 
@@ -41,4 +43,40 @@ it('W06 lets a contents list ask Word for its pages only when no other page numb
   expect(written(alone.reader, '3').asks).toBeGreaterThan(0)
   const both = made(reference, contents)
   expect(written(both.reader, '3')).toEqual({ asks: 0, words: 'Contents|Results|3|See |3|Results|Text' })
+})
+const host: SessionHost = { context: () => contextFrom('h') }
+const note = 'Page numbers show ? until Word updates the fields, because this copy was made without a page layout'
+function good<T>(value: T | Refusal): T {
+  if (isRefusal(value)) throw new Error(value.message)
+  return value
+}
+it('W06 says in its notes that a copy made without a page layout has unknown pages [cap:DO-48] [cap:CMD-DOCUMENT-ADD-REFERENCE]', () => {
+  const plain = good(documents.open(made().save(), host).exportOffice()),
+    listed = good(documents.open(made(contents).save(), host).exportOffice()),
+    referring = good(documents.open(made(reference).save(), host).exportOffice())
+  expect(plain).not.toHaveProperty('notes')
+  expect(listed).not.toHaveProperty('notes')
+  expect(referring).toHaveProperty('notes', [note])
+})
+it('W06 lays out the pages of recipient copies when it has fonts, and says so when it has none [cap:DO-48] [cap:DO-55]', async () => {
+  const template = made(
+      { edit: 'insertBlocks', where: 'start', blocks: [{ paragraph: 'Dear {{name}}' }] },
+      { ...reference, at: 'paragraph 2' },
+      { edit: 'insertBreak', where: { before: 'Results' }, kind: 'page' },
+    ).save(),
+    rows = [{ values: { name: 'Ada' } }],
+    fonts = await loadFonts((file) => readFile(new URL('../../../draw/fonts/' + file, import.meta.url)))
+  const words = (all: ReturnType<typeof recipientCopies>): unknown =>
+    good(all).map((one) =>
+      'file' in one
+        ? [
+            OfficePackage.open(one.file)
+              .text('word/document.xml')
+              ?.match(/>See .*?<w:t[^>]*>([?\d])</)?.[1],
+            one.notes,
+          ]
+        : one,
+    )
+  expect(words(recipientCopies(template, rows, contextFrom('m'), fonts))).toEqual([['2', undefined]])
+  expect(words(recipientCopies(template, rows, contextFrom('m')))).toEqual([['?', [note]]])
 })
