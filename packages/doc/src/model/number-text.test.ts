@@ -9,4 +9,9 @@ describe('numbers of pages, lists and footnotes', () => {
   ] as const)('W02 writes numbers in the look %s', (look, numbers, said) => {
     expect(numbers.map((n) => numberText(n, look))).toEqual(said)
   })
+  it('F03 writes the number itself where letters would run beyond any list [cap:DO-12]', () => {
+    expect(numberText(28, 'lowerLetter')).toBe('bb')
+    expect(numberText(100_000_000, 'lowerLetter')).toBe('100000000')
+    expect(numberText(100_000_000, 'upperLetter')).toBe('100000000')
+  })
 })

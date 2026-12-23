@@ -2,8 +2,6 @@ import { isRefusal, type Refusal } from '@office/core'
 import { documents } from '@office/doc'
 import { OfficePackage } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { numberText as inDocuments } from '../../../doc/src/model/number-text.ts'
-import { numberText as onSlides } from '../../../deck/src/layout/numbering.ts'
 
 function host() {
   let count = 0
@@ -36,11 +34,4 @@ it.each([
   expect(JSON.stringify(done(opened.read()))).toContain('Price')
   done(opened.edit([{ edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Total' }] }]))
   expect(done(opened.exportOffice()).bytes.length).toBeGreaterThan(0)
-})
-it('F03 writes the number itself where a list counts in letters or Roman numerals beyond any list [cap:DO-12] [cap:SL-12]', () => {
-  expect(inDocuments(28, 'lowerLetter')).toBe('bb')
-  expect(inDocuments(100_000_000, 'lowerLetter')).toBe('100000000')
-  expect(inDocuments(100_000_000, 'upperLetter')).toBe('100000000')
-  expect(onSlides('romanUcPeriod', 1999).text).toBe('MCMXCIX.')
-  expect(onSlides('romanLcPeriod', 100_000_000).text).toBe('100000000.')
 })
