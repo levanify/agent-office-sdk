@@ -133,7 +133,7 @@ export function foundChartData(book: WorkbookReader): FoundData {
 export function withoutChartData(book: WorkbookReader, { sheets, drawings }: FoundData): WorkbookReader {
   return sheets.size === 0 ? book : bookWithSheets(book, book.sheets.filter((s) => !sheets.has(s.id)).map((s) => (s.parts.drawings.some((d) => drawings.has(d.id)) ? sheetWithDrawings(s, s.parts.drawings.map((d) => drawings.get(d.id) ?? d)) : s)))
 }
-const placesIn = ({ chart }: Drawing): string => [...(chart ?? '').matchAll(/<(?:c:f|c15:f)>[^<]*<\//g)].map(([m]) => m).join('')
+const placesIn = ({ chart }: Drawing): string => [...(chart ?? '').matchAll(/<(?:c:f|c15:f|cx:f)(?: [^>]*)?>[^<]*<\//g)].map(([m]) => m).join('')
 export function chartDataIn(book: WorkbookReader): { readonly known: KnownSheet | undefined; readonly charts: ReadonlyMap<string, Drawing> } {
   const found = foundChartData(book), at = book.sheets.findIndex((s) => found.sheets.has(s.id)), sheet = book.sheets[at], known = sheet === undefined ? undefined : { at, sheet }
   const again = new Map(known === undefined ? [] : withChartData(withoutChartData(book, found), (_sheet, _row, _column, cell) => cell, known).sheets.flatMap((s) => s.parts.drawings).map((d) => [d.id, d]))

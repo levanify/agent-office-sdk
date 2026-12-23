@@ -15,6 +15,7 @@ export const relationKinds = {
   hyperlink: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink',
   image: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image',
   chart: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart',
+  chartEx: 'http://schemas.microsoft.com/office/2014/relationships/chartEx',
   metadata: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/sheetMetadata',
   coreProperties: 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties',
   threadedComment: 'http://schemas.microsoft.com/office/2017/10/relationships/threadedComment',
@@ -36,6 +37,7 @@ export const contentTypes = {
   comments: 'application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml',
   metadata: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheetMetadata+xml',
   chart: 'application/vnd.openxmlformats-officedocument.drawingml.chart+xml',
+  chartEx: 'application/vnd.ms-office.chartex+xml',
   chartShapes: 'application/vnd.openxmlformats-officedocument.drawingml.chartshapes+xml',
   coreProperties: 'application/vnd.openxmlformats-package.core-properties+xml',
   threadedComment: 'application/vnd.ms-excel.threadedcomments+xml',
@@ -66,6 +68,7 @@ export const fileKinds: ReadonlyMap<string, { readonly type: string; readonly en
   ],
 ])
 export const typesByPath: readonly (readonly [RegExp, string])[] = [
+  [/\/charts\/chartEx[^/]*\.xml$/, 'application/vnd.ms-office.chartex+xml'],
   [/\/charts\/chart[^/]*\.xml$/, 'application/vnd.openxmlformats-officedocument.drawingml.chart+xml'],
   [/\/charts\/style[^/]*\.xml$/, 'application/vnd.ms-office.chartstyle+xml'],
   [/\/charts\/colors[^/]*\.xml$/, 'application/vnd.ms-office.chartcolorstyle+xml'],

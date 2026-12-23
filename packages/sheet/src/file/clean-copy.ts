@@ -36,12 +36,18 @@ const chartParts: ReadonlySet<string> = new Set([
   'c:chart',
   'c:spPr',
   'c:txPr',
+  'cx:chartData',
+  'cx:chart',
+  'cx:spPr',
+  'cx:txPr',
 ])
 const notShown: ReadonlySet<string> = new Set([
   'a:extLst',
   'a:blipFill',
   'c:pivotSource',
   'c:pivotFmts',
+  'cx:externalData',
+  'cx:extLst',
   'a:hlinkClick',
   'a:hlinkHover',
 ])
@@ -89,6 +95,11 @@ export function cleanChart(tree: Element): Element {
         ? element('c:tx', {}, [element('c:v', {}, [textOf(child(child(child(ref, 'c:strCache'), 'c:pt'), 'c:v'))])])
         : e
     }
+    if (e.name.startsWith('cx:') && outsideText(textOf(child(e, 'cx:f'))))
+      return withChildren(
+        e,
+        elementsOf(e).filter((c) => c.name !== 'cx:f'),
+      )
     const next = elementsOf(e).map((c) =>
       (c.name === 'c:numRef' || c.name === 'c:strRef') && outsideText(textOf(child(c, 'c:f'))) ? asTyped(c) : c,
     )

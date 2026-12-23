@@ -1,5 +1,5 @@
 import { KeptXml } from '@office/core'
-import { overlayId } from '@office/draw'
+import { openChart, overlayId } from '@office/draw'
 import { attribute, child, element, elementsOf, everyElement, localName, mapElements, textOf, withChildren, writeXml, type Element, type Relation } from '@office/ooxml'
 import { columnKey, mostColumns, mostRows, rowKey } from '../model/ids.ts'
 import { Drawing } from '../model/sheet-parts.ts'
@@ -20,17 +20,23 @@ export function withFullLinks(e: Element, relations: ReadonlyMap<string, Relatio
   return mapElements(e, (x) => (Object.keys(x.attributes).some((a) => a.startsWith('r:')) ? { ...x, attributes: Object.fromEntries(Object.entries(x.attributes).map(([a, v]) => [a, a.startsWith('r:') ? inFull(v, relations) : v])) } : x))
 }
 
-export function readDrawings(text: string, relations: readonly Relation[], number_: number): readonly Drawing[] {
+export type IsEditable = (part: string) => boolean
+export const editableIn = (file: OpenedFile): IsEditable => (part) => { const tree = file.tree(part); return tree !== undefined && openChart({ xml: tree }).kind === 'editable' }
+export function readDrawings(text: string, relations: readonly Relation[], number_: number, isEditable: IsEditable): readonly Drawing[] {
   const byId = new Map(relations.map((r): readonly [string, Relation] => [r.id, r]))
   return slicesOf(text).children.filter((c) => c.name !== '').flatMap((slice, i) => {
     const tree = treeOf(slice), anchor = anchorIn(tree)
-    return anchor === undefined ? [] : [readOne(tree, anchor, byId, `g_${number_}a${i}`)]
+    return anchor === undefined ? [] : [readOne(tree, anchor, byId, `g_${number_}a${i}`, isEditable)]
   })
 }
-function readOne(tree: Element, anchor: Element, relations: ReadonlyMap<string, Relation>, id: string): Drawing {
+function newerChart(anchor: Element, relations: ReadonlyMap<string, Relation>, isEditable: IsEditable): Element | undefined {
+  const frame = child(child(child(anchor, 'mc:AlternateContent'), 'mc:Choice') ?? anchor, 'xdr:graphicFrame'), chart = child(child(child(frame, 'a:graphic'), 'a:graphicData'), 'cx:chart'), part = relations.get(attribute(chart, 'r:id') ?? '')
+  return part !== undefined && !part.external && isEditable(part.target) ? chart : undefined
+}
+function readOne(tree: Element, anchor: Element, relations: ReadonlyMap<string, Relation>, id: string, isEditable: IsEditable): Drawing {
   const size = child(anchor, 'xdr:ext'), place = child(anchor, 'xdr:pos'), kind = localName(anchor.name), edit = attribute(anchor, 'editAs') ?? 'twoCell'
   const from = kind === 'absoluteAnchor' ? { row: rowKey(1), column: columnKey(1), right: Number(attribute(place, 'x') ?? 0), down: Number(attribute(place, 'y') ?? 0) } : corner(child(anchor, 'xdr:from'))
-  const picture = child(anchor, 'xdr:pic'), instead = child(child(child(anchor, 'mc:AlternateContent'), 'mc:Fallback'), 'xdr:pic'), chart = elementsOf(anchor).filter((c) => c.name === 'xdr:graphicFrame').flatMap((f) => [...everyElement(f)]).find((e) => e.name === 'c:chart')
+  const picture = child(anchor, 'xdr:pic'), newer = newerChart(anchor, relations, isEditable), instead = child(child(child(anchor, 'mc:AlternateContent'), 'mc:Fallback'), 'xdr:pic'), chart = elementsOf(anchor).filter((c) => c.name === 'xdr:graphicFrame').flatMap((f) => [...everyElement(f)]).find((e) => e.name === 'c:chart') ?? newer
   let about: Element | undefined, blip: Element | undefined
   for (const e of everyElement(anchor)) { if (about === undefined && e.name === 'xdr:cNvPr') about = e; if (blip === undefined && e.name === 'a:blip') blip = e }
   const part = relations.get((picture === undefined && (instead === undefined || chart !== undefined) ? attribute(chart, 'r:id') : attribute(blip, 'r:embed')) ?? '')

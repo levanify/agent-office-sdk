@@ -91,7 +91,7 @@ export class WorkbookDrawings {
     const owners = this.#owners,
       owner = d.part === undefined ? undefined : owners.get(d.part),
       own = d.part !== undefined && (owner === undefined || owner === d.id),
-      pattern = 'xl/charts/chart#.xml'
+      pattern = d.chart?.startsWith('<cx:chartSpace') === true ? 'xl/charts/chartEx#.xml' : 'xl/charts/chart#.xml'
     const part = own
       ? d.part
       : d.part === undefined
@@ -109,12 +109,12 @@ export class WorkbookDrawings {
       was = before === undefined ? undefined : chartToWrite(this.#base.book, before),
       out = this.#out
     if (now === undefined || now.text === was?.text) return
+    const type = now.text.startsWith('<cx:chartSpace') ? contentTypes.chartEx : contentTypes.chart
     const links: DrawingLinks = {
       relate: (kind, target, external) => out.relate(part, kind, target, external),
       partFor: () => undefined,
     }
-    if (now.overlay === undefined)
-      out.put(part, bytesOfText(writeXml(withRelations(now.xml(), links))), contentTypes.chart)
+    if (now.overlay === undefined) out.put(part, bytesOfText(writeXml(withRelations(now.xml(), links))), type)
     else {
       const known = out.relations(part).find((r) => r.type.endsWith('/chartUserShapes'))?.target,
         to = known ?? out.freePath('xl/drawings/drawing#.xml')
@@ -141,7 +141,7 @@ export class WorkbookDrawings {
             ),
           ),
         ),
-        contentTypes.chart,
+        type,
       )
     }
     const used = linkedIds(out.text(part) ?? '')

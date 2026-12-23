@@ -1,4 +1,5 @@
-import { attribute, element, everyElement, mapElements, readXml, withAttributes, withChildren, type Element } from '@office/ooxml'
+import { chartChoice, chartGraphic, chartPartKind, insteadOfChart } from '@office/draw'
+import { attribute, child, element, everyElement, mapElements, readXml, withAttributes, withChildren, type Element } from '@office/ooxml'
 import { isLoose, type Anchor, type Drawing } from '../model/sheet-parts.ts'
 import type { View } from './places.ts'
 import { anchorIn, anchorNames } from './read-drawings.ts'
@@ -26,12 +27,29 @@ function anchored(old: Element, at: PlacedAnchor): Element {
   return { ...withAttributes({ name: 'xdr:twoCellAnchor', attributes, children: [] }, { editAs: edit }), children: [corner('xdr:from', at.from), corner('xdr:to', at.to), ...inside] }
 }
 const frame = (): Element => element('a:xfrm', {}, [element('a:off', { x: 0, y: 0 }), element('a:ext', { cx: 0, cy: 0 })])
+const chartHeldIn = (drawing: Drawing): Element | undefined => (drawing.kind !== 'chart' || drawing.chart === undefined ? undefined : readXml(drawing.chart))
+const chartNeeds = (drawing: Drawing): string => { const chart = drawing.chart?.startsWith('<cx:chartSpace') === true ? chartHeldIn(drawing) : undefined; return chart === undefined ? '' : (chartPartKind(chart).needs?.prefix ?? '') }
+function insteadOf(about: Element): Element {
+  return element('xdr:sp', { macro: '', textlink: '' }, [
+    element('xdr:nvSpPr', {}, [about, element('xdr:cNvSpPr')]), element('xdr:spPr', {}, [frame(), element('a:prstGeom', { prst: 'rect' }, [element('a:avLst')]), element('a:solidFill', {}, [element('a:srgbClr', { val: 'FFFFFF' })])]),
+    element('xdr:txBody', {}, [element('a:bodyPr', { anchor: 'ctr' }), element('a:lstStyle'), element('a:p', {}, [element('a:r', {}, [element('a:rPr', { lang: 'en-US', sz: 1100 }), element('a:t', {}, [insteadOfChart])])])]),
+  ])
+}
+function chartFrame(chart: Element, about: Element, part: string): Element {
+  const { needs } = chartPartKind(chart)
+  return chartChoice(chart, element('xdr:graphicFrame', { macro: '' }, [
+    element('xdr:nvGraphicFramePr', {}, [about, element('xdr:cNvGraphicFramePr')]), element('xdr:xfrm', {}, frame().children), element('a:graphic', {}, [chartGraphic(chart, `${needs === undefined ? 'chart' : 'chartEx'}:${part}`)]),
+  ]), insteadOf(about))
+}
+function framedAgain(kept: Element, drawing: Drawing, part: string): Element {
+  const needs = chartNeeds(drawing), chart = chartHeldIn(drawing), shape = [...everyElement(kept)].find((e) => e.name === 'xdr:graphicFrame'), about = child(child(shape, 'xdr:nvGraphicFramePr'), 'xdr:cNvPr'), now = [...everyElement(kept)].find((e) => e.name === 'mc:Choice')
+  if (chart === undefined || about === undefined || (attribute(now, 'Requires') ?? '') === needs) return kept
+  const next = chartFrame(chart, about, part)
+  return mapElements(kept, (e) => (anchorNames.has(e.name) ? withChildren(e, e.children.map((c) => (typeof c !== 'string' && (c.name === 'mc:AlternateContent' || c.name === 'xdr:graphicFrame') ? next : c))) : e))
+}
 function fresh(drawing: Drawing, part: string): Element {
   const about = element('xdr:cNvPr', { id: 2, name: drawing.name, descr: drawing.about }), close = element('xdr:clientData')
-  if (drawing.kind === 'chart') return element('xdr:twoCellAnchor', {}, [element('xdr:graphicFrame', { macro: '' }, [
-    element('xdr:nvGraphicFramePr', {}, [about, element('xdr:cNvGraphicFramePr')]), element('xdr:xfrm', {}, frame().children),
-    element('a:graphic', {}, [element('a:graphicData', { uri: 'http://schemas.openxmlformats.org/drawingml/2006/chart' }, [element('c:chart', { 'r:id': `chart:${part}` })])]),
-  ]), close])
+  if (drawing.kind === 'chart') return element('xdr:twoCellAnchor', {}, [chartFrame(chartHeldIn(drawing) ?? element('c:chartSpace'), about, part), close])
   return element('xdr:twoCellAnchor', {}, [element('xdr:pic', {}, [
     element('xdr:nvPicPr', {}, [about, element('xdr:cNvPicPr', {}, [element('a:picLocks', { noChangeAspect: true })])]), element('xdr:blipFill', {}, [element('a:blip', { 'r:embed': `image:${part}` }), element('a:stretch', {}, [element('a:fillRect')])]),
     element('xdr:spPr', {}, [frame(), element('a:prstGeom', { prst: 'rect' }, [element('a:avLst')])]),
@@ -40,7 +58,7 @@ function fresh(drawing: Drawing, part: string): Element {
 function writeOne(drawing: Drawing, at: PlacedAnchor, links: DrawingLinks, number: (preferred: number) => number): Element | undefined {
   const part = links.partFor(drawing), kept = drawing.kept === undefined ? undefined : readXml(drawing.kept)
   if (kept === undefined && (part === undefined || drawing.kind === 'kept')) return undefined
-  const base = kept ?? fresh(drawing, part ?? ''), was = drawing.part
+  const base = kept === undefined ? fresh(drawing, part ?? '') : framedAgain(kept, drawing, part ?? drawing.part ?? ''), was = drawing.part
   let first = true
   return mapElements(base, (e) => {
     const moved = anchorNames.has(e.name) ? anchored(e, at) : e
@@ -58,7 +76,7 @@ function linked(value: string, links: DrawingLinks, was: string | undefined, par
 }
 export const withRelations = (tree: Element, links: DrawingLinks): Element =>
   mapElements(tree, (e) => (Object.keys(e.attributes).some((a) => a.startsWith('r:')) ? { ...e, attributes: Object.fromEntries(Object.entries(e.attributes).map(([a, v]) => [a, a.startsWith('r:') ? linked(v, links, undefined, undefined) : v])) } : e))
-export const drawingMeaning = (view: View, drawing: Drawing): string => JSON.stringify({ ...drawing, chart: undefined, overlay: undefined, anchor: placedAnchor(drawing.anchor, view) })
+export const drawingMeaning = (view: View, drawing: Drawing): string => JSON.stringify({ ...drawing, needs: chartNeeds(drawing), chart: undefined, overlay: undefined, anchor: placedAnchor(drawing.anchor, view) })
 
 export function writeDrawings(now: View, before: View, old: string | undefined, links: DrawingLinks): string {
   const file = slicesOf(old ?? `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<xdr:wsDr xmlns:xdr="${names.xdr}" xmlns:a="${names.a}"/>`)

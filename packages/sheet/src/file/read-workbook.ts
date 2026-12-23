@@ -36,7 +36,7 @@ import { ownedByModel } from './part-kinds.data.ts'
 import { richCells } from './rich-errors.ts'
 import { readCells, spillingMarks } from './read-cells.ts'
 import { withPreviews } from './object-previews.ts'
-import { readDrawings, withChart } from './read-drawings.ts'
+import { editableIn, readDrawings, withChart } from './read-drawings.ts'
 import { FormulaReader } from './read-formulas.ts'
 import { restoredPivots } from './read-pivots.ts'
 import { readStyles, type FileStyles } from './read-styles.ts'
@@ -193,10 +193,15 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
     addAll(inside, unknownInSheet(sheet.part, sliced))
   }
   const unreadable = [...formulas.unreadable].map(([name, count]) => `${name}: ${count} formulas that cannot be read`)
+  const held = new Set(
+    sheets.flatMap((s) =>
+      s.parts.drawings.flatMap((d) => (d.kind === 'chart' && d.part !== undefined ? [String(d.part)] : [])),
+    ),
+  )
   const start: WorkbookStart = {
       ...about,
       names: names.names,
-      unknownParts: [...unknownInFile(file), ...inside, ...unreadable],
+      unknownParts: [...unknownInFile(file).filter((path) => !held.has(path)), ...inside, ...unreadable],
       margin: new Margin({ comments, links: [], sources: [] }),
     },
     book = new Workbook(start)
@@ -271,7 +276,9 @@ function readParts(
     drawings: withPreviews(
       file,
       path,
-      drawn === undefined || drawing === undefined ? [] : readDrawings(drawn, file.parts.relations(drawing), number),
+      drawn === undefined || drawing === undefined
+        ? []
+        : readDrawings(drawn, file.parts.relations(drawing), number, editableIn(file)),
       number,
     ),
     sparklines: readSparklines(source),
