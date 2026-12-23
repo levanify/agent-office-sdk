@@ -1,0 +1,11 @@
+{
+  "id": "WORK-K2",
+  "kind": "red",
+  "build": "4a44f7b8b10195003524fea1d04084c485cb7415",
+  "run": "bun run test --workers=1 packages/checks/src/beside-chat/guest-names-the-person.test.ts",
+  "fixture": "A made-up company page with its own sign-in, in a browser where another person is signed in to the server",
+  "expected": "+   \"boss\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"nia\",\n+   \"boss\",\n  ]\n\n- Expected  - 1\n+ Received  + 1\n\n      at <anonymous> (packages/checks/src/beside-chat/guest-names-the-person.test.ts:43:72)\n\n38 |     page.on('response', (response) => {\n39 |       if (new URL(response.url()).pathname !== '/v1/me' || !response.ok()) return\n40 |       void response.json().then((me: unknown) => people.push(Me.parse(me).person.name))\n41 |     })\n42 |     await page.goto(`${site.address}/?file=${id}`)\n43 |     await expect.poll(() => [...new Set(people)], { timeout: 45_000 }).toEqual([await nameOf(nia)])\n                                                                            ^\nerror: Matcher did not succeed in time.\n      at <anonymous> (packages/checks/src/beside-chat/guest-names-the-person.test.ts:43:72)",
+  "file": "packages/checks/src/beside-chat/guest-names-the-person.test.ts",
+  "title": "U08 a page that names its own person never works as somebody else who is signed in to the server [cap:WORK-K2]"
+}
