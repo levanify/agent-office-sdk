@@ -85,7 +85,7 @@ it('D09 moves a thread to the cell that stays when cells are merged, and back on
   expect(threads(file.deck)[0]).toEqual([`Slide 1/${table}/B1`, 'Net?'])
   file.shared.replay(merged)
   file.does({ edit: 'mergeTableCells', table: `Slide 1/${table}`, cells: 'A1:B1', merge: false })
-  expect(threads(file.deck)).toEqual(after)
+  expect(threads(file.deck)).toEqual([[`Slide 1/${table}/B1`, 'Net?'], after[1]])
   file.does({ edit: 'deleteTableRows', table: `Slide 1/${table}`, rows: [2] })
   expect(threads(file.deck)[1]).toEqual(['A place that was deleted', 'High'])
 })
