@@ -50,6 +50,7 @@ export type {
   Shows,
 } from './requested-files.ts'
 const kept = 400
+type Turn<T> = T | Refusal | NeedMore | NeedsWorker | NeedsRoom | Again
 export class Keeper {
   readonly world: World
   readonly #queues = new FileQueues()
@@ -118,13 +119,7 @@ export class Keeper {
       waited = 0,
       isCrowded = false
     for (;;) {
-      const result: T | Refusal | NeedMore | NeedsWorker | NeedsRoom | Again = await this.#turn(
-        open,
-        wanted,
-        apart,
-        run,
-        isCrowded,
-      )
+      const result: Turn<T> = await this.#turn(open, wanted, apart, run, isCrowded)
       if (result instanceof NeedMore) {
         const all = joined([...wanted, ...result.wanted])
         if (all.length === wanted.length && all.every((w, i) => w.how === wanted[i]?.how))
@@ -146,7 +141,7 @@ export class Keeper {
     apart: WorkedOut,
     run: (work: Work) => Promise<T | Refusal>,
     isCrowded: boolean,
-  ): Promise<T | Refusal | NeedMore | NeedsWorker | NeedsRoom | Again> {
+  ): Promise<Turn<T>> {
     const all = [...new Set(wanted.map(nameOf))].sort(),
       names = all.some((name) => this.#queues.has(name)) ? await visible(open, wanted) : all,
       release = await this.#queues.enter(names)
@@ -380,14 +375,8 @@ export class Keeper {
       held = undefined
     }
     if (held === undefined) {
-      held = await this.#history.version(
-        tx,
-        key,
-        type,
-        draft,
-        draft === undefined ? row.revision : 0,
-        keep.files.arrives,
-      )
+      const from = draft === undefined ? row.revision : 0
+      held = await this.#history.version(tx, key, type, draft, from, keep.files.arrives)
       this.#open.keep(held)
     }
     keep.files.uses(held)
