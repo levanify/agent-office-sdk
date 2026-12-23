@@ -164,7 +164,8 @@ export function assess({ specs, claims, before, files, changed, titles, ran, har
     }
     for (const { path, digest: original, now } of claim.movedFiles ?? []) {
       const replaced =
-        sources.some((source) => source.path === now && files.get(now) === source.digest) &&
+        files.get(now) === original &&
+        sources.some((source) => source.path === now && source.digest === original) &&
         changed.includes(now) &&
         before?.has(now) === false
       if (
