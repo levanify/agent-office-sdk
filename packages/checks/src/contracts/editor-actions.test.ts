@@ -76,7 +76,7 @@ async function exercise<R, W extends R>(
 }
 it('T12 maps every Sheets command and exercises the public workbook edits after reopen [cap:ACTION-EDIT] [cap:ACTION-FETCH] [cap:ACTION-UNDO]', async () => {
   expect(await exercise('sheet', sheetActions, sheetControls, players.spreadsheet, trialsOfSheets())).toEqual([
-    104,
+    105,
     editCounts.spreadsheet,
   ])
 }, 30000)

@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { overHttpAndMcp, throughInstalledClient, type Feature } from './sheet-lifecycle.ts'
 
+const rounded = (value: unknown): unknown => (typeof value === 'number' ? Math.round(value * 1e8) / 1e8 : value)
 const calculation = (
   id: Feature['id'],
   given: Feature['given'],
@@ -11,11 +12,9 @@ const calculation = (
   discovers: 'spreadsheet.setCells',
   given,
   change: [{ edit: 'setCells', at: 'Sheet1!E1', values: formulas.map(([formula]) => [formula]) }],
-  read: ({ values }) => values(`Sheet1!E1:E${formulas.length}`),
+  read: async ({ values }) => (await values(`Sheet1!E1:E${formulas.length}`)).map((row) => row.map(rounded)),
   before: formulas.map(() => [null]),
-  after: formulas.map(([, value]): readonly unknown[] => [
-    typeof value === 'number' ? expect.closeTo(value, 8) : value,
-  ]),
+  after: formulas.map(([, value]) => [rounded(value)]),
   refused: [
     {
       why: 'a formula that does not end',
