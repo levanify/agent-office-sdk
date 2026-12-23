@@ -1,0 +1,11 @@
+{
+  "id": "DO-65",
+  "kind": "red",
+  "build": "10435ac6fee09969755e577bba76b2f035cc16fc",
+  "run": "bun run test --workers=1 packages/doc/src/layout/protected-files.test.ts",
+  "fixture": "Protected Word files, on the build before the product could open them, with the case as it is now.",
+  "expected": "Received: [ \"create\", \"open\", \"importOffice\" ]",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"openProtected\"\nReceived: [ \"create\", \"open\", \"importOffice\" ]\n\n      at <anonymous> (packages/doc/src/layout/protected-files.test.ts:48:34)",
+  "file": "packages/doc/src/layout/protected-files.test.ts",
+  "title": "F04 opens a protected Word file with permission, edits it and writes output that only the same credential opens [cap:DO-65]"
+}
