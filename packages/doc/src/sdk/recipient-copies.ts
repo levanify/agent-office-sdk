@@ -1,5 +1,4 @@
 import { defineType, OpenArtifact, refuse, type Context, type Refusal } from '@office/core'
-import { pagesNote } from '../file/refresh-marks.ts'
 import { populate } from '../edits/fields/populate.ts'
 import { putBack } from '../edits/undo/put-back.ts'
 import { emptyDocument } from '../file/empty-document.ts'
@@ -64,7 +63,7 @@ export function copiesForRecipients(
       copy = new OpenArtifact(filling, template),
       made = copy.request([{ edit: 'populate', values, requireAll: true }], context, { now, fresh: 'no' })
     if ('refusal' in made) return { row, refusal: made.refusal }
-    const { bytes, unknownPages } = writeDocument(copy.reader, { copy: 'clean', ...counted(copy.reader) })
-    return { row, file: bytes, ...(unknownPages ? { notes: [pagesNote] } : {}) }
+    const { bytes, notes } = writeDocument(copy.reader, { copy: 'clean', ...counted(copy.reader) })
+    return { row, file: bytes, ...(notes.length > 0 ? { notes } : {}) }
   })
 }

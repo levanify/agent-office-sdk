@@ -268,8 +268,11 @@ export function workbookFacts(bytes: Uint8Array): Facts {
       path = file.target(main, attribute(one, 'id')),
       sheet = path === undefined ? undefined : file.xml(path)
     noted.say(name + ' state', attribute(one, 'state') ?? 'visible')
-    if (path === undefined || sheet === undefined || local(sheet.name) !== 'worksheet') continue
+    if (path === undefined || sheet === undefined) continue
     const place = { file, path, sheet, name }
+    noted.say(name + ' is', local(sheet.name))
+    if (local(sheet.name) === 'chartsheet') drawn(noted, place)
+    if (local(sheet.name) !== 'worksheet') continue
     cells(noted, place, shared, styles)
     columns(noted, place)
     view(noted, place)

@@ -52,6 +52,13 @@ function series(noted: Noted, place: string, one: PlainElement): void {
     noted.say(place + ' label ' + value(label, 'idx'), textOr(every(label, 't').map(words).join(''), 'shown'))
   noted.say(place + ' labels show value', child(one, 'dLbls', 'showVal') && setting(child(one, 'dLbls', 'showVal')))
   noted.say(place + ' trend', value(one, 'trendline', 'trendlineType'))
+  const bars = child(one, 'errBars')
+  noted.say(place + ' error bars', value(bars, 'errBarType'))
+  for (const side of ['plus', 'minus'] as const) {
+    const source = sourceIn(child(bars, side))
+    noted.say(place + ' error ' + side + ' from', textOr(words(child(source, 'f')), undefined))
+    noted.say(place + ' error ' + side, source === undefined ? undefined : pointsIn(cacheIn(source)))
+  }
 }
 function axis(noted: Noted, place: string, one: PlainElement): void {
   noted.say(place + ' kind', local(one.name))
@@ -98,6 +105,11 @@ export function chartFacts(noted: Noted, file: Package, path: string, place: str
         .map((id) => axes.findIndex((ax) => value(ax, 'axId') === attribute(id, 'val')) + 1)
         .join(' '),
     )
+    const measured = axes.find(
+      (ax) =>
+        local(ax.name) === 'valAx' && children(group, 'axId').some((id) => attribute(id, 'val') === value(ax, 'axId')),
+    )
+    noted.say(its + ' measured on', value(measured, 'axPos'))
     series(noted, its, one)
   }
   for (const [n, one] of axes.entries()) axis(noted, place + ' axis ' + (n + 1), one)
