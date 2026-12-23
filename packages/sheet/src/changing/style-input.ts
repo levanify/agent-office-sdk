@@ -93,7 +93,10 @@ export const StyleInput = z.strictObject({
       shrink: z.boolean(),
       indent: z.int().min(0).max(250),
       turn: z
-        .union([z.int().min(0).max(180), z.literal(255)])
+        .int()
+        .min(0)
+        .max(255)
+        .refine((turn) => turn <= 180 || turn === 255, 'Turn text by 0 to 180, or give 255 to stack the letters')
         .describe('Degrees up to 90. 91 to 180 turn down, and 255 stacks the letters'),
     })
     .partial()

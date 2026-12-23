@@ -18,18 +18,6 @@
     "current": "213647dcda69c5c99caad8b4497e0c3017ea5a438e3c65e287340242a3daccf1"
   },
   {
-    "id": "CMD-SPREADSHEET-SET-STYLE",
-    "field": "inputs",
-    "prior": "8cfb65fb764bfe25e65a66a319dd3b3c9e7fc16855ee6ec2dffdf0fafe3a76c9",
-    "current": "b652027eee9c0059a65c1968bfac8fefd6fceccd144600c4a6e11797874103fe"
-  },
-  {
-    "id": "CMD-SPREADSHEET-RECORD-OPERATIONS",
-    "field": "inputs",
-    "prior": "8aaaf29abdb171384b94819617541bf077faf56983092f1010e0278de3e6f67d",
-    "current": "41f5335605c4f4ca23f64b8a8b689b874615ff474f56a508b7d4e7b63c39a9c7"
-  },
-  {
     "id": "CMD-SPREADSHEET-UPDATE-LINKS",
     "field": "inputs",
     "prior": "79df57f01ad066e1aac8f2d68f993005ea719a69a4faaec038f511ca14d7bf69",
