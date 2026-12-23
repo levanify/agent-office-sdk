@@ -10,12 +10,6 @@ import { overMcp } from './over-mcp.ts'
 import { agentOf, company, good, idIn, joins, type Caller } from './test-office.ts'
 
 type Connect = (who: Caller, origin: string) => OfficeActionClient
-const action = 'deck.coedit'
-const Screen = z.object({
-  revision: z.number(),
-  selection: z.string().optional(),
-  collaborators: z.array(z.object({ name: z.string(), selection: z.string().optional() })),
-})
 async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
   const files = await openFiles()
   try {
@@ -41,7 +35,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
       readonly actual: unknown
     }[] = []
     const record = (operation: string, expected: unknown, actual: unknown) => {
-      expect(actual, `${surface} ${operation}`).toEqual(expected)
+      expect([surface, operation, actual]).toEqual([surface, operation, expected])
       rows.push({ surface, operation, expected, actual })
     }
     const reader = await agentOf(await joins(office, acme, 'reader', 'viewer')),
@@ -51,30 +45,29 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
       first = connect(agent, origin),
       second = connect(peer, origin)
     const ask = async (command: object, client = first, who = agent, changeId = who.changeId()) =>
-      client.act('session', actions.session.input.parse({ id, changeId, command: { action, ...command } }))
+      client.act('session', actions.session.input.parse({ id, changeId, command }))
     const refused = async (command: object, client = first, who = agent) => {
       const reply = await ask(command, client, who)
       return isRefusal(reply) ? reply.refused : reply.status
     }
-    const seen = (reply: Awaited<ReturnType<typeof ask>>) => {
-      const { sequence, status, screen } = good(reply)
-      const { revision, selection, collaborators } = Screen.parse(screen)
-      return [status, sequence, revision, selection, collaborators.map((c) => c.selection)]
-    }
+    const seen = (reply: Awaited<ReturnType<typeof ask>>) =>
+      isRefusal(reply)
+        ? reply.refused
+        : [reply.status, reply.sequence, reply.revision, reply.selection, reply.people?.map((p) => p.selection)]
     const revision = async () =>
       z.object({ revision: z.number() }).parse(await boss.do('fetch', { id, what: 'outline' })).revision
     const base = await revision()
 
     const key = agent.changeId(),
-      join = { step: 'join', revision: base, selection: 'Slide 1/One' }
-    const joined = await ask(join, first, agent, key),
-      session = good(joined).session
-    record('join', ['active', 1, base, 'Slide 1/One', []], seen(joined))
+      join = { action: 'join', baseRevision: base, selection: 'Slide 1/One' }
+    const joined = await ask(join, first, agent, key)
+    record('join', ['selecting', 1, base, 'Slide 1/One', []], seen(joined))
+    const { session } = good(joined)
     record('repeat join', true, good(await ask(join, first, agent, key)).session === session)
     const other = await ask({ ...join, selection: 'Slide 1/Two' }, second, peer)
-    record('second agent', ['active', 1, base, 'Slide 1/Two', ['Slide 1/One']], seen(other))
-    const observe = { step: 'observe', session }
-    record('see each other', ['active', 1, base, 'Slide 1/One', ['Slide 1/Two']], seen(await ask(observe)))
+    record('second agent', ['selecting', 1, base, 'Slide 1/Two', ['Slide 1/One']], seen(other))
+    const observe = { action: 'observe', session }
+    record('see each other', ['selecting', 1, base, 'Slide 1/One', ['Slide 1/Two']], seen(await ask(observe)))
     record('presence is not an edit', base, await revision())
 
     await boss.edit(id, [
@@ -82,16 +75,16 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
       { edit: 'addSlide', layout: 'Blank', where: 'start' },
     ])
     const later = await revision()
-    record('follow group and slide', ['active', 1, later, 'Slide 2/One', ['Slide 2/Two']], seen(await ask(observe)))
-    const select = { step: 'select', session, sequence: 1, revision: later, selection: 'Slide 2' }
-    record('stale revision', 'changed_since', await refused({ ...select, revision: base }))
+    record('follow group and slide', ['selecting', 1, later, 'Slide 2/One', ['Slide 2/Two']], seen(await ask(observe)))
+    const select = { action: 'select', session, sequence: 1, baseRevision: later, selection: 'Slide 2' }
+    record('stale revision', 'changed_since', await refused({ ...select, baseRevision: base }))
     record('stale sequence', 'changed_since', await refused({ ...select, sequence: 2 }))
     record('missing shape', 'invalid', await refused({ ...select, selection: 'Slide 2/Nine' }))
     record('speaker notes', 'invalid', await refused({ ...select, selection: 'Slide 2/Notes' }))
-    record('refusals keep selection', ['active', 1, later, 'Slide 2/One', ['Slide 2/Two']], seen(await ask(observe)))
-    record('select a slide', ['active', 2, later, 'Slide 2', ['Slide 2/Two']], seen(await ask(select)))
+    record('refusals keep selection', ['selecting', 1, later, 'Slide 2/One', ['Slide 2/Two']], seen(await ask(observe)))
+    record('select a slide', ['selecting', 2, later, 'Slide 2', ['Slide 2/Two']], seen(await ask(select)))
     const again = { ...select, sequence: 2, selection: 'Slide 2/One' }
-    record('select a shape', ['active', 3, later, 'Slide 2/One', ['Slide 2/Two']], seen(await ask(again)))
+    record('select a shape', ['selecting', 3, later, 'Slide 2/One', ['Slide 2/Two']], seen(await ask(again)))
 
     record('viewer', 'not_allowed', await refused(join, connect(reader, origin), reader))
     const elsewhere = await agentOf(mia)
@@ -99,24 +92,24 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     record('other tenant', 'not_found', await refused(observe, connect(outsider, origin), outsider))
 
     const gone = await boss.edit(id, [{ edit: 'deleteShapes', shapes: ['Slide 2/One'] }])
-    record('deleted shape', undefined, Screen.parse(good(await ask(observe)).screen).selection)
+    record('deleted shape', undefined, good(await ask(observe)).selection)
     good(await boss.send('undo', { of: [idIn(gone, 'change')], changeId: boss.changeId() }))
-    record('undo keeps it clear', undefined, Screen.parse(good(await ask(observe)).screen).selection)
-    const left = await ask({ step: 'leave', session, sequence: 3 })
-    record('leave', ['closed', 4], [good(left).status, good(left).sequence])
+    record('undo keeps it clear', undefined, good(await ask(observe)).selection)
+    const left = await ask({ action: 'leave', session, sequence: 3 })
+    record('leave', ['left', 4], [good(left).status, good(left).sequence])
     record('after leaving', 'not_allowed', await refused(observe))
-    const rest = { step: 'observe', session: good(other).session }
-    record('others see it leave', [], Screen.parse(good(await ask(rest, second, peer)).screen).collaborators)
+    const rest = { action: 'observe', session: good(other).session }
+    record('others see it leave', [], good(await ask(rest, second, peer)).people)
     process.stdout.write('DECK_COEDIT_RESULTS ' + JSON.stringify(rows) + '\n')
     return rows.map((r) => r.actual)
   } finally {
     await files.close()
   }
 }
-it('E01 T12 shares slide selections between two agents that follow groups and slides from the installed SDK [cap:SL-51] [cap:ACTION-SESSION]', async () => {
+it('E01 T12 shares slide selections between two agents that follow groups and slides from the installed SDK [cap:SL-51]', async () => {
   expect(await withInstalledClient(async (connect) => compare('sdk', connect))).toHaveLength(21)
 }, 120000)
-it('E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51] [cap:ACTION-SESSION]', async () => {
+it('E01 T12 shares the same slide selections and refusals over HTTP and MCP [cap:SL-51]', async () => {
   const http = await compare('http', (who, origin) =>
     actionClient((name, body) => overHttp(who, origin).caller.send(name, body)),
   )
@@ -148,7 +141,7 @@ it('E05 T12 saves one move while another agent selects a different shape and ref
       late = await look(boss, 'Two')
     await agent.do('session', {
       id,
-      command: { action, step: 'join', revision: before.baseRevision, selection: 'Slide 1/Two' },
+      command: { action: 'join', baseRevision: before.baseRevision, selection: 'Slide 1/Two' },
     })
     const people = await live.untilHeard((heard) =>
       heard

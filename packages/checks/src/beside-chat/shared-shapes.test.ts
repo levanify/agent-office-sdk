@@ -33,7 +33,7 @@ const outlined = (page: Page, colour: string): Promise<number> =>
     }
     return left
   }, colour)
-it('E01 D08 moves a shape on the slide while an agent selects another and both keep the saved positions [cap:SL-51] [cap:ACTION-SESSION]', async () => {
+it('E01 D08 moves a shape on the slide while an agent selects another and both keep the saved positions [cap:SL-51]', async () => {
   const announced = Object.fromEntries(
     ['addSlide', 'addShape', 'setPosition', 'groupShapes'].map((name) => ['edit deck ' + name, '2026-12-20']),
   )
@@ -59,20 +59,18 @@ it('E01 D08 moves a shape on the slide while an agent selects another and both k
     await strip.press('ArrowRight')
     await page.keyboard.press('Tab')
     const Reply = z.object({
-      session: z.string(),
-      screen: z.object({
-        revision: z.number(),
-        selection: z.string().optional(),
-        collaborators: z.array(z.object({ selection: z.string().optional() })),
-      }),
+      session: z.string().optional(),
+      selection: z.string().optional(),
+      people: z.array(z.object({ selection: z.string().optional() })).optional(),
     })
     const send = async (command: object) =>
-      Reply.parse(await agent.do('session', { id, command: { action: 'deck.coedit', ...command } }))
+      Reply.parse(await agent.send('session', { id, changeId: agent.changeId(), command }))
     const revision = Number((await agent.do('fetch', { id, what: 'outline' }))['revision'])
     expect(await outlined(page, colour)).toBe(-1)
-    const { session } = await send({ step: 'join', revision, selection: 'Slide 1/Two' })
-    const observe = async () => (await send({ step: 'observe', session })).screen
-    await until(async () => (await observe()).collaborators.map((c) => c.selection), ['Slide 1/One'], 10)
+    const { session, selection } = await send({ action: 'join', baseRevision: revision, selection: 'Slide 1/Two' })
+    expect(selection).toBe('Slide 1/Two')
+    const observe = () => send({ action: 'observe', session })
+    await until(async () => (await observe()).people?.map((c) => c.selection), ['Slide 1/One'], 10)
     await until(async () => (await outlined(page, colour)) > 0, true, 10)
     const edge = await outlined(page, colour)
     await page.keyboard.press('Shift+ArrowRight')
@@ -83,7 +81,7 @@ it('E01 D08 moves a shape on the slide while an agent selects another and both k
     await agent.edit(id, [{ edit: 'setPosition', shapes: ['Slide 1/Two'], x: 500 }])
     await until(async () => (await outlined(page, colour)) > edge, true, 10)
     await until(spots, { One: 100, Two: 500 }, 10)
-    await send({ step: 'leave', session, sequence: 1 })
+    await send({ action: 'leave', session, sequence: 1 })
     await until(() => outlined(page, colour), -1, 10)
   } finally {
     await site.close()
