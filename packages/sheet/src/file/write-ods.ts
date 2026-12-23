@@ -7,11 +7,12 @@ import { unusableName } from '../model/sheet-name.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { dateIn } from './csv-values.ts'
 import { odsCalculation } from './ods-calculation.ts'
-import { openFormula, writeOdsNames } from './ods-formulas.ts'
+import { openError, openFormula, writeOdsNames } from './ods-formulas.ts'
 import { odsPackage, odsType } from './ods-package.ts'
 import type { Left } from './office-file.ts'
 import { OdsFormats } from './write-ods-formats.ts'
-import { picturesLeftOut, shownText, whatLeaves, type Copy } from './what-leaves.ts'
+import { loadableRules } from './loadable-rules.ts'
+import { picturesLeftOut, replacedNotes, shownText, whatLeaves, type Copy } from './what-leaves.ts'
 
 function paragraph(text: string): Element {
   const parts: Node[] = []
@@ -92,10 +93,16 @@ function written(
       [paragraph(shownText(value))],
     )
   if (value === null) return element('table:table-cell', attributes)
-  if (typeof value !== 'string') note('Spreadsheet errors were saved with their error text.')
+  const error = typeof value === 'string' ? undefined : (formula?.text ?? openError(value.error))
+  if (typeof value !== 'string' && error === undefined) note('Spreadsheet errors were saved with their error text.')
   return element(
     'table:table-cell',
-    { ...attributes, 'office:value-type': 'string' },
+    {
+      ...attributes,
+      'table:formula': error ?? formula?.text,
+      'office:value-type': 'string',
+      'office:string-value': error === undefined ? undefined : '',
+    },
     shownText(value).split('\n').map(paragraph),
   )
 }
@@ -103,8 +110,9 @@ const blankCells = (count: number) =>
   element('table:table-cell', { 'table:number-columns-repeated': count === 1 ? undefined : count })
 const matching = /\b(?:COUNTIFS?|SUMIFS?|AVERAGEIFS?|MAXIFS|MINIFS|MATCH|XMATCH|[HV]?LOOKUP|XLOOKUP|SEARCH|D[A-Z]+)\(/
 const byPosition = (a: readonly [number, unknown], b: readonly [number, unknown]) => a[0] - b[0]
-export function leaveAsOds(book: WorkbookReader, copy: Copy): Left | Refusal {
-  const first = book.sheets[0]
+export function leaveAsOds(given: WorkbookReader, copy: Copy): Left | Refusal {
+  const { book, names: changedNames } = loadableRules(given),
+    first = book.sheets[0]
   if (first === undefined || book.sheets.length > 256)
     return refuse('unsupported', 'An ODS workbook needs between 1 and 256 sheets')
   if (
@@ -128,6 +136,7 @@ export function leaveAsOds(book: WorkbookReader, copy: Copy): Left | Refusal {
     return refuse('unconfirmed', 'Refresh out-of-date values before exporting ODS')
   const notes = new Set([
     'ODS conversion keeps cell data and supported formulas. Presentation, objects and advanced formatting are omitted.',
+    ...replacedNotes(leaving.replaced, { sheets: book.sheets, others: changedNames }),
   ])
   const note = (message: string) => notes.add(message)
   const names = new Set<string>()

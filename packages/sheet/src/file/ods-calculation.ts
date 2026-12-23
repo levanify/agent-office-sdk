@@ -15,13 +15,13 @@ export function odsCalculation(now: Calculation, hasPatterns: boolean): readonly
             }),
           ]
         : []
-  if (loops.length === 0 && !now.precisionAsShown && !hasPatterns) return []
   return [
     element(
       'table:calculation-settings',
       {
         'table:precision-as-shown': now.precisionAsShown ? 'true' : undefined,
         'table:use-wildcards': hasPatterns ? 'true' : undefined,
+        'table:use-regular-expressions': 'false',
       },
       loops,
     ),

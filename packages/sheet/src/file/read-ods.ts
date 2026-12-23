@@ -10,7 +10,7 @@ import { Sheet } from '../model/workbook.ts'
 import { dateIn } from './csv-values.ts'
 import { emptyWorkbook } from './empty-workbook.ts'
 import { readOdsCalculation } from './ods-calculation.ts'
-import { fromOpenFormula, readOdsNames } from './ods-formulas.ts'
+import { fromOpenError, fromOpenFormula, readOdsNames } from './ods-formulas.ts'
 import { badOds, odsDocument } from './ods-package.ts'
 import { ReadFormats } from './read-ods-formats.ts'
 
@@ -161,7 +161,9 @@ export function readOds(
             line.attributes['table:default-cell-style-name'] ??
             columnStyle(column),
           format = formats.codeOf(style) ?? usual,
-          expression = cell.attributes['table:formula'],
+          written = cell.attributes['table:formula'],
+          literal = written === undefined ? undefined : fromOpenError(written),
+          expression = literal === undefined ? written : undefined,
           spans = matrixOf(cell)
         if (value !== null || expression !== undefined) {
           const area = height * width
@@ -177,7 +179,7 @@ export function readOds(
             notes.add('Unsupported formulas were converted to cached values and will not update.')
           }
           const base: Cell = {
-            typed: formula === undefined ? value : null,
+            typed: literal === undefined ? (formula === undefined ? value : null) : { error: literal },
             formula,
             rich: undefined,
             spilledFrom: undefined,

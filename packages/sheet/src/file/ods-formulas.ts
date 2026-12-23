@@ -3,7 +3,7 @@ import { childrenOf, element, type Element } from '@office/ooxml'
 import { loadFormula, readFormula, storeFormula, writeFormula, type Where } from '../calculator/formula-text.ts'
 import { tokensIn, Unreadable, type Token } from '../calculator/formula-tokens.ts'
 import { quotedSheet } from '../model/address.ts'
-import type { Formula } from '../model/cell.ts'
+import type { ErrorCode, Formula } from '../model/cell.ts'
 import { whyBadName } from '../model/defined-name.ts'
 import type { DefinedName, WorkbookReader } from '../model/workbook.ts'
 import { renamedFunctions, sharedFunctions, vendorFunctions } from './ods-functions.data.ts'
@@ -81,6 +81,10 @@ function ownNames(piece: string): string | undefined {
     isKnown = [...piece.matchAll(called)].every(([name]) => ownFunction(name.toUpperCase()) !== undefined)
   return isKnown ? piece.replaceAll(called, (name) => ownFunction(name.toUpperCase()) ?? name) : undefined
 }
+const openErrors: ReadonlySet<ErrorCode> = new Set(['#DIV/0!', '#N/A', '#NAME?', '#NULL!', '#NUM!', '#REF!', '#VALUE!'])
+export const openError = (error: ErrorCode): string | undefined => (openErrors.has(error) ? `of:=${error}` : undefined)
+export const fromOpenError = (input: string): ErrorCode | undefined =>
+  [...openErrors].find((error) => openError(error) === input)
 export function fromOpenFormula(
   input: string,
   where: Where,
