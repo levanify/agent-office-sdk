@@ -1,0 +1,14 @@
+{
+  "id": "DO-26",
+  "kind": "integration",
+  "build": "e08c3d8720d7ca9572ba68d0e8ac243f85d22858",
+  "run": "Bun 1.5.0 section clients single worker",
+  "fixture": "Author spelling preference in a shared document, with a separate viewer",
+  "scope": "Discover the word break setting and withhold the author dictionary from a viewer.",
+  "client": "Installed offline SDK, HTTP and MCP",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "6 matched",
+  "actual": "6 matched",
+  "path": "docs/coverage/evidence/do-26-e08c3d87-observations.json",
+  "digest": "96cacc24414e6342ba30ba4986f1acab0ea99ddb08fff6c3dd3155e50614d4e7"
+}

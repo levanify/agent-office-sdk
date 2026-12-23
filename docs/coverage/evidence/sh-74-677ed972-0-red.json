@@ -1,0 +1,11 @@
+{
+  "id": "SH-74",
+  "kind": "red",
+  "build": "677ed9721afc6093e56fea7669134d708fd60075",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/xls-layout-red.xml ./packages/checks/src/engines/legacy-layout.test.ts",
+  "fixture": "packages/checks/src/engines/legacy-layout.test.ts",
+  "expected": "-   16.5,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   16.5,\n-   16,\n+   9.5,\n+   9,\n    null,\n  ]\n\n- Expected  - 2\n+ Received  + 2\n\n      at packages/checks/src/engines/legacy-layout.test.ts:65:20",
+  "file": "packages/checks/src/engines/legacy-layout.test.ts",
+  "title": "F02 preserves relative and absolute components in shared XLS expression groups without filling blank rows [cap:SH-74]"
+}

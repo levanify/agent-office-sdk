@@ -292,7 +292,7 @@ export class Workbench {
   }
   async #begin(name: string, from: Beginning, now: string): Promise<Begun | Refusal> {
     if (from.kind === 'copy' && this.#opened(from.of).restrictions() !== undefined)
-      return refuse('not_allowed', 'Remove active range restrictions before making a copy')
+      return refuse('not_allowed', 'Remove active editing restrictions before making a copy')
     const type = this.#type(name),
       content =
         from.kind === 'empty'
@@ -310,13 +310,16 @@ export class Workbench {
                 ),
                 notes: [],
               }
-            : this.#read(name, from)
+            : from.kind === 'boardPages'
+              ? await this.#pages(name, from)
+              : this.#read(name, from)
     if (isRefusal(content)) return content
     if (isRefusal(content.snapshot)) return content.snapshot
     const file = type.open(content.snapshot),
       signed = from.kind === 'office' && isSigned(from.bytes)
     if (!signed) file.settle({ now, fresh: 'day' })
     return {
+      ...(file.pdfBates === undefined ? {} : { pdfBates: file.pdfBates() }),
       snapshot: file.save(),
       notes: content.notes,
       entries: printed(file.searchEntries()),
@@ -324,6 +327,12 @@ export class Workbench {
       cites: file.cites(),
       signed,
     }
+  }
+  async #pages(name: string, from: Extract<Beginning, { readonly kind: 'boardPages' }>) {
+    const read = this.#type(name).importPages,
+      painter = this.#painter
+    if (!read || !painter?.fonts) return refuse('unsupported', 'Choose a Board with PDF and PowerPoint import enabled')
+    return read(from, { fonts: painter.fonts, picture: painter.picture })
   }
   #read(
     type: string,

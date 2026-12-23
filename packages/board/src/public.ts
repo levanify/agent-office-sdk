@@ -168,6 +168,7 @@ function openFrames(
     maps = false,
     models = false,
     records = false,
+    schedules = false,
   } = {},
 ) {
   const state = board.open(bytes)
@@ -175,7 +176,17 @@ function openFrames(
     throw new Error('A frame-only board cannot contain connectors or discussions')
   for (const edge of state.edges.values())
     if (!models && edge.semantic !== undefined) throw Error('Choose a Board engine that accepts diagram semantics')
-  for (const { style, noteOwner, hidden, artwork, branches, entity, binding, ...item } of state.frames.values()) {
+  for (const {
+    style,
+    noteOwner,
+    hidden,
+    artwork,
+    branches,
+    entity,
+    binding,
+    calendar,
+    ...item
+  } of state.frames.values()) {
     if ((artwork?.kind === 'picture' && !pictures) || (artwork?.kind === 'ink' && !ink))
       throw Error('Choose a Board engine that accepts this media')
     if (
@@ -183,6 +194,7 @@ function openFrames(
       (!visibility && hidden !== undefined) ||
       (!models && entity !== undefined) ||
       (!records && binding !== undefined) ||
+      (!schedules && calendar !== undefined) ||
       (!maps && branches !== undefined) ||
       !ordinaryFrame(item)
     )
@@ -212,6 +224,7 @@ export function frameEngineFor(allow: (name: string) => boolean) {
   const layout = [
     ...presentationEdits,
     bindRecords,
+    setCalendar,
     importFlow,
     importDiagram,
     insertDiagram,
@@ -236,6 +249,7 @@ export function frameEngineFor(allow: (name: string) => boolean) {
         styled: layout.includes(styleFrame) || layout.includes(importFlow),
         models,
         records: layout.includes(bindRecords),
+        schedules: layout.includes(setCalendar),
         maps: layout.includes(addBranch) || layout.includes(moveBranch),
         visibility: layout.includes(hideFrame),
         pictures: layout.includes(insertPicture) || layout.includes(resizePicture),

@@ -21,6 +21,7 @@ import type { CellWindow, CellPage } from './past-cell.ts'
 import type { Placed } from './placed-marks.ts'
 import type { Looked, Sought, Written as WrittenChange } from './who-wrote.ts'
 import type {
+  BoardSource,
   CitedFile,
   Copy,
   CopyOf,
@@ -45,6 +46,7 @@ export interface PrintedEntry extends SearchEntry {
   readonly print: string
 }
 export interface Begun {
+  readonly pdfBates?: readonly string[]
   readonly snapshot: Uint8Array
   readonly notes: readonly string[]
   readonly entries: readonly PrintedEntry[]
@@ -53,6 +55,7 @@ export interface Begun {
   readonly signed: boolean
 }
 export type Beginning =
+  | BoardSource
   | { readonly kind: 'empty'; readonly title: string }
   | {
       readonly kind: 'office'
@@ -127,7 +130,7 @@ export interface Tasks {
       readonly how: {
         readonly copy: Copy
         readonly delimited?: DelimitedOutput | undefined
-        readonly format: 'office' | 'csv' | 'tsv' | 'ods'
+        readonly format: 'office' | 'csv' | 'tsv' | 'ods' | 'xls' | 'xlsb'
         readonly place: string | undefined
       }
     },

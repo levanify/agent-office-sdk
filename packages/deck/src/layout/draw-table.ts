@@ -70,7 +70,6 @@ export function settingsOf(e: Element | undefined): LaidText['settings'] {
     scale: { font: 1, spacing: 0 },
     changed: false,
     rotation: 0,
-    warped: false,
     cut: false,
   }
 }

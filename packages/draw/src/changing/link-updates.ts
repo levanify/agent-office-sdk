@@ -11,15 +11,8 @@ import { At, linksAt } from './margin-asks.ts'
 export const UpdateInput = z.strictObject({
   links: z
     .union([z.literal('all'), z.array(At).min(1).max(500)])
-    .describe(
-      'Places or IDs of links, or all. With all, those whose source is gone, is called something else now or is not yours to open stay as they are',
-    ),
-  oldIsFine: z
-    .boolean()
-    .optional()
-    .describe(
-      'Say true only when a person agreed to take numbers that are out of date, may be old, or stand beside other labels than before',
-    ),
+    .describe('Link places, IDs or all. All skips missing, renamed or inaccessible sources.'),
+  oldIsFine: z.boolean().optional().describe('Only with human approval of stale, possibly stale or relabelled values.'),
 })
 export const ReviewedUpdateInput = UpdateInput.extend({
   sourceRevisions: z
@@ -27,9 +20,7 @@ export const ReviewedUpdateInput = UpdateInput.extend({
     .min(1)
     .max(500)
     .optional()
-    .describe(
-      'For named links, require the reviewed revision of every source file. Give each source once. The whole group is refused if a source has changed.',
-    ),
+    .describe('Named links only. List each source once. Any revision mismatch cancels all updates.'),
 })
 export const UpdatedLinks = record({ links: listOf(Link), charts: listOf(ChartStep).optional() })
 export type UpdatedLinks = z.infer<typeof UpdatedLinks>

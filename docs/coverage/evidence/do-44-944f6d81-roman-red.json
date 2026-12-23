@@ -1,0 +1,11 @@
+{
+  "id": "DO-44",
+  "kind": "red",
+  "build": "944f6d813441de38c61d4e7bda506e9520f94dc0",
+  "run": "Bun 1.5.0 isolated JUnit do44-labels-red",
+  "fixture": "Two imported sections using separate Roman and alphabetic footnote formats",
+  "expected": "SalesIVCostVIVEarlierVLater",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"SalesIVCostVIVEarlierVLater\",\n+   \"SalesACostBAEarlierBLater\",\n    \"DebtCCAnnex\",\n  ]\n\n- Expected  - 1\n+ Received  + 1\n\n      at packages/doc/src/layout/word-footnote-numbering.test.ts:62:23",
+  "file": "packages/doc/src/layout/word-footnote-numbering.test.ts",
+  "title": "W05 honors separate imported section counters on both footnote marks and their page notes [cap:DO-44]"
+}

@@ -1,3 +1,5 @@
+import { wordPolicy } from '../model/hyphenation.ts'
+import { markTitle } from '../model/marked-header.ts'
 import { isRefusal, type Refusal } from '@office/core'
 import { describe, picturesOf } from '../model/address.ts'
 import { trackedChanges, type ChangeThere } from '../model/change-list.ts'
@@ -151,16 +153,29 @@ function frameTitle(doc: DocReader, properties: Section['properties']): string {
   ]
   return parts.length === 0 ? '' : '. ' + parts.join(', ')
 }
-const sections = (doc: DocReader): readonly OutlineEntry[] =>
-  doc.sections.map((s) => {
+const sections = (doc: DocReader): readonly OutlineEntry[] => {
+  const policy = wordPolicy(doc.tree(doc.related('settings') ?? ''))
+  const words =
+    policy === undefined
+      ? ''
+      : '. ' +
+        policy.language +
+        ' hyphenation, ' +
+        String(policy.zone) +
+        ' pt zone, ' +
+        String(policy.exceptions.length) +
+        (policy.exceptions.length === 1 ? ' exception' : ' exceptions') +
+        (policy.exceptions.length === 0 ? '' : ' (' + policy.exceptions.join(', ') + ')')
+  return doc.sections.map((s) => {
     const { width, height, columns } = pageShape(s.properties),
       round = (n: number): number => Math.round(n * 10) / 10
     return {
       place: `section ${s.number}`,
       id: s.id,
-      title: `Pages of ${round(width)} by ${round(height)} points${columns.length > 1 ? `, ${columns.length} columns` : ''}. Paragraphs and tables: ${s.to - s.from}${frameTitle(doc, s.properties)}`,
+      title: `Pages of ${round(width)} by ${round(height)} points${columns.length > 1 ? `, ${columns.length} columns` : ''}. Paragraphs and tables: ${s.to - s.from}${frameTitle(doc, s.properties)}${markTitle(doc, s)}${words}`,
     }
   })
+}
 const changes = (doc: DocReader, original: boolean): readonly OutlineEntry[] =>
   trackedChanges(doc).map((c) => {
     const block = doc.find(c.block),

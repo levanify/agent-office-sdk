@@ -1,0 +1,11 @@
+{
+  "id": "CMD-PDF-HIGHLIGHT",
+  "kind": "red",
+  "build": "f6bf5196b74369ee815a468128fdb79058266f5e",
+  "run": "Bun 1.5.0 isolated JUnit PDF installed",
+  "fixture": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]",
+  "expected": "Expected: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n",
+  "file": "packages/checks/src/server/pdf-markup.test.ts",
+  "title": "L09 marks rotated PDF glyphs with highlight, baseline and strikeout through the installed client [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]"
+}

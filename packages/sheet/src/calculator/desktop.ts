@@ -1,6 +1,7 @@
 import { visiblePivotValue } from './pivot-value.ts'
 import type { ErrorValue, Scalar } from '../model/cell.ts'
-import { columnLetters, readSpot } from '../model/address.ts'
+import { fromR1C1 } from './r1c1-address.ts'
+import { readSpot } from '../model/address.ts'
 import { kindsBesideCells, type BesideCells } from '../model/beside-cells.ts'
 import { mostColumns, mostRows } from '../model/ids.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
@@ -111,6 +112,7 @@ export class Desktop implements Workplace {
   get legacyTextArguments(): boolean {
     return this.calculationGeneration === 15
   }
+  readonly currencyRegion = (): 'US' | 'GB' => this.#book.calculation.currencyRegion ?? 'US'
   get macRoman(): boolean {
     this.#ask('character set')
     return this.#book.calculation.characterSet === 'mac-roman'
@@ -296,7 +298,7 @@ export class Desktop implements Workplace {
     const table = style === 'A1' ? tableIn(text) : undefined
     if (table !== undefined && this.#names.table(table.name, at) !== undefined)
       return table.words.rows.includes('this row') ? this.onlyExcelKnows() : this.tableNamed(table.name, table.words)
-    const spot = readSpot(style === 'R1C1' ? (this.#fromNumbers(text, at) ?? '') : text),
+    const spot = readSpot(style === 'R1C1' ? (fromR1C1(text, at) ?? '') : text),
       on = spot?.sheet === undefined ? at.sheet : this.#cells.numberNamed(spot.sheet)
     if (spot?.box !== undefined)
       return on === undefined
@@ -311,40 +313,6 @@ export class Desktop implements Workplace {
     return value instanceof Range || value instanceof Several || (value !== undefined && failed(value))
       ? value
       : failures.reference
-  }
-  #fromNumbers(text: string, at: CellNode['at']): string | undefined {
-    const cut = text.lastIndexOf('!'),
-      parts = text
-        .slice(cut + 1)
-        .split(':')
-        .map((part) => /^(?=[RC])(R(?:\[(-?\d+)\]|(\d+))?)?(C(?:\[(-?\d+)\]|(\d+))?)?$/i.exec(part))
-    const place = (
-      said: string | undefined,
-      move: string | undefined,
-      fixed: string | undefined,
-      own: number,
-    ): number | undefined =>
-      said === undefined ? undefined : fixed !== undefined ? Number(fixed) : own + Number(move ?? 0)
-    const written = parts.map((m) =>
-        m === null ? undefined : { row: place(m[1], m[2], m[3], at.row), column: place(m[4], m[5], m[6], at.column) },
-      ),
-      [first] = written
-    if (
-      first === undefined ||
-      written.some(
-        (w) =>
-          w === undefined ||
-          (w.row ?? 1) < 1 ||
-          (w.column ?? 1) < 1 ||
-          (w.column ?? 1) > mostColumns ||
-          (w.row === undefined) !== (first.row === undefined) ||
-          (w.column === undefined) !== (first.column === undefined),
-      )
-    )
-      return undefined
-    const spots = written.map((w) => `${w?.column === undefined ? '' : columnLetters(w.column)}${w?.row ?? ''}`),
-      whole = first.row === undefined || first.column === undefined
-    return text.slice(0, cut + 1) + (whole && spots.length === 1 ? [...spots, ...spots] : spots).join(':')
   }
   readonly spilledFrom = (value: Value): Value => {
     if (!(value instanceof Range)) return failed(value) ? value : failures.reference

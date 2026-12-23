@@ -1,4 +1,5 @@
-import { buildsOn } from '../model/builds.ts'
+import { SlideMedia } from './media-player.tsx'
+import { timelineOn } from '../model/builds.ts'
 import { morphArrival } from './morph-playback.ts'
 import { BuildPlayer } from './build-player.tsx'
 import { timingOf } from '../model/transition.ts'
@@ -32,7 +33,9 @@ function Show({ view, slide }: { readonly view: DeckView; readonly slide: string
     number = usePart(view.followers, 'state', () => view.deck.slides.findIndex((s) => s.id === slide) + 1)
   const currentSlide = view.deck.slides[number - 1]
   const tree = currentSlide === undefined ? undefined : view.deck.tree(currentSlide.path)
-  const builds = buildsOn(tree) ?? []
+  const timeline = timelineOn(tree)
+  const builds = timeline?.steps ?? [],
+    paths = timeline?.paths ?? []
   const { transition, transitionSpeed, advanceMs } = timingOf(tree)
   const duration = transitionSpeed === 'slow' ? 1000 : transitionSpeed === 'med' ? 650 : 350
   const arrival =
@@ -161,10 +164,11 @@ function Show({ view, slide }: { readonly view: DeckView; readonly slide: string
         <p>End of the slides. Click to leave</p>
       ) : black ? null : (
         <div key={slide} ref={enter} style={{ position: 'absolute', inset: 0 }}>
-          {arrival !== undefined || builds.length > 0 ? (
+          {arrival !== undefined || builds.length > 0 || paths.length > 0 ? (
             <BuildPlayer
               arrival={arrival}
-              key={JSON.stringify([builds, arrival?.duration, previous])}
+              key={JSON.stringify([builds, paths, view.deck.size, arrival?.duration, previous])}
+              paths={paths}
               view={view}
               slide={slide}
               builds={builds}
@@ -175,6 +179,9 @@ function Show({ view, slide }: { readonly view: DeckView; readonly slide: string
               <canvas tabIndex={-1} ref={presentedOn(view, slide)} aria-hidden="true" />
               <PlaybackLinks view={view} slide={slide} follow={follow} />
             </>
+          )}
+          {currentSlide === undefined || timeline === undefined ? null : (
+            <SlideMedia view={view} entry={currentSlide} tracks={timeline.media} />
           )}
         </div>
       )}

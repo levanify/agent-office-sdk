@@ -1,0 +1,11 @@
+{
+  "id": "SH-74",
+  "kind": "red",
+  "build": "154f6f2776aa4d6dd22fa0fd9f1694dd7012a9b7",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/xls-read-red.xml ./packages/checks/src/engines/legacy-read.test.ts",
+  "fixture": "packages/checks/src/engines/legacy-read.test.ts",
+  "expected": "Expected: StringMatching /XLS/i",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected: StringMatching /XLS/i\nReceived: \"This is an old or a locked Office file. Save it as a current one without a password\"\n\n      at packages/checks/src/engines/legacy-read.test.ts:91:20",
+  "file": "packages/checks/src/engines/legacy-read.test.ts",
+  "title": "F03 stops incomplete, cyclic and out-of-grid XLS conversion before returning a session [cap:SH-74]"
+}

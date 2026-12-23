@@ -9,12 +9,17 @@ const whenExcel = [
   { value: 'autoNoTable', says: 'After every change, but not sensitivity tables' },
   { value: 'manual', says: 'Only when asked' },
 ] as const
+const regions = [
+  { value: 'US', says: 'United States ($)' },
+  { value: 'GB', says: 'United Kingdom (£)' },
+] as const
 const letterSets = [
   { value: 'windows-1252', says: 'Windows (1252)' },
   { value: 'mac-roman', says: 'Mac Roman' },
 ] as const
 interface Calculating {
   readonly seed: string
+  readonly currencyRegion: 'US' | 'GB'
   readonly characterSet: 'windows-1252' | 'mac-roman'
   readonly mode: 'auto' | 'autoNoTable' | 'manual'
   readonly loops: boolean
@@ -26,6 +31,7 @@ function startOf({ book }: Open['view']): Calculating {
   const { mode, loops, loopCount, loopChange, zone } = book.calculation
   return {
     seed: String(book.calculation.random),
+    currencyRegion: book.calculation.currencyRegion ?? 'US',
     characterSet: book.calculation.characterSet ?? 'windows-1252',
     mode,
     loops,
@@ -66,6 +72,7 @@ export function CalculationDialog({ view }: Open): ReactNode {
   const go = (): void => {
     const to = {
       ...(Number(draft.seed) === now.random ? {} : { seed: Number(draft.seed) }),
+      ...(draft.currencyRegion === (now.currencyRegion ?? 'US') ? {} : { currencyRegion: draft.currencyRegion }),
       ...(draft.characterSet === (now.characterSet ?? 'windows-1252') ? {} : { characterSet: draft.characterSet }),
       ...(mode === now.mode ? {} : { inExcel: mode }),
       ...(loops === now.loops ? {} : { loops }),
@@ -132,6 +139,15 @@ export function CalculationDialog({ view }: Open): ReactNode {
             set({ characterSet: next })
           }}
         />
+        <Chosen
+          says="Currency for DOLLAR and VALUE"
+          value={draft.currencyRegion}
+          options={regions}
+          onChoose={(currencyRegion) => {
+            set({ currencyRegion })
+          }}
+        />
+        <p className="ao-quiet">Excel uses its own regional settings when recalculating.</p>
         <Entry
           says="Time zone of today and now"
           value={zone}

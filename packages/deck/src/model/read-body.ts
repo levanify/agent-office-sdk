@@ -1,3 +1,4 @@
+import { warpOf, type TextWarp } from './text-warp.ts'
 import { floorKey } from './font-floor.ts'
 import type { TextScale } from '@office/draw'
 import { child, element, numberAt, shareAt, withAttributes, withChild, without, type Element } from '@office/ooxml'
@@ -27,7 +28,7 @@ export interface BodySettings {
   readonly scale: TextScale
   readonly changed: boolean
   readonly rotation: number
-  readonly warped: boolean
+  readonly warp?: TextWarp
   readonly cut: boolean
   readonly cutSides?: boolean
 }
@@ -44,8 +45,7 @@ export const bodySettingsIn = (chain: Chain): Element | undefined =>
 export function readBody(e: Element | undefined): BodySettings {
   const inset = (name: string, usual: number): number => toPoints(numberAt(e, name) ?? usual),
     vert = e?.attributes['vert'] ?? 'horz',
-    shrink = child(e, 'a:normAutofit'),
-    warp = child(e, 'a:prstTxWarp')?.attributes['prst'] ?? 'textNoShape'
+    shrink = child(e, 'a:normAutofit')
   return {
     insets: {
       left: inset('lIns', 91_440),
@@ -64,7 +64,7 @@ export function readBody(e: Element | undefined): BodySettings {
     scale: { font: shareAt(shrink, 'fontScale') ?? 1, spacing: shareAt(shrink, 'lnSpcReduction') ?? 0 },
     changed: e?.attributes[changedText] === '1',
     rotation: (numberAt(e, 'rot') ?? 0) / 60_000,
-    warped: warp !== 'textNoShape',
+    warp: warpOf(e),
     cutSides: e?.attributes['horzOverflow'] === 'clip',
     cut: e?.attributes['vertOverflow'] === 'clip' || e?.attributes['vertOverflow'] === 'ellipsis',
   }

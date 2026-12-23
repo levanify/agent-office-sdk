@@ -1,3 +1,4 @@
+import { annotationPage } from './annotation-page.ts'
 import { isRefusal } from '@office/core'
 import { type RegionData, type SavedRegion } from '../model/link-regions.ts'
 import { type LinkId } from '../model/links.ts'
@@ -71,8 +72,10 @@ export function writeRegions(bytes: Uint8Array, before: RegionData, after: Regio
   }
   for (const page of pages) {
     const items = Array.from(after.entries).flatMap(([id, item]) => (item.page === page ? [pdfReference(id)] : []))
-    if (!replace(pdfReference(page), '/Annots', items.length === 0 ? undefined : { kind: 'array', items }))
-      return unsupported()
+    const ref = pdfReference(page)
+    const changed = annotationPage(file, ref, new Set([...before.entries.keys()].map(pdfReference)), items)
+    if (changed === undefined) return unsupported()
+    bodies[Number.parseInt(ref, 10) - 1] = changed
   }
   if (after.names.size !== 0 || before.names.size !== 0) {
     const fields = new Map<string, Value>()

@@ -1,3 +1,4 @@
+import { boardFiles, gatherBoardPages, type BoardUploads } from './board-uploads.ts'
 import {
   actions,
   type DelimitedInput,
@@ -7,6 +8,7 @@ import {
   refuse,
   type Refusal,
 } from '@office/core'
+import { reserveBates } from '../artifacts/pdf-bates.ts'
 import { folderNamed, locate, movingThings, type Location } from '../access/location.ts'
 import { needs, notThere, roleFrom } from '../access/roles.ts'
 import { begin, startOf, type Start } from '../artifacts/begin.ts'
@@ -21,14 +23,12 @@ import { folders } from '../store/together/folders.ts'
 import { freshId } from '../store/together/transaction.ts'
 import { addressOfFile } from './address.ts'
 import { comeBack, nothingChanged, type AsNew, type CameFrom } from './coming-back.ts'
-import { answered, carry, type Answer, type Call, type Carried } from './handler.ts'
+import { doneBefore, answered, carry, type Answer, type Call, type Carried } from './handler.ts'
 
-interface Input {
+interface Input extends BoardUploads {
   readonly delimited?: DelimitedInput | undefined
   readonly type: ArtifactKind | 'folder'
-  readonly title: string
   readonly in?: string | undefined
-  readonly from?: string | undefined
   readonly cameFrom?: CameFrom | undefined
   readonly asNew?: boolean | undefined
   readonly boardTemplate?: { readonly tags: readonly string[] } | undefined
@@ -48,6 +48,10 @@ const shortened = (notes: readonly string[]): readonly string[] =>
 async function contentOf(work: Work, type: Served, input: Input, workspace: string): Promise<Content | Refusal> {
   const { from } = input,
     start = (which: string, its: () => Promise<Beginning | Refusal>) => startOf(work, workspace, type.name, which, its)
+  if (input.boardPages) {
+    const made = await start('boardPages', () => gatherBoardPages(work, input))
+    return isRefusal(made) ? made : { ...made, also: [], origin: null, original: undefined }
+  }
   if (from === undefined) {
     if (type.name === 'pdf') return refuse('invalid', 'Upload a PDF or copy an existing PDF')
     const made = await start('empty', () => Promise.resolve({ kind: 'empty', title: input.title }))
@@ -137,7 +141,22 @@ async function makeFolder(work: Work, call: Call, input: Input, at: Location): P
 }
 export const create = (): Carried =>
   carry(actions.create, {
+    again: async (work, _call, input, did) => {
+      if (input.boardPages) {
+        const files = await boardFiles(work, input)
+        if (isRefusal(files)) return files
+      }
+      return doneBefore(did)
+    },
     run: async (work, call, input: Input) => {
+      if (
+        input.boardPages &&
+        (input.type !== 'board' ||
+          input.boardTemplate !== undefined ||
+          input.cameFrom !== undefined ||
+          input.asNew !== undefined)
+      )
+        return refuse('invalid', 'Import pages into a new Board without template or return settings')
       if (
         (input.type === 'board' || input.type === 'records' || input.type === 'pdf') &&
         !work.world.types.has(input.type)
@@ -192,6 +211,10 @@ export const create = (): Carried =>
         }),
       )
       if (isRefusal(made)) return made
+      if (input.type === 'pdf' && content.pdfBates !== undefined) {
+        const issue = await reserveBates(work, id, content.pdfBates)
+        if (issue !== undefined) return issue
+      }
       await begin(work, id, content, content.original)
       work.later(() => {
         call.desk.folderChanged(call.who.organisation_id, at.workspace)

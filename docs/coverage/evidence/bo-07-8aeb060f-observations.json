@@ -1,0 +1,747 @@
+{
+  "id": "BO-07",
+  "kind": "integration",
+  "build": "8aeb060f9536e1d5bb03f94fdf864b851a5c6109",
+  "run": "Bun 1.5.0 focused tests c569e9ecec9683b1",
+  "fixture": "A Board with a hidden child, a private template and an independent copy on a restarted host",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover publication",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry publication",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "incompatible retry",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "search by tag",
+      "expected": [
+        "Cycle"
+      ],
+      "actual": [
+        "Cycle"
+      ],
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "search by title",
+      "expected": [
+        "Cycle"
+      ],
+      "actual": [
+        "Cycle"
+      ],
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "private result",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "separate tenant",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no inherited source access",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "tenant denied",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "explicit tag metadata",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "fresh publication ids",
+      "expected": 4,
+      "actual": 4,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "owner cannot mutate template",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "shared search",
+      "expected": [
+        "Cycle"
+      ],
+      "actual": [
+        "Cycle"
+      ],
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "read only destination",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "independent clone ids",
+      "expected": 6,
+      "actual": 6,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "remapped geometry",
+      "expected": [
+        [
+          40,
+          70,
+          null,
+          false
+        ],
+        [
+          55,
+          80,
+          true,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          40,
+          70,
+          null,
+          false
+        ],
+        [
+          55,
+          80,
+          true,
+          true
+        ]
+      ],
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "private instance",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no metadata copied",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "editable copy",
+      "expected": "Changed",
+      "actual": "Changed",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo affects copy",
+      "expected": "Milestone",
+      "actual": "Milestone",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "revoked reader",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "private instance survives restart",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "template unchanged",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "source unchanged",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "metadata survives restart",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "removed access after restart",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 publishes and instantiates a Board with independent identity and explicit access on the installed client [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover publication",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry publication",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "incompatible retry",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "search by tag",
+      "expected": [
+        "Cycle"
+      ],
+      "actual": [
+        "Cycle"
+      ],
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "search by title",
+      "expected": [
+        "Cycle"
+      ],
+      "actual": [
+        "Cycle"
+      ],
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "private result",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "separate tenant",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "no inherited source access",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "tenant denied",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "explicit tag metadata",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "fresh publication ids",
+      "expected": 4,
+      "actual": 4,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "owner cannot mutate template",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "shared search",
+      "expected": [
+        "Cycle"
+      ],
+      "actual": [
+        "Cycle"
+      ],
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "read only destination",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "independent clone ids",
+      "expected": 6,
+      "actual": 6,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "remapped geometry",
+      "expected": [
+        [
+          40,
+          70,
+          null,
+          false
+        ],
+        [
+          55,
+          80,
+          true,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          40,
+          70,
+          null,
+          false
+        ],
+        [
+          55,
+          80,
+          true,
+          true
+        ]
+      ],
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "private instance",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "no metadata copied",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "editable copy",
+      "expected": "Changed",
+      "actual": "Changed",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo affects copy",
+      "expected": "Milestone",
+      "actual": "Milestone",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "revoked reader",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "private instance survives restart",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "template unchanged",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "source unchanged",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "metadata survives restart",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "removed access after restart",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover publication",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry publication",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "incompatible retry",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "search by tag",
+      "expected": [
+        "Cycle"
+      ],
+      "actual": [
+        "Cycle"
+      ],
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "search by title",
+      "expected": [
+        "Cycle"
+      ],
+      "actual": [
+        "Cycle"
+      ],
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "private result",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "separate tenant",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no inherited source access",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "tenant denied",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "explicit tag metadata",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "fresh publication ids",
+      "expected": 4,
+      "actual": 4,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "owner cannot mutate template",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "shared search",
+      "expected": [
+        "Cycle"
+      ],
+      "actual": [
+        "Cycle"
+      ],
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "read only destination",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "independent clone ids",
+      "expected": 6,
+      "actual": 6,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "remapped geometry",
+      "expected": [
+        [
+          40,
+          70,
+          null,
+          false
+        ],
+        [
+          55,
+          80,
+          true,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          40,
+          70,
+          null,
+          false
+        ],
+        [
+          55,
+          80,
+          true,
+          true
+        ]
+      ],
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "private instance",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no metadata copied",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "editable copy",
+      "expected": "Changed",
+      "actual": "Changed",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo affects copy",
+      "expected": "Milestone",
+      "actual": "Milestone",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "revoked reader",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "private instance survives restart",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "template unchanged",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "source unchanged",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "metadata survives restart",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "removed access after restart",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/board-templates.test.ts",
+      "title": "T13 A02 enforces Board template permissions and retries across restart with HTTP and MCP [cap:BO-07] [cap:BO-07-EXT]"
+    }
+  ]
+}

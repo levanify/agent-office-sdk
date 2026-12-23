@@ -1,3 +1,4 @@
+import { savedOutlines } from './saved-outlines.ts'
 import { valuePages } from './value-pages.ts'
 import type { DelimitedOutput, SlideOutput } from '@office/core'
 import type { Scope, Shelf } from './resource.ts'
@@ -77,7 +78,7 @@ export interface DownloadReady {
   readonly notExact: readonly string[]
   readonly notes: readonly string[]
 }
-export type DownloadFormat = 'office' | 'pdf' | 'png' | 'csv' | 'tsv' | 'ods' | 'original'
+export type DownloadFormat = 'office' | 'pdf' | 'png' | 'csv' | 'tsv' | 'ods' | 'xls' | 'xlsb' | 'original'
 export interface Merged extends Outcome {
   readonly status: string
   readonly notes: readonly string[]
@@ -100,6 +101,7 @@ export class Papers {
   readonly inDraft: Shelf<Comparison>
   readonly held: Shelf<HeldPlaces>
   readonly outline: Shelf<readonly Part[]>
+  readonly saved: ReturnType<typeof savedOutlines>
   readonly content: Shelf<Content>
   constructor(wire: Wire, scope: Scope) {
     this.#wire = wire
@@ -111,6 +113,7 @@ export class Papers {
       const [id = '', version, ...place] = key.split(' ')
       return this.#content(id, Number(version), place.join(' '))
     })
+    this.saved = savedOutlines(wire, scope)
     this.values = valuePages(wire, scope)
     this.history = scope.shelf((id) => this.#history(id))
     this.draft = scope.shelf((key) => {
@@ -134,6 +137,7 @@ export class Papers {
     for (const shelf of [
       this.outline,
       this.content,
+      this.saved,
       this.history,
       this.values,
       this.draft,

@@ -32,6 +32,7 @@ interface Editor {
   readonly records?: RecordView
   readonly fonts: FontBook
   readonly host: Host
+  readonly sessions?: (center: Position, revision: number, active: string | undefined) => ReactNode
   readonly template?: (tags: readonly string[] | undefined) => ReactNode
   readonly download?: (roots: readonly WorldFrame[], current: string | undefined, revision: number) => ReactNode
 }
@@ -225,6 +226,7 @@ function FrameCanvas(props: Canvas): ReactNode {
               view.revision,
             )}
         {presenting ? null : template?.(tags)}
+        {!presenting && can('addFrame') ? props.sessions?.(center, view.revision, active?.id) : null}
         <AddMedia
           host={host}
           revision={view.revision}

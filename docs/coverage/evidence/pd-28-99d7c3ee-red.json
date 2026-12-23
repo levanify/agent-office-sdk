@@ -1,0 +1,11 @@
+{
+  "id": "PD-28",
+  "kind": "red",
+  "build": "99d7c3ee061f8d8b609e14e2bd9a4c35599ee897",
+  "run": "Bun 1.5.0 isolated PDF Bates test",
+  "fixture": "packages/pdf/src/file/bates.test.ts",
+  "expected": "Expected path: \"bates\"\n\nUnable to find property",
+  "actual": "AssertionError: expect(received).toHaveProperty(path)\n\nExpected path: \"bates\"\n\nUnable to find property",
+  "file": "packages/pdf/src/file/bates.test.ts",
+  "title": "L09 assigns consecutive PDF Bates labels in page order and retains them across insert, reorder and reopen [cap:PD-28] [cap:CMD-PDF-BATES]"
+}

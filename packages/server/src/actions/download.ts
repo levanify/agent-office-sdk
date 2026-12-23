@@ -1,3 +1,4 @@
+import { doubtOf, pageOf, type Inspection } from './download-warnings.ts'
 import { pdfExport, validJob } from './pdf-exports.ts'
 import type { PdfInputs, PdfFiles } from '../artifacts/pdf-files.ts'
 import type { z } from 'zod'
@@ -55,14 +56,6 @@ function whyNotToRefresh(
     return refuse('invalid', 'Only the Excel file of a spreadsheet as it is now can be a copy to refresh')
   return needs(role, 'editor')
 }
-const doubtOf = ({ place, state, lastKnown, formulaRemoved, confirmable }: NotCurrent): Doubt => ({
-  place,
-  state,
-  ...(confirmable === true ? { confirmable } : {}),
-  ...(lastKnown === undefined ? {} : { lastKnown }),
-  ...(formulaRemoved === true ? { formulaRemoved } : {}),
-})
-
 async function make(work: Work, about: About, input: Input, copy: Copy): Promise<Made | Refusal> {
   if (input.pdfJob !== undefined) return pdfExport(work, about, input.pdfJob)
   const { row, type, draft: its, role = 'viewer' } = about,
@@ -119,7 +112,16 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       revision: sent.revision,
     }
   }
-  if (format === 'office' || format === 'csv' || format === 'tsv' || format === 'ods') {
+  if (
+    format === 'office' ||
+    format === 'csv' ||
+    format === 'tsv' ||
+    format === 'ods' ||
+    format === 'xls' ||
+    format === 'xlsb'
+  ) {
+    if ((format === 'xls' || format === 'xlsb') && row.type !== 'spreadsheet')
+      return refuse('invalid', 'Only a workbook can be downloaded as ' + format.toUpperCase())
     if (format === 'ods' && row.type !== 'spreadsheet')
       return refuse('invalid', 'Only a workbook can be downloaded as ODS')
     if (format === 'tsv' && row.type !== 'spreadsheet')
@@ -172,19 +174,6 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
         revision: drawn.revision,
       }
 }
-interface Inspection {
-  readonly scope: string
-  readonly expires: number
-  readonly warnings: readonly Doubt[]
-  readonly body: Readonly<Record<string, unknown>>
-}
-const pageOf = (key: string, { body, warnings }: Inspection, from: number, limit: number) => ({
-  body: {
-    ...body,
-    notCurrent: warnings.slice(from, from + limit),
-    ...(from + limit < warnings.length ? { next: `${key}:${from + limit}` } : {}),
-  },
-})
 export const download = (inspections = new Map<string, Inspection>()): Carried =>
   carry(actions.download, {
     run: async (work, call, input: Input) => {
@@ -273,8 +262,14 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
         ),
         old: readonly Doubt[] = [...linked.moved, ...made.notCurrent.map(doubtOf)],
         { revision, notExact = [] } = made
-      if (input.format === 'ods' && (old.length > 0 || linked.notCheckable > 0))
-        return refuse('unconfirmed', 'Check and refresh linked values before converting to ODS')
+      if (
+        (input.format === 'ods' || input.format === 'xls' || input.format === 'xlsb') &&
+        (old.length > 0 || linked.notCheckable > 0)
+      )
+        return refuse(
+          'unconfirmed',
+          'Check and refresh linked values before converting to ' + input.format.toUpperCase(),
+        )
       const delimited = input.format === 'csv' || input.format === 'tsv'
       if (delimited && old.length > 0) {
         const kind = input.format.toUpperCase()

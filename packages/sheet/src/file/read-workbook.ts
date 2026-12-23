@@ -33,7 +33,7 @@ import { readNotes } from './notes.ts'
 import { OpenedFile, relationKind } from './opened-file.ts'
 import { readPage, readProtection } from './page-setup.ts'
 import { ownedByModel } from './part-kinds.data.ts'
-import { richErrors } from './rich-errors.ts'
+import { richCells } from './rich-errors.ts'
 import { readCells, spillingMarks } from './read-cells.ts'
 import { withPreviews } from './object-previews.ts'
 import { readDrawings, withChart } from './read-drawings.ts'
@@ -114,7 +114,12 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
         }
       : undefined
   const calcPr = treesNamed(workbook, 'calcPr')[0],
-    calculation = readCalculation(calcPr, treesNamed(workbook, 'workbookPr')[0], options.zone)
+    calculation = readCalculation(
+      calcPr,
+      treesNamed(workbook, 'workbookPr')[0],
+      options.zone,
+      treesNamed(workbook, 'extLst')[0],
+    )
   const places = file.parts.relations(file.workbook),
     entries = childrenOf(treesNamed(workbook, 'sheets')[0], 'sheet'),
     used = new Set<string>()
@@ -160,7 +165,7 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
     texts,
     theme,
     spilling: spillingMarks(metadata),
-    errors: richErrors(file, metadata),
+    errors: richCells(file, metadata),
     date1904: calculation.date1904,
     formulas,
   }

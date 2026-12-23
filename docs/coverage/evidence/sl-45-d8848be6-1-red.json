@@ -1,0 +1,11 @@
+{
+  "id": "SL-45",
+  "kind": "red",
+  "build": "d8848be66cdfd3f1ddf5fcad2223644272d25bee",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl45-camera-red.xml ./packages/checks/src/beside-chat/camera-narration.test.ts",
+  "fixture": "D11 D12 explicitly authorizes a synthetic camera and microphone, reviews locally and reopens the movie on its slide [cap:SL-45] [cap:SL-43] [cap:CMD-DECK-SET-MEDIA]",
+  "expected": "expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "file": "packages/checks/src/beside-chat/camera-narration.test.ts",
+  "title": "D11 D12 explicitly authorizes a synthetic camera and microphone, reviews locally and reopens the movie on its slide [cap:SL-45] [cap:SL-43] [cap:CMD-DECK-SET-MEDIA]"
+}

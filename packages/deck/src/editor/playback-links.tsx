@@ -71,7 +71,13 @@ function title(action: NavigationAction): string {
   if ('sequence' in action) return 'Play slides ' + action.sequence.map((s) => s.slice(6)).join(', ')
   return 'Go to slide ' + action.slide.slice(6)
 }
-function hitAreas(shape: PlacedShape, prefix: string, follow: Follow, actions?: Navigation): ReactNode[] {
+function hitAreas(
+  shape: PlacedShape,
+  prefix: string,
+  follow: Follow,
+  actions?: Navigation,
+  trigger?: { readonly name: string; readonly start: () => void },
+): ReactNode[] {
   const { instructions, position } = shape,
     whole = instructions.at(-1)
   const link = whole?.kind === 'link' ? whole : undefined
@@ -79,12 +85,31 @@ function hitAreas(shape: PlacedShape, prefix: string, follow: Follow, actions?: 
   const inside = active(link === undefined ? instructions : instructions.slice(0, -1), prefix, go)
   const click = actions?.click,
     hover = actions?.hover
-  if (link === undefined && click === undefined && hover === undefined) return inside
+  if (link === undefined && click === undefined && hover === undefined && trigger === undefined) return inside
   const { width, height } = position
   const action = click ?? hover
   const area =
     link !== undefined && click === undefined ? (
       target(prefix, { x: 0, y: 0, width, height }, link.to, go)
+    ) : trigger !== undefined && click === undefined ? (
+      <g
+        role="button"
+        tabIndex={0}
+        aria-label={'Play path from ' + trigger.name}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            event.stopPropagation()
+            trigger.start()
+          }
+        }}
+        onClick={(event) => {
+          event.stopPropagation()
+          trigger.start()
+        }}
+      >
+        <rect width={width} height={height} fill="transparent" pointerEvents="all" cursor="pointer" />
+      </g>
     ) : action === undefined ? null : (
       <g
         role="link"
@@ -140,11 +165,13 @@ export function PlaybackLinks({
   readonly follow: Follow
 }): ReactNode {
   const prefix = useId()
-  const time = usePart(clock?.followers ?? view.followers, 'frame', () => clock?.at ?? 0)
   const page = usePart(view.followers, 'frame', () => {
     const entry = view.deck.slides.find((s) => s.id === slide)
     return entry === undefined ? undefined : view.shown.page(entry)
   })
+  const placements = usePart(clock?.followers ?? view.followers, 'frame', () =>
+    page === undefined ? undefined : clock?.frame(page).placements,
+  )
   const bounds = usePart(view.followers, 'frame', () => `0 0 ${view.deck.size.width} ${view.deck.size.height}`)
   if (page === undefined) return null
   const entry = view.deck.slides.find((s) => s.id === slide)
@@ -163,14 +190,18 @@ export function PlaybackLinks({
       return [id, found] as const
     }),
   )
-  const placements = clock?.frame(page, time).placements
   const links = [
     ...page.drawn.behind.flatMap((shape, i) => hitAreas(shape, prefix + '-background-' + i, run)),
     ...page.drawn.shapes.flatMap((shape, i): ReactNode[] => {
       const transform = shape.id === undefined ? undefined : placements?.get(shape.id)
       if (transform?.opacity === 0) return []
-      const key = prefix + '-' + i,
-        areas = hitAreas(shape, key, run, shape.id === undefined ? undefined : actions.get(shape.id))
+      const key = prefix + '-' + i
+      const start = shape.id === undefined ? undefined : clock?.trigger(shape.id)
+      const trigger =
+        start === undefined
+          ? undefined
+          : { name: page.spots.find((s) => s.id === shape.id)?.name ?? shape.place, start }
+      const areas = hitAreas(shape, key, run, shape.id === undefined ? undefined : actions.get(shape.id), trigger)
       return transform === undefined || areas.length === 0
         ? areas
         : [

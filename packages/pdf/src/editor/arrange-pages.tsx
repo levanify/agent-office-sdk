@@ -1,3 +1,4 @@
+import { BoxPreview } from './box-preview.tsx'
 import type { FileHost, RawEdit } from '@office/core'
 import { useState, type ReactNode } from 'react'
 import { z } from 'zod'
@@ -20,7 +21,37 @@ const index = z.object({
         pdf: z.object({
           page: z.int().positive(),
           arrangement: z.object({
+            bates: z.string().min(1).max(33).optional(),
+            pictures: z.array(z.string().max(64)).max(128).readonly().optional(),
+            watermarks: z
+              .array(
+                z.object({
+                  all: z.boolean(),
+                  layer: z.enum(['background', 'foreground']),
+                  asset: z.union([
+                    z.object({ text: z.string().min(1).max(64) }),
+                    z.object({ image: z.string().max(64) }),
+                  ]),
+                  opacity: z.number().min(0.01).max(1),
+                }),
+              )
+              .max(2)
+              .readonly()
+              .optional(),
+            running: z
+              .object({
+                header: z.string(),
+                footer: z.string(),
+                template: z.object({
+                  all: z.boolean(),
+                  header: z.string(),
+                  footer: z.string(),
+                  number: z.object({ start: z.int().nonnegative(), padding: z.int().min(1).max(9) }),
+                }),
+              })
+              .optional(),
             angle: z.int(),
+            media: z.array(z.number()).length(4).optional(),
             crop: z.array(z.number()).length(4),
             unit: z.number(),
             bookmarks: z.array(z.int()),
@@ -34,8 +65,8 @@ const index = z.object({
     .min(1)
     .max(64),
 })
-async function readPages({ host, revision }: Props) {
-  const pages: PageEntry[] = []
+export async function readPages({ host, revision }: Props) {
+  const pages: (PageEntry & { readonly pictures?: readonly string[] | undefined })[] = []
   let after: string | undefined
   do {
     const part = await host.ask(
@@ -61,7 +92,10 @@ function references(page: PageEntry) {
 }
 export function offersArrangement(host: Props['host']) {
   return (
-    host.canDo?.('rotatePages') === true || host.canDo?.('movePages') === true || host.canDo?.('deletePages') === true
+    host.canDo?.('pageBoxes') === true ||
+    host.canDo?.('rotatePages') === true ||
+    host.canDo?.('movePages') === true ||
+    host.canDo?.('deletePages') === true
   )
 }
 
@@ -99,6 +133,7 @@ export function ArrangePages(props: Props): ReactNode {
     }
   }
   const chosen = new Set(ids)
+  const first = pages?.find((page) => chosen.has(page.id))
   const other = pages?.filter((page) => !chosen.has(page.id)) ?? []
   const unsupported = pages?.some((page) => page.fields !== 'none') ?? false
   const disabled = !ready || ids.length === 0 || unsupported
@@ -159,6 +194,9 @@ export function ArrangePages(props: Props): ReactNode {
               </label>
             ))}
           </div>
+          {first?.media !== undefined && host.canDo?.('pageBoxes') ? (
+            <BoxPreview first={first} key={ids.join(',')} ids={ids} disabled={disabled} submit={submit} />
+          ) : null}
           {host.canDo?.('rotatePages') ? (
             <div>
               <label>

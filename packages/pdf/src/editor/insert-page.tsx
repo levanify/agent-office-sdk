@@ -1,3 +1,9 @@
+import { WidgetEditor } from './widget-editor.tsx'
+import { ReviewControls } from './review-controls.tsx'
+import { FormEditor } from './form-editor.tsx'
+import { BatesEditor } from './bates-editor.tsx'
+import { WatermarkEditor } from './watermark-editor.tsx'
+import { RunningEditor } from './running-editor.tsx'
 import { PdfFiles } from './pdf-files.tsx'
 import { ArrangePages, offersArrangement } from './arrange-pages.tsx'
 import type { FileHost } from '@office/core'
@@ -121,41 +127,21 @@ function Blank({
 }
 
 export function PageControls({ host, place }: { readonly host: Host; readonly place: string }): ReactNode {
-  const { canUndo, canRedo, role, ready, revision } = useRead(host, (v) => ({
+  const { canUndo, canRedo, role, ready, revision, hasFields } = useRead(host, (v) => ({
     role: v.role,
+    hasFields: v.reader.hasFields,
     canUndo: v.canUndo,
     canRedo: v.canRedo,
     ready: v.connected && v.waiting === 0,
     revision: v.revision,
   }))
-  if (role !== 'editor' && role !== 'owner') return null
-  const arrange = offersArrangement(host)
-  const insert = host.canDo?.('insertPage')
-  const files = <PdfFiles host={host} ready={ready} key={'files/' + revision} revision={revision} />
-  if (
-    !arrange &&
-    !insert &&
-    !host.canDo?.('insertImage') &&
-    !host.canDo?.('setImageBounds') &&
-    !host.canDo?.('imageRotation') &&
-    !host.canDo?.('setBookmarks') &&
-    !host.canDo?.('setLinkTarget') &&
-    !host.canDo?.('setLayer') &&
-    !host.canDo?.('editText') &&
-    !host.canDo?.('replaceText') &&
-    !host.canDo?.('setTextBox') &&
-    !host.canDo?.('setTextStyle') &&
-    !host.canDo?.('setTextBounds') &&
-    !host.canDo?.('setPdfLink')
-  )
-    return files
-  return (
+  const editor = role === 'editor' || role === 'owner'
+  const fields = hasFields ? (
+    <FormEditor host={host} revision={revision} ready={ready} editable={editor && host.canDo?.('fill') === true} />
+  ) : null
+  const history = (
     <>
-      {files}
-      {arrange ? (
-        <ArrangePages key={'arrange/' + place + revision} host={host} place={place} revision={revision} ready={ready} />
-      ) : null}
-      {insert ? <Blank key={place + revision} host={host} place={place} revision={revision} ready={ready} /> : null}
+      {' '}
       <button
         type="button"
         disabled={!canUndo || !ready}
@@ -174,6 +160,85 @@ export function PageControls({ host, place }: { readonly host: Host; readonly pl
       >
         Redo
       </button>
+    </>
+  )
+  const review = <ReviewControls key={place} host={host} revision={revision} place={place} />
+  if (!editor)
+    return (
+      <>
+        {fields}
+        {review}
+        {role === 'commenter' && host.canDo?.('replyAnnotation') ? history : null}
+      </>
+    )
+  const arrange = offersArrangement(host)
+  const insert = host.canDo?.('insertPage')
+  const files = <PdfFiles host={host} ready={ready} key={'files/' + revision} revision={revision} />
+  if (
+    !arrange &&
+    !host.canDo?.('formField') &&
+    !host.canDo?.('fill') &&
+    !host.canDo?.('bates') &&
+    !host.canDo?.('watermark') &&
+    !host.canDo?.('pageFurniture') &&
+    !insert &&
+    !host.canDo?.('replyAnnotation') &&
+    !host.canDo?.('reviewAnnotation') &&
+    !host.canDo?.('insertImage') &&
+    !host.canDo?.('setImageBounds') &&
+    !host.canDo?.('ink') &&
+    !host.canDo?.('stamp') &&
+    !host.canDo?.('highlight') &&
+    !host.canDo?.('underline') &&
+    !host.canDo?.('strike') &&
+    !host.canDo?.('imageCrop') &&
+    !host.canDo?.('imageOrder') &&
+    !host.canDo?.('imageRotation') &&
+    !host.canDo?.('setBookmarks') &&
+    !host.canDo?.('setLinkTarget') &&
+    !host.canDo?.('setLayer') &&
+    !host.canDo?.('editText') &&
+    !host.canDo?.('replaceText') &&
+    !host.canDo?.('setTextBox') &&
+    !host.canDo?.('setTextStyle') &&
+    !host.canDo?.('setTextBounds') &&
+    !host.canDo?.('setPdfLink')
+  )
+    return (
+      <>
+        {fields}
+        {files}
+      </>
+    )
+  return (
+    <>
+      {host.canDo?.('formField') ? (
+        <WidgetEditor
+          hasFields={hasFields === true}
+          key={'design/' + revision}
+          host={host}
+          place={place}
+          revision={revision}
+          ready={ready}
+        />
+      ) : null}
+      {fields}
+      {review}
+      {files}
+      {host.canDo?.('bates') ? (
+        <BatesEditor key={'bates/' + revision} host={host} revision={revision} place={place} ready={ready} />
+      ) : null}
+      {host.canDo?.('watermark') ? (
+        <WatermarkEditor key={'mark/' + revision} host={host} revision={revision} place={place} ready={ready} />
+      ) : null}
+      {host.canDo?.('pageFurniture') ? (
+        <RunningEditor key={'running/' + revision} host={host} revision={revision} place={place} ready={ready} />
+      ) : null}
+      {arrange ? (
+        <ArrangePages key={'arrange/' + place + revision} host={host} place={place} revision={revision} ready={ready} />
+      ) : null}
+      {insert ? <Blank key={place + revision} host={host} place={place} revision={revision} ready={ready} /> : null}
+      {history}
     </>
   )
 }

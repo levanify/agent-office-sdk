@@ -1,0 +1,11 @@
+{
+  "id": "CMD-PDF-PAGE-FURNITURE",
+  "kind": "red",
+  "build": "b86574d2f7f6507f4ab4bb02b28646f9176e76d5",
+  "run": "Bun 1.5.0 isolated PDF mark metadata capacity",
+  "fixture": "packages/pdf/src/file/mark-metadata.test.ts",
+  "expected": "Expected: 2",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 2\nReceived: Refused {\n  refused: \"unsupported\",\n  message: \"This reader needs unencrypted PDF objects with a single classic cross-reference table and supported streams\",\n  tryAgainIn: undefined,\n  old: [],\n}",
+  "file": "packages/pdf/src/file/mark-metadata.test.ts",
+  "title": "L09 preserves both PDF marks alongside a full-width selected page template [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE] [cap:PD-27] [cap:CMD-PDF-WATERMARK]"
+}

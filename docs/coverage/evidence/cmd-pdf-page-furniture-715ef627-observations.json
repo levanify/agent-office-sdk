@@ -1,0 +1,777 @@
+{
+  "id": "CMD-PDF-PAGE-FURNITURE",
+  "kind": "integration",
+  "build": "715ef6275d4bb28a6e7a6638d7c5e262aac11ac9",
+  "run": "Bun 1.5.0 isolated page-furniture 715ef6275d4b",
+  "fixture": "Two cropped PDF pages with rotated image placements",
+  "rows": [
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 persists running PDF text and counters after page insertion through the installed client [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "discovery",
+      "surface": "sdk",
+      "expected": [
+        "pdf.pageFurniture",
+        "editor",
+        "allowed"
+      ],
+      "actual": [
+        "pdf.pageFurniture",
+        "editor",
+        "allowed"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 persists running PDF text and counters after page insertion through the installed client [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "viewer operation",
+      "surface": "sdk",
+      "expected": "denied",
+      "actual": "denied"
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 persists running PDF text and counters after page insertion through the installed client [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "viewer",
+      "surface": "sdk",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 persists running PDF text and counters after page insertion through the installed client [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "tenant",
+      "surface": "sdk",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 persists running PDF text and counters after page insertion through the installed client [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "absent page",
+      "surface": "sdk",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 persists running PDF text and counters after page insertion through the installed client [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "bad token",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 persists running PDF text and counters after page insertion through the installed client [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "mixed refusal",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 persists running PDF text and counters after page insertion through the installed client [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "no partial insertion",
+      "surface": "sdk",
+      "expected": [
+        "",
+        ""
+      ],
+      "actual": [
+        "",
+        ""
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 persists running PDF text and counters after page insertion through the installed client [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "retry",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 persists running PDF text and counters after page insertion through the installed client [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "summary",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 persists running PDF text and counters after page insertion through the installed client [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "two pages",
+      "surface": "sdk",
+      "expected": [
+        "Page 01/2",
+        "Page 02/2"
+      ],
+      "actual": [
+        "Page 01/2",
+        "Page 02/2"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 persists running PDF text and counters after page insertion through the installed client [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "stale template",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 persists running PDF text and counters after page insertion through the installed client [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "comparison",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 persists running PDF text and counters after page insertion through the installed client [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "renumbered",
+      "surface": "sdk",
+      "expected": [
+        "Page 01/3",
+        "Page 02/3",
+        "Page 03/3"
+      ],
+      "actual": [
+        "Page 01/3",
+        "Page 02/3",
+        "Page 03/3"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 persists running PDF text and counters after page insertion through the installed client [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "saved count",
+      "surface": "sdk",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 persists running PDF text and counters after page insertion through the installed client [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "saved placement pages",
+      "surface": "sdk",
+      "expected": [
+        1,
+        3
+      ],
+      "actual": [
+        1,
+        3
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 persists running PDF text and counters after page insertion through the installed client [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "saved text",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 persists running PDF text and counters after page insertion through the installed client [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "undo insertion",
+      "surface": "sdk",
+      "expected": [
+        "Page 01/2",
+        "Page 02/2"
+      ],
+      "actual": [
+        "Page 01/2",
+        "Page 02/2"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 persists running PDF text and counters after page insertion through the installed client [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "redo insertion",
+      "surface": "sdk",
+      "expected": [
+        "Page 01/3",
+        "Page 02/3",
+        "Page 03/3"
+      ],
+      "actual": [
+        "Page 01/3",
+        "Page 02/3",
+        "Page 03/3"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 persists running PDF text and counters after page insertion through the installed client [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "remove",
+      "surface": "sdk",
+      "expected": [
+        "",
+        "",
+        ""
+      ],
+      "actual": [
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 persists running PDF text and counters after page insertion through the installed client [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "undo removal",
+      "surface": "sdk",
+      "expected": [
+        "Page 01/3",
+        "Page 02/3",
+        "Page 03/3"
+      ],
+      "actual": [
+        "Page 01/3",
+        "Page 02/3",
+        "Page 03/3"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 persists running PDF text and counters after page insertion through the installed client [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "untouched source",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 persists running PDF text and counters after page insertion through the installed client [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "restart",
+      "surface": "sdk",
+      "expected": [
+        "Page 01/3",
+        "Page 02/3",
+        "Page 03/3"
+      ],
+      "actual": [
+        "Page 01/3",
+        "Page 02/3",
+        "Page 03/3"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "discovery",
+      "surface": "http",
+      "expected": [
+        "pdf.pageFurniture",
+        "editor",
+        "allowed"
+      ],
+      "actual": [
+        "pdf.pageFurniture",
+        "editor",
+        "allowed"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "viewer operation",
+      "surface": "http",
+      "expected": "denied",
+      "actual": "denied"
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "viewer",
+      "surface": "http",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "tenant",
+      "surface": "http",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "absent page",
+      "surface": "http",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "bad token",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "mixed refusal",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "no partial insertion",
+      "surface": "http",
+      "expected": [
+        "",
+        ""
+      ],
+      "actual": [
+        "",
+        ""
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "retry",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "summary",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "two pages",
+      "surface": "http",
+      "expected": [
+        "Page 01/2",
+        "Page 02/2"
+      ],
+      "actual": [
+        "Page 01/2",
+        "Page 02/2"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "stale template",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "comparison",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "renumbered",
+      "surface": "http",
+      "expected": [
+        "Page 01/3",
+        "Page 02/3",
+        "Page 03/3"
+      ],
+      "actual": [
+        "Page 01/3",
+        "Page 02/3",
+        "Page 03/3"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "saved count",
+      "surface": "http",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "saved placement pages",
+      "surface": "http",
+      "expected": [
+        1,
+        3
+      ],
+      "actual": [
+        1,
+        3
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "saved text",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "undo insertion",
+      "surface": "http",
+      "expected": [
+        "Page 01/2",
+        "Page 02/2"
+      ],
+      "actual": [
+        "Page 01/2",
+        "Page 02/2"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "redo insertion",
+      "surface": "http",
+      "expected": [
+        "Page 01/3",
+        "Page 02/3",
+        "Page 03/3"
+      ],
+      "actual": [
+        "Page 01/3",
+        "Page 02/3",
+        "Page 03/3"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "remove",
+      "surface": "http",
+      "expected": [
+        "",
+        "",
+        ""
+      ],
+      "actual": [
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "undo removal",
+      "surface": "http",
+      "expected": [
+        "Page 01/3",
+        "Page 02/3",
+        "Page 03/3"
+      ],
+      "actual": [
+        "Page 01/3",
+        "Page 02/3",
+        "Page 03/3"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "untouched source",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "restart",
+      "surface": "http",
+      "expected": [
+        "Page 01/3",
+        "Page 02/3",
+        "Page 03/3"
+      ],
+      "actual": [
+        "Page 01/3",
+        "Page 02/3",
+        "Page 03/3"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "discovery",
+      "surface": "mcp",
+      "expected": [
+        "pdf.pageFurniture",
+        "editor",
+        "allowed"
+      ],
+      "actual": [
+        "pdf.pageFurniture",
+        "editor",
+        "allowed"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "viewer operation",
+      "surface": "mcp",
+      "expected": "denied",
+      "actual": "denied"
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "viewer",
+      "surface": "mcp",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "tenant",
+      "surface": "mcp",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "absent page",
+      "surface": "mcp",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "bad token",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "mixed refusal",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "no partial insertion",
+      "surface": "mcp",
+      "expected": [
+        "",
+        ""
+      ],
+      "actual": [
+        "",
+        ""
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "retry",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "summary",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "two pages",
+      "surface": "mcp",
+      "expected": [
+        "Page 01/2",
+        "Page 02/2"
+      ],
+      "actual": [
+        "Page 01/2",
+        "Page 02/2"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "stale template",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "comparison",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "renumbered",
+      "surface": "mcp",
+      "expected": [
+        "Page 01/3",
+        "Page 02/3",
+        "Page 03/3"
+      ],
+      "actual": [
+        "Page 01/3",
+        "Page 02/3",
+        "Page 03/3"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "saved count",
+      "surface": "mcp",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "saved placement pages",
+      "surface": "mcp",
+      "expected": [
+        1,
+        3
+      ],
+      "actual": [
+        1,
+        3
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "saved text",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "undo insertion",
+      "surface": "mcp",
+      "expected": [
+        "Page 01/2",
+        "Page 02/2"
+      ],
+      "actual": [
+        "Page 01/2",
+        "Page 02/2"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "redo insertion",
+      "surface": "mcp",
+      "expected": [
+        "Page 01/3",
+        "Page 02/3",
+        "Page 03/3"
+      ],
+      "actual": [
+        "Page 01/3",
+        "Page 02/3",
+        "Page 03/3"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "remove",
+      "surface": "mcp",
+      "expected": [
+        "",
+        "",
+        ""
+      ],
+      "actual": [
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "undo removal",
+      "surface": "mcp",
+      "expected": [
+        "Page 01/3",
+        "Page 02/3",
+        "Page 03/3"
+      ],
+      "actual": [
+        "Page 01/3",
+        "Page 02/3",
+        "Page 03/3"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "untouched source",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/page-furniture.test.ts",
+      "title": "L09 compares PDF page counters, roles, retry and undo on HTTP and MCP [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]",
+      "operation": "restart",
+      "surface": "mcp",
+      "expected": [
+        "Page 01/3",
+        "Page 02/3",
+        "Page 03/3"
+      ],
+      "actual": [
+        "Page 01/3",
+        "Page 02/3",
+        "Page 03/3"
+      ]
+    }
+  ]
+}

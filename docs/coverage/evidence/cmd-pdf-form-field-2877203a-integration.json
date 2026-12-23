@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-FORM-FIELD",
+  "kind": "integration",
+  "build": "2877203abaff78e6377f7ab70a2b15deab54705d",
+  "run": "Bun 1.5.0 isolated form-field 2877203abaff",
+  "fixture": "Two cropped image pages with a repeated text field and a checkbox before it",
+  "path": "docs/coverage/evidence/cmd-pdf-form-field-2877203a-observations.json",
+  "digest": "06af74f4c71cef3ee1866deccad94c3b6b5b0eb5f9b2dceaf1e75118462b3c39",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in PDF provider",
+  "scope": "Compare command discovery, permissions, tenant isolation, widget order, field creation, collision and mixed rollback, repeated answers, fill and revision comparison, stale writes, retry, undo, redo and SDK reopen.",
+  "expected": "60 matched",
+  "actual": "60 matched"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "CMD-SPREADSHEET-SET-PIVOT",
+  "kind": "integration",
+  "build": "519feb9de5d0f3c568211b566c0831e5c235000d",
+  "run": "Bun 1.5.0 isolated pivot comparison 8ff51d37703108fe",
+  "fixture": "Orders with two Open rows under an empty team, two under North, two Closed rows and an occupied neighbor at K2.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared spreadsheets on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Filter before placing the pivot, inspect cells and contributors after restart, verify roles and isolation, protect results and neighbors, retry, refresh after a source change, undo and redo.",
+  "expected": "63 matched",
+  "actual": "63 matched",
+  "path": "docs/coverage/evidence/cmd-spreadsheet-set-pivot-519feb9d-observations.json",
+  "digest": "db4ad1650922bc6ab2deea2083dfd2b410b3af7a06dee1780270149a6b114da1"
+}

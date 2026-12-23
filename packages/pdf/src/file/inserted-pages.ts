@@ -86,6 +86,7 @@ export function insertedPages(
       bodies[slot] = Uint8Array.from(raw, (c) => c.charCodeAt(0))
       ordered.splice(index, 0, {
         id: ref,
+        media: { left: 0, bottom: 0, right: width, top: height },
         groups: anchor.groups,
         annotations: undefined,
         contents: undefined,

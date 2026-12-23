@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-STACK-FRAME",
+  "kind": "integration",
+  "build": "702d0b70642ec4f3780921f156f618d6cc52e081",
+  "run": "Bun 1.5.0 focused tests 70ae917614afdf25",
+  "fixture": "A layered Board with a nested child and a production worker restart under explicitly permitted commands",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Check discovery, rights, sibling order, group membership, saved visibility, stale edits, retries, restart and both reversals.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "60 matched",
+  "actual": "60 matched",
+  "path": "docs/coverage/evidence/cmd-board-stack-frame-702d0b70-observations.json",
+  "digest": "68fcac62a5ae2da3eb4b0887b91e956d9a57770b85c0052f62b7fcc520f3e33a"
+}

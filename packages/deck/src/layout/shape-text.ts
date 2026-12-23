@@ -1,5 +1,5 @@
+import { baseline, pathText } from './text-path.ts'
 import {
-  drawText,
   fullSize,
   layoutText,
   rectangle,
@@ -128,8 +128,13 @@ export function layReady(
   const layout = layoutText(paragraphs, boxFor(frame, settings, scale), cache)
   layout.notExact.forEach(text.note)
   if (settings.stacked) text.note('Text with upright letters in a column is drawn turned')
-  if (settings.warped) text.note('Text that is bent into a form is drawn straight')
-  return { ...ready, layout, scale, frame, matrix }
+  const { warp } = settings
+  const curve =
+    warp !== undefined && warp !== 'none' && 'preset' in warp
+      ? baseline(warp, innerFrame(frame, settings), layout, settings.anchor)
+      : undefined
+  if (warp !== undefined && warp !== 'none' && !curve) text.note('This text path is preserved but displayed straight')
+  return { ...ready, layout: curve ? { ...layout, baseline: curve } : layout, scale, frame, matrix }
 }
 export function grownHeight(ready: ReadyText, width: number, cache: ParagraphCache): number {
   const { insets } = ready.settings,
@@ -147,7 +152,7 @@ export function textExcess({ layout, settings, frame }: LaidText) {
 }
 export function drawnText(text: LaidText): readonly Instruction[] {
   const { layout, settings, frame } = text,
-    inside = drawText(layout)
+    inside = pathText(layout, layout.baseline)
   if (!settings.cut && settings.cutSides !== true) return inside
   const excess = textExcess(text),
     clipX = settings.cutSides === true && excess.width > 0,

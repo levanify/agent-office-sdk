@@ -1,3 +1,4 @@
+import { PictureCrop } from './picture-crop.tsx'
 import { Amount, type FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
@@ -21,6 +22,7 @@ const details = z.object({
           matrix: z.array(z.number()).length(6),
           placement: z.object({
             box: Frame,
+            clip: Frame.optional(),
             angle: Amount,
             pixels: z.object({ width: z.int().positive(), height: z.int().positive() }),
           }),
@@ -198,7 +200,17 @@ export function ImageBounds({ selected, ...props }: Props & { readonly selected:
       ) : image === undefined ? (
         <span role="status">Loading image…</span>
       ) : (
-        <Form {...props} image={image} />
+        <>
+          {props.host.canDo?.('setImageBounds') ? <Form {...props} image={image} /> : null}
+          {props.host.canDo?.('imageCrop') ? (
+            <PictureCrop
+              {...props}
+              selected={selected}
+              pixels={image.pdf.placement.pixels}
+              clip={image.pdf.placement.clip}
+            />
+          ) : null}
+        </>
       )}
     </div>
   )

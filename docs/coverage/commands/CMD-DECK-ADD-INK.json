@@ -1,0 +1,18 @@
+{
+  "id": "CMD-DECK-ADD-INK",
+  "operation": "deck.edit.addInk",
+  "family": "Command",
+  "purpose": "Save ink (0–1, 4096 points total)",
+  "inputs": "editor v1 {\"slide\":\"Slide 1\",\"strokes\":[[{\"x\":0,\"y\":0},{\"x\":1,\"y\":1}]]} under schema a9cc2ea648186aa9b5e5b4cfd2f354a41604592ad4eb89b7d677abbcbc21c060",
+  "outputs": "Change only resolved deck targets. Compare the stored revision and undo. Check refusals deleted",
+  "route": "edit",
+  "acceptance": "Save separate open strokes as one native freeform. Compare normalized points after reopening, movement, undo and retry. Reject invalid strokes without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "SL-49"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}

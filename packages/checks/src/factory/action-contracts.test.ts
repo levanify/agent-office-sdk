@@ -46,10 +46,63 @@ it('C02 M04 retains original Office contracts separately from the additive Board
   const shared = evolve(registered, selections, [], await original(ourRepository, 'designs-wording-revisions.json'))
   for (const purpose of ['document.collapse', 'pdf.navigate', 'presentation', 'spreadsheet selection'])
     expect(shared[0]?.purpose).toContain(purpose)
+  const dialect = z
+    .array(
+      z.strictObject({ id: z.string(), field: z.enum(['inputs', 'outputs']), prior: z.string(), current: z.string() }),
+    )
+    .parse(JSON.parse(await original(ourRepository, 'brainstorm-action-revisions.json')))
+  const live = dialect.filter((row) => row.id === 'ACTION-SESSION')
+  expect(live.map((row) => row.field).sort()).toEqual(['inputs', 'outputs'])
+  const privateBoards = evolve(shared, live, [], await original(ourRepository, 'brainstorm-wording-revisions.json'))
+  for (const purpose of [
+    'document.collapse',
+    'pdf.navigate',
+    'presentation',
+    'spreadsheet selection',
+    'board.brainstorm',
+  ])
+    expect(privateBoards[0]?.purpose).toContain(purpose)
+  const rooms = z
+    .array(
+      z.strictObject({ id: z.string(), field: z.enum(['inputs', 'outputs']), prior: z.string(), current: z.string() }),
+    )
+    .parse(JSON.parse(await original(ourRepository, 'rooms-action-revisions.json')))
+    .filter((row) => row.id === 'ACTION-SESSION')
+  expect(rooms.map((row) => row.field).sort()).toEqual(['inputs', 'outputs'])
+  const roomWording = z
+    .array(z.strictObject({ id: z.string(), prior: z.string(), current: z.string() }))
+    .parse(JSON.parse(await original(ourRepository, 'rooms-wording-revisions.json')))
+    .filter((row) => row.id === 'ACTION-SESSION')
+  expect(roomWording).toHaveLength(1)
+  const breakout = evolve(privateBoards, rooms, [], roomWording)
+  for (const purpose of [
+    'document.collapse',
+    'pdf.navigate',
+    'presentation',
+    'spreadsheet selection',
+    'board.brainstorm',
+    'board.breakout',
+  ])
+    expect(breakout[0]?.purpose).toContain(purpose)
+  const documents = evolve(
+    breakout,
+    await original(ourRepository, 'document-presence-action-revisions.json'),
+    [],
+    await original(ourRepository, 'document-presence-wording-revisions.json'),
+  )
+  for (const purpose of [
+    'document.collapse',
+    'pdf.navigate',
+    'presentation',
+    'spreadsheet or document selection',
+    'board.brainstorm',
+    'board.breakout',
+  ])
+    expect(documents[0]?.purpose).toContain(purpose)
   expect(
     drift(
       actual.filter((row) => row.id === 'ACTION-SESSION'),
-      shared,
+      documents,
     ),
   ).toEqual([])
   const revisions = await original(ourRepository, 'action-revisions.json')
@@ -69,8 +122,62 @@ it('C02 M04 retains original Office contracts separately from the additive Board
   const next = delimited.find((row) => row.id === 'ACTION-DOWNLOAD')
   expect(next?.purpose).toBe('Get a link to the Office file, a PDF, a picture, a CSV or a TSV')
   expect(next?.outputs).toBe(priorDownload?.outputs)
-  expect(current?.inputs).toEqual(next?.inputs)
-  expect(current?.purpose).toEqual(next?.purpose)
+  expect(next?.inputs).toBe(
+    'viewer request under schema 1ea06d1e36eadc19a2f11c7114e1646a5faa93040a6da29c599a7276012ef4c3',
+  )
+  const workflows = z
+    .array(
+      z.strictObject({ id: z.string(), field: z.enum(['inputs', 'outputs']), prior: z.string(), current: z.string() }),
+    )
+    .parse(JSON.parse(await original(ourRepository, 'pdf-workflows-action-revisions.json')))
+  const download = workflows.filter((item) => item.id === 'ACTION-DOWNLOAD')
+  expect(download.map((item) => item.field)).toEqual(['inputs', 'outputs'])
+  const formats = evolve(delimited, download, [], await original(ourRepository, 'pdf-workflows-wording-revisions.json'))
+  const extended = formats.find((row) => row.id === 'ACTION-DOWNLOAD')
+  expect(extended?.purpose).toBe('Get a link to the Office file, a PDF, a picture, a CSV, a TSV or an ODS workbook')
+  expect(extended?.inputs).toBe(
+    'viewer request under schema acdd47de3f6d790900a36108ba03a4bd3883e26898857830c29831c4b2eb3166',
+  )
+  const formatChanges = z
+    .array(
+      z.strictObject({ id: z.string(), field: z.enum(['inputs', 'outputs']), prior: z.string(), current: z.string() }),
+    )
+    .parse(JSON.parse(await original(ourRepository, 'page-xls-action-revisions.json')))
+  const binary = formatChanges.filter((row) => row.id === 'ACTION-DOWNLOAD')
+  expect(binary.map((r) => r.field)).toEqual(['inputs'])
+  const legacy = evolve(formats, binary, [], await original(ourRepository, 'page-xls-wording-revisions.json')).find(
+    (row) => row.id === 'ACTION-DOWNLOAD',
+  )
+  expect(legacy?.purpose).toBe(
+    'Get a link to the Office file, a PDF, a picture, a CSV, a TSV, an ODS workbook or an Excel 97–2003 XLS copy',
+  )
+  expect(legacy?.inputs).toBe(
+    'viewer request under schema d0560949a027cf31f7cea51f322fb1c30f4c6fa8b9b9eb9607a4d3bc2b576116',
+  )
+  expect(legacy?.outputs).toEqual(extended?.outputs)
+  if (!legacy) throw Error('Missing XLS request')
+  const settings = dialect.filter((row) => row.id === 'ACTION-DOWNLOAD')
+  expect(settings.map((row) => row.field)).toEqual(['inputs'])
+  const tableText = evolve([legacy], settings)
+  expect(tableText[0]?.inputs).toBe(
+    'viewer request under schema 356dcf75c3f1d2f9306a3385861fcbe922dd9bf3a531d18b30110303f5aa3ba3',
+  )
+  expect(tableText[0]?.purpose).toBe(legacy.purpose)
+  const binaryBook = z
+    .array(
+      z.strictObject({ id: z.string(), field: z.enum(['inputs', 'outputs']), prior: z.string(), current: z.string() }),
+    )
+    .parse(JSON.parse(await original(ourRepository, 'binary-book-action-revisions.json')))
+  expect(binaryBook.map(({ id, field }) => [id, field])).toEqual([['ACTION-DOWNLOAD', 'inputs']])
+  const book = evolve(tableText, binaryBook, [], await original(ourRepository, 'binary-book-wording-revisions.json'))
+  expect(book[0]?.inputs).toBe(
+    'viewer request under schema 37a4754f02b3cdb6149e0d2c6a884e6d828489871108474ef6fb6ecad76ae2f9',
+  )
+  expect(book[0]?.purpose).toBe(
+    'Get a link to the Office file, a PDF, a picture, a CSV, a TSV, an ODS workbook or an Excel XLS or XLSB copy',
+  )
+  expect(current).toEqual(book[0])
+  expect(current?.outputs).toEqual(extended?.outputs)
 })
 
 import { evolve } from '../../factory/expanded/action-contracts.ts'

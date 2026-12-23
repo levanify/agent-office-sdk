@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-FILL",
+  "kind": "integration",
+  "build": "9ac5c57779221e0c3e15c5114cbe199839645b57",
+  "run": "Bun 1.5.0 isolated fill 9ac5c5777922",
+  "fixture": "Two pages with one repeated text answer, a choice and a read-only control",
+  "path": "docs/coverage/evidence/cmd-pdf-fill-9ac5c577-observations.json",
+  "digest": "6e3531a0b959a349f2b8364a61bfc149d0eaae747bf8183487cf995dfd8f1212",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in PDF provider",
+  "scope": "Compare command discovery, permissions, tenant isolation, widget enumeration, read-only and mixed rollback, repeated appearances, choice and revision comparison, stale writes, retry, undo, redo and SDK reopen.",
+  "expected": "66 matched",
+  "actual": "66 matched"
+}

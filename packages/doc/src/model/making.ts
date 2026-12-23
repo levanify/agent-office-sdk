@@ -19,7 +19,7 @@ import { setting, valueOf } from './tree.ts'
 import { runOf } from './text-changes.ts'
 
 type SlotKind = 'styles' | 'numbering' | 'settings' | 'glossary'
-type PartKind = SlotKind | 'footnotes' | 'header' | 'footer'
+type PartKind = SlotKind | 'footnotes' | 'endnotes' | 'header' | 'footer'
 const relationName = (path: string, type: string, target: string): SlotKey =>
   SlotKey.parse(`r${sharedName(`${path} ${type} ${target}`)}`)
 const mostCells = 60_000

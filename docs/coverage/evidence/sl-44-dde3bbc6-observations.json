@@ -1,0 +1,1419 @@
+{
+  "id": "SL-44",
+  "kind": "integration",
+  "build": "dde3bbc64efdccf6aea101d54d0cdce1d90f0f30",
+  "run": "Bun 1.5.0 isolated movie-clients 5b4058dac1c69f53",
+  "fixture": "A two-second red and blue H.264 movie with separate PNG poster in a blank presentation, one named cue and two fades. A writer, a peer, a viewer and another workspace.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover media command",
+      "expected": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "actual": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "upload Movie.mp4",
+      "expected": 200,
+      "actual": 200,
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "upload Poster.png",
+      "expected": 200,
+      "actual": 200,
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "different uploader",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "upload Other.png",
+      "expected": 200,
+      "actual": 200,
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "poster belongs to another editor",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "movie belongs to another editor",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "bookmark on excluded end",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "failed batch retains revision",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale insertion",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry returns one revision and change",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "saved source",
+      "expected": [
+        "video",
+        "video/mp4",
+        2000
+      ],
+      "actual": [
+        "video",
+        "video/mp4",
+        2000
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "saved independent poster",
+      "expected": [
+        "image/png",
+        96,
+        54
+      ],
+      "actual": [
+        "image/png",
+        96,
+        54
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "saved playback",
+      "expected": [
+        "automatic",
+        250,
+        1600
+      ],
+      "actual": [
+        "automatic",
+        250,
+        1600
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "saved fades",
+      "expected": [
+        120,
+        100
+      ],
+      "actual": [
+        120,
+        100
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "saved cue",
+      "expected": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "actual": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "expired upload",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after upload cleanup source",
+      "expected": [
+        "video",
+        "video/mp4",
+        2000
+      ],
+      "actual": [
+        "video",
+        "video/mp4",
+        2000
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after upload cleanup independent poster",
+      "expected": [
+        "image/png",
+        96,
+        54
+      ],
+      "actual": [
+        "image/png",
+        96,
+        54
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after upload cleanup playback",
+      "expected": [
+        "automatic",
+        250,
+        1600
+      ],
+      "actual": [
+        "automatic",
+        250,
+        1600
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after upload cleanup fades",
+      "expected": [
+        120,
+        100
+      ],
+      "actual": [
+        120,
+        100
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after upload cleanup cue",
+      "expected": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "actual": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after restart source",
+      "expected": [
+        "video",
+        "video/mp4",
+        2000
+      ],
+      "actual": [
+        "video",
+        "video/mp4",
+        2000
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after restart independent poster",
+      "expected": [
+        "image/png",
+        96,
+        54
+      ],
+      "actual": [
+        "image/png",
+        96,
+        54
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after restart playback",
+      "expected": [
+        "automatic",
+        250,
+        1600
+      ],
+      "actual": [
+        "automatic",
+        250,
+        1600
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after restart fades",
+      "expected": [
+        120,
+        100
+      ],
+      "actual": [
+        120,
+        100
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after restart cue",
+      "expected": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "actual": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "foreign organization read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer poster only",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer discovery",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer cannot trim",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo removes clip",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after redo source",
+      "expected": [
+        "video",
+        "video/mp4",
+        2000
+      ],
+      "actual": [
+        "video",
+        "video/mp4",
+        2000
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after redo independent poster",
+      "expected": [
+        "image/png",
+        96,
+        54
+      ],
+      "actual": [
+        "image/png",
+        96,
+        54
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after redo playback",
+      "expected": [
+        "automatic",
+        250,
+        1600
+      ],
+      "actual": [
+        "automatic",
+        250,
+        1600
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after redo fades",
+      "expected": [
+        120,
+        100
+      ],
+      "actual": [
+        120,
+        100
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after redo cue",
+      "expected": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "actual": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership through the installed client after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover media command",
+      "expected": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "actual": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "upload Movie.mp4",
+      "expected": 200,
+      "actual": 200,
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "upload Poster.png",
+      "expected": 200,
+      "actual": 200,
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "different uploader",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "upload Other.png",
+      "expected": 200,
+      "actual": 200,
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "poster belongs to another editor",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "movie belongs to another editor",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "bookmark on excluded end",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "failed batch retains revision",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale insertion",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry returns one revision and change",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "saved source",
+      "expected": [
+        "video",
+        "video/mp4",
+        2000
+      ],
+      "actual": [
+        "video",
+        "video/mp4",
+        2000
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "saved independent poster",
+      "expected": [
+        "image/png",
+        96,
+        54
+      ],
+      "actual": [
+        "image/png",
+        96,
+        54
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "saved playback",
+      "expected": [
+        "automatic",
+        250,
+        1600
+      ],
+      "actual": [
+        "automatic",
+        250,
+        1600
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "saved fades",
+      "expected": [
+        120,
+        100
+      ],
+      "actual": [
+        120,
+        100
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "saved cue",
+      "expected": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "actual": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "expired upload",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after upload cleanup source",
+      "expected": [
+        "video",
+        "video/mp4",
+        2000
+      ],
+      "actual": [
+        "video",
+        "video/mp4",
+        2000
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after upload cleanup independent poster",
+      "expected": [
+        "image/png",
+        96,
+        54
+      ],
+      "actual": [
+        "image/png",
+        96,
+        54
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after upload cleanup playback",
+      "expected": [
+        "automatic",
+        250,
+        1600
+      ],
+      "actual": [
+        "automatic",
+        250,
+        1600
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after upload cleanup fades",
+      "expected": [
+        120,
+        100
+      ],
+      "actual": [
+        120,
+        100
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after upload cleanup cue",
+      "expected": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "actual": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after restart source",
+      "expected": [
+        "video",
+        "video/mp4",
+        2000
+      ],
+      "actual": [
+        "video",
+        "video/mp4",
+        2000
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after restart independent poster",
+      "expected": [
+        "image/png",
+        96,
+        54
+      ],
+      "actual": [
+        "image/png",
+        96,
+        54
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after restart playback",
+      "expected": [
+        "automatic",
+        250,
+        1600
+      ],
+      "actual": [
+        "automatic",
+        250,
+        1600
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after restart fades",
+      "expected": [
+        120,
+        100
+      ],
+      "actual": [
+        120,
+        100
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after restart cue",
+      "expected": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "actual": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "foreign organization read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer poster only",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer discovery",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer cannot trim",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo removes clip",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after redo source",
+      "expected": [
+        "video",
+        "video/mp4",
+        2000
+      ],
+      "actual": [
+        "video",
+        "video/mp4",
+        2000
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after redo independent poster",
+      "expected": [
+        "image/png",
+        96,
+        54
+      ],
+      "actual": [
+        "image/png",
+        96,
+        54
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after redo playback",
+      "expected": [
+        "automatic",
+        250,
+        1600
+      ],
+      "actual": [
+        "automatic",
+        250,
+        1600
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after redo fades",
+      "expected": [
+        120,
+        100
+      ],
+      "actual": [
+        120,
+        100
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after redo cue",
+      "expected": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "actual": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover media command",
+      "expected": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "actual": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "upload Movie.mp4",
+      "expected": 200,
+      "actual": 200,
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "upload Poster.png",
+      "expected": 200,
+      "actual": 200,
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "different uploader",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "upload Other.png",
+      "expected": 200,
+      "actual": 200,
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "poster belongs to another editor",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "movie belongs to another editor",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "bookmark on excluded end",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "failed batch retains revision",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale insertion",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry returns one revision and change",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "saved source",
+      "expected": [
+        "video",
+        "video/mp4",
+        2000
+      ],
+      "actual": [
+        "video",
+        "video/mp4",
+        2000
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "saved independent poster",
+      "expected": [
+        "image/png",
+        96,
+        54
+      ],
+      "actual": [
+        "image/png",
+        96,
+        54
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "saved playback",
+      "expected": [
+        "automatic",
+        250,
+        1600
+      ],
+      "actual": [
+        "automatic",
+        250,
+        1600
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "saved fades",
+      "expected": [
+        120,
+        100
+      ],
+      "actual": [
+        120,
+        100
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "saved cue",
+      "expected": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "actual": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "expired upload",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after upload cleanup source",
+      "expected": [
+        "video",
+        "video/mp4",
+        2000
+      ],
+      "actual": [
+        "video",
+        "video/mp4",
+        2000
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after upload cleanup independent poster",
+      "expected": [
+        "image/png",
+        96,
+        54
+      ],
+      "actual": [
+        "image/png",
+        96,
+        54
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after upload cleanup playback",
+      "expected": [
+        "automatic",
+        250,
+        1600
+      ],
+      "actual": [
+        "automatic",
+        250,
+        1600
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after upload cleanup fades",
+      "expected": [
+        120,
+        100
+      ],
+      "actual": [
+        120,
+        100
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after upload cleanup cue",
+      "expected": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "actual": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after restart source",
+      "expected": [
+        "video",
+        "video/mp4",
+        2000
+      ],
+      "actual": [
+        "video",
+        "video/mp4",
+        2000
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after restart independent poster",
+      "expected": [
+        "image/png",
+        96,
+        54
+      ],
+      "actual": [
+        "image/png",
+        96,
+        54
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after restart playback",
+      "expected": [
+        "automatic",
+        250,
+        1600
+      ],
+      "actual": [
+        "automatic",
+        250,
+        1600
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after restart fades",
+      "expected": [
+        120,
+        100
+      ],
+      "actual": [
+        120,
+        100
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after restart cue",
+      "expected": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "actual": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "foreign organization read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer poster only",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer discovery",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer cannot trim",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo removes clip",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after redo source",
+      "expected": [
+        "video",
+        "video/mp4",
+        2000
+      ],
+      "actual": [
+        "video",
+        "video/mp4",
+        2000
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after redo independent poster",
+      "expected": [
+        "image/png",
+        96,
+        54
+      ],
+      "actual": [
+        "image/png",
+        96,
+        54
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after redo playback",
+      "expected": [
+        "automatic",
+        250,
+        1600
+      ],
+      "actual": [
+        "automatic",
+        250,
+        1600
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after redo fades",
+      "expected": [
+        120,
+        100
+      ],
+      "actual": [
+        120,
+        100
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after redo cue",
+      "expected": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "actual": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "file": "packages/checks/src/server/movie-clients.test.ts",
+      "title": "D11 D06 compares video and poster ownership across HTTP and MCP after restart [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    }
+  ]
+}

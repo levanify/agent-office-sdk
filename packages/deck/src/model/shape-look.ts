@@ -1,3 +1,4 @@
+import { WarpInput, withWarp } from './text-warp.ts'
 import { floorKey } from './font-floor.ts'
 import { nativeMode, writingModes } from './writing-mode.ts'
 import { z } from 'zod'
@@ -20,6 +21,7 @@ export const ShadowInput = z.union([
 ])
 export const TextFitInput = z
   .strictObject({
+    warp: WarpInput.optional(),
     minFont: z.number().min(1).max(4000).optional().describe('Minimum points with shrink'),
     writingMode: z.enum(writingModes).optional(),
     fit: z.enum(['none', 'shrink', 'grow']).optional().describe('shrink scales text, grow expands the box'),
@@ -81,7 +83,7 @@ export function withTextFit(body: Element, input: z.infer<typeof TextFitInput>):
           }),
           order.bodySettings,
         )
-  return withChild(body, next, order.textBody)
+  return withChild(body, withWarp(next, input.warp), order.textBody)
 }
 export function withLook(look: Element, input: LookInput): Element {
   const name = look.name

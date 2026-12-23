@@ -88,9 +88,9 @@ function paragraphStyle(p: Element | undefined) {
 export function textFormats(deck: DeckReader, { body, shape, slide, found }: TextPlace) {
   const around = surroundings(deck, slide.path)
   const layers = around === undefined ? [] : styleLayers(around, found.cell === undefined ? shape.shown : undefined)
-  const mode =
+  const bodySettings =
     found.cell === undefined
-      ? writingMode(readBody(around ? bodySettingsIn(chainOf(around, shape.shown)) : child(body, 'a:bodyPr')))
+      ? readBody(around ? bodySettingsIn(chainOf(around, shape.shown)) : child(body, 'a:bodyPr'))
       : undefined
   const sequence = new Numbering()
   let start = 0
@@ -108,7 +108,8 @@ export function textFormats(deck: DeckReader, { body, shape, slide, found }: Tex
         : numberText(counter.scheme, counter.number).text
     const indent = toPoints(numberAt(settings, 'marL') ?? 0)
     const display = {
-      writingMode: mode,
+      writingMode: bodySettings ? writingMode(bodySettings) : undefined,
+      warp: bodySettings?.warp,
       rightToLeft: flagAt(settings, 'rtl') ?? false,
       level,
       indent,

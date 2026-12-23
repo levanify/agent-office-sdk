@@ -94,7 +94,7 @@ describe('a spreadsheet on the real server', () => {
       links: true,
       citations: true,
       values: true,
-      endings: ['xlsx', 'xlsm', 'xltx', 'csv', 'tsv', 'ods'],
+      endings: ['xlsx', 'xlsm', 'xltx', 'csv', 'tsv', 'ods', 'xls', 'xlsb'],
     })
     expect(found['edits']).toMatchObject([{ name: 'setCells' }])
     expect(await agent.send('fetch', { id, what: 'edits', place: 'unregistered' })).toMatchObject({

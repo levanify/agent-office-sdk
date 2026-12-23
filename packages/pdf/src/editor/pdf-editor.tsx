@@ -1,3 +1,4 @@
+import { useDrawingTools } from './drawing-tools.tsx'
 import { InsertPicture } from './image-placement.tsx'
 import { ImportedText } from './import-controls.tsx'
 import { StoryControls } from './story-controls.tsx'
@@ -14,7 +15,6 @@ import { imageAt } from '../model/image-geometry.ts'
 import { ImageControls, placements } from './image-controls.tsx'
 import type { PdfDocument } from '../model/pdf-document.ts'
 import { pdfPageAt, pdfThumbnail } from '../model/page-request.ts'
-
 type Host = FileHost<PdfDocument>
 interface Props {
   readonly host: Host
@@ -155,6 +155,7 @@ function Page({
 }): ReactNode {
   const { loaded, start } = usePicture(host, place)
   const [chosen, select] = useState('')
+  const drawing = useDrawingTools(host, page, place)
   const links = usePageLinks(host, place, (target) => move(fit('page ' + target)))
   const art = loaded === undefined || 'error' in loaded ? undefined : loaded.page
   const picked = art?.images.find((item) => item.id === chosen)
@@ -168,6 +169,7 @@ function Page({
         </p>
       ) : (
         <>
+          {drawing.tools}
           {links.controls}
           {art === undefined ? null : (
             <ImageControls
@@ -201,8 +203,8 @@ function Page({
                 move({ place, zoom, x: camera.x + point.x * shift, y: camera.y + point.y * shift })
               }}
             />
-
             {links.regions}
+            {drawing.overlay}
             {match === undefined ? null : <HighlightText result={match} />}
             {picked === undefined || art === undefined ? null : (
               <svg aria-hidden="true" viewBox={'0 0 ' + art.width + ' ' + art.height}>

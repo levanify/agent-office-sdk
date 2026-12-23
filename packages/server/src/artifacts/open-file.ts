@@ -10,6 +10,7 @@ import {
   type Change,
   type ChangesAsked,
   type Context,
+  type EditsDone,
   type EditRole,
   type EditPrincipal,
   type ArtifactKind,
@@ -32,6 +33,7 @@ import type { Pages, PictureCutter, SeenPart } from '@office/draw'
 import type {
   FormulaListing,
   OfficeSelection,
+  ImportPages,
   CitedFile,
   CopyOf,
   Difference,
@@ -74,7 +76,7 @@ export interface OpenFile {
   readonly writeOffice: (how: {
     readonly copy: Copy
     readonly delimited?: DelimitedOutput | undefined
-    readonly format: 'office' | 'csv' | 'tsv' | 'ods'
+    readonly format: 'office' | 'csv' | 'tsv' | 'ods' | 'xls' | 'xlsb'
     readonly place: string | undefined
     readonly cut?: PictureCutter
     readonly title: string
@@ -86,6 +88,8 @@ export interface OpenFile {
   readonly placeOf: (address: string) => Place | undefined
   readonly selectionAt: (address: string) => Place | Refusal | undefined
   readonly selectionAddress: (place: string) => string | undefined
+  readonly selectionAfter: (place: string, change: EditsDone) => string | undefined
+  readonly caretAfter: (place: string, change: EditsDone) => string | undefined
   readonly shownAt: (place: Place) => string | undefined
   readonly valueAt: (address: string) => SourceValue | undefined
   readonly markOf: (place: Place) => string | undefined
@@ -98,6 +102,7 @@ export interface OpenFile {
   readonly differences: (after: Uint8Array) => readonly Difference[]
   readonly guarded: () => readonly GuardedPart[]
   readonly copy: (of: CopyOf) => Uint8Array | Refusal
+  readonly pdfBates?: () => readonly string[]
   readonly pdfViewport?: (request: Navigation) => Viewport | Refusal
   readonly clientSnapshot?: (role: Role) => Uint8Array
   readonly snapshotFor: (role: Role, cut?: PictureCutter, title?: string, editingAs?: PersonId) => Uint8Array
@@ -135,6 +140,7 @@ export interface Served<Name extends ArtifactKind = ArtifactKind> {
   readonly cameBack: ((how: Returning) => CameBack | Refusal) | undefined
   readonly wentIn: (recorded: Recorded) => string | undefined
   readonly trail: TrailOf
+  readonly importPages?: ImportPages
   readonly readOffice: (
     bytes: Uint8Array,
     name: string,
@@ -167,6 +173,19 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
     (!Array.isArray(type.endings) || typeof type.readOffice !== 'function' || typeof type.writeOffice !== 'function')
   )
     throw new TypeError(`The ${name} Office provider needs endings, readOffice and writeOffice`)
+  for (const [format, writer] of [
+    ['xls', 'writeXls'],
+    ['xlsb', 'writeXlsb'],
+  ] as const) {
+    const enabled = type.endings?.includes(format) === true
+    if (
+      (enabled || type[writer] !== undefined) &&
+      (!enabled || name !== 'spreadsheet' || typeof type[writer] !== 'function')
+    )
+      throw new TypeError(
+        `An ${format.toUpperCase()} provider needs the spreadsheet engine, the ${format} ending and ${writer}`,
+      )
+  }
   if (
     type.delimited !== undefined &&
     (name !== 'spreadsheet' ||
@@ -180,6 +199,8 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
     throw new TypeError('An ODS provider needs the spreadsheet engine, the ods ending and writeOds')
   if (links && (typeof type.links !== 'function' || typeof type.linksShown !== 'function'))
     throw new TypeError(`The ${name} link provider needs links and linksShown`)
+  if (type.importPages !== undefined && (name !== 'board' || typeof type.importPages !== 'function' || office))
+    throw new TypeError('Only a Board provider can import pages')
   const { exportSelection } = type
   if (exportSelection !== undefined && (office || typeof exportSelection !== 'function'))
     throw new TypeError('A selection exporter needs a write-only provider')
@@ -193,7 +214,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
     values: type.valueAt !== undefined,
   })
   const open = (snapshot: Uint8Array): OpenFile => {
-    const { clientSnapshot, pdfViewport } = type,
+    const { clientSnapshot, pdfBates, pdfViewport } = type,
       file = new OpenArtifact<Reader, Writer>(type.core, snapshot),
       shownTo = (role: Role, cut?: PictureCutter): Reader =>
         role === 'editor' || role === 'owner'
@@ -201,6 +222,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
           : new OpenArtifact<Reader, Writer>(type.core, type.snapshotFor(file.reader, role, cut)).reader
     return {
       type: type.name,
+      ...(pdfBates === undefined ? {} : { pdfBates: () => pdfBates(file.reader) }),
       ...(pdfViewport === undefined ? {} : { pdfViewport: (request: Navigation) => pdfViewport(file.reader, request) }),
       checkEffects: (touches, principal) => type.core.authorize?.(file.reader, { kind: 'settled', touches }, principal),
       restrictions: () => {
@@ -229,6 +251,13 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
             ? (type.delimited?.write(file.reader, format, how.place, how.delimited) ??
                 refuse('unsupported', 'The host does not support worksheet text settings'))
             : refuse('invalid', 'Choose CSV or TSV for text settings')
+        if (format === 'xls' || format === 'xlsb') {
+          const writer = format === 'xls' ? 'writeXls' : 'writeXlsb'
+          return (
+            type[writer]?.(file.reader, how.copy, how.place) ??
+            refuse('invalid', 'Only a workbook can be downloaded as ' + format.toUpperCase())
+          )
+        }
         if (format !== 'ods') return type.writeOffice?.(file.reader, { ...how, format }) ?? noOffice()
         if (how.place !== undefined) return refuse('invalid', 'ODS holds the whole workbook. Leave out place')
         return type.writeOds?.(file.reader, how.copy) ?? refuse('invalid', 'Only a workbook can be downloaded as ODS')
@@ -242,6 +271,15 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
       placeOf: (address) => type.placeOf(file.reader, address),
       selectionAt: (address) => type.core.selections?.at(file.reader, address),
       selectionAddress: (place) => type.core.selections?.address(file.reader, place),
+      selectionAfter: (place, recorded) => {
+        const { selections } = type.core
+        if (selections?.follow !== undefined) return selections.follow(file.reader, place, recorded)
+        return selections?.address(file.reader, place) === undefined ? undefined : place
+      },
+      caretAfter: (place, recorded) => {
+        const { selections } = type.core
+        return selections?.follow === undefined ? place : selections.follow(file.reader, place, recorded)
+      },
       shownAt: (place) => type.shownAt(file.reader, place),
       valueAt: (address) => type.valueAt?.(file.reader, address),
       markOf: (place) => type.marks(file.reader)(place),
@@ -291,6 +329,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
     common: type.common,
     capabilities,
     endings: type.endings ?? [],
+    ...(type.importPages ? { importPages: type.importPages } : {}),
     readOffice: (bytes: Uint8Array, name: string, settings?: DelimitedInput) =>
       settings === undefined
         ? (type.readOffice?.(bytes, name) ?? noOffice())

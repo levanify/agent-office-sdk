@@ -2,6 +2,7 @@ import type { Navigation, Viewport } from '@office/pdf'
 import type {
   DelimitedInput,
   DelimitedOutput,
+  BoardPlacement,
   CellFind,
   RecordOrder,
   RecordGrid,
@@ -154,6 +155,17 @@ export interface OfficeSelection {
     ) => Promise<{ readonly bytes: Uint8Array; readonly notExact: readonly string[] } | Refusal>
   }
 }
+export interface BoardSource {
+  readonly kind: 'boardPages'
+  readonly title: string
+  readonly from: string
+  readonly pages: readonly BoardPlacement[]
+  readonly files: readonly { readonly id: string; readonly name: string; readonly bytes: Uint8Array }[]
+}
+export type ImportPages = (
+  source: BoardSource,
+  renderer: NonNullable<OfficeSelection['renderer']>,
+) => Promise<{ readonly snapshot: Uint8Array; readonly notes: readonly string[] } | Refusal>
 export interface Written {
   readonly notes?: readonly string[]
   readonly notExact?: readonly string[]
@@ -208,6 +220,7 @@ export interface FormulaListing {
   readonly syntax: string
 }
 interface ArtifactProvider<Reader, Writer extends Reader> {
+  readonly writeXls?: (reader: Reader, copy: Copy, place?: string) => Written | Refusal
   readonly delimited?: {
     readonly read: (
       bytes: Uint8Array,
@@ -221,7 +234,9 @@ interface ArtifactProvider<Reader, Writer extends Reader> {
       settings: DelimitedOutput,
     ) => Written | Refusal
   }
+  readonly writeXlsb?: (reader: Reader, copy: Copy, place?: string) => Written | Refusal
   readonly writeOds?: (reader: Reader, copy: Copy) => Written | Refusal
+  readonly importPages?: ImportPages
   readonly exportSelection?: (reader: Reader, selection: OfficeSelection) => Promise<Written | Refusal>
   readonly formulas?: readonly FormulaListing[]
   readonly name: ArtifactKind
@@ -241,6 +256,7 @@ interface ArtifactProvider<Reader, Writer extends Reader> {
   readonly differences: (before: Reader, after: Reader) => readonly Difference[]
   readonly guarded: (reader: Reader) => readonly GuardedPart[]
   readonly copy: (reader: Reader, of: CopyOf) => Uint8Array | Refusal
+  readonly pdfBates?: (reader: Reader) => readonly string[]
   readonly pdfViewport?: (reader: Reader, request: Navigation) => Viewport | Refusal
   readonly clientSnapshot?: (reader: Reader, role: Role) => Uint8Array
   readonly snapshotFor: (

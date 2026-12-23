@@ -1,5 +1,6 @@
+import { footnoteLabels } from './footnote-numbers.ts'
 import { KeptXml, listOf, record } from '@office/core'
-import { child, elementsOf, mapElements, withAttributes, type Element } from '@office/ooxml'
+import { elementsOf, mapElements, withAttributes, type Element } from '@office/ooxml'
 import { z } from 'zod'
 import type { DocReader } from './doc.ts'
 import { drawnWords } from './drawn-words.ts'
@@ -11,7 +12,7 @@ import { numberText } from './number-text.ts'
 import type { ListLabel } from './numbering.ts'
 import { tableAnswers } from './table-values.ts'
 import { Anchored, keptXml } from './steps.ts'
-import { idOf, sameTree, valueOf, wholeOf } from './tree.ts'
+import { idOf, sameTree, wholeOf } from './tree.ts'
 
 const SettledStretch = record({ gone: listOf(BlockId), xml: KeptXml })
 export type SettledStretch = z.infer<typeof SettledStretch>
@@ -161,7 +162,7 @@ export function referenceNumbers(doc: DocReader): Numbers {
   const { places, bookmarks } = foundIn(doc)
   if (places.length === 0) return new Map()
   const out = new Map(seriesNumbers(doc, places)),
-    notes = places.some((x) => x.name === 'NOTEREF') ? noteNumbers(doc) : undefined,
+    notes = places.some((x) => x.name === 'NOTEREF') ? footnoteLabels(doc) : undefined,
     inParagraph = Map.groupBy(places, (x) => x.paragraph),
     done = new Set<Place>(),
     round = new Set<Place>(),
@@ -229,26 +230,6 @@ export function referenceNumbers(doc: DocReader): Numbers {
   }
   for (const table of tables) for (const [key, value] of tableAnswers(doc, table)) out.set(key, value)
   places.forEach(settle)
-  return out
-}
-function noteNumbers(doc: DocReader): ReadonlyMap<Element, string> | undefined {
-  const path = doc.related('settings'),
-    own = child(path === undefined ? undefined : doc.tree(path), 'w:footnotePr'),
-    restarts = valueOf(own, 'w:numRestart') ?? 'continuous',
-    format = valueOf(own, 'w:numFmt') ?? 'decimal',
-    start = wholeOf(valueOf(own, 'w:numStart')) ?? 1
-  if (restarts !== 'continuous' || doc.sections.some((s) => child(s.properties, 'w:footnotePr') !== undefined))
-    return undefined
-  const out = new Map<Element, string>()
-  for (const p of doc.paragraphs)
-    if (doc.holds(p).notes)
-      for (const x of doc.inline(p).pieces)
-        if (
-          x.kind === 'note' &&
-          x.node.name === 'w:footnoteReference' &&
-          x.node.attributes['w:customMarkFollows'] === undefined
-        )
-          out.set(x.node, numberText(start + out.size, format))
   return out
 }
 function textBetween(

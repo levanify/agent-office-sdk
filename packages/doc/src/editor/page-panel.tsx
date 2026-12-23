@@ -1,3 +1,6 @@
+import { FootnotePanel } from './footnote-panel.tsx'
+import { wordPolicy } from '../model/hyphenation.ts'
+import { WordBreakPanel } from './word-break-panel.tsx'
 import { useState, type ReactNode } from 'react'
 import { Press, usePart, useRead } from '@office/draw/editor'
 import { frameOf } from '../model/page-frame.ts'
@@ -35,11 +38,12 @@ export function PagePanel({ view }: Open): ReactNode {
   const { section, canEdit } = usePart(view.followers, 'state', () => view.lookShown),
     [all, setAll] = useState(false),
     off = !canEdit
-  const { shape, binding, frame, count, start, mirror } = useRead(view.host, ({ reader }) => {
+  const { shape, binding, frame, count, start, mirror, policy } = useRead(view.host, ({ reader }) => {
     const one = reader.sections.find((s) => s.number === section) ?? reader.sections.at(-1),
       properties = one?.properties ?? { name: 'w:sectPr', attributes: {}, children: [] },
       type = one?.properties.children.find((c) => typeof c !== 'string' && c.name === 'w:type')
     return {
+      policy: wordPolicy(reader.tree(reader.related('settings') ?? '')),
       mirror: mirroredMargins(reader),
       shape: pageShape(properties),
       binding: bindingOf(properties),
@@ -139,6 +143,7 @@ export function PagePanel({ view }: Open): ReactNode {
         />
       </Part>
       <PageFramePanel view={view} binding={binding} frame={frame} off={off} set={set} />
+      <WordBreakPanel view={view} off={off} policy={policy} />
       <Part title="Columns">
         <div className="ao-pair">
           <Amount
@@ -172,6 +177,8 @@ export function PagePanel({ view }: Open): ReactNode {
           }}
         />
       </Part>
+      <FootnotePanel view={view} section={section} all={all || count === 1} off={off} />
+      <FootnotePanel kind="endnote" view={view} section={section} all={all || count === 1} off={off} />
       <LineNumberPanel view={view} section={section} all={all || count === 1} off={off} />
       <Part title="Sections">
         {section === 1 ? null : (

@@ -9,8 +9,10 @@ export const DrawingId: LastingIdSchema<'DrawingId', 'g_'> = lastingId('DrawingI
 export type DrawingId = z.infer<typeof DrawingId>
 
 export const CellLink = record({ area: Area, to: UserText, inside: z.boolean(), tip: UserText.optional() })
+const CheckboxValue = z.union([UserText, Amount, z.boolean()])
+export const CheckboxValues = record({ checked: CheckboxValue, unchecked: CheckboxValue })
 export const InputRule = record({
-  checkbox: record({ checked: UserText, unchecked: UserText }).optional(),
+  checkbox: CheckboxValues.optional(),
   id: RuleId,
   areas: listOf(Area),
   kind: z.enum(['none', 'whole', 'decimal', 'list', 'date', 'time', 'textLength', 'custom']),
@@ -89,6 +91,7 @@ export const FormatRule = record({
   icons: UserText.optional(),
   reversed: z.boolean().optional(),
   valueShown: z.boolean().optional(),
+  signedBar: z.literal(true).optional(),
   style: RuleStyle.optional(),
   kept: KeptXml.optional(),
 })
@@ -248,6 +251,8 @@ export const LineSize = record({
 export type LineSize = z.infer<typeof LineSize>
 
 export const aggregations = ['sum', 'count', 'average', 'min', 'max'] as const
+export const timelineUnits = ['day', 'month', 'quarter', 'year'] as const
+export type TimelineUnit = (typeof timelineUnits)[number]
 export const dateGroups = ['none', 'month', 'quarter', 'year'] as const
 export const pivotOrders = ['label', 'largest', 'smallest'] as const
 export const pivotDisplays = ['value', 'runningTotal', 'shareOfRow', 'shareOfColumn', 'shareOfTotal', 'rank'] as const
@@ -269,7 +274,12 @@ export const Pivot = record({
   ...pivotGrouping,
   filtersFrom: record({ sheet: SheetId, row: RowKey, column: ColumnKey }).optional(),
   filter: selection.optional(),
-  dateWindow: record({ column: ColumnKey, from: UserText, through: UserText }).optional(),
+  dateWindow: record({
+    column: ColumnKey,
+    from: UserText,
+    through: UserText,
+    granularity: z.enum(timelineUnits).optional(),
+  }).optional(),
   area: Area,
   source: SheetId,
   table: TableId,

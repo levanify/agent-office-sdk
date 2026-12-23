@@ -1,3 +1,12 @@
+export {
+  isPreview,
+  previewKinds,
+  previewMeaning,
+  previewOf,
+  previewsIn,
+  type PreviewKind,
+  type PreviewWords,
+} from './define/preview.ts'
 export { subjectLevels, sortLanguage } from './define/subject-index.ts'
 export { publication, type Publication, type PublicationEntry } from './define/publication.ts'
 export type { RecordSchedule, ScheduleWindow } from './define/record-schedule.ts'
@@ -94,7 +103,11 @@ export * from './messages/live.ts'
 export * from './maths/round.ts'
 export { power } from './maths/power.ts'
 export { exponent, logarithm, logarithm10 } from './maths/exponent.ts'
-export type { BoardAt, BoardMove } from './define/board-at.ts'
+export { boardPageEdits, type BoardPlacement } from './define/board-pages.ts'
+export { roomScreen } from './define/board-room.ts'
+export { filterScreen } from './define/filter-session.ts'
+export { privateNotes, boardScreen } from './define/board-session.ts'
+export type { BoardAt, BoardMove, BoardUpdate } from './define/board-at.ts'
 export type { EdgeReply } from './define/board-media.ts'
 export {
   type CellFind,

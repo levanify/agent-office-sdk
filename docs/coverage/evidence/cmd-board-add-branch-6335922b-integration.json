@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-ADD-BRANCH",
+  "kind": "integration",
+  "build": "6335922b8b903005cc3582a33769f7eec5cf2a74",
+  "run": "Bun 1.5.0 focused tests 34802eaef19265a4",
+  "fixture": "An ordered Board map with a child inserted under the first branch and the entire subtree moved to the second branch",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Compare discovery, guarded edits, concurrent changes, retries and undo across three clients. Include only the listed operations from the restart and export scenario.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/cmd-board-add-branch-6335922b-observations.json",
+  "digest": "d9b6fcd185c81c42e1a32bb0880044aef767c73640a7f4cd767c855a6ff21892"
+}

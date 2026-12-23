@@ -1,5 +1,10 @@
+import { restrictedForm, type Form } from '../model/word-forms.ts'
+import { choiceOf, type WordChoice } from '../model/word-choices.ts'
+import { noteDetails } from '../model/footnote-numbers.ts'
+import { equationsIn } from '../model/equations.ts'
 import { diagramDetails } from '../model/word-hierarchy.ts'
-import { isRefusal, type Place, type Refusal, type Role } from '@office/core'
+import { bookmarkName, namedEntries, type NamedEntry } from '../model/named-bookmarks.ts'
+import { refuse, isRefusal, type Place, type Refusal, type Role } from '@office/core'
 import type { SessionRead, SourceKind, TraceStep } from '@office/draw'
 import { addressOf, readSpot } from '../model/address.ts'
 import { cellLayout, type PagesForCells } from './cell-layout.ts'
@@ -65,6 +70,10 @@ interface FontRange {
   readonly highlight?: string
 }
 interface DocumentObject extends TextEntry {
+  readonly bookmark?: NamedEntry['bookmark']
+  readonly documentControl?: WordChoice & { readonly access?: 'fixed' | 'fill'; readonly binding?: string }
+  readonly documentNote?: NonNullable<ReturnType<typeof noteDetails>>
+  readonly equations?: readonly Omit<ReturnType<typeof equationsIn>[number], 'node'>[]
   readonly wordFields?: readonly WordField[]
   readonly fragment?: ReturnType<typeof aboutFragment>['fragment']
   readonly slot?: ReturnType<typeof slotEntries>[number]['slot']
@@ -81,6 +90,7 @@ function objectOf(
   entry: TextEntry,
   original: boolean,
   pagesFor: PagesForCells | undefined,
+  form: Form | undefined,
 ): DocumentObject {
   if (!original && entry.kind === 'picture') {
     const documentPicture = pictureLayout(doc, entry.id)
@@ -92,6 +102,11 @@ function objectOf(
   }
   const id = readBlockId(entry.id),
     index = id === undefined ? undefined : doc.blockAt(id)
+  if (!original && id !== undefined && (entry.kind === 'footnote' || entry.kind === 'endnote')) {
+    const note = doc.find(id)
+    const documentNote = note === undefined ? undefined : noteDetails(doc, note)
+    return documentNote === undefined ? entry : { ...entry, documentNote }
+  }
   if (!original && id !== undefined && entry.kind === 'table cell') {
     const documentCell = cellLayout(doc, id, pagesFor)
     return documentCell === undefined ? entry : { ...entry, documentCell }
@@ -99,7 +114,30 @@ function objectOf(
   const block = index === undefined ? undefined : doc.blocks[index]
   if (block?.kind !== 'paragraph' || block.id !== entry.id) return entry
   const inline = doc.inline(block.element)
-  if (inline.text.replaceAll('\v', '\n') !== entry.text) return entry
+  const equations = original
+    ? []
+    : equationsIn(doc, block.element).map(({ index, offset, expression, mathStyle }) => ({
+        index,
+        offset,
+        expression,
+        mathStyle,
+      }))
+  const choice = original ? undefined : choiceOf(block.element),
+    binding = form?.fields.find((f) => f.block === block.id)?.binding
+  const documentControl =
+    choice === undefined
+      ? undefined
+      : !form
+        ? choice
+        : binding === undefined
+          ? { ...choice, access: 'fixed' as const }
+          : { ...choice, binding, access: 'fill' as const }
+  const inspected = {
+    ...entry,
+    ...(equations.length > 0 ? { equations } : {}),
+    ...(documentControl === undefined ? {} : { documentControl }),
+  }
+  if (inline.text.replaceAll('\v', '\n') !== entry.text) return inspected
   const runs = inline.pieces.flatMap(({ deleted, from, to, run }) => {
     if (deleted !== undefined || from === to || run === undefined) return []
     const look = doc.formatting.run(run, block.element)
@@ -124,7 +162,7 @@ function objectOf(
   const task = taskOf(block.element, entry.text)
   const rule = lineNumbersOf(sectionOf(doc, block.id)?.properties)
   return {
-    ...entry,
+    ...inspected,
     runs,
     ...(rule === undefined
       ? {}
@@ -190,6 +228,26 @@ export function read(
     }
     case 'object':
     case 'content': {
+      if (!original && ask.what === 'object' && ask.place !== undefined) {
+        const name = bookmarkName(ask.place)
+        if (name !== undefined || ask.place === 'bookmarks') {
+          const entries = namedEntries(doc)
+          const selected =
+            name === undefined
+              ? entries
+              : [...entries].filter((e) => e.bookmark.name.toLowerCase() === name.toLowerCase())
+          const { items, next } = cut(selected, ask)
+          if (name !== undefined && items.length === 0) return refuse('invalid', 'Choose an existing bookmark')
+          return {
+            objects: items,
+            marks: marksOf(
+              doc,
+              items.map((t) => blockOf(doc, t.id)),
+            ),
+            ...next,
+          }
+        }
+      }
       if (ask.what === 'object' && ask.place === '@fragments' && !original && changes(ask.role)) {
         const { items, next } = cut(fragmentsIn(doc), ask)
         const listed = items.map((f) => ({ id: f.name, place: '@fragments', kind: 'fragment', ...aboutFragment(f) }))
@@ -202,10 +260,11 @@ export function read(
       const all = contentOf(doc, ask.place, pages, original)
       if (isRefusal(all)) return all
       const { items, next } = cut(all.text, ask),
-        here = ask.place === undefined ? undefined : placeOf(doc, ask.place)
+        here = ask.place === undefined ? undefined : placeOf(doc, ask.place),
+        form = original || ask.what !== 'object' ? undefined : restrictedForm(doc)
       const inspect = ask.what === 'object' && !original && changes(ask.role) ? fieldsFor(doc) : undefined
       const object = (entry: TextEntry): DocumentObject => {
-        const shown = ask.place === undefined ? entry : objectOf(doc, entry, original, pagesFor)
+        const shown = ask.place === undefined ? entry : objectOf(doc, entry, original, pagesFor, form)
         const id = inspect === undefined ? undefined : readBlockId(entry.id)
         const p = id === undefined ? undefined : doc.find(id)
         const fields = p === undefined || p.name !== 'w:p' ? undefined : inspect?.(p)

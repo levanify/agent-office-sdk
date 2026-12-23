@@ -243,7 +243,7 @@ export function ReferenceDialog({ view }: Open): ReactNode {
       }
     >
       {all.length === 0 ? (
-        <p>There are no headings, captions or footnotes to refer to yet</p>
+        <p>There are no headings, captions, footnotes or bookmarks to refer to yet</p>
       ) : (
         <div className="ao-stack">
           <Chosen says="To" value={at} options={all.map((t) => ({ value: t.at, says: t.says }))} onChoose={setAt} />

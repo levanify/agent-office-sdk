@@ -9,6 +9,7 @@ import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { keptSize } from './kept-size.ts'
 import { amount } from './lasting.ts'
 import type { Recording } from './recording.ts'
+import { cellsContinued } from '../calculator/column-formula.ts'
 import { fillColumns } from './put-writes.ts'
 import { namesAdded, wantedHeading } from './heading-names.ts'
 import { edgesOpened } from './table-growth.ts'
@@ -103,6 +104,9 @@ export function openingRows(
       places = filled.map((c) => sheet.columns.positionOf(c) ?? 0)
     touches.tables(sheet, (box) => box.fromRow < at && box.toRow + 1 >= at)
     touches.boxes(sheet, edgesOpened(sheet, at, 'rows'), 'uses', 'content')
+    for (const { table, box, firstData, lastData } of tableBoxes(sheet))
+      if (at > box.fromRow && at >= firstData && at <= lastData)
+        touches.boxes(sheet, cellsContinued(sheet, table, { firstData, lastData }, at, at - 1), 'uses', 'content')
     touches.opens(
       above === undefined ? 'start' : placeOfRows(id, above),
       below === undefined ? 'end' : placeOfRows(id, below),

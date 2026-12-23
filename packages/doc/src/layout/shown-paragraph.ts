@@ -1,7 +1,8 @@
 import { indexLabels } from '../model/index-marks.ts'
-import { mayOpen, type LineSpacing, type Paragraph, type TabStop, type TextRun } from '@office/draw'
+import type { LineSpacing, Paragraph, TabStop, TextRun } from '@office/draw'
 import { child, type Element } from '@office/ooxml'
 import { fieldName, type Field, type Piece } from '../model/inline.ts'
+import { linkGoal } from '../model/link-goals.ts'
 import { bookmarkAsked, fieldLocked } from '../model/page-fields.ts'
 import type { BlockId } from '../model/ids.ts'
 import type { ListLabel } from '../model/numbering.ts'
@@ -102,13 +103,18 @@ export function shownParagraph(p: Element, work: LayoutWork): ShownParagraph {
     key = keyOf(p, label, work),
     known = memory.paragraphs.get(p)
   const fits =
-      known !== undefined && known.from === doc.formatting && known.inside === work.inside && known.byKey.size < 2000,
+      known !== undefined &&
+      known.from === doc.formatting &&
+      known.hyphenation === work.rules.hyphenation &&
+      known.inside === work.inside &&
+      known.byKey.size < 2000,
     byKey = fits ? known.byKey : new Kept<string, ShownParagraph>(),
     found = byKey.get(key)
   if (found !== undefined) return found
   const value = build(p, label, work)
   byKey.keep(key, value)
-  if (!fits) memory.paragraphs.set(p, { from: doc.formatting, inside: work.inside, byKey })
+  if (!fits)
+    memory.paragraphs.set(p, { hyphenation: work.rules.hyphenation, from: doc.formatting, inside: work.inside, byKey })
   return value
 }
 
@@ -154,11 +160,10 @@ function build(p: Element, label: ListLabel | undefined, work: LayoutWork): Show
     looks = new Map<Element | undefined, RunFormat>()
   pieces.forEach((piece, i) => {
     if (piece.deleted !== undefined) return
-    const look = looks.get(piece.run) ?? formatting.run(piece.run, p, inside)
+    const look = looks.get(piece.run) ?? formatting.run(piece.run, p, inside, work.rules.hyphenation?.language)
     looks.set(piece.run, look)
     if (look.hidden) return
-    const url = piece.link === undefined ? undefined : doc.relation(work.path, piece.link.attributes['r:id']),
-      link = url?.external === true && mayOpen(url.target) ? url.target : undefined
+    const link = linkGoal(doc, work.path, piece)
     if ((piece.kind === 'page' || piece.kind === 'column') && work.path !== doc.main) return
     if (piece.kind === 'page' || piece.kind === 'column') {
       breaks.push({ at, kind: piece.kind })
@@ -295,6 +300,7 @@ function paragraphFor(
     )
     .sort((a, b) => a.at - b.at)
   return {
+    hyphenation: format.noHyphens ? undefined : work.rules.hyphenation,
     runs,
     empty: { font: { family: mark.font, bold: mark.bold, italic: mark.italic }, size: mark.size },
     align: alignments[format.align],

@@ -1,3 +1,5 @@
+import { structuredEquation } from '../model/equations.ts'
+import { paintEquation } from './equation-paint.ts'
 import { hierarchyPaint } from './hierarchy-paint.ts'
 import {
   canDraw,
@@ -69,6 +71,8 @@ export const isUnseen = (node: Element): boolean => {
 }
 export function inlineObject(node: Element, work: LayoutWork, isHidden: (run: Element) => boolean): InlineObject {
   if (node.name.startsWith('m:')) {
+    const value = structuredEquation(node, isHidden)
+    if (value) return paintEquation(value.formula, value.mathStyle, work)
     const text = mathWords(node, isHidden)
     return { ...nothing, text: text === '' ? ' ' : text, notExact: ['An equation is drawn as a line of plain text'] }
   }

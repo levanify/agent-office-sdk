@@ -1,4 +1,4 @@
-import type { RawEdit } from '@office/core'
+import { PersonId, type Guard, type RawEdit } from '@office/core'
 import { z } from 'zod'
 
 const Fields = z.record(z.string(), z.unknown())
@@ -34,7 +34,23 @@ const onCharts: ReadonlySet<string> = new Set([
   'setChartStyle',
   'copyChart',
 ])
-function chartBefore(name: string): readonly RawEdit[] {
+export function formGuard(): Guard {
+  const person = PersonId.parse('u_1')
+  return { principal: { role: 'owner', via: 'person', person, member: (id) => id === person } }
+}
+function beforeEdit(name: string): readonly RawEdit[] {
+  if (name === 'form')
+    return [
+      {
+        edit: 'control',
+        at: 'paragraph 1',
+        options: [
+          { value: 'new', label: 'New' },
+          { value: 'ok', label: 'Approved' },
+        ],
+        selected: 'new',
+      },
+    ]
   const series =
     name === 'setFinanceParts'
       ? [{ name: 'Step', values: [40, -12, 30] }]
@@ -54,4 +70,4 @@ function chartBefore(name: string): readonly RawEdit[] {
     : []
 }
 export const editsOfExample = (name: string, example: unknown): readonly RawEdit[] =>
-  ours.get(name) ?? [...chartBefore(name), { ...Fields.parse(example), edit: name }]
+  ours.get(name) ?? [...beforeEdit(name), { ...Fields.parse(example), edit: name }]

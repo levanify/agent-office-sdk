@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { Chosen, Entry, Part, Press, usePart } from '@office/draw/editor'
-import { buildsOn, type BuildInput, type BuildPhase } from '../model/builds.ts'
+import { PathPanel } from './motion-path-panel.tsx'
+import { canTrigger } from '../model/motion-path.ts'
+import { timelineOn, type BuildInput, type BuildPhase } from '../model/builds.ts'
 import { shapesOn } from '../model/shapes.ts'
 import type { Open } from './panel-fields.tsx'
 import { setBuilds } from './raw-edits.ts'
@@ -19,14 +21,16 @@ export function BuildPanel({ view }: Open): ReactNode {
   const slide = view.entry
   if (!view.can('setBuilds') || slide === undefined || look.chosenSlides !== 1) return null
   const tree = view.deck.tree(slide.path),
-    steps = buildsOn(tree)
-  if (steps === undefined)
+    timeline = timelineOn(tree)
+  if (timeline === undefined)
     return (
       <Part title="Object motion">
         <p>Keep the imported animation in PowerPoint. Editing these effects here is unavailable.</p>
       </Part>
     )
-  const choices = shapesOn(tree)
+  const { steps, paths } = timeline
+  const shapes = shapesOn(tree)
+  const choices = shapes
     .filter((s) => !s.hidden)
     .map((s) => ({ value: String(s.id), says: s.name === '' ? s.kind : s.name }))
   if (choices.length === 0) return null
@@ -48,7 +52,7 @@ export function BuildPanel({ view }: Open): ReactNode {
     delayMs: step.delayMs,
   }))
   const save = (builds: readonly BuildInput[]): void => {
-    view.edit([setBuilds(slide.id, builds)], 'Edit slide builds')
+    view.edit([setBuilds(slide.id, { builds })], 'Edit slide builds')
   }
   const shift = (index: number, by: number): void => {
     const items = before.slice()
@@ -59,62 +63,74 @@ export function BuildPanel({ view }: Open): ReactNode {
     }
   }
   return (
-    <Part title="Object motion">
-      {steps.map((step, i) => (
-        <div key={step.order}>
-          <span>
-            {step.order}. {choices.find((c) => c.value === step.id)?.says ?? 'Object'} ·{' '}
-            {effects.find((e) => e.value === step.phase)?.says} · {step.startMs}–{step.startMs + step.durationMs} ms
-          </span>
-          {!look.canEdit ? null : (
-            <div className="ao-row">
-              <button
-                type="button"
-                className="ao-press"
-                aria-label={'Move build ' + step.order + ' earlier'}
-                disabled={i === 0}
-                onClick={() => shift(i, -1)}
-              >
-                Earlier
-              </button>
-              <button
-                type="button"
-                className="ao-press"
-                aria-label={'Move build ' + step.order + ' later'}
-                disabled={i === steps.length - 1}
-                onClick={() => shift(i, 1)}
-              >
-                Later
-              </button>
-              <button
-                type="button"
-                className="ao-press"
-                aria-label={'Remove build ' + step.order}
-                onClick={() => save(before.filter((_, j) => j !== i))}
-              >
-                Remove
-              </button>
-            </div>
-          )}
-        </div>
-      ))}
-      {!look.canEdit ? null : (
-        <>
-          <Chosen says="Build object" value={selected} options={choices} onChoose={chooseObject} />
-          <Chosen says="Build effect" value={phase} options={effects} onChoose={choosePhase} />
-          <Entry kind="number" says="Duration in milliseconds" value={duration} onChange={setDuration} />
-          <Entry kind="number" says="Delay in milliseconds" value={delay} onChange={setDelay} />
-          {valid ? null : (
-            <p role="alert">Enter 2 to 60,000 ms and a delay of 0 to 60,000 ms. Pulse needs an even duration.</p>
-          )}
-          <Press
-            says="Add build"
-            off={!valid || steps.length >= 256}
-            look="plain"
-            onPress={() => save([...before, { at: view.addressOf(selected), phase, durationMs, delayMs }])}
-          />
-        </>
-      )}
-    </Part>
+    <>
+      <Part title="Object motion">
+        {steps.map((step, i) => (
+          <div key={step.order}>
+            <span>
+              {step.order}. {choices.find((c) => c.value === step.id)?.says ?? 'Object'} ·{' '}
+              {effects.find((e) => e.value === step.phase)?.says} · {step.startMs}–{step.startMs + step.durationMs} ms
+            </span>
+            {!look.canEdit ? null : (
+              <div className="ao-row">
+                <button
+                  type="button"
+                  className="ao-press"
+                  aria-label={'Move build ' + step.order + ' earlier'}
+                  disabled={i === 0}
+                  onClick={() => shift(i, -1)}
+                >
+                  Earlier
+                </button>
+                <button
+                  type="button"
+                  className="ao-press"
+                  aria-label={'Move build ' + step.order + ' later'}
+                  disabled={i === steps.length - 1}
+                  onClick={() => shift(i, 1)}
+                >
+                  Later
+                </button>
+                <button
+                  type="button"
+                  className="ao-press"
+                  aria-label={'Remove build ' + step.order}
+                  onClick={() => save(before.filter((_, j) => j !== i))}
+                >
+                  Remove
+                </button>
+              </div>
+            )}
+          </div>
+        ))}
+        {!look.canEdit ? null : (
+          <>
+            <Chosen says="Build object" value={selected} options={choices} onChoose={chooseObject} />
+            <Chosen says="Build effect" value={phase} options={effects} onChoose={choosePhase} />
+            <Entry kind="number" says="Duration in milliseconds" value={duration} onChange={setDuration} />
+            <Entry kind="number" says="Delay in milliseconds" value={delay} onChange={setDelay} />
+            {valid ? null : (
+              <p role="alert">Enter 2 to 60,000 ms and a delay of 0 to 60,000 ms. Pulse needs an even duration.</p>
+            )}
+            <Press
+              says="Add build"
+              off={!valid || steps.length >= 256}
+              look="plain"
+              onPress={() => save([...before, { at: view.addressOf(selected), phase, durationMs, delayMs }])}
+            />
+          </>
+        )}
+      </Part>
+      {look.canEdit ? (
+        <PathPanel
+          key={slide.id}
+          view={view}
+          slide={slide.id}
+          choices={choices}
+          triggers={shapes.filter(canTrigger).map((s) => s.id)}
+          paths={paths}
+        />
+      ) : null}
+    </>
   )
 }

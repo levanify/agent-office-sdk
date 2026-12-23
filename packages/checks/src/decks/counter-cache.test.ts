@@ -1,5 +1,6 @@
 import { child, everyElement, readXml, textOf, type Element } from '@office/ooxml'
 import { expect, it } from 'vitest'
+import { differences, openSnapshot } from '@office/deck'
 import { slideText } from './known-decks.ts'
 import { TryDeck, asFile } from './try-deck.ts'
 
@@ -31,4 +32,14 @@ it('D06 A04 saves the same current slide field after a peer inserts before an ad
   expect(peer.save()).toEqual(before)
   peer.shared.replay(arrived)
   expect(peer.save()).toEqual(saved)
+})
+
+it('D06 A04 names no difference between a live deck and its saved copy after the slide order changes its numbers [cap:SL-09]', () => {
+  const author = new TryDeck()
+  author.does({ edit: 'addSlide', layout: 'Title Only', title: 'Budget', where: 'end' })
+  author.does({ edit: 'setSlideNumbers', format: 'Page {n}' })
+  const before = openSnapshot(author.save())
+  author.does({ edit: 'addSlide', layout: 'Blank', where: 'start' })
+  expect(differences(author.deck, openSnapshot(author.save()))).toEqual([])
+  expect(differences(before, author.deck).filter((d) => d.textAfter === 'Page 2')).toHaveLength(1)
 })

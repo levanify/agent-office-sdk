@@ -1,8 +1,23 @@
+import { formField } from '../edits/forms/form-field.ts'
+import { fill } from '../edits/forms/fill.ts'
+import { bates } from '../edits/pages/bates.ts'
+import { watermark } from '../edits/pages/watermark.ts'
+import { pageFurniture } from '../edits/pages/page-furniture.ts'
+import { pageBoxes } from '../edits/pages/page-boxes.ts'
 import { editText } from '../edits/text/edit-text.ts'
 import { replaceText } from '../edits/text/replace-text.ts'
 import { defineType } from '@office/core'
 import { SetBookmarks } from '../model/outline.ts'
 import { SetLinkTarget } from '../model/links.ts'
+import { replyAnnotation } from '../edits/markup/reply-annotation.ts'
+import { reviewAnnotation } from '../edits/markup/review-annotation.ts'
+import { ink } from '../edits/markup/ink.ts'
+import { stamp } from '../edits/markup/stamp.ts'
+import { highlight } from '../edits/markup/highlight.ts'
+import { underline } from '../edits/markup/underline.ts'
+import { strike } from '../edits/markup/strike.ts'
+import { imageCrop } from '../edits/images/image-crop.ts'
+import { imageOrder } from '../edits/images/image-order.ts'
 import { insertImage } from '../edits/images/insert-image.ts'
 import { setImageBounds } from '../edits/images/set-image-bounds.ts'
 import { setTextBox } from '../edits/text/set-text-box.ts'
@@ -19,6 +34,15 @@ import { linkExample, setLinkTarget } from '../edits/collaboration/set-link-targ
 import { setLayer } from '../edits/layers/set-layer.ts'
 import { imageRotation } from '../edits/images/image-rotation.ts'
 export {
+  replyAnnotation,
+  reviewAnnotation,
+  ink,
+  stamp,
+  highlight,
+  underline,
+  strike,
+  imageCrop,
+  imageOrder,
   insertImage,
   setImageBounds,
   setTextBox,
@@ -26,6 +50,12 @@ export {
   setTextBounds,
   editText,
   replaceText,
+  pageBoxes,
+  pageFurniture,
+  watermark,
+  formField,
+  fill,
+  bates,
   rotatePages,
   deletePages,
   movePages,
@@ -39,6 +69,15 @@ export {
 }
 import { openManifest, pageManifest, type PdfDocument } from '../model/pdf-document.ts'
 export const pdfCommands = Object.freeze([
+  replyAnnotation,
+  reviewAnnotation,
+  ink,
+  stamp,
+  highlight,
+  underline,
+  strike,
+  imageCrop,
+  imageOrder,
   imageRotation,
   insertImage,
   setImageBounds,
@@ -52,6 +91,12 @@ export const pdfCommands = Object.freeze([
   setTextBounds,
   editText,
   replaceText,
+  pageBoxes,
+  pageFurniture,
+  watermark,
+  formField,
+  fill,
+  bates,
   rotatePages,
   movePages,
   deletePages,
@@ -64,7 +109,7 @@ export const pdfEngine = defineType<PdfDocument, PdfDocument>()({
     throw Error('Open an uploaded PDF')
   },
   open: openManifest,
-  save: (reader) => pageManifest(reader.count),
+  save: (reader) => pageManifest(reader.count, reader.hasFields),
   overlaps: (_, a, b) => a === b,
   settle: () => undefined,
   putResults: () => undefined,
@@ -72,6 +117,15 @@ export const pdfEngine = defineType<PdfDocument, PdfDocument>()({
 export const pdfOperations = Object.freeze({
   name: 'pdf',
   edits: Object.freeze([
+    replyAnnotation,
+    reviewAnnotation,
+    ink,
+    stamp,
+    highlight,
+    underline,
+    strike,
+    imageCrop,
+    imageOrder,
     imageRotation,
     insertImage,
     setImageBounds,
@@ -83,6 +137,12 @@ export const pdfOperations = Object.freeze({
     setTextBounds,
     editText,
     replaceText,
+    pageBoxes,
+    pageFurniture,
+    watermark,
+    formField,
+    fill,
+    bates,
     rotatePages,
     movePages,
     deletePages,

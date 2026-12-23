@@ -1,0 +1,11 @@
+{
+  "id": "SH-17",
+  "kind": "red",
+  "build": "3fc35e5a9e28f610daa65b1004b65d98c1e5f0ee",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/rules/bar-red.xml ./packages/checks/src/engines/signed-bars.test.ts",
+  "fixture": "A signed bar must carry the ID linking the plain fallback and modern native definition.",
+  "expected": "Received: undefined",
+  "actual": "AssertionError: expect(received).toBeDefined()\n\nReceived: undefined\n",
+  "file": "packages/checks/src/engines/signed-bars.test.ts",
+  "title": "S14 pairs newly authored data bars with native signed limits and preserves imported legacy behavior [cap:SH-17] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]"
+}

@@ -1,0 +1,987 @@
+{
+  "id": "BO-33",
+  "kind": "integration",
+  "build": "f544781a0033ac54ee6d8309b46c3594534296fc",
+  "run": "Bun 1.5.0 focused tests 252046df8aa14976",
+  "fixture": "A private Board batch containing two synthetic ideas submitted by one contributor",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discovery",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry opening",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "private batch",
+      "expected": [
+        {
+          "edit": "addFrame",
+          "label": "Review",
+          "x": 0,
+          "y": -10,
+          "width": 230,
+          "height": 105,
+          "clip": true
+        },
+        {
+          "edit": "addFrame",
+          "label": "Plan",
+          "x": 250,
+          "y": -10,
+          "width": 230,
+          "height": 105,
+          "clip": true
+        }
+      ],
+      "actual": [
+        {
+          "edit": "addFrame",
+          "label": "Review",
+          "x": 0,
+          "y": -10,
+          "width": 230,
+          "height": 105,
+          "clip": true
+        },
+        {
+          "edit": "addFrame",
+          "label": "Plan",
+          "x": 250,
+          "y": -10,
+          "width": 230,
+          "height": 105,
+          "clip": true
+        }
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry private batch",
+      "expected": 2,
+      "actual": 2,
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "peer agent",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "same person different session",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo private",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo private",
+      "expected": [
+        {
+          "edit": "addFrame",
+          "label": "Review",
+          "x": 0,
+          "y": -10,
+          "width": 230,
+          "height": 105,
+          "clip": true
+        },
+        {
+          "edit": "addFrame",
+          "label": "Plan",
+          "x": 250,
+          "y": -10,
+          "width": 230,
+          "height": 105,
+          "clip": true
+        }
+      ],
+      "actual": [
+        {
+          "edit": "addFrame",
+          "label": "Review",
+          "x": 0,
+          "y": -10,
+          "width": 230,
+          "height": 105,
+          "clip": true
+        },
+        {
+          "edit": "addFrame",
+          "label": "Plan",
+          "x": 250,
+          "y": -10,
+          "width": 230,
+          "height": 105,
+          "clip": true
+        }
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "before reveal",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "exact revision required",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "private draft",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "different content",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale sequence",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "agent must ask",
+      "expected": [
+        "waiting_for_approval",
+        true,
+        []
+      ],
+      "actual": [
+        "waiting_for_approval",
+        true,
+        []
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry reveal",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "audience",
+      "expected": [
+        "Review",
+        "Plan"
+      ],
+      "actual": [
+        "Review",
+        "Plan"
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "consumed",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "private retry after reveal",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "explicit audience in history",
+      "expected": [
+        true
+      ],
+      "actual": [
+        true
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "public undo",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "public redo",
+      "expected": [
+        "Review",
+        "Plan"
+      ],
+      "actual": [
+        "Review",
+        "Plan"
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "public reopen",
+      "expected": [
+        "Review",
+        "Plan"
+      ],
+      "actual": [
+        "Review",
+        "Plan"
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "ephemeral session",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T13 A02 compares private Board note batches and explicit approved reveal on the installed SDK [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "discovery",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry opening",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "private batch",
+      "expected": [
+        {
+          "edit": "addFrame",
+          "label": "Review",
+          "x": 0,
+          "y": -10,
+          "width": 230,
+          "height": 105,
+          "clip": true
+        },
+        {
+          "edit": "addFrame",
+          "label": "Plan",
+          "x": 250,
+          "y": -10,
+          "width": 230,
+          "height": 105,
+          "clip": true
+        }
+      ],
+      "actual": [
+        {
+          "edit": "addFrame",
+          "label": "Review",
+          "x": 0,
+          "y": -10,
+          "width": 230,
+          "height": 105,
+          "clip": true
+        },
+        {
+          "edit": "addFrame",
+          "label": "Plan",
+          "x": 250,
+          "y": -10,
+          "width": 230,
+          "height": 105,
+          "clip": true
+        }
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry private batch",
+      "expected": 2,
+      "actual": 2,
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "peer agent",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "same person different session",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo private",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo private",
+      "expected": [
+        {
+          "edit": "addFrame",
+          "label": "Review",
+          "x": 0,
+          "y": -10,
+          "width": 230,
+          "height": 105,
+          "clip": true
+        },
+        {
+          "edit": "addFrame",
+          "label": "Plan",
+          "x": 250,
+          "y": -10,
+          "width": 230,
+          "height": 105,
+          "clip": true
+        }
+      ],
+      "actual": [
+        {
+          "edit": "addFrame",
+          "label": "Review",
+          "x": 0,
+          "y": -10,
+          "width": 230,
+          "height": 105,
+          "clip": true
+        },
+        {
+          "edit": "addFrame",
+          "label": "Plan",
+          "x": 250,
+          "y": -10,
+          "width": 230,
+          "height": 105,
+          "clip": true
+        }
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "before reveal",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "exact revision required",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "private draft",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "different content",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale sequence",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "agent must ask",
+      "expected": [
+        "waiting_for_approval",
+        true,
+        []
+      ],
+      "actual": [
+        "waiting_for_approval",
+        true,
+        []
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry reveal",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "audience",
+      "expected": [
+        "Review",
+        "Plan"
+      ],
+      "actual": [
+        "Review",
+        "Plan"
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "consumed",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "private retry after reveal",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "explicit audience in history",
+      "expected": [
+        true
+      ],
+      "actual": [
+        true
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "public undo",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "public redo",
+      "expected": [
+        "Review",
+        "Plan"
+      ],
+      "actual": [
+        "Review",
+        "Plan"
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "public reopen",
+      "expected": [
+        "Review",
+        "Plan"
+      ],
+      "actual": [
+        "Review",
+        "Plan"
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "ephemeral session",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discovery",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry opening",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "private batch",
+      "expected": [
+        {
+          "edit": "addFrame",
+          "label": "Review",
+          "x": 0,
+          "y": -10,
+          "width": 230,
+          "height": 105,
+          "clip": true
+        },
+        {
+          "edit": "addFrame",
+          "label": "Plan",
+          "x": 250,
+          "y": -10,
+          "width": 230,
+          "height": 105,
+          "clip": true
+        }
+      ],
+      "actual": [
+        {
+          "edit": "addFrame",
+          "label": "Review",
+          "x": 0,
+          "y": -10,
+          "width": 230,
+          "height": 105,
+          "clip": true
+        },
+        {
+          "edit": "addFrame",
+          "label": "Plan",
+          "x": 250,
+          "y": -10,
+          "width": 230,
+          "height": 105,
+          "clip": true
+        }
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry private batch",
+      "expected": 2,
+      "actual": 2,
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "peer agent",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "same person different session",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo private",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo private",
+      "expected": [
+        {
+          "edit": "addFrame",
+          "label": "Review",
+          "x": 0,
+          "y": -10,
+          "width": 230,
+          "height": 105,
+          "clip": true
+        },
+        {
+          "edit": "addFrame",
+          "label": "Plan",
+          "x": 250,
+          "y": -10,
+          "width": 230,
+          "height": 105,
+          "clip": true
+        }
+      ],
+      "actual": [
+        {
+          "edit": "addFrame",
+          "label": "Review",
+          "x": 0,
+          "y": -10,
+          "width": 230,
+          "height": 105,
+          "clip": true
+        },
+        {
+          "edit": "addFrame",
+          "label": "Plan",
+          "x": 250,
+          "y": -10,
+          "width": 230,
+          "height": 105,
+          "clip": true
+        }
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "before reveal",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "exact revision required",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "private draft",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "different content",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale sequence",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "agent must ask",
+      "expected": [
+        "waiting_for_approval",
+        true,
+        []
+      ],
+      "actual": [
+        "waiting_for_approval",
+        true,
+        []
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry reveal",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "audience",
+      "expected": [
+        "Review",
+        "Plan"
+      ],
+      "actual": [
+        "Review",
+        "Plan"
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "consumed",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "private retry after reveal",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "explicit audience in history",
+      "expected": [
+        true
+      ],
+      "actual": [
+        true
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "public undo",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "public redo",
+      "expected": [
+        "Review",
+        "Plan"
+      ],
+      "actual": [
+        "Review",
+        "Plan"
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "public reopen",
+      "expected": [
+        "Review",
+        "Plan"
+      ],
+      "actual": [
+        "Review",
+        "Plan"
+      ],
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "ephemeral session",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-brainstorm.test.ts",
+      "title": "T16 A02 compares private Board note batches and explicit approved reveal across HTTP and MCP [cap:BO-33]"
+    }
+  ]
+}

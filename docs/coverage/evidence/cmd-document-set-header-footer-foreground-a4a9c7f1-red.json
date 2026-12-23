@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-SET-HEADER-FOOTER",
+  "kind": "red",
+  "build": "a4a9c7f10584251833cf2233abcc6330c3a7ec1a",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Imported Word foreground picture with the same name as the watermark",
+  "expected": "-   \"0\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"0\",\n    \"1\",\n  ]\n\n- Expected  - 1\n+ Received  + 0\n",
+  "file": "packages/doc/src/layout/foreground-logo.test.ts",
+  "title": "W05 keeps a foreground image with the same name as the watermark [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+}

@@ -1,9 +1,10 @@
+import type { BoardSessions } from './board-sessions.ts'
 import {
   actions,
   isRefusal,
   OldNumbers,
   refuse,
-  type BoardMove,
+  type BoardUpdate,
   type Change,
   type RawEdit,
   type Refusal,
@@ -26,12 +27,12 @@ import { editsInWords } from './edits-in-words.ts'
 import { rightForm } from './takes-in-words.ts'
 import { confirmNumbers, endsSignature, placedLinks } from './confirm.ts'
 import { editFolders } from './folder-edits.ts'
-import { answered, carry, explain, type Answer, type Call, type Carried } from './handler.ts'
+import { doneBefore, answered, carry, explain, type Answer, type Call, type Carried } from './handler.ts'
 import { doneWith, hadOf, type Also } from './showing.ts'
 
-import { verifyCardMove } from '../artifacts/board-binding.ts'
+import { verifyBoardUpdate } from '../artifacts/board-binding.ts'
 interface Input {
-  readonly boardAt?: BoardMove | undefined
+  readonly boardAt?: BoardUpdate | undefined
   readonly id: string
   readonly draft?: string | undefined
   readonly baseRevision: number
@@ -125,7 +126,7 @@ async function alsoChanged(work: Work, call: Call, all: ReliedOn, narrow: Relied
   )
   return [...found.values()].slice(0, shownAtMost)
 }
-export const edit = (): Carried =>
+export const edit = (boards: BoardSessions): Carried =>
   carry(actions.edit, {
     wants: (input: Input) =>
       input.id.startsWith('a_')
@@ -137,7 +138,34 @@ export const edit = (): Carried =>
             },
           ]
         : [],
+    again: async (work, call, input, did) => {
+      if (input.boardRoom) {
+        const issue = await boards.rooms.check(work, call, input.boardRoom, input.id, input.edits)
+        if (issue) return issue
+      }
+      return doneBefore(did)
+    },
     run: async (work, call, input) => {
+      if (input.boardRoom) {
+        if (
+          !input.exactRevision ||
+          input.draft !== undefined ||
+          input.boardAt ||
+          input.boardReveal ||
+          !input.id.startsWith('a_')
+        )
+          return refuse('invalid', 'Use a room assignment only with an exact revision on its live Board')
+        const issue = await boards.rooms.check(work, call, input.boardRoom, input.id, input.edits)
+        if (issue) return issue
+      }
+      if (
+        input.boardReveal !== undefined &&
+        (input.exactRevision !== true ||
+          input.draft !== undefined ||
+          input.boardAt !== undefined ||
+          !input.id.startsWith('a_'))
+      )
+        return refuse('invalid', 'Reveal only to the current main Board revision')
       if (
         input.boardAt !== undefined &&
         (input.exactRevision !== true || input.draft !== undefined || !input.id.startsWith('a_'))
@@ -175,8 +203,12 @@ export const edit = (): Carried =>
       if (input.exactRevision && renames) return refuse('unsupported', 'File names are outside the file revision')
       if (input.exactRevision && input.baseRevision !== held.revision)
         return refuse('changed_since', 'Read the current file before applying this edit')
+      if (input.boardReveal !== undefined) {
+        const issue = await boards.reveal(work, call, opened, input.boardReveal, input.edits)
+        if (issue !== undefined) return issue
+      }
       if (input.boardAt !== undefined) {
-        const issue = verifyCardMove(work, opened, input.boardAt, input.edits)
+        const issue = verifyBoardUpdate(work, opened, input.boardAt, input.edits)
         if (issue !== undefined) return issue
       }
       if (renames && opened.draft !== undefined)
@@ -217,7 +249,10 @@ export const edit = (): Carried =>
       const old = new OldNumbers(input.edits, (id) => work.opened(id)?.row.title)
       const change = await save(work, opened, {
         author: authorOf(call),
-        says: () => `${editsInWords(input.edits)}${old.saidBy(call.who.person)}`,
+        says: () =>
+          input.boardReveal !== undefined
+            ? 'Revealed private notes to everyone who can read this Board'
+            : `${editsInWords(input.edits)}${old.saidBy(call.who.person)}`,
         principal: guard.principal,
         makesAgain: old.isAsked || manages,
         ...(opened.draft === undefined ? {} : { relied: [...relied].map(([file, places]) => [file, [...places]]) }),

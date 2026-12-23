@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ACTION-FETCH",
+    "field": "outputs",
+    "prior": "b716af4249e6a39f73830f1883ba803fada88fd0523f0fba62b38fca7cf0dd2e",
+    "current": "051d83ccdbd0d4c7b648308625bbef0fc382dc13e43c9215599cb4b1de1d2eef"
+  },
+  {
+    "id": "ACTION-DOWNLOAD",
+    "field": "inputs",
+    "prior": "acdd47de3f6d790900a36108ba03a4bd3883e26898857830c29831c4b2eb3166",
+    "current": "d0560949a027cf31f7cea51f322fb1c30f4c6fa8b9b9eb9607a4d3bc2b576116"
+  }
+]

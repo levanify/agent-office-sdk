@@ -1,0 +1,1443 @@
+{
+  "id": "CMD-DECK-ADD-SHAPE",
+  "kind": "integration",
+  "build": "88c0134da6184026f3bc8a8277e36616b123dab7",
+  "run": "Bun 1.5.0 isolated warp comparison 578defbe7f4b9ce3",
+  "fixture": "A rotated rectangle with words, a private note, two editors, two read-only roles and an outside organization.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover warp presets in addShape",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "discover addShape",
+      "expected": [
+        "deck.addShape",
+        "editor",
+        "allowed",
+        [
+          "kind",
+          "look",
+          "name",
+          "position",
+          "slide",
+          "text"
+        ]
+      ],
+      "actual": [
+        "deck.addShape",
+        "editor",
+        "allowed",
+        [
+          "kind",
+          "look",
+          "name",
+          "position",
+          "slide",
+          "text"
+        ]
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "discover warp presets in setShapeStyle",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "discover setShapeStyle",
+      "expected": [
+        "deck.setShapeStyle",
+        "editor",
+        "allowed",
+        [
+          "look",
+          "shapes"
+        ]
+      ],
+      "actual": [
+        "deck.setShapeStyle",
+        "editor",
+        "allowed",
+        [
+          "look",
+          "shapes"
+        ]
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "discover setText",
+      "expected": [
+        "deck.setText",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "text"
+        ]
+      ],
+      "actual": [
+        "deck.setText",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "text"
+        ]
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry shape creation",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "before restyling",
+      "expected": [
+        "Forecast",
+        "none"
+      ],
+      "actual": [
+        "Forecast",
+        "none"
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry curve and word changes",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "inspect editable curve",
+      "expected": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "actual": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after restart",
+      "expected": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "actual": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unknown shape",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "notes target",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "repeated target",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "depth outside native range",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "rollback after valid change",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "atomic original after refusal",
+      "expected": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "actual": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale exact revision",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo words and geometry",
+      "expected": [
+        "Forecast",
+        "none"
+      ],
+      "actual": [
+        "Forecast",
+        "none"
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo both changes",
+      "expected": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "actual": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "preserve peer notes",
+      "expected": [
+        "Revised forecast",
+        "Peer note"
+      ],
+      "actual": [
+        "Revised forecast",
+        "Peer note"
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer sees only slide text",
+      "expected": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "actual": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer hidden notes",
+      "expected": [
+        "Revised forecast"
+      ],
+      "actual": [
+        "Revised forecast"
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer discovery addShape",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer refusal addShape",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer discovery setShapeStyle",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer refusal setShapeStyle",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer discovery setText",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer refusal setText",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter sees only slide text",
+      "expected": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "actual": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter hidden notes",
+      "expected": [
+        "Revised forecast"
+      ],
+      "actual": [
+        "Revised forecast"
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter discovery addShape",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter refusal addShape",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter discovery setShapeStyle",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter refusal setShapeStyle",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter discovery setText",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter refusal setText",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "restore straight text",
+      "expected": [
+        "Revised forecast",
+        "none"
+      ],
+      "actual": [
+        "Revised forecast",
+        "none"
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "review a concurrent rewrite",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "leave peer text intact",
+      "expected": [
+        "Peer correction",
+        "none"
+      ],
+      "actual": [
+        "Peer correction",
+        "none"
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover warp presets in addShape",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover addShape",
+      "expected": [
+        "deck.addShape",
+        "editor",
+        "allowed",
+        [
+          "kind",
+          "look",
+          "name",
+          "position",
+          "slide",
+          "text"
+        ]
+      ],
+      "actual": [
+        "deck.addShape",
+        "editor",
+        "allowed",
+        [
+          "kind",
+          "look",
+          "name",
+          "position",
+          "slide",
+          "text"
+        ]
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover warp presets in setShapeStyle",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover setShapeStyle",
+      "expected": [
+        "deck.setShapeStyle",
+        "editor",
+        "allowed",
+        [
+          "look",
+          "shapes"
+        ]
+      ],
+      "actual": [
+        "deck.setShapeStyle",
+        "editor",
+        "allowed",
+        [
+          "look",
+          "shapes"
+        ]
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover setText",
+      "expected": [
+        "deck.setText",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "text"
+        ]
+      ],
+      "actual": [
+        "deck.setText",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "text"
+        ]
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry shape creation",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "before restyling",
+      "expected": [
+        "Forecast",
+        "none"
+      ],
+      "actual": [
+        "Forecast",
+        "none"
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry curve and word changes",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "inspect editable curve",
+      "expected": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "actual": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "after restart",
+      "expected": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "actual": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "unknown shape",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "notes target",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "repeated target",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "depth outside native range",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "rollback after valid change",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "atomic original after refusal",
+      "expected": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "actual": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale exact revision",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo words and geometry",
+      "expected": [
+        "Forecast",
+        "none"
+      ],
+      "actual": [
+        "Forecast",
+        "none"
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo both changes",
+      "expected": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "actual": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "preserve peer notes",
+      "expected": [
+        "Revised forecast",
+        "Peer note"
+      ],
+      "actual": [
+        "Revised forecast",
+        "Peer note"
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer sees only slide text",
+      "expected": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "actual": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer hidden notes",
+      "expected": [
+        "Revised forecast"
+      ],
+      "actual": [
+        "Revised forecast"
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer discovery addShape",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer refusal addShape",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer discovery setShapeStyle",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer refusal setShapeStyle",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer discovery setText",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer refusal setText",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter sees only slide text",
+      "expected": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "actual": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter hidden notes",
+      "expected": [
+        "Revised forecast"
+      ],
+      "actual": [
+        "Revised forecast"
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter discovery addShape",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter refusal addShape",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter discovery setShapeStyle",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter refusal setShapeStyle",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter discovery setText",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter refusal setText",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "restore straight text",
+      "expected": [
+        "Revised forecast",
+        "none"
+      ],
+      "actual": [
+        "Revised forecast",
+        "none"
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "review a concurrent rewrite",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "leave peer text intact",
+      "expected": [
+        "Peer correction",
+        "none"
+      ],
+      "actual": [
+        "Peer correction",
+        "none"
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover warp presets in addShape",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover addShape",
+      "expected": [
+        "deck.addShape",
+        "editor",
+        "allowed",
+        [
+          "kind",
+          "look",
+          "name",
+          "position",
+          "slide",
+          "text"
+        ]
+      ],
+      "actual": [
+        "deck.addShape",
+        "editor",
+        "allowed",
+        [
+          "kind",
+          "look",
+          "name",
+          "position",
+          "slide",
+          "text"
+        ]
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover warp presets in setShapeStyle",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover setShapeStyle",
+      "expected": [
+        "deck.setShapeStyle",
+        "editor",
+        "allowed",
+        [
+          "look",
+          "shapes"
+        ]
+      ],
+      "actual": [
+        "deck.setShapeStyle",
+        "editor",
+        "allowed",
+        [
+          "look",
+          "shapes"
+        ]
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover setText",
+      "expected": [
+        "deck.setText",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "text"
+        ]
+      ],
+      "actual": [
+        "deck.setText",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "text"
+        ]
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry shape creation",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "before restyling",
+      "expected": [
+        "Forecast",
+        "none"
+      ],
+      "actual": [
+        "Forecast",
+        "none"
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry curve and word changes",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "inspect editable curve",
+      "expected": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "actual": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after restart",
+      "expected": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "actual": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unknown shape",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "notes target",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "repeated target",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "depth outside native range",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "rollback after valid change",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "atomic original after refusal",
+      "expected": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "actual": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale exact revision",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo words and geometry",
+      "expected": [
+        "Forecast",
+        "none"
+      ],
+      "actual": [
+        "Forecast",
+        "none"
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo both changes",
+      "expected": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "actual": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "preserve peer notes",
+      "expected": [
+        "Revised forecast",
+        "Peer note"
+      ],
+      "actual": [
+        "Revised forecast",
+        "Peer note"
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer sees only slide text",
+      "expected": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "actual": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer hidden notes",
+      "expected": [
+        "Revised forecast"
+      ],
+      "actual": [
+        "Revised forecast"
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer discovery addShape",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer refusal addShape",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer discovery setShapeStyle",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer refusal setShapeStyle",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer discovery setText",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer refusal setText",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter sees only slide text",
+      "expected": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "actual": [
+        "Revised forecast",
+        "up",
+        8
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter hidden notes",
+      "expected": [
+        "Revised forecast"
+      ],
+      "actual": [
+        "Revised forecast"
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter discovery addShape",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter refusal addShape",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter discovery setShapeStyle",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter refusal setShapeStyle",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter discovery setText",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter refusal setText",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "restore straight text",
+      "expected": [
+        "Revised forecast",
+        "none"
+      ],
+      "actual": [
+        "Revised forecast",
+        "none"
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "review a concurrent rewrite",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "leave peer text intact",
+      "expected": [
+        "Peer correction",
+        "none"
+      ],
+      "actual": [
+        "Peer correction",
+        "none"
+      ],
+      "file": "packages/checks/src/server/warp-clients.test.ts",
+      "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]"
+    }
+  ]
+}

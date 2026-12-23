@@ -1,3 +1,4 @@
+import { boardSessions } from './board-sessions.ts'
 import type { ActionName } from '@office/core'
 import { z } from 'zod'
 import { create } from './create.ts'
@@ -34,7 +35,8 @@ const ActionNames: Readonly<z.ZodType<ActionName>> = z.enum([
   'session',
 ])
 export function allHandlers(selections: SharedSelections): Handlers {
-  const { control, presenting } = session(selections)
+  const boards = boardSessions()
+  const { control, presenting } = session(selections, boards)
   const asked = {
     search: search(),
     fetch: fetch(presenting),
@@ -42,7 +44,7 @@ export function allHandlers(selections: SharedSelections): Handlers {
     open: open(),
     upload: upload(),
     create: create(),
-    edit: edit(),
+    edit: edit(boards),
     undo: undo(),
     restore: restore(),
     merge: merge(),

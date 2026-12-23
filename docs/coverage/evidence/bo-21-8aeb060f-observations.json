@@ -1,0 +1,1257 @@
+{
+  "id": "BO-21",
+  "kind": "integration",
+  "build": "8aeb060f9536e1d5bb03f94fdf864b851a5c6109",
+  "run": "Bun 1.5.0 focused tests c569e9ecec9683b1",
+  "fixture": "A nested Board record card view with nullable projected fields, grouped and filtered reads and a move into a different lane",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "binding discovery",
+      "expected": [
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer attach",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "duplicate fields",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "binding retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale attach",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "selected fields only",
+      "expected": [
+        [
+          "f_4",
+          null,
+          "f_1",
+          "Brief"
+        ],
+        [
+          "f_4",
+          "Finance",
+          "f_1",
+          "Review"
+        ],
+        [
+          "f_4",
+          "Finance",
+          "f_1",
+          "Check"
+        ]
+      ],
+      "actual": [
+        [
+          "f_4",
+          null,
+          "f_1",
+          "Brief"
+        ],
+        [
+          "f_4",
+          "Finance",
+          "f_1",
+          "Review"
+        ],
+        [
+          "f_4",
+          "Finance",
+          "f_1",
+          "Check"
+        ]
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "visible text",
+      "expected": [
+        "\tBrief",
+        "Finance\tReview",
+        "Finance\tCheck"
+      ],
+      "actual": [
+        "\tBrief",
+        "Finance\tReview",
+        "Finance\tCheck"
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "filtered groups",
+      "expected": [
+        [
+          "Review",
+          "o_2",
+          2
+        ],
+        [
+          "Check",
+          "o_2",
+          2
+        ]
+      ],
+      "actual": [
+        [
+          "Review",
+          "o_2",
+          2
+        ],
+        [
+          "Check",
+          "o_2",
+          2
+        ]
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "different selection",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "hidden filter",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "foreign read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer move",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "move plan",
+      "expected": [
+        [
+          "f_2",
+          "o_2"
+        ],
+        [
+          "f_3",
+          "2"
+        ],
+        [
+          "f_3",
+          "3"
+        ]
+      ],
+      "actual": [
+        [
+          "f_2",
+          "o_2"
+        ],
+        [
+          "f_3",
+          "2"
+        ],
+        [
+          "f_3",
+          "3"
+        ]
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "truncated plan",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale board",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "child retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale child",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "drop result",
+      "expected": [
+        [],
+        [
+          "Review",
+          "Brief",
+          "Check"
+        ],
+        []
+      ],
+      "actual": [
+        [],
+        [
+          "Review",
+          "Brief",
+          "Check"
+        ],
+        []
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stable Board revision",
+      "expected": 3,
+      "actual": 3,
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reopen",
+      "expected": [
+        [],
+        [
+          "Review",
+          "Brief",
+          "Check"
+        ],
+        []
+      ],
+      "actual": [
+        [],
+        [
+          "Review",
+          "Brief",
+          "Check"
+        ],
+        []
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reopened binding",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "child undo",
+      "expected": [
+        [
+          "Brief"
+        ],
+        [
+          "Review",
+          "Check"
+        ],
+        []
+      ],
+      "actual": [
+        [
+          "Brief"
+        ],
+        [
+          "Review",
+          "Check"
+        ],
+        []
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "child redo",
+      "expected": [
+        [],
+        [
+          "Review",
+          "Brief",
+          "Check"
+        ],
+        []
+      ],
+      "actual": [
+        [],
+        [
+          "Review",
+          "Brief",
+          "Check"
+        ],
+        []
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "binding undo",
+      "expected": [
+        4,
+        true,
+        5
+      ],
+      "actual": [
+        4,
+        true,
+        5
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "locked ancestor",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "hidden ancestor",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale page",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T13 A02 compares bound card moves and filtered groups on the installed SDK [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "binding discovery",
+      "expected": [
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer attach",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "duplicate fields",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "binding retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale attach",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "selected fields only",
+      "expected": [
+        [
+          "f_4",
+          null,
+          "f_1",
+          "Brief"
+        ],
+        [
+          "f_4",
+          "Finance",
+          "f_1",
+          "Review"
+        ],
+        [
+          "f_4",
+          "Finance",
+          "f_1",
+          "Check"
+        ]
+      ],
+      "actual": [
+        [
+          "f_4",
+          null,
+          "f_1",
+          "Brief"
+        ],
+        [
+          "f_4",
+          "Finance",
+          "f_1",
+          "Review"
+        ],
+        [
+          "f_4",
+          "Finance",
+          "f_1",
+          "Check"
+        ]
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "visible text",
+      "expected": [
+        "\tBrief",
+        "Finance\tReview",
+        "Finance\tCheck"
+      ],
+      "actual": [
+        "\tBrief",
+        "Finance\tReview",
+        "Finance\tCheck"
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "filtered groups",
+      "expected": [
+        [
+          "Review",
+          "o_2",
+          2
+        ],
+        [
+          "Check",
+          "o_2",
+          2
+        ]
+      ],
+      "actual": [
+        [
+          "Review",
+          "o_2",
+          2
+        ],
+        [
+          "Check",
+          "o_2",
+          2
+        ]
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "different selection",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "hidden filter",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "foreign read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer move",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "move plan",
+      "expected": [
+        [
+          "f_2",
+          "o_2"
+        ],
+        [
+          "f_3",
+          "2"
+        ],
+        [
+          "f_3",
+          "3"
+        ]
+      ],
+      "actual": [
+        [
+          "f_2",
+          "o_2"
+        ],
+        [
+          "f_3",
+          "2"
+        ],
+        [
+          "f_3",
+          "3"
+        ]
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "truncated plan",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale board",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "child retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale child",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "drop result",
+      "expected": [
+        [],
+        [
+          "Review",
+          "Brief",
+          "Check"
+        ],
+        []
+      ],
+      "actual": [
+        [],
+        [
+          "Review",
+          "Brief",
+          "Check"
+        ],
+        []
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "stable Board revision",
+      "expected": 3,
+      "actual": 3,
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "reopen",
+      "expected": [
+        [],
+        [
+          "Review",
+          "Brief",
+          "Check"
+        ],
+        []
+      ],
+      "actual": [
+        [],
+        [
+          "Review",
+          "Brief",
+          "Check"
+        ],
+        []
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "reopened binding",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "child undo",
+      "expected": [
+        [
+          "Brief"
+        ],
+        [
+          "Review",
+          "Check"
+        ],
+        []
+      ],
+      "actual": [
+        [
+          "Brief"
+        ],
+        [
+          "Review",
+          "Check"
+        ],
+        []
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "child redo",
+      "expected": [
+        [],
+        [
+          "Review",
+          "Brief",
+          "Check"
+        ],
+        []
+      ],
+      "actual": [
+        [],
+        [
+          "Review",
+          "Brief",
+          "Check"
+        ],
+        []
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "binding undo",
+      "expected": [
+        4,
+        true,
+        5
+      ],
+      "actual": [
+        4,
+        true,
+        5
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "locked ancestor",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "hidden ancestor",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale page",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "binding discovery",
+      "expected": [
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer attach",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "duplicate fields",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "binding retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale attach",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "selected fields only",
+      "expected": [
+        [
+          "f_4",
+          null,
+          "f_1",
+          "Brief"
+        ],
+        [
+          "f_4",
+          "Finance",
+          "f_1",
+          "Review"
+        ],
+        [
+          "f_4",
+          "Finance",
+          "f_1",
+          "Check"
+        ]
+      ],
+      "actual": [
+        [
+          "f_4",
+          null,
+          "f_1",
+          "Brief"
+        ],
+        [
+          "f_4",
+          "Finance",
+          "f_1",
+          "Review"
+        ],
+        [
+          "f_4",
+          "Finance",
+          "f_1",
+          "Check"
+        ]
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "visible text",
+      "expected": [
+        "\tBrief",
+        "Finance\tReview",
+        "Finance\tCheck"
+      ],
+      "actual": [
+        "\tBrief",
+        "Finance\tReview",
+        "Finance\tCheck"
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "filtered groups",
+      "expected": [
+        [
+          "Review",
+          "o_2",
+          2
+        ],
+        [
+          "Check",
+          "o_2",
+          2
+        ]
+      ],
+      "actual": [
+        [
+          "Review",
+          "o_2",
+          2
+        ],
+        [
+          "Check",
+          "o_2",
+          2
+        ]
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "different selection",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "hidden filter",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "foreign read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer move",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "move plan",
+      "expected": [
+        [
+          "f_2",
+          "o_2"
+        ],
+        [
+          "f_3",
+          "2"
+        ],
+        [
+          "f_3",
+          "3"
+        ]
+      ],
+      "actual": [
+        [
+          "f_2",
+          "o_2"
+        ],
+        [
+          "f_3",
+          "2"
+        ],
+        [
+          "f_3",
+          "3"
+        ]
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "truncated plan",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale board",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "child retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale child",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "drop result",
+      "expected": [
+        [],
+        [
+          "Review",
+          "Brief",
+          "Check"
+        ],
+        []
+      ],
+      "actual": [
+        [],
+        [
+          "Review",
+          "Brief",
+          "Check"
+        ],
+        []
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stable Board revision",
+      "expected": 3,
+      "actual": 3,
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reopen",
+      "expected": [
+        [],
+        [
+          "Review",
+          "Brief",
+          "Check"
+        ],
+        []
+      ],
+      "actual": [
+        [],
+        [
+          "Review",
+          "Brief",
+          "Check"
+        ],
+        []
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reopened binding",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "child undo",
+      "expected": [
+        [
+          "Brief"
+        ],
+        [
+          "Review",
+          "Check"
+        ],
+        []
+      ],
+      "actual": [
+        [
+          "Brief"
+        ],
+        [
+          "Review",
+          "Check"
+        ],
+        []
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "child redo",
+      "expected": [
+        [],
+        [
+          "Review",
+          "Brief",
+          "Check"
+        ],
+        []
+      ],
+      "actual": [
+        [],
+        [
+          "Review",
+          "Brief",
+          "Check"
+        ],
+        []
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "binding undo",
+      "expected": [
+        4,
+        true,
+        5
+      ],
+      "actual": [
+        4,
+        true,
+        5
+      ],
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "locked ancestor",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "hidden ancestor",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale page",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-records.test.ts",
+      "title": "T16 A02 compares bound card moves and filtered groups across HTTP and MCP [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]"
+    }
+  ]
+}

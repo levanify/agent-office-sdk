@@ -1,6 +1,6 @@
 import { defineEdit, isRefusal, listOf, placeFrom, record, refuse, UserText } from '@office/core'
 import { z } from 'zod'
-import { blockedPaste } from '../../calculator/input-rules.ts'
+import { blockedPaste } from '../../calculator/checked-paste.ts'
 import { hereOf, within } from '../../changing/edit-parts.ts'
 import { LinksMayGo, OldIsFine, RangeAddress } from '../../changing/inputs.ts'
 import { words } from '../../changing/lasting.ts'

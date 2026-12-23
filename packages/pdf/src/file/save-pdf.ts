@@ -47,7 +47,9 @@ export function baseObjects(file: ObjectFile, removed: ReadonlySet<string>, page
     file.trailer.size !== 2 ||
     file.trailer.get('/Size') !== file.count + 1 ||
     catalog.stream !== undefined ||
-    [...catalog.fields.keys()].some((key) => !['/Type', '/Pages', '/Outlines', '/OCProperties', '/Dests'].includes(key))
+    [...catalog.fields.keys()].some(
+      (key) => !['/Type', '/Pages', '/Outlines', '/OCProperties', '/Dests', '/AcroForm'].includes(key),
+    )
   )
     return unsupported()
   const owners = new Map<string, string>()
@@ -123,6 +125,10 @@ export function savePdf(
   const dests = catalog.fields.get('/Dests')
   const named = dests === undefined ? '' : literal(dests)
   if (named === undefined) return unsupported()
+  const form = catalog.fields.get('/AcroForm')
+  const keep = form === undefined ? '' : literal(form)
+  if (keep === undefined) return unsupported()
+  const formPart = keep === '' ? '' : ' /AcroForm ' + keep
   const names = named === '' ? '' : ' /Dests ' + named
   const optional = layerObjects(groups, layers)
   const replacements = new Map(changed.map((item) => [item.ref, item]))
@@ -143,7 +149,7 @@ export function savePdf(
       )
     } else if (ref === file.root)
       output[i] = ascii(
-        `${i + 1} 0 obj\n<< /Type /Catalog /Pages ${pageTree}${link}${optional.catalog}${names} >>\nendobj`,
+        `${i + 1} 0 obj\n<< /Type /Catalog /Pages ${pageTree}${link}${optional.catalog}${names}${formPart} >>\nendobj`,
       )
   }
   for (const [i, body] of added.entries()) output.push(ascii(`${bodies.length + i + 1} 0 obj\n${body}\nendobj`))

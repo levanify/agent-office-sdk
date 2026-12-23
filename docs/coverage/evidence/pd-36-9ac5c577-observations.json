@@ -1,0 +1,765 @@
+{
+  "id": "PD-36",
+  "kind": "integration",
+  "build": "9ac5c57779221e0c3e15c5114cbe199839645b57",
+  "run": "Bun 1.5.0 isolated fill 9ac5c5777922",
+  "fixture": "Two pages with one repeated text answer, a choice and a read-only control",
+  "rows": [
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 fills a repeated PDF widget through the installed client and reopens the exported answers [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "discovery",
+      "surface": "sdk",
+      "expected": [
+        "pdf.fill",
+        "editor",
+        "allowed"
+      ],
+      "actual": [
+        "pdf.fill",
+        "editor",
+        "allowed"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 fills a repeated PDF widget through the installed client and reopens the exported answers [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "viewer operation",
+      "surface": "sdk",
+      "expected": "denied",
+      "actual": "denied"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 fills a repeated PDF widget through the installed client and reopens the exported answers [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "first field",
+      "surface": "sdk",
+      "expected": [
+        "f_5g0R",
+        "Customer",
+        [
+          1,
+          2
+        ]
+      ],
+      "actual": [
+        "f_5g0R",
+        "Customer",
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 fills a repeated PDF widget through the installed client and reopens the exported answers [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "next field",
+      "surface": "sdk",
+      "expected": "Priority",
+      "actual": "Priority"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 fills a repeated PDF widget through the installed client and reopens the exported answers [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "viewer",
+      "surface": "sdk",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 fills a repeated PDF widget through the installed client and reopens the exported answers [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "tenant",
+      "surface": "sdk",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 fills a repeated PDF widget through the installed client and reopens the exported answers [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "missing",
+      "surface": "sdk",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 fills a repeated PDF widget through the installed client and reopens the exported answers [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "readonly",
+      "surface": "sdk",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 fills a repeated PDF widget through the installed client and reopens the exported answers [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "length",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 fills a repeated PDF widget through the installed client and reopens the exported answers [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "type",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 fills a repeated PDF widget through the installed client and reopens the exported answers [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "mixed refusal",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 fills a repeated PDF widget through the installed client and reopens the exported answers [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "rollback",
+      "surface": "sdk",
+      "expected": [
+        "Original",
+        "Medium",
+        "Final"
+      ],
+      "actual": [
+        "Original",
+        "Medium",
+        "Final"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 fills a repeated PDF widget through the installed client and reopens the exported answers [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "retry",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 fills a repeated PDF widget through the installed client and reopens the exported answers [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "stale",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 fills a repeated PDF widget through the installed client and reopens the exported answers [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "viewer values",
+      "surface": "sdk",
+      "expected": [
+        "After",
+        "High",
+        "Final"
+      ],
+      "actual": [
+        "After",
+        "High",
+        "Final"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 fills a repeated PDF widget through the installed client and reopens the exported answers [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "reopened",
+      "surface": "sdk",
+      "expected": [
+        "After",
+        "High",
+        "Final"
+      ],
+      "actual": [
+        "After",
+        "High",
+        "Final"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 fills a repeated PDF widget through the installed client and reopens the exported answers [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "widgets",
+      "surface": "sdk",
+      "expected": [
+        1,
+        2
+      ],
+      "actual": [
+        1,
+        2
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 fills a repeated PDF widget through the installed client and reopens the exported answers [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "appearance count",
+      "surface": "sdk",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 fills a repeated PDF widget through the installed client and reopens the exported answers [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "original preserved",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 fills a repeated PDF widget through the installed client and reopens the exported answers [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "undo",
+      "surface": "sdk",
+      "expected": [
+        "Original",
+        "Medium",
+        "Final"
+      ],
+      "actual": [
+        "Original",
+        "Medium",
+        "Final"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 fills a repeated PDF widget through the installed client and reopens the exported answers [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "redo",
+      "surface": "sdk",
+      "expected": [
+        "After",
+        "High",
+        "Final"
+      ],
+      "actual": [
+        "After",
+        "High",
+        "Final"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 fills a repeated PDF widget through the installed client and reopens the exported answers [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "restart",
+      "surface": "sdk",
+      "expected": [
+        "After",
+        "High",
+        "Final"
+      ],
+      "actual": [
+        "After",
+        "High",
+        "Final"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "discovery",
+      "surface": "http",
+      "expected": [
+        "pdf.fill",
+        "editor",
+        "allowed"
+      ],
+      "actual": [
+        "pdf.fill",
+        "editor",
+        "allowed"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "viewer operation",
+      "surface": "http",
+      "expected": "denied",
+      "actual": "denied"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "first field",
+      "surface": "http",
+      "expected": [
+        "f_5g0R",
+        "Customer",
+        [
+          1,
+          2
+        ]
+      ],
+      "actual": [
+        "f_5g0R",
+        "Customer",
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "next field",
+      "surface": "http",
+      "expected": "Priority",
+      "actual": "Priority"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "viewer",
+      "surface": "http",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "tenant",
+      "surface": "http",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "missing",
+      "surface": "http",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "readonly",
+      "surface": "http",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "length",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "type",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "mixed refusal",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "rollback",
+      "surface": "http",
+      "expected": [
+        "Original",
+        "Medium",
+        "Final"
+      ],
+      "actual": [
+        "Original",
+        "Medium",
+        "Final"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "retry",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "stale",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "viewer values",
+      "surface": "http",
+      "expected": [
+        "After",
+        "High",
+        "Final"
+      ],
+      "actual": [
+        "After",
+        "High",
+        "Final"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "reopened",
+      "surface": "http",
+      "expected": [
+        "After",
+        "High",
+        "Final"
+      ],
+      "actual": [
+        "After",
+        "High",
+        "Final"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "widgets",
+      "surface": "http",
+      "expected": [
+        1,
+        2
+      ],
+      "actual": [
+        1,
+        2
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "appearance count",
+      "surface": "http",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "original preserved",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "undo",
+      "surface": "http",
+      "expected": [
+        "Original",
+        "Medium",
+        "Final"
+      ],
+      "actual": [
+        "Original",
+        "Medium",
+        "Final"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "redo",
+      "surface": "http",
+      "expected": [
+        "After",
+        "High",
+        "Final"
+      ],
+      "actual": [
+        "After",
+        "High",
+        "Final"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "restart",
+      "surface": "http",
+      "expected": [
+        "After",
+        "High",
+        "Final"
+      ],
+      "actual": [
+        "After",
+        "High",
+        "Final"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "discovery",
+      "surface": "mcp",
+      "expected": [
+        "pdf.fill",
+        "editor",
+        "allowed"
+      ],
+      "actual": [
+        "pdf.fill",
+        "editor",
+        "allowed"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "viewer operation",
+      "surface": "mcp",
+      "expected": "denied",
+      "actual": "denied"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "first field",
+      "surface": "mcp",
+      "expected": [
+        "f_5g0R",
+        "Customer",
+        [
+          1,
+          2
+        ]
+      ],
+      "actual": [
+        "f_5g0R",
+        "Customer",
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "next field",
+      "surface": "mcp",
+      "expected": "Priority",
+      "actual": "Priority"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "viewer",
+      "surface": "mcp",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "tenant",
+      "surface": "mcp",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "missing",
+      "surface": "mcp",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "readonly",
+      "surface": "mcp",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "length",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "type",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "mixed refusal",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "rollback",
+      "surface": "mcp",
+      "expected": [
+        "Original",
+        "Medium",
+        "Final"
+      ],
+      "actual": [
+        "Original",
+        "Medium",
+        "Final"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "retry",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "stale",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "viewer values",
+      "surface": "mcp",
+      "expected": [
+        "After",
+        "High",
+        "Final"
+      ],
+      "actual": [
+        "After",
+        "High",
+        "Final"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "reopened",
+      "surface": "mcp",
+      "expected": [
+        "After",
+        "High",
+        "Final"
+      ],
+      "actual": [
+        "After",
+        "High",
+        "Final"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "widgets",
+      "surface": "mcp",
+      "expected": [
+        1,
+        2
+      ],
+      "actual": [
+        1,
+        2
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "appearance count",
+      "surface": "mcp",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "original preserved",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "undo",
+      "surface": "mcp",
+      "expected": [
+        "Original",
+        "Medium",
+        "Final"
+      ],
+      "actual": [
+        "Original",
+        "Medium",
+        "Final"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "redo",
+      "surface": "mcp",
+      "expected": [
+        "After",
+        "High",
+        "Final"
+      ],
+      "actual": [
+        "After",
+        "High",
+        "Final"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fill.test.ts",
+      "title": "L09 compares PDF form discovery permissions atomic changes and undo over HTTP and MCP [cap:PD-36] [cap:CMD-PDF-FILL]",
+      "operation": "restart",
+      "surface": "mcp",
+      "expected": [
+        "After",
+        "High",
+        "Final"
+      ],
+      "actual": [
+        "After",
+        "High",
+        "Final"
+      ]
+    }
+  ]
+}

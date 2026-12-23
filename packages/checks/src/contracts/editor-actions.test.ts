@@ -12,6 +12,7 @@ import {
   sheetControls,
   type Decisions,
 } from './editor-actions.data.ts'
+import { editCounts } from './edit-counts.data.ts'
 import { inventory, problems, readCommands } from './editor-actions.ts'
 import { trialsOfDecks, trialsOfDocuments, trialsOfSheets, type Trials } from './every-edit.ts'
 import { players } from './histories.ts'
@@ -74,13 +75,22 @@ async function exercise<R, W extends R>(
   return [found.commands.length, registered.length]
 }
 it('T12 maps every Sheets command and exercises the public workbook edits after reopen [cap:ACTION-EDIT] [cap:ACTION-FETCH] [cap:ACTION-UNDO]', async () => {
-  expect(await exercise('sheet', sheetActions, sheetControls, players.spreadsheet, trialsOfSheets())).toEqual([104, 80])
+  expect(await exercise('sheet', sheetActions, sheetControls, players.spreadsheet, trialsOfSheets())).toEqual([
+    105,
+    editCounts.spreadsheet,
+  ])
 }, 30000)
 it('T12 maps every Decks command and exercises the public slide edits after reopen [cap:ACTION-EDIT] [cap:ACTION-FETCH] [cap:ACTION-UNDO]', async () => {
-  expect(await exercise('deck', deckActions, deckControls, players.deck, trialsOfDecks())).toEqual([72, 68])
+  expect(await exercise('deck', deckActions, deckControls, players.deck, trialsOfDecks())).toEqual([
+    72,
+    editCounts.deck,
+  ])
 }, 30000)
 it('T12 maps every Docs command and exercises the public document edits after reopen [cap:ACTION-EDIT] [cap:ACTION-FETCH] [cap:ACTION-UNDO]', async () => {
-  expect(await exercise('doc', docActions, docControls, players.document, trialsOfDocuments())).toEqual([77, 64])
+  expect(await exercise('doc', docActions, docControls, players.document, trialsOfDocuments())).toEqual([
+    77,
+    editCounts.document,
+  ])
 }, 30000)
 it('T12 rejects missing routes, unsupported controls and screen exclusions that hide file edits [cap:ACTION-EDIT]', async () => {
   const trees = new SourceTrees()

@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-SET-HEADER-FOOTER",
+  "kind": "red",
+  "build": "1adfeb218c91fd11a17a583ec012b567d40ad24d",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Header panel on a document containing a retained header",
+  "expected": "Received: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n",
+  "file": "packages/checks/src/beside-chat/watermark-panel.test.ts",
+  "title": "W05 paints and clears a watermark from the header controls after reopening [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+}

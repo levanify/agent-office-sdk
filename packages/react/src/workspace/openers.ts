@@ -1,4 +1,8 @@
-import { createElement, useState, type ComponentProps } from 'react'
+import { boardPageEdits } from '@office/core'
+import { BoardImportPages } from '../review/board-import-pages.tsx'
+import { BoardBreakout } from '../review/board-breakout.tsx'
+import { BoardBrainstorm } from '../review/board-brainstorm.tsx'
+import { createElement, Fragment, useState, type ComponentProps } from 'react'
 import type { Extension } from '../connection/library.ts'
 import type { FontBook } from '@office/draw'
 import type { OpenerOf, Openers } from '../connection/connection.ts'
@@ -75,6 +79,22 @@ function editors<E extends Extension>(wire: Wire) {
       return createElement(BoardEditor, {
         host,
         fonts,
+        sessions: (center, revision, active) =>
+          createElement(
+            Fragment,
+            null,
+            ...(boardPageEdits.every((edit) => host.canDo?.(edit) === true)
+              ? [createElement(BoardImportPages, { wire })]
+              : []),
+            createElement(BoardBrainstorm, { center, revision, id: host.view().id, calls: wire.calls }),
+            createElement(BoardBreakout, {
+              active,
+              owner: host.view().role === 'owner',
+              revision,
+              id: host.view().id,
+              calls: wire.calls,
+            }),
+          ),
         records: (options) =>
           createElement(BoardRecords, {
             key: options.frame + '/' + options.revision,

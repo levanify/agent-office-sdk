@@ -1,0 +1,32 @@
+[
+  {
+    "id": "CMD-DOCUMENT-SET-HEADER-FOOTER",
+    "field": "inputs",
+    "prior": "b904dd237f9e53d5841a580e1ce3bd7177d48eb630054486e937b51bed771ed0",
+    "current": "34bbaceec999f2b4d3eb2437cf6eb413c2687b6babc0481bf54e5d2065d1f267"
+  },
+  {
+    "id": "CMD-DECK-ADD-SHAPE",
+    "field": "inputs",
+    "prior": "dec66f0634450b027ef7ae51ce6c51f365b92d78496ac9e0248b3cf47c650d80",
+    "current": "df14ce65db74aa28bb28a121075076ce414173c3cb2a8557c1f97b5db6384fe2"
+  },
+  {
+    "id": "CMD-DECK-SET-SHAPE-STYLE",
+    "field": "inputs",
+    "prior": "e5ff75e37930c228d4a3156345d8999cdf02300ad91449c56de66bf9df72b57a",
+    "current": "ba5ad55ddaec7d922c20a7ea8e29f8d17a269cbb215f66f7da697f7936952e6e"
+  },
+  {
+    "id": "CMD-DECK-SET-BUILDS",
+    "field": "inputs",
+    "prior": "b8a1fb15726efa17940aaca82f8cff7970cffba0a1de32cda49876a313dce46f",
+    "current": "0cdb48dfbc61011f31ae2a1a0628fde308870c9f9e7a414e2ec6acbf24786a1e"
+  },
+  {
+    "id": "CMD-BOARD-SET-CALENDAR",
+    "field": "inputs",
+    "prior": "6edc72deb5c883a826a0d43f4bed1e48495f5d52b4c136ab7a1a3050d5308b39",
+    "current": "3d6b7ba0c54772b81932dc3b1fd42a24410030a111481b56768732cdce7d1fb6"
+  }
+]

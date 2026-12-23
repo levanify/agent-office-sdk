@@ -1,0 +1,1323 @@
+{
+  "id": "BO-14",
+  "kind": "integration",
+  "build": "6335922b8b903005cc3582a33769f7eec5cf2a74",
+  "run": "Bun 1.5.0 focused tests 34802eaef19265a4",
+  "fixture": "An ordered Board map with a child inserted under the first branch and the entire subtree moved to the second branch",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "addBranch discovery",
+      "expected": [
+        "board.addBranch",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.addBranch",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T13 A02 adds and reparents a mind map subtree through the installed client after guarded branch reads [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "addBranch tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T13 A02 adds and reparents a mind map subtree through the installed client after guarded branch reads [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "addBranch viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T13 A02 adds and reparents a mind map subtree through the installed client after guarded branch reads [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "addBranch invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T13 A02 adds and reparents a mind map subtree through the installed client after guarded branch reads [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "addBranch retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T13 A02 adds and reparents a mind map subtree through the installed client after guarded branch reads [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "addBranch competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T13 A02 adds and reparents a mind map subtree through the installed client after guarded branch reads [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "addBranch positions",
+      "expected": [
+        [
+          "A",
+          "root",
+          "Review",
+          320,
+          30
+        ],
+        [
+          "C",
+          "A",
+          "Totals",
+          560,
+          30
+        ],
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          110
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "root",
+          "Review",
+          320,
+          30
+        ],
+        [
+          "C",
+          "A",
+          "Totals",
+          560,
+          30
+        ],
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          110
+        ]
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T13 A02 adds and reparents a mind map subtree through the installed client after guarded branch reads [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "addBranch summary",
+      "expected": {
+        "count": 3
+      },
+      "actual": {
+        "count": 3
+      },
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T13 A02 adds and reparents a mind map subtree through the installed client after guarded branch reads [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "addBranch private map",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T13 A02 adds and reparents a mind map subtree through the installed client after guarded branch reads [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "addBranch locked map",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T13 A02 adds and reparents a mind map subtree through the installed client after guarded branch reads [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "moveBranch discovery",
+      "expected": [
+        "board.moveBranch",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.moveBranch",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T13 A02 adds and reparents a mind map subtree through the installed client after guarded branch reads [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "moveBranch tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T13 A02 adds and reparents a mind map subtree through the installed client after guarded branch reads [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "moveBranch viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T13 A02 adds and reparents a mind map subtree through the installed client after guarded branch reads [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "moveBranch invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T13 A02 adds and reparents a mind map subtree through the installed client after guarded branch reads [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "moveBranch retry",
+      "expected": [
+        4,
+        4,
+        true
+      ],
+      "actual": [
+        4,
+        4,
+        true
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T13 A02 adds and reparents a mind map subtree through the installed client after guarded branch reads [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "moveBranch competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T13 A02 adds and reparents a mind map subtree through the installed client after guarded branch reads [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "moveBranch subtree",
+      "expected": [
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          30
+        ],
+        [
+          "A",
+          "B",
+          "Review",
+          560,
+          30
+        ],
+        [
+          "C",
+          "A",
+          "Totals",
+          800,
+          30
+        ]
+      ],
+      "actual": [
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          30
+        ],
+        [
+          "A",
+          "B",
+          "Review",
+          560,
+          30
+        ],
+        [
+          "C",
+          "A",
+          "Totals",
+          800,
+          30
+        ]
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T13 A02 adds and reparents a mind map subtree through the installed client after guarded branch reads [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "moveBranch cyclic rollback",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T13 A02 adds and reparents a mind map subtree through the installed client after guarded branch reads [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "moveBranch reopen",
+      "expected": [
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          30
+        ],
+        [
+          "A",
+          "B",
+          "Review",
+          560,
+          30
+        ],
+        [
+          "C",
+          "A",
+          "Totals",
+          800,
+          30
+        ]
+      ],
+      "actual": [
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          30
+        ],
+        [
+          "A",
+          "B",
+          "Review",
+          560,
+          30
+        ],
+        [
+          "C",
+          "A",
+          "Totals",
+          800,
+          30
+        ]
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T13 A02 adds and reparents a mind map subtree through the installed client after guarded branch reads [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "moveBranch export notice",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T13 A02 adds and reparents a mind map subtree through the installed client after guarded branch reads [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "moveBranch undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T13 A02 adds and reparents a mind map subtree through the installed client after guarded branch reads [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "moveBranch restore",
+      "expected": [
+        [
+          "A",
+          "root",
+          "Review",
+          320,
+          30
+        ],
+        [
+          "C",
+          "A",
+          "Totals",
+          560,
+          30
+        ],
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          110
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "root",
+          "Review",
+          320,
+          30
+        ],
+        [
+          "C",
+          "A",
+          "Totals",
+          560,
+          30
+        ],
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          110
+        ]
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T13 A02 adds and reparents a mind map subtree through the installed client after guarded branch reads [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "addBranch undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T13 A02 adds and reparents a mind map subtree through the installed client after guarded branch reads [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "addBranch restore",
+      "expected": [
+        [
+          "A",
+          "root",
+          "Review",
+          320,
+          30
+        ],
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          110
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "root",
+          "Review",
+          320,
+          30
+        ],
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          110
+        ]
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T13 A02 adds and reparents a mind map subtree through the installed client after guarded branch reads [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "addBranch discovery",
+      "expected": [
+        "board.addBranch",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.addBranch",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "addBranch tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "addBranch viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "addBranch invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "addBranch retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "addBranch competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "addBranch positions",
+      "expected": [
+        [
+          "A",
+          "root",
+          "Review",
+          320,
+          30
+        ],
+        [
+          "C",
+          "A",
+          "Totals",
+          560,
+          30
+        ],
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          110
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "root",
+          "Review",
+          320,
+          30
+        ],
+        [
+          "C",
+          "A",
+          "Totals",
+          560,
+          30
+        ],
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          110
+        ]
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "addBranch summary",
+      "expected": {
+        "count": 3
+      },
+      "actual": {
+        "count": 3
+      },
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "addBranch private map",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "addBranch locked map",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "moveBranch discovery",
+      "expected": [
+        "board.moveBranch",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.moveBranch",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "moveBranch tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "moveBranch viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "moveBranch invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "moveBranch retry",
+      "expected": [
+        4,
+        4,
+        true
+      ],
+      "actual": [
+        4,
+        4,
+        true
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "moveBranch competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "moveBranch subtree",
+      "expected": [
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          30
+        ],
+        [
+          "A",
+          "B",
+          "Review",
+          560,
+          30
+        ],
+        [
+          "C",
+          "A",
+          "Totals",
+          800,
+          30
+        ]
+      ],
+      "actual": [
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          30
+        ],
+        [
+          "A",
+          "B",
+          "Review",
+          560,
+          30
+        ],
+        [
+          "C",
+          "A",
+          "Totals",
+          800,
+          30
+        ]
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "moveBranch cyclic rollback",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "moveBranch reopen",
+      "expected": [
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          30
+        ],
+        [
+          "A",
+          "B",
+          "Review",
+          560,
+          30
+        ],
+        [
+          "C",
+          "A",
+          "Totals",
+          800,
+          30
+        ]
+      ],
+      "actual": [
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          30
+        ],
+        [
+          "A",
+          "B",
+          "Review",
+          560,
+          30
+        ],
+        [
+          "C",
+          "A",
+          "Totals",
+          800,
+          30
+        ]
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "moveBranch export notice",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "moveBranch undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "moveBranch restore",
+      "expected": [
+        [
+          "A",
+          "root",
+          "Review",
+          320,
+          30
+        ],
+        [
+          "C",
+          "A",
+          "Totals",
+          560,
+          30
+        ],
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          110
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "root",
+          "Review",
+          320,
+          30
+        ],
+        [
+          "C",
+          "A",
+          "Totals",
+          560,
+          30
+        ],
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          110
+        ]
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "addBranch undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "http",
+      "operation": "addBranch restore",
+      "expected": [
+        [
+          "A",
+          "root",
+          "Review",
+          320,
+          30
+        ],
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          110
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "root",
+          "Review",
+          320,
+          30
+        ],
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          110
+        ]
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "addBranch discovery",
+      "expected": [
+        "board.addBranch",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.addBranch",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "addBranch tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "addBranch viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "addBranch invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "addBranch retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "addBranch competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "addBranch positions",
+      "expected": [
+        [
+          "A",
+          "root",
+          "Review",
+          320,
+          30
+        ],
+        [
+          "C",
+          "A",
+          "Totals",
+          560,
+          30
+        ],
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          110
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "root",
+          "Review",
+          320,
+          30
+        ],
+        [
+          "C",
+          "A",
+          "Totals",
+          560,
+          30
+        ],
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          110
+        ]
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "addBranch summary",
+      "expected": {
+        "count": 3
+      },
+      "actual": {
+        "count": 3
+      },
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "addBranch private map",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "addBranch locked map",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "moveBranch discovery",
+      "expected": [
+        "board.moveBranch",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.moveBranch",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "moveBranch tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "moveBranch viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "moveBranch invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "moveBranch retry",
+      "expected": [
+        4,
+        4,
+        true
+      ],
+      "actual": [
+        4,
+        4,
+        true
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "moveBranch competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "moveBranch subtree",
+      "expected": [
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          30
+        ],
+        [
+          "A",
+          "B",
+          "Review",
+          560,
+          30
+        ],
+        [
+          "C",
+          "A",
+          "Totals",
+          800,
+          30
+        ]
+      ],
+      "actual": [
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          30
+        ],
+        [
+          "A",
+          "B",
+          "Review",
+          560,
+          30
+        ],
+        [
+          "C",
+          "A",
+          "Totals",
+          800,
+          30
+        ]
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "moveBranch cyclic rollback",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "moveBranch reopen",
+      "expected": [
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          30
+        ],
+        [
+          "A",
+          "B",
+          "Review",
+          560,
+          30
+        ],
+        [
+          "C",
+          "A",
+          "Totals",
+          800,
+          30
+        ]
+      ],
+      "actual": [
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          30
+        ],
+        [
+          "A",
+          "B",
+          "Review",
+          560,
+          30
+        ],
+        [
+          "C",
+          "A",
+          "Totals",
+          800,
+          30
+        ]
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "moveBranch export notice",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "moveBranch undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "moveBranch restore",
+      "expected": [
+        [
+          "A",
+          "root",
+          "Review",
+          320,
+          30
+        ],
+        [
+          "C",
+          "A",
+          "Totals",
+          560,
+          30
+        ],
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          110
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "root",
+          "Review",
+          320,
+          30
+        ],
+        [
+          "C",
+          "A",
+          "Totals",
+          560,
+          30
+        ],
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          110
+        ]
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "addBranch undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "addBranch restore",
+      "expected": [
+        [
+          "A",
+          "root",
+          "Review",
+          320,
+          30
+        ],
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          110
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "root",
+          "Review",
+          320,
+          30
+        ],
+        [
+          "B",
+          "root",
+          "Approve",
+          320,
+          110
+        ]
+      ],
+      "file": "packages/checks/src/server/board-mind-map.test.ts",
+      "title": "T16 A02 adds and reparents a mind map subtree through HTTP and MCP and verifies undo after restart [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]"
+    }
+  ]
+}

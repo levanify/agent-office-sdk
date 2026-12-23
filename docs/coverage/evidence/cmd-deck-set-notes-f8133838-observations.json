@@ -1,0 +1,1479 @@
+{
+  "id": "CMD-DECK-SET-NOTES",
+  "kind": "integration",
+  "build": "f813383806ffcebb52f24cc6a5cc1bb205665a5d",
+  "run": "Bun 1.5.0 isolated presenter-clients f3025e92749182ce",
+  "fixture": "A real presenter and audience window on a three-slide deck with a hidden middle slide, a private note, one consented agent, an unrelated editor and a viewer.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover speaker notes",
+      "expected": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "actual": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer discovery",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer cannot write notes",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "missing note text",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "one note edit on retry",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale note revision",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after edit presenter",
+      "expected": [
+        "Private revised"
+      ],
+      "actual": [
+        "Private revised"
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after edit API",
+      "expected": "Private revised",
+      "actual": "Private revised",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after edit viewer",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after edit returned file",
+      "expected": "Private revised",
+      "actual": "Private revised",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after edit audience",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after undo presenter",
+      "expected": [
+        "Private draft"
+      ],
+      "actual": [
+        "Private draft"
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after undo API",
+      "expected": "Private draft",
+      "actual": "Private draft",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after undo viewer",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after undo returned file",
+      "expected": "Private draft",
+      "actual": "Private draft",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after undo audience",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after redo presenter",
+      "expected": [
+        "Private revised"
+      ],
+      "actual": [
+        "Private revised"
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after redo API",
+      "expected": "Private revised",
+      "actual": "Private revised",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after redo viewer",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after redo returned file",
+      "expected": "Private revised",
+      "actual": "Private revised",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after redo audience",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "local show before consent",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "agent cannot grant consent",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "browser grant",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "visible neighbors",
+      "expected": [
+        true,
+        true,
+        "active"
+      ],
+      "actual": [
+        true,
+        true,
+        "active"
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "screen includes no notes",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer has no control",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "other editor has no consent",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "hidden jump retry",
+      "expected": [
+        "waiting",
+        true
+      ],
+      "actual": [
+        "waiting",
+        true
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "hidden jump stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "hidden jump report",
+      "expected": [
+        "rejected",
+        true,
+        false
+      ],
+      "actual": [
+        "rejected",
+        true,
+        false
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "hidden jump audience",
+      "expected": [
+        "Slide 1",
+        false
+      ],
+      "actual": [
+        "Slide 1",
+        false
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "jump retry",
+      "expected": [
+        "waiting",
+        true
+      ],
+      "actual": [
+        "waiting",
+        true
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "jump stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "jump report",
+      "expected": [
+        "active",
+        true,
+        false
+      ],
+      "actual": [
+        "active",
+        true,
+        false
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "jump audience",
+      "expected": [
+        "Slide 3",
+        false
+      ],
+      "actual": [
+        "Slide 3",
+        false
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "black retry",
+      "expected": [
+        "waiting",
+        true
+      ],
+      "actual": [
+        "waiting",
+        true
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "black stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "black report",
+      "expected": [
+        "active",
+        true,
+        true
+      ],
+      "actual": [
+        "active",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "black audience",
+      "expected": [
+        "Slide 3",
+        true
+      ],
+      "actual": [
+        "Slide 3",
+        true
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "previous retry",
+      "expected": [
+        "waiting",
+        true
+      ],
+      "actual": [
+        "waiting",
+        true
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "previous stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "previous report",
+      "expected": [
+        "active",
+        true,
+        false
+      ],
+      "actual": [
+        "active",
+        true,
+        false
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "previous audience",
+      "expected": [
+        "Slide 1",
+        false
+      ],
+      "actual": [
+        "Slide 1",
+        false
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "browser revocation",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after revocation",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "presentation preserves revision",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent from an installed client [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover speaker notes",
+      "expected": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "actual": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer discovery",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer cannot write notes",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "missing note text",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "one note edit on retry",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale note revision",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "after edit presenter",
+      "expected": [
+        "Private revised"
+      ],
+      "actual": [
+        "Private revised"
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "after edit API",
+      "expected": "Private revised",
+      "actual": "Private revised",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "after edit viewer",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "after edit returned file",
+      "expected": "Private revised",
+      "actual": "Private revised",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "after edit audience",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "after undo presenter",
+      "expected": [
+        "Private draft"
+      ],
+      "actual": [
+        "Private draft"
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "after undo API",
+      "expected": "Private draft",
+      "actual": "Private draft",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "after undo viewer",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "after undo returned file",
+      "expected": "Private draft",
+      "actual": "Private draft",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "after undo audience",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "after redo presenter",
+      "expected": [
+        "Private revised"
+      ],
+      "actual": [
+        "Private revised"
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "after redo API",
+      "expected": "Private revised",
+      "actual": "Private revised",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "after redo viewer",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "after redo returned file",
+      "expected": "Private revised",
+      "actual": "Private revised",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "after redo audience",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "local show before consent",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "agent cannot grant consent",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "browser grant",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "visible neighbors",
+      "expected": [
+        true,
+        true,
+        "active"
+      ],
+      "actual": [
+        true,
+        true,
+        "active"
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "screen includes no notes",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer has no control",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "other editor has no consent",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "hidden jump retry",
+      "expected": [
+        "waiting",
+        true
+      ],
+      "actual": [
+        "waiting",
+        true
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "hidden jump stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "hidden jump report",
+      "expected": [
+        "rejected",
+        true,
+        false
+      ],
+      "actual": [
+        "rejected",
+        true,
+        false
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "hidden jump audience",
+      "expected": [
+        "Slide 1",
+        false
+      ],
+      "actual": [
+        "Slide 1",
+        false
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "jump retry",
+      "expected": [
+        "waiting",
+        true
+      ],
+      "actual": [
+        "waiting",
+        true
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "jump stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "jump report",
+      "expected": [
+        "active",
+        true,
+        false
+      ],
+      "actual": [
+        "active",
+        true,
+        false
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "jump audience",
+      "expected": [
+        "Slide 3",
+        false
+      ],
+      "actual": [
+        "Slide 3",
+        false
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "black retry",
+      "expected": [
+        "waiting",
+        true
+      ],
+      "actual": [
+        "waiting",
+        true
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "black stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "black report",
+      "expected": [
+        "active",
+        true,
+        true
+      ],
+      "actual": [
+        "active",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "black audience",
+      "expected": [
+        "Slide 3",
+        true
+      ],
+      "actual": [
+        "Slide 3",
+        true
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "previous retry",
+      "expected": [
+        "waiting",
+        true
+      ],
+      "actual": [
+        "waiting",
+        true
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "previous stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "previous report",
+      "expected": [
+        "active",
+        true,
+        false
+      ],
+      "actual": [
+        "active",
+        true,
+        false
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "previous audience",
+      "expected": [
+        "Slide 1",
+        false
+      ],
+      "actual": [
+        "Slide 1",
+        false
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "browser revocation",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "after revocation",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "http",
+      "operation": "presentation preserves revision",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover speaker notes",
+      "expected": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "actual": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer discovery",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer cannot write notes",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "missing note text",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "one note edit on retry",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale note revision",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after edit presenter",
+      "expected": [
+        "Private revised"
+      ],
+      "actual": [
+        "Private revised"
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after edit API",
+      "expected": "Private revised",
+      "actual": "Private revised",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after edit viewer",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after edit returned file",
+      "expected": "Private revised",
+      "actual": "Private revised",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after edit audience",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after undo presenter",
+      "expected": [
+        "Private draft"
+      ],
+      "actual": [
+        "Private draft"
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after undo API",
+      "expected": "Private draft",
+      "actual": "Private draft",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after undo viewer",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after undo returned file",
+      "expected": "Private draft",
+      "actual": "Private draft",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after undo audience",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after redo presenter",
+      "expected": [
+        "Private revised"
+      ],
+      "actual": [
+        "Private revised"
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after redo API",
+      "expected": "Private revised",
+      "actual": "Private revised",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after redo viewer",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after redo returned file",
+      "expected": "Private revised",
+      "actual": "Private revised",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after redo audience",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "local show before consent",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "agent cannot grant consent",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "browser grant",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "visible neighbors",
+      "expected": [
+        true,
+        true,
+        "active"
+      ],
+      "actual": [
+        true,
+        true,
+        "active"
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "screen includes no notes",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer has no control",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "other editor has no consent",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "hidden jump retry",
+      "expected": [
+        "waiting",
+        true
+      ],
+      "actual": [
+        "waiting",
+        true
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "hidden jump stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "hidden jump report",
+      "expected": [
+        "rejected",
+        true,
+        false
+      ],
+      "actual": [
+        "rejected",
+        true,
+        false
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "hidden jump audience",
+      "expected": [
+        "Slide 1",
+        false
+      ],
+      "actual": [
+        "Slide 1",
+        false
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "jump retry",
+      "expected": [
+        "waiting",
+        true
+      ],
+      "actual": [
+        "waiting",
+        true
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "jump stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "jump report",
+      "expected": [
+        "active",
+        true,
+        false
+      ],
+      "actual": [
+        "active",
+        true,
+        false
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "jump audience",
+      "expected": [
+        "Slide 3",
+        false
+      ],
+      "actual": [
+        "Slide 3",
+        false
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "black retry",
+      "expected": [
+        "waiting",
+        true
+      ],
+      "actual": [
+        "waiting",
+        true
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "black stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "black report",
+      "expected": [
+        "active",
+        true,
+        true
+      ],
+      "actual": [
+        "active",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "black audience",
+      "expected": [
+        "Slide 3",
+        true
+      ],
+      "actual": [
+        "Slide 3",
+        true
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "previous retry",
+      "expected": [
+        "waiting",
+        true
+      ],
+      "actual": [
+        "waiting",
+        true
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "previous stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "previous report",
+      "expected": [
+        "active",
+        true,
+        false
+      ],
+      "actual": [
+        "active",
+        true,
+        false
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "previous audience",
+      "expected": [
+        "Slide 1",
+        false
+      ],
+      "actual": [
+        "Slide 1",
+        false
+      ],
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "browser revocation",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after revocation",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "presentation preserves revision",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/beside-chat/presenter-clients.test.ts",
+      "title": "D11 D12 checks live private notes and audience consent over HTTP and MCP [cap:SL-46] [cap:SL-47] [cap:SL-48] [cap:CMD-DECK-SET-NOTES] [cap:ACTION-SESSION]"
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+import { restrictedForm } from '../model/word-forms.ts'
+import { structuredEquation } from '../model/equations.ts'
 import { hasForeignHierarchy } from '../model/word-hierarchy.ts'
 import { hasUnsupportedBoxes } from '../model/word-drawing.ts'
 import { Margin } from '@office/draw'
@@ -21,7 +23,6 @@ import { blockNumbered, PartPath } from '../model/ids.ts'
 import { contentTypes, relationTypes, type Part } from '../model/parts.ts'
 import { seated } from '../model/story.ts'
 import { hasChanges } from '../model/tracked.ts'
-import { isOn } from '../model/tree.ts'
 import { readComments } from './read-comments.ts'
 import { openedLibrary } from './library-part.ts'
 import { readOwnPart } from './own-part.ts'
@@ -139,15 +140,27 @@ function notesFor(pack: OfficePackage, doc: Doc, isStrict: boolean): readonly st
   if (names.has('w:altChunk')) notes.push('A part of this file is another file inside it, which is kept and not shown')
   if (names.has('w:object') || names.has('o:OLEObject'))
     notes.push('This file has embedded objects. They are kept and shown as a picture')
-  if (names.has('m:oMath') || names.has('m:oMathPara'))
+  if (
+    (names.has('m:oMath') || names.has('m:oMathPara')) &&
+    [...everyElement(body)].some(
+      (p) =>
+        p.name === 'w:p' &&
+        doc
+          .inline(p)
+          .pieces.some(
+            ({ node }) =>
+              node.name.startsWith('m:') && !structuredEquation(node, (run) => doc.formatting.run(run, p).hidden),
+          ),
+    )
+  )
     notes.push('This file has equations. They are kept, and shown as plain text')
   if ((names.has('wps:txbx') && hasUnsupportedBoxes(body)) || names.has('v:textbox'))
     notes.push('This file has text boxes. Plain Word text boxes with one run can be edited. Other text boxes are kept')
   if (names.has('dgm:relIds') && hasForeignHierarchy(doc))
     notes.push('This file has SmartArt. It is kept, and not drawn exactly')
-  const protection = settingsOf(doc, 'w:documentProtection')
-  if (protection !== undefined && isOn(protection.attributes['w:enforcement'] ?? '0'))
-    notes.push('This file asks Word to limit editing. The setting is kept, and it does not stop edits here')
+  if (restrictedForm(doc)?.mode === 'unsupported')
+    notes.push(
+      'This file has Word protection that cannot be managed here. The settings are preserved and editing is blocked',
+    )
   return notes
 }
-const settingsOf = (doc: Doc, name: string): Element | undefined => child(doc.tree(doc.related('settings') ?? ''), name)

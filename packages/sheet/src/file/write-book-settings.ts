@@ -11,7 +11,7 @@ import {
 } from '@office/ooxml'
 import type { SheetId } from '../model/ids.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
-import { writeCalculation } from './calculation-settings.ts'
+import { withRegion, writeCalculation } from './calculation-settings.ts'
 import type { ChangedPackage } from './changed-package.ts'
 import { writeNames } from './names.ts'
 import type { Opened } from './read-workbook.ts'
@@ -136,6 +136,10 @@ export function writeBookSettings({
       Object.keys(protection.attributes).length === 0 ? [] : [sliceOf(protection)],
       order,
     )
+  }
+  if (current.calculation.currencyRegion !== book.calculation.currencyRegion) {
+    const ext = withRegion(treesNamed(next, 'extLst')[0], current.calculation.currencyRegion)
+    next = replaced(next, ['extLst'], ext === undefined ? [] : [sliceOf(ext)], order)
   }
   if (current.calculation.date1904 !== book.calculation.date1904)
     next = replaced(

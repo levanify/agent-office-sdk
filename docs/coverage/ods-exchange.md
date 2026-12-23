@@ -113,3 +113,12 @@ engine, server and browser types and focused format and lint passed.
 These results cover the synthetic files and local service. Keep
 combined discovery registry, built package installation, native
 office interoperability, measured performance and release gates open.
+
+Follow-up 941b608bf verified the offline packed core client with its
+strictly compiled consumer. A viewer opened the active ODS copy.
+Older revisions required an editor or owner, and another organization
+received no file. A changed input to an external calculation blocked
+both formula and numbers-only ODS copies, with no download link.
+The focused case passed in 4.12 seconds, alongside strict server types
+and test lint and formatting. This covers the installed action client.
+Separate complete distribution and release checks remain outstanding.

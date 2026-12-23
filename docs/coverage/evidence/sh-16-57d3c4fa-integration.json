@@ -1,0 +1,14 @@
+{
+  "id": "SH-16",
+  "kind": "integration",
+  "build": "57d3c4fab521d9c65e49a4f1c3347c7f50bd2863",
+  "run": "Bun 1.5.0 isolated conditional comparison bc18b8314bef51e8",
+  "fixture": "Three orders with limits, an overlapping predicate pair and negative, zero and positive indicators. One appended row. Protected formats on unlocked cells.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared spreadsheets on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Compare rule priority, formula origins, bar endpoints, color scale and icon thresholds. Reorder, undo, redo, extend and change a table. Confirm viewer reads, stale and unauthorized refusals, retry and rollback.",
+  "expected": "93 matched",
+  "actual": "93 matched",
+  "path": "docs/coverage/evidence/sh-16-57d3c4fa-observations.json",
+  "digest": "c2edc73423e7aa6823f8311d9adf7af32659009c04fe51906c24e52201dca94b"
+}

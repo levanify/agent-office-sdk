@@ -1,3 +1,5 @@
+import { readXlsb } from './read-xlsb.ts'
+import { readXls } from './read-xls.ts'
 import { readOds } from './read-ods.ts'
 import { scenarioProblem } from './scenarios.ts'
 import type { PictureCutter } from '@office/draw'
@@ -13,14 +15,14 @@ import {
 } from '@office/core'
 import { BrokenXml, NotAnOfficeFile } from '@office/ooxml'
 import { pivotsOn } from '../model/pivot-status.ts'
-import type { Scalar } from '../model/cell.ts'
+import { pictureIn, type Scalar } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { readCsv, TooFarApart, writeCsv } from './csv.ts'
 import { fileKinds, ordinaryFile } from './part-kinds.data.ts'
 import { readWorkbook } from './read-workbook.ts'
 import { saveSnapshot } from './snapshot.ts'
-import { whatLeaves, type Copy, type NotCurrent } from './what-leaves.ts'
+import { picturesLeftOut, whatLeaves, type Copy, type NotCurrent } from './what-leaves.ts'
 import { writeWorkbook } from './write-workbook.ts'
 
 export interface Arrived {
@@ -55,7 +57,13 @@ export function arrive(bytes: Uint8Array, name: string, settings?: DelimitedInpu
         snapshot: saveSnapshot(readCsv(bytes, title, /\.tsv$/i.test(name) ? '\t' : undefined, settings)),
         notes: [],
       }
-    const { book, notes } = /\.ods$/i.test(name) ? readOds(bytes, title) : readWorkbook(bytes, { title, zone: 'UTC' })
+    const { book, notes } = /\.xlsb$/i.test(name)
+      ? readXlsb(bytes, title)
+      : /\.xls$/i.test(name)
+        ? readXls(bytes, title)
+        : /\.ods$/i.test(name)
+          ? readOds(bytes, title)
+          : readWorkbook(bytes, { title, zone: 'UTC' })
     return { snapshot: saveSnapshot(book), notes }
   } catch (problem) {
     if (problem instanceof NotAnOfficeFile) return refuse('invalid', problem.message)
@@ -124,8 +132,12 @@ export function leaveAsCsv(
   if (!['csv', 'tsv'].includes(format) || (settings !== undefined && !delimitedOutput.safeParse(settings).success))
     return refuse('invalid', 'Choose CSV or TSV with a supported encoding and number locale')
   const encoding = settings?.encoding ?? 'utf-8'
+  const pictures = [...(book.sheet(sheet)?.filledRows.values() ?? [])].some((cells) =>
+    [...cells.values()].some((cell) => pictureIn(cell) !== undefined),
+  )
   try {
     return {
+      ...(pictures ? { notes: [picturesLeftOut] } : {}),
       bytes: delimitedBytes(`\uFEFF${writeCsv(book, sheet, format === 'tsv' ? '\t' : ',', settings)}`, encoding),
       type: (format === 'tsv' ? 'text/tab-separated-values' : 'text/csv') + '; charset=' + encoding,
       ending: format,

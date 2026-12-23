@@ -54,6 +54,7 @@ export const sheetActions = {
   clear: ['clearCells'],
   clearFormats: ['clearCells'],
   clearAll: ['clearCells'],
+  cleanSpaces: ['clearCells'],
   fillDown: ['fillCells'],
   fillRight: ['fillCells'],
   selectAll: ['screen.selection'],
@@ -314,6 +315,9 @@ export const deckControls = {
   model: ['setModelView'],
   notes: ['setNotes'],
   mekko: ['addMekko'],
+  show: ['setShow'],
+  presenterInk: ['addInk'],
+  narration: ['setMedia'],
   charts: chartPanel,
 } as const satisfies Decisions<DeckEdit['edit']>
 export const docControls = {
@@ -322,4 +326,8 @@ export const docControls = {
   fields: ['updateWordFields'],
   fragments: ['buildingBlock'],
   slots: ['populate'],
+  equation: ['equation'],
+  endnotes: ['endnote'],
+  bookmark: ['bookmark'],
+  choice: ['control'],
 } as const satisfies Decisions<DocumentEdit['edit']>

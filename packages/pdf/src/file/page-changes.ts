@@ -1,3 +1,7 @@
+import { authorWidgets } from './widget-objects.ts'
+import type { FormField } from '../model/form-field.ts'
+import { fillEntries } from './fill-objects.ts'
+import { physicalBoxes } from './physical-boxes.ts'
 import type { ArrangementState, PageEntry } from '../model/page-arrangement.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { base64, fromBase64 } from '@office/draw'
@@ -91,6 +95,8 @@ export function reparent(file: ObjectFile, id: string, root: string) {
   return undefined
 }
 function plan(file: ObjectFile, pages: readonly Sheet[], step: PageChange, updates: Updates): Refusal | undefined {
+  const catalog = file.resolve(file.root)
+  if (isRefusal(catalog) || catalog.fields.has('/AcroForm')) return unsupported()
   if (
     step.prior.length !== pages.length ||
     pages.some(({ id, angle }, i) => step.prior[i]?.id !== id || step.prior[i].angle !== angle)
@@ -104,6 +110,15 @@ function plan(file: ObjectFile, pages: readonly Sheet[], step: PageChange, updat
   if (destination !== null && picked.has(destination)) return invalid()
   if ([...picked].some((ref) => !known.has(ref)) || (destination !== null && !known.has(destination)))
     return refuse('deleted', 'Choose current page references')
+  if ('media' in step) {
+    for (const page of pages)
+      if (picked.has(page.id)) {
+        const fields = physicalBoxes(file, page, step)
+        if (isRefusal(fields)) return fields
+        if (fields !== undefined) updates.set(page.id, fields)
+      }
+    return undefined
+  }
   if ('angle' in step) {
     for (const id of picked) {
       const leaf = file.resolve(id)
@@ -117,8 +132,6 @@ function plan(file: ObjectFile, pages: readonly Sheet[], step: PageChange, updat
   if ('before' in step) ids.splice(step.before === null ? ids.length : ids.indexOf(step.before), 0, ...step.ids)
   if (ids.length === 0) return invalid()
   if (ids.every((id, i) => id === all[i]) && ids.length === all.length) return undefined
-  const catalog = file.resolve(file.root)
-  if (isRefusal(catalog)) return catalog
   const root = reference(catalog.fields.get('/Pages'))
   if (root === undefined) return unsupported()
   const branch = file.resolve(root)
@@ -153,7 +166,7 @@ function altered(file: ObjectFile, pages: readonly Sheet[], bodies: readonly Obj
   const error = plan(file, pages, step, updates)
   if (error !== undefined) return error
   const entries = new Map<number, Uint8Array | null>()
-  if (!('angle' in step)) {
+  if (!('angle' in step) && !('media' in step)) {
     const before = reachable(file, new Map()),
       after = reachable(file, updates)
     if (isRefusal(before)) return before
@@ -176,21 +189,41 @@ function altered(file: ObjectFile, pages: readonly Sheet[], bodies: readonly Obj
       Uint8Array.from(body, (c) => c.charCodeAt(0)),
     )
   }
+  return patchOf(bodies, entries)
+}
+function patchOf(bodies: readonly ObjectBody[], entries: ReadonlyMap<number, Uint8Array | null> | Refusal) {
+  if (isRefusal(entries)) return entries
   const parts = []
   for (const [n, body] of entries) {
     const old = bodies[n - 1]
+    if (old === undefined && body !== null) {
+      parts.push({ number: n, from: null, to: encoded(body) })
+      continue
+    }
     if (!(old instanceof Uint8Array)) return unsupported()
     parts.push({ number: n, from: encoded(old), to: body === null ? null : encoded(body) })
   }
   return PagePatch.parse({ parts })
 }
 export function arrange(file: ObjectFile, pages: readonly Sheet[], bodies: readonly ObjectBody[], step: Transition) {
-  const patch = 'parts' in step ? step : altered(file, pages, bodies, step)
+  const patch =
+    'parts' in step
+      ? step
+      : 'fieldId' in step
+        ? patchOf(bodies, fillEntries(file, pages, step))
+        : 'widgets' in step
+          ? patchOf(bodies, authorWidgets(file, pages, step, pageFields))
+          : altered(file, pages, bodies, step)
   if (isRefusal(patch)) return patch
   const changed = [...bodies]
   for (const { number: n, from, to } of patch.parts) {
     const item = changed[n - 1]
-    if (item === undefined || (item instanceof Uint8Array ? encoded(item) : null) !== from) return stale()
+    if (
+      (item === undefined &&
+        ((!('fieldId' in step) && !('widgets' in step)) || n !== changed.length + 1 || to === null)) ||
+      (item instanceof Uint8Array ? encoded(item) : null) !== from
+    )
+      return stale()
     changed[n - 1] = to === null ? { generation: 1 } : fromBase64(to)
   }
   const bytes = patch.parts.length === 0 ? file.bytes : writeObjects(file, changed)
@@ -202,7 +235,10 @@ export function arrange(file: ObjectFile, pages: readonly Sheet[], bodies: reado
 }
 
 interface OpenPages {
-  readonly reader: { readonly pageIndex: () => readonly PageEntry[] | Refusal }
+  readonly reader: {
+    readonly fields: () => readonly FormField[]
+    readonly pageIndex: () => readonly PageEntry[] | Refusal
+  }
   readonly rearrange: (step: Transition) => ReturnType<typeof arrange>
 }
 export function arrangementOf<T extends OpenPages>(
@@ -223,6 +259,7 @@ export function arrangementOf<T extends OpenPages>(
     return cached
   }
   return {
+    fields: () => source().reader.fields(),
     pages: () => source().reader.pageIndex(),
     check: (step) => {
       const value = prepare(step)

@@ -1,48 +1,21 @@
-import type { DelimitedOutput, SlideOutput } from '@office/core'
+import { AskName } from '../controls/ask-name.tsx'
+import { downloadItems, sheetOf, type Wanted } from './download-items.ts'
+import { warningTitle, staleValue } from './download-warnings.ts'
 import { useState, type ReactNode } from 'react'
-import { fileFormats, stateWords, type FileKind } from '@office/core'
-import { Menu, Press, Question, type MenuItem } from '@office/draw/editor'
-import type { DownloadFormat, DownloadReady } from '../connection/papers.ts'
+import type { FileKind } from '@office/core'
+import { Menu, Press, Question } from '@office/draw/editor'
+import type { DownloadReady } from '../connection/papers.ts'
 import { WorksheetText } from '../controls/worksheet-text.tsx'
 import { Wrong } from '../controls/loads.tsx'
 import { startDownload } from '../hooks/page.ts'
 import { useConnection } from '../hooks/use-office.ts'
 import { useWork } from '../hooks/use-work.ts'
 
-interface Wanted {
-  readonly delimited?: DelimitedOutput
-  readonly slides?: SlideOutput
-  readonly encoding?: 'jpeg' | 'png'
-  readonly width?: number
-  readonly format: DownloadFormat
-  readonly numbersOnly?: boolean
-  readonly toRefresh?: boolean
-  readonly place?: string
-}
 interface Asked {
   readonly wanted: Wanted
   readonly ready: DownloadReady
   readonly skipped: readonly string[]
   readonly start: number
-}
-const titleOf = ({ notCurrent, notCheckable, notExact }: DownloadReady): string =>
-  notCurrent.length > 0
-    ? 'Some numbers in it are not current'
-    : notCheckable > 0
-      ? 'Some numbers in it could not be checked'
-      : notExact.length > 0
-        ? 'Some of it looks different in this file'
-        : 'Before you download'
-const inWords = ({ state, lastKnown, now, formulaRemoved }: DownloadReady['notCurrent'][number]): string =>
-  [
-    `${stateWords[state] ?? state}${lastKnown === undefined || lastKnown === null ? '' : `, shown as ${String(lastKnown)}`}`,
-    ...(now === undefined ? [] : [`now ${now}`]),
-    ...(formulaRemoved === true ? ['its formula is left out'] : []),
-  ].join(', ')
-
-const sheetOf = (place: string): string => {
-  const at = place.lastIndexOf('!')
-  return at < 0 ? place : place.slice(0, at)
 }
 export function Downloads({
   id,
@@ -61,6 +34,7 @@ export function Downloads({
     work = useWork(),
     [asked, setAsked] = useState<Asked | undefined>(undefined),
     [textSettings, setTextSettings] = useState(false),
+    [choosingPages, setChoosingPages] = useState(false),
     [toRefresh, setToRefresh] = useState(false),
     doubt = asked?.ready
   const save = (ready: DownloadReady): void => {
@@ -69,21 +43,22 @@ export function Downloads({
     if (ready.list !== undefined) startDownload(ready.list)
     if (ready.copy === 'clean') say('This is a clean copy: without notes, comments and other parts that you cannot see')
   }
-  const get = (wanted: Wanted, isAgreed = false): void => {
-    work.run(async () => {
-      await finished(id)
-      const { format, ...more } = wanted,
-        ready = await papers.download(id, format, more)
-      follow(ready, () => {
-        if (ready.url === undefined) get(wanted, true)
-        else if (
-          !isAgreed &&
-          ready.notCurrent.length + ready.notCheckable + ready.notExact.length + ready.notes.length > 0
-        )
-          setAsked({ wanted, ready, skipped: [], start: 0 })
-        else save(ready)
-      })
+  const take = async (wanted: Wanted, isAgreed = false): Promise<void> => {
+    await finished(id)
+    const { format, ...more } = wanted,
+      ready = await papers.download(id, format, more)
+    follow(ready, () => {
+      if (ready.url === undefined) get(wanted, true)
+      else if (
+        !isAgreed &&
+        ready.notCurrent.length + ready.notCheckable + ready.notExact.length + ready.notes.length > 0
+      )
+        setAsked({ wanted, ready, skipped: [], start: 0 })
+      else save(ready)
     })
+  }
+  const get = (wanted: Wanted, isAgreed = false): void => {
+    work.run(() => take(wanted, isAgreed))
   }
   const leave = (): void => {
       setAsked(undefined)
@@ -110,113 +85,16 @@ export function Downloads({
       setAsked({ wanted, ready: page, skipped: [], start: start + ready.notCurrent.length })
     })
   }
-  const items: readonly MenuItem[] = [
-    {
-      says: fileFormats[kind].office,
-      icon: fileFormats[kind].icon,
-      onPress: () => {
-        get({ format: 'office' })
-      },
-    },
-    ...(kind === 'spreadsheet'
-      ? [
-          {
-            says: 'Excel file with numbers instead of formulas',
-            onPress: () => {
-              get({ format: 'office', numbersOnly: true })
-            },
-          },
-        ]
-      : []),
-    {
-      says: 'PDF',
-      icon: 'file',
-      onPress: () => {
-        get({ format: 'pdf' })
-      },
-    },
-    ...(kind === 'deck'
-      ? [
-          {
-            says: 'Visible slides only',
-            onPress: () => {
-              get({ format: 'pdf', slides: {} })
-            },
-          },
-          {
-            says: 'Handouts from master',
-            onPress: () => {
-              get({ format: 'pdf', slides: { layout: 'handouts' } })
-            },
-          },
-          ...(['handouts2', 'handouts4', 'handouts6'] as const).map((layout) => ({
-            says: 'Handouts · ' + layout.slice(-1) + ' per page',
-            onPress: () => {
-              get({ format: 'pdf', slides: { layout } })
-            },
-          })),
-          ...(full
-            ? [
-                {
-                  says: 'Speaker notes',
-                  onPress: () => {
-                    get({ format: 'pdf', slides: { layout: 'notes' } })
-                  },
-                },
-              ]
-            : []),
-          ...(['png', 'jpeg'] as const).map((encoding) => ({
-            says: 'Visible slides as ' + encoding.toUpperCase() + ' · ZIP',
-            onPress: () => {
-              get({ format: 'png', slides: {}, encoding, width: 1920 })
-            },
-          })),
-        ]
-      : []),
-    ...(kind === 'deck' && place !== undefined
-      ? (['png', 'jpeg'] as const).flatMap((format) =>
-          [960, 1920].map((width) => ({
-            says: 'This slide as ' + format.toUpperCase() + ' · ' + width + ' px',
-            onPress: () => {
-              get({ format: 'png', encoding: format, width, place })
-            },
-          })),
-        )
-      : []),
-    ...(fileFormats[kind].csv
-      ? (['csv', 'tsv'] as const).map((format) => ({
-          says: 'This sheet as ' + format.toUpperCase(),
-          onPress: () => {
-            get({ format, ...(place === undefined ? {} : { place: sheetOf(place) }) })
-          },
-        }))
-      : []),
-    ...(kind === 'spreadsheet'
-      ? [
-          {
-            says: 'Text file settings',
-            onPress: () => setTextSettings(true),
-          },
-          {
-            says: 'OpenDocument spreadsheet (ODS)',
-            onPress: () => {
-              get({ format: 'ods' })
-            },
-          },
-        ]
-      : []),
-    ...(full && uploaded
-      ? [
-          {
-            says: 'The file as it was uploaded',
-            lineAbove: true,
-            onPress: () => {
-              get({ format: 'original' })
-            },
-          },
-        ]
-      : []),
-  ]
+  const items = downloadItems({
+    kind,
+    full,
+    uploaded,
+    place,
+    get,
+    say,
+    textSettings: () => setTextSettings(true),
+    choosePages: () => setChoosingPages(true),
+  })
   return (
     <>
       <Menu says="Download" icon="download" items={items} off={work.busy} />
@@ -228,6 +106,18 @@ export function Downloads({
             get({ format, delimited, ...(place === undefined ? {} : { place: sheetOf(place) }) })
           }
         />
+      ) : null}
+      {choosingPages ? (
+        <AskName
+          title="Download pages"
+          label="Pages"
+          initialName=""
+          go="Download PDF"
+          onName={(pages) => take({ format: 'pdf', place: `pages ${pages}` })}
+          onLeave={() => setChoosingPages(false)}
+        >
+          <p className="ao-hint">Page numbers and ranges in the order you want them, such as 2-4, 6</p>
+        </AskName>
       ) : null}
       {work.failure === undefined ? null : (
         <Question
@@ -265,7 +155,7 @@ export function Downloads({
         </Question>
       ) : asked === undefined || doubt === undefined ? null : (
         <Question
-          title={titleOf(doubt)}
+          title={warningTitle(doubt)}
           onLeave={leave}
           buttons={
             <>
@@ -323,7 +213,7 @@ export function Downloads({
                         }}
                       />
                     ) : null}
-                    <b>{n.place}</b> {inWords(n)}
+                    <b>{n.place}</b> {staleValue(n)}
                   </li>
                 ))}
               </ul>

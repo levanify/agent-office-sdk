@@ -1,0 +1,11 @@
+{
+  "id": "DO-26",
+  "kind": "red",
+  "build": "0afe30d35895e34a67a1c230d4f0d0df89daf8f2",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Lead word and two discretionary positions in Arial",
+  "expected": "-   \"alpha-\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    \"left\",\n-   \"alpha-\",\n-   \"alpha-\",\n+   \"alpha\",\n+   \"alpha\",\n    \"beta\",\n  ]\n\n- Expected  - 2\n+ Received  + 2\n",
+  "file": "packages/draw/src/text/discretionary-reflow.test.ts",
+  "title": "D01 retries discretionary breaks after a preceding word or a selected hyphen [cap:DO-26]"
+}

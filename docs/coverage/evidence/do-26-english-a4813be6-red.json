@@ -1,0 +1,11 @@
+{
+  "id": "DO-26",
+  "kind": "red",
+  "build": "a4813be6acbe0b712cf4d47cd9b7e07ebdbe2635",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "American English dictionary breaks compared with a measured hard hyphen",
+  "expected": "-   \"hyphen-\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"hyphen-\",\n+   \"hyphen\",\n    \"ation\",\n  ]\n\n- Expected  - 1\n+ Received  + 1\n",
+  "file": "packages/draw/src/text/automatic-breaks.test.ts",
+  "title": "D01 lays out English dictionary breaks without changing text, language or glyph positions [cap:DO-26]"
+}

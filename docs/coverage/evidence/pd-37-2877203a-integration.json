@@ -1,0 +1,14 @@
+{
+  "id": "PD-37",
+  "kind": "integration",
+  "build": "2877203abaff78e6377f7ab70a2b15deab54705d",
+  "run": "Bun 1.5.0 isolated form-field 2877203abaff",
+  "fixture": "Two cropped image pages with a repeated text field and a checkbox before it",
+  "path": "docs/coverage/evidence/pd-37-2877203a-observations.json",
+  "digest": "0059e8d85efa7d969c1e2215360d0f9a43f6f01e8c5bc9b147d08d98f14a42b1",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in PDF provider",
+  "scope": "Compare command discovery, permissions, tenant isolation, widget order, field creation, collision and mixed rollback, repeated answers, fill and revision comparison, stale writes, retry, undo, redo and SDK reopen.",
+  "expected": "60 matched",
+  "actual": "60 matched"
+}

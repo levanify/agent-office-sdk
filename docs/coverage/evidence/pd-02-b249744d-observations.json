@@ -1,0 +1,447 @@
+{
+  "id": "PD-02",
+  "kind": "integration",
+  "build": "b249744d9570bb7d2323c838e41fc9e5686e4365",
+  "run": "Bun 1.5.0 isolated PDF comparisons 2733a045abb7d9a3",
+  "fixture": "Two-page PDF with a rotated crop, a blue vector rectangle and an embedded RGB scan",
+  "rows": [
+    {
+      "operation": "execute discovered preview",
+      "surface": "sdk",
+      "expected": [
+        35,
+        90
+      ],
+      "actual": [
+        35,
+        90
+      ],
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 discovers bounded PDF previews with the installed action client [cap:PD-02]"
+    },
+    {
+      "operation": "concurrent sizes and order",
+      "surface": "sdk",
+      "expected": [
+        [
+          81,
+          41
+        ],
+        [
+          35,
+          90
+        ],
+        true,
+        true
+      ],
+      "actual": [
+        [
+          81,
+          41
+        ],
+        [
+          35,
+          90
+        ],
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 discovers bounded PDF previews with the installed action client [cap:PD-02]"
+    },
+    {
+      "operation": "inspect rotated thumbnail",
+      "surface": "sdk",
+      "expected": [
+        1,
+        35,
+        90,
+        [
+          0,
+          0.5,
+          0.5,
+          0,
+          -10,
+          -5
+        ]
+      ],
+      "actual": [
+        1,
+        35,
+        90,
+        [
+          0,
+          0.5,
+          0.5,
+          0,
+          -10,
+          -5
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 discovers bounded PDF previews with the installed action client [cap:PD-02]"
+    },
+    {
+      "operation": "invalid pdf.thumbnails {\"page\":2,\"size\":0}",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 discovers bounded PDF previews with the installed action client [cap:PD-02]"
+    },
+    {
+      "operation": "invalid pdf.thumbnails {\"page\":2,\"size\":513}",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 discovers bounded PDF previews with the installed action client [cap:PD-02]"
+    },
+    {
+      "operation": "invalid pdf.thumbnails {\"page\":2,\"size\":1.5}",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 discovers bounded PDF previews with the installed action client [cap:PD-02]"
+    },
+    {
+      "operation": "invalid pdf.thumbnails {\"page\":3,\"size\":90}",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 discovers bounded PDF previews with the installed action client [cap:PD-02]"
+    },
+    {
+      "operation": "invalid pdf.thumbnails {\"page\":1,\"size\":80,\"other\":true}",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 discovers bounded PDF previews with the installed action client [cap:PD-02]"
+    },
+    {
+      "operation": "cross tenant",
+      "surface": "sdk",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 discovers bounded PDF previews with the installed action client [cap:PD-02]"
+    },
+    {
+      "operation": "preview after restart",
+      "surface": "sdk",
+      "expected": [
+        0,
+        true
+      ],
+      "actual": [
+        0,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 discovers bounded PDF previews with the installed action client [cap:PD-02]"
+    },
+    {
+      "operation": "viewer downloaded same preview",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 discovers bounded PDF previews with the installed action client [cap:PD-02]"
+    },
+    {
+      "operation": "execute discovered preview",
+      "surface": "http",
+      "expected": [
+        35,
+        90
+      ],
+      "actual": [
+        35,
+        90
+      ],
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 compares authorized PDF preview order, sizing, retry and download on HTTP and MCP [cap:PD-02]"
+    },
+    {
+      "operation": "concurrent sizes and order",
+      "surface": "http",
+      "expected": [
+        [
+          81,
+          41
+        ],
+        [
+          35,
+          90
+        ],
+        true,
+        true
+      ],
+      "actual": [
+        [
+          81,
+          41
+        ],
+        [
+          35,
+          90
+        ],
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 compares authorized PDF preview order, sizing, retry and download on HTTP and MCP [cap:PD-02]"
+    },
+    {
+      "operation": "inspect rotated thumbnail",
+      "surface": "http",
+      "expected": [
+        1,
+        35,
+        90,
+        [
+          0,
+          0.5,
+          0.5,
+          0,
+          -10,
+          -5
+        ]
+      ],
+      "actual": [
+        1,
+        35,
+        90,
+        [
+          0,
+          0.5,
+          0.5,
+          0,
+          -10,
+          -5
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 compares authorized PDF preview order, sizing, retry and download on HTTP and MCP [cap:PD-02]"
+    },
+    {
+      "operation": "invalid pdf.thumbnails {\"page\":2,\"size\":0}",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 compares authorized PDF preview order, sizing, retry and download on HTTP and MCP [cap:PD-02]"
+    },
+    {
+      "operation": "invalid pdf.thumbnails {\"page\":2,\"size\":513}",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 compares authorized PDF preview order, sizing, retry and download on HTTP and MCP [cap:PD-02]"
+    },
+    {
+      "operation": "invalid pdf.thumbnails {\"page\":2,\"size\":1.5}",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 compares authorized PDF preview order, sizing, retry and download on HTTP and MCP [cap:PD-02]"
+    },
+    {
+      "operation": "invalid pdf.thumbnails {\"page\":3,\"size\":90}",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 compares authorized PDF preview order, sizing, retry and download on HTTP and MCP [cap:PD-02]"
+    },
+    {
+      "operation": "invalid pdf.thumbnails {\"page\":1,\"size\":80,\"other\":true}",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 compares authorized PDF preview order, sizing, retry and download on HTTP and MCP [cap:PD-02]"
+    },
+    {
+      "operation": "cross tenant",
+      "surface": "http",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 compares authorized PDF preview order, sizing, retry and download on HTTP and MCP [cap:PD-02]"
+    },
+    {
+      "operation": "preview after restart",
+      "surface": "http",
+      "expected": [
+        0,
+        true
+      ],
+      "actual": [
+        0,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 compares authorized PDF preview order, sizing, retry and download on HTTP and MCP [cap:PD-02]"
+    },
+    {
+      "operation": "viewer downloaded same preview",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 compares authorized PDF preview order, sizing, retry and download on HTTP and MCP [cap:PD-02]"
+    },
+    {
+      "operation": "execute discovered preview",
+      "surface": "mcp",
+      "expected": [
+        35,
+        90
+      ],
+      "actual": [
+        35,
+        90
+      ],
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 compares authorized PDF preview order, sizing, retry and download on HTTP and MCP [cap:PD-02]"
+    },
+    {
+      "operation": "concurrent sizes and order",
+      "surface": "mcp",
+      "expected": [
+        [
+          81,
+          41
+        ],
+        [
+          35,
+          90
+        ],
+        true,
+        true
+      ],
+      "actual": [
+        [
+          81,
+          41
+        ],
+        [
+          35,
+          90
+        ],
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 compares authorized PDF preview order, sizing, retry and download on HTTP and MCP [cap:PD-02]"
+    },
+    {
+      "operation": "inspect rotated thumbnail",
+      "surface": "mcp",
+      "expected": [
+        1,
+        35,
+        90,
+        [
+          0,
+          0.5,
+          0.5,
+          0,
+          -10,
+          -5
+        ]
+      ],
+      "actual": [
+        1,
+        35,
+        90,
+        [
+          0,
+          0.5,
+          0.5,
+          0,
+          -10,
+          -5
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 compares authorized PDF preview order, sizing, retry and download on HTTP and MCP [cap:PD-02]"
+    },
+    {
+      "operation": "invalid pdf.thumbnails {\"page\":2,\"size\":0}",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 compares authorized PDF preview order, sizing, retry and download on HTTP and MCP [cap:PD-02]"
+    },
+    {
+      "operation": "invalid pdf.thumbnails {\"page\":2,\"size\":513}",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 compares authorized PDF preview order, sizing, retry and download on HTTP and MCP [cap:PD-02]"
+    },
+    {
+      "operation": "invalid pdf.thumbnails {\"page\":2,\"size\":1.5}",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 compares authorized PDF preview order, sizing, retry and download on HTTP and MCP [cap:PD-02]"
+    },
+    {
+      "operation": "invalid pdf.thumbnails {\"page\":3,\"size\":90}",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 compares authorized PDF preview order, sizing, retry and download on HTTP and MCP [cap:PD-02]"
+    },
+    {
+      "operation": "invalid pdf.thumbnails {\"page\":1,\"size\":80,\"other\":true}",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 compares authorized PDF preview order, sizing, retry and download on HTTP and MCP [cap:PD-02]"
+    },
+    {
+      "operation": "cross tenant",
+      "surface": "mcp",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 compares authorized PDF preview order, sizing, retry and download on HTTP and MCP [cap:PD-02]"
+    },
+    {
+      "operation": "preview after restart",
+      "surface": "mcp",
+      "expected": [
+        0,
+        true
+      ],
+      "actual": [
+        0,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 compares authorized PDF preview order, sizing, retry and download on HTTP and MCP [cap:PD-02]"
+    },
+    {
+      "operation": "viewer downloaded same preview",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-previews.test.ts",
+      "title": "L09 compares authorized PDF preview order, sizing, retry and download on HTTP and MCP [cap:PD-02]"
+    }
+  ]
+}
