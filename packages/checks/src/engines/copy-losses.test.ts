@@ -113,7 +113,7 @@ function copies(file: Uint8Array, cut?: Cutter) {
 it('F01 shows the kept part of a cropped picture in ODT, RTF and HTML, and leaves it empty where nothing can cut [cap:DO-70] [cap:DO-71]', () => {
   const crop = '<a:srcRect l="50000"/>',
     file = wordFile(paragraph(text('Before') + drawing(pictures, picture('rIdDot', { crop })))),
-    empty = /cropped picture could not be cut/i
+    empty = /cropped or unreadable picture could not be shown/i
   for (const { format, pictures: held, said } of copies(file, () => red)) {
     expect([format, held]).toEqual([format, [red]])
     expect([format, said]).not.toEqual([format, expect.stringMatching(/crop/i)])

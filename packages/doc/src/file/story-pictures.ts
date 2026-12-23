@@ -5,7 +5,7 @@ import { emuPerPoint, lengthOf, wholeOf } from '../model/tree.ts'
 import { boxesIn } from '../word97/writing/pictures-in-runs.ts'
 import type { StoryPicture } from './story-parts.ts'
 
-export const uncutPicture = 'A cropped picture could not be cut here, so its place is empty.'
+export const uncutPicture = 'A cropped or unreadable picture could not be shown here, so its place is empty.'
 const pictureTypes: ReadonlySet<string> = new Set(['image/png', 'image/jpeg', 'image/gif']),
   oldShapes: ReadonlySet<string> = new Set([
     'v:shape',
