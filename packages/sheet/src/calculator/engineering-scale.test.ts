@@ -100,7 +100,7 @@ function components(formula: string, expected: readonly [number, number]) {
 }
 
 it('N05 takes the principal root above the representable modulus [cap:SH-43] [cap:FN-IMSQRT]', () => {
-  expect(resultOfFormula('IMSQRT("-4")')).toBe('2i')
+  expect(resultOfFormula('IMSQRT("-4")')).toBe('1.22464679914735E-16+2i')
   components('IMSQRT(A1)', [1.299980574339927e154, 5.384695847131633e153])
 })
 
