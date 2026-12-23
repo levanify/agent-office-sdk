@@ -80,28 +80,32 @@ it('F01 says which parts of a Word 97 document it left out [cap:DO-68]', () => {
     tracked,
   ])
 })
-it('F01 P05 refuses locked, earlier, cut, looping and boasting Word files with a reason [cap:DO-68]', () => {
+it('F01 P05 refuses locked, earlier, cut, looping, boasting and misnamed Word files with a reason [cap:DO-68]', () => {
   const whole = oldReport(),
     cut = whole.subarray(0, 4096),
     looping = Buffer.from(whole),
-    boasting = Buffer.from(whole)
+    boasting = Buffer.from(whole),
+    misnamed = Buffer.from(whole)
   looping.writeUInt32LE(looping.readUInt32LE(48), 512 + 4 * looping.readUInt32LE(48))
   boasting.writeUInt32LE(0x40000000, whole.indexOf(Buffer.from([0xec, 0xa5])) + 76)
+  misnamed.writeUInt16LE(0xfffe, 512 * (whole.readUInt32LE(48) + 1) + 128 + 64)
   const refused = [
     oldReport({ flags: 0x0100 }),
     oldReport({ version: 0x65 }),
     cut,
     looping,
     boasting,
+    misnamed,
     whole.subarray(0, 100),
   ].map((bytes) => opened(bytes).notes[0])
   expect(refused).toEqual([
     'This file is locked with a password. Save it without one first',
     'This file is from Word 95 or earlier. Open it in Word or LibreOffice and save it as DOCX',
-    'This file is damaged. Its inner storage cannot be read',
-    'This file is damaged. Its inner storage cannot be read',
+    'This file is damaged. A part has the wrong size',
+    'This file is damaged. A part of it is missing or used twice',
     'This Word 97–2003 file is damaged. A part of it lies outside the file',
-    'This file is damaged. Its inner storage cannot be read',
+    'This file is damaged. Its list of parts is broken',
+    'This file is damaged. It does not begin as an Office container',
   ])
 })
 it('F01 P05 answers for every changed byte pattern in the control tables of a Word 97 file [cap:DO-68]', () => {
