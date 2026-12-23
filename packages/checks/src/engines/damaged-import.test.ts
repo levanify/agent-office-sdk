@@ -46,7 +46,8 @@ const cases = [
     bad: '<p:sldId id="first"',
   },
 ] as const
-const refusal = { refused: 'invalid', message: expect.stringMatching(/could not read this file/) }
+const saysWhy: unknown = expect.stringMatching(/could not read this file/)
+const refusal = { refused: 'invalid', message: saysWhy }
 function answerTo({ made, open, path, good, bad }: (typeof cases)[number]): unknown {
   const pack = OfficePackage.open(made()),
     text = pack.text(path) ?? ''

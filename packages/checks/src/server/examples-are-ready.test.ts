@@ -1,6 +1,7 @@
 import { isRefusal, type RawEdit } from '@office/core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
+import { fileToEmbed } from '../decks/files-to-embed.ts'
 import { syntheticWave } from '../decks/try-deck.ts'
 import { sent } from './changed-in-office.ts'
 import { filesForExamples, type Prepared } from './files-for-examples.ts'
@@ -19,7 +20,13 @@ const atOnce = 8,
     (c) => c.charCodeAt(0),
   )
 describe('the example that an agent is given for each edit', () => {
-  let office: AgentsOffice, key: Caller, agent: WorkingAgent, source: string, logo: string, voice: string
+  let office: AgentsOffice,
+    key: Caller,
+    agent: WorkingAgent,
+    source: string,
+    logo: string,
+    voice: string,
+    workbook: string
   beforeAll(async () => {
     office = await agentsOffice()
     key = await agentOf(office.acme.boss)
@@ -30,6 +37,7 @@ describe('the example that an agent is given for each edit', () => {
     ])
     logo = await sent(office.acme.boss, 'logo.png', png)
     voice = await sent(office.acme.boss, 'voice.wav', syntheticWave())
+    workbook = await sent(office.acme.boss, 'budget.xlsx', fileToEmbed('xlsx', 'Budget'))
   }, 100_000)
   afterAll(async () => {
     await office.close()
@@ -44,7 +52,7 @@ describe('the example that an agent is given for each edit', () => {
       ),
     )
   async function refusedIn({ type, edits, before, remark }: Prepared): Promise<readonly string[]> {
-    const ids = { a_1: source, u_logo: logo, u_audio: voice },
+    const ids = { a_1: source, u_logo: logo, u_audio: voice, u_workbook: workbook },
       id = await agent.makes(type, type, withIds(edits, ids)),
       refused: string[] = []
     const uploaded = async (
@@ -112,7 +120,8 @@ describe('the example that an agent is given for each edit', () => {
       wanted = ['addInk', 'setMedia', 'setDiagram', 'setSection', 'setObject'],
       told = await agent.does('fetch', { id, what: 'edits', place: wanted.join(' ') })
     const examples = listIn(told, 'edits', Listed).map(({ name, example }) => [name, example.edit])
-    expect(examples.toSorted()).toEqual(wanted.map((name) => [name, name]).toSorted())
+    expect(examples).toHaveLength(wanted.length)
+    expect(Object.fromEntries(examples)).toEqual(Object.fromEntries(wanted.map((name) => [name, name])))
     expect(await agent.tries('fetch', { id, what: 'edits', place: 'setNothing' })).toHaveProperty('refused')
   })
   it('T20 can be sent as it is to a workspace', async () => {
