@@ -1,0 +1,11 @@
+{
+  "id": "SL-54",
+  "kind": "red",
+  "build": "a7c3b9e509b78223100a5c23189459a9f1d31fa0",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl54-red.xml ./packages/checks/src/decks/usage-rights.test.ts ./packages/checks/src/engines/damaged-locked-import.test.ts",
+  "fixture": "F04 P03 counts a withdrawn right at the next save and refuses an unknown recipient [cap:SL-54]",
+  "expected": "expect(received).toBe(expected)\n\nExpected: true\nReceived: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false",
+  "file": "packages/checks/src/decks/usage-rights.test.ts",
+  "title": "F04 P03 counts a withdrawn right at the next save and refuses an unknown recipient [cap:SL-54]"
+}

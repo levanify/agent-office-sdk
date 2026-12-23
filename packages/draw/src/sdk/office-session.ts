@@ -14,7 +14,9 @@ import type { FontBook } from '../fonts/font-book.ts'
 import type { Pages } from '../model/drawing.ts'
 import type { SourceKind } from '../model/trace-step.ts'
 import { foreignFile } from './foreign-file.ts'
-import { lockedCopy, unlocked, type FileProtection } from './protected-office.ts'
+import { protectedCopy, type OpenedFile } from './protected-copy.ts'
+import { staysProtected, unlocked, type FileProtection } from './protected-office.ts'
+import { everyRight, rightsOn, type UsagePolicy, type UsageRights } from './usage-rights.ts'
 
 export interface SessionRead {
   readonly historyDisplay?: '2026-12-19' | undefined
@@ -28,7 +30,7 @@ type Copy = 'full' | 'clean' | 'numbers'
 interface Written {
   readonly bytes: Uint8Array
 }
-interface Provider<R, W extends R, Part, Difference, Left extends Written> {
+interface Provider<R, W extends R, Part, Difference, Left extends Written, Format extends string, Converted> {
   readonly engine: ArtifactType<string, R, W>
   readonly readOffice: (
     bytes: Uint8Array,
@@ -38,6 +40,7 @@ interface Provider<R, W extends R, Part, Difference, Left extends Written> {
     reader: R,
     choice: { readonly format: 'office'; readonly copy: Copy; readonly place: undefined; readonly cut?: PictureCutter },
   ) => Left | Refusal
+  readonly convert?: (reader: R, format: Format) => Converted | Refusal
   readonly read: (
     reader: R,
     ask: Pick<SessionRead, 'historyDisplay'> & {
@@ -53,8 +56,18 @@ interface Provider<R, W extends R, Part, Difference, Left extends Written> {
   readonly pages: (reader: R, place: string | undefined, fonts: FontBook) => Pages | Refusal
 }
 const closed = (): Refusal => refuse('deleted', 'This session is closed')
+const cannotEdit = (): Refusal => refuse('not_allowed', 'You may read this file but not change it')
 
-export class OfficeSession<R, W extends R, Edit extends RawEdit, Part, Difference, Left extends Written> {
+export class OfficeSession<
+  R,
+  W extends R,
+  Edit extends RawEdit,
+  Part,
+  Difference,
+  Left extends Written,
+  Format extends string = never,
+  Converted = never,
+> {
   readonly #session: LocalSession<R, W, Edit>
   get notes(): readonly string[] {
     return this.#session.notes
@@ -72,27 +85,33 @@ export class OfficeSession<R, W extends R, Edit extends RawEdit, Part, Differenc
     this.#session.dispose()
   }
   save(): Uint8Array | Refusal {
-    return this.#session.save()
+    return this.rights.export
+      ? this.#session.save()
+      : refuse('not_allowed', 'You may not take the content of this file out of its protection')
   }
-  readonly edit = (edits: readonly Edit[]): SessionEvent | Refusal => this.#session.edit(edits)
+  readonly edit = (edits: readonly Edit[]): SessionEvent | Refusal =>
+    this.rights.edit ? this.#session.edit(edits) : cannotEdit()
   readonly editAt = (baseRevision: number, edits: readonly Edit[]): SessionEvent | Refusal =>
-    this.#session.editAt(baseRevision, edits)
+    this.rights.edit ? this.#session.editAt(baseRevision, edits) : cannotEdit()
   undo(): SessionEvent | Refusal {
-    return this.#session.undo()
+    return this.rights.edit ? this.#session.undo() : cannotEdit()
   }
   redo(): SessionEvent | Refusal {
-    return this.#session.redo()
+    return this.rights.edit ? this.#session.redo() : cannotEdit()
   }
-  readonly #provider: Provider<R, W, Part, Difference, Left>
-  readonly #protection: FileProtection | undefined
+  readonly #provider: Provider<R, W, Part, Difference, Left, Format, Converted>
+  readonly #opened: OpenedFile | undefined
+  get rights(): UsageRights {
+    return this.#opened?.rights ?? everyRight
+  }
   constructor(
-    provider: Provider<R, W, Part, Difference, Left>,
+    provider: Provider<R, W, Part, Difference, Left, Format, Converted>,
     snapshot: Uint8Array,
     host: SessionHost,
     notes?: readonly string[],
-    protection?: FileProtection,
+    opened?: OpenedFile,
   ) {
-    this.#protection = protection
+    this.#opened = opened
     this.#session = new LocalSession(provider.engine, snapshot, host, notes)
     this.#provider = provider
   }
@@ -113,19 +132,18 @@ export class OfficeSession<R, W extends R, Edit extends RawEdit, Part, Differenc
     return this.#session.reader === undefined ? closed() : this.#provider.pages(this.#session.reader, place, fonts)
   }
   exportOffice(copy: Copy = 'full'): Left | Refusal {
-    return this.#protection === undefined
-      ? this.#write(copy)
-      : refuse('not_allowed', 'This file was opened with protection. Write it with exportProtected')
+    return this.#opened === undefined ? this.#write(copy) : staysProtected()
   }
   async exportProtected(
-    protection = this.#protection,
+    protection = this.#opened?.protection,
     copy: Copy = 'full',
+    policy?: UsagePolicy,
   ): Promise<(Left & { readonly revision: number }) | Refusal> {
     const { revision } = this,
       written = this.#write(copy)
     if (isRefusal(written)) return written
-    if (protection === undefined) return refuse('invalid', 'Supply an encryption provider and a key handle')
-    const bytes = await lockedCopy(written.bytes, protection)
+    if (protection === undefined) return refuse('invalid', 'Supply an encryption provider, a file name and a key')
+    const bytes = await protectedCopy(written.bytes, protection, this.#opened, policy)
     return isRefusal(bytes) ? bytes : { ...written, bytes, revision }
   }
   #write(copy: Copy): Left | Refusal {
@@ -138,36 +156,60 @@ export class OfficeSession<R, W extends R, Edit extends RawEdit, Part, Differenc
       ...(cut === undefined ? {} : { cut }),
     })
   }
+  readonly exportAs = (format: Format): Converted | Refusal => {
+    if (this.#session.reader === undefined) return closed()
+    if (this.#opened !== undefined) return staysProtected()
+    return (
+      this.#provider.convert?.(this.#session.reader, format) ??
+      refuse('unsupported', 'This file has no other copy formats')
+    )
+  }
 }
 
-export class OfficeFactory<R, W extends R, Edit extends RawEdit, Part, Difference, Left extends Written> {
-  readonly #provider: Provider<R, W, Part, Difference, Left>
-  constructor(provider: Provider<R, W, Part, Difference, Left>) {
+export class OfficeFactory<
+  R,
+  W extends R,
+  Edit extends RawEdit,
+  Part,
+  Difference,
+  Left extends Written,
+  Format extends string = never,
+  Converted = never,
+> {
+  readonly #provider: Provider<R, W, Part, Difference, Left, Format, Converted>
+  constructor(provider: Provider<R, W, Part, Difference, Left, Format, Converted>) {
     this.#provider = provider
   }
-  create(title: string, host: SessionHost): OfficeSession<R, W, Edit, Part, Difference, Left> {
+  create(title: string, host: SessionHost): OfficeSession<R, W, Edit, Part, Difference, Left, Format, Converted> {
     return this.open(this.#provider.engine.empty(title), host)
   }
-  open(snapshot: Uint8Array, host: SessionHost): OfficeSession<R, W, Edit, Part, Difference, Left> {
+  open(snapshot: Uint8Array, host: SessionHost): OfficeSession<R, W, Edit, Part, Difference, Left, Format, Converted> {
     return new OfficeSession(this.#provider, snapshot, host)
   }
   importOffice(
     bytes: Uint8Array,
     name: string,
     host: SessionHost,
-  ): OfficeSession<R, W, Edit, Part, Difference, Left> | Refusal {
+  ): OfficeSession<R, W, Edit, Part, Difference, Left, Format, Converted> | Refusal {
     const read = foreignFile(() => this.#provider.readOffice(bytes, name))
     return isRefusal(read) ? read : new OfficeSession(this.#provider, read.snapshot, host, read.notes)
   }
   async openProtected(
     bytes: Uint8Array,
-    name: string,
     host: SessionHost,
     protection: FileProtection,
-  ): Promise<OfficeSession<R, W, Edit, Part, Difference, Left> | Refusal> {
+  ): Promise<OfficeSession<R, W, Edit, Part, Difference, Left, Format, Converted> | Refusal> {
     const opened = await unlocked(bytes, protection)
     if (isRefusal(opened)) return opened
-    const read = this.#provider.readOffice(opened, name)
-    return isRefusal(read) ? read : new OfficeSession(this.#provider, read.snapshot, host, read.notes, protection)
+    const rights = await rightsOn(bytes, protection)
+    if (isRefusal(rights)) return rights
+    const read = foreignFile(() => this.#provider.readOffice(opened, protection.name))
+    return isRefusal(read)
+      ? read
+      : new OfficeSession(this.#provider, read.snapshot, host, read.notes, {
+          protection,
+          rights,
+          source: bytes.slice(),
+        })
   }
 }

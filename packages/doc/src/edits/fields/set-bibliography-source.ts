@@ -17,12 +17,11 @@ const upsert = z.strictObject({
   citeAt: z.array(At).min(1).max(500).optional(),
 })
 const remove = z.strictObject({ key: publication.shape.key, remove: z.literal(true) })
-const fields = z.toJSONSchema(upsert.extend(remove.shape), { io: 'input' })
 export const setBibliographySource = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'setBibliographySource',
   says: 'Cite a publication at the ends of body paragraphs. The same key updates its bibliography entry and all citations, so give the full details each time. Only key and remove: true removes them all',
-  input: z.union([upsert, remove]).meta({ type: 'object', properties: fields.properties }),
+  input: z.union([upsert, remove]),
   resolve: (doc, input, context) => {
     if ('remove' in input) return removePublication(doc, input.key, context)
     const { key, author, year, style = 'author-year', citeAt = [] } = input

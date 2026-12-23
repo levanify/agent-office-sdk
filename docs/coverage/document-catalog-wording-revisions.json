@@ -18,5 +18,60 @@
     "id": "CMD-DOCUMENT-ADD-REFERENCE",
     "prior": "Writes a reference into the text, such as \"Figure 3\", the number of a section or a page. It follows when the target moves",
     "current": "Writes a reference into the text, such as \"Figure 3\", or the number of a section or page. It follows its target"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-TEXT",
+    "prior": "Replaces the text of a paragraph, a table cell or a footnote, or a part of it. The new text looks like what it replaces. A new line begins a paragraph. Set tracked to true to suggest a plain text change for review. Runs can carry their own look, or a linked number",
+    "current": "Replaces the text of a paragraph, a table cell or a footnote, or a part of it, and keeps the look. A new line begins a paragraph. tracked suggests a plain text change for review. Runs can carry their own look, or a linked number"
+  },
+  {
+    "id": "CMD-DOCUMENT-MOVE-BLOCKS",
+    "prior": "Moves paragraphs and tables to another place. They keep the order that they have in the document",
+    "current": "Moves paragraphs and tables to another place, in their document order"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-LIST",
+    "prior": "Makes a list of paragraphs, changes their level, joins them to another list, or starts a list again at a number. Set checked alone to mark one task complete or incomplete. \"none\" takes them out of a list",
+    "current": "Makes a list of paragraphs, changes their level, joins them to another list, or restarts its numbers. checked alone marks one task complete or incomplete. \"none\" takes them out of a list"
+  },
+  {
+    "id": "CMD-DOCUMENT-ADD-TABLE",
+    "prior": "Puts a table into the document. Columns of numbers stand on the right, and the heading rows repeat on each page",
+    "current": "Adds a table. Columns of numbers align right, and the heading rows repeat on each page"
+  },
+  {
+    "id": "CMD-DOCUMENT-ADD-PICTURE",
+    "prior": "Puts an uploaded PNG, JPEG or GIF picture into the document, in a paragraph of its own or between words",
+    "current": "Adds an uploaded PNG, JPEG or GIF picture, in a paragraph of its own or between words"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-POSITION",
+    "prior": "Sets the size, the turn, the place and the description of pictures, charts and shapes. They keep their proportions when only one size is given",
+    "current": "Sets the size, turn, place and description of pictures, charts and shapes. With only one size, they keep their proportions"
+  },
+  {
+    "id": "CMD-DOCUMENT-ADD-CHART",
+    "prior": "Adds a chart that looks finished without further styling. Finance charts are: bridge, football_field, stacked_with_totals, growth_line, combo, and scatter with a text for each point",
+    "current": "Adds a chart that needs no further styling. Finance charts are: bridge, football_field, stacked_with_totals, growth_line, combo, and scatter with a text for each point"
+  },
+  {
+    "id": "CMD-DOCUMENT-UPDATE-LINKS",
+    "prior": "Takes the present numbers from the files that the text and the charts of this document are linked to",
+    "current": "Takes the present numbers from the files that the text and charts are linked to"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-SUBJECT-INDEX",
+    "prior": "Mark a body paragraph at its start with one to three subject levels. Add remove to unmark it. Omit both at and levels to refresh the index or remove it with all marks.",
+    "current": "Mark a body paragraph at its start with one to three subject levels, or remove to unmark it. Without at and levels, refresh the index or remove it with all marks."
+  },
+  {
+    "id": "CMD-DOCUMENT-UPDATE-WORD-FIELDS",
+    "prior": "Refresh selected body fields. Use at for one paragraph and requireAll to stop on unsupported or locked fields. Use insertDate with at alone to append a date.",
+    "current": "Refresh body fields, or those of one paragraph with at. requireAll stops on unsupported or locked fields. insertDate with at alone appends a date."
+  },
+  {
+    "id": "CMD-DOCUMENT-INSERT-BREAK",
+    "prior": "Starts a new page, a new column or a new section. A new section can have its own page size, margins, columns, headers and page numbers",
+    "current": "Starts a new page, column or section. A new section can have its own page size, margins, columns, headers and page numbers"
   }
 ]

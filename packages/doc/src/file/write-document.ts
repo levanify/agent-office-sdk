@@ -14,10 +14,11 @@ import {
 } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
 import { withMarks, type Mark } from '../model/marks.ts'
-import { contentTypes, relationTypes, treeIn, type Part } from '../model/parts.ts'
+import { relationTypes, treeIn, type Part } from '../model/parts.ts'
 import { isThrough } from '../model/story.ts'
 import { sameTree, withoutIds } from '../model/tree.ts'
-import { cleanParts, coreProperties } from './clean-copy.ts'
+import { cleanParts } from './clean-copy.ts'
+import { corePart, coreProperties } from './core-properties.ts'
 import { closedLibrary } from './library-part.ts'
 import { withNamespaces } from './namespaces.ts'
 import { withOwnNumbers } from './own-numbers.ts'
@@ -44,7 +45,6 @@ export interface WrittenDocument {
   readonly bytes: Uint8Array
   readonly macros: boolean
 }
-const coreRelation = 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties'
 const extensions: ReadonlyMap<string, string> = new Map([
   ['rels', 'application/vnd.openxmlformats-package.relationships+xml'],
   ['xml', 'application/xml'],
@@ -174,13 +174,9 @@ function marked(
   return gone.size === 0 ? next : withoutComments(next, gone)
 }
 function titled(parts: WrittenParts, title: string): void {
-  const path = parts.all.get('')?.relations.find((r) => r.type === coreRelation)?.target
+  const path = parts.all.get('')?.relations.find((r) => r.type === relationTypes.core)?.target
   if (path === undefined || !parts.all.has(path)) {
-    parts.attach('', 'docProps/core.xml', coreRelation, {
-      type: contentTypes.core,
-      relations: [],
-      content: { kind: 'bytes', bytes: bytesOfText(writeXml(coreProperties(title))) },
-    })
+    parts.attach('', 'docProps/core.xml', relationTypes.core, corePart(coreProperties(title)))
     return
   }
   const next = element('dc:title', {}, [title])

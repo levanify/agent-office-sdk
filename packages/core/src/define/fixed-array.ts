@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { giving } from './action.ts'
 import { localCell } from './sheet-address.ts'
 
 function fromOrigin({ origin, range }: { readonly origin: string; readonly range: string }): boolean {
@@ -12,8 +13,7 @@ function fromOrigin({ origin, range }: { readonly origin: string; readonly range
     Number(origin.slice(left.length)) <= Number(last.slice(right.length))
   )
 }
-export const fixedArray = z
-  .strictObject({ origin: localCell, range: z.string().max(21) })
+export const fixedArray = giving({ origin: localCell, range: z.string().max(21) })
   .refine(fromOrigin)
   .optional()
   .describe('Entire fixed formula range and top-left cell on this sheet. Replace or clear the whole range together.')

@@ -67,4 +67,9 @@ describe('the destinations in a document PDF', () => {
     const flat = await printed(undefined, paragraph(words('Only words')))
     expect(flat).toEqual({ jumps: [], entries: [{ level: 1, title: 'Page 1', page: 1 }], names: [] })
   }, 60_000)
+  it('T14 keeps the hidden words of a heading out of the list of headings of a PDF [cap:DO-73]', async () => {
+    const concealed = '<w:r><w:rPr><w:vanish/></w:rPr><w:t xml:space="preserve"> below our 41% margin</w:t></w:r>',
+      made = await printed(undefined, heading(1, '', words('Price') + concealed) + heading(1, '', concealed))
+    expect(made.entries.map(({ title }) => title)).toEqual(['Price'])
+  }, 60_000)
 })

@@ -1,0 +1,11 @@
+{
+  "id": "DO-69",
+  "kind": "red",
+  "build": "048677e4868b4ae48ded491736ae06d5fb0bae7e",
+  "run": "bun test --isolate --parallel=1 --timeout=180000 --reporter=junit --reporter-outfile=.local/v1doc/do69-red.xml ./packages/checks/src/documents/word97-copies.test.ts",
+  "fixture": "packages/checks/src/documents/word97-copies.test.ts",
+  "expected": "not.toThrow",
+  "actual": "AssertionError: expect(received).not.toThrow()\n\nError name: \"TypeError\"\nError message: \"Cannot destructure property 'type' from null or undefined value\"\n\n      at through (packages/checks/src/documents/word97-copies.test.ts:32:42)\n      at packages/checks/src/documents/word97-copies.test.ts:58:19",
+  "file": "packages/checks/src/documents/word97-copies.test.ts",
+  "title": "F01 F05 writes lists, merged cells, tracked words, fields, links and sections into a Word 97 copy [cap:DO-69]"
+}

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { giving, word } from './action.ts'
 
 const key = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/)
 const words = z
@@ -7,6 +8,7 @@ const words = z
   .min(1)
   .max(500)
   .regex(/^[^\p{Cc}]+$/u)
+const styles = ['author-year', 'key'] as const
 export const publication = z.strictObject({
   key,
   author: words,
@@ -16,9 +18,15 @@ export const publication = z.strictObject({
     .url({ protocol: /^https?$/ })
     .max(2000)
     .optional(),
-  style: z.enum(['author-year', 'key']),
+  style: z.enum(styles),
 })
-const entry = z.union([publication, z.strictObject({ key, legacy: z.literal(true) })])
+const entry = z.union([
+  giving({ ...publication.shape, style: word(styles) }),
+  giving({ key, legacy: z.literal(true) }).refine(
+    (shown) => ['author', 'title', 'year', 'url'].every((detail) => shown[detail] === undefined),
+    'A legacy entry has no details',
+  ),
+])
 export type Publication = Readonly<z.output<typeof publication>>
 export type PublicationEntry = Readonly<z.output<typeof entry>>
 export const publicationFields = {

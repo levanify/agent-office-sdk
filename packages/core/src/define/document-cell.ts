@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { giving } from './action.ts'
+import { giving, word } from './action.ts'
 
 const colour = z.string().regex(/^#[0-9a-fA-F]{6}$/)
 const edge = giving({
@@ -12,8 +12,8 @@ const format = giving({
   width: z.number().positive(),
   columnWidths: z.array(z.number().positive()).nonempty(),
   fill: colour.nullable(),
-  vertical: z.enum(['top', 'middle', 'bottom']),
-  alignment: z.enum(['left', 'right', 'centre', 'justified', 'distributed']),
+  vertical: word(['top', 'middle', 'bottom']),
+  alignment: word(['left', 'right', 'centre', 'justified', 'distributed']),
   borders: giving({ top: edge, bottom: edge, left: edge, right: edge }),
 })
 const fragment = giving({

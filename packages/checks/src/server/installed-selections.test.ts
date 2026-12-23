@@ -39,7 +39,10 @@ it('T16 E01 publishes only installed session controls to spreadsheet agents and 
       .parse((await new Browser(origin).get('/v1/description')).json).actions.session
     expect(tool?.inputSchema).toEqual(http.input)
     expect(JSON.stringify(http.reply)).toContain('"people"')
-    expect(JSON.stringify(http)).not.toMatch(/allowControl|pdf\.navigate|document\.collapse|"pending"|"screen"/)
+    expect(JSON.stringify(http)).not.toMatch(
+      /allowControl|pdf\.navigate|document\.collapse|"pending"|"matrix"|"folded"/,
+    )
+    expect(JSON.stringify(http.input)).toContain('"spreadsheet.filterView"')
     for (const action of ['join', 'select', 'observe', 'leave'])
       expect(JSON.stringify(http.input)).toContain(JSON.stringify(action))
   } finally {
@@ -49,7 +52,7 @@ it('T16 E01 publishes only installed session controls to spreadsheet agents and 
 }, 120000)
 
 it('T16 E01 names only the session controls of the installed file types for all fifteen combinations [cap:SH-63] [cap:DO-57] [cap:ACTION-SESSION]', () => {
-  const selecting = new Set(['spreadsheet', 'document'])
+  const selecting = new Set(['spreadsheet', 'document', 'deck'])
   const variants = [
     ['deck', 'allowControl', 'pending'],
     ['pdf', 'pdf.navigate', 'matrix'],
@@ -63,6 +66,7 @@ it('T16 E01 names only the session controls of the installed file types for all 
     const reply = JSON.stringify(z.toJSONSchema(contract.reply))
     const canSelect = [...installed].some((name) => selecting.has(name))
     expect(input.includes('"baseRevision"'), 'selection').toBe(canSelect)
+    expect(input.split('"join"'), 'one join command').toHaveLength(canSelect ? 2 : 1)
     expect(reply.includes('"people"'), 'selection').toBe(canSelect)
     for (const [name, request, response] of variants) {
       expect(input.includes(JSON.stringify(request)), name).toBe(installed.has(name))

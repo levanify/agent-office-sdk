@@ -16,9 +16,9 @@ interface Player extends Open {
   readonly follow: (action: NavigationAction) => void
 }
 export function BuildPlayer({ view, slide, builds, paths, follow, arrival }: Player): ReactNode {
-  const [{ clock, show }] = useState(() => {
+  const [{ clock, mount, show }] = useState(() => {
     const clock = new BuildPlayback(builds, paths, view.deck.size, arrival)
-    return { clock, show: presentedOn(view, slide, clock) }
+    return { clock, mount: clock.mount, show: presentedOn(view, slide, clock) }
   })
   const at = usePart(clock.followers, 'frame', () => clock.at)
   const playing = usePart(clock.followers, 'frame', () => clock.playing)
@@ -27,7 +27,7 @@ export function BuildPlayer({ view, slide, builds, paths, follow, arrival }: Pla
       <canvas tabIndex={-1} ref={show} aria-hidden="true" />
       <PlaybackLinks view={view} slide={slide} follow={follow} clock={clock} />
       <div
-        ref={clock.mount}
+        ref={mount}
         role="group"
         aria-label="Slide builds"
         style={{

@@ -3,6 +3,7 @@ import { form } from './edits/fields/form.ts'
 import { control } from './edits/fields/control.ts'
 import { equation } from './edits/text/equation.ts'
 import { diagram } from './edits/pictures/diagram.ts'
+import { convertDocument, type Converted, type ConvertedFormat } from './file/convert-document.ts'
 import { readOffice, writeOffice, type Left } from './file/office-file.ts'
 import { differences, type Difference } from './read/differences.ts'
 import { pages } from './read/shown-pages.ts'
@@ -12,6 +13,7 @@ import { documentPages } from './layout/document-pages.ts'
 import { type EditCommand, type SessionHost, defineType, editThrough } from '@office/core'
 import { OfficeFactory, deleteComment, editComment, putMarginBack, replyToComment, resolveComment } from '@office/draw'
 import type { FileProtection } from '@office/draw'
+export { passwordEncryption, type FileProtection, type OfficeEncryption, type ProtectionRequest } from '@office/draw'
 import { chartEdits, chartInverses, inCharts } from './changing/chart-edits.ts'
 import { addChart } from './edits/charts/add-chart.ts'
 import { copyChart } from './edits/charts/copy-chart.ts'
@@ -165,6 +167,7 @@ export const doc = defineType<DocReader, Doc>()({
 export { readDocument, type ReadDocument } from './file/read-document.ts'
 export { writeDocument, type WriteChoice, type WrittenDocument } from './file/write-document.ts'
 export { emptyDocument, openSnapshot, saveSnapshot }
+export { convertDocument, type Converted, type ConvertedFormat }
 export { endings, readOffice, writeOffice, type Arrived, type Left, type NotCurrent } from './file/office-file.ts'
 export {
   documentPages,
@@ -223,10 +226,11 @@ export type { Block, Section } from './model/flow.ts'
 export { BlockId } from './model/ids.ts'
 
 const factory = () =>
-  new OfficeFactory<DocReader, Doc, DocumentEdit, DocumentPart, Difference, Left>({
+  new OfficeFactory<DocReader, Doc, DocumentEdit, DocumentPart, Difference, Left, ConvertedFormat, Converted>({
     engine: doc,
     readOffice,
     writeOffice,
+    convert: convertDocument,
     read,
     differences,
     pages: (reader, place, fonts) => pages(reader, place, documentPages(reader, fonts)),
@@ -238,7 +242,7 @@ export const documents = {
   create: (title: string, host: SessionHost) => factory().create(title, host),
   open: (snapshot: Uint8Array, host: SessionHost) => factory().open(snapshot, host),
   importOffice: (bytes: Uint8Array, name: string, host: SessionHost) => factory().importOffice(bytes, name, host),
-  openProtected: (bytes: Uint8Array, name: string, host: SessionHost, protection: FileProtection) =>
-    factory().openProtected(bytes, name, host, protection),
+  openProtected: (bytes: Uint8Array, host: SessionHost, protection: FileProtection) =>
+    factory().openProtected(bytes, host, protection),
 } as const
 export { recipientCopies, type Recipient, type RecipientCopy } from './sdk/recipient-copies.ts'

@@ -1,0 +1,11 @@
+{
+  "id": "DO-66",
+  "kind": "red",
+  "build": "12e6c9660c155c223c2d685fe9314a99804a5cd6",
+  "run": "bun test --isolate --parallel=1 --timeout=180000 --reporter=junit --reporter-outfile=.local/v1doc/do66-red.xml ./packages/checks/src/server/document-signatures.test.ts",
+  "fixture": "packages/checks/src/server/document-signatures.test.ts",
+  "expected": "It does not match the file",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- [\n-   \"Digital signature of \"Mira Signer\", dated 2026-03-04. It does not match the file. The file changed after it was signed\",\n- ]\n+ []\n\n- Expected  - 3\n+ Received  + 1\n\n      at packages/checks/src/server/document-signatures.test.ts:81:7",
+  "file": "packages/checks/src/server/document-signatures.test.ts",
+  "title": "F10 finds a part that was changed, added or linked after the signature [cap:DO-66]"
+}

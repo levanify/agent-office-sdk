@@ -3,7 +3,7 @@ import type { Part } from './papers.ts'
 import type { Wire } from './wire.ts'
 import { Failure } from './failure.ts'
 
-interface Page {
+export interface Page {
   readonly entries: readonly Part[]
   readonly next: string | undefined
 }
