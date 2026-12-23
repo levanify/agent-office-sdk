@@ -1,18 +1,23 @@
 import { useState, type ReactNode } from 'react'
 import { Press, Question, usePart } from '@office/draw/editor'
+import type { DocReader } from '../model/doc.ts'
 import { readBlockId } from '../model/ids.ts'
 import { choiceOf, validChoices, type Option } from '../model/word-choices.ts'
+import { same, useCanEdit, useDocumentNow } from './answers-to-fields.ts'
+import { caretParagraph } from './caret-behind.ts'
 import { Chosen, Entry, Tick, type Open } from './panel-fields.tsx'
 import { control } from './raw-edits.ts'
 
-function selection(view: Open['view']) {
-  const at = view.over.to.block,
-    id = readBlockId(at),
-    p = id === undefined ? undefined : view.doc.find(id)
-  return { at, version: view.doc.version, current: p === undefined ? undefined : choiceOf(p) }
+function choiceAt(doc: DocReader, at: string) {
+  const id = readBlockId(at),
+    p = id === undefined ? undefined : doc.find(id)
+  return { there: p !== undefined, current: p === undefined ? undefined : choiceOf(p) }
 }
 export function ChoiceDialog({ view, close }: Open & { readonly close: () => void }): ReactNode {
-  const [{ at, version, current }] = useState(() => selection(view))
+  const [at] = useState(() => caretParagraph(view)),
+    now = useDocumentNow(view, (doc) => choiceAt(doc, at)),
+    [seen] = useState(now),
+    { current } = seen
   const [options, write] = useState<readonly Option[]>(
     () =>
       current?.options ?? [
@@ -27,11 +32,9 @@ export function ChoiceDialog({ view, close }: Open & { readonly close: () => voi
     ),
   )
   const [status, setStatus] = useState(current?.status ?? false)
-  const changed = usePart(
-    view.followers,
-    'state',
-    () => view.doc.version !== version || !view.canEdit || !view.can('control'),
-  )
+  const canEdit = useCanEdit(view),
+    mayChoose = usePart(view.followers, 'state', () => view.can('control')),
+    changed = !canEdit || !mayChoose || !same(seen, now)
   const valid = validChoices(options)
   const update = (at: number, next: Option) => write(options.map((item, i) => (i === at ? next : item)))
   const remove = (at: number) => {
@@ -39,7 +42,7 @@ export function ChoiceDialog({ view, close }: Open & { readonly close: () => voi
     select(selected === at ? 0 : selected > at ? selected - 1 : selected)
   }
   const apply = (plain: boolean): void => {
-    if (changed || version !== view.doc.version || !view.canEdit || !view.can('control')) return
+    if (changed) return
     const item = options[selected]
     if (!item || (!plain && !valid)) return
     const edit = plain ? control(at, null) : control(at, item.value, options, status)
