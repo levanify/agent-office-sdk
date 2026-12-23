@@ -1,5 +1,6 @@
 import { element, isElement, withAttributes, withChildren, type Element } from '@office/ooxml'
 
+export type Turn = 'afterEffect' | 'withEffect'
 type Clock = Readonly<Record<string, string | number | undefined>>
 export const aimedAt = (number: string): Element => element('p:tgtEl', {}, [element('p:spTgt', { spid: number })])
 export const waiting = (delay: number | 'indefinite', ...others: readonly Element[]): Element =>
