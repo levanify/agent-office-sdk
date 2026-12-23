@@ -14,7 +14,7 @@ export interface OfficeRows {
   readonly build: string
   readonly operations: readonly string[]
 }
-interface Missing {
+export interface Missing {
   readonly id: string
   readonly proof: 'works' | 'keeps data' | 'office' | 'speed'
   readonly why: string

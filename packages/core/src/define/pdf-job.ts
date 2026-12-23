@@ -32,7 +32,7 @@ export const pdfJob = z
     }),
   ])
   .describe(
-    'PDF only. Editor access and current revisions required on all sources. Combine this PDF followed by files, or split into one PDF or a ZIP of disjoint partitions.',
+    'Preview, may change. Works only where the server has PDF editing. PDF only. Editor access and current revisions required on all sources. Combine this PDF followed by files, or split into one PDF or a ZIP of disjoint partitions.',
   )
 export const pdfOutput = z
   .array(
@@ -49,3 +49,4 @@ export const pdfOutput = z
   .min(1)
   .max(16)
   .readonly()
+  .describe('Preview, may change. The PDF files that a pdfJob made.')

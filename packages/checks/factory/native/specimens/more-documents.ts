@@ -120,6 +120,7 @@ export const moreDocuments: readonly Specimen[] = [
   one({
     name: 'contents',
     line: 'W06',
+    caps: ['DO-15'],
     did: 'a table of contents is made from two headings',
     edits: [
       [
@@ -139,6 +140,7 @@ export const moreDocuments: readonly Specimen[] = [
   one({
     name: 'numbered',
     line: 'W02',
+    caps: ['DO-12'],
     did: 'numbers on two levels go on after an inner item',
     edits: [
       [lines('First', 'Inner', 'Second', 'After')],
@@ -174,7 +176,8 @@ export const moreDocuments: readonly Specimen[] = [
   one({
     name: 'captions',
     line: 'W09',
-    did: 'two tables get captions, and a reference points at the second',
+    caps: ['DO-47', 'DO-48', 'DO-51'],
+    did: 'two tables get captions with a SEQ field each, and a REF field points at the second',
     edits: [
       [
         add(

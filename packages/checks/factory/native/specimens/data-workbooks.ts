@@ -40,6 +40,7 @@ export const dataWorkbooks: readonly Specimen[] = [
     claims: [
       {
         line: 'S11',
+        caps: ['SH-30'],
         did: 'a table with a calculated column is made and a heading that formulas use is renamed',
         file: {
           'table Berths range': 'Sheet1!A1:C3',
@@ -143,7 +144,8 @@ export const dataWorkbooks: readonly Specimen[] = [
     claims: [
       {
         line: 'S14',
-        did: 'two rules on the same cells and a small chart in a cell are made',
+        caps: ['SH-59'],
+        did: 'two rules on the same cells and a small column chart over a gap are made. Line and win or loss charts are not compared',
         file: {
           'Sheet1!B2:B4 condition 1 kind': 'cellIs',
           'Sheet1!B2:B4 condition 1 test': 'lessThan',
