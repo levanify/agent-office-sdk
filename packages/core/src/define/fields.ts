@@ -224,6 +224,19 @@ export const inspectedObjects = z
       fragment: giving({ name: z.string(), parameters: z.array(z.string()), blocks: z.int().positive() })
         .optional()
         .describe('Saved document fragment at @fragments. Insert it with buildingBlock and every listed parameter.'),
+      slot: giving({
+        name: z.string(),
+        type: z.enum(['text', 'number', 'date', 'rows']),
+        state: z.enum(['empty', 'filled', 'blank', 'invalid']),
+        optional: z.boolean().optional(),
+        format: z.string().optional(),
+        section: z.string().optional(),
+        fields: z.array(z.string()).optional(),
+        rows: z.int().optional(),
+        dataRevision: z.int().optional(),
+      })
+        .optional()
+        .describe('Template slot or repeated section at @slots. Fill it by name with populate.'),
       documentPicture: documentPicture.optional(),
       equations: equations.optional(),
       documentNote: documentNote.optional(),

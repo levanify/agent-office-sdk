@@ -329,4 +329,5 @@ export const docControls = {
   endnotes: ['endnote'],
   bookmark: ['bookmark'],
   choice: ['control'],
+  slots: ['populate'],
 } as const satisfies Decisions<DocumentEdit['edit']>
