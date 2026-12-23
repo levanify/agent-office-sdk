@@ -13,7 +13,7 @@ import {
   resolveComment,
   putMarginBack,
 } from '@office/draw'
-import { startCalculating } from './calculator/calculate.ts'
+import { calculatorOf, startCalculating } from './calculator/calculate.ts'
 import { settlingFirst } from './changing/settling-first.ts'
 import {
   catchUp,
@@ -191,6 +191,10 @@ export const sheet = defineType<WorkbookReader, Workbook>()({
     book.takeAsked()
     catchUp(book)
     if (edits === 'said') book.beginBatch()
+  },
+  close: (book) => {
+    calculatorOf(book)?.close()
+    book.close()
   },
   overlaps: (book, a, b) => book.overlaps(a, b),
   settle: (book, context) => settleWorkbook(book, { ...context, fresh: book.takeAsked() ?? context.fresh }),

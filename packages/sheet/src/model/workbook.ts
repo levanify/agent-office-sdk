@@ -187,6 +187,9 @@ export class Sheet implements SheetReader {
     this.rows = axes?.rows ?? new Axis(rowKey, [{ first: rowKey(1), count: rowKey(mostRows) }])
     this.columns = axes?.columns ?? new Axis(columnKey, [{ first: columnKey(1), count: columnKey(mostColumns) }])
   }
+  close(): void {
+    this.#cells.clear()
+  }
   get name(): string {
     return this.#name
   }

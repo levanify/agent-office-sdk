@@ -48,6 +48,7 @@ export class Calculator {
     this.#workings = new Workings(book, this.#evaluation, readsLines)
     this.#doubted = this.#open()
   }
+  close(): void { this.#workings.cells.close() }
   get workings(): Workings { this.#catchUp(); return this.#workings }
   get doubted(): boolean { return this.#doubted }
   get unfinished(): boolean { return this.#evaluation.unfinished }

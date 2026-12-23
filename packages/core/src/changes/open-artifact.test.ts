@@ -16,6 +16,7 @@ class Lines implements Reader {
   get total(): number { return this.#total }
   readonly add = (line: string): void => { this.#lines.push(line) }
   readonly drop = (): void => { this.#lines.pop() }
+  readonly close = (): void => { this.#lines.length = 0 }
   readonly count = (total: number): void => { this.#total = total }
 }
 const Short = lastingText('Short', 10), Stored = record({ line: UserText })
@@ -33,7 +34,7 @@ const add = defineEdit<Reader, Lines>()({
   },
 })
 const type = defineType<Reader, Lines>()({
-  name: 'lines', edits: [add], inverses: [drop], empty: () => new Uint8Array(), open: (bytes) => new Lines(z.array(z.string()).parse(JSON.parse(new TextDecoder().decode(bytes)))), save: ({ lines }) => new TextEncoder().encode(JSON.stringify(lines)),
+  name: 'lines', edits: [add], inverses: [drop], close: (state) => { state.close() }, empty: () => new Uint8Array(), open: (bytes) => new Lines(z.array(z.string()).parse(JSON.parse(new TextDecoder().decode(bytes)))), save: ({ lines }) => new TextEncoder().encode(JSON.stringify(lines)),
   overlaps: (_s, a, b) => a === b, putResults: (state, results) => { state.count(Amount.parse(results)) },
   settle: (state) => { if (state.lines.includes('uncounted')) throw new RangeError('Not counted'); state.count(state.lines.length); return undefined },
 })
@@ -41,6 +42,14 @@ const context: Context = { ids: { next: () => 'x' }, author: 'ana', now: '2026-1
 const opened = () => new OpenArtifact(type, new TextEncoder().encode('["first"]')), settling = { now: context.now, fresh: 'no' } as const
 const adding = (...lines: readonly string[]) => lines.map((line) => ({ edit: 'add', line }))
 
+it('E01 empties a closed file and refuses to read or save it afterwards', () => {
+  const file = opened(), { reader } = file
+  file.close()
+  file.close()
+  expect(reader.lines).toEqual([])
+  expect(() => file.reader).toThrow('This file is closed')
+  expect(() => file.save()).toThrow('This file is closed')
+})
 describe('a request with several edits', () => {
   it.each(['breaks', 'fails', 'uncounted'])('E01 does nothing at all when one of its edits stops with a fault: %s', (bad) => {
     const file = opened()
