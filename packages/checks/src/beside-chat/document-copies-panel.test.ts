@@ -21,7 +21,11 @@ it('U10 T14 downloads a document as ODT, RTF, HTML and DOC from the menu [cap:DO
     const taken: string[] = []
     for (const name of names) {
       await open.click()
-      const [download] = await Promise.all([page.waitForEvent('download'), item(name).click()]),
+      await item(name).click()
+      const question = page.getByRole('dialog')
+      await question.getByText('Layout is approximate').or(question.getByText('without page layout')).waitFor()
+      const agree = question.getByRole('button', { name: 'Download it anyway', exact: true }),
+        [download] = await Promise.all([page.waitForEvent('download'), agree.click()]),
         start = (await readFile(await download.path())).toString('latin1', 0, 4)
       taken.push(`${download.suggestedFilename()} ${start}`)
     }

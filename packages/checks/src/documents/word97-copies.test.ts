@@ -42,7 +42,11 @@ function through(bytes: Uint8Array, name: string): Written {
 }
 const words = (pack: OfficePackage | undefined, path: string): string =>
   textOfBytes(pack?.bytes(path) ?? new Uint8Array())
-const plain = (xml: string): string => xml.replaceAll(/<w:p[ >/]/g, '|$&').replaceAll(/<[^>]+>/g, '')
+const plain = (xml: string): string =>
+  xml
+    .replace(/^<\?xml[^>]*>\s*/, '')
+    .replaceAll(/<w:p[ >/]/g, '|$&')
+    .replaceAll(/<[^>]+>/g, '')
 const notesOf = ({ copy }: Written): readonly string[] => (isRefusal(copy) ? [copy.message] : copy.notes)
 const changed = (path: string, change: (xml: string) => string): Uint8Array => {
   const pack = OfficePackage.open(exchangedDocument())

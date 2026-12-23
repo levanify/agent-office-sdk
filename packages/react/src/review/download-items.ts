@@ -1,7 +1,7 @@
 import type { DelimitedOutput, SlideOutput } from '@office/core'
 import { fileFormats, type FileKind } from '@office/core'
 import type { MenuItem } from '@office/draw/editor'
-import type { DownloadFormat } from '../connection/papers.ts'
+import type { DocumentCopy, DownloadFormat } from '../connection/papers.ts'
 
 export interface Wanted {
   readonly delimited?: DelimitedOutput
@@ -17,6 +17,12 @@ export const sheetOf = (place: string): string => {
   const at = place.lastIndexOf('!')
   return at < 0 ? place : place.slice(0, at)
 }
+const documentCopies: readonly (readonly [DocumentCopy, string])[] = [
+  ['doc', 'Word 97–2003 (DOC)'],
+  ['odt', 'OpenDocument text (ODT)'],
+  ['rtf', 'Rich text (RTF)'],
+  ['html', 'Web page (HTML)'],
+]
 interface Offered {
   readonly kind: FileKind
   readonly full: boolean
@@ -62,7 +68,17 @@ export function downloadItems({
         get({ format: 'pdf' })
       },
     },
-    ...(kind === 'document' ? [{ says: 'Pages as PDF', onPress: choosePages }] : []),
+    ...(kind === 'document'
+      ? [
+          { says: 'Pages as PDF', onPress: choosePages },
+          ...documentCopies.map(([format, says]) => ({
+            says,
+            onPress: () => {
+              get({ format })
+            },
+          })),
+        ]
+      : []),
     ...(kind === 'deck'
       ? [
           {

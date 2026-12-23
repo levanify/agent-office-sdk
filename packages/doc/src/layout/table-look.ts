@@ -14,15 +14,18 @@ export interface CellLook {
   readonly vertical: string
   readonly inside: StyleLayers
 }
+interface LookWork {
+  readonly doc: Pick<LayoutWork['doc'], 'formatting'>
+}
 const usualMargin: Readonly<Edges<number>> = { top: 0, left: 5.4, bottom: 0, right: 5.4 }
 
 export class TableLook {
-  readonly #work: Pick<LayoutWork, 'doc'>
+  readonly #work: LookWork
   readonly #parts: TableParts
   readonly #own: Borders
   readonly #margin: Edges<number>
   readonly #size: TableSize
-  constructor(table: Element, size: TableSize, work: Pick<LayoutWork, 'doc'>) {
+  constructor(table: Element, size: TableSize, work: LookWork) {
     const { sheet } = work.doc.formatting,
       settings = child(table, 'w:tblPr')
     this.#work = work

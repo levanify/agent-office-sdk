@@ -47,6 +47,7 @@ import type {
   TrailOf,
   Written,
   Copy,
+  WrittenFormat,
 } from './served-type.ts'
 
 export interface OpenFile {
@@ -76,7 +77,7 @@ export interface OpenFile {
   readonly writeOffice: (how: {
     readonly copy: Copy
     readonly delimited?: DelimitedOutput | undefined
-    readonly format: 'office' | 'csv' | 'tsv' | 'ods' | 'xls' | 'xlsb'
+    readonly format: WrittenFormat
     readonly place: string | undefined
     readonly cut?: PictureCutter
     readonly title: string
@@ -197,6 +198,8 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
   const ods = type.endings?.includes('ods') === true
   if ((ods || type.writeOds !== undefined) && (!ods || name !== 'spreadsheet' || typeof type.writeOds !== 'function'))
     throw new TypeError('An ODS provider needs the spreadsheet engine, the ods ending and writeOds')
+  if (type.convert !== undefined && (name !== 'document' || typeof type.convert !== 'function'))
+    throw new TypeError('Only a document provider can make other text files')
   if (links && (typeof type.links !== 'function' || typeof type.linksShown !== 'function'))
     throw new TypeError(`The ${name} link provider needs links and linksShown`)
   if (type.importPages !== undefined && (name !== 'board' || typeof type.importPages !== 'function' || office))
@@ -251,6 +254,13 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
             ? (type.delimited?.write(file.reader, format, how.place, how.delimited) ??
                 refuse('unsupported', 'The host does not support worksheet text settings'))
             : refuse('invalid', 'Choose CSV or TSV for text settings')
+        if (format === 'doc' || format === 'odt' || format === 'rtf' || format === 'html') {
+          const kind = format.toUpperCase()
+          if (type.convert === undefined) return refuse('invalid', `Only a document can be downloaded as ${kind}`)
+          return how.place === undefined
+            ? type.convert(file.reader, format, how.copy)
+            : refuse('invalid', `A ${kind} copy holds the whole document. Leave out place`)
+        }
         if (format === 'xls' || format === 'xlsb') {
           const writer = format === 'xls' ? 'writeXls' : 'writeXlsb'
           return (

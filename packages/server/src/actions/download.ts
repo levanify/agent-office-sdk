@@ -45,6 +45,8 @@ const forTheAddIn =
   'This copy keeps all formulas. Refresh it in Excel with the add-in. On a computer without the add-in, a number in it can be wrong without looking wrong'
 const mostNotes = 200,
   mostWarnings = 100_000
+const mostNotes = 200
+const documentCopies: ReadonlySet<Input['format']> = new Set(['doc', 'odt', 'rtf', 'html'])
 function whyNotToRefresh(
   { who }: Call,
   { role, type }: About,
@@ -123,14 +125,9 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       revision: sent.revision,
     }
   }
-  if (
-    format === 'office' ||
-    format === 'csv' ||
-    format === 'tsv' ||
-    format === 'ods' ||
-    format === 'xls' ||
-    format === 'xlsb'
-  ) {
+  if (format !== 'pdf' && format !== 'png' && format !== 'jpeg') {
+    if (documentCopies.has(format) && row.type !== 'document')
+      return refuse('invalid', 'Only a document can be downloaded as ' + format.toUpperCase())
     if ((format === 'xls' || format === 'xlsb') && row.type !== 'spreadsheet')
       return refuse('invalid', 'Only a workbook can be downloaded as ' + format.toUpperCase())
     if (format === 'ods' && row.type !== 'spreadsheet')
@@ -281,7 +278,10 @@ export const download = (inspections = new Shelf<Inspection>({ entries: 100, wei
         old: readonly Doubt[] = [...linked.moved, ...made.notCurrent.map(doubtOf)],
         { revision, notExact = [] } = made
       if (
-        (input.format === 'ods' || input.format === 'xls' || input.format === 'xlsb') &&
+        (input.format === 'ods' ||
+          input.format === 'xls' ||
+          input.format === 'xlsb' ||
+          documentCopies.has(input.format)) &&
         (old.length > 0 || linked.notCheckable > 0)
       )
         return refuse(
