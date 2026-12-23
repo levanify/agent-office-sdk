@@ -102,6 +102,7 @@ Version 1 is a beta. We opened files that our own code wrote in Word, Excel and 
 | PowerPoint | 5 decks: shapes, slides, styled text, aligned and grouped objects, a table | All 5 match, without a repair |
 | PowerPoint | 13 decks with 106 different edits | Opened without a repair. The counts of slides, shapes, pictures, tables, charts, media, notes, comments and links are the same in PowerPoint's copy. How the slides look, and the texts and numbers in them, were not compared |
 | PowerPoint | 7 decks with embedded Excel, Word and PowerPoint files | Opened without a repair, and each embedded file came back unchanged. A double click on an embedded file was not checked |
+| Excel | 1 ODS workbook with dates, times, number formats, errors, and formulas with IFS, XLOOKUP and a wildcard | Opened without a repair. Values and formats right, seen by Claude in Excel for Mac 16.118. After a change to one cell, the two formulas that read it were right |
 
 ### Not compared again on the final version
 
@@ -119,6 +120,7 @@ These 33 workbooks were left out of the last round in Excel, because the beta co
 - A deck with 2 or 6 slides on each handout page, made before this version, prints 4 on a page until the number is set again.
 - A copy made without a page layout shows `?` for the page numbers of references. The notes of the copy say so.
 - A formula that reads another workbook becomes its last value when the file has no link to that workbook. The notes name the cells.
+- An ODS copy keeps no column widths and no merged cells. A long number or date can show as `#####` until the column is made wider.
 - Our structure check covers DOCX, XLSX and PPTX. DOC, XLS, XLSB, ODT, ODS and RTF have no such check before a download.
 
 ## Built in another way
