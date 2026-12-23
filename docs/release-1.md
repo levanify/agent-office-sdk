@@ -120,6 +120,6 @@ These belong to Sheets, Documents or Decks. This draft was checked against revis
 - **Sheets that run from right to left** are drawn from left to right.
 - **Hidden slides and rows are not secret.** Viewers can receive or find them.
 - **Not tried:** Windows, Safari, Firefox, touch, screen readers and real internet traffic.
-- **Speed** missed its own targets in some runs. [status.md](status.md#where-it-does-not-reach-its-own-limits) has the numbers.
+- **Speed** missed its own targets in some runs. [status.md](status.md#where-it-does-not-reach-its-own-limits) has the numbers. Large private models of ours open in 2 to 10 seconds in the engine, measured once each, without the server and the browser.
 
 Keep the original of every file you upload.
