@@ -4,27 +4,40 @@ import { dirname, relative } from 'node:path'
 import { parseArgs } from 'node:util'
 import { execute } from './execute.ts'
 import { discover, parallelism } from './discovery.ts'
+import { testsOf } from './feature-tests.ts'
 import { requireBaseline } from './inventory.ts'
 
 const { values, positionals } = parseArgs({
-  options: { workers: { type: 'string' }, report: { type: 'string' }, list: { type: 'boolean' }, speed: { type: 'boolean' } },
+  options: {
+    workers: { type: 'string' },
+    report: { type: 'string' },
+    list: { type: 'boolean' },
+    speed: { type: 'boolean' },
+    feature: { type: 'string', multiple: true },
+  },
   allowPositionals: true,
 })
-const root = process.cwd(), speed = values.speed === true, workers = parallelism(speed, values.workers)
+const root = process.cwd(),
+  speed = values.speed === true,
+  workers = parallelism(speed, values.workers)
 const report = values.report
 if (report !== undefined) {
-  const parent = await realpath(dirname(report)), temp = await realpath(tmpdir())
-  if (!report.endsWith('.xml') || !parent.startsWith(temp + '/') || values.list === true) throw new Error('Use a private temporary directory for the XML report')
+  const parent = await realpath(dirname(report)),
+    temp = await realpath(tmpdir())
+  if (!report.endsWith('.xml') || !parent.startsWith(temp + '/') || values.list === true)
+    throw new Error('Use a private temporary directory for the XML report')
   await rm(report, { force: true })
 }
-const all = discover(root, speed), selected = new Set<string>()
+const all = discover(root, speed),
+  selected = new Set<string>()
 for (const filter of positionals) {
   const path = relative(root, filter)
   const matches = all.filter((file) => file === path || file.startsWith(path + '/'))
   if (matches.length === 0) throw new Error('Unknown suite ' + filter)
   for (const file of matches) selected.add(file)
 }
-const files = positionals.length === 0 ? all : [...selected].sort()
+for (const feature of values.feature ?? []) for (const file of testsOf(root, all, feature)) selected.add(file)
+const files = selected.size === 0 ? all : [...selected].sort()
 if (files.length === 0) throw new Error('No tests found')
 if (values.list === true) process.stdout.write(files.join('\n') + '\n')
 else {
