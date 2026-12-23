@@ -366,3 +366,9 @@ in XLSB. The remaining 16 differences are two AVEDEV, one DEVSQ,
 eight paired sums, INTERCEPT, TAN, SUMPRODUCT, FV and VLOOKUP.
 No reference or native qualification changed. Currency handling
 outside DOLLAR and VALUE is unchanged.
+
+## SH-74 and SH-75 · Real older workbooks
+
+Formula cells are read under every record number that programs used for them, because a skipped cell is lost data. Charts inside a sheet are skipped with their own cached cells. Chart and macro tabs are left out, the import says how many, and links between the remaining sheets still find the right one. A file that holds one copy for Excel 95 and one for Excel 97 opens at the newer copy. A last sector without its padding is accepted only when no byte of the workbook itself is missing.
+
+A circular model keeps its iteration switch, count and limit, and every workbook keeps its calculation mode and its precision, in both directions. Formulas come back with the brackets that they had: brackets are added only where the stored order needs them. Currency and accounting formats are written with their code, because their numbers mean something else in another region. A sheet name that Excel does not allow is refused with the advice to rename it, before a copy is made that nobody can open.

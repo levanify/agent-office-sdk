@@ -102,7 +102,7 @@ it('W06 W09 refreshes and removes a subject index after Word has saved the docum
 })
 it('W06 W09 still refuses to rebuild an index that holds something of a person [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]', () => {
   const { file, context } = marked([['Sales'], ['Costs']]),
-    word = asWordSavesIt(saved(file, ['1', '2'])),
+    word = asWordSavesIt(saved(file, [1, 2])),
     pack = OfficePackage.open(word),
     text = new TextDecoder().decode(pack.bytes(main)),
     caption = '<w:r><w:t xml:space="preserve">Costs  </w:t></w:r>'

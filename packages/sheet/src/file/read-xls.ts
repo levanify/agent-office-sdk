@@ -10,9 +10,10 @@ import { builtInFormats } from './number-formats.data.ts'
 import { badXls, workbookStream } from './xls-container.ts'
 import { resolveXlsNames, type LegacyName } from './xls-names.ts'
 import { worksheetLayout } from './xls-layout.ts'
+import { xlsCalculation } from './xls-calculation.ts'
 import { xlsFormula } from './xls-expression.ts'
 import { xlsErrors } from './xls-formulas.data.ts'
-import { Biff, compact, records, strings } from './xls-records.ts'
+import { Biff, compact, formulaRecords, records, strings } from './xls-records.ts'
 
 function special(kind: number, code: number): Scalar {
   if (kind === 1 && code <= 1) return code === 1
@@ -21,7 +22,7 @@ function special(kind: number, code: number): Scalar {
   return badXls('Unsupported cached value.')
 }
 function directory(data: Biff) {
-  const tabs: { readonly sheet: Sheet; readonly start: number }[] = []
+  const tabs: { readonly sheet: Sheet | undefined; readonly start: number }[] = []
   const used = new Set<string>(),
     entries: (LegacyName | undefined)[] = [],
     seen = new Set<string>(),
@@ -34,20 +35,26 @@ function directory(data: Biff) {
     country: number | undefined,
     engine: number | undefined,
     date1904 = false,
+    precisionAsShown = false,
     after = 0
   for (const { type, body, chunks, end } of records(data, 0, 5)) {
     after = end
     if (type === 0x85) {
-      if (body.byte(5) !== 0) badXls('Only ordinary worksheets can be converted.')
+      if (tabs.length >= 256) badXls('Too many worksheets.')
+      if (![0, 1, 2, 6].includes(body.byte(5))) badXls('Unknown kind of worksheet.')
+      if (body.byte(5) !== 0) {
+        tabs.push({ sheet: undefined, start: body.long(0) })
+        continue
+      }
       const name = body.text(8, body.byte(6), (body.byte(7) & 1) !== 0)
       if (!name.isWellFormed() || sheetNameProblem(name) !== undefined || used.has(name.toLowerCase()))
         badXls('Invalid or duplicate sheet name.')
       used.add(name.toLowerCase())
-      if (tabs.length >= 256) badXls('Too many worksheets.')
       const sheet = new Sheet(SheetId.parse('w_' + (tabs.length + 1)), name, emptyParts())
       sheet.show(visibilities[body.byte(4)] ?? badXls('Invalid visibility.'))
       tabs.push({ sheet, start: body.long(0) })
     } else if (type === 0x22) date1904 = body.word(0) !== 0
+    else if (type === 0xe) precisionAsShown = body.word(0) === 0
     else if (type === 0x8c) country = body.word(2)
     else if (type === 0x1c1 && body.word(0) === 0x1c1) engine = body.long(4)
     else if (type === 0xfc) text = strings(chunks, true)
@@ -79,15 +86,17 @@ function directory(data: Biff) {
       else entries.push(undefined)
     }
   }
-  if (!tabs.some((tab) => tab.sheet.visibility === 'visible')) badXls('Missing visible worksheet.')
+  if (!tabs.some((tab) => tab.sheet?.visibility === 'visible')) badXls('Missing visible worksheet.')
   const offsets = tabs.map((tab) => tab.start).toSorted((a, b) => a - b)
   const limits = new Map(offsets.map((at, i) => [at, offsets[i + 1] ?? data.bytes.length]))
   if (limits.size !== tabs.length || offsets.some((at) => at < after + 4)) badXls('Worksheet offsets overlap.')
   const sheets = links.map(({ source, first, last }) =>
-    internal[source] === true && first === last ? tabs[first]?.sheet.name : undefined,
+    internal[source] === true && first === last ? tabs[first]?.sheet?.name : undefined,
   )
   return {
-    tabs,
+    tabs: tabs.flatMap(({ sheet, start }) => (sheet === undefined ? [] : [{ sheet, start }])),
+    omitted: tabs.filter((tab) => tab.sheet === undefined).length,
+    precisionAsShown,
     entries: entries.map((n) => (n !== undefined && !duplicates.has(n.name.toLowerCase()) ? n : undefined)),
     styles,
     formats,
@@ -105,7 +114,10 @@ export function readXls(bytes: Uint8Array, title: string) {
   const notes = new Set([
     'XLS conversion keeps values, number formats, row heights, column widths, groups and supported formulas. Other formatting, objects and scripts are omitted.',
   ])
-  const { tabs, entries, sheets, styles, formats, text, date1904, country, engine, limits } = directory(data)
+  const { tabs, omitted, entries, sheets, styles, formats, text, date1904, precisionAsShown, country, engine, limits } =
+    directory(data)
+  if (omitted > 0)
+    notes.add(omitted + (omitted === 1 ? ' chart or macro tab was omitted.' : ' chart or macro tabs were omitted.'))
   book.putSheets(tabs.map((t) => t.sheet))
   const first = book.sheets[0] ?? badXls('Missing worksheet.')
   const { names, definitions } = resolveXlsNames(entries, sheets, { book, sheet: first })
@@ -118,6 +130,8 @@ export function readXls(bytes: Uint8Array, title: string) {
     Calculation.parse({
       ...book.calculation,
       date1904,
+      precisionAsShown,
+      ...xlsCalculation(data, tabs[0]?.start ?? 0),
       ...(currencyRegion === undefined ? {} : { currencyRegion }),
       ...(legacyGeneration(engine) === undefined ? {} : { legacyCalcId: engine }),
     }),
@@ -179,7 +193,7 @@ export function readXls(bytes: Uint8Array, title: string) {
         pending = undefined
         continue
       }
-      if (![0x203, 0x204, 0x205, 0x27e, 0xbd, 0xfd, 6].includes(type)) continue
+      if (![0x203, 0x204, 0x205, 0x27e, 0xbd, 0xfd].includes(type) && !formulaRecords.has(type)) continue
       const row = body.word(0),
         column = body.word(2),
         style = body.word(4)

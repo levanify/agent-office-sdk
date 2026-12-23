@@ -8,7 +8,7 @@ import { dimensions, rowRecords } from './xlsb-dimensions.ts'
 import { binarySelection } from './binary-selection.ts'
 import type { Left } from './office-file.ts'
 import { relationKinds } from './part-kinds.data.ts'
-import { picturesLeftOut, type Copy } from './what-leaves.ts'
+import { picturesLeftOut, replacedNotes, type Copy } from './what-leaves.ts'
 import { joinXls, long, numberBytes, words } from './xls-binary.ts'
 import { errorByte, formulaBytes } from './xls-tokens.ts'
 import { binaryBook, binaryRecord, binaryString, binaryView } from './xlsb-output.ts'
@@ -40,6 +40,7 @@ export function leaveAsXlsb(book: WorkbookReader, copy: Copy, place?: string): L
   const styles = new Map([[0, 0]])
   const notes = new Set([
     'XLSB conversion keeps values, number formats, row heights, column widths, groups and supported formulas. Other formatting, objects and scripts are omitted.',
+    ...replacedNotes(leaving.replaced, { sheets }),
   ])
   const { entries, fields } = writeBinaryNames(copy === 'full' ? book.names : [], sheets, place === undefined, book)
   if (copy !== 'numbers' && entries.length < book.names.length)

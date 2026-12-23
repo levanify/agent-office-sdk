@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { Recorded } from '@office/core'
-import { atNine, contextOf, done, fromFile, openSheet, shown, type OpenSheet } from './on-the-rich-workbook.ts'
+import { atNine, contextOf, done, formulas, fromFile, openSheet, shown, type OpenSheet } from './on-the-rich-workbook.ts'
 
 const row = '<row r="1"><c r="A1"><v>1</v></c><c r="B1"><v>100</v></c><c r="C1"><v>200</v></c><c r="D1"><f>OFFSET(A1,0,A1)</f><v>100</v></c></row>', all = 'A1 B1 C1 D1 E1'
 const start = (): OpenSheet => fromFile({ sheets: [{ name: 'S', rows: row }] })
@@ -42,4 +42,19 @@ it('E17 goes back through an old history to the numbers at its start', () => {
   file.replay(history)
   file.takeBack(history)
   expect(shown(file, all)).toEqual([1, 100, 200, 100, null])
+})
+it('E17 opens, recalculates, saves and takes back an old edit whose formula Excel cannot load and nobody can type now [cap:SH-73]', () => {
+  const typed = set(openSheet(before), ['E1', '=ABS(C1)']),
+    wrong = { error: '#VALUE!' },
+    old = asAnOldEngineSaid(Recorded.parse(JSON.parse(JSON.stringify(typed).replaceAll('ABS(', 'ROUND('))), [1, 5, 'c', wrong])
+  expect(openSheet(before).request([{ edit: 'setCells', at: 'S!E1', values: [['=ROUND(C1)']] }], contextOf(), atNine)).toHaveProperty('refusal')
+  expect(openSheet(before).accept(old.edits, atNine)).not.toHaveProperty('refusal')
+  const file = openSheet(before)
+  file.replay(old)
+  expect([formulas(file, 'S!E1'), shown(file, all)]).toEqual([['ROUND(C1)'], [1, 100, 200, 100, wrong]])
+  const saved = openSheet(file.save()), today = set(saved, ['C1', 300])
+  expect([formulas(saved, 'S!E1'), shown(saved, all)]).toEqual([['ROUND(C1)'], [1, 100, 300, 100, wrong]])
+  saved.takeBack(today)
+  saved.takeBack(old)
+  expect(shown(saved, all)).toEqual([1, 100, 200, 100, null])
 })

@@ -46,6 +46,7 @@ function fromFile(specimen: Specimen, claim: Claim, facts: Facts, who: string): 
   }))
 }
 export function beforeOffice(specimen: Specimen, made: Uint8Array): readonly Compared[] {
+  if (specimen.ending !== undefined) return []
   const facts = factsIn[specimen.program](made)
   return specimen.claims.flatMap((claim) => fromFile(specimen, claim, facts, 'as we wrote it'))
 }

@@ -10,13 +10,14 @@ const whereSaid = { body: 'Document', edge: 'Header or footer', note: 'Footnote'
 function Writes({ view }: Open): ReactNode {
   const { where, canEdit, picture, block } = usePart(view.followers, 'state', () => view.lookShown),
     { writer } = view.writing,
+    { doc } = view,
     { typeOverLink, keepLink } = view.drafts,
     link = usePart(view.followers, 'state', () => view.drafts.overLink),
     x = usePart(view.followers, 'frame', () => view.writing.cardAt?.x),
     y = usePart(view.followers, 'frame', () => view.writing.cardAt?.y)
   const id = where === 'note' ? readBlockId(block) : undefined
   const target =
-    id !== undefined && view.doc.storyOf(id)?.container.name === 'w:endnotes' ? 'Endnote' : whereSaid[where]
+    id !== undefined && doc.storyOf(id)?.container.name === 'w:endnotes' ? 'Endnote' : whereSaid[where]
   return (
     <div className="ao-doc-over" data-picture={picture === undefined ? 'no' : 'yes'}>
       <WritingField
