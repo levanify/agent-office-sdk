@@ -97,6 +97,14 @@ export const selections: Readonly<Record<Kind, Fields>> = {
       'addCaption',
       'addReference',
       'setSubjectIndex',
+<<<<<<< HEAD
+      'updateWordFields',
+=======
+      'equation',
+      'endnote',
+      'bookmark',
+      'control',
+>>>>>>> 15517d351
       'linkTo',
       'removeLink',
       'addComment',
@@ -104,7 +112,7 @@ export const selections: Readonly<Record<Kind, Fields>> = {
       'removeSource',
     ],
     basedOn: ['setNamedStyle'],
-    blocks: ['deleteBlocks', 'moveBlocks'],
+    blocks: ['deleteBlocks', 'moveBlocks', 'buildingBlock'],
     changes: ['reviewChanges'],
     citeAt: ['setBibliographySource'],
     contents: ['updateContents'],
@@ -130,6 +138,7 @@ export const selections: Readonly<Record<Kind, Fields>> = {
     ...shared,
     at: [
       'addPicture',
+      'setMedia',
       'setHyperlink',
       'setParagraphStyle',
       'moveParagraphs',
@@ -151,6 +160,7 @@ export const selections: Readonly<Record<Kind, Fields>> = {
       'addShape',
       'duplicateSlide',
       'addMekko',
+      'addInk',
       'setNotes',
       'setSlide',
       'setBuilds',
@@ -172,6 +182,6 @@ export const selections: Readonly<Record<Kind, Fields>> = {
       'setTableLayout',
     ],
     where: ['addSlide'],
-    whole: ['rename', 'setPrintMaster', 'setSlideSize'],
+    whole: ['rename', 'setPrintMaster', 'setShow', 'setSlideSize'],
   },
 }

@@ -5,6 +5,7 @@ import type { DocReader } from '../model/doc.ts'
 import { readDocument } from './read-document.ts'
 import { shownDoc } from './shown-doc.ts'
 import { saveSnapshot } from './snapshot.ts'
+import type { CountersAt } from '../model/page-fields.ts'
 import { writeDocument, type PageOf } from './write-document.ts'
 
 export interface Arrived {
@@ -52,6 +53,8 @@ export function writeOffice(
     copy,
     format,
     pageOf,
+    countersAt,
+    pageCount,
     cut,
     title,
   }: {
@@ -59,6 +62,8 @@ export function writeOffice(
     readonly format: 'office' | 'csv' | 'tsv'
     readonly place: string | undefined
     readonly pageOf?: PageOf
+    readonly countersAt?: CountersAt
+    readonly pageCount?: () => number
     readonly cut?: PictureCutter
     readonly title?: string
   },
@@ -68,6 +73,8 @@ export function writeOffice(
   const { bytes, macros } = writeDocument(doc, {
     copy: copy === 'full' ? 'full' : 'clean',
     ...(pageOf === undefined ? {} : { pageOf }),
+    ...(countersAt === undefined ? {} : { countersAt }),
+    ...(pageCount === undefined ? {} : { pageCount }),
     ...(cut === undefined ? {} : { cut }),
     ...(title === undefined ? {} : { title }),
   })

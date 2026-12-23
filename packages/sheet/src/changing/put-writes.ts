@@ -1,6 +1,8 @@
+import { columnFormula, rowsNear, type ColumnFormula } from '../calculator/column-formula.ts'
 import { loadFormula, moveFormula } from '../calculator/formula-text.ts'
 import type { Box } from '../model/address.ts'
-import { boxIn, span } from '../model/boxes.ts'
+import { boxIn } from '../model/boxes.ts'
+import { largest, smallest } from '../model/extremes.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { Table } from '../model/sheet-parts.ts'
 import type { CellStyle } from '../model/style.ts'
@@ -150,26 +152,21 @@ export function fillColumns(to: Recording, id: SheetId, table: Table, rows: read
   const sheet = to.sheet(id),
     now = sheet.parts.tables.find((t) => t.id === table.id),
     here = now === undefined ? undefined : tableBox(sheet, now),
-    fresh = new Set(rows)
-  if (now === undefined || here === undefined || now.columns.every((c) => c.formula === undefined)) return
-  const example = span(here.firstData, here.lastData).find((at) => {
-      const key = sheet.rows.keyAt(at)
-      return key !== undefined && !fresh.has(key)
-    }),
-    from = example === undefined ? undefined : sheet.rows.keyAt(example)
-  if (from === undefined || example === undefined) return
-  for (const { column, formula } of now.columns) {
-    if (formula === undefined) continue
-    const model = sheet.cell(from, column)
+    fresh = rows.flatMap((row) => sheet.rows.positionOf(row) ?? []),
+    first = smallest(fresh, Infinity),
+    last = largest(fresh, 0)
+  if (now === undefined || here === undefined || fresh.length === 0) return
+  const near = rowsNear(here, first, last),
+    top = here.firstData < first ? here.firstData : last + 1
+  for (const { column, formula: declared } of now.columns) {
+    const model =
+      columnFormula(to.book, sheet, column, near) ??
+      (declared === undefined ? undefined : formulaAt(sheet, column, top))
+    if (model === undefined) continue
     for (const row of rows) {
       const cell = sheet.cell(row, column),
         at = sheet.rows.positionOf(row)
-      if (
-        model?.formula === undefined ||
-        at === undefined ||
-        (cell !== undefined && (cell.typed !== null || cell.formula !== undefined))
-      )
-        continue
+      if (at === undefined || (cell !== undefined && (cell.typed !== null || cell.formula !== undefined))) continue
       to.content(
         id,
         row,
@@ -178,7 +175,7 @@ export function fillColumns(to: Recording, id: SheetId, table: Table, rows: read
           typed: null,
           formula: moveFormula(
             model.formula,
-            { rows: at - example, columns: 0 },
+            { rows: at - model.at, columns: 0 },
             { book: to.book, from: sheet, to: sheet },
           ),
           result: { state: 'missing' },
@@ -187,6 +184,11 @@ export function fillColumns(to: Recording, id: SheetId, table: Table, rows: read
       )
     }
   }
+}
+function formulaAt(sheet: SheetReader, column: ColumnKey, at: number): ColumnFormula | undefined {
+  const row = sheet.rows.keyAt(at),
+    cell = row === undefined ? undefined : sheet.cell(row, column)
+  return cell?.formula === undefined ? undefined : { at, formula: cell.formula, style: cell.style }
 }
 export function headColumns(to: Recording, id: SheetId, columns: readonly ColumnKey[]): void {
   const sheet = to.sheet(id)

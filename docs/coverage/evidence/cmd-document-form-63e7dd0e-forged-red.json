@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-FORM",
+  "kind": "red",
+  "build": "63e7dd0edd1c07d644c5213b08a2cb8eee51ea39",
+  "run": "Bun 1.5.0 isolated JUnit do54-returned-red",
+  "fixture": "Submit a recorded text edit that carries the protection setting as an editor",
+  "expected": "not_allowed",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refusal.refused\"\n\nExpected value: \"not_allowed\"\n\nUnable to find property\n\n      at packages/doc/src/layout/returned-forms.test.ts:119:52\n",
+  "file": "packages/doc/src/layout/returned-forms.test.ts",
+  "title": "P10 W01 refuses a recorded edit of another name that carries the protection setting from an editor [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+}

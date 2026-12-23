@@ -45,6 +45,7 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
   expect(new Map(edits.map((row) => [row.id, row.operation]))).toEqual(baseline)
   const additional = installed.filter((row) => !baseline.has(row.id))
   expect(Object.fromEntries(additional.map((row) => [row.id, row.operation]))).toEqual({
+    'CMD-DECK-ADD-INK': 'deck.edit.addInk',
     'CMD-DECK-APPLY-PROOFING': 'deck.edit.applyProofing',
     'CMD-DECK-COPY-FORMAT': 'deck.edit.copyFormat',
     'CMD-DECK-MOVE-PARAGRAPHS': 'deck.edit.moveParagraphs',
@@ -60,15 +61,20 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-DECK-SET-SLIDE-SIZE': 'deck.edit.setSlideSize',
     'CMD-DECK-SET-THEME': 'deck.edit.setTheme',
     'CMD-DOCUMENT-BOOKMARK': 'document.edit.bookmark',
+    'CMD-DOCUMENT-BUILDING-BLOCK': 'document.edit.buildingBlock',
+    'CMD-DOCUMENT-CONTROL': 'document.edit.control',
     'CMD-DOCUMENT-DIAGRAM': 'document.edit.diagram',
     'CMD-DOCUMENT-DRAWING': 'document.edit.drawing',
     'CMD-DOCUMENT-ENDNOTE': 'document.edit.endnote',
     'CMD-DOCUMENT-EQUATION': 'document.edit.equation',
+    'CMD-DOCUMENT-FORM': 'document.edit.form',
     'CMD-DOCUMENT-SET-SUBJECT-INDEX': 'document.edit.setSubjectIndex',
+    'CMD-DOCUMENT-UPDATE-WORD-FIELDS': 'document.edit.updateWordFields',
     'CMD-PDF-BATES': 'pdf.edit.bates',
     'CMD-PDF-DELETE-PAGES': 'pdf.edit.deletePages',
     'CMD-PDF-EDIT-TEXT': 'pdf.edit.editText',
     'CMD-PDF-FILL': 'pdf.edit.fill',
+    'CMD-PDF-FORM-FIELD': 'pdf.edit.formField',
     'CMD-PDF-HIGHLIGHT': 'pdf.edit.highlight',
     'CMD-PDF-IMAGE-CROP': 'pdf.edit.imageCrop',
     'CMD-PDF-IMAGE-ORDER': 'pdf.edit.imageOrder',
@@ -80,6 +86,8 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-PDF-PAGE-BOXES': 'pdf.edit.pageBoxes',
     'CMD-PDF-PAGE-FURNITURE': 'pdf.edit.pageFurniture',
     'CMD-PDF-REPLACE-TEXT': 'pdf.edit.replaceText',
+    'CMD-PDF-REPLY-ANNOTATION': 'pdf.edit.replyAnnotation',
+    'CMD-PDF-REVIEW-ANNOTATION': 'pdf.edit.reviewAnnotation',
     'CMD-PDF-ROTATE-PAGES': 'pdf.edit.rotatePages',
     'CMD-PDF-SET-IMAGE-BOUNDS': 'pdf.edit.setImageBounds',
     'CMD-PDF-SET-LAYER': 'pdf.edit.setLayer',
@@ -98,8 +106,8 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-SPREADSHEET-RECORD-OPERATIONS': 'spreadsheet.edit.recordOperations',
     'CMD-SPREADSHEET-SET-CELL-WATCH': 'spreadsheet.edit.setCellWatch',
   })
-  expect(installed).toHaveLength(295)
-  expect(additional).toHaveLength(52)
+  expect(installed).toHaveLength(303)
+  expect(additional).toHaveLength(60)
   expect(edits.filter((one) => /^(spreadsheet|document|deck)\./.test(one.operation))).toHaveLength(189)
   const additions = [
     'board.edit.arrangeFrames',

@@ -47,6 +47,7 @@ const sent: Readonly<Record<keyof typeof raw, RawEdit>> = {
   setHeaderFooter: raw.setHeaderFooter(section, 'header', 'all', [{ paragraph: 'Draft' }]),
   setPageNumbers: raw.setPageNumbers(section, { start: 1 }),
   addFootnote: raw.addFootnote(at, 2, 'a note'),
+  form: raw.form([{ at: 'k_1', binding: 'review' }]),
   control: raw.control(
     at,
     'new',
@@ -59,6 +60,8 @@ const sent: Readonly<Record<keyof typeof raw, RawEdit>> = {
   bookmark: raw.bookmark('Sales', { at, part: { from: 0, to: 2 } }),
   endnote: raw.endnote(at, 'a note', 2),
   setFootnote: raw.setFootnote('footnote 1', 'a note'),
+  buildingBlock: raw.buildingBlock({ library: 'Greeting', where: { after: at }, parameters: { client: 'Ada' } }),
+  updateWordFields: raw.updateWordFields({ at, insertDate: 'yyyy-MM-dd' }),
   setSubjectIndex: raw.setSubjectIndex({ at, levels: ['Sales'] }),
   setBibliographySource: raw.setBibliographySource({
     key: 'report',

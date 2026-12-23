@@ -7,7 +7,12 @@ import { oneCell } from './states/choosing.ts'
 import { freeName } from './new-sheet.ts'
 import { moveChartToSheet, addShape, addPicture, placeOnSheet } from './raw-edits.ts'
 
-function uploadPicture({ view }: Open, file: File, label: string, replace: string | undefined): void {
+function uploadPicture(
+  { view }: Open,
+  file: File,
+  label: string,
+  { replace, inCell }: { readonly replace?: string; readonly inCell?: boolean },
+): void {
   const begun = view.begun,
     target = replace === undefined ? { at: view.addressOf(oneCell(view.state.choice.active).picks[0]) } : { replace }
   const description = replace === undefined ? '' : (view.drawings.chosen?.drawing.about ?? '')
@@ -17,15 +22,16 @@ function uploadPicture({ view }: Open, file: File, label: string, replace: strin
   view.host
     .sendFile({ name: file.name, size: file.size, bytes: async () => new Uint8Array(await file.arrayBuffer()) })
     .then((upload) => {
-      view.edit([addPicture(target, upload, description)], label, begun)
+      view.edit([addPicture(target, upload, description, inCell)], label, begun)
     }, report)
 }
 export function PictureFile({
   view,
   off,
   replace,
-}: Open & { readonly off: boolean; readonly replace?: string }): ReactNode {
-  const label = replace === undefined ? 'Add picture' : 'Replace picture'
+  inCell = false,
+}: Open & { readonly off: boolean; readonly replace?: string; readonly inCell?: boolean }): ReactNode {
+  const label = inCell ? 'Add picture in cell' : replace === undefined ? 'Add picture' : 'Replace picture'
   return (
     <label className="ao-press ao-choose-file" data-look="plain" data-off={off ? 'yes' : undefined}>
       {label}
@@ -36,7 +42,8 @@ export function PictureFile({
         onChange={(event) => {
           const [file] = event.currentTarget.files ?? []
           event.currentTarget.value = ''
-          if (file !== undefined) uploadPicture({ view }, file, label, replace)
+          if (file !== undefined)
+            uploadPicture({ view }, file, label, { inCell, ...(replace === undefined ? {} : { replace }) })
         }}
       />
     </label>
