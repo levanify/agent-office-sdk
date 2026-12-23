@@ -1,78 +1,24 @@
 import type { RawEdit } from '@office/core'
 import type { Frame, Matrix } from '@office/draw'
-import {
-  Lifetime,
-  Writer,
-  WritingPointer,
-  besideWords,
-  samePlace,
-  writtenIn,
-  type Clip,
-  type Draft,
-  type Erasing,
-  type OverLink,
-  type Spot,
-  type Stretch,
-  type Words,
-  type WritingHost,
-  type TypedWords,
-  type WrittenText,
-} from '@office/draw/editor'
+import { Lifetime, Writer, WritingPointer, besideWords, samePlace, writtenIn } from '@office/draw/editor'
+import type { Clip, Draft, Erasing, OverLink, Spot, Stretch, TypedWords } from '@office/draw/editor'
+import type { Words, WritingHost, WrittenText } from '@office/draw/editor'
 import type { LaidText } from '../layout/shape-text.ts'
 import { bodyText } from '../model/text-body.ts'
 import type { DeckView } from './deck-view.ts'
 import type { TextLook } from './look.ts'
-import type { SlidePage } from './page-drawings.ts'
 import { setParagraphStyle, setText, setTextStyle, type Part } from './raw-edits.ts'
 import { inverted, joined, onMatrix } from './matrix.ts'
 import { toScreen } from './stage.ts'
 import type { Point } from './states/dragging.ts'
 import type { Typed } from './states/questions.ts'
 import { overLinks, stretchAt, type OverLinks } from './linked-text.ts'
+import { escaped, laidAt, nothing, offsetOf, spotOfOffset } from './text-places.ts'
 import { TypedDraft } from './typed-draft.ts'
+import type { NextStyle, Offered, Style, Written } from './writing-states.ts'
 
-type Style = Readonly<Record<string, unknown>>
-interface NextStyle {
-  readonly style: Style
-  readonly look: Partial<TextLook>
-  readonly at: Spot
-}
-interface Offered {
-  readonly by: object | undefined
-  readonly next: NextStyle | undefined
-  readonly version: number
-  readonly edits: readonly RawEdit[]
-  readonly link: OverLink | undefined
-  readonly key: object
-}
-interface Written {
-  readonly page: SlidePage | undefined
-  readonly text: WrittenText
-  readonly laid: LaidText | undefined
-}
-const nothing = (): WrittenText =>
-  writtenIn({
-    page: 0,
-    layout: { lines: [], width: 0, height: 0, overflow: 0, matrix: undefined, notExact: [] },
-    paragraphs: [],
-  })
-const escaped = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+export { laidAt, spotOfOffset } from './text-places.ts'
 
-export function laidAt(page: SlidePage | undefined, at: string): LaidText | undefined {
-  const [, shape] = at.split('/'),
-    drawn = page?.spots.find((s) => s.id === shape)?.drawn
-  return drawn?.place === at ? drawn.text : drawn?.cells?.find((c) => c.place === at)?.text
-}
-export const offsetOf = (paragraphs: readonly string[], { block, at }: Spot): number =>
-  paragraphs.slice(0, Number(block)).reduce((sum, text) => sum + text.length + 1, 0) + at
-export function spotOfOffset(paragraphs: readonly string[], offset: number): Spot {
-  let left = offset
-  for (const [i, text] of paragraphs.entries()) {
-    if (left <= text.length || i === paragraphs.length - 1) return { block: String(i), at: Math.min(left, text.length) }
-    left -= text.length + 1
-  }
-  return { block: '0', at: 0 }
-}
 export class SlideWriting implements WritingHost {
   readonly at: string
   readonly writer: Writer
