@@ -124,7 +124,9 @@ textarea.ao-input { height: auto; padding: 8px 10px; resize: vertical; }
 .ao-said-by:hover .ao-press, .ao-said-by:focus-within .ao-press { opacity: 1; }
 .ao-said-by p { margin: 2px 0 0; white-space: pre-wrap; }
 .ao-status .ao-press { height: 24px; font-size: 12px; }
-.ao-drop-files { display: grid; place-items: center; gap: 2px; margin-block: 12px; padding: 32px 16px; border: 1px dashed var(--line-2); border-radius: var(--radius); color: var(--ink-2); }
+.ao-choose-file { display: inline-flex; align-items: center; align-self: start; gap: 8px; min-width: 0; }
+.ao-chosen-file { overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; }
+.ao-drop-files { display: grid; place-items: center; gap: 2px; width: 100%; margin-block: 12px; padding: 32px 16px; border: 1px dashed var(--line-2); border-radius: var(--radius); background: transparent; color: var(--ink-2); }
 .ao-drop-files:hover { background: var(--desk); }
 .ao-drop-files b { color: var(--accent); font-weight: 600; }
 .ao-find-file { align-items: end; }

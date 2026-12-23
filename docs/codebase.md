@@ -307,7 +307,7 @@ The throwaway tests in `experiments/` came before this rule and have comments, a
 
 ## Our own lint rules
 
-Twenty rules that no standard tool has, because they know how this codebase works. Each message names the fix, since an agent will follow it literally.
+Twenty-two rules that no standard tool has, because they know how this codebase works. Each message names the fix, since an agent will follow it literally.
 
 | Rule | What it stops |
 | --- | --- |
@@ -328,6 +328,7 @@ Twenty rules that no standard tool has, because they know how this codebase work
 | `one-owner-of-state` | A copy of a value, which then goes out of date |
 | `no-hand-memo` | Memory that someone must keep right by hand |
 | `plain-conditions` | A stray 0 on the screen |
+| `one-file-choice` | The grey file box of the browser inside an editor. Our own button, drop area or menu entry asks for the file |
 | `hot-code` | Creating objects in files marked `.hot`. A file gets the mark when a measurement shows that it runs for every cell or frame, and not before |
 | `no-swallowed-error` | Failures that nobody hears about |
 | `honest-tests` | Tests that are skipped, check nothing, replace our own code with a fake, or do not say which line of the spec they prove |
