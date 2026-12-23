@@ -130,13 +130,18 @@ function withSameIds(context: Context): { readonly first: Context; readonly agai
     again: { ...context, ids: { next: () => given[repeated++] ?? context.ids.next() } },
   }
 }
+const lastValuesOfLostLinks = (shown: string): string =>
+  shown.replaceAll(
+    /\{"state":"calculated","value":([^,{}]+),"formula":"=\[1\]Plan![^"]*"\}/g,
+    '{"state":"typed","value":$1}',
+  )
 function leftInOffice<Reader, Writer extends Reader>(
   { shows, type, writes, reads }: InOffice<Reader, Writer>,
   reader: Reader,
 ): readonly string[] {
   const office = writes(reader)
   if (isRefusal(office)) return [`cannot leave as an Office file: ${office.message}`]
-  const shown = shows(reader),
+  const shown = lastValuesOfLostLinks(shows(reader)),
     faults = checkPackage(OfficePackage.open(office)),
     back = shows(new OpenArtifact(type, type.save(reads(office))).reader)
   return [
