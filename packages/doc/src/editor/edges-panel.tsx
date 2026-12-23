@@ -33,10 +33,11 @@ export function EdgesPanel({ view }: Open): ReactNode {
     off = !canEdit
   const write = (
     kind: 'header' | 'footer',
-    content: readonly Readonly<Record<string, unknown>>[] | null,
+    content: readonly Readonly<Record<string, unknown>>[] | 'previous' | null,
     says: string,
   ): void => {
-    if (view.edit([setHeaderFooter(where, kind, pages, content)], says) && content !== null) view.enterEdge(kind, pages)
+    if (view.edit([setHeaderFooter(where, kind, pages, content)], says) && Array.isArray(content))
+      view.enterEdge(kind, pages)
   }
   const part = (kind: 'header' | 'footer', title: string): ReactNode => {
     const there: EdgeSaid = facts[kind][pages],
@@ -52,6 +53,7 @@ export function EdgesPanel({ view }: Open): ReactNode {
               ? 'It is empty'
               : there.text}
         </p>
+        {there.follows ? <p className="ao-quiet">It comes from the section before</p> : null}
         <div className="ao-sides">
           {there.own ? (
             <Press
@@ -97,6 +99,16 @@ export function EdgesPanel({ view }: Open): ReactNode {
               )
             }}
           />
+          {where !== 'all' && section > 1 && there.own && !there.follows ? (
+            <Press
+              says="Same as the section before"
+              look="plain"
+              off={off}
+              onPress={() => {
+                write(kind, 'previous', 'Follow the section before')
+              }}
+            />
+          ) : null}
           {there.own && there.text !== '' ? (
             <Press
               says="Empty it"

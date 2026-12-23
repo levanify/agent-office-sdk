@@ -6,11 +6,11 @@ import type { Doc, DocReader } from '../../model/doc.ts'
 import { Hyphenation, planHyphenation } from '../../model/hyphenation.ts'
 import { withLineNumbers } from '../../model/line-numbers.ts'
 import { Making } from '../../model/making.ts'
-import { mirroredMargins, pageShape } from '../../model/measures.ts'
+import { hasOwnWidths, mirroredMargins, pageShape } from '../../model/measures.ts'
 import { PageBorder, withPageBorder } from '../../model/page-frame.ts'
 import { sectionAt, sectionStep } from '../../model/section-changes.ts'
 import { At } from '../../model/targets.ts'
-import { isOn, put, setOrDrop, setting, twips } from '../../model/tree.ts'
+import { put, setOrDrop, setting, twips } from '../../model/tree.ts'
 import { asSteps } from '../undo/put-back.ts'
 
 const noteNumbers = z.strictObject({
@@ -88,7 +88,16 @@ export const setSection = defineEdit<DocReader, Doc>()({
       .nullable()
       .optional()
       .describe('Number body lines in print layout. Use null to turn off numbering.'),
-    columns: z.int().min(1).max(8).optional(),
+    columns: z
+      .union([
+        z.int().min(1).max(8),
+        z
+          .array(z.strictObject({ width: points, after: points.optional() }))
+          .min(2)
+          .max(8),
+      ])
+      .optional()
+      .describe('A count, or each width in points'),
     between: points.optional().describe('Space between columns, in points'),
     line: z.boolean().optional().describe('A line between columns'),
     starts: z.enum(['next page', 'same page', 'even page', 'odd page']).optional(),
@@ -155,15 +164,23 @@ export const setSection = defineEdit<DocReader, Doc>()({
       }
       if (input.columns !== undefined || input.between !== undefined || input.line !== undefined) {
         const cols = child(next, 'w:cols') ?? element('w:cols', { 'w:space': 720 }),
-          even = input.columns !== undefined || input.between !== undefined
+          own = typeof input.columns === 'object' ? input.columns : undefined,
+          count = typeof input.columns === 'object' ? input.columns.length : input.columns,
+          again = input.columns !== undefined || input.between !== undefined
         next = put(next, {
           ...withAttributes(cols, {
-            ...(input.columns === undefined ? {} : { 'w:num': input.columns === 1 ? undefined : input.columns }),
+            ...(count === undefined ? {} : { 'w:num': count === 1 ? undefined : count }),
             ...(input.between === undefined ? {} : { 'w:space': twips(input.between) }),
             ...(input.line === undefined ? {} : { 'w:sep': input.line ? '1' : undefined }),
-            ...(even ? { 'w:equalWidth': undefined } : {}),
+            ...(again ? { 'w:equalWidth': own === undefined ? undefined : '0' } : {}),
           }),
-          children: even ? [] : cols.children,
+          children:
+            own?.map(({ width, after }, i) =>
+              element('w:col', {
+                'w:w': twips(width),
+                'w:space': i + 1 === own.length ? undefined : twips(after ?? 0),
+              }),
+            ) ?? (again ? [] : cols.children),
         })
       }
       return input.starts === undefined
@@ -172,15 +189,12 @@ export const setSection = defineEdit<DocReader, Doc>()({
           ? setOrDrop(next, 'w:type', null)
           : put(next, setting('w:type', starts[input.starts]))
     }
+    if (typeof input.columns === 'object' && input.between !== undefined)
+      return refuse('invalid', 'Give the space after each column, or one count with the space between')
     const all = one === undefined ? doc.sections : [one]
     for (const s of all) {
       const cols = child(s.properties, 'w:cols')
-      if (
-        input.between !== undefined &&
-        input.columns === undefined &&
-        child(cols, 'w:col') !== undefined &&
-        !isOn(cols?.attributes['w:equalWidth'] ?? '1')
-      )
+      if (input.between !== undefined && input.columns === undefined && hasOwnWidths(cols))
         return refuse('invalid', 'Set a column count to replace fixed widths with equally spaced columns')
       const shape = pageShape(change(s.properties)),
         wide = shape.width - shape.left - shape.right,
