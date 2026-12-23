@@ -55,8 +55,10 @@ function answerTo({ made, open, path, good, bad }: (typeof cases)[number]): unkn
   return open(pack.save())
 }
 it('F04 refuses a damaged workbook with a value outside its format as an answer and never as an exception [cap:SH-73]', () => {
+  expect(() => answerTo(cases[0])).not.toThrow()
   expect(answerTo(cases[0])).toMatchObject(refusal)
 })
 it('F04 refuses a damaged deck with a value outside its format as an answer and never as an exception [cap:SL-56]', () => {
+  expect(() => answerTo(cases[1])).not.toThrow()
   expect(answerTo(cases[1])).toMatchObject(refusal)
 })
