@@ -61,7 +61,7 @@ it.each([
   'docs/guide/agents.md',
   'docs/guide/put-it-in-your-app.md',
   'docs/guide/run-it.md',
-])('T20 says near the start of %s that this is a beta and to keep the originals [cap:WORK-H4]', async (path) => {
+])('T20 says near the start of %s that this is a beta and to keep the originals', async (path) => {
   const start = (await read(path)).slice(0, 1_500)
   expect(start).toContain('**Beta.**')
   expect(start).toContain('Keep the original of every file that matters')

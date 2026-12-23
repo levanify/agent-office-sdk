@@ -42,14 +42,14 @@ describe('DOC files made to break something', () => {
       ['acme'],
     )
   it.each(never)(
-    'F01 P05 refuses a DOC with %s and says why [cap:DO-68]',
+    'F01 P05 refuses a DOC with %s and says why',
     async (_what, make, message) => {
       expect(await opens(make())).toMatchObject({ refused: 'invalid', message })
     },
     400_000,
   )
   it.each(still)(
-    'F01 P05 opens a DOC with %s without repeating the work [cap:DO-68]',
+    'F01 P05 opens a DOC with %s without repeating the work',
     async (_what, make) => {
       expect(await opens(make())).toHaveProperty('snapshot')
     },

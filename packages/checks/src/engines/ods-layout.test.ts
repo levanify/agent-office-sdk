@@ -118,7 +118,7 @@ it.each([
   ['Merged cells leave the sheet', number(1, spanned(16385, 1))],
   ['Merged cells leave the sheet', number(1, spanned(0, 1))],
   ['Merged cells leave the sheet', number(1, spanned(1.5, 1))],
-])('F03 S03 refuses an ODS file with broken merged cells: %s [cap:SH-79]', (why, row) => {
+])('F03 S03 refuses an ODS file with broken merged cells: %s', (why, row) => {
   const result = workbooks.importOffice(
     odsInput({ tables: `<table:table table:name="Plan"><table:table-row>${row}</table:table-row></table:table>` }),
     'Plan.ods',

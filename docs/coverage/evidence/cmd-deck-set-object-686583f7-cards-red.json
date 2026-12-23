@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-OBJECT",
+  "kind": "red",
+  "build": "686583f7a3a5ebec44fe44598ac3cd58b51e5d94",
+  "run": "bun run test --workers=1 packages/checks/src/decks/object-pictures.test.ts",
+  "fixture": "A second embedded file beside the first, on the build before it stepped aside. The command itself already existed there.",
+  "expected": "+   448,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   462,\n-   252,\n+   448,\n+   238,\n    64,\n    64,\n  ]\n\n- Expected  - 2\n+ Received  + 2\n\n      at <anonymous> (packages/checks/src/decks/object-pictures.test.ts:63:18)",
+  "file": "packages/checks/src/decks/object-pictures.test.ts",
+  "title": "D10 U01 steps each embedded file aside from the one that is already there and keeps it on the slide [cap:SL-35] [cap:CMD-DECK-SET-OBJECT]"
+}
