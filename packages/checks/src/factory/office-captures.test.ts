@@ -219,7 +219,10 @@ it('M04 refuses a second run in the same folder and works again when the first h
       run = () => captureAll(office.desk, store, [specimen('first'), specimen('second')], limits, quiet)
     const [first, second] = await Promise.allSettled([run(), run()])
     expect(first.status).toBe('fulfilled')
-    expect(second).toMatchObject({ status: 'rejected', reason: { message: 'Another run is using this folder' } })
+    expect(second).toMatchObject({
+      status: 'rejected',
+      reason: { message: 'Another run is using the Excel files of this folder' },
+    })
     expect(office.started).toEqual([sha(totals(120)), sha(totals(121))])
     expect((await run()).stopped).toEqual([])
   })

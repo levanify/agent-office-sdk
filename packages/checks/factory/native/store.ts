@@ -33,8 +33,8 @@ const writtenByOffice = (path: string): boolean => existsSync(path) && sha(readF
 
 export class Altered extends Error {}
 export class Busy extends Error {
-  constructor() {
-    super('Another run is using this folder')
+  constructor(program: Program) {
+    super('Another run is using the ' + program + ' files of this folder')
   }
 }
 const isRunning = (id: number): boolean => spawnSync('ps', ['-p', String(id)]).status === 0
@@ -44,9 +44,9 @@ export class Store {
     this.#folder = folder
     for (const one of ['files', 'kept']) mkdirSync(join(folder, one), { recursive: true })
   }
-  async alone<T>(work: () => Promise<T>): Promise<T> {
-    const mark = join(this.#folder, 'running')
-    if (existsSync(mark) && isRunning(Number(readFileSync(mark, 'utf8')))) throw new Busy()
+  async alone<T>(program: Program, work: () => Promise<T>): Promise<T> {
+    const mark = join(this.#folder, 'running-' + program.toLowerCase())
+    if (existsSync(mark) && isRunning(Number(readFileSync(mark, 'utf8')))) throw new Busy(program)
     rmSync(mark, { force: true })
     writeFileSync(mark, String(process.pid), { flag: 'wx' })
     try {

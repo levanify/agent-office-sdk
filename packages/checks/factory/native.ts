@@ -137,7 +137,9 @@ async function access(): Promise<number> {
       const one = firstOf(program),
         { source, saved, printed } = store.papers(program, one.ending)
       say(program + ' will ask for ' + [source, saved, printed].map((path) => basename(path)).join(', '))
-      const got = await askForAccess(realDesk, store, one, { ...limits, person: 1_800_000 }, { say })
+      const got = await store.alone(program, () =>
+        askForAccess(realDesk, store, one, { ...limits, person: 1_800_000 }, { say }),
+      )
       say(program + ': ' + (typeof got === 'string' ? got : says(program, got)))
       return got
     }),
@@ -171,7 +173,7 @@ const wrong =
   what === 'prepare'
     ? await prepare()
     : what === 'access'
-      ? await store.alone(access)
+      ? await access()
       : what === 'run'
         ? await run()
         : what === 'compare'
