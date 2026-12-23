@@ -74,7 +74,7 @@ export function ParagraphPanel({ view }: Open): ReactNode {
                   ? { firstLine: 0 }
                   : how === 'in'
                     ? { firstLine: 18 }
-                    : { hanging: 18, indent: Math.max(18, p.indent) },
+                    : { hanging: 18, indent: Math.max(18, view.look.paragraph.indent) },
                 'First line',
               )
             }}
