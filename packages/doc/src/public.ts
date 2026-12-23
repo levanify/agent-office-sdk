@@ -11,14 +11,7 @@ import { read, type DocumentPart } from './read/read-part.ts'
 import { documentSelections } from './read/document-selections.ts'
 import { documentPages } from './layout/document-pages.ts'
 import { copiesForRecipients, mergeProblem, type Recipient, type RecipientCopy } from './sdk/recipient-copies.ts'
-import {
-  type Context,
-  type EditCommand,
-  type Refusal,
-  type SessionHost,
-  defineType,
-  editThrough,
-} from '@office/core'
+import { type Context, type EditCommand, type Refusal, type SessionHost, defineType, editThrough } from '@office/core'
 import { OfficeFactory, deleteComment, editComment, putMarginBack, replyToComment, resolveComment } from '@office/draw'
 import type { FileProtection, FontBook } from '@office/draw'
 export { passwordEncryption, type FileProtection, type OfficeEncryption, type ProtectionRequest } from '@office/draw'
