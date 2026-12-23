@@ -109,10 +109,5 @@ export const protectSheet = defineEdit<WorkbookReader, Workbook>()({
       }
       to.part(sheet, 'protection', protection)
     }),
-  example: {
-    sheet: 'Revenue',
-    on: true,
-    editable: 'Revenue!B3:C6',
-    allowed: ['selectLockedCells', 'selectUnlockedCells', 'formatCells'],
-  },
+  example: { sheet: 'Revenue', on: true, editable: 'Revenue!B3:C6', allowed: ['formatCells'] },
 })

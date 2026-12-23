@@ -36,6 +36,12 @@
     "current": "c4b0f47fe54b52327b763975ec77e4d22cfc6896d3636435bd872566f01708b4"
   },
   {
+    "id": "CMD-SPREADSHEET-PROTECT-SHEET",
+    "field": "inputs",
+    "prior": "145548e62223b4f59e138d48513a2eaa6dadb301b61eda79d7b6f5d552d695f8",
+    "current": "150c8e559dd394010073d926d3511029f0d5d66b2d7d1315066ad6acec9ee575"
+  },
+  {
     "id": "CMD-SPREADSHEET-ADD-CHART",
     "field": "inputs",
     "prior": "5719ebf9a1bcad9d43b96ee1cd655d91d3dd271328aa367e54989b30bf8f292a",
