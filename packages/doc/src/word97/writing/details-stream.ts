@@ -1,4 +1,5 @@
 import { bytesOfText, child, textOf, type Element } from '@office/ooxml'
+import { instantOf } from '../../model/instant.ts'
 import { high, letters, mostText, secondsBefore1970, times, utf8, words } from '../file-details.ts'
 import { Bytes } from './bytes.ts'
 
@@ -19,7 +20,8 @@ export function detailsOf(core: Element | undefined): Uint8Array | undefined {
       ])
   }
   for (const [id, name] of times) {
-    const seconds = Math.floor(Date.parse(textOf(child(core, name))) / 1000) + secondsBefore1970
+    const at = instantOf(textOf(child(core, name)).trim()),
+      seconds = at === undefined ? 0 : Math.floor(at / 1000) + secondsBefore1970
     if (seconds > 0) {
       const ticks = seconds * 1e7
       held.push([
