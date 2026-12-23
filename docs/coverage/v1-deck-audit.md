@@ -42,3 +42,22 @@ Those tests use decks that they make themselves. So 184 presentation files from 
 ## What needs somebody else
 
 PowerPoint itself has to open the results: playback of transitions and animations, printed pages beside its own, and a file it saved again. SL-49 to SL-52, the presenter, belong to another worker and are not part of this.
+
+## After this pass
+
+The table above is the state before the work. This is the state after it. Every row stays partial, because PowerPoint itself has not opened any of these files.
+
+| ID | What a person gets now | Still missing |
+| --- | --- | --- |
+| SL-55 PowerPoint import | PPT files of PowerPoint 97 to 2003 open as decks: slides, words with their look, shapes, groups, pictures, masters, notes, web links, hidden slides. The notes of the import say what was left out. Of 147 public PPT files, 113 open and 34 are refused with a reason | Animations, transitions, sounds, comments, macros and embedded objects of a PPT file. Macintosh pictures. PowerPoint 95. A PPT file with a password. Writing PPT |
+| SL-56 PPTX generation | As before, now with a case that opens the file again and edits its diagram, notes and chart | PowerPoint itself |
+| SL-57 Notes fidelity | As before. Notes of public decks survive an edit of their slide | A file that PowerPoint saved again |
+| SL-58 Transition fidelity | As before. Every transition of the public decks survives an edit of its slide | Playback in PowerPoint |
+| SL-59 Animation fidelity | As before. Deleting one object of a public deck takes only its own steps, and undo returns them | Playback in PowerPoint |
+| SL-61 Print layouts | Notes pages print the look of the notes and the background of their master | Three and nine slides to a page |
+| SL-62 Notes and handout masters | Header, footer, date and page number of an imported master are printed, and an edit changes the one that is there | A date that follows the day is printed as it was saved |
+| SL-63 Direct PDF | Words and objects that go to another slide do so in the PDF. Interlaced PNG pictures and those with several clear colours are no longer lost | Descriptions and structure for screen readers |
+| SL-64 Still images | As before, now with cases of its own | Nothing known |
+| SL-66 Alt text and reading sequence | An order for reading apart from the order of painting, for people, HTTP and MCP. The description of every kind of object can be read back | PowerPoint has no place for a separate order, so it reads the order of painting. Presenting tells a screen reader nothing |
+
+The PNG loss was in the painter that all PDF files share, so documents and spreadsheets gain from the repair too.

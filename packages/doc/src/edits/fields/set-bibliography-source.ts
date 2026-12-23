@@ -21,7 +21,7 @@ const fields = z.toJSONSchema(upsert.extend(remove.shape), { io: 'input' })
 export const setBibliographySource = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'setBibliographySource',
-  says: 'Cite a publication at the ends of body paragraphs. Use the same key to update its single bibliography entry and every citation. Supply the full publication details on each update. Use only key and remove: true to remove the entry and all of its citations',
+  says: 'Cite a publication at the ends of body paragraphs. The same key updates its bibliography entry and all citations, so give the full details each time. Only key and remove: true removes them all',
   input: z.union([upsert, remove]).meta({ type: 'object', properties: fields.properties }),
   resolve: (doc, input, context) => {
     if ('remove' in input) return removePublication(doc, input.key, context)

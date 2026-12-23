@@ -1,0 +1,11 @@
+{
+  "id": "SL-63",
+  "kind": "red",
+  "build": "3e929ab9f1643ea35e1e75ffe846c19870f8f909",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/v1decks/r63p.xml ./packages/checks/src/decks/pdf-pictures.test.ts",
+  "fixture": "A deck whose picture is an interlaced PNG with an alpha channel.",
+  "expected": "- Expected  - 2",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  {\n-   \"notExact\": [],\n-   \"pictures\": 1,\n+   \"notExact\": [\n+     \"A damaged picture is left out of the PDF\",\n+   ],\n+   \"pictures\": 0,\n  }\n\n- Expected  - 2\n+ Received  + 4\n",
+  "file": "packages/checks/src/decks/pdf-pictures.test.ts",
+  "title": "T14 keeps a woven PNG in the PDF of a deck [cap:SL-63]"
+}

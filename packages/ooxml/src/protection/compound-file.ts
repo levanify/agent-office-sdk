@@ -92,14 +92,15 @@ export function readCompound(bytes: Uint8Array): ReadonlyMap<string, Uint8Array>
     if (entry === unused) continue
     if (seen.has(entry) || at + entrySize > directory.length) damaged('Its list of parts is broken')
     seen.add(entry)
-    const nameSize = entries.getUint16(at + 64, true),
-      kind = directory[at + 66],
+    const nameSize = entries.getUint16(at + 64, true)
+    if (nameSize < 4 || nameSize > 64 || nameSize % 2 !== 0) damaged('Its list of parts is broken')
+    const kind = directory[at + 66],
       path =
         folder +
-        Array.from({ length: Math.max(0, nameSize / 2 - 1) }, (_, i) =>
+        Array.from({ length: nameSize / 2 - 1 }, (_, i) =>
           String.fromCharCode(entries.getUint16(at + i * 2, true)),
         ).join('')
-    if (nameSize < 4 || nameSize > 64 || nameSize % 2 !== 0 || found.has(path)) damaged('Its list of parts is broken')
+    if (found.has(path)) damaged('Its list of parts is broken')
     waiting.push(
       { entry: entries.getUint32(at + 68, true), folder },
       { entry: entries.getUint32(at + 72, true), folder },
