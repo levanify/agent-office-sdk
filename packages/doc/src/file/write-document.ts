@@ -89,6 +89,8 @@ export function writeDocument(
         changed.add('word/comments.xml')
         written.attach(doc.main, 'word/comments.xml', relationTypes.comments, comments.comments)
         written.attach(doc.main, 'word/commentsExtended.xml', relationTypes.commentsExtended, comments.extended)
+        for (const { kind, path, part } of comments.details ?? [])
+          written.attach(doc.main, path, relationTypes[kind], part)
       }
     }
     if (own !== undefined) {

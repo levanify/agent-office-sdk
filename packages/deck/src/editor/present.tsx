@@ -15,6 +15,9 @@ interface Sequence {
   readonly destinations: readonly string[]
   readonly index: number
 }
+const keepsKeys = (end: HTMLElement | null): void => {
+  takeKeys(end?.parentElement ?? undefined)
+}
 function Show({ view, slide }: { readonly view: DeckView; readonly slide: string }): ReactNode {
   const [black, setBlack] = useState(false),
     [ended, setEnded] = useState(false),
@@ -161,7 +164,7 @@ function Show({ view, slide }: { readonly view: DeckView; readonly slide: string
       }}
     >
       {ended ? (
-        <p>End of the slides. Click to leave</p>
+        <p ref={keepsKeys}>End of the slides. Click to leave</p>
       ) : black ? null : (
         <div key={slide} ref={enter} style={{ position: 'absolute', inset: 0 }}>
           {arrival !== undefined || builds.length > 0 || paths.length > 0 ? (

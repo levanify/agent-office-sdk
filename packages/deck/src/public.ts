@@ -1,5 +1,6 @@
 import { setModelView } from './edits/shapes/set-model-view.ts'
 import { setMedia } from './edits/pictures/set-media.ts'
+import { setObject } from './edits/pictures/set-object.ts'
 import { setBuilds } from './edits/slides/set-builds.ts'
 import { setNavigation } from './edits/shapes/set-navigation.ts'
 import { addMekko } from './edits/shapes/add-mekko.ts'
@@ -101,6 +102,7 @@ const registered = [
   rename,
   addPicture,
   setMedia,
+  setObject,
   cropPicture,
   replacePicture,
   addShape,
