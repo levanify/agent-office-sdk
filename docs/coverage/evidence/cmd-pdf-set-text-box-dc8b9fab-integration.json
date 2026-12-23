@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-SET-TEXT-BOX",
+  "kind": "integration",
+  "build": "dc8b9fabf28c42154c7b8b815c6b2e16bb707848",
+  "run": "Bun test run of pdf-stories.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/pdf-stories.test.ts",
+  "scope": "41 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "123 matched",
+  "actual": "123 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-set-text-box-dc8b9fab-integration-results.json",
+  "digest": "3d701fd5e3940d40ad32f4b61f35a5f7911ee0f63779cc5f0f0b8ff89e9fb886"
+}

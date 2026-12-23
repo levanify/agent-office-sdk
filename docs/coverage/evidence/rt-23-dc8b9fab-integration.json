@@ -1,0 +1,14 @@
+{
+  "id": "RT-23",
+  "kind": "integration",
+  "build": "dc8b9fabf28c42154c7b8b815c6b2e16bb707848",
+  "run": "Bun test run of record-outline.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/record-outline.test.ts",
+  "scope": "35 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "105 matched",
+  "actual": "105 matched",
+  "path": "docs/coverage/evidence/rt-23-dc8b9fab-integration-results.json",
+  "digest": "a8ff3f41aefa5e67c2b874f541bf3ebe64a7d3088262b91c60465e830f2f87ae"
+}

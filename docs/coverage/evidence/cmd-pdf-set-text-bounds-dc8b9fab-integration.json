@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-SET-TEXT-BOUNDS",
+  "kind": "integration",
+  "build": "dc8b9fabf28c42154c7b8b815c6b2e16bb707848",
+  "run": "Bun test run of pdf-stories.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/pdf-stories.test.ts",
+  "scope": "41 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "123 matched",
+  "actual": "123 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-set-text-bounds-dc8b9fab-integration-results.json",
+  "digest": "0451a05e59f3b8016edc3202aa931c17c98f76f099608458090e03e00715f3f3"
+}
