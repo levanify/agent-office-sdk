@@ -89,11 +89,14 @@ it('T12 keeps a value that a colleague saved while the report was run without a 
       .waitFor({ timeout: 15000 })
     expect(await cellsIn(http, id, 'Sheet1!A1')).toEqual([[1350]])
     await context.setOffline(false)
-    await page
-      .getByText(/changed/i)
-      .first()
-      .waitFor({ timeout: 45000 })
+    await dialog.getByText('Revenue changed in the workbook to 1350', { exact: false }).waitFor({ timeout: 45000 })
+    expect(await dialog.getByLabel('Revenue').inputValue()).toBe('1600')
+    expect(await run.isDisabled()).toBe(true)
     expect(await cellsIn(http, id, 'Sheet1!A1')).toEqual([[1350]])
+    await dialog.getByRole('button', { name: 'Keep 1600' }).click({ timeout: 8000 })
+    await run.click({ timeout: 8000 })
+    await until(() => cellsIn(http, id, 'Report!A1'), [[800]])
+    await dialog.waitFor({ state: 'detached', timeout: 15000 })
   } finally {
     await site.close()
   }
