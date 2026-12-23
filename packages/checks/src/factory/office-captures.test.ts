@@ -1,6 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
+import { packFiles, unpackFiles } from '@office/ooxml'
 import { expect, it } from 'vitest'
 import { fingerprint } from '../../factory/expanded/catalog.ts'
 import { references } from '../../factory/expanded/native.ts'
@@ -181,6 +182,25 @@ it('M04 opens a damaged file only once, and after the files of every program', a
     const later = new PretendOffice()
     expect((await captureAll(later.desk, store, all, limits, quiet)).stopped).toEqual([])
     expect(later.started).toEqual([])
+  })
+})
+
+it('M04 never gives Office a file with a structure fault, names the part and goes on', async () => {
+  await inFolder(async (store) => {
+    const files = new Map(unpackFiles(totals(120))),
+      sheet = 'xl/worksheets/sheet1.xml',
+      text = new TextDecoder().decode(files.get(sheet))
+    const empty = '<scenarios><scenario name="Rates" count="2"/></scenarios><pageMargins '
+    expect(text).toContain('<pageMargins ')
+    files.set(sheet, new TextEncoder().encode(text.replace('<pageMargins ', empty)))
+    const faulty = { ...specimen('faulty'), make: () => packFiles(files) },
+      office = new PretendOffice()
+    const { captures, stopped } = await captureAll(office.desk, store, [faulty, specimen('second')], limits, quiet)
+    expect(stopped).toEqual([
+      { program: 'Excel', why: 'Excel/faulty was not opened: 1 x "missing element" in ' + sheet },
+    ])
+    expect([...captures.keys()]).toEqual(['Excel/second'])
+    expect(office.started).toEqual([sha(totals(121))])
   })
 })
 
