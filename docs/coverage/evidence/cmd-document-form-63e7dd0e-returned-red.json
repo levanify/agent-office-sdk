@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-FORM",
+  "kind": "red",
+  "build": "63e7dd0edd1c07d644c5213b08a2cb8eee51ea39",
+  "run": "Bun 1.5.0 isolated JUnit do54-returned-red",
+  "fixture": "Answer a form whose paired fields came back from Word with different selections",
+  "expected": "Expected: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/doc/src/layout/returned-forms.test.ts:74:59\n",
+  "file": "packages/doc/src/layout/returned-forms.test.ts",
+  "title": "P10 W01 keeps a form usable when Word returns different selections under one binding and restores both on undo [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+}

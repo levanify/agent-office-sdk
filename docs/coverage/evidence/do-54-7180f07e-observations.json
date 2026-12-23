@@ -1,0 +1,765 @@
+{
+  "id": "DO-54",
+  "build": "7180f07e1695f7cb870dcaf531ab6bcc1197db49",
+  "kind": "integration",
+  "fixture": "Three dropdowns in a shared document, two bound together, with an agent, viewer and another organization",
+  "run": "Bun 1.5.0 isolated DO-54 7180f07e1695f7cb",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "hide owner command from agents",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 fills a protected Word form and refuses its fixed content through the installed client [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "agent cannot protect",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 fills a protected Word form and refuses its fixed content through the installed client [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "plain dropdown",
+      "expected": [
+        "Review: New",
+        "new",
+        null,
+        null
+      ],
+      "actual": [
+        "Review: New",
+        "new",
+        null,
+        null
+      ],
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 fills a protected Word form and refuses its fixed content through the installed client [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "bound field",
+      "expected": [
+        "Review: New",
+        "new",
+        "review",
+        "fill"
+      ],
+      "actual": [
+        "Review: New",
+        "new",
+        "review",
+        "fill"
+      ],
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 fills a protected Word form and refuses its fixed content through the installed client [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unbound field",
+      "expected": [
+        "Other: New",
+        "new",
+        null,
+        "fixed"
+      ],
+      "actual": [
+        "Other: New",
+        "new",
+        null,
+        "fixed"
+      ],
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 fills a protected Word form and refuses its fixed content through the installed client [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "fixed words",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 fills a protected Word form and refuses its fixed content through the installed client [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "fixed dropdown",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 fills a protected Word form and refuses its fixed content through the installed client [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unlisted value",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 fills a protected Word form and refuses its fixed content through the installed client [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "new options",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 fills a protected Word form and refuses its fixed content through the installed client [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "agent cannot unlock",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 fills a protected Word form and refuses its fixed content through the installed client [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry response",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 fills a protected Word form and refuses its fixed content through the installed client [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "paired response",
+      "expected": [
+        [
+          "Review: Approved",
+          "ok",
+          "review",
+          "fill"
+        ],
+        [
+          "Copy: Approved",
+          "ok",
+          "review",
+          "fill"
+        ]
+      ],
+      "actual": [
+        [
+          "Review: Approved",
+          "ok",
+          "review",
+          "fill"
+        ],
+        [
+          "Copy: Approved",
+          "ok",
+          "review",
+          "fill"
+        ]
+      ],
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 fills a protected Word form and refuses its fixed content through the installed client [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale response",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 fills a protected Word form and refuses its fixed content through the installed client [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo response",
+      "expected": [
+        [
+          "Review: New",
+          "new",
+          "review",
+          "fill"
+        ],
+        [
+          "Copy: New",
+          "new",
+          "review",
+          "fill"
+        ]
+      ],
+      "actual": [
+        [
+          "Review: New",
+          "new",
+          "review",
+          "fill"
+        ],
+        [
+          "Copy: New",
+          "new",
+          "review",
+          "fill"
+        ]
+      ],
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 fills a protected Word form and refuses its fixed content through the installed client [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer sees the label only",
+      "expected": [
+        "Review: New",
+        null,
+        null,
+        null
+      ],
+      "actual": [
+        "Review: New",
+        null,
+        null,
+        null
+      ],
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 fills a protected Word form and refuses its fixed content through the installed client [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 fills a protected Word form and refuses its fixed content through the installed client [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no unlocked copy",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 fills a protected Word form and refuses its fixed content through the installed client [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unlocked words",
+      "expected": [
+        "Open",
+        null,
+        null,
+        null
+      ],
+      "actual": [
+        "Open",
+        null,
+        null,
+        null
+      ],
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 fills a protected Word form and refuses its fixed content through the installed client [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "http",
+      "operation": "hide owner command from agents",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "http",
+      "operation": "agent cannot protect",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "http",
+      "operation": "plain dropdown",
+      "expected": [
+        "Review: New",
+        "new",
+        null,
+        null
+      ],
+      "actual": [
+        "Review: New",
+        "new",
+        null,
+        null
+      ],
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "http",
+      "operation": "bound field",
+      "expected": [
+        "Review: New",
+        "new",
+        "review",
+        "fill"
+      ],
+      "actual": [
+        "Review: New",
+        "new",
+        "review",
+        "fill"
+      ],
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "http",
+      "operation": "unbound field",
+      "expected": [
+        "Other: New",
+        "new",
+        null,
+        "fixed"
+      ],
+      "actual": [
+        "Other: New",
+        "new",
+        null,
+        "fixed"
+      ],
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "http",
+      "operation": "fixed words",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "http",
+      "operation": "fixed dropdown",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "http",
+      "operation": "unlisted value",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "http",
+      "operation": "new options",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "http",
+      "operation": "agent cannot unlock",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry response",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "http",
+      "operation": "paired response",
+      "expected": [
+        [
+          "Review: Approved",
+          "ok",
+          "review",
+          "fill"
+        ],
+        [
+          "Copy: Approved",
+          "ok",
+          "review",
+          "fill"
+        ]
+      ],
+      "actual": [
+        [
+          "Review: Approved",
+          "ok",
+          "review",
+          "fill"
+        ],
+        [
+          "Copy: Approved",
+          "ok",
+          "review",
+          "fill"
+        ]
+      ],
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale response",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo response",
+      "expected": [
+        [
+          "Review: New",
+          "new",
+          "review",
+          "fill"
+        ],
+        [
+          "Copy: New",
+          "new",
+          "review",
+          "fill"
+        ]
+      ],
+      "actual": [
+        [
+          "Review: New",
+          "new",
+          "review",
+          "fill"
+        ],
+        [
+          "Copy: New",
+          "new",
+          "review",
+          "fill"
+        ]
+      ],
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer sees the label only",
+      "expected": [
+        "Review: New",
+        null,
+        null,
+        null
+      ],
+      "actual": [
+        "Review: New",
+        null,
+        null,
+        null
+      ],
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "http",
+      "operation": "no unlocked copy",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "http",
+      "operation": "unlocked words",
+      "expected": [
+        "Open",
+        null,
+        null,
+        null
+      ],
+      "actual": [
+        "Open",
+        null,
+        null,
+        null
+      ],
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "hide owner command from agents",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "agent cannot protect",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "plain dropdown",
+      "expected": [
+        "Review: New",
+        "new",
+        null,
+        null
+      ],
+      "actual": [
+        "Review: New",
+        "new",
+        null,
+        null
+      ],
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "bound field",
+      "expected": [
+        "Review: New",
+        "new",
+        "review",
+        "fill"
+      ],
+      "actual": [
+        "Review: New",
+        "new",
+        "review",
+        "fill"
+      ],
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unbound field",
+      "expected": [
+        "Other: New",
+        "new",
+        null,
+        "fixed"
+      ],
+      "actual": [
+        "Other: New",
+        "new",
+        null,
+        "fixed"
+      ],
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "fixed words",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "fixed dropdown",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unlisted value",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "new options",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "agent cannot unlock",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry response",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "paired response",
+      "expected": [
+        [
+          "Review: Approved",
+          "ok",
+          "review",
+          "fill"
+        ],
+        [
+          "Copy: Approved",
+          "ok",
+          "review",
+          "fill"
+        ]
+      ],
+      "actual": [
+        [
+          "Review: Approved",
+          "ok",
+          "review",
+          "fill"
+        ],
+        [
+          "Copy: Approved",
+          "ok",
+          "review",
+          "fill"
+        ]
+      ],
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale response",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo response",
+      "expected": [
+        [
+          "Review: New",
+          "new",
+          "review",
+          "fill"
+        ],
+        [
+          "Copy: New",
+          "new",
+          "review",
+          "fill"
+        ]
+      ],
+      "actual": [
+        [
+          "Review: New",
+          "new",
+          "review",
+          "fill"
+        ],
+        [
+          "Copy: New",
+          "new",
+          "review",
+          "fill"
+        ]
+      ],
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer sees the label only",
+      "expected": [
+        "Review: New",
+        null,
+        null,
+        null
+      ],
+      "actual": [
+        "Review: New",
+        null,
+        null,
+        null
+      ],
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no unlocked copy",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unlocked words",
+      "expected": [
+        "Open",
+        null,
+        null,
+        null
+      ],
+      "actual": [
+        "Open",
+        null,
+        null,
+        null
+      ],
+      "file": "packages/checks/src/server/form-clients.test.ts",
+      "title": "P10 T13 compares protected form responses, fixed fields and refused management on HTTP and MCP [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+    }
+  ]
+}

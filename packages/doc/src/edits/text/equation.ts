@@ -11,7 +11,7 @@ import { asSteps } from '../undo/put-back.ts'
 export const equation = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'equation',
-  says: 'Insert math at a paragraph offset. Use \\frac{a}{b}, \\sqrt{x}, ^{2}, _{i}. Inspect equations on the paragraph, then give a 1-based index to replace, or null expression to remove.',
+  says: 'Insert math at an offset. Use \\frac{a}{b}, \\sqrt{x}, ^{2}, _{i}. Give a 1-based index to replace, and null to remove.',
   refuses: ['invalid', 'deleted', 'changed_since', 'not_allowed', 'unsupported'],
   input: z.strictObject({
     at: At,

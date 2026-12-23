@@ -1,3 +1,4 @@
+import { respond, restrictedForm } from '../../model/word-forms.ts'
 import { defineEdit, isRefusal, refuse } from '@office/core'
 import { z } from 'zod'
 import type { Doc, DocReader } from '../../model/doc.ts'
@@ -15,16 +16,22 @@ export const control = defineEdit<DocReader, Doc>()({
     selected: OptionKey.nullable(),
     status: z.boolean().optional(),
   }),
-  says: 'Set a Word choice or status on a paragraph. Supply options to define values and labels. Select by value, or null to keep only its text.',
+  says: 'Set a Word choice or status by value. Options define values and labels. Null keeps only the text.',
   refuses: ['invalid', 'deleted', 'changed_since', 'not_allowed', 'unsupported'],
   resolve: (doc, args, context) => {
     const at = paragraphAt(doc, args.at)
     if (isRefusal(at)) return at
     if (at.spot.drawing !== undefined || doc.blockAt(at.id) === undefined || doc.storyOf(at.id)?.path !== doc.main)
       return refuse('invalid', 'Select a paragraph in the main text')
+    const making = new Making(doc, context)
+    const form = restrictedForm(doc)
+    if (form) {
+      if (args.options !== undefined || args.status !== undefined || args.selected === null)
+        return refuse('not_allowed', 'Choose a listed value without changing the form')
+      return respond(making, form, at.id, args.selected)
+    }
     const changed = withChoice(at.element, 'choice' + at.id, args)
     if (isRefusal(changed)) return changed
-    const making = new Making(doc, context)
     making.change(at.id, () => changed)
     return making.steps([])
   },

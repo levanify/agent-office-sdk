@@ -47,6 +47,7 @@ const sent: Readonly<Record<keyof typeof raw, RawEdit>> = {
   setHeaderFooter: raw.setHeaderFooter(section, 'header', 'all', [{ paragraph: 'Draft' }]),
   setPageNumbers: raw.setPageNumbers(section, { start: 1 }),
   addFootnote: raw.addFootnote(at, 2, 'a note'),
+  form: raw.form([{ at: 'k_1', binding: 'review' }]),
   control: raw.control(
     at,
     'new',

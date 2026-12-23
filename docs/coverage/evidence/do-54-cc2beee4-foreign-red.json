@@ -1,0 +1,11 @@
+{
+  "id": "DO-54",
+  "kind": "red",
+  "build": "cc2beee44449fb6d9de6987a6d290ba7e34f14d0",
+  "run": "Bun 1.5.0 isolated JUnit do54-form-red",
+  "fixture": "Edit an imported Word file with enforced read-only protection",
+  "expected": "not_allowed",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"not_allowed\"\n\nUnable to find property\n\n      at packages/doc/src/layout/word-forms.test.ts:172:40\n",
+  "file": "packages/doc/src/layout/word-forms.test.ts",
+  "title": "P10 W01 keeps foreign Word restrictions and unknown control markup unchanged when an owner tries to edit [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+}

@@ -7,4 +7,6 @@ export const documentControl = z.strictObject({
   options: z.array(option).min(2).max(32),
   selected: option.shape.value,
   status: z.boolean(),
+  binding: z.string().optional(),
+  access: z.enum(['fixed', 'fill']).optional(),
 })

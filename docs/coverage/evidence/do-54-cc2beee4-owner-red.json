@@ -1,0 +1,11 @@
+{
+  "id": "DO-54",
+  "kind": "red",
+  "build": "cc2beee44449fb6d9de6987a6d290ba7e34f14d0",
+  "run": "Bun 1.5.0 isolated JUnit do54-form-red",
+  "fixture": "Protect a Word form as the owner before comparing other callers",
+  "expected": "Expected: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/doc/src/layout/word-forms.test.ts:126:50\n",
+  "file": "packages/doc/src/layout/word-forms.test.ts",
+  "title": "P10 W01 limits Word form management to the person owner and refuses ambiguous bindings before any changes [cap:CMD-DOCUMENT-FORM] [cap:DO-54]"
+}

@@ -37,7 +37,9 @@ it('T12 lists every public Office edit with its role and version over typed HTTP
     const agent = await agentOf(files.boss)
     for (const type of [sheet, doc, deck]) {
       const ownerOnly = type.edits.filter((edit) => edit.role === 'owner').map((edit) => edit.name)
-      expect(ownerOnly).toEqual(type.name === 'spreadsheet' ? ['rangePolicy'] : [])
+      expect(ownerOnly).toEqual(
+        type.name === 'spreadsheet' ? ['rangePolicy'] : type.name === 'document' ? ['form'] : [],
+      )
       const expected = type.edits
         .filter((edit) => !ownerOnly.includes(edit.name))
         .map(({ name, version, role }) => ({

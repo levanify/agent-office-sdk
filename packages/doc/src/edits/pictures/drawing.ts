@@ -13,18 +13,14 @@ import { asSteps } from '../undo/put-back.ts'
 const DrawingInput = z.strictObject({
   at: At,
   change: z.discriminatedUnion('kind', [
-    z
-      .strictObject({ kind: z.literal('create'), canvas: documentCanvas })
-      .describe('Anchor a new canvas to this paragraph'),
-    z
-      .strictObject({ kind: z.literal('replace'), canvas: documentCanvas })
-      .describe('Replace the nodes and connectors of this editable canvas using unique positive IDs'),
+    z.strictObject({ kind: z.literal('create'), canvas: documentCanvas }).describe('New canvas'),
+    z.strictObject({ kind: z.literal('replace'), canvas: documentCanvas }).describe('Unique positive IDs'),
     z
       .strictObject({
         kind: z.literal('text'),
         text: drawingText,
       })
-      .describe('Edit a single plain text run inside a Word drawing text box'),
+      .describe('A text box with one plain run'),
   ]),
 })
 
@@ -38,7 +34,7 @@ const invalid = () =>
 export const drawing = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'drawing',
-  says: 'Create a canvas at a paragraph or replace the shapes, text and linked connector ports of an existing canvas. Edit plain text in a Word text box. Inspect the drawing with object at picture 1.',
+  says: 'Create or replace a canvas of shapes and connectors, or edit a Word text box. Inspect with object at picture 1.',
   refuses: ['invalid', 'deleted', 'changed_since', 'not_allowed', 'unsupported'],
   input: DrawingInput,
   resolve: (doc, { at, change }, context) => {

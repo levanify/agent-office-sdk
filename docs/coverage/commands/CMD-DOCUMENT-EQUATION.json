@@ -2,7 +2,7 @@
   "id": "CMD-DOCUMENT-EQUATION",
   "operation": "document.edit.equation",
   "family": "Command",
-  "purpose": "Insert math at a paragraph offset. Use \\frac{a}{b}, \\sqrt{x}, ^{2}, _{i}. Inspect equations on the paragraph, then give a 1-based index to replace, or null expression to remove.",
+  "purpose": "Insert math at an offset. Use \\frac{a}{b}, \\sqrt{x}, ^{2}, _{i}. Give a 1-based index to replace, and null to remove.",
   "inputs": "editor v1 {\"at\":\"paragraph 1\",\"expression\":\"\\\\frac{x^{2}}{\\\\sqrt{y}}\",\"mathStyle\":\"inline\"} under schema 29e55c7166aad0a82839837f3119664372b61b158eb2f95121ad1964ac968d05",
   "outputs": "Change only resolved document targets. Compare the stored revision and undo. Check refusals invalid, deleted, changed_since, not_allowed, unsupported",
   "route": "edit",
