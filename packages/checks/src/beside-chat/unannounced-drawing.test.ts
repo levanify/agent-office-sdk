@@ -1,9 +1,10 @@
 import { expect, it } from 'vitest'
 import { agentOf, idIn } from '../server/test-office.ts'
+import { announcedExcept } from './announced-except.ts'
 import { Site } from './site.ts'
 
 it('W01 leaves unannounced drawing creation disabled in the default editor [cap:DO-39]', async () => {
-  const site = await Site.open()
+  const site = await Site.open({ announced: await announcedExcept('drawing') })
   try {
     const { boss } = await site.found()
     const id = idIn(await boss.do('create', { type: 'document', title: 'Drawing controls' }))
@@ -19,6 +20,7 @@ it('W01 leaves unannounced drawing creation disabled in the default editor [cap:
     expect(await create.count()).toBe(1)
     expect(await create.isEnabled()).toBe(false)
     const listing = await agent.read(id, { what: 'edits' })
+    expect(JSON.stringify(listing)).toContain('"diagram"')
     expect(JSON.stringify(listing)).not.toContain('"drawing"')
   } finally {
     await site.close()
