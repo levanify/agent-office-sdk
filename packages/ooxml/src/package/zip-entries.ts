@@ -1,4 +1,5 @@
 import { textOfBytes } from '../xml/encoding.ts'
+import { leadsOut, partName } from './office-package.ts'
 
 interface Entry { readonly name: string; readonly central: Uint8Array; readonly local: Uint8Array; readonly data: Uint8Array }
 const marks = { local: 0x04034b50, central: 0x02014b50, end: 0x06054b50 } as const, sizes = { local: 30, central: 46, end: 22 } as const
@@ -37,7 +38,7 @@ function entriesOf(bytes: Uint8Array): readonly Entry[] | undefined {
 }
 export function withEntries(zip: Uint8Array, added: Uint8Array): Uint8Array | undefined {
   const old = entriesOf(zip), fresh = entriesOf(added)
-  if (old === undefined || fresh === undefined) return undefined
+  if (old === undefined || fresh === undefined || old.some((e) => leadsOut(partName(e.name)))) return undefined
   const names = new Map(fresh.map((e) => [e.name, e])), known = new Set(old.map((e) => e.name)), all = [...old.map((e) => names.get(e.name) ?? e), ...fresh.filter((e) => !known.has(e.name))]
   const before = all.reduce((sum, e) => sum + e.local.length + e.data.length, 0), listed = all.reduce((sum, e) => sum + e.central.length, 0)
   if (all.length >= 0xffff || before >= largest) return undefined
