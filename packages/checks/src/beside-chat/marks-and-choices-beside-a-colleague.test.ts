@@ -41,13 +41,14 @@ async function rewriteFarAway(page: Page, boss: Caller, id: string): Promise<voi
   await page.getByText(/^Page.*of [2-9]$/s).waitFor({ timeout: 20_000 })
 }
 
-it('W01 saves a choice after a colleague changed another paragraph, and refuses with the options kept when that choice changed', async () => {
+it('W01 saves a choice after a colleague changed another paragraph, and refuses with the options kept when that choice changed [cap:DO-52] [cap:CMD-DOCUMENT-CONTROL]', async () => {
   const site = await siteWithWordMarks()
   try {
     const { boss, id, page } = await shared(site, ['State: ', 'Far away.']),
       first = await opened(page, 'Choice or status')
     await first.field('Label 1').fill('Awaiting review')
     await rewriteFarAway(page, boss, id)
+    await until(() => first.button('Save choice').isEnabled(), true, 12)
     await first.button('Save choice').click({ timeout: 8_000 })
     await until(() => textsOf(boss, id), ['State: Awaiting review', long], 12)
     const second = await opened(page, 'Choice or status')
@@ -60,13 +61,14 @@ it('W01 saves a choice after a colleague changed another paragraph, and refuses 
   }
 }, 120_000)
 
-it('W06 marks a subject after a colleague changed another paragraph, and refuses with the words kept when the marked paragraph is gone', async () => {
+it('W06 marks a subject after a colleague changed another paragraph, and refuses with the words kept when the marked paragraph is gone [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]', async () => {
   const site = await siteWithWordMarks()
   try {
     const { boss, id, page } = await shared(site, ['Sales.', 'Far away.']),
       first = await opened(page, 'Subject index')
     await first.field('Subject').fill('Income')
     await rewriteFarAway(page, boss, id)
+    await until(() => first.button('Mark subject').isEnabled(), true, 12)
     await first.button('Mark subject').click({ timeout: 8_000 })
     await until(async () => (await textsOf(boss, id)).slice(0, 3), ['Sales.', long, 'Subject index'], 12)
     const second = await opened(page, 'Subject index')
@@ -79,7 +81,7 @@ it('W06 marks a subject after a colleague changed another paragraph, and refuses
   }
 }, 120_000)
 
-it('W01 adds a bookmark after a colleague changed another paragraph, and refuses when the words in its own paragraph moved', async () => {
+it('W01 adds a bookmark after a colleague changed another paragraph, and refuses when the words in its own paragraph moved [cap:DO-46] [cap:CMD-DOCUMENT-BOOKMARK]', async () => {
   const site = await siteWithWordMarks()
   try {
     const { boss, id, page } = await shared(site, ['Sales grew.', 'Far away.'])
@@ -88,6 +90,7 @@ it('W01 adds a bookmark after a colleague changed another paragraph, and refuses
     const first = await opened(page, 'Bookmark', 'Bookmarks')
     await first.field('Bookmark name').fill('Growth')
     await rewriteFarAway(page, boss, id)
+    await until(() => first.button('Add bookmark').isEnabled(), true, 12)
     await first.button('Add bookmark').click({ timeout: 8_000 })
     await until(
       async () => JSON.stringify(await boss.read(id, { what: 'object', place: 'bookmarks' })).includes('"Growth"'),
