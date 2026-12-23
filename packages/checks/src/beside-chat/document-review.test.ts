@@ -75,7 +75,7 @@ it('P05 lets a commenter discuss and a reader only read the same document in the
       await page.getByRole('button', { name: 'Review', exact: true }).waitFor()
       expect(await page.getByRole('button', { name: 'Insert', exact: true }).count()).toBe(0)
       expect(await page.getByRole('button', { name: 'Layout', exact: true }).count()).toBe(0)
-      expect(await page.getByRole('button', { name: /^Bold/ }).isDisabled()).toBe(true)
+      expect(await page.getByRole('button', { name: /^Bold/ }).count()).toBe(0)
       await page.keyboard.type('Changed ')
       await review(page, 'Tracked changes')
       await page.getByText('No tracked changes in this document').waitFor()

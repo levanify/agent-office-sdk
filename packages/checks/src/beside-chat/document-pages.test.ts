@@ -95,7 +95,7 @@ it('W04 W05 starts an annex section, turns it, sets its margin, opening header a
     await site.close()
   }
 }, 180_000)
-it('W06 adds a table of contents, follows an entry to its page and keeps the entries right after a section moves [cap:DO-15]', async () => {
+it('W06 adds a table of contents, follows an entry to its heading and keeps the entries right after a section moves [cap:DO-15]', async () => {
   const site = await Site.open()
   try {
     const { boss } = await site.found()
@@ -133,19 +133,16 @@ it('W06 adds a table of contents, follows an entry to its page and keeps the ent
     await page.goto(new URL(`/files/${id}?place=${await placeOf(boss, id, method?.place ?? '')}`, page.url()).href)
     await page.locator('textarea:focus').waitFor()
     await page.keyboard.press('Home')
-    const number = page.getByRole('textbox', { name: 'Go to page' })
-    expect(await number.inputValue()).toBe('1')
     const caret = await page.getByRole('textbox', { name: 'Document', exact: true }).boundingBox()
     if (caret === null) throw new Error('No caret')
     await page.keyboard.down('ControlOrMeta')
     await page.mouse.click(caret.x + 6, caret.y + caret.height / 2)
     await page.keyboard.up('ControlOrMeta')
-    await until(() => number.inputValue(), '2')
-    await boss.edit(id, [
-      { edit: 'moveBlocks', blocks: ['Method'], where: { before: 'Scope' } },
-      { edit: 'setText', at: 'Method', text: 'Approach' },
-    ])
-    await until(entries, ['Approach\t2', 'Scope\t2'])
+    await page.keyboard.type('New ')
+    await until(entries, ['Scope\t1', 'New Method\t2'])
+    await boss.edit(id, [{ edit: 'moveBlocks', blocks: ['New Method'], where: { before: 'Scope' } }])
+    await until(entries, ['New Method\t2', 'Scope\t2'])
+    expect(await textsOf(boss, id)).toContain('New Method')
   } finally {
     await site.close()
   }
