@@ -10,6 +10,15 @@ export {
   relativePath,
   type Relation,
 } from './package/office-package.ts'
+export {
+  openDocumentFiles,
+  openDocumentNames,
+  openDocumentSpace,
+  packOpenDocument,
+  type OpenDocumentFiles,
+  type OpenDocumentKind,
+  type OpenDocumentPart,
+} from './package/open-document.ts'
 export { isSigned, withoutSignature } from './package/signature.ts'
 export { contentsOf, copyRecordIn, withCopyRecord } from './package/copy-record.ts'
 export { withoutChoices } from './xml/choices.ts'

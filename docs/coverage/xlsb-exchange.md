@@ -384,3 +384,48 @@ and 22 eligible binary copies preserved all 2,234 compared values.
 Forced recalculation matched 1,846 of 1,862 live results. The 16
 differences, 187 cached-only formulas and native checks remain open.
 XLS export still freezes named constants under its existing policy.
+
+## SH-78 · worksheet dimensions
+
+The twenty retained BIFF12 worksheets declare default heights of
+246, 288, 300 or 312 twentieths of a point. One declares a default
+column width of 2,764 units. Six column intervals carry explicit
+widths of 4,729, 4,702, 20,089, 6,080, 2,344 and 5,214 units.
+Each unit is 1/256 of the file's character width. Preserve these
+sizes in XLSX and XLSB, including nondefault physical row heights.
+Keep the existing fallback where the default width is unspecified.
+
+Preserve explicit sizes on cells and sparse, otherwise empty rows
+and columns. Serialize row records in position order, coalesce equal
+adjacent widths and round once to the closest binary unit. Test
+editing, undo, conversion through XLSX, selected-sheet and numbers
+copies. Refuse malformed or oversized geometry. Existing hidden
+row and column export refusals still apply. Outline behavior and
+line-level style overrides are separate from these dimensions.
+
+A default row height other than the usual 300 twentieths is a chosen
+size in the written worksheet. Mark it as set by hand, otherwise a
+reader may measure the default font again and return to 15 points.
+Resized rows without cells do not extend the declared used range,
+which describes stored cells only. A hidden row that also carries a
+height still blocks export.
+
+### Dimension comparison
+
+At 96d3b388d three of four cases failed: a 15.6 point default became
+15, an oversized row was accepted and chosen widths were dropped. The
+hidden column refusal already held. At bee64f757 two further cases
+failed: a changed default height was not marked as chosen and a resized
+empty row stretched the used range. At d8048c7cc all 70 cases in 16
+binary and legacy suites pass, including the cached constant contract
+for XLS. Engine and server types, lint and format pass.
+
+Ten readable retained XLSB workbooks were imported, exported and
+compared record by record. All 20 worksheets kept their default height
+and default width, all six column widths returned with their original
+units and no row lost a height that differed from its default. Rows without
+cells or a chosen size are not written. All 2,234 compared values
+still match, and 1,846 of 1,862 forced recalculations, as before.
+The encrypted workbook stays refused. XLS copies still
+carry no dimensions. Outline levels, automatic height and native Excel
+opening remain open.
