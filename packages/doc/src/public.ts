@@ -5,6 +5,7 @@ import { readOffice, writeOffice, type Left } from './file/office-file.ts'
 import { differences, type Difference } from './read/differences.ts'
 import { pages } from './read/shown-pages.ts'
 import { read, type DocumentPart } from './read/read-part.ts'
+import { documentSelections } from './read/document-selections.ts'
 import { documentPages } from './layout/document-pages.ts'
 import { type EditCommand, type SessionHost, defineType, editThrough } from '@office/core'
 import { OfficeFactory, deleteComment, editComment, putMarginBack, replyToComment, resolveComment } from '@office/draw'
@@ -141,6 +142,7 @@ export const doc = defineType<DocReader, Doc>()({
   empty: (title) => saveSnapshot(emptyDocument(title)),
   open: openSnapshot,
   save: saveSnapshot,
+  selections: documentSelections,
   overlaps: overlapping,
   settle: (state) => state.settle(),
   putResults: (state, results) => {

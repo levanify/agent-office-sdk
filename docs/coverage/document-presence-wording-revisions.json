@@ -1,0 +1,7 @@
+[
+  {
+    "id": "ACTION-SESSION",
+    "prior": "Control a shared deck presentation, navigate a PDF with pdf.navigate or fold headings in a private document.collapse session, share a live spreadsheet selection, prepare notes with board.brainstorm or join rooms with board.breakout",
+    "current": "Control a shared deck presentation, navigate a PDF with pdf.navigate or fold headings in a private document.collapse session, share a live spreadsheet or document selection or save private views with spreadsheet.filterView, prepare notes with board.brainstorm or join rooms with board.breakout"
+  }
+]
