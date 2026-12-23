@@ -10,6 +10,8 @@ import { odsCalculation } from './ods-calculation.ts'
 import { openError, openFormula, writeOdsNames } from './ods-formulas.ts'
 import { odsPackage, odsType } from './ods-package.ts'
 import type { Left } from './office-file.ts'
+import { OdsLines } from './ods-lines.ts'
+import { odsTable, type FilledRow } from './write-ods-table.ts'
 import { OdsFormats } from './write-ods-formats.ts'
 import { loadableRules } from './loadable-rules.ts'
 import { picturesLeftOut, replacedNotes, shownText, whatLeaves, type Copy } from './what-leaves.ts'
@@ -106,10 +108,7 @@ function written(
     shownText(value).split('\n').map(paragraph),
   )
 }
-const blankCells = (count: number) =>
-  element('table:table-cell', { 'table:number-columns-repeated': count === 1 ? undefined : count })
 const matching = /\b(?:COUNTIFS?|SUMIFS?|AVERAGEIFS?|MAXIFS|MINIFS|MATCH|XMATCH|[HV]?LOOKUP|XLOOKUP|SEARCH|D[A-Z]+)\(/
-const byPosition = (a: readonly [number, unknown], b: readonly [number, unknown]) => a[0] - b[0]
 export function leaveAsOds(given: WorkbookReader, copy: Copy): Left | Refusal {
   const { book, names: changedNames } = loadableRules(given),
     first = book.sheets[0]
@@ -135,39 +134,29 @@ export function leaveAsOds(given: WorkbookReader, copy: Copy): Left | Refusal {
   )
     return refuse('unconfirmed', 'Refresh out-of-date values before exporting ODS')
   const notes = new Set([
-    'ODS conversion keeps cell data and supported formulas. Presentation, objects and advanced formatting are omitted.',
+    'ODS conversion keeps cell data, supported formulas, the look of numbers, merged cells, column widths and row heights. Other formatting and objects are omitted.',
     ...replacedNotes(leaving.replaced, { sheets: book.sheets, others: changedNames }),
   ])
   const note = (message: string) => notes.add(message)
   const names = new Set<string>()
   const defined =
     copy === 'numbers' ? undefined : writeOdsNames({ book, sheet: first }, note, (name) => names.add(name))
-  const looks = { formats: new NumberFormats({ date1904: book.calculation.date1904 }), styles: new OdsFormats() }
+  const looks = { formats: new NumberFormats({ date1904: book.calculation.date1904 }), styles: new OdsFormats() },
+    lines = new OdsLines()
   let hasPatterns = false
   const tables: Element[] = []
   let remaining = 200_000,
     characters = 16_000_000
   for (const sheet of book.sheets) {
-    const rows: Element[] = []
-    let previous = 0,
-      wide = 1
+    const filled = new Map<number, FilledRow>()
     const spilling = spillingOn(sheet)
-    const data = [...sheet.filledRows]
-      .flatMap(([key, cells]) => {
-        const row = sheet.rows.positionOf(key)
-        return row === undefined ? [] : [[row, cells] as const]
-      })
-      .sort(byPosition)
-    for (const [row, contents] of data) {
-      const cells: Element[] = []
-      let last = 0
-      const listed = [...contents]
-        .flatMap(([key, cell]) => {
-          const column = sheet.columns.positionOf(key)
-          return column === undefined ? [] : [[column, cell] as const]
-        })
-        .sort(byPosition)
-      for (const [column, original] of listed) {
+    for (const [rowKey, contents] of sheet.filledRows) {
+      const row = sheet.rows.positionOf(rowKey),
+        cells = new Map<number, Element>()
+      if (row === undefined) continue
+      for (const [columnKey, original] of contents) {
+        const column = sheet.columns.positionOf(columnKey)
+        if (column === undefined) continue
         const cell = leaving.cell(sheet.id, row, column, original),
           value = shownValue(cell)
         if (pictureIn(cell) !== undefined) note(picturesLeftOut)
@@ -185,9 +174,9 @@ export function leaveAsOds(given: WorkbookReader, copy: Copy): Left | Refusal {
         characters -= (formula?.length ?? 0) + (typeof value === 'string' ? value.length : 0)
         if (remaining < 0 || characters < 0)
           return refuse('too_large', 'This workbook exceeds the ODS conversion limit')
-        if (column > last + 1) cells.push(blankCells(column - last - 1))
         const matrix = cell.formula?.kind === 'dynamic'
-        cells.push(
+        cells.set(
+          column,
           written(
             value,
             formula === undefined ? undefined : { text: formula, matrix },
@@ -196,25 +185,16 @@ export function leaveAsOds(given: WorkbookReader, copy: Copy): Left | Refusal {
             note,
           ),
         )
-        last = column
       }
-      if (cells.length === 0) continue
-      if (row > previous + 1)
-        rows.push(element('table:table-row', { 'table:number-rows-repeated': row - previous - 1 }, [blankCells(1)]))
-      rows.push(element('table:table-row', {}, cells))
-      previous = row
-      wide = Math.max(last, wide)
+      if (cells.size > 0) filled.set(row, cells)
     }
-    if (rows.length === 0) rows.push(element('table:table-row', {}, [blankCells(1)]))
-    tables.push(
-      element('table:table', { 'table:name': sheet.name }, [
-        element('table:table-column', { 'table:number-columns-repeated': wide }),
-        ...rows,
-      ]),
-    )
+    tables.push(odsTable({ book, sheet, filled, lines }))
   }
   if (defined !== undefined) tables.push(defined)
-  const bytes = odsPackage([...odsCalculation(book.calculation, hasPatterns), ...tables], looks.styles.styles)
+  const bytes = odsPackage(
+    [...odsCalculation(book.calculation, hasPatterns), ...tables],
+    [...lines.styles, ...looks.styles.styles],
+  )
   if (bytes === undefined) return refuse('too_large', 'This workbook exceeds the ODS content size limit')
   return { bytes, notes: [...notes], type: odsType, ending: 'ods', notCurrent: [] }
 }
