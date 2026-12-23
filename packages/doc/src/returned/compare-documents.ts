@@ -45,8 +45,14 @@ interface Pair {
 interface Table {
   readonly doc: DocReader
   readonly element: Element
-  readonly rows: readonly (readonly Seat[])[]
+  readonly rows: readonly Row[]
   readonly columns: number
+  readonly place: string
+  readonly named: boolean
+}
+interface Row {
+  readonly unit: Unit
+  readonly seats: readonly Seat[]
 }
 
 const longest = 2_000
@@ -136,12 +142,13 @@ class Comparing {
   }
   #table(left: Table, right: Table): void {
     const columns = this.#columns(left, right)
-    this.units(rowsAsUnits(left), rowsAsUnits(right), (pair) => {
-      const before = left.rows[rowsOf(left.element).indexOf(pair.left.element)] ?? [],
-        after = right.rows[rowsOf(right.element).indexOf(pair.right.element)] ?? []
-      for (const [was, is] of columns) {
-        const a = before.find((s) => s.column === was && s.merge !== 'goes-on'),
-          b = after.find((s) => s.column === is && s.merge !== 'goes-on')
+    const [was, is] = [left, right].map(({ rows }) => new Map(rows.map(({ unit, seats }) => [unit, seats])))
+    this.units(unitsOf(left), unitsOf(right), (pair) => {
+      const before = was?.get(pair.left) ?? [],
+        after = is?.get(pair.right) ?? []
+      for (const [from, to] of columns) {
+        const a = before.find((s) => s.column === from && s.merge !== 'goes-on'),
+          b = after.find((s) => s.column === to && s.merge !== 'goes-on')
         if (a !== undefined && b !== undefined) this.#cell(left, a, right, b)
       }
     })
@@ -156,12 +163,11 @@ class Comparing {
   }
   #columns(left: Table, right: Table): readonly (readonly [number, number])[] {
     if (left.columns === right.columns) return Array.from({ length: left.columns }, (_, i) => [i, i])
-    const out: (readonly [number, number])[] = []
-    this.units(columnsAsUnits(left), columnsAsUnits(right), (pair) => {
-      const [a, b] = [left, right].map((t, i) =>
-        columnsAsUnits(t).findIndex((u) => u.place === (i === 0 ? pair.left : pair.right).place),
-      )
-      if (a !== undefined && b !== undefined) out.push([a, b])
+    const out: (readonly [number, number])[] = [],
+      before = columnsAsUnits(left),
+      after = columnsAsUnits(right)
+    this.units(before, after, (pair) => {
+      out.push([before.indexOf(pair.left), after.indexOf(pair.right)])
     })
     return out
   }
@@ -203,30 +209,48 @@ function paragraphsOf({ doc, place, element, inside }: Unit): readonly Unit[] {
   return all.map((p) => ({ doc, place, element: p, text: textOfBlock(doc, p), inside }))
 }
 function tableIn({ doc, element }: Unit): Table {
-  const rows = rowsOf(element).map(seatsOf)
-  return { doc, element, rows, columns: Math.max(0, ...rows.flat().map((s) => s.column + s.wide)) }
+  const place = placeIn(doc, element),
+    all = rowsOf(element),
+    first = all[0],
+    named = first !== undefined && placeIn(doc, first) === `${place} row 1`,
+    rows = all.map((row, i): Row => {
+      const seats = seatsOf(row, i),
+        text = seats.map((s) => (s.merge === 'goes-on' ? '' : textInside(doc, s.cell))).join(' | ')
+      return {
+        unit: { doc, place: named ? `${place} row ${i + 1}` : placeIn(doc, row), element: row, text, inside: noLayers },
+        seats,
+      }
+    }),
+    columns = rows.reduce((most, { seats }) => seats.reduce((n, s) => Math.max(n, s.column + s.wide), most), 0)
+  return { doc, element, rows, columns, place, named }
 }
+const unitsOf = ({ rows }: Table): readonly Unit[] => rows.map(({ unit }) => unit)
 const dressOf = ({ doc, element, rows, columns }: Table, seat: Seat) =>
   cellDress(doc, element, seat, { rows: rows.length, columns })
 const placeIn = (doc: DocReader, element: Element) => {
   const id = readBlockId(idOf(element))
   return id === undefined ? 'table cell' : describe(doc, id, element, true)
 }
-function cellUnit({ doc }: Table, { cell }: Seat, inside: StyleLayers): Unit {
-  return { doc, place: placeIn(doc, cell), element: cell, text: textInside(doc, cell), inside }
+function cellUnit({ doc, place, named }: Table, { cell, column, row }: Seat, inside: StyleLayers): Unit {
+  return {
+    doc,
+    place: named ? `${place} ${columnLetters(column)}${row + 1}` : placeIn(doc, cell),
+    element: cell,
+    text: textInside(doc, cell),
+    inside,
+  }
 }
-function rowsAsUnits({ doc, element, rows }: Table): readonly Unit[] {
-  return rowsOf(element).map((row, i) => {
-    const text = (rows[i] ?? []).map((s) => (s.merge === 'goes-on' ? '' : textInside(doc, s.cell))).join(' | ')
-    return { doc, place: placeIn(doc, row), element: row, text, inside: noLayers }
-  })
-}
-function columnsAsUnits({ doc, element, rows, columns }: Table): readonly Unit[] {
-  return Array.from({ length: columns }, (_, column) => {
-    const cells = rows.flatMap((row) => row.filter((s) => s.column === column && s.merge !== 'goes-on')),
-      text = cells.map((s) => textInside(doc, s.cell)).join(' | ')
-    return { doc, place: `${placeIn(doc, element)} column ${columnLetters(column)}`, element, text, inside: noLayers }
-  })
+function columnsAsUnits({ doc, element, rows, columns, place }: Table): readonly Unit[] {
+  const words = Array.from({ length: columns }, (): string[] => [])
+  for (const { seats } of rows)
+    for (const { cell, column, merge } of seats) if (merge !== 'goes-on') words[column]?.push(textInside(doc, cell))
+  return words.map((said, column) => ({
+    doc,
+    place: `${place} column ${columnLetters(column)}`,
+    element,
+    text: said.join(' | '),
+    inside: noLayers,
+  }))
 }
 const bodyOf = (doc: DocReader): readonly Unit[] =>
   doc.blocks.map(({ kind, number, element }) => ({
