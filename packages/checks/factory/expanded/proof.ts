@@ -64,6 +64,8 @@ export const reviewTest = (path: string): boolean =>
     'packages/checks/src/factory/command-refusals.test.ts',
     'packages/checks/src/factory/session-wording.test.ts',
     'packages/checks/src/factory/active-roadmap.test.ts',
+    'packages/checks/src/factory/first-release.test.ts',
+    'packages/checks/src/factory/moved-files.test.ts',
     'packages/checks/src/factory/roadmap-binding.test.ts',
     'packages/checks/src/factory/original-review.test.ts',
     'packages/checks/src/factory/review-binding.test.ts',

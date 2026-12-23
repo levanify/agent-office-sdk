@@ -1,5 +1,6 @@
 export const locked: ReadonlyMap<string, string> = new Map(
   Object.entries({
+    'first-release.json': 'a89c98a8fff121a6a51390edaf4d293e26b698004c186cf7194087cef3a9a28c',
     'first-release-wording-revisions.json': 'e2bb55c10494b958f672ee433590b0245524df12ca25fb49b8694e2e2f1d6e2c',
     'first-release-edit-revisions.json': '5c09746769001ac1a7d7ced156025911a728d6bb44e6318093ffa342adaeefa1',
     'first-release-action-revisions.json': '336c495f7f5c8534a5d8d75509e63c6b7b6e0e71d4893d6dce192a8a60c41537',
