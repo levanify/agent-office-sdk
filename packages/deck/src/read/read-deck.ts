@@ -26,7 +26,7 @@ import { traceOf } from './trace.ts'
 import { slideBackground } from '../model/slide-background.ts'
 import { surroundings } from '../model/inherit.ts'
 import { anchorOf, slideAddress } from '../model/address.ts'
-import { commentAnchor } from '../model/comment-anchor.ts'
+import { commentAnchor, commentHome } from '../model/comment-anchor.ts'
 
 export interface ReadAsk extends Pick<SessionRead, 'historyDisplay'> {
   readonly what: 'outline' | 'content' | 'object' | 'comments' | 'trace'
@@ -320,9 +320,10 @@ function commentsOf(deck: DeckReader, { role, place }: ReadAsk): readonly ReadCo
     only = place === undefined || quoted !== undefined ? undefined : found(deck, place)
   if (isRefusal(only)) return only
   if (role === 'viewer') return []
-  const home = quoted ?? (only === undefined ? undefined : anchorOf(only))
+  const asked = quoted ?? (only === undefined ? undefined : anchorOf(only)),
+    home = asked === undefined ? undefined : commentHome(deck, asked)
   return deck.margin.comments
-    .filter((c) => home === undefined || c.at === home || c.at.startsWith(`${home}/`))
+    .filter((c) => home === undefined || `${commentHome(deck, c.at)}/`.startsWith(`${home}/`))
     .flatMap((c) => {
       const at = deck.addressOf(c.at) ?? 'A place that was deleted'
       return [

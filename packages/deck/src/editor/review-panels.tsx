@@ -17,6 +17,7 @@ import {
 import { LinkedObjects } from './linked-objects.tsx'
 import { Jump, type Open } from './panel-fields.tsx'
 import { commentTarget, wordsChosen } from './comment-target.ts'
+import { commentHome } from '../model/comment-anchor.ts'
 import { placeInDeck } from './place-in-deck.ts'
 import {
   addComment,
@@ -96,7 +97,7 @@ function Thread({ view, comment }: Open & { readonly comment: Comment & PlaceSai
           className="ao-link-words"
           disabled={comment.gone}
           onClick={() => {
-            view.goToPlace(comment.at)
+            view.goToPlace(commentHome(view.deck, comment.at))
           }}
         >
           {comment.said}
