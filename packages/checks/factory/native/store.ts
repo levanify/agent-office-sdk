@@ -34,6 +34,9 @@ const writtenByOffice = (path: string): boolean => existsSync(path) && sha(readF
 const savedEnding = ({ program, ending, savesInPlace }: Specimen): string =>
   savesInPlace === true && ending !== undefined ? ending : programs[program].ending
 
+const scriptOf = ({ program, savesInPlace = false, tries }: Specimen): string =>
+  fingerprint(scriptFor(program, savesInPlace, tries !== undefined))
+
 export class Altered extends Error {}
 export class Busy extends Error {
   constructor(program: Program) {
@@ -81,7 +84,8 @@ export class Store {
     return join(this.#folder, 'kept', this.#stem(specimen.program, specimen.name, input) + ending)
   }
   keep(specimen: Specimen, input: string, papers: Papers, said: Outcome): Capture {
-    const wrote = writtenByOffice(papers.saved) && sha(readFileSync(papers.saved)) !== input,
+    const wrote =
+        writtenByOffice(papers.saved) && (papers.saved !== papers.source || sha(readFileSync(papers.saved)) !== input),
       result: Outcome =
         said.kind === 'saved' && !wrote ? { kind: 'refused', says: 'It answered without saving a copy' } : said,
       done = result.kind === 'saved',
@@ -95,7 +99,7 @@ export class Store {
       fixture: specimen.name,
       program: specimen.program,
       input,
-      script: fingerprint(scriptFor(specimen.program, specimen.savesInPlace ?? false)),
+      script: scriptOf(specimen),
       on: new Date().toISOString(),
       outcome: result,
       ...(done ? { saved: sha(readFileSync(savedAt)) } : {}),
@@ -112,7 +116,7 @@ export class Store {
     const one = this.found(specimen, input)
     return one !== undefined &&
       one.input === input &&
-      one.script === fingerprint(scriptFor(specimen.program, specimen.savesInPlace ?? false)) &&
+      one.script === scriptOf(specimen) &&
       ['saved', 'refused', 'dialog'].includes(one.outcome.kind)
       ? one
       : undefined

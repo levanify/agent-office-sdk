@@ -67,6 +67,7 @@ export const chartWorkbooks: readonly Specimen[] = [
         line: 'H01',
         caps: ['SH-55'],
         did: 'column, bar, line and pie charts are made from cells with a negative value and a blank',
+        printed: { 'page 1 says Traffic as column': true, 'page 1 says Traffic as line': true },
         file: {
           'Sheet1 charts': 5,
           'Sheet1 chart 1 kinds': 'barChart',

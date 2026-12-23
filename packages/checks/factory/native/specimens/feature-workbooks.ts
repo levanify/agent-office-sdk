@@ -230,7 +230,7 @@ export const featureWorkbooks: readonly Specimen[] = [
       {
         line: 'S14',
         caps: ['SH-20'],
-        did: 'a list and a date condition filter together, and a cleared filter shows every row',
+        did: 'a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again',
         file: {
           'Kept row 2 hidden': true,
           'Kept row 3 hidden': true,
@@ -274,7 +274,7 @@ export const featureWorkbooks: readonly Specimen[] = [
       {
         line: 'S14',
         caps: ['SH-21'],
-        did: 'rows are filtered by the text that a cell shows, and by its fill',
+        did: 'rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again',
         file: {
           'Sheet1 filter column 1': 'colour ' + yellow,
           'Sheet1 row 2 hidden': true,

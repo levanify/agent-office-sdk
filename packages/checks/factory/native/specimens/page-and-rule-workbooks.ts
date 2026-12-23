@@ -66,6 +66,7 @@ export const pageAndRuleWorkbooks: readonly Specimen[] = [
   {
     name: 'protected',
     program: 'Excel',
+    tries: { locked: 'A2', open: 'B2', password: 'harbour' },
     make: () =>
       workbook([
         berths,
@@ -82,7 +83,14 @@ export const pageAndRuleWorkbooks: readonly Specimen[] = [
       {
         line: 'S18',
         caps: ['SH-70'],
-        did: 'a sheet is protected with a password, with some cells open and some actions allowed. No forbidden action is tried in Excel',
+        did: 'a sheet is protected with a password, with some cells open and some actions allowed. Excel refuses a value in a locked cell and a wrong password, and takes the allowed format and the password',
+        live: {
+          'locked cell takes a value': false,
+          'open cell takes a value': true,
+          'locked cell takes a format': true,
+          'protected after a wrong password': true,
+          'protected after the password': false,
+        },
         file: {
           'Sheet1 protected': true,
           'Sheet1 password': true,
