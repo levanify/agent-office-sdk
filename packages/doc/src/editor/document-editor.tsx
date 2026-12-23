@@ -1,3 +1,4 @@
+import { ChoiceDialog } from './choice-dialog.tsx'
 import { useState, type ComponentType, type ReactNode } from 'react'
 import type { FileHost } from '@office/core'
 import type { FontBook } from '@office/draw'
@@ -54,6 +55,7 @@ function Opened({ host, fonts, place, sheet }: DocumentEditorInput): ReactNode {
         <Dialogs view={view} />
         {insert === 'code' ? <CodeDialog view={view} close={() => setInsert(undefined)} /> : null}
         {insert === 'equation' ? <EquationDialog view={view} close={() => setInsert(undefined)} /> : null}
+        {insert === 'control' ? <ChoiceDialog view={view} close={() => setInsert(undefined)} /> : null}
         {insert === 'bookmark' ? <BookmarkDialog view={view} close={() => setInsert(undefined)} /> : null}
         {insert === 'subject' ? <SubjectDialog view={view} close={() => setInsert(undefined)} /> : null}
         <Questions view={view} />

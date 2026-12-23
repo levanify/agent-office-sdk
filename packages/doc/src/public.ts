@@ -1,3 +1,4 @@
+import { control } from './edits/fields/control.ts'
 import { equation } from './edits/text/equation.ts'
 import { diagram } from './edits/pictures/diagram.ts'
 import { readOffice, writeOffice, type Left } from './file/office-file.ts'
@@ -110,6 +111,7 @@ const registered = () => [
   addFootnote,
   endnote,
   bookmark,
+  control,
   setFootnote,
   addCaption,
   addReference,

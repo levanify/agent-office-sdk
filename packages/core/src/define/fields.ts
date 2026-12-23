@@ -2,6 +2,7 @@ import { subjectFields } from './subject-index.ts'
 import { publicationFields } from './publication.ts'
 import { plain, cell, inspectedCell } from './cell-reply.ts'
 export { plain, cell, contentCell, inspectedCell, type CellReply } from './cell-reply.ts'
+import { documentControl } from './document-control.ts'
 import { documentBookmark } from './document-bookmark.ts'
 import { documentNote } from './document-note.ts'
 import { equations } from './document-equation.ts'
@@ -215,6 +216,7 @@ export const inspectedObjects = z
       equations: equations.optional(),
       documentNote: documentNote.optional(),
       bookmark: documentBookmark.optional(),
+      documentControl: documentControl.optional(),
       documentDrawing: documentDrawing.optional(),
       cell: inspectedCell.optional(),
       numberFormat: z.string().optional(),

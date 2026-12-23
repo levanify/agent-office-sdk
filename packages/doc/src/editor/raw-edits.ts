@@ -1,5 +1,6 @@
 import type { Mark } from '../model/watermark.ts'
 import type { DrawingChange } from '../edits/pictures/drawing.ts'
+import type { Option } from '../model/word-choices.ts'
 import type { MathStyle } from '../model/equations.ts'
 import type { DiagramChange } from '../edits/pictures/diagram.ts'
 import type { Sample } from '../model/code-sample.ts'
@@ -110,6 +111,8 @@ export const setPageNumbers = (
 ): RawEdit => said('setPageNumbers', { section, ...how })
 export const addFootnote = (at: string, offset: number, text: string): RawEdit =>
   said('addFootnote', { at, offset, text })
+export const control = (at: string, selected: string | null, options?: readonly Option[], status?: boolean): RawEdit =>
+  said('control', { at, selected, options, status })
 export const bookmark = (
   name: string,
   change: { readonly at: string; readonly part?: Reach } | { readonly rename: string | null },
