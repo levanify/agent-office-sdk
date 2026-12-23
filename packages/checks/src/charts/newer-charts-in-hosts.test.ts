@@ -74,6 +74,11 @@ const hosts: readonly Host[] = [
     removes: 'deleteShapes',
   },
 ]
+function hostNamed(name: string): Host {
+  const host = hosts.find((h) => h.name === name)
+  if (host === undefined) throw new Error(`There is no ${name}`)
+  return host
+}
 const paragraphsIn = (pack: OfficePackage): number =>
   [...everyElement(readXml(pack.text('word/document.xml') ?? '<a/>'))].filter((e) => e.name === 'w:p').length
 const second = (work: ChartAtWork): object => ({
@@ -213,9 +218,7 @@ describe('funnel, treemap and sunburst in the three kinds of file', () => {
   }
   it('H04 follows changed, inserted and renamed cells in a sheet [cap:SH-55]', () => {
     for (const kind of newer) {
-      const host = hosts[2]
-      if (host === undefined) throw new Error('There is no sheet')
-      const { work, result } = added(host, kind)
+      const { work, result } = added(hostNamed('sheet'), kind)
       expect(result, kind).toHaveProperty('recorded')
       expect(work.ask('setCells', { at: 'Sheet1!C12', values: [[77]] }), kind).toHaveProperty('recorded')
       expect(work.says(2).rows[1]?.[1], kind).toBe('77')
@@ -225,6 +228,49 @@ describe('funnel, treemap and sunburst in the three kinds of file', () => {
         formula = [...everyElement(xml)].find((e) => e.name === 'cx:numDim')
       expect(child(formula, 'cx:f')?.children, kind).toEqual(['Sheet1!$C$11:$C$15'])
       expect(work.again().says(2).rows.at(-1)?.[1], kind).toBe('40')
+    }
+  })
+  it('H12 keeps the hidden names that Excel writes for the cells of a chart, and still follows those cells [cap:SH-55]', () => {
+    const { work, result } = added(hostNamed('sheet'), 'treemap')
+    expect(result).toHaveProperty('recorded')
+    const excel = work.altered((pack) => {
+      const path = pack.paths.find((p) => p.includes('/chartEx')) ?? '',
+        cells: string[] = [],
+        text = (pack.text(path) ?? '').replace(/<cx:f>([^<]*)<\/cx:f>/g, (_, at: string) => {
+          cells.push(at)
+          return `<cx:f>_xlchart.v1.${cells.length - 1}</cx:f>`
+        }),
+        names = cells.map((at, i) => `<definedName name="_xlchart.v1.${i}" hidden="1">${at}</definedName>`).join('')
+      pack.setBytes(path, new TextEncoder().encode(text))
+      pack.setBytes(
+        'xl/workbook.xml',
+        new TextEncoder().encode(
+          (pack.text('xl/workbook.xml') ?? '').replace('</sheets>', `</sheets><definedNames>${names}</definedNames>`),
+        ),
+      )
+    })
+    expect(excel.says(2).rows.map((r) => r[1])).toEqual(['30', '10', '20', '40'])
+    expect(excel.ask('setCells', { at: 'Sheet1!C12', values: [[77]] })).toHaveProperty('recorded')
+    expect(excel.says(2).rows[1]?.[1]).toBe('77')
+    expect(excel.ask('insertRows', { before: 'Sheet1!12', count: 1 })).toHaveProperty('recorded')
+    expect(excel.ask('setChartText', { ...second(excel), title: 'Sold' })).toHaveProperty('recorded')
+    const again = excel.again()
+    expect(again.pack().text('xl/workbook.xml')).toContain('Sheet1!$C$11:$C$15')
+    expect(again.says(2)).toMatchObject({ kind: 'treemap', title: 'Sold' })
+    expect(again.says(2).rows.at(-1)?.[1]).toBe('40')
+  })
+  it('H04 moves and resizes a chart on a slide with the shape that stands in for it, and undoes that [cap:SH-55]', () => {
+    for (const kind of newer) {
+      const { work, result } = added(hostNamed('deck'), kind)
+      expect(result, kind).toHaveProperty('recorded')
+      const slide = hostNamed('deck').holder,
+        before = holding(work, slide),
+        moved = work.ask('setPosition', { shapes: ['Slide 1/Chart 2'], x: 30, y: 50, width: 400, height: 200 })
+      expect(moved, kind).toHaveProperty('recorded')
+      expect(holding(work, slide).split('<a:ext cx="5080000" cy="2540000"/>'), kind).toHaveLength(3)
+      expect(work.again().says(2), kind).toMatchObject({ kind })
+      expect('undo' in moved ? moved.undo() : moved, kind).toBeUndefined()
+      expect(holding(work, slide), kind).toBe(before)
     }
   })
 })
