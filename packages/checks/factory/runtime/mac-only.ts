@@ -10,6 +10,7 @@ export const onlyOnAMac: Readonly<
   'packages/checks/src/factory/fails-first.test.ts': 'the sandbox of macOS',
   'packages/checks/src/factory/gate.test.ts': 'the sandbox of macOS',
   'packages/checks/src/factory/nightly.test.ts': 'the sandbox of macOS',
+  'packages/checks/src/factory/reports.test.ts': 'the sandbox of macOS',
   'packages/checks/src/factory/second-look.test.ts': 'the sandbox of macOS',
   'packages/checks/src/factory/what-counts-as-proof.test.ts': 'the sandbox of macOS',
   'packages/checks/src/search/invented-files.test.ts': 'the sandbox of macOS',
