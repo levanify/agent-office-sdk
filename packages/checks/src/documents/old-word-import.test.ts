@@ -5,7 +5,10 @@ import { OfficePackage, textOfBytes } from '@office/ooxml'
 import { expect, it } from 'vitest'
 import { oldReport, dot } from './old-report.ts'
 
-const tracked = 'This file has tracked changes. Pages show it as if all were accepted'
+const tracked = [
+  'This file has tracked changes. Pages show it as if all were accepted',
+  'Track Changes is on in this file, but changes made here are saved without marks',
+]
 const opened = (bytes: Uint8Array) => {
   const read = readOffice(bytes, 'Report.doc')
   if (isRefusal(read)) return { parts: undefined, notes: [read.message] }
@@ -23,7 +26,7 @@ const plain = (xml: string): string =>
 it('F01 F04 opens a Word 97 document with its text, headings, lists, tables, fields and sections [cap:DO-68]', () => {
   const { parts, notes } = opened(oldReport()),
     main = words(parts, 'word/document.xml')
-  expect(notes).toEqual([tracked])
+  expect(notes).toEqual(tracked)
   expect(plain(main)).toBe(
     '|Results|Revenue grew 12% in 東京|Open the books|Close the books|Region|Revenue||2025|2026|See  REF Results \\h Results|Growth was 10%12%||Words in a box|Last of the first section|Closing words',
   )
@@ -72,13 +75,13 @@ it('F01 opens a Word 97 document whose storage names are written in small letter
     small = (name: string): number =>
       file.write(name.toLowerCase(), file.lastIndexOf(Buffer.from(name, 'utf16le')), 'utf16le')
   expect([small('WordDocument'), small('1Table'), small('Data')]).toEqual([24, 12, 8])
-  expect(opened(file).notes).toEqual([tracked])
+  expect(opened(file).notes).toEqual(tracked)
 })
 it('F01 says which parts of a Word 97 document it left out [cap:DO-68]', () => {
   const empty = { bytes: Buffer.alloc(0) }
   expect(opened(oldReport({}, [{ name: 'Macros', ...empty }])).notes).toEqual([
     'Left out of the conversion: macros',
-    tracked,
+    ...tracked,
   ])
 })
 it('F01 P05 refuses locked, earlier, cut, looping, boasting, misnamed and huge Word files with a reason [cap:DO-68]', () => {

@@ -15,3 +15,9 @@ Revision `4d782207` adds the optional field to `fetch`, exposes it in `TraceStep
 All 26 focused tests passed with 338 assertions, including the browser jump and an insertion moving both source and result addresses. [57 measured comparisons](evidence/sh-50-4d782207-integration.json) matched across the installed client, HTTP and MCP. The [SH-49](evidence/sh-49-4d782207-integration.json) and [command](evidence/cmd-spreadsheet-set-pivot-4d782207-integration.json) comparisons were repeated against the new panel. Engine, browser and server strict types, focused lint and formatting passed.
 
 SH-50 remains partial. Native grouped XLSX, performance and combined verification remain open. The shared action contract and affected shared claims require coordination before the combined gates.
+
+## SH-50 · Date groups and subtotal order in Excel files
+
+A workbook with a grouped or ordered pivot downloads as an ordinary Excel file. The Excel cache keeps every date of the source and adds one derived field for the group, named after the source field and the size of the group, such as Date (quarter). Each date points at its group, a blank date at the blank group. The report uses the derived field on its axis and keeps the source heading as its caption. Largest or smallest first is written as a descending or ascending sort on the first measure.
+
+Pivots on one table share a cache only when they group its fields in the same way, because an Excel cache holds one grouping for each field. On import the group and the order are read from the file, the report is rebuilt, and the pivot is live only if the rebuilt parts are byte for byte those of the file. Anything else stays an ordinary Excel pivot that is kept as it is. A pivot chart, calculated measure, shared or fixed filter and derived measure still have no native form.

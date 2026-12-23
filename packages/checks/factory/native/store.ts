@@ -1,10 +1,11 @@
+import { spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { fingerprint } from '../expanded/catalog.ts'
 import { sha } from './digest.ts'
 import type { Outcome, Papers } from './drive.ts'
-import { programs, type Program } from './programs.data.ts'
+import { type OtherEnding, programs, type Program } from './programs.data.ts'
 import { captureFile } from './scripts.ts'
 import type { Specimen } from './specimen.ts'
 
@@ -31,19 +32,40 @@ const untouched = new TextEncoder().encode('Office has not written this file yet
 const writtenByOffice = (path: string): boolean => existsSync(path) && sha(readFileSync(path)) !== sha(untouched)
 
 export class Altered extends Error {}
+export class Busy extends Error {
+  constructor(program: Program) {
+    super('Another run is using the ' + program + ' files of this folder')
+  }
+}
+const isRunning = (id: number): boolean => spawnSync('ps', ['-p', String(id)]).status === 0
 export class Store {
   readonly #folder: string
   constructor(folder: string) {
     this.#folder = folder
     for (const one of ['files', 'kept']) mkdirSync(join(folder, one), { recursive: true })
   }
+  async alone<T>(program: Program, work: () => Promise<T>): Promise<T> {
+    const mark = join(this.#folder, 'running-' + program.toLowerCase())
+    if (existsSync(mark) && isRunning(Number(readFileSync(mark, 'utf8')))) throw new Busy(program)
+    rmSync(mark, { force: true })
+    writeFileSync(mark, String(process.pid), { flag: 'wx' })
+    try {
+      return await work()
+    } finally {
+      rmSync(mark, { force: true })
+    }
+  }
   #stem(program: Program, name: string, input: string): string {
     return program.toLowerCase() + '-' + name + '-' + input.slice(0, 8)
   }
-  papers(program: Program): Papers {
+  papers(program: Program, other?: OtherEnding): Papers {
     const stem = join(this.#folder, 'files', 'folder-check-1'),
       { ending } = programs[program]
-    return { source: stem + '.' + ending, saved: stem + '-saved.' + ending, printed: stem + '-' + ending + '.pdf' }
+    return {
+      source: stem + '.' + (other ?? ending),
+      saved: stem + '-saved.' + ending,
+      printed: stem + '-' + ending + '.pdf',
+    }
   }
   lay(program: Program, papers: Papers, bytes: Uint8Array): void {
     for (const next of [papers.saved, papers.printed])
@@ -89,9 +111,7 @@ export class Store {
     return one !== undefined &&
       one.input === input &&
       one.script === fingerprint(captureFile[specimen.program]) &&
-      (one.outcome.kind === 'saved' ||
-        one.outcome.kind === 'refused' ||
-        (specimen.trap === 'damaged file' && one.outcome.kind === 'dialog'))
+      ['saved', 'refused', 'dialog'].includes(one.outcome.kind)
       ? one
       : undefined
   }

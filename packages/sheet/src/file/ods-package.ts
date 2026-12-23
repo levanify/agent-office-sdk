@@ -1,5 +1,6 @@
 import {
   at,
+  childrenOf,
   element,
   elementsOf,
   NotAnOfficeFile,
@@ -27,6 +28,7 @@ const ods = (): OpenDocumentKind => ({
     of: openDocumentSpace('of', '1.2'),
     style: openDocumentSpace('style'),
     number: openDocumentSpace('datastyle'),
+    fo: openDocumentSpace('xsl-fo-compatible'),
   },
   named: new Set(['table:formula']),
   checks: ({ attributes }) => {
@@ -39,19 +41,36 @@ const ods = (): OpenDocumentKind => ({
       badOds('Hidden data cannot be converted')
   },
 })
-export function odsBody(bytes: Uint8Array): Element {
+interface OdsDocument {
+  readonly body: Element
+  readonly styles: readonly Element[]
+}
+export function odsDocument(bytes: Uint8Array): OdsDocument {
   const files = openDocumentFiles(bytes, ods())
-  if (files.has('styles.xml')) files.tree('styles.xml', 8_000_000)
+  const shared = files.has('styles.xml') ? files.tree('styles.xml', 8_000_000) : undefined
   const document = files.tree('content.xml', 24_000_000)
   const body = at(document, 'office:body', 'office:spreadsheet')
   if (document.name !== 'office:document-content' || body === undefined || elementsOf(body).length === 0)
     badOds('Missing spreadsheet body')
-  return body
+  const styles = [shared, document].flatMap((tree) => [
+    ...childrenOf(tree, 'office:styles'),
+    ...childrenOf(tree, 'office:automatic-styles'),
+  ])
+  return { body, styles }
 }
 export function odsPackage(tables: readonly Element[], styles: readonly Element[]): Uint8Array | undefined {
-  const content = element('office:document-content', openDocumentNames(ods().spaces), [
+  const names = openDocumentNames(ods().spaces)
+  const content = element('office:document-content', names, [
     element('office:automatic-styles', {}, styles),
     element('office:body', {}, [element('office:spreadsheet', {}, tables)]),
   ])
-  return packOpenDocument(odsType, [{ path: 'content.xml', type: 'text/xml', content }], 24_000_000)
+  const shared = element('office:document-styles', names, [element('office:styles')])
+  return packOpenDocument(
+    odsType,
+    [
+      { path: 'content.xml', type: 'text/xml', content },
+      { path: 'styles.xml', type: 'text/xml', content: shared },
+    ],
+    24_000_000,
+  )
 }

@@ -5,26 +5,33 @@ import { findPlace } from '../../model/address.ts'
 import { placeMedia } from '../../model/carry.ts'
 import type { DeckChange } from '../../model/changes.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
-import { embeddedObject, objectFile, objectGraphic, placeFile, withGraphic } from '../../model/embedded-object.ts'
-import { fromBase64 } from '../../model/encoding.ts'
-import { surroundings } from '../../model/inherit.ts'
+import {
+  embeddedObject,
+  objectFile,
+  objectGraphic,
+  placeFile,
+  withGraphic,
+  type ObjectFile,
+} from '../../model/embedded-object.ts'
+import { surroundings, type Surroundings } from '../../model/inherit.ts'
 import { ownPosition } from '../../model/moving.ts'
 import { newObjectFrame, objectPreview } from '../../model/new-object.ts'
-import { objectIcon } from '../../model/object-icon.data.ts'
+import { cardSize, objectCard } from '../../model/object-card.ts'
 import { keptXml } from '../../model/parts.ts'
 import { PlaceInput, ShapeName } from '../../model/place-input.ts'
 import { plain, type ShapePosition } from '../../model/position.ts'
 import { pieceChange } from '../../model/shape-changes.ts'
-import { freeName, numberFor, topOf } from '../../model/shape-tree.ts'
+import { aboutShape, freeName, numberFor, shapeElements, topOf, treeRoot } from '../../model/shape-tree.ts'
 import { At, changes, newShapeId } from '../../model/targets.ts'
 import { asChanges } from '../undo/put-back.ts'
 
-const iconSide = 64,
+const aside = 14,
   largest = 50 * 1024 * 1024
 const Upload = z.string().min(1).max(200)
 
-function shown(deck: DeckReader, preview: string | undefined, context: Context) {
-  if (preview === undefined) return { ...placeMedia(deck, fromBase64(objectIcon), 'image/png', 'png'), size: undefined }
+const cardOf = (deck: DeckReader, name: string, { kind }: ObjectFile) =>
+  placeMedia(deck, objectCard(name, kind), 'image/x-emf')
+function pictureOf(deck: DeckReader, preview: string, context: Context) {
   const picture = uploadedPicture(context, preview)
   if (isRefusal(picture)) return picture
   if (withoutMetadata(picture.bytes) === undefined)
@@ -42,12 +49,23 @@ function givenFile(deck: DeckReader, upload: string, context: Context) {
 }
 function frameFor(
   { size }: DeckReader,
+  around: Surroundings,
   picture: { readonly across: number; readonly down: number } | undefined,
 ): ShapePosition {
   const share = picture === undefined ? 1 : Math.min(size.width / 2 / picture.across, size.height / 2 / picture.down),
-    width = picture === undefined ? iconSide : picture.across * share,
-    height = picture === undefined ? iconSide : picture.down * share
-  return plain({ x: (size.width - width) / 2, y: (size.height - height) / 2, width, height })
+    across = picture === undefined ? cardSize.width : picture.across * share,
+    down = picture === undefined ? cardSize.height : picture.down * share,
+    width = Math.min(across, size.width),
+    height = Math.min(down, size.height),
+    right = size.width - width,
+    bottom = size.height - height
+  const others = shapeElements(treeRoot(around.slide)).flatMap((e) => ownPosition(around, e) ?? []),
+    places = Array.from({ length: others.length + 1 }, (_, i) => ({
+      x: right === 0 ? 0 : (right / 2 + i * aside) % right,
+      y: bottom === 0 ? 0 : (bottom / 2 + i * aside) % bottom,
+    }))
+  const free = places.find(({ x, y }) => !others.some((o) => Math.abs(o.x - x) < 1 && Math.abs(o.y - y) < 1))
+  return plain({ ...(free ?? { x: right / 2, y: bottom / 2 }), width, height })
 }
 export const setObject = defineEdit<DeckReader, Deck>()({
   ...asChanges,
@@ -71,19 +89,20 @@ export const setObject = defineEdit<DeckReader, Deck>()({
     if (around === undefined) return refuse('deleted', 'That slide is not there any more')
     const given = edit.upload === undefined ? undefined : givenFile(deck, edit.upload, context)
     if (given !== undefined && isRefusal(given)) return given
-    const picture = shown(deck, edit.preview, context)
-    if (isRefusal(picture)) return picture
-    const icon = picture.size === undefined,
-      side = icon ? iconSide : undefined
+    const preview = edit.preview === undefined ? undefined : pictureOf(deck, edit.preview, context)
+    if (preview !== undefined && isRefusal(preview)) return preview
+    const icon = preview === undefined,
+      card = icon ? cardSize : undefined
     if (shape === undefined) {
       if (given === undefined) return refuse('invalid', 'Upload the file to embed first')
-      const position = edit.position ?? frameFor(deck, picture.size)
+      const position = edit.position ?? frameFor(deck, around, preview?.size)
       if (position.width <= 0 || position.height <= 0) return refuse('invalid', 'Choose a visible frame')
       const id = newShapeId(context),
         name = edit.name ?? freeName(around.slide, 'Object'),
+        picture = preview ?? cardOf(deck, name, given.file),
         start = { id, number: numberFor(id, around.slide), name, description: 'Embedded file', position }
       const graphic = objectGraphic(
-        { file: given.file, path: given.path, picture: objectPreview(picture.path, position, side), icon },
+        { file: given.file, path: given.path, picture: objectPreview(picture.path, position, card), icon },
         position,
       )
       return changes(deck, [
@@ -105,10 +124,11 @@ export const setObject = defineEdit<DeckReader, Deck>()({
     const kept = given ?? now
     if (kept.file === undefined || kept.path === undefined)
       return refuse('unsupported', 'Replace the older file of this object together with its preview')
-    const graphic = objectGraphic(
-      { file: kept.file, path: kept.path, picture: objectPreview(picture.path, position, side), icon },
-      position,
-    )
+    const picture = preview ?? cardOf(deck, aboutShape(shape.element)?.attributes['name'] ?? '', kept.file),
+      graphic = objectGraphic(
+        { file: kept.file, path: kept.path, picture: objectPreview(picture.path, position, card), icon },
+        position,
+      )
     const made: readonly DeckChange[] = [
       ...(given?.changes ?? []),
       ...picture.changes,

@@ -1,0 +1,11 @@
+{
+  "id": "SH-74",
+  "kind": "red",
+  "build": "51c165660f05dbc84a4d27bb77bbc86fe7c73c7b",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/validation/legacy-open-red.xml ./packages/checks/src/engines/legacy-open.test.ts",
+  "fixture": "A BIFF8 workbook written byte by byte for this case without the padding of its last sector.",
+  "expected": "It opens, and a file that lost workbook bytes is refused.",
+  "actual": "Error: Cannot import this XLS file. Truncated storage or over 32 MiB.",
+  "file": "packages/checks/src/engines/legacy-open.test.ts",
+  "title": "F02 opens a workbook whose padding was cut off and refuses one that lost cells [cap:SH-74]"
+}

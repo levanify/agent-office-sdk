@@ -47,9 +47,11 @@ export interface Uploaded {
 }
 export interface Outcome {
   readonly approval: string | undefined
+  readonly change?: string | undefined
 }
-export const outcomeOf = (address: string | undefined): Outcome => ({
+export const outcomeOf = (address: string | undefined, change?: string): Outcome => ({
   approval: address === undefined ? undefined : decodeURIComponent(address.split('/').at(-1) ?? ''),
+  ...(change === undefined ? {} : { change }),
 })
 
 interface Changed {
@@ -272,7 +274,7 @@ export class Library<E extends Extension = never> {
   readonly remove = async (entry: Entry<E>): Promise<Outcome> => {
     const reply = await this.#wire.calls.act('delete', { id: entry.id })
     await this.refresh()
-    return outcomeOf(reply.approvalUrl)
+    return outcomeOf(reply.approvalUrl, reply.change)
   }
   readonly bringBack = async (id: string): Promise<Outcome> => {
     const reply = await this.#wire.calls.act('restore', { id, baseRevision: 0 })
@@ -294,7 +296,7 @@ export class Library<E extends Extension = never> {
       edits: [edit],
     })
     await this.refresh()
-    return outcomeOf(reply.approvalUrl)
+    return outcomeOf(reply.approvalUrl, reply.change)
   }
   async #workspaces(): Promise<readonly Entry<E>[]> {
     return this.#known(

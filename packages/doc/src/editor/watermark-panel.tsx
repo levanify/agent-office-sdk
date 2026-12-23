@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Press, useRead } from '@office/draw/editor'
+import { ChooseFiles, Press, useRead } from '@office/draw/editor'
 import { markTitle } from '../model/marked-header.ts'
 import type { Mark } from '../model/watermark.ts'
 import { Amount, Part, type Open } from './panel-fields.tsx'
@@ -81,19 +81,14 @@ export function WatermarkPanel({ view, section, where, off }: Selection): ReactN
           }}
         />
       </div>
-      <label className="ao-field">
-        Picture watermark
-        <input
-          type="file"
-          accept="image/png,image/jpeg,image/gif"
-          disabled={disabled}
-          onChange={(event) => {
-            const file = event.currentTarget.files?.[0]
-            event.currentTarget.value = ''
-            if (file !== undefined) upload(file)
-          }}
-        />
-      </label>
+      <ChooseFiles
+        says="Picture watermark"
+        accept="image/png,image/jpeg,image/gif"
+        off={disabled}
+        onFiles={([file]) => {
+          if (file !== undefined) upload(file)
+        }}
+      />
     </Part>
   )
 }

@@ -22,6 +22,7 @@ import {
   type Ways,
 } from './person-pages.ts'
 import { Scope, type Resource, type Shelf } from './resource.ts'
+import { Sayings, type Saying } from './sayings.ts'
 import { Session } from './session.ts'
 import type { Store } from './store.ts'
 import { Wire, type SourceFile } from './wire.ts'
@@ -31,7 +32,7 @@ export type { OpenParts, Opened, OpenerOf, Openers, FileState } from './open-fil
 
 export interface ToApprove {
   readonly ids: string
-  readonly after: () => void
+  readonly after: (changes?: readonly string[]) => void
   readonly left: () => void
 }
 export type TakenBack = 'done' | 'needs_review' | 'left'
@@ -40,13 +41,7 @@ export interface Leaving {
   readonly title: string
   readonly why: string
 }
-export interface Saying {
-  readonly id: number
-  readonly message: string
-}
-
 const keyOf = ({ person, organisation }: Me): string => `${person.id} ${organisation.id}`
-const shortly = 7_000
 const everySoOften = 20_000
 const lookAgainAfter = 120_000
 const whileAgentDecides = 3_000
@@ -83,6 +78,7 @@ export class Connection<E extends Extension = never> {
       revisionOf: connection.revisionOf,
       forgetKept: connection.forgetKept,
       say: connection.say,
+      sayMoved: connection.sayMoved,
       follow: connection.follow,
       takeBack: connection.takeBack,
       toReview: connection.toReview,
@@ -114,6 +110,8 @@ export class Connection<E extends Extension = never> {
   readonly sayings: Store<readonly Saying[]>
   readonly leaving: Store<readonly Leaving[]>
   readonly kept: Store<ReadonlyMap<string, readonly Kept[]>>
+  readonly say: Sayings['say']
+  readonly sayMoved: Sayings['sayMoved']
   readonly #scope = new Scope()
   readonly #office: Office
   readonly #files: OpenFiles<E>
@@ -132,7 +130,6 @@ export class Connection<E extends Extension = never> {
   readonly forgetKept: OpenFiles<E>['forgetKept']
   readonly #life = new Lifetime()
   readonly #line: LibraryLine
-  #said = 0
   #whose: string | undefined
   #renewing: 'no' | 'now' | 'just' = 'no'
   #watching: Lifetime | undefined
@@ -160,6 +157,15 @@ export class Connection<E extends Extension = never> {
     })
     this.toApprove = this.#scope.store<readonly ToApprove[]>([])
     this.sayings = this.#scope.store<readonly Saying[]>([])
+    const sayings = new Sayings(this.sayings, this.#life, async (of, what) => {
+      try {
+        await this.takeBack(of, what)
+      } finally {
+        await this.library.refresh()
+      }
+    })
+    this.say = sayings.say
+    this.sayMoved = sayings.sayMoved
     this.leaving = this.#scope.store<readonly Leaving[]>([])
     this.kept = this.#scope.store<ReadonlyMap<string, readonly Kept[]>>(new Map())
     this.library = new Library(this.wire, this.#scope, additional)
@@ -207,24 +213,20 @@ export class Connection<E extends Extension = never> {
     this.forgetKept = this.#files.forgetKept
   }
 
-  readonly say = (message: string): void => {
-    const id = ++this.#said
-    this.sayings.put([...this.sayings.view(), { id, message }])
-    this.#life.after(shortly, () => {
-      this.sayings.put(this.sayings.view().filter((saying) => saying.id !== id))
-    })
-  }
   readonly follow = (
     outcomes: Outcome | readonly Outcome[],
-    after: () => void,
+    after: (changes: readonly string[]) => void,
     left: () => void = () => undefined,
   ): void => {
-    const ids = [outcomes]
-      .flat()
-      .flatMap(({ approval }) => (approval === undefined ? [] : [approval]))
-      .join(' ')
-    if (ids === '') after()
-    else this.toApprove.put([...this.toApprove.view(), { ids, after, left }])
+    const all = [outcomes].flat(),
+      made = all.flatMap(({ change }) => (change === undefined ? [] : [change])),
+      ids = all.flatMap(({ approval }) => (approval === undefined ? [] : [approval])).join(' '),
+      finish = (approved: readonly string[] = []): void => {
+        const changes = [...made, ...approved]
+        after(changes.length === all.length ? changes : [])
+      }
+    if (ids === '') finish()
+    else this.toApprove.put([...this.toApprove.view(), { ids, after: finish, left }])
   }
   readonly takeBack = async (of: readonly string[], what: string): Promise<TakenBack> => {
     const caller = Calls.callerOf(this.calls),
@@ -275,9 +277,14 @@ export class Connection<E extends Extension = never> {
     })
     await again()
   }
-  readonly decide = async (ids: readonly string[], yes: boolean): Promise<void> => {
+  readonly decide = async (ids: readonly string[], yes: boolean): Promise<readonly string[]> => {
+    const changes: string[] = []
     try {
-      for (const id of ids) await this.papers.decide(id, [{ item: id, choice: yes ? 'approve' : 'decline' }])
+      for (const id of ids) {
+        const { change } = await this.papers.decide(id, [{ item: id, choice: yes ? 'approve' : 'decline' }])
+        if (change !== undefined) changes.push(change)
+      }
+      return changes
     } finally {
       await Promise.all([this.library.refresh(), this.access.refresh(), this.approvals.refresh()])
     }

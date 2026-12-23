@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { readOffice } from '@office/deck'
 import { fileWorkers, type Workshop } from '@office/server'
 import { flatCompound } from '../engines/compound-bytes.ts'
 import * as made from './hostile-ppt.ts'
@@ -24,7 +25,12 @@ const never: readonly (readonly [string, () => Uint8Array, string])[] = [
 ]
 const still: readonly (readonly [string, () => Uint8Array, number, readonly string[]])[] = [
   ['two masters that follow each other', made.mastersInCircle, 100_000, []],
-  ['50,000 links in one text', () => made.manyLinks(50_000), 10_000_000, []],
+  [
+    '50,000 links in one text',
+    () => made.manyLinks(50_000),
+    10_000_000,
+    ['Links to slides, files and programs of this file were left out'],
+  ],
   ['a footer of 2 million letters on 500 slides', () => made.longFooters(500), 10_000_000, []],
   ['2,000 places for one picture of 2 MB', () => made.samePictureOften(2_000), 4_000_000, []],
   [
@@ -44,13 +50,15 @@ const begins = (bytes: Uint8Array) => ({
 describe('PPT files made to break something', () => {
   const told: unknown[] = []
   let workers: Workshop & { readonly close: () => Promise<void> }
-  beforeEach(() => {
-    workers = fileWorkers(fontFolder, (error) => told.push(error), {
+  const pool = (seconds: number) =>
+    fileWorkers(fontFolder, (error) => told.push(error), {
       workers: 1,
       secondsToStart: 300,
-      seconds: 10,
+      seconds,
       megabytes: 1_536,
     })
+  beforeEach(() => {
+    workers = pool(10)
   })
   afterEach(async () => {
     await workers.close()
@@ -67,12 +75,22 @@ describe('PPT files made to break something', () => {
   it.each(still)(
     'V11 opens %s without growing [cap:SL-55]',
     async (_name, file, most, said) => {
-      const arrived = await opens(file())
-      expect(arrived).not.toHaveProperty('refused')
-      if ('refused' in arrived) return
-      expect(arrived.snapshot.length).toBeLessThan(most)
-      expect(arrived.notes.slice(1)).toEqual(said)
-      expect(told).toEqual([])
+      const bytes = file(),
+        server = pool(60),
+        before = process.cpuUsage()
+      try {
+        expect(readOffice(bytes, 'Old.ppt')).not.toHaveProperty('refused')
+        const { user, system } = process.cpuUsage(before)
+        expect((user + system) / 1_000_000).toBeLessThan(10)
+        const arrived = await server.run('begin', begins(bytes), ['acme'])
+        expect(arrived).not.toHaveProperty('refused')
+        if ('refused' in arrived) return
+        expect(arrived.snapshot.length).toBeLessThan(most)
+        expect(arrived.notes.slice(1)).toEqual(said)
+        expect(told).toEqual([])
+      } finally {
+        await server.close()
+      }
     },
     330_000,
   )

@@ -15,7 +15,7 @@ import { notCurrentLinks } from '../artifacts/linked-numbers.ts'
 import type { Copy, NotCurrent, PlacedLink } from '../artifacts/served-type.ts'
 import { doubtsToConfirm, listOfDoubts, type Doubt } from '../artifacts/doubt-list.ts'
 import { whyNotGiven } from '../artifacts/sound-file.ts'
-import { asOfToday, tellHistory } from '../artifacts/save.ts'
+import { asOfToday, tellHistory, zonedNow } from '../artifacts/save.ts'
 import { artifact } from '../store/artifact.ts'
 import { export_ } from '../store/export.ts'
 import { freshId, freshKey, printOf } from '../store/together/transaction.ts'
@@ -40,8 +40,8 @@ const noSignatureHere = 'The file is digitally signed, but this copy is not',
   signatureEnded = 'The digital signature that this file came with has ended. This copy is not signed'
 const ofADraft =
   'This is a copy of a draft. If somebody changes it and uploads it, it becomes a new file, and no change of this one. To go on in Office, merge the draft first, and then download the file'
-const asUploaded =
-  'This is the file as it was uploaded, without what was changed here since. Excel and other programs show its results as they were saved'
+const asUploaded = 'This is the file as it was uploaded, without what was changed here since',
+  resultsAsSaved = 'Excel and other programs show its results as they were saved'
 const forTheAddIn =
   'This copy keeps all formulas. Refresh it in Excel with the add-in. On a computer without the add-in, a number in it can be wrong without looking wrong'
 const mostNotes = 200,
@@ -110,7 +110,8 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       revision,
     }
   }
-  const gather = async () => ({ ...(await shownPaper(work, about, revision)), title })
+  const gather = async () => ({ ...(await shownPaper(work, about, revision)), title }),
+    clock = () => zonedNow(work, row.workspace_id)
   if (format === 'records') {
     if (type.name !== 'records' || place !== undefined || input.numbersOnly)
       return refuse('invalid', 'Download a whole contact base without place or numbersOnly')
@@ -145,19 +146,22 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       format !== 'office' || type.cameBack === undefined || its !== undefined
         ? written.made.bytes
         : await markedCopy(work, { artifact: row.id, revision: written.revision, copy }, written.made.bytes)
+    const signature = format === 'office' && row.signature !== 'none'
+    const notes = [
+      ...(signature ? [row.signature === 'holds' ? noSignatureHere : signatureEnded] : (written.made.notes ?? [])),
+      ...(written.revision > 0 ? (written.made.onceEdited ?? []) : []),
+    ]
     return {
       ...written.made,
       bytes,
       name: `${title}.${written.made.ending}`,
       revision: written.revision,
-      ...(format === 'office' && row.signature !== 'none'
-        ? { notes: [row.signature === 'holds' ? noSignatureHere : signatureEnded] }
-        : {}),
+      ...(notes.length === 0 ? {} : { notes }),
     }
   }
   if (format === 'pdf') {
     const printed = await work.apart('pdf', role, async () => ({
-      takes: { of: await gather(), place, role, slides: input.slides },
+      takes: { of: await gather(), place, role, slides: input.slides, made: work.world.now(), now: await clock() },
       revision,
     }))
     return isRefusal(printed)
@@ -175,7 +179,7 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       ? { format, width: input.width }
       : undefined
   const drawn = await work.apart('picture', role, async () => ({
-    takes: { of: await gather(), place, index: 0, role, image, slides: input.slides },
+    takes: { of: await gather(), place, index: 0, role, image, slides: input.slides, now: await clock() },
     revision,
   }))
   return isRefusal(drawn)
@@ -360,7 +364,7 @@ export const download = (inspections = new Shelf<Inspection>({ entries: 100, wei
         copy === 'refresh'
           ? [forTheAddIn]
           : input.format === 'original'
-            ? [asUploaded]
+            ? [opened.row.type === 'spreadsheet' ? `${asUploaded}. ${resultsAsSaved}` : asUploaded]
             : input.format === 'office' && branch !== 'main' && opened.type.cameBack !== undefined
               ? [ofADraft]
               : []

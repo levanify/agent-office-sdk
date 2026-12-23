@@ -26,8 +26,8 @@ const control = (tag: string, contents: readonly Element[]) =>
   ])
 export const indexTag = (node: Element) => (node.name === 'w:sdt' ? (tagOf(node) ?? '') : '')
 export const isIndexLine = (node: Element) => indexTag(node).startsWith(heading) || indexTag(node).startsWith(row)
-const unseen = new Set(['w:noProof', 'w:webHidden', 'w:lang'])
-const ours = new Set([
+const unseen: ReadonlySet<string> = new Set(['w:noProof', 'w:webHidden', 'w:lang'])
+const ours: ReadonlySet<string> = new Set([
   'w:r',
   'w:t',
   'w:fldChar',

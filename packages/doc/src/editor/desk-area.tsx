@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Icon, LinkCard, OtherCarets, Press, WritingField, usePart } from '@office/draw/editor'
+import { Icon, LinkCard, OtherCarets, Press, WritingField, leavesMenu, usePart } from '@office/draw/editor'
 import { readBlockId } from '../model/ids.ts'
 import { DeskPointer } from './desk-pointer.ts'
 import { pressed } from './doc-keys.ts'
@@ -10,20 +10,21 @@ const whereSaid = { body: 'Document', edge: 'Header or footer', note: 'Footnote'
 function Writes({ view }: Open): ReactNode {
   const { where, canEdit, picture, block } = usePart(view.followers, 'state', () => view.lookShown),
     { writer } = view.writing,
+    { doc } = view,
     { typeOverLink, keepLink } = view.drafts,
     link = usePart(view.followers, 'state', () => view.drafts.overLink),
     x = usePart(view.followers, 'frame', () => view.writing.cardAt?.x),
     y = usePart(view.followers, 'frame', () => view.writing.cardAt?.y)
   const id = where === 'note' ? readBlockId(block) : undefined
   const target =
-    id !== undefined && view.doc.storyOf(id)?.container.name === 'w:endnotes' ? 'Endnote' : whereSaid[where]
+    id !== undefined && doc.storyOf(id)?.container.name === 'w:endnotes' ? 'Endnote' : whereSaid[where]
   return (
     <div className="ao-doc-over" data-picture={picture === undefined ? 'no' : 'yes'}>
       <WritingField
         writer={writer}
         says={picture === undefined ? target : 'Picture'}
         mayWrite={canEdit}
-        onKeys={(event) => pressed(view, event)}
+        onKeys={(event) => !leavesMenu(event) && pressed(view, event)}
       />
       {link === undefined || x === undefined || y === undefined ? null : (
         <LinkCard link={link} at={{ x, y }} onOver={typeOverLink} onKeep={keepLink} />

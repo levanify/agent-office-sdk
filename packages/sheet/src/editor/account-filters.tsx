@@ -65,6 +65,7 @@ export function AccountFilters({ view, box, proposed, activate }: Options): Reac
       <div className="ao-level">
         <Press
           says={screen === undefined ? 'Account views' : 'Refresh account views'}
+          look="plain"
           off={disabled}
           onPress={() => {
             ask({ action, step: 'inspect' })
@@ -73,6 +74,7 @@ export function AccountFilters({ view, box, proposed, activate }: Options): Reac
         {screen === undefined ? null : (
           <Press
             says={replace ? 'Replace saved ' + proposed?.name : 'Save to account'}
+            look="plain"
             off={disabled || stale || proposed === undefined}
             onPress={save}
           />

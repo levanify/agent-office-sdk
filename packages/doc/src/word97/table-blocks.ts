@@ -12,14 +12,14 @@ const deepest = 10,
   usualCell = 1440
 class OpenTable {
   readonly #rows: MadeRow[] = []
-  #cells: readonly (readonly Element[])[] = []
-  #blocks: readonly Element[] = []
+  #cells: (readonly Element[])[] = []
+  #blocks: Element[] = []
   add(block: Element): void {
-    this.#blocks = [...this.#blocks, block]
+    this.#blocks.push(block)
   }
   endCell(always = false): void {
     if (!always && this.#blocks.length === 0) return
-    this.#cells = [...this.#cells, this.#blocks]
+    this.#cells.push(this.#blocks)
     this.#blocks = []
   }
   endRow(shape: OldRow | undefined): void {

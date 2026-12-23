@@ -170,6 +170,7 @@ export type DocumentCopy = 'doc' | 'odt' | 'rtf' | 'html'
 export type WrittenFormat = 'office' | 'csv' | 'tsv' | 'ods' | 'xls' | 'xlsb' | DocumentCopy
 export interface Written {
   readonly notes?: readonly string[]
+  readonly onceEdited?: readonly string[]
   readonly notExact?: readonly string[]
   readonly bytes: Uint8Array
   readonly type: string
@@ -238,7 +239,11 @@ interface ArtifactProvider<Reader, Writer extends Reader> {
   }
   readonly writeXlsb?: (reader: Reader, copy: Copy, place?: string) => Written | Refusal
   readonly writeOds?: (reader: Reader, copy: Copy) => Written | Refusal
-  readonly convert?: (reader: Reader, format: DocumentCopy, copy: Copy) => Written | Refusal
+  readonly convert?: (
+    reader: Reader,
+    format: DocumentCopy,
+    how: { readonly copy: Copy; readonly cut?: PictureCutter },
+  ) => Written | Refusal
   readonly importPages?: ImportPages
   readonly exportSelection?: (reader: Reader, selection: OfficeSelection) => Promise<Written | Refusal>
   readonly formulas?: readonly FormulaListing[]
@@ -247,7 +252,13 @@ interface ArtifactProvider<Reader, Writer extends Reader> {
   readonly common: readonly string[]
   readonly read: (reader: Reader, ask: ReadAsk) => ReadPart | Refusal
   readonly searchEntries: (reader: Reader) => readonly SearchEntry[]
-  readonly pages?: (reader: Reader, place: string | undefined, title: string, slides?: SlideOutput) => Pages | Refusal
+  readonly pages?: (
+    reader: Reader,
+    place: string | undefined,
+    title: string,
+    slides?: SlideOutput,
+    now?: string,
+  ) => Pages | Refusal
   readonly seen?: (reader: Reader, place: string | undefined) => SeenPart | Refusal
   readonly placeOf: (reader: Reader, address: string) => Place | undefined
   readonly shownAt: (reader: Reader, place: Place) => string | undefined
