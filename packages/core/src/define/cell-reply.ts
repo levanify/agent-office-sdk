@@ -43,7 +43,12 @@ export const cell = giving({
     markers: z.boolean(),
     axis: z.boolean(),
   }).optional(),
-  checkbox: giving({ checked: z.string(), unchecked: z.string(), on: z.boolean() }).optional(),
+  checkbox: giving({
+    checked: z.union([z.string(), z.number(), z.boolean()]),
+    unchecked: z.union([z.string(), z.number(), z.boolean()]),
+    on: z.boolean(),
+    state: word(['checked', 'unchecked', 'blank', 'invalid']).optional(),
+  }).optional(),
   runs: z
     .array(
       giving({

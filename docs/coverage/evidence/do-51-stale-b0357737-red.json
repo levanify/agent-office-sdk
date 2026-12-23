@@ -1,0 +1,11 @@
+{
+  "id": "DO-51",
+  "kind": "red",
+  "build": "b0357737c7eb01eefb761f8af17439753683669c",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Open an imported REF and two SEQ answers that differ from a bookmark and the current counters. Refresh nested and literal IF comparisons.",
+  "expected": "\"wordFields\": [",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"wordFields\": [\n-     {\n-       \"cached\": \"9\",\n-       \"state\": \"stale\",\n-     },\n-     {\n-       \"state\": \"stale\",\n-     },\n-     {\n-       \"state\": \"stale\",\n-     },\n-   ],\n+   \"id\": \"k_3\",\n+   \"kind\": \"paragraph\",\n+   \"place\": \"paragraph 2\",\n+   \"text\": \"912\",\n  }\n\n- Expected  - 12\n+ Received  + 4\n",
+  "file": "packages/checks/src/documents/word-fields.test.ts",
+  "title": "W09 reports stale references and sequences and resolves nested and literal IF operands [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]"
+}

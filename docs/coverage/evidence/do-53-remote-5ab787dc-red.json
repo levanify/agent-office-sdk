@@ -1,0 +1,11 @@
+{
+  "id": "DO-53",
+  "kind": "red",
+  "build": "5ab787dc8dca892fc02b4d914cdf5e53d2c851ee",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Fetch the published fragment operation for an editor on a shared document.",
+  "expected": "Received value: \"invalid\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n",
+  "file": "packages/checks/src/server/fragment-clients.test.ts",
+  "title": "W01 T12 compares fragment discovery, copies, access and undo over HTTP and MCP [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+}

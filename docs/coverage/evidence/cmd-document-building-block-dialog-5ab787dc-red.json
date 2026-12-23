@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-BUILDING-BLOCK",
+  "kind": "red",
+  "build": "5ab787dc8dca892fc02b4d914cdf5e53d2c851ee",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Open Insert in the document editor and look for the Fragments item.",
+  "expected": "Expected: 1",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n",
+  "file": "packages/checks/src/beside-chat/document-fragments.test.ts",
+  "title": "W01 saves a paragraph as a fragment, inserts copies with parameters after reload and undoes one in the document editor [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+}

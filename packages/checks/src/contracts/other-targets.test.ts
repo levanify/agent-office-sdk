@@ -53,6 +53,18 @@ const choice = {
     },
   ],
 }
+const tasks = {
+  ...table,
+  fields: [
+    { ...field, kind: 'date', label: 'Start' },
+    { ...field, id: 'f_2', kind: 'date', label: 'Finish' },
+  ],
+}
+const days = (start: string, end: string) => [
+  { field: 'f_1', display: start },
+  { field: 'f_2', display: end },
+]
+const task = { ...row, values: days('2024-02-28', '2024-02-29') }
 const form = { edit: 'createForm', table: 't_1', label: 'Intake', questions: [{ field: 'f_1', required: true }] }
 const twoTables = [table, { ...table, label: 'Tasks' }]
 const relation = { edit: 'createRelation', sourceTable: 't_1', targetTable: 't_2', label: 'Tasks' }
@@ -108,6 +120,7 @@ const boardCases: readonly Case[] = [
 const missingTable = { table: 't_absent' }
 const repeatedValues = { values: [...row.values, ...row.values] }
 const repeatedQuestions = { questions: [...form.questions, ...form.questions] }
+const dependency = { kind: 'finishToStart', from: 'r_2', to: 'r_3', lag: 1 }
 const calculated = { id: 'd_1', label: 'Count', kind: 'count', relation: 'l_3' }
 const recordCases: readonly Case[] = [
   ['addComment', [table, row], { at: 't_1/r_absent' }],
@@ -141,7 +154,20 @@ const recordCases: readonly Case[] = [
     { columns: [calculated] },
     { columns: [calculated, calculated] },
   ],
+  [
+    'setDependencies',
+    [tasks, task, task],
+    { links: [{ ...dependency, to: 'r_absent' }] },
+    {},
+    { links: [dependency, dependency] },
+  ],
+  ['freezeBaseline', [tasks, task, task], missingTable, {}, { end: 'f_1' }],
 ]
+const earlier: Readonly<Record<string, readonly Input[]>> = {
+  renameOption: [{ field: 'f_1', display: 'o_1' }],
+  setDependencies: days('2024-01-01', '2024-01-02'),
+  freezeBaseline: days('2024-01-01', '2024-01-02'),
+}
 function author(prefix: string): Context {
   let n = 0
   return { ...contextFrom('tester', prefix === 'peer' ? 'u_peer' : 'u_one'), ids: { next: () => prefix + String(++n) } }
@@ -191,7 +217,7 @@ function run<R, W extends R>(
             { edit: 'stackFrame', id: 'b_peer1', relativeTo: 'b_1', position: 'below' },
           ]
         : [
-            { ...row, values: [{ field: 'f_1', display: name === 'renameOption' ? 'o_1' : 'Earlier' }] },
+            { ...row, values: earlier[name] ?? [{ field: 'f_1', display: 'Earlier' }] },
             { edit: 'moveRecord', table: 't_1', record: 'r_peer1', parent: null, position: 0 },
           ]
     for (const step of prefix) {
@@ -202,7 +228,7 @@ function run<R, W extends R>(
     const ref = new OpenArtifact(type, shifted)
     expect(ref.request([edit], author('mine'), settling), name).not.toHaveProperty('refusal')
     const applied = other.accept(Recorded.parse(JSON.parse(JSON.stringify(result))).edits, settling)
-    if (['stackFrame', 'moveRecord', 'collapseRecord', 'deleteRecord'].includes(name)) {
+    if (['stackFrame', 'moveRecord', 'collapseRecord', 'deleteRecord', 'freezeBaseline'].includes(name)) {
       expect(applied, name).toMatchObject({ refusal: { refused: 'changed_since' } })
       expect(other.save(), name).toEqual(shifted)
       expect(other.request([edit], author('mine'), settling), name).not.toHaveProperty('refusal')
@@ -216,6 +242,12 @@ function run<R, W extends R>(
         expect(placement('r_peer1')).toMatchObject({ position: 0, parent: null })
         if (name === 'deleteRecord') expect(rows.map(({ id }) => id)).toEqual(['r_peer1'])
         if (name === 'moveRecord') expect(placement('r_3')?.parent).toBe('r_2')
+        if (name === 'freezeBaseline')
+          expect(first.planning?.baseline?.items.map(({ id, start }) => [id, start])).toEqual([
+            ['r_2', '2024-02-28'],
+            ['r_3', '2024-02-28'],
+            ['r_peer1', '2024-01-01'],
+          ])
         if (name === 'collapseRecord') expect(placement('r_2')?.collapsed).toBe(true)
       }
     } else if ('refusal' in applied) problems.push(name + ' ' + applied.refusal.message)

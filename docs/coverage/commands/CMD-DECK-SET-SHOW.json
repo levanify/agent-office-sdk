@@ -1,0 +1,18 @@
+{
+  "id": "CMD-DECK-SET-SHOW",
+  "operation": "deck.edit.setShow",
+  "family": "Command",
+  "purpose": "Repeat the slide show, or limit it to a range of slide numbers. null shows every slide",
+  "inputs": "editor v1 {\"loop\":true,\"slides\":{\"from\":2,\"to\":4}} under schema b2f3dac8c7f2a2ff527aa6922b42121c7ba93c2227ae5370d9901a474dccfaf4",
+  "outputs": "Change only resolved deck targets. Compare the stored revision and undo. Check refusals deleted",
+  "route": "edit",
+  "acceptance": "Set, change and clear the native loop and slide range. Compare the reopened show properties, kept imported settings, undo, retry and refused ranges without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "SL-50"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}

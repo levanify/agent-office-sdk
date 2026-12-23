@@ -2,7 +2,7 @@
   "id": "CMD-DOCUMENT-CONTROL",
   "operation": "document.edit.control",
   "family": "Command",
-  "purpose": "Set a Word choice or status on a paragraph. Supply options to define values and labels. Select by value, or null to keep only its text.",
+  "purpose": "Set a Word choice or status by value. Options define values and labels. Null keeps only the text.",
   "inputs": "editor v1 {\"at\":\"paragraph 1\",\"options\":[{\"value\":\"new\",\"label\":\"New\"},{\"value\":\"done\",\"label\":\"Done\"}],\"selected\":\"new\",\"status\":true} under schema cd5fbb9fc7d2f3709918507cd1361ff4e1f05cb5b8f29cc3c8cc9a17dd419ea4",
   "outputs": "Change only resolved document targets. Compare the stored revision and undo. Check refusals invalid, deleted, changed_since, not_allowed, unsupported",
   "route": "edit",

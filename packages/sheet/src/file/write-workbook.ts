@@ -118,10 +118,7 @@ class WorkbookWriter {
   }
   write(clean: boolean): Uint8Array | undefined {
     const { file } = this.#base,
-      reachable = new Set([
-        ...file.everyPart().keys(),
-        ...this.#now.keptPaths.filter((path) => path.startsWith('xl/media/')),
-      ])
+      reachable = new Set([...file.everyPart().keys(), ...this.#now.keptPaths.filter((path) => !file.parts.has(path))])
     if (!clean) this.#keptParts()
     for (const sheet of this.#now.sheets) this.#parts.set(sheet.id, this.#partOf(sheet))
     this.#drawings.chooseCharts()
