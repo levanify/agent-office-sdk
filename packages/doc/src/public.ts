@@ -10,9 +10,17 @@ import { pages } from './read/shown-pages.ts'
 import { read, type DocumentPart } from './read/read-part.ts'
 import { documentSelections } from './read/document-selections.ts'
 import { documentPages } from './layout/document-pages.ts'
-import { type EditCommand, type SessionHost, defineType, editThrough } from '@office/core'
+import { copiesForRecipients, mergeProblem, type Recipient, type RecipientCopy } from './sdk/recipient-copies.ts'
+import {
+  type Context,
+  type EditCommand,
+  type Refusal,
+  type SessionHost,
+  defineType,
+  editThrough,
+} from '@office/core'
 import { OfficeFactory, deleteComment, editComment, putMarginBack, replyToComment, resolveComment } from '@office/draw'
-import type { FileProtection } from '@office/draw'
+import type { FileProtection, FontBook } from '@office/draw'
 export { passwordEncryption, type FileProtection, type OfficeEncryption, type ProtectionRequest } from '@office/draw'
 import { chartEdits, chartInverses, inCharts } from './changing/chart-edits.ts'
 import { addChart } from './edits/charts/add-chart.ts'
@@ -245,4 +253,20 @@ export const documents = {
   openProtected: (bytes: Uint8Array, host: SessionHost, protection: FileProtection) =>
     factory().openProtected(bytes, host, protection),
 } as const
-export { mergeProblem, recipientCopies, type Recipient, type RecipientCopy } from './sdk/recipient-copies.ts'
+export { mergeProblem, type Recipient, type RecipientCopy }
+export function recipientCopies(
+  template: Uint8Array,
+  recipients: readonly Recipient[],
+  context: Pick<Context, 'ids'>,
+  fonts?: FontBook,
+): readonly RecipientCopy[] | Refusal {
+  if (fonts === undefined) return copiesForRecipients(template, recipients, context)
+  return copiesForRecipients(template, recipients, context, (file) => {
+    const all = documentPages(file, fonts)
+    return {
+      pageOf: (block) => all.numberOf(block),
+      countersAt: (block) => all.countersAt(block),
+      pageCount: () => all.count,
+    }
+  })
+}

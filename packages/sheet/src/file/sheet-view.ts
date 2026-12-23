@@ -56,6 +56,22 @@ function visible<Key>(
 const topLeft = (views: Element | undefined): string | undefined =>
   attribute(child(child(views, 'sheetView'), 'pane'), 'topLeftCell')
 export function paneOrigin(
+  now: View,
+  before: View,
+  source: Element | undefined,
+  shifted: Element | undefined,
+): string | undefined {
+  const { frozenRows, frozenColumns } = now.sheet.parts.view,
+    was = before.sheet.parts.view,
+    origin = visibleOrigin(now, before, source, shifted)
+  const settled =
+    source === shifted &&
+    frozenRows === was.frozenRows &&
+    frozenColumns === was.frozenColumns &&
+    origin === visibleOrigin(before, before, source, source)
+  return settled ? topLeft(source) : origin
+}
+function visibleOrigin(
   { sheet }: View,
   before: View,
   source: Element | undefined,

@@ -1,0 +1,11 @@
+{
+  "id": "SH-73",
+  "kind": "red",
+  "build": "51c165660f05dbc84a4d27bb77bbc86fe7c73c7b",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/validation/untouched-download-red.xml ./packages/checks/src/engines/untouched-download.test.ts",
+  "fixture": "An untouched workbook with a closed column group, stored and opened again.",
+  "expected": "The download has the same bytes.",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\n  \"<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n- <worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><dimension ref=\"A1:B5\"/><sheetViews><sheetView tabSelected=\"1\" workbookViewId=\"0\"/></sheetViews><sheetFormatPr defaultRowHeight=\"15\"/><cols><col min=\"2\" max=\"3\" width=\"9.5703125\" hidden=\"1\" customWidth=\"1\" outlineLevel=\"1\"/><col min=\"4\" max=\"4\" width=\"9.140625\" collapsed=\"1\"/></cols><sheetData><row r=\"1\"><c r=\"A1\"><v>1</v></c><c r=\"B1\"><f>SUM(A1:A5)</f><v>15</v></c></row><row r=\"2\"><c r=\"A2\"><v>2</v></c></row><row r=\"3\" hidden=\"1\"><c r=\"A3\"><v>3</v></c></row><row r=\"4\"><c r=\"A4\"><v>4</v></c></row><row r=\"5\"><c r=\"A5\"><v>5</v></c></row></sheetData><pageMargins left=\"0.7\" right=\"0.7\" top=\"0.75\" bottom=\"0.75\" header=\"0.3\" footer=\"0.3\"/><pageSetup paperSize=\"9\" orientation=\"portrait\"/></worksheet>\"\n+ <worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><dimension ref=\"A1:B5\"/><sheetViews><sheetView tabSelected=\"1\" workbookViewId=\"0\"/></sheetViews><sheetFormatPr defaultRowHeight=\"15\"/><cols><col min=\"2\" max=\"3\" width=\"9.570313\" hidden=\"1\" customWidth=\"1\" outlineLevel=\"1\"/><col min=\"4\" max=\"4\" width=\"9.140625\" customWidth=\"1\" collapsed=\"1\"/></cols><sheetData><row r=\"1\"><c r=\"A1\"><v>1</v></c><c r=\"B1\"><f>SUM(A1:A5)</f><v>15</v></c></row><",
+  "file": "packages/checks/src/engines/untouched-download.test.ts",
+  "title": "F05 returns an untouched workbook with a closed column group byte for byte after storage [cap:SH-73]"
+}

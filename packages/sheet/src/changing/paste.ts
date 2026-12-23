@@ -85,7 +85,7 @@ export function shiftedContent(
   cell: Cell | undefined,
   spot: Spot,
   shift: Shift,
-): Content | Refusal<'unsupported'> {
+): Content | Refusal<'invalid' | 'unsupported'> {
   if (cell === undefined) return {}
   if (cell.spilledFrom !== undefined) return followerContent(spot, cell.spilledFrom, shift)
   if (cell.formula === undefined)

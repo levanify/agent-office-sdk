@@ -1,3 +1,4 @@
+import { behindText, insertHere } from './caret-behind.ts'
 import { ContentsDialog } from './contents-dialog.tsx'
 import { InsertHierarchy } from './hierarchy-panel.tsx'
 import { referenceTargets } from './reference-targets.ts'
@@ -138,7 +139,7 @@ function FootnoteDialog({ view }: Open): ReactNode {
     go = (): void => {
       const { block, at } = view.over.to
       close(view)
-      view.edit([addFootnote(block, at, text.trim())], 'Add a footnote')
+      insertHere(view, [addFootnote(block, at, text.trim())], 'Add a footnote', behindText(view, { block, at }))
     }
   return (
     <Question

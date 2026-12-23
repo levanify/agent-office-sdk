@@ -222,8 +222,8 @@ class Compiler {
       steps.push({ name: named.name.toLowerCase(), run: this.run(value, { ...scope, words }) })
       words = [...words, named.name.toLowerCase()]
     }
-    const last = trees.at(-1)
-    if (trees.length < 3 || trees.length % 2 === 0 || last === undefined) return () => failures.value
+    const last = trees.at(trees.length % 2 === 0 ? -2 : -1)
+    if (trees.length < 2 || last === undefined) return () => failures.value
     const body = this.run(last, { ...scope, words })
     return (frame) => {
       let now = frame

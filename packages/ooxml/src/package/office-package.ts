@@ -63,7 +63,22 @@ export const readTypes = (text: string): Element => {
     : types
 }
 
+interface TypesListed {
+  readonly own: ReadonlyMap<string, string | undefined>
+  readonly usual: ReadonlyMap<string, string | undefined>
+}
+function typesListed(types: Element): TypesListed {
+  const all = elementsOf(types).toReversed(),
+    listed = (name: string, key: string) =>
+      new Map(
+        all
+          .filter((t) => t.name === name)
+          .map((t) => [(t.attributes[key] ?? '').toLowerCase(), t.attributes['ContentType']] as const),
+      )
+  return { own: listed('Override', 'PartName'), usual: listed('Default', 'Extension') }
+}
 export class OfficePackage {
+  #listed: (TypesListed & { readonly of: Element }) | undefined
   readonly #parts: Map<string, Uint8Array>
   readonly #trees = new Map<string, Element>()
   constructor(parts: ReadonlyMap<string, Uint8Array>) {
@@ -157,14 +172,9 @@ export class OfficePackage {
   contentType(path: string): string | undefined {
     const types = this.xml(typesPath)
     if (types === undefined) return undefined
-    const own = elementsOf(types).find(
-      (t) => t.name === 'Override' && (t.attributes['PartName'] ?? '').toLowerCase() === `/${path}`.toLowerCase(),
-    )
+    if (this.#listed?.of !== types) this.#listed = { of: types, ...typesListed(types) }
     const ending = path.slice(path.lastIndexOf('.') + 1).toLowerCase()
-    return (
-      own ??
-      elementsOf(types).find((t) => t.name === 'Default' && (t.attributes['Extension'] ?? '').toLowerCase() === ending)
-    )?.attributes['ContentType']
+    return this.#listed.own.get(`/${path}`.toLowerCase()) ?? this.#listed.usual.get(ending)
   }
 
   setBytes(path: string, bytes: Uint8Array, contentType?: string): void {

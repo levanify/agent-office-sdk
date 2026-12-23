@@ -52,7 +52,21 @@ An app that uses the spreadsheet SDK directly can open and save workbooks with a
 | Movement | Transitions, builds, motion paths and morph |
 | Sound and video | Adding and trimming clips, and recording narration after the person agrees |
 | Presenting | Presenter and audience windows, speaker notes, pointer and ink |
-| Files | Opens PPTX, POTX, PPSX, PPTM, POTM and PPSM. Saves as a PowerPoint file, PDF and pictures. Handouts and speaker pages can be printed to PDF |
+| Files | Opens PPTX, POTX, PPSX, PPTM, POTM, PPSM and [old PPT files](#old-powerpoint-files). Saves as a PowerPoint file, PDF and pictures. Handouts and speaker pages can be printed to PDF |
+
+### Old PowerPoint files
+
+A PPT file from PowerPoint 97 to 2003 becomes a new deck. The PPT file itself stays as it was, and the deck downloads as PPTX, not as PPT. After the upload, a message names what was lost.
+
+| What happens | To what |
+| --- | --- |
+| **Kept** | Slides in their order and size, hidden slides, automatic advance times, shapes, lines, groups, text with its look, bullets, links to web pages and e-mail addresses, pictures, master backgrounds and drawings, descriptions of shapes and pictures |
+| **Simpler** | Embedded objects and charts become pictures. Tables become groups of boxes and lines. Speaker notes become plain text. A shape that PPTX does not have becomes a rectangle |
+| **Left out** | Animations and transitions, sounds and films, macros, comments, links to slides, files and programs, shadows and 3-D looks, and pictures that cannot be read, such as those in old Macintosh formats |
+
+The message does not mention tables and the look of speaker notes. Check those yourself.
+
+These files do not open, and the message says why: files with a password, files from PowerPoint 95 or older, and damaged files. A file that was saved for PowerPoint 95 and 97 together does open. Of 147 public test files, 114 open. Of the other 33, 5 have a password, 2 are from PowerPoint 95 or older, and 26 are damaged. Most of the damaged ones were made to break programs.
 
 ## Preview
 

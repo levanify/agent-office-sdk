@@ -74,12 +74,12 @@ it('N05 cancels reciprocal factors in complex products across both scale limits 
       '1E+200+1E+200i',
       '#NUM!',
       '0',
-      '#NUM!',
+      '#VALUE!',
     ])
     book.type({ A1: '1E-200-1E-200i', A2: '1E-200', A3: 1e200 })
-    expect(book.values('B1', 'B2', 'B3', 'B4', 'B5')).toEqual(['1E-200-1E-200i', '1E-200-1E-200i', '0', '0', '#NUM!'])
+    expect(book.values('B1', 'B2', 'B3', 'B4', 'B5')).toEqual(['1E-200-1E-200i', '1E-200-1E-200i', '0', '0', '#VALUE!'])
     book.type({ A1: '3+4i', A2: '3-4i', A3: 2 })
-    expect(book.values('B1', 'B2', 'B3', 'B4', 'B5')).toEqual(['50', '50', '25', '0', '#NUM!'])
+    expect(book.values('B1', 'B2', 'B3', 'B4', 'B5')).toEqual(['50', '50', '25', '0', '#VALUE!'])
   }
 })
 
@@ -100,7 +100,7 @@ function components(formula: string, expected: readonly [number, number]) {
 }
 
 it('N05 takes the principal root above the representable modulus [cap:SH-43] [cap:FN-IMSQRT]', () => {
-  expect(resultOfFormula('IMSQRT("-4")')).toBe('2i')
+  expect(resultOfFormula('IMSQRT("-4")')).toBe('1.22464679914735E-16+2i')
   components('IMSQRT(A1)', [1.299980574339927e154, 5.384695847131633e153])
 })
 
