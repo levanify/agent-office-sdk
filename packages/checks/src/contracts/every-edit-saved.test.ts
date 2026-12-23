@@ -3,6 +3,7 @@ import {
   OpenArtifact,
   Recorded,
   type ArtifactType,
+  type Context,
   type Refusal,
   type SettleContext,
 } from '@office/core'
@@ -112,6 +113,23 @@ function inside(bytes: Uint8Array, styles = stylesIn(bytes)): string {
     inOrder,
   )
 }
+function withSameIds(context: Context): { readonly first: Context; readonly again: Context } {
+  const given: string[] = []
+  let repeated = 0
+  return {
+    first: {
+      ...context,
+      ids: {
+        next: () => {
+          const id = context.ids.next()
+          given.push(id)
+          return id
+        },
+      },
+    },
+    again: { ...context, ids: { next: () => given[repeated++] ?? context.ids.next() } },
+  }
+}
 function leftInOffice<Reader, Writer extends Reader>(
   { shows, type, writes, reads }: InOffice<Reader, Writer>,
   reader: Reader,
@@ -152,7 +170,8 @@ function problems<Reader, Writer extends Reader>(
     }
     const was = file.save(),
       came = new OpenArtifact(type, type.save(new OpenArtifact(type, was).reader)),
-      done = file.request([edit], context, settle, guard)
+      ids = withSameIds(context),
+      done = file.request([edit], ids.first, settle, guard)
     if ('refusal' in done) {
       saved.push(`${name} is refused: ${done.refusal.message}`)
       continue
@@ -177,7 +196,7 @@ function problems<Reader, Writer extends Reader>(
     copy.takeBack(recorded)
     if (inside(copy.save(), stylesIn(was)) !== inside(was))
       repeated.push(`${name} leaves something when it is taken back on a copy`)
-    const again = came.request([edit], context, settle, guard)
+    const again = came.request([edit], ids.again, settle, guard)
     if ('refusal' in again)
       repeated.push(`${name} is refused in the file that was saved and opened: ${again.refusal.message}`)
     else if (shows(came.reader) !== shown)
