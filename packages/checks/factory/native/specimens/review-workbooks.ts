@@ -170,7 +170,8 @@ export const reviewWorkbooks: readonly Specimen[] = [
     claims: [
       {
         line: 'S27',
-        did: 'Excel calculates a pivot with quarters, the largest first, from its table',
+        caps: ['SH-50'],
+        did: 'Excel calculates a pivot with quarters, the largest first, from its table. Rows behind a value are not compared',
         file: {
           pivots: 2,
           'Summary!A5 value': '2024 Q2',
@@ -189,6 +190,7 @@ export const reviewWorkbooks: readonly Specimen[] = [
       },
       {
         line: 'S27',
+        caps: ['SH-50'],
         did: 'Excel calculates a pivot with a column for each year from its table',
         file: { 'Across!A5 value': 'East', 'Across!A6 value': 'West', 'Across!A7 value': 'Grand Total' },
       },
@@ -225,7 +227,8 @@ export const reviewWorkbooks: readonly Specimen[] = [
     claims: [
       {
         line: 'S27',
-        did: 'Excel calculates the pivot table again from its table, with a blank region',
+        caps: ['SH-49'],
+        did: 'Excel calculates the pivot table again from its table, with a blank region and without a filter',
         file: {
           pivots: 1,
           'Summary!A5 value': 'North',
