@@ -109,7 +109,7 @@ export const locked: ReadonlyMap<string, string> = new Map(
     'test-inventory.json': '168485e7bc79fed678a2addaf802696252ea66cbf1f93ab1c624fe5447ca95a8',
     'command-parents.json': 'e18548554a4cccf12fa78bc2601b5248ff640bf4b10b94bc3daa112794bd11c5',
     'native-history.json': '92547cd7f7393e328a6f4b3dfd4b620018ad1184e06eee65fd88e3e0decd7589',
-    'corrected-failures.json': '1f4a22e5881a6ff666d021fef148fa4dbcd3e1ba951507048f3fc7e0d446f913',
+    'corrected-failures.json': 'd099fcfaa455b50c411bce4f93111fd811970d298818eec845eb6b528c7f03aa',
     'first-failures.json': '0cb1d1a158a9344d8a0681b44dbfab24635584def80bbad1a715db658ef8287d',
     'case-history.json': '82c852d3538b61c32a52765fd1bb80b72012fd3c181acea4145ef205d96365f6',
     'source-baseline.json': '88b1965b7d863629133ad922824570a9f42ab3bd68d86550ddda7c9a2638e9fc',
