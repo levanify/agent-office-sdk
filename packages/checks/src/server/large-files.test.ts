@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { isRefusal, type Refusal } from '@office/core'
+import { isRefusal, refuse, type Refusal } from '@office/core'
 import { fileWorkers, joinedTypes, WorkerPool, type Office, type Reply } from '@office/server'
 import { company, good, idIn, joins, listIn, makePlace, numberIn, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
 
@@ -80,6 +80,19 @@ describe('spreadsheets worked out in workers', () => {
     expect(decodeURIComponent(answer.headers.get('content-disposition')?.split("UTF-8''")[1] ?? '')).toBe(name)
     expect(new Uint8Array(await answer.arrayBuffer())).toEqual(bytes)
   }, 60_000)
+  it('T14 gives the file back as it was uploaded although no worker can check it, and says so', async () => {
+    const inner = fileWorkers(fontFolder, () => undefined, { secondsToStart: 300 }), port = await portFor(place)
+    const run: typeof inner.run = async (name, takes, whose) => (String(name) === 'write' ? refuse('too_large', 'This needs more memory than a worker has') : inner.run(name, takes, whose))
+    const small = openOffice(place, { origin: `http://127.0.0.1:${port}`, types: await joinedTypes(fontFolder), workshop: { run, close: inner.close } })
+    await small.listen({ port })
+    try {
+      const boss = acme.boss.on(small), bytes = new TextEncoder().encode('Item;Price\r\nBolt;1\r\n'), id = idIn(await boss.do('create', { type: 'spreadsheet', title: 'Large', from: await sendFile(boss, 'Large.csv', bytes), in: acme.shared }))
+      const original = await boss.do('download', { id, format: 'original' })
+      expect(original['notes']).toHaveLength(2)
+      expect(await bytesAt(original)).toEqual(bytes)
+      expect(await boss.send('download', { id, format: 'office' })).toMatchObject({ refused: 'too_large' })
+    } finally { await small.close() }
+  }, 120_000)
   it('E07 reads and compares an older version, and draws a picture that counts as seen', async () => {
     const { boss } = acme, id = idIn(await boss.do('create', { type: 'spreadsheet', title: 'Old', in: acme.shared }))
     for (const n of [1, 2, 3]) await boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[n]] }])

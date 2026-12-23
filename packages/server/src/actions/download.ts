@@ -40,6 +40,8 @@ const noSignatureHere = 'The file is digitally signed, but this copy is not',
   signatureEnded = 'The digital signature that this file came with has ended. This copy is not signed'
 const ofADraft =
   'This is a copy of a draft. If somebody changes it and uploads it, it becomes a new file, and no change of this one. To go on in Office, merge the draft first, and then download the file'
+const notChecked =
+  'We could not check whether the results in this file are current, because it is too large or this server is too busy'
 const asUploaded =
   'This is the file as it was uploaded, without what was changed here since. Excel and other programs show its results as they were saved'
 const forTheAddIn =
@@ -62,6 +64,8 @@ function whyNotToRefresh(
     return refuse('invalid', 'Only the Excel file of a spreadsheet as it is now can be a copy to refresh')
   return needs(role, 'editor')
 }
+const goesOutUnchecked: ReadonlySet<Refusal['refused']> = new Set(['too_large', 'took_too_long', 'again'])
+const endingOf = (name: string | null): string | undefined => /\.([a-z]+)$/i.exec(name ?? '')?.[1]?.toLowerCase()
 async function make(work: Work, about: About, input: Input, copy: Copy): Promise<Made | Refusal> {
   if (input.pdfJob !== undefined) return pdfExport(work, about, input.pdfJob)
   const { row, type, draft: its, role = 'viewer' } = about,
@@ -89,7 +93,8 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       },
       revision: 0,
     }))
-    if (isRefusal(arrived)) return arrived
+    if (isRefusal(arrived) && !goesOutUnchecked.has(arrived.refused)) return arrived
+    const checked = isRefusal(arrived) ? undefined : arrived.made
     const bytes = await work.world.files.get(work.asking.organisation, path),
       signatures =
         row.signature === 'none'
@@ -98,10 +103,10 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
     if (isRefusal(signatures)) return signatures
     return {
       bytes,
-      ...(signatures === undefined ? {} : { notes: signatures.made }),
+      notes: [...(checked === undefined ? [notChecked] : []), ...(signatures?.made ?? [])],
       type: 'application/octet-stream',
-      name: isAsSigned ? `${title}.${arrived.made.ending}` : (name ?? `${row.title}.${type.endings[0] ?? 'bin'}`),
-      notCurrent: arrived.made.notCurrent.map(({ place: at, state, lastKnown }) => ({
+      name: isAsSigned ? `${title}.${checked?.ending ?? endingOf(name) ?? type.endings[0] ?? 'bin'}` : (name ?? `${row.title}.${type.endings[0] ?? 'bin'}`),
+      notCurrent: (checked?.notCurrent ?? []).map(({ place: at, state, lastKnown }) => ({
         place: at,
         state,
         ...(lastKnown === undefined ? {} : { lastKnown }),
