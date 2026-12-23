@@ -27,7 +27,9 @@ describe('fields, lists and merged cells', () => {
     expect(pagesOf(file.reader)[0]).toContain('See: 1')
     did(file, pushed, contextFrom('f'))
     expect(pagesOf(file.reader)[0]).toContain('See: 2')
-    expect(saved(file.reader)).toMatch(/w:dirty="true"[\s\S]*>2</)
+    const xml = saved(file.reader)
+    expect(xml).toMatch(/PAGEREF Target[\s\S]*>2</)
+    expect(xml).not.toContain('w:dirty')
   })
   it.each([['is locked', simple('PAGEREF Target', '7', ' w:fldLock="1"')], ['leads nowhere', simple('PAGEREF Nowhere', '7')], ['is written in another way', simple('PAGEREF Target \\* roman', '7')]])('W09 leaves the number of a reference that %s', (_why, field) => {
     const file = withField(field)
