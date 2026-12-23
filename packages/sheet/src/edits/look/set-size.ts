@@ -53,7 +53,7 @@ export const setSize = defineEdit<WorkbookReader, Workbook>()({
         size === 'fit' && lines.columns !== undefined
           ? fittedColumns(book, to.sheet(lines.sheet), columnsIn(lines.columns))
           : undefined
-      changeLines(to, lines, ({ size: _old, ...line }, key, way) => {
+      changeLines(to, lines, ({ size: _old, measured: _measured, ...line }, key, way) => {
         const next = size === 'fit' ? widths?.get(key) : way === 'row' ? size : widthOfPoints(book, size)
         return {
           ...(size === 0 ? visibility(line, { manual: true }) : line),
