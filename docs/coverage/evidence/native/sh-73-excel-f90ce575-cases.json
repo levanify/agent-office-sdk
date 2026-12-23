@@ -1,0 +1,159 @@
+{
+  "id": "SH-73",
+  "build": "f90ce575ae012dcd31d5daf18d7ecbaa6c0c311f",
+  "rows": [
+    {
+      "fixture": "harbour-full",
+      "input": "dc1d761ff5e0577f37be4219a91a1de9046562a33ab995ec76fd96a765b6daad",
+      "saved": "37f0fade4f076fbb1c8751612ef15156fdb9c45efa2e9e9a31662fdef79bd897",
+      "at": "Sheet1!D2 formula in file · saved by Office",
+      "operation": "a workbook is given out in full, and parts that we do not know are not compared",
+      "expected": "=B2*C2",
+      "actual": "=B2*C2"
+    },
+    {
+      "fixture": "harbour-full",
+      "input": "dc1d761ff5e0577f37be4219a91a1de9046562a33ab995ec76fd96a765b6daad",
+      "saved": "37f0fade4f076fbb1c8751612ef15156fdb9c45efa2e9e9a31662fdef79bd897",
+      "at": "Totals!B1 formula in file · saved by Office",
+      "operation": "a workbook is given out in full, and parts that we do not know are not compared",
+      "expected": "=SUM(Sheet1!B2:B4)",
+      "actual": "=SUM(Sheet1!B2:B4)"
+    },
+    {
+      "fixture": "harbour-full",
+      "input": "dc1d761ff5e0577f37be4219a91a1de9046562a33ab995ec76fd96a765b6daad",
+      "saved": "37f0fade4f076fbb1c8751612ef15156fdb9c45efa2e9e9a31662fdef79bd897",
+      "at": "Totals!B5 formula in file · saved by Office",
+      "operation": "a workbook is given out in full, and parts that we do not know are not compared",
+      "expected": "=INDEX(Sheet1!A2:A4,MATCH(30,Sheet1!B2:B4,0))",
+      "actual": "=INDEX(Sheet1!A2:A4,MATCH(30,Sheet1!B2:B4,0))"
+    },
+    {
+      "fixture": "harbour-full",
+      "input": "dc1d761ff5e0577f37be4219a91a1de9046562a33ab995ec76fd96a765b6daad",
+      "saved": "37f0fade4f076fbb1c8751612ef15156fdb9c45efa2e9e9a31662fdef79bd897",
+      "at": "Sheet1!D2 formula in file · reopened by us",
+      "operation": "a workbook is given out in full, and parts that we do not know are not compared",
+      "expected": "=B2*C2",
+      "actual": "=B2*C2"
+    },
+    {
+      "fixture": "harbour-full",
+      "input": "dc1d761ff5e0577f37be4219a91a1de9046562a33ab995ec76fd96a765b6daad",
+      "saved": "37f0fade4f076fbb1c8751612ef15156fdb9c45efa2e9e9a31662fdef79bd897",
+      "at": "Totals!B1 formula in file · reopened by us",
+      "operation": "a workbook is given out in full, and parts that we do not know are not compared",
+      "expected": "=SUM(Sheet1!B2:B4)",
+      "actual": "=SUM(Sheet1!B2:B4)"
+    },
+    {
+      "fixture": "harbour-full",
+      "input": "dc1d761ff5e0577f37be4219a91a1de9046562a33ab995ec76fd96a765b6daad",
+      "saved": "37f0fade4f076fbb1c8751612ef15156fdb9c45efa2e9e9a31662fdef79bd897",
+      "at": "Totals!B5 formula in file · reopened by us",
+      "operation": "a workbook is given out in full, and parts that we do not know are not compared",
+      "expected": "=INDEX(Sheet1!A2:A4,MATCH(30,Sheet1!B2:B4,0))",
+      "actual": "=INDEX(Sheet1!A2:A4,MATCH(30,Sheet1!B2:B4,0))"
+    },
+    {
+      "fixture": "harbour-full",
+      "input": "dc1d761ff5e0577f37be4219a91a1de9046562a33ab995ec76fd96a765b6daad",
+      "saved": "37f0fade4f076fbb1c8751612ef15156fdb9c45efa2e9e9a31662fdef79bd897",
+      "at": "Sheet1!A4 shown · on screen in Office",
+      "operation": "a workbook is given out in full, and parts that we do not know are not compared",
+      "expected": "Café 東京",
+      "actual": "Café 東京"
+    },
+    {
+      "fixture": "harbour-full",
+      "input": "dc1d761ff5e0577f37be4219a91a1de9046562a33ab995ec76fd96a765b6daad",
+      "saved": "37f0fade4f076fbb1c8751612ef15156fdb9c45efa2e9e9a31662fdef79bd897",
+      "at": "Sheet1!D2 shown · on screen in Office",
+      "operation": "a workbook is given out in full, and parts that we do not know are not compared",
+      "expected": "30.00",
+      "actual": "30.00"
+    },
+    {
+      "fixture": "harbour-full",
+      "input": "dc1d761ff5e0577f37be4219a91a1de9046562a33ab995ec76fd96a765b6daad",
+      "saved": "37f0fade4f076fbb1c8751612ef15156fdb9c45efa2e9e9a31662fdef79bd897",
+      "at": "Sheet1!D4 shown · on screen in Office",
+      "operation": "a workbook is given out in full, and parts that we do not know are not compared",
+      "expected": "-32.00",
+      "actual": "-32.00"
+    },
+    {
+      "fixture": "harbour-full",
+      "input": "dc1d761ff5e0577f37be4219a91a1de9046562a33ab995ec76fd96a765b6daad",
+      "saved": "37f0fade4f076fbb1c8751612ef15156fdb9c45efa2e9e9a31662fdef79bd897",
+      "at": "Sheet1!E2 shown · on screen in Office",
+      "operation": "a workbook is given out in full, and parts that we do not know are not compared",
+      "expected": "2024-02-29",
+      "actual": "2024-02-29"
+    },
+    {
+      "fixture": "harbour-full",
+      "input": "dc1d761ff5e0577f37be4219a91a1de9046562a33ab995ec76fd96a765b6daad",
+      "saved": "37f0fade4f076fbb1c8751612ef15156fdb9c45efa2e9e9a31662fdef79bd897",
+      "at": "Sheet1!E3 shown · on screen in Office",
+      "operation": "a workbook is given out in full, and parts that we do not know are not compared",
+      "expected": "2026-12-31",
+      "actual": "2026-12-31"
+    },
+    {
+      "fixture": "harbour-full",
+      "input": "dc1d761ff5e0577f37be4219a91a1de9046562a33ab995ec76fd96a765b6daad",
+      "saved": "37f0fade4f076fbb1c8751612ef15156fdb9c45efa2e9e9a31662fdef79bd897",
+      "at": "Totals!B1 shown · on screen in Office",
+      "operation": "a workbook is given out in full, and parts that we do not know are not compared",
+      "expected": "50",
+      "actual": "50"
+    },
+    {
+      "fixture": "harbour-full",
+      "input": "dc1d761ff5e0577f37be4219a91a1de9046562a33ab995ec76fd96a765b6daad",
+      "saved": "37f0fade4f076fbb1c8751612ef15156fdb9c45efa2e9e9a31662fdef79bd897",
+      "at": "Totals!B2 shown · on screen in Office",
+      "operation": "a workbook is given out in full, and parts that we do not know are not compared",
+      "expected": "35.5",
+      "actual": "35.5"
+    },
+    {
+      "fixture": "harbour-full",
+      "input": "dc1d761ff5e0577f37be4219a91a1de9046562a33ab995ec76fd96a765b6daad",
+      "saved": "37f0fade4f076fbb1c8751612ef15156fdb9c45efa2e9e9a31662fdef79bd897",
+      "at": "Totals!B3 shown · on screen in Office",
+      "operation": "a workbook is given out in full, and parts that we do not know are not compared",
+      "expected": "yes",
+      "actual": "yes"
+    },
+    {
+      "fixture": "harbour-full",
+      "input": "dc1d761ff5e0577f37be4219a91a1de9046562a33ab995ec76fd96a765b6daad",
+      "saved": "37f0fade4f076fbb1c8751612ef15156fdb9c45efa2e9e9a31662fdef79bd897",
+      "at": "Totals!B4 shown · on screen in Office",
+      "operation": "a workbook is given out in full, and parts that we do not know are not compared",
+      "expected": "16.67",
+      "actual": "16.67"
+    },
+    {
+      "fixture": "harbour-full",
+      "input": "dc1d761ff5e0577f37be4219a91a1de9046562a33ab995ec76fd96a765b6daad",
+      "saved": "37f0fade4f076fbb1c8751612ef15156fdb9c45efa2e9e9a31662fdef79bd897",
+      "at": "Totals!B5 shown · on screen in Office",
+      "operation": "a workbook is given out in full, and parts that we do not know are not compared",
+      "expected": "South",
+      "actual": "South"
+    },
+    {
+      "fixture": "harbour-full",
+      "input": "dc1d761ff5e0577f37be4219a91a1de9046562a33ab995ec76fd96a765b6daad",
+      "saved": "37f0fade4f076fbb1c8751612ef15156fdb9c45efa2e9e9a31662fdef79bd897",
+      "at": "Totals!B6 shown · on screen in Office",
+      "operation": "a workbook is given out in full, and parts that we do not know are not compared",
+      "expected": "#DIV/0!",
+      "actual": "#DIV/0!"
+    }
+  ]
+}

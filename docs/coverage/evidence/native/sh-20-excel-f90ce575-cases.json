@@ -1,0 +1,150 @@
+{
+  "id": "SH-20",
+  "build": "f90ce575ae012dcd31d5daf18d7ecbaa6c0c311f",
+  "rows": [
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Kept row 2 hidden · saved by Office",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Kept row 3 hidden · saved by Office",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Kept row 4 hidden · saved by Office",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Kept row 5 hidden · saved by Office",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Kept filter column 1 · saved by Office",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": "North or South",
+      "actual": "North or South"
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Kept filter column 2 · saved by Office",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": "greaterThanOrEqual 46388",
+      "actual": "greaterThanOrEqual 46388"
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Cleared row 2 hidden · saved by Office",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Cleared row 3 hidden · saved by Office",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Kept row 2 hidden · reopened by us",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Kept row 3 hidden · reopened by us",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Kept row 4 hidden · reopened by us",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Kept row 5 hidden · reopened by us",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Kept filter column 1 · reopened by us",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": "North or South",
+      "actual": "North or South"
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Kept filter column 2 · reopened by us",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": "greaterThanOrEqual 46388",
+      "actual": "greaterThanOrEqual 46388"
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Cleared row 2 hidden · reopened by us",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Cleared row 3 hidden · reopened by us",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    }
+  ]
+}

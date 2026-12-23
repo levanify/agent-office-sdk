@@ -1,0 +1,258 @@
+{
+  "id": "DO-41",
+  "build": "f90ce575ae012dcd31d5daf18d7ecbaa6c0c311f",
+  "rows": [
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 kinds · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "barChart lineChart",
+      "actual": "barChart lineChart"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 title · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "Revenue and margin",
+      "actual": "Revenue and margin"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 1 labels · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "0=Q1; 1=Q2; 2=Q3",
+      "actual": "0=Q1; 1=Q2; 2=Q3"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 1 kind · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "barChart",
+      "actual": "barChart"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 2 kind · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "barChart",
+      "actual": "barChart"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 3 name · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "Margin",
+      "actual": "Margin"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 3 kind · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "lineChart",
+      "actual": "lineChart"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 3 values · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "0=18; 1=30; 2=52",
+      "actual": "0=18; 1=30; 2=52"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 1 name · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "Revenue",
+      "actual": "Revenue"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 1 values · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "0=112; 1=131; 2=160",
+      "actual": "0=112; 1=131; 2=160"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 2 name · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "Costs",
+      "actual": "Costs"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 2 values · saved by Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "0=94; 1=101; 2=108",
+      "actual": "0=94; 1=101; 2=108"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 kinds · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "barChart lineChart",
+      "actual": "barChart lineChart"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 title · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "Revenue and margin",
+      "actual": "Revenue and margin"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 1 labels · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "0=Q1; 1=Q2; 2=Q3",
+      "actual": "0=Q1; 1=Q2; 2=Q3"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 1 kind · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "barChart",
+      "actual": "barChart"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 2 kind · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "barChart",
+      "actual": "barChart"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 3 name · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "Margin",
+      "actual": "Margin"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 3 kind · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "lineChart",
+      "actual": "lineChart"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 3 values · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "0=18; 1=30; 2=52",
+      "actual": "0=18; 1=30; 2=52"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 1 name · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "Revenue",
+      "actual": "Revenue"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 1 values · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "0=112; 1=131; 2=160",
+      "actual": "0=112; 1=131; 2=160"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 2 name · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "Costs",
+      "actual": "Costs"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "chart 1 series 2 values · reopened by us",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": "0=94; 1=101; 2=108",
+      "actual": "0=94; 1=101; 2=108"
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "page 1 says Q1 Q2 Q3 · in the PDF from Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "word-chart",
+      "input": "e3ebfe0c06187313b698d51596e5534042ca971e8289d7228d6853ba27f01bfc",
+      "saved": "aa150979df6d4cbbd014a3de6b7522a213c1e87e8ee7f143d1cedef1a59bde95",
+      "at": "page 1 says 180 60 160 50 · in the PDF from Office",
+      "operation": "a chart of columns and a line stands in a document, and one of its values is changed",
+      "expected": true,
+      "actual": true
+    }
+  ]
+}

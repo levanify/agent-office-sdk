@@ -1,0 +1,132 @@
+{
+  "id": "SH-69",
+  "build": "f90ce575ae012dcd31d5daf18d7ecbaa6c0c311f",
+  "rows": [
+    {
+      "fixture": "locked-tabs-with-an-input",
+      "input": "8a2a76719da4d5f16c6559c393bd5c71083d4d102b7ef499e44d0b5a18d4e0a6",
+      "saved": "1fbbc325adca54b810ab88579835886e23db6206f3c267b79effd8122ab55d93",
+      "at": "structure protected · saved by Office",
+      "operation": "the tabs are locked, and one cell stays open for input. Excel refuses a new sheet and a change in a locked cell, and takes the input",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "locked-tabs-with-an-input",
+      "input": "8a2a76719da4d5f16c6559c393bd5c71083d4d102b7ef499e44d0b5a18d4e0a6",
+      "saved": "1fbbc325adca54b810ab88579835886e23db6206f3c267b79effd8122ab55d93",
+      "at": "Sheet1 protected · saved by Office",
+      "operation": "the tabs are locked, and one cell stays open for input. Excel refuses a new sheet and a change in a locked cell, and takes the input",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "locked-tabs-with-an-input",
+      "input": "8a2a76719da4d5f16c6559c393bd5c71083d4d102b7ef499e44d0b5a18d4e0a6",
+      "saved": "1fbbc325adca54b810ab88579835886e23db6206f3c267b79effd8122ab55d93",
+      "at": "Sheet1!B1 locked · saved by Office",
+      "operation": "the tabs are locked, and one cell stays open for input. Excel refuses a new sheet and a change in a locked cell, and takes the input",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "locked-tabs-with-an-input",
+      "input": "8a2a76719da4d5f16c6559c393bd5c71083d4d102b7ef499e44d0b5a18d4e0a6",
+      "saved": "1fbbc325adca54b810ab88579835886e23db6206f3c267b79effd8122ab55d93",
+      "at": "Sheet1!B2 locked · saved by Office",
+      "operation": "the tabs are locked, and one cell stays open for input. Excel refuses a new sheet and a change in a locked cell, and takes the input",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "locked-tabs-with-an-input",
+      "input": "8a2a76719da4d5f16c6559c393bd5c71083d4d102b7ef499e44d0b5a18d4e0a6",
+      "saved": "1fbbc325adca54b810ab88579835886e23db6206f3c267b79effd8122ab55d93",
+      "at": "structure protected · reopened by us",
+      "operation": "the tabs are locked, and one cell stays open for input. Excel refuses a new sheet and a change in a locked cell, and takes the input",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "locked-tabs-with-an-input",
+      "input": "8a2a76719da4d5f16c6559c393bd5c71083d4d102b7ef499e44d0b5a18d4e0a6",
+      "saved": "1fbbc325adca54b810ab88579835886e23db6206f3c267b79effd8122ab55d93",
+      "at": "Sheet1 protected · reopened by us",
+      "operation": "the tabs are locked, and one cell stays open for input. Excel refuses a new sheet and a change in a locked cell, and takes the input",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "locked-tabs-with-an-input",
+      "input": "8a2a76719da4d5f16c6559c393bd5c71083d4d102b7ef499e44d0b5a18d4e0a6",
+      "saved": "1fbbc325adca54b810ab88579835886e23db6206f3c267b79effd8122ab55d93",
+      "at": "Sheet1!B1 locked · reopened by us",
+      "operation": "the tabs are locked, and one cell stays open for input. Excel refuses a new sheet and a change in a locked cell, and takes the input",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "locked-tabs-with-an-input",
+      "input": "8a2a76719da4d5f16c6559c393bd5c71083d4d102b7ef499e44d0b5a18d4e0a6",
+      "saved": "1fbbc325adca54b810ab88579835886e23db6206f3c267b79effd8122ab55d93",
+      "at": "Sheet1!B2 locked · reopened by us",
+      "operation": "the tabs are locked, and one cell stays open for input. Excel refuses a new sheet and a change in a locked cell, and takes the input",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "locked-tabs-with-an-input",
+      "input": "8a2a76719da4d5f16c6559c393bd5c71083d4d102b7ef499e44d0b5a18d4e0a6",
+      "saved": "1fbbc325adca54b810ab88579835886e23db6206f3c267b79effd8122ab55d93",
+      "at": "locked cell takes a value · on screen in Office",
+      "operation": "the tabs are locked, and one cell stays open for input. Excel refuses a new sheet and a change in a locked cell, and takes the input",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "locked-tabs-with-an-input",
+      "input": "8a2a76719da4d5f16c6559c393bd5c71083d4d102b7ef499e44d0b5a18d4e0a6",
+      "saved": "1fbbc325adca54b810ab88579835886e23db6206f3c267b79effd8122ab55d93",
+      "at": "open cell takes a value · on screen in Office",
+      "operation": "the tabs are locked, and one cell stays open for input. Excel refuses a new sheet and a change in a locked cell, and takes the input",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "locked-tabs-with-an-input",
+      "input": "8a2a76719da4d5f16c6559c393bd5c71083d4d102b7ef499e44d0b5a18d4e0a6",
+      "saved": "1fbbc325adca54b810ab88579835886e23db6206f3c267b79effd8122ab55d93",
+      "at": "locked cell takes a format · on screen in Office",
+      "operation": "the tabs are locked, and one cell stays open for input. Excel refuses a new sheet and a change in a locked cell, and takes the input",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "locked-tabs-with-an-input",
+      "input": "8a2a76719da4d5f16c6559c393bd5c71083d4d102b7ef499e44d0b5a18d4e0a6",
+      "saved": "1fbbc325adca54b810ab88579835886e23db6206f3c267b79effd8122ab55d93",
+      "at": "workbook takes a new sheet · on screen in Office",
+      "operation": "the tabs are locked, and one cell stays open for input. Excel refuses a new sheet and a change in a locked cell, and takes the input",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "locked-tabs-with-an-input",
+      "input": "8a2a76719da4d5f16c6559c393bd5c71083d4d102b7ef499e44d0b5a18d4e0a6",
+      "saved": "1fbbc325adca54b810ab88579835886e23db6206f3c267b79effd8122ab55d93",
+      "at": "sheet is protected · on screen in Office",
+      "operation": "the tabs are locked, and one cell stays open for input. Excel refuses a new sheet and a change in a locked cell, and takes the input",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "locked-tabs-with-an-input",
+      "input": "8a2a76719da4d5f16c6559c393bd5c71083d4d102b7ef499e44d0b5a18d4e0a6",
+      "saved": "1fbbc325adca54b810ab88579835886e23db6206f3c267b79effd8122ab55d93",
+      "at": "workbook is protected · on screen in Office",
+      "operation": "the tabs are locked, and one cell stays open for input. Excel refuses a new sheet and a change in a locked cell, and takes the input",
+      "expected": true,
+      "actual": true
+    }
+  ]
+}

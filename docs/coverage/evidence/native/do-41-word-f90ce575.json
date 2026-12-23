@@ -1,0 +1,14 @@
+{
+  "id": "DO-41",
+  "kind": "native",
+  "build": "f90ce575ae012dcd31d5daf18d7ecbaa6c0c311f",
+  "run": "Microsoft Word opens and saves each file, and our reader opens what it saved",
+  "fixture": "word-chart",
+  "expected": "28 matched",
+  "actual": "28 matched",
+  "client": "Microsoft Word 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/do-41-word-f90ce575-cases.json",
+  "digest": "57088370e56e5b9c3992761c3111e39d06acdc9f90d2a6c593cd409b582f9e78"
+}

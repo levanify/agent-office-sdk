@@ -1,0 +1,14 @@
+{
+  "id": "SH-69",
+  "kind": "native",
+  "build": "f90ce575ae012dcd31d5daf18d7ecbaa6c0c311f",
+  "run": "Microsoft Excel opens and saves each file, and our reader opens what it saved",
+  "fixture": "locked-tabs-with-an-input",
+  "expected": "14 matched",
+  "actual": "14 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/sh-69-excel-f90ce575-cases.json",
+  "digest": "639def88b370d178a0063cbe8655dda3461ae920cd2cebeb163baac8114db58b"
+}
