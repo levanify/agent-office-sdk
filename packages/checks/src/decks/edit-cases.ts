@@ -27,6 +27,7 @@ export const everyEdit: readonly EditCase[] = [
       },
     ],
   },
+  { edit: 'setShow', proves: 'D12', inputs: [{ loop: true, slides: { from: 1, to: 2 } }, { loop: true }] },
   {
     edit: 'setMedia',
     proves: 'D11',

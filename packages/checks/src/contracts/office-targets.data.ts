@@ -182,6 +182,6 @@ export const selections: Readonly<Record<Kind, Fields>> = {
       'setTableLayout',
     ],
     where: ['addSlide'],
-    whole: ['rename', 'setPrintMaster', 'setSlideSize'],
+    whole: ['rename', 'setPrintMaster', 'setShow', 'setSlideSize'],
   },
 }
