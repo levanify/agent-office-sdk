@@ -237,6 +237,7 @@ export {
 export { passwordEncryption, takesPassword, type PasswordKeeper } from './sdk/password-encryption.ts'
 export type { PolicyUse, UsagePolicy, UsageRights, UsageRightsProvider } from './sdk/usage-rights.ts'
 export { rankedCategories } from './charts/pareto.ts'
+export { movieFile, type MovieTracks } from './movie/mp4-file.ts'
 export {
   diagramChanges,
   diagramFields,
