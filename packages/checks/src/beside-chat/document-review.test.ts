@@ -12,7 +12,7 @@ const placeOf = async (who: Caller, id: string) =>
     .parse(await who.read(id, { what: 'object', place: 'paragraph 1' })).objects[0].id
 const review = async (page: Page, item: string) => {
   await page.getByRole('button', { name: 'Review', exact: true }).click()
-  await page.getByRole('menuitem', { name: item, exact: true }).click()
+  await page.getByRole('menuitem', { name: new RegExp(`^${item}`) }).click()
 }
 const Outline = z.object({ outline: z.array(z.object({ title: z.string() })) })
 const Comments = z.object({ comments: z.array(z.object({ by: z.string(), text: z.string() })) })

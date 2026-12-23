@@ -18,9 +18,12 @@ const Look = z.object({
 })
 const reader = (agent: Caller, id: string) => async (place: string) =>
   Look.parse(await agent.read(id, { what: 'object', place })).objects[0]
-const menu = async (page: Page, name: string, item: string) => {
+const menu = async (page: Page, name: string, item: string | RegExp) => {
   await page.getByRole('button', { name, exact: true }).click()
-  await page.getByRole('menuitem', { name: item }).click()
+  await page
+    .getByRole('menuitem', { name: item })
+    .or(page.getByRole('menuitemcheckbox', { name: item }))
+    .click()
 }
 const history = (page: Page, name: 'Undo' | 'Redo') =>
   page
@@ -57,7 +60,7 @@ it('W01 W02 W08 styles, counts and replaces chosen words from the toolbar and th
       ],
     )
     await menu(page, 'More looks of text', 'Strike through')
-    await menu(page, 'Highlight', 'Yellow')
+    await menu(page, 'Highlight', /^Yellow$/)
     const styled = [
       ['Sales', true, '#FFFF00'],
       [' rose', false, false],
@@ -107,8 +110,13 @@ it('W01 W02 aligns, indents and spaces one paragraph and restyles every heading 
     await page.locator('textarea:focus').waitFor()
     await menu(page, 'Layout', 'Paragraph')
     await page.getByRole('combobox', { name: 'Alignment' }).selectOption('justified')
-    await fill('Where the text stands', 'Indent', '36')
-    await page.getByRole('combobox', { name: 'First line' }).selectOption('out')
+    const firstLine = page.getByRole('combobox', { name: 'First line' })
+    for (const indent of [72, 54, 36]) {
+      await firstLine.selectOption('none')
+      await fill('Where the text stands', 'Indent', String(indent))
+      await firstLine.selectOption('out')
+      await until(async () => [(await facts())['indent'], (await facts())['firstLine']], [indent, -18])
+    }
     await fill('Space', 'Before', '6')
     await page.getByRole('combobox', { name: 'Lines' }).selectOption('points')
     await fill('Space', 'Height', '20')
@@ -118,7 +126,7 @@ it('W01 W02 aligns, indents and spaces one paragraph and restyles every heading 
       return { align, indent, firstLine, spaceBefore, lineSpacing }
     }, set)
     await history(page, 'Undo')
-    await until(async () => (await facts())['lineSpacing'], { points: 13 })
+    await until(async () => (await facts())['lineSpacing'], { points: 12 })
     await history(page, 'Redo')
     await until(async () => (await facts())['lineSpacing'], { points: 20 })
 
