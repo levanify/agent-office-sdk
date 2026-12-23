@@ -12,11 +12,14 @@ const columnsInSheet = 16_385
 export type LineReading = 'from an index' | 'cell by cell'
 class SheetCells {
   readonly sheet: SheetReader
-  readonly grid = new CellGrid()
   readonly watched = new WatchedRanges()
   readonly #empty = new Map<number, CellNode>()
-  readonly lines: SheetLines
-  constructor(sheet: SheetReader, nodes: readonly CellNode[]) { this.sheet = sheet; this.lines = new SheetLines(this.grid, nodes) }
+  #lines: SheetLines
+  #grid = new CellGrid()
+  constructor(sheet: SheetReader, nodes: readonly CellNode[]) { this.sheet = sheet; this.#lines = new SheetLines(this.#grid, nodes) }
+  get grid(): CellGrid { return this.#grid }
+  get lines(): SheetLines { return this.#lines }
+  close(): void { this.#empty.clear(); this.#grid = new CellGrid(); this.#lines = new SheetLines(this.#grid, []) }
   emptyAt(row: number, column: number): CellNode | undefined { return this.#empty.get(row * columnsInSheet + column) }
   keepEmpty(node: CellNode): void { this.#empty.set(node.at.row * columnsInSheet + node.at.column, node) }
   fill(node: CellNode): void { this.#empty.delete(node.at.row * columnsInSheet + node.at.column); this.grid.put(node.at.row, node.at.column, node.at.id) }
@@ -35,6 +38,7 @@ export class Cells {
     this.#numbers = new Map(book.sheets.map((s, i) => [s.id, i]))
     for (const [sheet, cells] of this.#sheets.entries()) this.#fill(sheet, cells)
   }
+  close(): void { this.#nodes.length = 0; for (const sheet of this.#sheets) sheet.close() }
   get count(): number { return this.#sheets.length }
   get all(): readonly CellNode[] { return this.#nodes }
   sheet(number: number): SheetReader | undefined { return this.#sheets[number]?.sheet }

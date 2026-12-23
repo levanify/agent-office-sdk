@@ -3,12 +3,13 @@ import { shownValue, type Cell, type Formula, type Result, type Typed } from '..
 import { columnKey, mostColumns, mostRows, rowKey } from '../model/ids.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
 import { LineSize } from '../model/sheet-parts.ts'
-import type { Sheet, Theme } from '../model/workbook.ts'
+import type { Sheet, Theme, WorkbookReader } from '../model/workbook.ts'
 import { errorIn, numberInDate } from './cell-values.ts'
 import { readEscaped } from './escaped-text.ts'
 import { areaOf, boxIn, sizeOf } from './places.ts'
 import { readFormulaTag, tableText, type FormulaReader } from './read-formulas.ts'
 import { readText, type FileText } from './rich-text.ts'
+import { TwinRows } from './twin-rows.ts'
 
 export interface CellSource {
   readonly texts: readonly FileText[]
@@ -17,6 +18,7 @@ export interface CellSource {
   readonly errors: ReadonlyMap<number, Typed>
   readonly date1904: boolean
   readonly formulas: FormulaReader
+  readonly known?: WorkbookReader | undefined
 }
 export function spillingMarks(metadata: Element | undefined): ReadonlySet<number> {
   const kinds = childrenOf(at(metadata, 'metadataTypes'), 'metadataType').map((t) => attribute(t, 'name'))
@@ -101,8 +103,10 @@ export function readCells(text: string, sheet: Sheet, source: CellSource): void 
     masters = new Map<string, Master>(),
     blanks: Cell[] = [],
     waiting: Waiting[] = [],
-    blocks: Master[] = []
+    blocks: Master[] = [],
+    twins = new TwinRows(sheet, source.known?.sheet(sheet.id))
   const put = (row: number, column: number, cell: Cell): void => {
+    twins.putBack()
     sheet.putCell(rowKey(row), columnKey(column), cell)
   }
   const withFormula = (result: Result, style: number): void => {
@@ -141,8 +145,12 @@ export function readCells(text: string, sheet: Sheet, source: CellSource): void 
   let lastRow = 0,
     lastColumn = 0
   for (let kind = rows.next(); kind !== 'end'; kind = rows.next()) {
-    if (kind === 'row end') continue
+    if (kind === 'row end') {
+      twins.end()
+      continue
+    }
     if (kind === 'row') {
+      twins.begin()
       const size = readRowSize(rows.rowTag)
       if (size !== undefined) sheet.putRowSize(rowKey(rows.row), size)
       continue
@@ -152,6 +160,7 @@ export function readCells(text: string, sheet: Sheet, source: CellSource): void 
     if ((row < 1 || row > mostRows || column < 1 || column > mostColumns) && (seen !== undefined || rows.hasFormula))
       throw new BrokenXml(`A cell stands outside the sheet, in row ${row} and column ${column}`)
     if (row < lastRow || (row === lastRow && column <= lastColumn)) {
+      twins.putBack()
       if (sheet.cell(rowKey(row), columnKey(column)) !== undefined)
         throw new BrokenXml(`A cell stands twice, in row ${row} and column ${column}`)
     } else {
@@ -183,7 +192,7 @@ export function readCells(text: string, sheet: Sheet, source: CellSource): void 
           style,
         }),
       )
-    else
+    else if (!twins.takes(row, column, seen, style))
       put(row, column, {
         typed: seen.value,
         rich: seen.rich,
@@ -193,6 +202,7 @@ export function readCells(text: string, sheet: Sheet, source: CellSource): void 
         style,
       })
   }
+  twins.putBack()
   for (const { group, row, column, result, style } of waiting) {
     const master = masters.get(group)
     if (master !== undefined)

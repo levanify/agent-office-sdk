@@ -19,7 +19,7 @@ import { SheetId } from '../model/ids.ts'
 import { Workbook } from '../model/open-workbook.ts'
 import { SheetParts, emptyParts, protections } from '../model/sheet-parts.ts'
 import { plainStyle, StyleTable } from '../model/style.ts'
-import { OutsideBook, Sheet, type Theme, type WorkbookStart } from '../model/workbook.ts'
+import { OutsideBook, Sheet, type Theme, type WorkbookStart, type WorkbookReader } from '../model/workbook.ts'
 import { doubtIn, readCalculation } from './calculation-settings.ts'
 import { foundChartData } from './chart-data-found.ts'
 import { readColumnSizes } from './column-sizes.ts'
@@ -68,6 +68,7 @@ export interface Opened {
 export interface ReadOptions {
   readonly title: string
   readonly zone: string
+  readonly known?: WorkbookReader
 }
 
 export function readWorkbook(
@@ -168,6 +169,7 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
     errors: richCells(file, metadata),
     date1904: calculation.date1904,
     formulas,
+    known: options.known,
   }
   const slices = new Map<SheetId, Sliced>(),
     people = new Map(file.related(file.workbook, 'person').flatMap((r) => [...peopleIn(file.tree(r.target))])),

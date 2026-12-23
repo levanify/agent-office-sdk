@@ -28,6 +28,7 @@ export class NumberReader {
     this.#bytes = bytes
     this.#view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   }
+  get hasMore(): boolean { return this.#at < this.#bytes.length }
   readonly byte = (): number => {
     const n = this.#bytes[this.#at]
     if (n === undefined) throw new Error('This snapshot ends too early')

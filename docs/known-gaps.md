@@ -198,6 +198,8 @@ What stays open:
 
 ## Known limits
 
+- A workbook with more than about 1.5 million numbers, 240,000 simple formulas or 750,000 short texts cannot be changed on a server, whatever its memory is. It can be shared or moved only while it is as it was uploaded: a copy, or a file that was changed here, can hold something from another file, and the server cannot look into it to ask. `packages/checks/src/server/too-large-files.test.ts` checks this, and that the file comes back from the bin.
+- Somebody who may only view a workbook can read up to about 2 million cells of it. With 3 million, the server refuses the cells, because it makes a second workbook without the parts that a viewer may not see. An editor can read them.
 - A DATE or TIME field in a document prints the date that was saved last, not the date of today, and no note says so. Update the fields to change it.
 - A workbook with formulas of an Excel add-in, such as FactSet, can download with `#N/A` where a number may depend on an old add-in result, even where the editor still shows that number, and the list before the download names each of these cells.
 - Very long tables in a document are slow. In a table with 4,000 rows and 12,000 cells, shading all cells took 7.8 seconds and replacing text in them took 4.1 seconds on the Mac that we test on.

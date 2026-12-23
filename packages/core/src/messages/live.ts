@@ -29,6 +29,6 @@ export const FromServer = z.discriminatedUnion('kind', [
   told({ kind: z.literal('watching'), nowEvery }),
   told({ kind: z.literal('now'), revision: z.int().optional() }),
   told({ kind: z.literal('files'), workspaces: listOf(z.string()) }),
-  told({ kind: z.literal('closed'), why: z.enum(['no_access', 'deleted', 'restored', 'maintenance', 'moved']) }),
+  told({ kind: z.literal('closed'), why: z.enum(['no_access', 'deleted', 'restored', 'maintenance', 'moved']), tooLarge: z.boolean().optional() }),
 ])
 export type FromServer = z.infer<typeof FromServer>

@@ -165,6 +165,7 @@ export class Sheet implements SheetReader {
   #name: string
   #visibility: (typeof visibilities)[number] = 'visible'
   readonly #cells = new Map<RowKey, Map<ColumnKey, Cell>>()
+  readonly #borrowed = new Set<RowKey>()
   readonly #spilling = new Map<string, { readonly row: RowKey; readonly column: ColumnKey }>()
   #turn = 0
   #touched: Map<RowKey, number> | undefined
@@ -186,6 +187,9 @@ export class Sheet implements SheetReader {
     this.part = part
     this.rows = axes?.rows ?? new Axis(rowKey, [{ first: rowKey(1), count: rowKey(mostRows) }])
     this.columns = axes?.columns ?? new Axis(columnKey, [{ first: columnKey(1), count: columnKey(mostColumns) }])
+  }
+  close(): void {
+    this.#cells.clear()
   }
   get name(): string {
     return this.#name
@@ -274,8 +278,21 @@ export class Sheet implements SheetReader {
     if (more) this.#used = { ...used, rows: Math.max(used.rows, at), columns: Math.max(used.columns, across) }
     else if (at >= used.rows || across >= used.columns) this.#used = undefined
   }
+  borrowRow(row: RowKey, lender: Sheet): void {
+    const cells = lender.#cells.get(row)
+    if (cells === undefined) return
+    this.#cells.set(row, cells)
+    this.#borrowed.add(row)
+  }
+  #ownRow(row: RowKey): Map<ColumnKey, Cell> | undefined {
+    const cells = this.#cells.get(row)
+    if (cells === undefined || !this.#borrowed.delete(row)) return cells
+    const own = new Map(cells)
+    this.#cells.set(row, own)
+    return own
+  }
   readonly putCell = (row: RowKey, column: ColumnKey, next: Cell | undefined): Cell | undefined => {
-    const cells = this.#cells.get(row),
+    const cells = this.#ownRow(row),
       before = cells?.get(column)
     this.#touch(row, column)
     if (next?.formula?.kind === 'dynamic') this.#spilling.set(`${row} ${column}`, { row, column })
