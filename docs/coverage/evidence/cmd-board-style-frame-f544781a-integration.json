@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-STYLE-FRAME",
+  "kind": "integration",
+  "build": "f544781a0033ac54ee6d8309b46c3594534296fc",
+  "run": "Bun 1.5.0 focused tests 252046df8aa14976",
+  "fixture": "A group with a turned member, an independent frame and a server worker restart under explicit host announcements",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Check discovery, rights, rotation, visual bounds, local position, stale arrangement, retries, restart and reversal of both edits.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "57 matched",
+  "actual": "57 matched",
+  "path": "docs/coverage/evidence/cmd-board-style-frame-f544781a-observations.json",
+  "digest": "799ebd2ab4a44c683d5c4edde31908b0d1bf521cc094ea42c2d1f7a95302b0c7"
+}

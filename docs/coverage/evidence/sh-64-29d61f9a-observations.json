@@ -1,0 +1,711 @@
+{
+  "id": "SH-64",
+  "kind": "integration",
+  "build": "29d61f9a0bd721ec8a9eb8c64872d314d2bef4af",
+  "run": "2026-12-22T12:29:33Z",
+  "fixture": "Commenter, viewer and foreign agents use a shared budget. An editor inserts a row, moves a record and renames its sheet.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover addComment",
+      "expected": [
+        "spreadsheet.addComment",
+        "commenter",
+        "allowed"
+      ],
+      "actual": [
+        "spreadsheet.addComment",
+        "commenter",
+        "allowed"
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening with the installed SDK [cap:SH-64]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "discover replyToComment",
+      "expected": [
+        "spreadsheet.replyToComment",
+        "commenter",
+        "allowed"
+      ],
+      "actual": [
+        "spreadsheet.replyToComment",
+        "commenter",
+        "allowed"
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening with the installed SDK [cap:SH-64]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "discover resolveComment",
+      "expected": [
+        "spreadsheet.resolveComment",
+        "commenter",
+        "allowed"
+      ],
+      "actual": [
+        "spreadsheet.resolveComment",
+        "commenter",
+        "allowed"
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening with the installed SDK [cap:SH-64]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer inspection",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening with the installed SDK [cap:SH-64]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer creation",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening with the installed SDK [cap:SH-64]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "foreign inspection",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening with the installed SDK [cap:SH-64]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "comment on B2",
+      "expected": [
+        "casey",
+        "Sheet1!B2",
+        "Tax?",
+        true
+      ],
+      "actual": [
+        "casey",
+        "Sheet1!B2",
+        "Tax?",
+        true
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening with the installed SDK [cap:SH-64]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "invalid filter",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening with the installed SDK [cap:SH-64]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "concurrent exact revision",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening with the installed SDK [cap:SH-64]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "vacated cell",
+      "expected": 0,
+      "actual": 0,
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening with the installed SDK [cap:SH-64]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stable thread id",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening with the installed SDK [cap:SH-64]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry reply",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening with the installed SDK [cap:SH-64]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "single reply",
+      "expected": [
+        true,
+        true,
+        true,
+        "Confirmed",
+        2
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        "Confirmed",
+        2
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening with the installed SDK [cap:SH-64]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer resolution",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening with the installed SDK [cap:SH-64]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "resolve",
+      "expected": [
+        false,
+        false
+      ],
+      "actual": [
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening with the installed SDK [cap:SH-64]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reply to a closed thread",
+      "expected": "resolved",
+      "actual": "resolved",
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening with the installed SDK [cap:SH-64]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo resolution",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening with the installed SDK [cap:SH-64]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo resolution",
+      "expected": [
+        false,
+        false
+      ],
+      "actual": [
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening with the installed SDK [cap:SH-64]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer reopening",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening with the installed SDK [cap:SH-64]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reopen with unchanged identities",
+      "expected": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening with the installed SDK [cap:SH-64]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover addComment",
+      "expected": [
+        "spreadsheet.addComment",
+        "commenter",
+        "allowed"
+      ],
+      "actual": [
+        "spreadsheet.addComment",
+        "commenter",
+        "allowed"
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover replyToComment",
+      "expected": [
+        "spreadsheet.replyToComment",
+        "commenter",
+        "allowed"
+      ],
+      "actual": [
+        "spreadsheet.replyToComment",
+        "commenter",
+        "allowed"
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover resolveComment",
+      "expected": [
+        "spreadsheet.resolveComment",
+        "commenter",
+        "allowed"
+      ],
+      "actual": [
+        "spreadsheet.resolveComment",
+        "commenter",
+        "allowed"
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer inspection",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer creation",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "http",
+      "operation": "foreign inspection",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "http",
+      "operation": "comment on B2",
+      "expected": [
+        "casey",
+        "Sheet1!B2",
+        "Tax?",
+        true
+      ],
+      "actual": [
+        "casey",
+        "Sheet1!B2",
+        "Tax?",
+        true
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "http",
+      "operation": "invalid filter",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "http",
+      "operation": "concurrent exact revision",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "http",
+      "operation": "vacated cell",
+      "expected": 0,
+      "actual": 0,
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "http",
+      "operation": "stable thread id",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry reply",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "http",
+      "operation": "single reply",
+      "expected": [
+        true,
+        true,
+        true,
+        "Confirmed",
+        2
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        "Confirmed",
+        2
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer resolution",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "http",
+      "operation": "resolve",
+      "expected": [
+        false,
+        false
+      ],
+      "actual": [
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "http",
+      "operation": "reply to a closed thread",
+      "expected": "resolved",
+      "actual": "resolved",
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo resolution",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo resolution",
+      "expected": [
+        false,
+        false
+      ],
+      "actual": [
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer reopening",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "http",
+      "operation": "reopen with unchanged identities",
+      "expected": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover addComment",
+      "expected": [
+        "spreadsheet.addComment",
+        "commenter",
+        "allowed"
+      ],
+      "actual": [
+        "spreadsheet.addComment",
+        "commenter",
+        "allowed"
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover replyToComment",
+      "expected": [
+        "spreadsheet.replyToComment",
+        "commenter",
+        "allowed"
+      ],
+      "actual": [
+        "spreadsheet.replyToComment",
+        "commenter",
+        "allowed"
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover resolveComment",
+      "expected": [
+        "spreadsheet.resolveComment",
+        "commenter",
+        "allowed"
+      ],
+      "actual": [
+        "spreadsheet.resolveComment",
+        "commenter",
+        "allowed"
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer inspection",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer creation",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "foreign inspection",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "comment on B2",
+      "expected": [
+        "casey",
+        "Sheet1!B2",
+        "Tax?",
+        true
+      ],
+      "actual": [
+        "casey",
+        "Sheet1!B2",
+        "Tax?",
+        true
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "invalid filter",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "concurrent exact revision",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "vacated cell",
+      "expected": 0,
+      "actual": 0,
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stable thread id",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry reply",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "single reply",
+      "expected": [
+        true,
+        true,
+        true,
+        "Confirmed",
+        2
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        "Confirmed",
+        2
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer resolution",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "resolve",
+      "expected": [
+        false,
+        false
+      ],
+      "actual": [
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reply to a closed thread",
+      "expected": "resolved",
+      "actual": "resolved",
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo resolution",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo resolution",
+      "expected": [
+        false,
+        false
+      ],
+      "actual": [
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer reopening",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reopen with unchanged identities",
+      "expected": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/discussion-clients.test.ts",
+      "title": "S26 P05 carries a cell discussion through row movement, resolution and reopening over HTTP and MCP [cap:SH-64]"
+    }
+  ]
+}

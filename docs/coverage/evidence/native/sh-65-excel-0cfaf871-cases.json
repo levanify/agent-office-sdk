@@ -1,0 +1,42 @@
+{
+  "id": "SH-65",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "note-beside-a-comment",
+      "input": "d2de26e1a6f9406ca0a63354954923234fc7430ff83799bbf23ccc043e90609c",
+      "saved": "15643b36b9b1c0c5dad6b482d4724da1bf23b439c898fe02d376bc46d70320e6",
+      "at": "Sheet1!A1 note · saved by Office",
+      "operation": "a note stays a note beside a discussion. Excel reads the note, and the discussion only stays in the file",
+      "expected": "Counted by hand",
+      "actual": "Counted by hand"
+    },
+    {
+      "fixture": "note-beside-a-comment",
+      "input": "d2de26e1a6f9406ca0a63354954923234fc7430ff83799bbf23ccc043e90609c",
+      "saved": "15643b36b9b1c0c5dad6b482d4724da1bf23b439c898fe02d376bc46d70320e6",
+      "at": "Sheet1!A2 comment · saved by Office",
+      "operation": "a note stays a note beside a discussion. Excel reads the note, and the discussion only stays in the file",
+      "expected": "Is this right?",
+      "actual": "Is this right?"
+    },
+    {
+      "fixture": "note-beside-a-comment",
+      "input": "d2de26e1a6f9406ca0a63354954923234fc7430ff83799bbf23ccc043e90609c",
+      "saved": "15643b36b9b1c0c5dad6b482d4724da1bf23b439c898fe02d376bc46d70320e6",
+      "at": "Sheet1!A1 note · reopened by us",
+      "operation": "a note stays a note beside a discussion. Excel reads the note, and the discussion only stays in the file",
+      "expected": "Counted by hand",
+      "actual": "Counted by hand"
+    },
+    {
+      "fixture": "note-beside-a-comment",
+      "input": "d2de26e1a6f9406ca0a63354954923234fc7430ff83799bbf23ccc043e90609c",
+      "saved": "15643b36b9b1c0c5dad6b482d4724da1bf23b439c898fe02d376bc46d70320e6",
+      "at": "Sheet1!A2 comment · reopened by us",
+      "operation": "a note stays a note beside a discussion. Excel reads the note, and the discussion only stays in the file",
+      "expected": "Is this right?",
+      "actual": "Is this right?"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "CMD-PDF-SET-TEXT-STYLE",
+  "kind": "red",
+  "build": "74f665a2f877c667dea6737ef5132d0330ef1856",
+  "run": "Bun 1.5.0 isolated JUnit PDF sdk",
+  "fixture": "L09 discovers a PDF range style and preserves the untouched text during refusal and retry [cap:PD-09] [cap:CMD-PDF-SET-TEXT-STYLE]",
+  "expected": "Received: undefined",
+  "actual": "AssertionError: expect(received).toBeDefined()\n\nReceived: undefined\n",
+  "file": "packages/pdf/src/file/registered-stories.test.ts",
+  "title": "L09 discovers a PDF range style and preserves the untouched text during refusal and retry [cap:PD-09] [cap:CMD-PDF-SET-TEXT-STYLE]"
+}

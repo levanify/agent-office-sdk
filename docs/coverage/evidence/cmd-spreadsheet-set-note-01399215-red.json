@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-SET-NOTE",
+  "kind": "red",
+  "build": "01399215784a335d1ff2b972795d358070c750bd",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/notes-early.xml ./packages/checks/src/contracts/plain-note-author.test.ts",
+  "fixture": "The same C7 value and note move to C8 for three different author display names with a separate D8 discussion.",
+  "expected": "-     \"note\": \"Tax included\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    {\n      \"authorName\": \"West\",\n      \"note\": \"Tax included\",\n      \"value\": 42,\n    },\n    {\n      \"authorName\": \"tc=West\",\n-     \"note\": \"Tax included\",\n+     \"note\": undefined,\n      \"value\": 42,\n    },\n    {\n      \"authorName\": \"tc={11111111-2222-3333-4444-555555555555}\",\n-     \"note\": \"Tax included\",\n+     \"note\": undefined,\n      \"value\": 42,\n    },\n  ]\n\n- Expected  - 2\n+ Received  + 2\n",
+  "file": "packages/checks/src/contracts/plain-note-author.test.ts",
+  "title": "S26 preserves a plain note when a display name resembles an Excel thread author [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]"
+}

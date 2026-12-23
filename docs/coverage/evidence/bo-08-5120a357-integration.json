@@ -1,0 +1,14 @@
+{
+  "id": "BO-08",
+  "kind": "integration",
+  "build": "5120a3576958646fade31641742dbec480b1e962",
+  "run": "Bun 1.5.0 focused tests 58be6b6ba18bea33",
+  "fixture": "A Board label restyled and renamed on an announced worker across a restart",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Compare saved geometry and text properties on the three clients, race two editors, retry, undo each command, restart and refuse locked writes.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "72 matched",
+  "actual": "72 matched",
+  "path": "docs/coverage/evidence/bo-08-5120a357-observations.json",
+  "digest": "ab56b00034083a4c6e0cf8c9047028137aa72df2952667d61a6b3a885bdffdd8"
+}

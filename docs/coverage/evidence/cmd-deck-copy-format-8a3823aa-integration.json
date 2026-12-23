@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-COPY-FORMAT",
+  "kind": "integration",
+  "build": "8a3823aad0409410b3bf869d8e3675a48d116dbd",
+  "run": "Bun 1.5.0 isolated format comparison 683fa9f8a3fd66ac",
+  "fixture": "Three shapes, two editors, a viewer, a commenter and another organization.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Copy fill and line to two targets, then change the source, undo, redo and review conflicting edits. Compare saved formats, roles, errors, stale changes, restart and atomic rollback.",
+  "expected": "90 matched",
+  "actual": "90 matched",
+  "path": "docs/coverage/evidence/cmd-deck-copy-format-8a3823aa-observations.json",
+  "digest": "c69b0ed6312fbca22bee9e6460b547c6a86e25e30b22186d67558d1668336ea2"
+}

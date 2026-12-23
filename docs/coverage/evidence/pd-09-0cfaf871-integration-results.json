@@ -1,0 +1,2553 @@
+{
+ "id": "PD-09",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of pdf-stories.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/pdf-stories.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "story discovery setTextBox",
+   "surface": "sdk",
+   "expected": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "story discovery setTextBox",
+   "surface": "http",
+   "expected": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "story discovery setTextBox",
+   "surface": "mcp",
+   "expected": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "story discovery setTextStyle",
+   "surface": "sdk",
+   "expected": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "story discovery setTextStyle",
+   "surface": "http",
+   "expected": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "story discovery setTextStyle",
+   "surface": "mcp",
+   "expected": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "story discovery setTextBounds",
+   "surface": "sdk",
+   "expected": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "story discovery setTextBounds",
+   "surface": "http",
+   "expected": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "story discovery setTextBounds",
+   "surface": "mcp",
+   "expected": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "editor",
+    1,
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "blank supported",
+   "surface": "sdk",
+   "expected": [
+    "p_3g0R",
+    "textSlot"
+   ],
+   "actual": [
+    "p_3g0R",
+    "textSlot"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "blank supported",
+   "surface": "http",
+   "expected": [
+    "p_3g0R",
+    "textSlot"
+   ],
+   "actual": [
+    "p_3g0R",
+    "textSlot"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "blank supported",
+   "surface": "mcp",
+   "expected": [
+    "p_3g0R",
+    "textSlot"
+   ],
+   "actual": [
+    "p_3g0R",
+    "textSlot"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "discover page stories",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "discover page stories",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "discover page stories",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "other tenant",
+   "surface": "sdk",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "other tenant",
+   "surface": "http",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "other tenant",
+   "surface": "mcp",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "existing artwork",
+   "surface": "sdk",
+   "expected": "unsupported",
+   "actual": "unsupported"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "existing artwork",
+   "surface": "http",
+   "expected": "unsupported",
+   "actual": "unsupported"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "existing artwork",
+   "surface": "mcp",
+   "expected": "unsupported",
+   "actual": "unsupported"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "unreadable page",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "unreadable page",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "unreadable page",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "viewer setTextBox",
+   "surface": "sdk",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "viewer setTextBox",
+   "surface": "http",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "viewer setTextBox",
+   "surface": "mcp",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "viewer setTextStyle",
+   "surface": "sdk",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "viewer setTextStyle",
+   "surface": "http",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "viewer setTextStyle",
+   "surface": "mcp",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "viewer setTextBounds",
+   "surface": "sdk",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "viewer setTextBounds",
+   "surface": "http",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "viewer setTextBounds",
+   "surface": "mcp",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "unsupported page",
+   "surface": "sdk",
+   "expected": "unsupported",
+   "actual": "unsupported"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "unsupported page",
+   "surface": "http",
+   "expected": "unsupported",
+   "actual": "unsupported"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "unsupported page",
+   "surface": "mcp",
+   "expected": "unsupported",
+   "actual": "unsupported"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "incompatible glyph",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "incompatible glyph",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "incompatible glyph",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "incorrect revision",
+   "surface": "sdk",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "incorrect revision",
+   "surface": "http",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "incorrect revision",
+   "surface": "mcp",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "overflow",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "overflow",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "overflow",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "insert retry",
+   "surface": "sdk",
+   "expected": [
+    1,
+    1,
+    true
+   ],
+   "actual": [
+    1,
+    1,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "insert retry",
+   "surface": "http",
+   "expected": [
+    1,
+    1,
+    true
+   ],
+   "actual": [
+    1,
+    1,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "insert retry",
+   "surface": "mcp",
+   "expected": [
+    1,
+    1,
+    true
+   ],
+   "actual": [
+    1,
+    1,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "stale insertion",
+   "surface": "sdk",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "stale insertion",
+   "surface": "http",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "stale insertion",
+   "surface": "mcp",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "saved baselines",
+   "surface": "sdk",
+   "expected": {
+    "box": {
+     "x": 12,
+     "y": 10,
+     "width": 30,
+     "height": 22
+    },
+    "size": 10,
+    "text": "Alpha\nBeta",
+    "font": "Courier",
+    "fit": "strict",
+    "styles": [],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 18,
+      "width": 30
+     },
+     {
+      "start": 6,
+      "baseline": 30,
+      "width": 24
+     }
+    ]
+   },
+   "actual": {
+    "box": {
+     "x": 12,
+     "y": 10,
+     "width": 30,
+     "height": 22
+    },
+    "text": "Alpha\nBeta",
+    "size": 10,
+    "font": "Courier",
+    "fit": "strict",
+    "styles": [],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 18,
+      "width": 30
+     },
+     {
+      "start": 6,
+      "baseline": 30,
+      "width": 24
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "saved baselines",
+   "surface": "http",
+   "expected": {
+    "box": {
+     "x": 12,
+     "y": 10,
+     "width": 30,
+     "height": 22
+    },
+    "size": 10,
+    "text": "Alpha\nBeta",
+    "font": "Courier",
+    "fit": "strict",
+    "styles": [],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 18,
+      "width": 30
+     },
+     {
+      "start": 6,
+      "baseline": 30,
+      "width": 24
+     }
+    ]
+   },
+   "actual": {
+    "box": {
+     "x": 12,
+     "y": 10,
+     "width": 30,
+     "height": 22
+    },
+    "text": "Alpha\nBeta",
+    "size": 10,
+    "font": "Courier",
+    "fit": "strict",
+    "styles": [],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 18,
+      "width": 30
+     },
+     {
+      "start": 6,
+      "baseline": 30,
+      "width": 24
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "saved baselines",
+   "surface": "mcp",
+   "expected": {
+    "box": {
+     "x": 12,
+     "y": 10,
+     "width": 30,
+     "height": 22
+    },
+    "size": 10,
+    "text": "Alpha\nBeta",
+    "font": "Courier",
+    "fit": "strict",
+    "styles": [],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 18,
+      "width": 30
+     },
+     {
+      "start": 6,
+      "baseline": 30,
+      "width": 24
+     }
+    ]
+   },
+   "actual": {
+    "box": {
+     "x": 12,
+     "y": 10,
+     "width": 30,
+     "height": 22
+    },
+    "text": "Alpha\nBeta",
+    "size": 10,
+    "font": "Courier",
+    "fit": "strict",
+    "styles": [],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 18,
+      "width": 30
+     },
+     {
+      "start": 6,
+      "baseline": 30,
+      "width": 24
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "native first story",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "native first story",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "native first story",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "restart",
+   "surface": "sdk",
+   "expected": {
+    "box": {
+     "x": 12,
+     "y": 10,
+     "width": 30,
+     "height": 22
+    },
+    "size": 10,
+    "text": "Alpha\nBeta",
+    "font": "Courier",
+    "fit": "strict",
+    "styles": [],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 18,
+      "width": 30
+     },
+     {
+      "start": 6,
+      "baseline": 30,
+      "width": 24
+     }
+    ]
+   },
+   "actual": {
+    "box": {
+     "x": 12,
+     "y": 10,
+     "width": 30,
+     "height": 22
+    },
+    "text": "Alpha\nBeta",
+    "size": 10,
+    "font": "Courier",
+    "fit": "strict",
+    "styles": [],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 18,
+      "width": 30
+     },
+     {
+      "start": 6,
+      "baseline": 30,
+      "width": 24
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "restart",
+   "surface": "http",
+   "expected": {
+    "box": {
+     "x": 12,
+     "y": 10,
+     "width": 30,
+     "height": 22
+    },
+    "size": 10,
+    "text": "Alpha\nBeta",
+    "font": "Courier",
+    "fit": "strict",
+    "styles": [],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 18,
+      "width": 30
+     },
+     {
+      "start": 6,
+      "baseline": 30,
+      "width": 24
+     }
+    ]
+   },
+   "actual": {
+    "box": {
+     "x": 12,
+     "y": 10,
+     "width": 30,
+     "height": 22
+    },
+    "text": "Alpha\nBeta",
+    "size": 10,
+    "font": "Courier",
+    "fit": "strict",
+    "styles": [],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 18,
+      "width": 30
+     },
+     {
+      "start": 6,
+      "baseline": 30,
+      "width": 24
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "restart",
+   "surface": "mcp",
+   "expected": {
+    "box": {
+     "x": 12,
+     "y": 10,
+     "width": 30,
+     "height": 22
+    },
+    "size": 10,
+    "text": "Alpha\nBeta",
+    "font": "Courier",
+    "fit": "strict",
+    "styles": [],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 18,
+      "width": 30
+     },
+     {
+      "start": 6,
+      "baseline": 30,
+      "width": 24
+     }
+    ]
+   },
+   "actual": {
+    "box": {
+     "x": 12,
+     "y": 10,
+     "width": 30,
+     "height": 22
+    },
+    "text": "Alpha\nBeta",
+    "size": 10,
+    "font": "Courier",
+    "fit": "strict",
+    "styles": [],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 18,
+      "width": 30
+     },
+     {
+      "start": 6,
+      "baseline": 30,
+      "width": 24
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "replace by ID",
+   "surface": "sdk",
+   "expected": "Gamma\nBeta",
+   "actual": "Gamma\nBeta"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "replace by ID",
+   "surface": "http",
+   "expected": "Gamma\nBeta",
+   "actual": "Gamma\nBeta"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "replace by ID",
+   "surface": "mcp",
+   "expected": "Gamma\nBeta",
+   "actual": "Gamma\nBeta"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "unknown font",
+   "surface": "sdk",
+   "expected": "unsupported",
+   "actual": "unsupported"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "unknown font",
+   "surface": "http",
+   "expected": "unsupported",
+   "actual": "unsupported"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "unknown font",
+   "surface": "mcp",
+   "expected": "unsupported",
+   "actual": "unsupported"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "style across break",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "style across break",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "style across break",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "strict clipping",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "strict clipping",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "strict clipping",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "outside crop",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "outside crop",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "outside crop",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "stale style",
+   "surface": "sdk",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "stale style",
+   "surface": "http",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "stale style",
+   "surface": "mcp",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "stale bounds",
+   "surface": "sdk",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "stale bounds",
+   "surface": "http",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "stale bounds",
+   "surface": "mcp",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "missing target",
+   "surface": "sdk",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "missing target",
+   "surface": "http",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "missing target",
+   "surface": "mcp",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "rollback",
+   "surface": "sdk",
+   "expected": [
+    {
+     "box": {
+      "x": 12,
+      "y": 10,
+      "width": 30,
+      "height": 22
+     },
+     "size": 10,
+     "text": "Gamma\nBeta",
+     "font": "Courier",
+     "fit": "strict",
+     "styles": [],
+     "lines": [
+      {
+       "start": 0,
+       "baseline": 18,
+       "width": 30
+      },
+      {
+       "start": 6,
+       "baseline": 30,
+       "width": 24
+      }
+     ]
+    },
+    2
+   ],
+   "actual": [
+    {
+     "box": {
+      "x": 12,
+      "y": 10,
+      "width": 30,
+      "height": 22
+     },
+     "text": "Gamma\nBeta",
+     "size": 10,
+     "font": "Courier",
+     "fit": "strict",
+     "styles": [],
+     "lines": [
+      {
+       "start": 0,
+       "baseline": 18,
+       "width": 30
+      },
+      {
+       "start": 6,
+       "baseline": 30,
+       "width": 24
+      }
+     ]
+    },
+    2
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "rollback",
+   "surface": "http",
+   "expected": [
+    {
+     "box": {
+      "x": 12,
+      "y": 10,
+      "width": 30,
+      "height": 22
+     },
+     "size": 10,
+     "text": "Gamma\nBeta",
+     "font": "Courier",
+     "fit": "strict",
+     "styles": [],
+     "lines": [
+      {
+       "start": 0,
+       "baseline": 18,
+       "width": 30
+      },
+      {
+       "start": 6,
+       "baseline": 30,
+       "width": 24
+      }
+     ]
+    },
+    2
+   ],
+   "actual": [
+    {
+     "box": {
+      "x": 12,
+      "y": 10,
+      "width": 30,
+      "height": 22
+     },
+     "text": "Gamma\nBeta",
+     "size": 10,
+     "font": "Courier",
+     "fit": "strict",
+     "styles": [],
+     "lines": [
+      {
+       "start": 0,
+       "baseline": 18,
+       "width": 30
+      },
+      {
+       "start": 6,
+       "baseline": 30,
+       "width": 24
+      }
+     ]
+    },
+    2
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "rollback",
+   "surface": "mcp",
+   "expected": [
+    {
+     "box": {
+      "x": 12,
+      "y": 10,
+      "width": 30,
+      "height": 22
+     },
+     "size": 10,
+     "text": "Gamma\nBeta",
+     "font": "Courier",
+     "fit": "strict",
+     "styles": [],
+     "lines": [
+      {
+       "start": 0,
+       "baseline": 18,
+       "width": 30
+      },
+      {
+       "start": 6,
+       "baseline": 30,
+       "width": 24
+      }
+     ]
+    },
+    2
+   ],
+   "actual": [
+    {
+     "box": {
+      "x": 12,
+      "y": 10,
+      "width": 30,
+      "height": 22
+     },
+     "text": "Gamma\nBeta",
+     "size": 10,
+     "font": "Courier",
+     "fit": "strict",
+     "styles": [],
+     "lines": [
+      {
+       "start": 0,
+       "baseline": 18,
+       "width": 30
+      },
+      {
+       "start": 6,
+       "baseline": 30,
+       "width": 24
+      }
+     ]
+    },
+    2
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "mixed retry",
+   "surface": "sdk",
+   "expected": [
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "mixed retry",
+   "surface": "http",
+   "expected": [
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "mixed retry",
+   "surface": "mcp",
+   "expected": [
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "styles and lines",
+   "surface": "sdk",
+   "expected": {
+    "box": {
+     "x": 20,
+     "y": 5,
+     "width": 18,
+     "height": 46
+    },
+    "size": 10,
+    "text": "Gamma\nBeta",
+    "font": "Courier",
+    "fit": "wrap",
+    "styles": [
+     {
+      "start": 1,
+      "end": 4,
+      "font": "Courier",
+      "weight": "bold",
+      "color": "#ff0000"
+     }
+    ],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 13,
+      "width": 18
+     },
+     {
+      "start": 3,
+      "baseline": 25,
+      "width": 12
+     },
+     {
+      "start": 6,
+      "baseline": 37,
+      "width": 18
+     },
+     {
+      "start": 9,
+      "baseline": 49,
+      "width": 6
+     }
+    ]
+   },
+   "actual": {
+    "box": {
+     "x": 20,
+     "y": 5,
+     "width": 18,
+     "height": 46
+    },
+    "text": "Gamma\nBeta",
+    "size": 10,
+    "font": "Courier",
+    "fit": "wrap",
+    "styles": [
+     {
+      "start": 1,
+      "end": 4,
+      "font": "Courier",
+      "weight": "bold",
+      "color": "#ff0000"
+     }
+    ],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 13,
+      "width": 18
+     },
+     {
+      "start": 3,
+      "baseline": 25,
+      "width": 12
+     },
+     {
+      "start": 6,
+      "baseline": 37,
+      "width": 18
+     },
+     {
+      "start": 9,
+      "baseline": 49,
+      "width": 6
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "styles and lines",
+   "surface": "http",
+   "expected": {
+    "box": {
+     "x": 20,
+     "y": 5,
+     "width": 18,
+     "height": 46
+    },
+    "size": 10,
+    "text": "Gamma\nBeta",
+    "font": "Courier",
+    "fit": "wrap",
+    "styles": [
+     {
+      "start": 1,
+      "end": 4,
+      "font": "Courier",
+      "weight": "bold",
+      "color": "#ff0000"
+     }
+    ],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 13,
+      "width": 18
+     },
+     {
+      "start": 3,
+      "baseline": 25,
+      "width": 12
+     },
+     {
+      "start": 6,
+      "baseline": 37,
+      "width": 18
+     },
+     {
+      "start": 9,
+      "baseline": 49,
+      "width": 6
+     }
+    ]
+   },
+   "actual": {
+    "box": {
+     "x": 20,
+     "y": 5,
+     "width": 18,
+     "height": 46
+    },
+    "text": "Gamma\nBeta",
+    "size": 10,
+    "font": "Courier",
+    "fit": "wrap",
+    "styles": [
+     {
+      "start": 1,
+      "end": 4,
+      "font": "Courier",
+      "weight": "bold",
+      "color": "#ff0000"
+     }
+    ],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 13,
+      "width": 18
+     },
+     {
+      "start": 3,
+      "baseline": 25,
+      "width": 12
+     },
+     {
+      "start": 6,
+      "baseline": 37,
+      "width": 18
+     },
+     {
+      "start": 9,
+      "baseline": 49,
+      "width": 6
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "styles and lines",
+   "surface": "mcp",
+   "expected": {
+    "box": {
+     "x": 20,
+     "y": 5,
+     "width": 18,
+     "height": 46
+    },
+    "size": 10,
+    "text": "Gamma\nBeta",
+    "font": "Courier",
+    "fit": "wrap",
+    "styles": [
+     {
+      "start": 1,
+      "end": 4,
+      "font": "Courier",
+      "weight": "bold",
+      "color": "#ff0000"
+     }
+    ],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 13,
+      "width": 18
+     },
+     {
+      "start": 3,
+      "baseline": 25,
+      "width": 12
+     },
+     {
+      "start": 6,
+      "baseline": 37,
+      "width": 18
+     },
+     {
+      "start": 9,
+      "baseline": 49,
+      "width": 6
+     }
+    ]
+   },
+   "actual": {
+    "box": {
+     "x": 20,
+     "y": 5,
+     "width": 18,
+     "height": 46
+    },
+    "text": "Gamma\nBeta",
+    "size": 10,
+    "font": "Courier",
+    "fit": "wrap",
+    "styles": [
+     {
+      "start": 1,
+      "end": 4,
+      "font": "Courier",
+      "weight": "bold",
+      "color": "#ff0000"
+     }
+    ],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 13,
+      "width": 18
+     },
+     {
+      "start": 3,
+      "baseline": 25,
+      "width": 12
+     },
+     {
+      "start": 6,
+      "baseline": 37,
+      "width": 18
+     },
+     {
+      "start": 9,
+      "baseline": 49,
+      "width": 6
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "substitution notices",
+   "surface": "sdk",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "substitution notices",
+   "surface": "http",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "substitution notices",
+   "surface": "mcp",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "unchanged artwork",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "unchanged artwork",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "unchanged artwork",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "native styling",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "native styling",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "native styling",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "reopened glyphs",
+   "surface": "sdk",
+   "expected": [
+    {
+     "start": 0,
+     "baseline": 13,
+     "width": 18
+    },
+    {
+     "start": 3,
+     "baseline": 25,
+     "width": 12
+    },
+    {
+     "start": 6,
+     "baseline": 37,
+     "width": 18
+    },
+    {
+     "start": 9,
+     "baseline": 49,
+     "width": 6
+    }
+   ],
+   "actual": [
+    {
+     "start": 0,
+     "baseline": 13,
+     "width": 18
+    },
+    {
+     "start": 3,
+     "baseline": 25,
+     "width": 12
+    },
+    {
+     "start": 6,
+     "baseline": 37,
+     "width": 18
+    },
+    {
+     "start": 9,
+     "baseline": 49,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "reopened glyphs",
+   "surface": "http",
+   "expected": [
+    {
+     "start": 0,
+     "baseline": 13,
+     "width": 18
+    },
+    {
+     "start": 3,
+     "baseline": 25,
+     "width": 12
+    },
+    {
+     "start": 6,
+     "baseline": 37,
+     "width": 18
+    },
+    {
+     "start": 9,
+     "baseline": 49,
+     "width": 6
+    }
+   ],
+   "actual": [
+    {
+     "start": 0,
+     "baseline": 13,
+     "width": 18
+    },
+    {
+     "start": 3,
+     "baseline": 25,
+     "width": 12
+    },
+    {
+     "start": 6,
+     "baseline": 37,
+     "width": 18
+    },
+    {
+     "start": 9,
+     "baseline": 49,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "reopened glyphs",
+   "surface": "mcp",
+   "expected": [
+    {
+     "start": 0,
+     "baseline": 13,
+     "width": 18
+    },
+    {
+     "start": 3,
+     "baseline": 25,
+     "width": 12
+    },
+    {
+     "start": 6,
+     "baseline": 37,
+     "width": 18
+    },
+    {
+     "start": 9,
+     "baseline": 49,
+     "width": 6
+    }
+   ],
+   "actual": [
+    {
+     "start": 0,
+     "baseline": 13,
+     "width": 18
+    },
+    {
+     "start": 3,
+     "baseline": 25,
+     "width": 12
+    },
+    {
+     "start": 6,
+     "baseline": 37,
+     "width": 18
+    },
+    {
+     "start": 9,
+     "baseline": 49,
+     "width": 6
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "original unchanged",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "original unchanged",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "original unchanged",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "protect styles",
+   "surface": "sdk",
+   "expected": "unsupported",
+   "actual": "unsupported"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "protect styles",
+   "surface": "http",
+   "expected": "unsupported",
+   "actual": "unsupported"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "protect styles",
+   "surface": "mcp",
+   "expected": "unsupported",
+   "actual": "unsupported"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "undo mixed",
+   "surface": "sdk",
+   "expected": {
+    "box": {
+     "x": 12,
+     "y": 10,
+     "width": 30,
+     "height": 22
+    },
+    "size": 10,
+    "text": "Gamma\nBeta",
+    "font": "Courier",
+    "fit": "strict",
+    "styles": [],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 18,
+      "width": 30
+     },
+     {
+      "start": 6,
+      "baseline": 30,
+      "width": 24
+     }
+    ]
+   },
+   "actual": {
+    "box": {
+     "x": 12,
+     "y": 10,
+     "width": 30,
+     "height": 22
+    },
+    "text": "Gamma\nBeta",
+    "size": 10,
+    "font": "Courier",
+    "fit": "strict",
+    "styles": [],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 18,
+      "width": 30
+     },
+     {
+      "start": 6,
+      "baseline": 30,
+      "width": 24
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "undo mixed",
+   "surface": "http",
+   "expected": {
+    "box": {
+     "x": 12,
+     "y": 10,
+     "width": 30,
+     "height": 22
+    },
+    "size": 10,
+    "text": "Gamma\nBeta",
+    "font": "Courier",
+    "fit": "strict",
+    "styles": [],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 18,
+      "width": 30
+     },
+     {
+      "start": 6,
+      "baseline": 30,
+      "width": 24
+     }
+    ]
+   },
+   "actual": {
+    "box": {
+     "x": 12,
+     "y": 10,
+     "width": 30,
+     "height": 22
+    },
+    "text": "Gamma\nBeta",
+    "size": 10,
+    "font": "Courier",
+    "fit": "strict",
+    "styles": [],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 18,
+      "width": 30
+     },
+     {
+      "start": 6,
+      "baseline": 30,
+      "width": 24
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "undo mixed",
+   "surface": "mcp",
+   "expected": {
+    "box": {
+     "x": 12,
+     "y": 10,
+     "width": 30,
+     "height": 22
+    },
+    "size": 10,
+    "text": "Gamma\nBeta",
+    "font": "Courier",
+    "fit": "strict",
+    "styles": [],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 18,
+      "width": 30
+     },
+     {
+      "start": 6,
+      "baseline": 30,
+      "width": 24
+     }
+    ]
+   },
+   "actual": {
+    "box": {
+     "x": 12,
+     "y": 10,
+     "width": 30,
+     "height": 22
+    },
+    "text": "Gamma\nBeta",
+    "size": 10,
+    "font": "Courier",
+    "fit": "strict",
+    "styles": [],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 18,
+      "width": 30
+     },
+     {
+      "start": 6,
+      "baseline": 30,
+      "width": 24
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "redo mixed",
+   "surface": "sdk",
+   "expected": {
+    "box": {
+     "x": 20,
+     "y": 5,
+     "width": 18,
+     "height": 46
+    },
+    "size": 10,
+    "text": "Gamma\nBeta",
+    "font": "Courier",
+    "fit": "wrap",
+    "styles": [
+     {
+      "start": 1,
+      "end": 4,
+      "font": "Courier",
+      "weight": "bold",
+      "color": "#ff0000"
+     }
+    ],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 13,
+      "width": 18
+     },
+     {
+      "start": 3,
+      "baseline": 25,
+      "width": 12
+     },
+     {
+      "start": 6,
+      "baseline": 37,
+      "width": 18
+     },
+     {
+      "start": 9,
+      "baseline": 49,
+      "width": 6
+     }
+    ]
+   },
+   "actual": {
+    "box": {
+     "x": 20,
+     "y": 5,
+     "width": 18,
+     "height": 46
+    },
+    "text": "Gamma\nBeta",
+    "size": 10,
+    "font": "Courier",
+    "fit": "wrap",
+    "styles": [
+     {
+      "start": 1,
+      "end": 4,
+      "font": "Courier",
+      "weight": "bold",
+      "color": "#ff0000"
+     }
+    ],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 13,
+      "width": 18
+     },
+     {
+      "start": 3,
+      "baseline": 25,
+      "width": 12
+     },
+     {
+      "start": 6,
+      "baseline": 37,
+      "width": 18
+     },
+     {
+      "start": 9,
+      "baseline": 49,
+      "width": 6
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "redo mixed",
+   "surface": "http",
+   "expected": {
+    "box": {
+     "x": 20,
+     "y": 5,
+     "width": 18,
+     "height": 46
+    },
+    "size": 10,
+    "text": "Gamma\nBeta",
+    "font": "Courier",
+    "fit": "wrap",
+    "styles": [
+     {
+      "start": 1,
+      "end": 4,
+      "font": "Courier",
+      "weight": "bold",
+      "color": "#ff0000"
+     }
+    ],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 13,
+      "width": 18
+     },
+     {
+      "start": 3,
+      "baseline": 25,
+      "width": 12
+     },
+     {
+      "start": 6,
+      "baseline": 37,
+      "width": 18
+     },
+     {
+      "start": 9,
+      "baseline": 49,
+      "width": 6
+     }
+    ]
+   },
+   "actual": {
+    "box": {
+     "x": 20,
+     "y": 5,
+     "width": 18,
+     "height": 46
+    },
+    "text": "Gamma\nBeta",
+    "size": 10,
+    "font": "Courier",
+    "fit": "wrap",
+    "styles": [
+     {
+      "start": 1,
+      "end": 4,
+      "font": "Courier",
+      "weight": "bold",
+      "color": "#ff0000"
+     }
+    ],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 13,
+      "width": 18
+     },
+     {
+      "start": 3,
+      "baseline": 25,
+      "width": 12
+     },
+     {
+      "start": 6,
+      "baseline": 37,
+      "width": 18
+     },
+     {
+      "start": 9,
+      "baseline": 49,
+      "width": 6
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "redo mixed",
+   "surface": "mcp",
+   "expected": {
+    "box": {
+     "x": 20,
+     "y": 5,
+     "width": 18,
+     "height": 46
+    },
+    "size": 10,
+    "text": "Gamma\nBeta",
+    "font": "Courier",
+    "fit": "wrap",
+    "styles": [
+     {
+      "start": 1,
+      "end": 4,
+      "font": "Courier",
+      "weight": "bold",
+      "color": "#ff0000"
+     }
+    ],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 13,
+      "width": 18
+     },
+     {
+      "start": 3,
+      "baseline": 25,
+      "width": 12
+     },
+     {
+      "start": 6,
+      "baseline": 37,
+      "width": 18
+     },
+     {
+      "start": 9,
+      "baseline": 49,
+      "width": 6
+     }
+    ]
+   },
+   "actual": {
+    "box": {
+     "x": 20,
+     "y": 5,
+     "width": 18,
+     "height": 46
+    },
+    "text": "Gamma\nBeta",
+    "size": 10,
+    "font": "Courier",
+    "fit": "wrap",
+    "styles": [
+     {
+      "start": 1,
+      "end": 4,
+      "font": "Courier",
+      "weight": "bold",
+      "color": "#ff0000"
+     }
+    ],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 13,
+      "width": 18
+     },
+     {
+      "start": 3,
+      "baseline": 25,
+      "width": 12
+     },
+     {
+      "start": 6,
+      "baseline": 37,
+      "width": 18
+     },
+     {
+      "start": 9,
+      "baseline": 49,
+      "width": 6
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "undo replacement",
+   "surface": "sdk",
+   "expected": {
+    "box": {
+     "x": 12,
+     "y": 10,
+     "width": 30,
+     "height": 22
+    },
+    "size": 10,
+    "text": "Alpha\nBeta",
+    "font": "Courier",
+    "fit": "strict",
+    "styles": [],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 18,
+      "width": 30
+     },
+     {
+      "start": 6,
+      "baseline": 30,
+      "width": 24
+     }
+    ]
+   },
+   "actual": {
+    "box": {
+     "x": 12,
+     "y": 10,
+     "width": 30,
+     "height": 22
+    },
+    "text": "Alpha\nBeta",
+    "size": 10,
+    "font": "Courier",
+    "fit": "strict",
+    "styles": [],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 18,
+      "width": 30
+     },
+     {
+      "start": 6,
+      "baseline": 30,
+      "width": 24
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "undo replacement",
+   "surface": "http",
+   "expected": {
+    "box": {
+     "x": 12,
+     "y": 10,
+     "width": 30,
+     "height": 22
+    },
+    "size": 10,
+    "text": "Alpha\nBeta",
+    "font": "Courier",
+    "fit": "strict",
+    "styles": [],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 18,
+      "width": 30
+     },
+     {
+      "start": 6,
+      "baseline": 30,
+      "width": 24
+     }
+    ]
+   },
+   "actual": {
+    "box": {
+     "x": 12,
+     "y": 10,
+     "width": 30,
+     "height": 22
+    },
+    "text": "Alpha\nBeta",
+    "size": 10,
+    "font": "Courier",
+    "fit": "strict",
+    "styles": [],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 18,
+      "width": 30
+     },
+     {
+      "start": 6,
+      "baseline": 30,
+      "width": 24
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "undo replacement",
+   "surface": "mcp",
+   "expected": {
+    "box": {
+     "x": 12,
+     "y": 10,
+     "width": 30,
+     "height": 22
+    },
+    "size": 10,
+    "text": "Alpha\nBeta",
+    "font": "Courier",
+    "fit": "strict",
+    "styles": [],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 18,
+      "width": 30
+     },
+     {
+      "start": 6,
+      "baseline": 30,
+      "width": 24
+     }
+    ]
+   },
+   "actual": {
+    "box": {
+     "x": 12,
+     "y": 10,
+     "width": 30,
+     "height": 22
+    },
+    "text": "Alpha\nBeta",
+    "size": 10,
+    "font": "Courier",
+    "fit": "strict",
+    "styles": [],
+    "lines": [
+     {
+      "start": 0,
+      "baseline": 18,
+      "width": 30
+     },
+     {
+      "start": 6,
+      "baseline": 30,
+      "width": 24
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "undo insertion",
+   "surface": "sdk",
+   "expected": [
+    "textSlot",
+    false,
+    false
+   ],
+   "actual": [
+    "textSlot",
+    false,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "undo insertion",
+   "surface": "http",
+   "expected": [
+    "textSlot",
+    false,
+    false
+   ],
+   "actual": [
+    "textSlot",
+    false,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-stories.test.ts",
+   "title": "L09 compares PDF story discovery, reflow, font checks and atomic history through HTTP and MCP [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+   "operation": "undo insertion",
+   "surface": "mcp",
+   "expected": [
+    "textSlot",
+    false,
+    false
+   ],
+   "actual": [
+    "textSlot",
+    false,
+    false
+   ]
+  }
+ ]
+}

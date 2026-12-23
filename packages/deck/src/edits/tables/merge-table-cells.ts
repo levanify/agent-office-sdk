@@ -8,8 +8,16 @@ import { At, changes } from '../../model/targets.ts'
 import { asChanges } from '../undo/put-back.ts'
 
 export const mergeTableCells = defineEdit<DeckReader, Deck>()({
-  ...asChanges, name: 'mergeTableCells', role: 'editor', refuses: ['deleted'], says: 'Merges cells of a table into one, with all their text, or splits a merged cell again',
-  input: z.strictObject({ table: At, cells: z.string().min(1).max(50).describe('Such as A1:C1'), merge: z.boolean().describe('false splits them') }),
+  ...asChanges,
+  name: 'mergeTableCells',
+  role: 'editor',
+  refuses: ['deleted'],
+  says: 'Merge cells retaining all text, or unmerge.',
+  input: z.strictObject({
+    table: At,
+    cells: z.string().min(1).max(50).describe('Such as A1:C1'),
+    merge: z.boolean().describe('false splits them'),
+  }),
   resolve: (deck, input) => {
     const place = tableAt(deck, input.table)
     if (isRefusal(place)) return place

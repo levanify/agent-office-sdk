@@ -1,22 +1,31 @@
 import { FromServer, isRefusal, record, refuse, type FromBrowser, type Refusal, type SessionEvent } from '@office/core'
 import { z } from 'zod'
 import { insideFace } from '../model/face.ts'
-import { scene, type BoardReader } from '../model/frame.ts'
+import { ancestry, scene, type BoardReader } from '../model/frame.ts'
 import { spatialIndex, type SpatialIndex } from '../model/spatial-index.ts'
 import { viewport, type Viewport, type PixelPoint, type WorldPoint } from '../model/viewport.ts'
 
 interface BoardSession {
   readonly reader: BoardReader | undefined
   readonly revision: number
-  readonly editAt: (revision: number, edits: readonly { readonly edit: 'moveFrame'; readonly id: string; readonly x: number; readonly y: number }[]) => SessionEvent | Refusal
+  readonly editAt: (
+    revision: number,
+    edits: readonly { readonly edit: 'moveFrame'; readonly id: string; readonly x: number; readonly y: number }[],
+  ) => SessionEvent | Refusal
 }
 const presence = record({
-  center: record({ x: z.number(), y: z.number() }), zoom: z.number().positive(),
+  center: record({ x: z.number(), y: z.number() }),
+  zoom: z.number().positive(),
   pointer: record({ space: z.literal('world'), x: z.number(), y: z.number() }),
 })
 type Sample = { readonly at: number; readonly point: WorldPoint }
-interface Peer { readonly camera: Viewport; readonly samples: readonly Sample[] }
-interface Pointer extends PixelPoint { readonly connection: string }
+interface Peer {
+  readonly camera: Viewport
+  readonly samples: readonly Sample[]
+}
+interface Pointer extends PixelPoint {
+  readonly connection: string
+}
 type Here = Extract<FromBrowser, { readonly kind: 'here' }>
 const closed = () => refuse('deleted', 'Start a new gesture in an open board')
 
@@ -31,8 +40,11 @@ function drag(session: BoardSession, camera: Viewport, at: PixelPoint, id: strin
     return { space: 'world', x: x + (to.x - at.x) / zoom, y: y + (to.y - at.y) / zoom }
   }
   return {
-    id, preview,
-    cancel: () => { active = false },
+    id,
+    preview,
+    cancel: () => {
+      active = false
+    },
     release: (to: PixelPoint) => {
       const result = preview(to)
       active = false
@@ -48,14 +60,20 @@ export function interact(session: BoardSession, initial: Viewport, local: string
   let previous: Viewport | undefined
   let leader: string | undefined
   let peers = new Map<string, Peer>()
-  let cache: { readonly revision: number; readonly index: SpatialIndex; readonly frames: ReturnType<typeof scene> } | undefined
+  let cache:
+    { readonly revision: number; readonly index: SpatialIndex; readonly frames: ReturnType<typeof scene> } | undefined
 
   function geometry() {
     if (session.reader === undefined) return closed()
     if (cache?.revision === session.revision) return cache
     const frames = scene(session.reader)
-    const index = spatialIndex(frames.flatMap(({ id, paint }) => paint === null ? [] :
-      [{ id, x: paint.left, y: paint.top, width: paint.right - paint.left, height: paint.bottom - paint.top }]))
+    const index = spatialIndex(
+      frames.flatMap(({ id, paint }) =>
+        paint === null
+          ? []
+          : [{ id, x: paint.left, y: paint.top, width: paint.right - paint.left, height: paint.bottom - paint.top }],
+      ),
+    )
     if (isRefusal(index)) return index
     cache = { revision: session.revision, frames, index }
     return cache
@@ -68,7 +86,9 @@ export function interact(session: BoardSession, initial: Viewport, local: string
     return camera
   }
   return {
-    get camera() { return camera },
+    get camera() {
+      return camera
+    },
     pan: (delta: PixelPoint) => navigate(camera.pan(delta)),
     zoomAt: (at: PixelPoint, zoom: number) => navigate(camera.zoomAt(at, zoom)),
     drag: (at: PixelPoint) => {
@@ -76,19 +96,29 @@ export function interact(session: BoardSession, initial: Viewport, local: string
       if (isRefusal(world)) return world
       const data = geometry()
       if (isRefusal(data)) return data
-      const visible = new Set(data.index.visible(camera).map(item => item.id))
-      const hit = data.frames.findLast(item => visible.has(item.id) && item.paint !== null &&
-        world.x >= item.paint.left && world.y >= item.paint.top && world.x <= item.paint.right && world.y <= item.paint.bottom &&
-        insideFace(item, world))
+      const visible = new Set(data.index.visible(camera).map((item) => item.id))
+      const hit = data.frames.findLast(
+        (item) =>
+          visible.has(item.id) &&
+          item.paint !== null &&
+          world.x >= item.paint.left &&
+          world.y >= item.paint.top &&
+          world.x <= item.paint.right &&
+          world.y <= item.paint.bottom &&
+          insideFace(item, world),
+      )
       if (hit === undefined) return refuse('deleted', 'Choose a visible frame')
-      if (hit.locked) return refuse('locked', 'Unlock the frame before dragging')
+      if (session.reader === undefined) return closed()
+      const chain = ancestry(session.reader, hit.id)
+      if (isRefusal(chain)) return chain
+      if (chain.some((item) => item.locked)) return refuse('locked', 'Unlock the frame and its parents before dragging')
       return drag(session, camera, at, hit.id, hit.x, hit.y)
     },
     focus: (id: string, consent: boolean) => {
       if (consent !== true) return refuse('not_allowed', 'Accept the focus request first')
       const data = geometry()
       if (isRefusal(data)) return data
-      const frame = data.frames.find(item => item.id === id)
+      const frame = data.frames.find((item) => item.id === id)
       if (frame === undefined) return refuse('deleted', 'Choose an existing frame')
       const { width, height } = camera.camera
       const center = { x: frame.x + frame.width / 2, y: frame.y + frame.height / 2 }
@@ -118,7 +148,9 @@ export function interact(session: BoardSession, initial: Viewport, local: string
       for (const person of parsed.data.people) {
         if (person.connection === local || person.place === undefined || person.place.length > 20_000) continue
         let result
-        try { result = presence.safeParse(JSON.parse(person.place)) } catch (error) {
+        try {
+          result = presence.safeParse(JSON.parse(person.place))
+        } catch (error) {
           if (error instanceof SyntaxError) continue
           throw error
         }
@@ -157,6 +189,8 @@ export function interact(session: BoardSession, initial: Viewport, local: string
       camera = peer.camera
       return camera
     },
-    stopFollowing: () => { leader = undefined },
+    stopFollowing: () => {
+      leader = undefined
+    },
   }
 }

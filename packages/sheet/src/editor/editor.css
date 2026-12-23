@@ -13,6 +13,7 @@
 .ao-name-box .ao-press { height: 24px; min-width: 24px; padding: 0; margin-inline-end: 2px; color: var(--ink-3); }
 .ao-formula-keys { display: flex; align-items: center; justify-content: end; width: 62px; padding: 0 4px; color: var(--ink-2); border-inline-end: 1px solid var(--line); }
 .ao-formula-keys .ao-press { height: 24px; min-width: 26px; padding: 0; }
+.ao-formula-tick { display: flex; align-items: center; padding: 0 10px; border-inline-end: 1px solid var(--line); }
 .ao-formula-room { position: relative; flex: 1; min-width: 0; }
 .ao-formula, .ao-sheet-field[data-bar="yes"] { font: 13px/20px ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif; letter-spacing: normal; padding: 4px 10px 5px; }
 .ao-formula { position: absolute; inset: 0 0 auto; min-height: 29px; cursor: text; white-space: pre; overflow: hidden; text-overflow: ellipsis; background: var(--paper); }
@@ -46,10 +47,11 @@
 .ao-explained p { margin: 0; }
 .ao-explained p + button { margin-top: 8px; }
 .ao-explained p + p { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
-.ao-sheet-foot { flex: none; display: flex; align-items: stretch; height: 32px; border-top: 1px solid var(--line); background: #f7f8fa; }
+.ao-sheet-foot { flex: none; display: flex; align-items: stretch; height: 32px; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--desk) 60%, var(--paper)); }
 .ao-tabs { display: flex; align-items: center; min-width: 120px; flex: 0 1 auto; padding-inline-start: 6px; }
 .ao-tab-list { display: flex; align-self: stretch; margin-inline-start: 4px; overflow-x: auto; scrollbar-width: none; }
 .ao-tab { flex: none; height: 100%; padding: 0 14px; border: 0; border-inline-end: 1px solid var(--line); background: transparent; color: var(--ink-2); white-space: nowrap; }
+.ao-tab[draggable="true"] { -webkit-user-drag: element; }
 .ao-tab:hover { background: var(--hover); }
 .ao-tab[aria-selected="true"] { background: var(--paper); color: var(--accent); font-weight: 600; margin-top: -1px; height: calc(100% + 1px); }
 .ao-tab-name { align-self: center; height: 24px; margin: 0 6px; padding: 0 8px; border: 0; border-radius: 4px; box-shadow: 0 0 0 2px var(--accent); outline: none !important; field-sizing: content; }

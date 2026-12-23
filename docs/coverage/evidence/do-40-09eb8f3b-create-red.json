@@ -1,0 +1,11 @@
+{
+  "id": "DO-40",
+  "kind": "red",
+  "build": "09eb8f3b12fb20b7042da098e5fda3bb81e5c519",
+  "run": "Bun 1.5.0 isolated JUnit do40-first-red",
+  "fixture": "Word paragraph with an ordered five-node hierarchy in two branches",
+  "expected": "Expected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/doc/src/layout/word-hierarchy.test.ts:70:51",
+  "file": "packages/doc/src/layout/word-hierarchy.test.ts",
+  "title": "W01 reflows an entire Word hierarchy after moving a branch and keeps the native graph editable [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+}

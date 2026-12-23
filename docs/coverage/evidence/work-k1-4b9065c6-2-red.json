@@ -1,0 +1,11 @@
+{
+  "id": "WORK-K1",
+  "kind": "red",
+  "build": "4b9065c6884672afb68bb34c6cb38a9f126cc779",
+  "run": "bun run test --workers=1 packages/checks/src/beside-chat/chat-embedding.test.ts",
+  "fixture": "packages/checks/src/beside-chat/chat-embedding.test.ts",
+  "expected": "Received: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "file": "packages/checks/src/beside-chat/chat-embedding.test.ts",
+  "title": "T09 preserves the copyable location when only open text survives and server tools are absent [cap:WORK-K1]"
+}

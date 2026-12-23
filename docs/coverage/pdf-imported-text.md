@@ -1,0 +1,19 @@
+# Editing imported PDF text
+
+## PD-11, PD-12 and PD-12-EXT
+
+A reader can use `fetch` with `what` set to `object` and `place` set to `pdf.runs 1` to inspect editable imported text on page one. Report the stable source stream ID, visible page, original font, size and text in source order. A printable run must be entirely visible in its crop, uniquely referenced, supported by the existing font and mapping checks, and free of managed text or optional layers. Exclude compound, shared, clipped and ambiguous text. Keep the page-count snapshot unchanged. Do not expose hidden glyphs in previews, errors, summaries or marks.
+
+An editor uses `editText` with the revision, run ID, start, end and replacement. Count from zero and exclude the end. Preserve the existing character count, mapped glyphs, total advance, stream structure and neighboring content. Refuse incompatible text, unknown runs, wrong revisions and unsupported rewrites. Replace the original stream in the saved copy so a search no longer finds the old content. Keep the original upload unchanged and both undo and redo available.
+
+For a reviewed replacement, construct a typed `pdfReplace` request for eligible imported text with a query, replacement and policy of `next` or `all`. Support exact case and an optional starting run and offset for next. Preserve the existing discovery and geometry budgets. Return stable, ordered hits with the original glyph quadrilaterals, offsets, page, text, font, size and advance. Partial or overlapping lists must not be applicable. Submit the complete preview as `replaceText` with its revision and imported scope. Recompute the preview before writing. Refuse altered or stale plans, incompatible or hidden matches and invalid positions before any write. Apply all reviewed hits as one undo step.
+
+Exercise the installed SDK, HTTP and MCP on the same synthetic input and verify discovery, refusals, tenant and role checks, concurrent edits, exact retries, mixed rollback, restart, download and reversal. In a live browser search and preview both next and all, edit a selected range, and check a viewer sees the resulting pages without receiving editor controls. Keep native reader, performance and release decisions separate.
+
+## Focused verification
+
+At `2b6adae1d5e2d6d2ebff0b2f8d372840f7bc6653`, both command definitions were absent. The installed and service probes could not inspect the imported ranges. A separate boundary case exposed part of the word BEFORE in a run that crossed the crop, even though search excluded that run. The editor now excludes any such run before exposing it for inspection or replacement. The initial browser error lacked an assertion and has no first-failure credit. A later installed-client trial exposed an obsolete test connection after a service restart. The test harness now forwards requests to the restarted service with the same credentials.
+
+On `3607fa746dddfa56091c48e3465354faa228e3c8`, 93 PDF engine cases passed with 998 assertions, 28 service cases with 1,113 assertions and 16 browser cases with 145 assertions. The [client comparison](evidence/pd-11-3607fa74-clients.json) matched all 39 observations on each of the installed SDK, HTTP and MCP. A second browser saw the edited text as a viewer. The author exercised single-range edits, next and all previews, undo, redo and reopening. Focused server and browser types, lint, formatting and the scoped engine dependency check passed.
+
+The existing restrictions on glyph mappings, text width and source eligibility remain. These results do not establish general-purpose PDF text reflow. Independent native reading, performance, central command registration and combined checks remain open. The local evidence reader checked all PDF roadmap histories but still needs the central fixture reader for direct browser imports from the server cases, command specifications and the earlier command inventory history.

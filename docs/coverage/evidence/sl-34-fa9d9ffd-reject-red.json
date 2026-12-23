@@ -1,0 +1,11 @@
+{
+  "id": "SL-34",
+  "kind": "red",
+  "build": "fa9d9ffd5e1f0ed552add2c4e561b87f62e38cb2",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl34-create-red.xml ./packages/checks/src/decks/live-table-creation.test.ts ./packages/checks/src/server/live-table-creation.test.ts",
+  "fixture": "L01 rejects stale, ambiguous, partial or oversized live slide tables before allocating a frame [cap:SL-34]",
+  "expected": "expect(received).toHaveProperty(path, value)\n\nExpected: StringContaining \"revision changed\"\nReceived: \"\"source\" is not known\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected: StringContaining \"revision changed\"\nReceived: \"\"source\" is not known\"",
+  "file": "packages/checks/src/decks/live-table-creation.test.ts",
+  "title": "L01 rejects stale, ambiguous, partial or oversized live slide tables before allocating a frame [cap:SL-34]"
+}

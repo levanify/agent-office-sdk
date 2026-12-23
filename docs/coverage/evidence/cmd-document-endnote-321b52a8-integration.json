@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-ENDNOTE",
+  "build": "321b52a832aab1fdad9380c5f494c8fcb3bfca2a",
+  "kind": "integration",
+  "fixture": "Three Word endnotes across three sections, editor, reader and another organization",
+  "run": "Bun 1.5.0 isolated CMD-DOCUMENT-ENDNOTE ef8ec0c3c018925a",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Insert once, move a section with its note, inspect placement and source references, reject stale or prohibited edits, revise the moved note, delete and undo.",
+  "expected": "42 matched",
+  "actual": "42 matched",
+  "path": "docs/coverage/evidence/cmd-document-endnote-321b52a8-observations.json",
+  "digest": "aa8ed8e9ffc0fb373131d67e90706dda774a85040a399b01e420a9eacdd0efc2"
+}

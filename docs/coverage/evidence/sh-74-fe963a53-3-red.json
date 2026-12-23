@@ -1,0 +1,11 @@
+{
+  "id": "SH-74",
+  "kind": "red",
+  "build": "fe963a539b67f62bb05beb172058b15d3516d0ea",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/native-name-red.xml ./packages/checks/src/engines/native-name-constants.test.ts",
+  "fixture": "packages/checks/src/engines/native-name-constants.test.ts",
+  "expected": "Expected: -0.5",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: -0.5\nReceived: 8.75\n\n      at check (packages/checks/src/engines/native-name-constants.test.ts:173:20)\n      at packages/checks/src/engines/native-name-constants.test.ts:185:5",
+  "file": "packages/checks/src/engines/native-name-constants.test.ts",
+  "title": "F02 reads independent XLS arithmetic, Boolean and mixed-width text name records through edit, undo and modern conversion [cap:SH-74]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "RT-27",
+  "kind": "red",
+  "build": "898003c8b16bf5b0c107a49c9c75d13044c219c7",
+  "run": "Bun 1.5.0 isolated record schedule provider test",
+  "fixture": "packages/checks/src/served/record-schedule.test.ts",
+  "expected": "+ Refused {\n+   \"message\": \"Choose distinct grid columns and freeze only visible columns\",\n+   \"old\": [],\n+   \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"next\": \"1\",\n-   \"objects\": [\n-     {\n-       \"id\": \"r_2\",\n-     },\n-   ],\n-   \"recordSchedule\": {\n-     \"days\": 3,\n-     \"edits\": [\n-       {\n-         \"display\": \"2024-03-09\",\n-         \"edit\": \"setField\",\n-         \"field\": \"f_1\",\n-         \"record\": \"r_2\",\n-       },\n-       {\n-         \"display\": \"2024-03-11\",\n-         \"edit\": \"setField\",\n-         \"field\": \"f_2\",\n-         \"record\": \"r_2\",\n-       },\n-     ],\n-     \"entries\": [\n-       {\n-         \"days\": 2,\n-         \"end\": \"2024-03-01\",\n-         \"id\": \"r_2\",\n-         \"lane\": 0,\n-         \"offset\": 0,\n-         \"start\": \"2024-02-28\",\n-       },\n-     ],\n-     \"lanes\": 2,\n-     \"total\": 3,\n-   },\n+ Refused {\n+   \"message\": \"Choose distinct grid columns and freeze only visible columns\",\n+   \"old\": [],\n+   \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 36\n+ Received  + 5",
+  "file": "packages/checks/src/served/record-schedule.test.ts",
+  "title": "F09 clips calendar spans and computes the local drop date on each side of daylight saving [cap:RT-21] [cap:RT-27]"
+}

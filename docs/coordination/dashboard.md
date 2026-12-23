@@ -73,3 +73,9 @@ Verified through d2b08b73, ready for main integration. Clean platform branch. Al
 Run one focused worker per checkout through the shared local scheduler. It admits a second job only at normal memory pressure and low load. Queue full checks and native Office automation through main. Reap terminated commands, close owned temporary services when unused and preserve shared services.
 
 The GitHub setup session owns its isolated public checkout and CI. No local integration result is a published release.
+
+## Live local catalogue
+
+Run `bun run features` from a clean checkout to generate `.local/factory/features.html`. Open that file locally to filter by product, V1 scope, implementation, category or linked test result. Select a feature to see acceptance, linked requirements and missing evidence. Original IDs and roadmap IDs can describe overlapping behavior. Each ID is counted once within its own inventory. The current V1 scope and its deferred boundary are in [the baseline](../coverage/v1.md).
+
+Tests appear as passed only when the exact clean revision has a matching `bun run ready customers --run --all` receipt. The release decision also requires all applicable evidence. Only enter a version in [the publication record](../coverage/released.json) after its actual release. A GitHub source merge is insufficient.

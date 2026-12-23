@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-SESSION",
+  "kind": "red",
+  "build": "54c1903167a1c822efe8dc71a14a5ff3ce8ae454",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/server/installed-selections.test.ts",
+  "fixture": "Spreadsheet-only service. An editor with a writing credential lists the MCP tools.",
+  "expected": "Expected length: 1",
+  "actual": "AssertionError: expect(received).toHaveLength(expected)\n\nExpected length: 1\nReceived length: 0\n\n      at packages/checks/src/server/installed-selections.test.ts:33:19",
+  "file": "packages/checks/src/server/installed-selections.test.ts",
+  "title": "T16 E01 publishes only installed session controls to spreadsheet agents and HTTP readers [cap:SH-63] [cap:ACTION-SESSION]"
+}

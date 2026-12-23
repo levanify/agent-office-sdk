@@ -58,6 +58,9 @@ jobs:
           packages/checks/src/factory/registered-builders.test.ts
           packages/checks/src/factory/history-proof.test.ts
           packages/checks/src/factory/retained-failures.test.ts
+          packages/checks/src/factory/v1-scope.test.ts
+          packages/checks/src/factory/action-contracts.test.ts
+          packages/checks/src/factory/feature-catalogue.test.ts
           packages/checks/src/factory/native-comparisons.test.ts
           packages/checks/src/factory/measured-results.test.ts
           packages/checks/src/factory/expanded-proof.test.ts

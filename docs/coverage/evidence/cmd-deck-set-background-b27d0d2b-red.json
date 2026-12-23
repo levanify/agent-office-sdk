@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-BACKGROUND",
+  "kind": "red",
+  "build": "b27d0d2beef5da16e6def17bfcfa29397d855efd",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/decks/sl03-red.xml ./packages/checks/src/decks/background-object.test.ts",
+  "fixture": "Inspect the effective background of a slide with its own layout colour and a blank slide inheriting master colour. Follow the first by identity through changes and reordering.",
+  "expected": "Received value: \"invalid\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n",
+  "file": "packages/checks/src/decks/background-object.test.ts",
+  "title": "D03 inspects master, layout and local fills without exposing the source of a picture [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+}

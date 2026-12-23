@@ -1,0 +1,11 @@
+{
+  "id": "SL-60",
+  "kind": "red",
+  "build": "fba4ed210db086b7ba2b51da358698232153a894",
+  "run": "bun run test --workers=1 packages/checks/src/decks/inactive-controls.test.ts",
+  "fixture": "Inactive controls in an opened presentation, on the build before they were reported.",
+  "expected": "-   \"This file contains ActiveX controls. They are preserved and never run\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- [\n-   \"This file contains ActiveX controls. They are preserved and never run\",\n- ]\n+ []\n\n- Expected  - 3\n+ Received  + 1\n\n      at <anonymous> (packages/checks/src/decks/inactive-controls.test.ts:108:62)",
+  "file": "packages/checks/src/decks/inactive-controls.test.ts",
+  "title": "F10 warns once about inert controls independently of macros without exposing labels or stored data [cap:SL-60]"
+}

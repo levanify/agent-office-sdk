@@ -1,0 +1,14 @@
+{
+  "id": "DO-25",
+  "build": "d8f61a563521ba15a98238a178bfb5f42044dd4a",
+  "kind": "integration",
+  "fixture": "A cover page and a two-paragraph annex starting at seven with an interval of two",
+  "run": "Bun 1.5.0 isolated DO-25 24ff182a93b0ced4",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Discover the section rule, number only the annex, retry the command, exclude the second paragraph, reject an invalid interval, undo and refuse unauthorized access.",
+  "expected": "24 matched",
+  "actual": "24 matched",
+  "path": "docs/coverage/evidence/do-25-d8f61a56-observations.json",
+  "digest": "00771916e366fa071acddf19b0b9149b9604d8e78cd7e58618fb7cd6e8009c15"
+}

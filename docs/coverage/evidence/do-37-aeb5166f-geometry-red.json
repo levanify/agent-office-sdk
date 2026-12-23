@@ -1,0 +1,11 @@
+{
+  "id": "DO-37",
+  "kind": "red",
+  "build": "aeb5166f3e5c005250a68632f4e29bb2cebfd039",
+  "run": "Bun 1.5.0 isolated JUnit do37-red",
+  "fixture": "Resized PNG attached inside the second paragraph with a page break before it",
+  "expected": "\"documentPicture\": {",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"documentPicture\": {\n-     \"height\": 60,\n-     \"paragraph\": \"k_00000002\",\n-     \"rotation\": 0,\n-     \"width\": 80,\n-     \"wrap\": \"inline\",\n-   },\n+   \"id\": \"k_00000002/dx00000003\",\n+   \"kind\": \"picture\",\n+   \"place\": \"picture 1\",\n+   \"text\": \"Chart sample\",\n  }\n\n- Expected  - 7\n+ Received  + 4\n\n      at packages/doc/src/layout/picture-wrap.test.ts:60:19",
+  "file": "packages/doc/src/layout/picture-wrap.test.ts",
+  "title": "W01 inspects the paragraph and dimensions of an inline picture after resizing and DOCX reopen [cap:DO-37]"
+}

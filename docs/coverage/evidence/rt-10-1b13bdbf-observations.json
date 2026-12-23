@@ -1,0 +1,1047 @@
+{
+  "id": "RT-10",
+  "kind": "integration",
+  "build": "1b13bdbfabbcdcf85748af335d9dfe8b3fc23e55",
+  "run": "Bun 1.5.0 isolated record-groups 1b13bdbfabbc",
+  "fixture": "Time ledger with regions, nullable flags and durations over several days",
+  "rows": [
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T13 reconciles grouped hours after a duration edit with the installed SDK [cap:RT-10] [cap:RT-33]",
+      "surface": "sdk",
+      "operation": "other tenant",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T13 reconciles grouped hours after a duration edit with the installed SDK [cap:RT-10] [cap:RT-33]",
+      "surface": "sdk",
+      "operation": "other session cursor",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T13 reconciles grouped hours after a duration edit with the installed SDK [cap:RT-10] [cap:RT-33]",
+      "surface": "sdk",
+      "operation": "unit change",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T13 reconciles grouped hours after a duration edit with the installed SDK [cap:RT-10] [cap:RT-33]",
+      "surface": "sdk",
+      "operation": "disjoint members",
+      "expected": [
+        5,
+        5,
+        true
+      ],
+      "actual": [
+        5,
+        5,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T13 reconciles grouped hours after a duration edit with the installed SDK [cap:RT-10] [cap:RT-33]",
+      "surface": "sdk",
+      "operation": "path order",
+      "expected": [
+        [
+          null,
+          "East"
+        ],
+        [
+          null,
+          "East"
+        ],
+        [
+          null,
+          "West"
+        ],
+        [
+          false,
+          "East"
+        ],
+        [
+          true,
+          "West"
+        ]
+      ],
+      "actual": [
+        [
+          null,
+          "East"
+        ],
+        [
+          null,
+          "East"
+        ],
+        [
+          null,
+          "West"
+        ],
+        [
+          false,
+          "East"
+        ],
+        [
+          true,
+          "West"
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T13 reconciles grouped hours after a duration edit with the installed SDK [cap:RT-10] [cap:RT-33]",
+      "surface": "sdk",
+      "operation": "subtotals",
+      "expected": [
+        [
+          180000,
+          93537
+        ],
+        [
+          180000,
+          93537
+        ],
+        [
+          180000,
+          86463
+        ],
+        [
+          3600,
+          3600
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "actual": [
+        [
+          180000,
+          93537
+        ],
+        [
+          180000,
+          93537
+        ],
+        [
+          180000,
+          86463
+        ],
+        [
+          3600,
+          3600
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T13 reconciles grouped hours after a duration edit with the installed SDK [cap:RT-10] [cap:RT-33]",
+      "surface": "sdk",
+      "operation": "root counts",
+      "expected": [
+        3,
+        3,
+        3,
+        1,
+        1
+      ],
+      "actual": [
+        3,
+        3,
+        3,
+        1,
+        1
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T13 reconciles grouped hours after a duration edit with the installed SDK [cap:RT-10] [cap:RT-33]",
+      "surface": "sdk",
+      "operation": "day remainder",
+      "expected": [
+        "2d 02:00:00",
+        "1d 01:58:57"
+      ],
+      "actual": [
+        "2d 02:00:00",
+        "1d 01:58:57"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T13 reconciles grouped hours after a duration edit with the installed SDK [cap:RT-10] [cap:RT-33]",
+      "surface": "sdk",
+      "operation": "filtered total",
+      "expected": [
+        "25:58:57",
+        "25:58:57"
+      ],
+      "actual": [
+        "25:58:57",
+        "25:58:57"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T13 reconciles grouped hours after a duration edit with the installed SDK [cap:RT-10] [cap:RT-33]",
+      "surface": "sdk",
+      "operation": "counts without time",
+      "expected": [
+        {
+          "field": "f_1",
+          "key": "East",
+          "count": 3
+        }
+      ],
+      "actual": [
+        {
+          "field": "f_1",
+          "key": "East",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T13 reconciles grouped hours after a duration edit with the installed SDK [cap:RT-10] [cap:RT-33]",
+      "surface": "sdk",
+      "operation": "unknown dimension",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T13 reconciles grouped hours after a duration edit with the installed SDK [cap:RT-10] [cap:RT-33]",
+      "surface": "sdk",
+      "operation": "duplicate keys",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T13 reconciles grouped hours after a duration edit with the installed SDK [cap:RT-10] [cap:RT-33]",
+      "surface": "sdk",
+      "operation": "hidden dimension",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T13 reconciles grouped hours after a duration edit with the installed SDK [cap:RT-10] [cap:RT-33]",
+      "surface": "sdk",
+      "operation": "wrong measure",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T13 reconciles grouped hours after a duration edit with the installed SDK [cap:RT-10] [cap:RT-33]",
+      "surface": "sdk",
+      "operation": "invalid duration 2:70:00",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T13 reconciles grouped hours after a duration edit with the installed SDK [cap:RT-10] [cap:RT-33]",
+      "surface": "sdk",
+      "operation": "invalid duration -1:00:00",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T13 reconciles grouped hours after a duration edit with the installed SDK [cap:RT-10] [cap:RT-33]",
+      "surface": "sdk",
+      "operation": "invalid duration 9999999999999999:00:00",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T13 reconciles grouped hours after a duration edit with the installed SDK [cap:RT-10] [cap:RT-33]",
+      "surface": "sdk",
+      "operation": "invalid writes unchanged",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T13 reconciles grouped hours after a duration edit with the installed SDK [cap:RT-10] [cap:RT-33]",
+      "surface": "sdk",
+      "operation": "single write",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T13 reconciles grouped hours after a duration edit with the installed SDK [cap:RT-10] [cap:RT-33]",
+      "surface": "sdk",
+      "operation": "stale total",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T13 reconciles grouped hours after a duration edit with the installed SDK [cap:RT-10] [cap:RT-33]",
+      "surface": "sdk",
+      "operation": "updated seconds",
+      "expected": [
+        "187200 s",
+        "100737 s"
+      ],
+      "actual": [
+        "187200 s",
+        "100737 s"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T13 reconciles grouped hours after a duration edit with the installed SDK [cap:RT-10] [cap:RT-33]",
+      "surface": "sdk",
+      "operation": "reopened elapsed",
+      "expected": [
+        187200,
+        100737
+      ],
+      "actual": [
+        187200,
+        100737
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T13 reconciles grouped hours after a duration edit with the installed SDK [cap:RT-10] [cap:RT-33]",
+      "surface": "sdk",
+      "operation": "undo",
+      "expected": [
+        "done",
+        4,
+        180000
+      ],
+      "actual": [
+        "done",
+        4,
+        180000
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "http",
+      "operation": "other tenant",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "http",
+      "operation": "other session cursor",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "http",
+      "operation": "unit change",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "http",
+      "operation": "disjoint members",
+      "expected": [
+        5,
+        5,
+        true
+      ],
+      "actual": [
+        5,
+        5,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "http",
+      "operation": "path order",
+      "expected": [
+        [
+          null,
+          "East"
+        ],
+        [
+          null,
+          "East"
+        ],
+        [
+          null,
+          "West"
+        ],
+        [
+          false,
+          "East"
+        ],
+        [
+          true,
+          "West"
+        ]
+      ],
+      "actual": [
+        [
+          null,
+          "East"
+        ],
+        [
+          null,
+          "East"
+        ],
+        [
+          null,
+          "West"
+        ],
+        [
+          false,
+          "East"
+        ],
+        [
+          true,
+          "West"
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "http",
+      "operation": "subtotals",
+      "expected": [
+        [
+          180000,
+          93537
+        ],
+        [
+          180000,
+          93537
+        ],
+        [
+          180000,
+          86463
+        ],
+        [
+          3600,
+          3600
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "actual": [
+        [
+          180000,
+          93537
+        ],
+        [
+          180000,
+          93537
+        ],
+        [
+          180000,
+          86463
+        ],
+        [
+          3600,
+          3600
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "http",
+      "operation": "root counts",
+      "expected": [
+        3,
+        3,
+        3,
+        1,
+        1
+      ],
+      "actual": [
+        3,
+        3,
+        3,
+        1,
+        1
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "http",
+      "operation": "day remainder",
+      "expected": [
+        "2d 02:00:00",
+        "1d 01:58:57"
+      ],
+      "actual": [
+        "2d 02:00:00",
+        "1d 01:58:57"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "http",
+      "operation": "filtered total",
+      "expected": [
+        "25:58:57",
+        "25:58:57"
+      ],
+      "actual": [
+        "25:58:57",
+        "25:58:57"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "http",
+      "operation": "counts without time",
+      "expected": [
+        {
+          "field": "f_1",
+          "key": "East",
+          "count": 3
+        }
+      ],
+      "actual": [
+        {
+          "field": "f_1",
+          "key": "East",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "http",
+      "operation": "unknown dimension",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "http",
+      "operation": "duplicate keys",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "http",
+      "operation": "hidden dimension",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "http",
+      "operation": "wrong measure",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "http",
+      "operation": "invalid duration 2:70:00",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "http",
+      "operation": "invalid duration -1:00:00",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "http",
+      "operation": "invalid duration 9999999999999999:00:00",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "http",
+      "operation": "invalid writes unchanged",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "http",
+      "operation": "single write",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "http",
+      "operation": "stale total",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "http",
+      "operation": "updated seconds",
+      "expected": [
+        "187200 s",
+        "100737 s"
+      ],
+      "actual": [
+        "187200 s",
+        "100737 s"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "http",
+      "operation": "reopened elapsed",
+      "expected": [
+        187200,
+        100737
+      ],
+      "actual": [
+        187200,
+        100737
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "http",
+      "operation": "undo",
+      "expected": [
+        "done",
+        4,
+        180000
+      ],
+      "actual": [
+        "done",
+        4,
+        180000
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "mcp",
+      "operation": "other tenant",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "mcp",
+      "operation": "other session cursor",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "mcp",
+      "operation": "unit change",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "mcp",
+      "operation": "disjoint members",
+      "expected": [
+        5,
+        5,
+        true
+      ],
+      "actual": [
+        5,
+        5,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "mcp",
+      "operation": "path order",
+      "expected": [
+        [
+          null,
+          "East"
+        ],
+        [
+          null,
+          "East"
+        ],
+        [
+          null,
+          "West"
+        ],
+        [
+          false,
+          "East"
+        ],
+        [
+          true,
+          "West"
+        ]
+      ],
+      "actual": [
+        [
+          null,
+          "East"
+        ],
+        [
+          null,
+          "East"
+        ],
+        [
+          null,
+          "West"
+        ],
+        [
+          false,
+          "East"
+        ],
+        [
+          true,
+          "West"
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "mcp",
+      "operation": "subtotals",
+      "expected": [
+        [
+          180000,
+          93537
+        ],
+        [
+          180000,
+          93537
+        ],
+        [
+          180000,
+          86463
+        ],
+        [
+          3600,
+          3600
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "actual": [
+        [
+          180000,
+          93537
+        ],
+        [
+          180000,
+          93537
+        ],
+        [
+          180000,
+          86463
+        ],
+        [
+          3600,
+          3600
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "mcp",
+      "operation": "root counts",
+      "expected": [
+        3,
+        3,
+        3,
+        1,
+        1
+      ],
+      "actual": [
+        3,
+        3,
+        3,
+        1,
+        1
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "mcp",
+      "operation": "day remainder",
+      "expected": [
+        "2d 02:00:00",
+        "1d 01:58:57"
+      ],
+      "actual": [
+        "2d 02:00:00",
+        "1d 01:58:57"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "mcp",
+      "operation": "filtered total",
+      "expected": [
+        "25:58:57",
+        "25:58:57"
+      ],
+      "actual": [
+        "25:58:57",
+        "25:58:57"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "mcp",
+      "operation": "counts without time",
+      "expected": [
+        {
+          "field": "f_1",
+          "key": "East",
+          "count": 3
+        }
+      ],
+      "actual": [
+        {
+          "field": "f_1",
+          "key": "East",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "mcp",
+      "operation": "unknown dimension",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "mcp",
+      "operation": "duplicate keys",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "mcp",
+      "operation": "hidden dimension",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "mcp",
+      "operation": "wrong measure",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "mcp",
+      "operation": "invalid duration 2:70:00",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "mcp",
+      "operation": "invalid duration -1:00:00",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "mcp",
+      "operation": "invalid duration 9999999999999999:00:00",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "mcp",
+      "operation": "invalid writes unchanged",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "mcp",
+      "operation": "single write",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "mcp",
+      "operation": "stale total",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "mcp",
+      "operation": "updated seconds",
+      "expected": [
+        "187200 s",
+        "100737 s"
+      ],
+      "actual": [
+        "187200 s",
+        "100737 s"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "mcp",
+      "operation": "reopened elapsed",
+      "expected": [
+        187200,
+        100737
+      ],
+      "actual": [
+        187200,
+        100737
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-groups.test.ts",
+      "title": "T16 checks typed group keys and elapsed totals on HTTP and MCP [cap:RT-10] [cap:RT-33]",
+      "surface": "mcp",
+      "operation": "undo",
+      "expected": [
+        "done",
+        4,
+        180000
+      ],
+      "actual": [
+        "done",
+        4,
+        180000
+      ]
+    }
+  ]
+}

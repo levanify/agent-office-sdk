@@ -1,3 +1,12 @@
+import { setDependencies } from './edits/records/set-dependencies.ts'
+import { freezeBaseline } from './edits/records/freeze-baseline.ts'
+import { restorePlan } from './edits/undo/restore-plan.ts'
+export { projectSchedule } from './read/project-schedule.ts'
+export { cardLanes } from './read/kanban.ts'
+export { reportForRows } from './read/record-report.ts'
+import { createTable as createScalarTable, scalarFields } from './edits/scalars/create-table.ts'
+import { createTable as createContactTable, contactFields } from './edits/contacts/create-table.ts'
+import { addRecord as addContactRecord } from './edits/contacts/add-record.ts'
 import { importXlsx } from './file/xlsx.ts'
 export type { WorkbookGrant, ImportPreview } from './file/xlsx.ts'
 export type { ModuleReview, TransformTicket } from './read/transform.ts'
@@ -40,7 +49,15 @@ import { setLinks } from './edits/relations/set-links.ts'
 import { restoreLinks } from './edits/undo/restore-links.ts'
 import { links, related } from './read/related.ts'
 export { contactSchema, type ContactSchema, type ContactValue } from './model/contact.ts'
-import { defineType, isRefusal, LocalSession, refuse, type EditCommand, type Refusal, type SessionHost } from '@office/core'
+import {
+  defineType,
+  isRefusal,
+  LocalSession,
+  refuse,
+  type EditCommand,
+  type Refusal,
+  type SessionHost,
+} from '@office/core'
 import { renameOption } from './edits/records/rename-option.ts'
 import { createTable } from './edits/records/create-table.ts'
 import { addRecord } from './edits/records/add-record.ts'
@@ -53,36 +70,84 @@ import { query, group, type Query, type RecordView } from './read/query.ts'
 export type { Query, Predicate, RecordView, Group } from './read/query.ts'
 import { ordered, tableId, Base, type BaseReader, type TableReader } from './model/records.ts'
 
-const edits = Object.freeze([addComment, replyToComment, editComment, resolveComment, deleteComment, createTable, moveRecord, collapseRecord, renameOption, syncRecord, createForm, reviseForm, submitForm, createRelation, setLinks, setCalculations, addRecord, deleteRecord, setField])
-export type TableEdit = EditCommand<typeof edits[number]>
+const edits = Object.freeze([
+  addComment,
+  replyToComment,
+  editComment,
+  resolveComment,
+  deleteComment,
+  createTable,
+  setDependencies,
+  freezeBaseline,
+  moveRecord,
+  collapseRecord,
+  renameOption,
+  syncRecord,
+  createForm,
+  reviseForm,
+  submitForm,
+  createRelation,
+  setLinks,
+  setCalculations,
+  addRecord,
+  deleteRecord,
+  setField,
+])
+export type TableEdit = EditCommand<(typeof edits)[number]>
 export const records = defineType<BaseReader, Base>()({
-  name: 'records', edits, inverses: [putMarginBack, restoreRecord, restoreLinks, restoreCalculations, restoreSync, restoreOutline],
-  empty: title => saveBase(new Base(title)),
-  open: bytes => {
+  name: 'records',
+  edits,
+  inverses: [putMarginBack, restoreRecord, restoreLinks, restoreCalculations, restoreSync, restoreOutline, restorePlan],
+  empty: (title) => saveBase(new Base(title)),
+  open: (bytes) => {
     const parsed = readBase(bytes)
     if (isRefusal(parsed)) throw new Error(parsed.message)
     return parsed
   },
   save: saveBase,
   overlaps: (_state, a, b) => typeof a === 'string' && (a === b || a.startsWith(b + '/') || b.startsWith(a + '/')),
-  settle: () => undefined, putResults: () => undefined,
+  settle: () => undefined,
+  putResults: () => undefined,
 })
 
-export interface RecordCursor { readonly offset: number; readonly revision: number; readonly table: string }
-export interface RecordPage { readonly rows: readonly RecordView[]; readonly next?: RecordCursor }
+export interface RecordCursor {
+  readonly offset: number
+  readonly revision: number
+  readonly table: string
+}
+export interface RecordPage {
+  readonly rows: readonly RecordView[]
+  readonly next?: RecordCursor
+}
 class TableSession {
   readonly #session: LocalSession<BaseReader, Base, TableEdit>
   constructor(bytes: Uint8Array, host: SessionHost) {
     this.#session = new LocalSession(records, bytes, host)
   }
-  get revision() { return this.#session.revision }
-  get reader() { return this.#session.reader }
-  get edit() { return this.#session.edit }
-  get editAt() { return this.#session.editAt }
-  undo() { return this.#session.undo() }
-  redo() { return this.#session.redo() }
-  save() { return this.#session.save() }
-  dispose() { this.#session.dispose() }
+  get revision() {
+    return this.#session.revision
+  }
+  get reader() {
+    return this.#session.reader
+  }
+  get edit() {
+    return this.#session.edit
+  }
+  get editAt() {
+    return this.#session.editAt
+  }
+  undo() {
+    return this.#session.undo()
+  }
+  redo() {
+    return this.#session.redo()
+  }
+  save() {
+    return this.#session.save()
+  }
+  dispose() {
+    this.#session.dispose()
+  }
   readonly publish = publications(this)
   readonly #cursors = new WeakSet<RecordCursor>()
   #table(id: string): TableReader | Refusal {
@@ -92,7 +157,10 @@ class TableSession {
   }
   page(id: string, limit = 500, cursor?: RecordCursor): RecordPage | Refusal {
     if (!Number.isInteger(limit) || limit < 1 || limit > 500) return refuse('invalid', 'Choose between 1 and 500 rows')
-    if (cursor !== undefined && (!this.#cursors.has(cursor) || cursor.revision !== this.revision || cursor.table !== id)) {
+    if (
+      cursor !== undefined &&
+      (!this.#cursors.has(cursor) || cursor.revision !== this.revision || cursor.table !== id)
+    ) {
       return refuse('changed_since', 'Start this query at the current revision')
     }
     const table = this.#table(id)
@@ -113,11 +181,21 @@ class TableSession {
     const table = this.#table(id)
     return isRefusal(table) ? table : outline(table)
   }
-  outgoing(table: string, source: string, key: string) { return outgoing(this.reader, table, source, key) }
-  preview(id: string, answers: Parameters<typeof preview>[2]) { return preview(this.reader, id, answers) }
-  links(relation: string, id: string, direction: 'forward' | 'reverse') { return links(this.reader, relation, id, direction) }
-  calculated(table: string, row: string) { return calculated(this.reader, table, row) }
-  related(relation: string, id: string, field: string) { return related(this.reader, relation, id, field) }
+  outgoing(table: string, source: string, key: string) {
+    return outgoing(this.reader, table, source, key)
+  }
+  preview(id: string, answers: Parameters<typeof preview>[2]) {
+    return preview(this.reader, id, answers)
+  }
+  links(relation: string, id: string, direction: 'forward' | 'reverse') {
+    return links(this.reader, relation, id, direction)
+  }
+  calculated(table: string, row: string) {
+    return calculated(this.reader, table, row)
+  }
+  related(relation: string, id: string, field: string) {
+    return related(this.reader, relation, id, field)
+  }
   query(id: string, input: Query) {
     const table = this.#table(id)
     return isRefusal(table) ? table : query(table, input)
@@ -133,9 +211,13 @@ class TableSession {
 }
 
 export const tables = Object.freeze({
-  workflow, openWorkflow, recurrence, openRecurrence,
+  workflow,
+  openWorkflow,
+  recurrence,
+  openRecurrence,
   auditFields: (input: Sequence, source: () => AuditHistory | undefined) => auditFields(records, input, source),
-  importXlsx, history,
+  importXlsx,
+  history,
   authorize,
   publish: (session: TableSession, ...input: Parameters<TableSession['publish']>) => session.publish(...input),
   create: (title: string, host: SessionHost) => new TableSession(records.empty(title), host),
@@ -144,3 +226,59 @@ export const tables = Object.freeze({
     return isRefusal(parsed) ? parsed : new TableSession(bytes, host)
   },
 })
+
+export type { BaseReader, TableReader, Row } from './model/records.ts'
+export { tableId, recordId, ordered } from './model/records.ts'
+export { outline }
+function providerBase(bytes: Uint8Array, accepts: typeof contactFields, nested = false) {
+  const base = records.open(bytes)
+  if (
+    base.margin.comments.length > 0 ||
+    base.forms.size > 0 ||
+    base.mappings.size > 0 ||
+    base.calculations.size > 0 ||
+    base.relations.size > 0
+  )
+    throw new Error('Expected an ordinary contact base')
+  for (const table of base.tables.values()) {
+    if (!accepts(table.definition)) throw new Error('Unsupported flat table field')
+    if (!nested)
+      for (const row of table.rows.values())
+        if (row.placement !== undefined) throw new Error('Expected flat contact records')
+  }
+  return base
+}
+export const contactEngine = defineType<BaseReader, Base>()({
+  ...records,
+  edits: [createContactTable, addContactRecord, setField, deleteRecord],
+  inverses: [restoreRecord],
+  open: (bytes) => providerBase(bytes, contactFields),
+})
+export const scalarEngine = defineType<BaseReader, Base>()({
+  ...records,
+  edits: [createScalarTable, addContactRecord, setField, deleteRecord, renameOption, setDependencies, freezeBaseline],
+  inverses: [restoreRecord, restorePlan],
+  open: (bytes) => providerBase(bytes, scalarFields),
+})
+export const outlineEngine = defineType<BaseReader, Base>()({
+  ...records,
+  edits: [...scalarEngine.edits, moveRecord, collapseRecord],
+  inverses: [restoreRecord, restorePlan, restoreOutline],
+  open: (bytes) => providerBase(bytes, scalarFields, true),
+})
+export { query }
+export { privateRows, type ProjectedRow } from './read/private-rows.ts'
+export function contactSnapshot(base: BaseReader, title = base.title) {
+  return saveBase({
+    title,
+    margin: base.margin,
+    forms: base.forms,
+    mappings: base.mappings,
+    calculations: base.calculations,
+    relations: base.relations,
+    tables: base.tables,
+    bound: base.bound,
+    anchorFor: base.anchorFor,
+    addressOf: base.addressOf,
+  })
+}

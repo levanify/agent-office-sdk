@@ -1,0 +1,11 @@
+{
+  "id": "PD-05",
+  "kind": "red",
+  "build": "572902e9fe709e1c3060bf48357eb8dbd1ce7544",
+  "run": "Bun 1.5.0 isolated JUnit PDF section promotion",
+  "fixture": "L09 promotes a middle PDF bookmark with its children without adopting siblings and removes the old section [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]",
+  "expected": "Expected: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false\n",
+  "file": "packages/checks/src/beside-chat/pdf-promote.test.ts",
+  "title": "L09 promotes a middle PDF bookmark with its children without adopting siblings and removes the old section [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+}

@@ -17,7 +17,10 @@ it('V01 ships the private Compose worker and its dependencies without exposing t
     for (const name of ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc', 'react', 'server']) {
       const dir = join(folder, 'packages', name)
       await mkdir(join(dir, 'src'), { recursive: true })
-      await writeFile(join(dir, 'src/public.ts'), 'export const value=1')
+      await writeFile(
+        join(dir, 'src/public.ts'),
+        name === 'core' ? 'export const isPreview=()=>false' : 'export const value=1',
+      )
       await writeFile(join(dir, 'README.md'), name)
       const manifest = z
         .looseObject({ name: z.string() })

@@ -1,0 +1,14 @@
+{
+  "id": "DO-28-EXT",
+  "kind": "integration",
+  "build": "70f3b4cd1ad8dfd3f95e7572b44d377fa19b28c7",
+  "run": "Bun 1.5.0 section clients single worker",
+  "fixture": "Cover and annex in separate sections with a right gutter and bottom rule",
+  "scope": "Discover stroke, page selection and ordering. Place triple borders behind text on later pages. Check section isolation, conflict, undo, redo, retry and access.",
+  "client": "Installed offline SDK, HTTP and MCP",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "45 matched",
+  "actual": "45 matched",
+  "path": "docs/coverage/evidence/do-28-ext-70f3b4cd-observations.json",
+  "digest": "1c1accae84125e9f57bdd9d4bb8132e0e9fc99e4f9287fa8d9aa3357c710866c"
+}

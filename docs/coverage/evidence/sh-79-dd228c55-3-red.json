@@ -1,0 +1,11 @@
+{
+  "id": "SH-79",
+  "kind": "red",
+  "build": "dd228c55f215c53e62961fe0e79ceebb0c180c86",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/ods-red.xml ./packages/checks/src/engines/ods-exchange.test.ts",
+  "fixture": "packages/checks/src/engines/ods-exchange.test.ts",
+  "expected": "Expected: StringMatching /ODS/",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected: StringMatching /ODS/\nReceived: \"This is not an Office file\"\n\n      at packages/checks/src/engines/ods-exchange.test.ts:152:20",
+  "file": "packages/checks/src/engines/ods-exchange.test.ts",
+  "title": "F03 rejects bad ODS dimensions, excessive repeated payloads, duplicate names and encryption [cap:SH-79]"
+}

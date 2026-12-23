@@ -1,0 +1,14 @@
+{
+  "id": "RT-41",
+  "kind": "integration",
+  "build": "7119188b6b767903709f3169ffabb293774a1b90",
+  "run": "Bun 1.5.0 isolated record-coedit 7119188b6b76",
+  "fixture": "Two editors, a viewer and an unrelated organization working with a synthetic directory",
+  "path": "docs/coverage/evidence/rt-41-7119188b-observations.json",
+  "digest": "286d171378eb38a83e99edb9758eddb5e821df60f0a032d98dcccdcefcc2bcfc",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in records provider",
+  "scope": "Compare record collaboration in a shared file with validation, retries, undo, redo and independent reopen.",
+  "expected": "102 matched",
+  "actual": "102 matched"
+}

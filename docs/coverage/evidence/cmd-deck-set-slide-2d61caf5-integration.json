@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-SET-SLIDE",
+  "kind": "integration",
+  "build": "2d61caf513ad25cb267db482f979dbacccda8c92",
+  "run": "Bun 1.5.0 isolated skip comparison 8a98270d3262975a",
+  "fixture": "Two slides with one title, two editors, authorized readers and an outsider.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Inspect a hidden slide by stable identity after restart, reorder, retry and restore it, retain independent work, deny outsiders and edits with insufficient permission, and surface conflicts.",
+  "expected": "66 matched",
+  "actual": "66 matched",
+  "path": "docs/coverage/evidence/cmd-deck-set-slide-2d61caf5-observations.json",
+  "digest": "3dd5432f835113483a89e97647968f04c9034a14e560c57b50c71f4e80be6ace"
+}

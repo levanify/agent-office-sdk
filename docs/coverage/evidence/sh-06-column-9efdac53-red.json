@@ -1,0 +1,11 @@
+{
+  "id": "SH-06",
+  "kind": "red",
+  "build": "9efdac53ccca971d67f50fc57a43632bc3de9ef8",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Reopen columns B to G while B remains manually hidden and D to E belong to a separate closed child group.",
+  "expected": "-   2,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- [\n-   2,\n-   4,\n-   5,\n- ]\n+ []\n\n- Expected  - 5\n+ Received  + 1\n",
+  "file": "packages/checks/src/engines/worksheet-outlines.test.ts",
+  "title": "S08 opens an outer column group without exposing its nested or independently hidden columns [cap:SH-06]"
+}

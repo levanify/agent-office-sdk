@@ -1,0 +1,1095 @@
+{
+  "id": "SL-05",
+  "kind": "integration",
+  "build": "8a3823aad0409410b3bf869d8e3675a48d116dbd",
+  "run": "Bun 1.5.0 isolated theme comparison 683fa9f8a3fd66ac",
+  "fixture": "Two slides sharing a design with a title layout and a blank layout.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover setTheme",
+      "expected": [
+        "deck.setTheme",
+        "editor",
+        "allowed",
+        [
+          "colors",
+          "fonts",
+          "scope"
+        ]
+      ],
+      "actual": [
+        "deck.setTheme",
+        "editor",
+        "allowed",
+        [
+          "colors",
+          "fonts",
+          "scope"
+        ]
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 inspects and edits shared colors and fonts using the installed client [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "preview affected slides before editing",
+      "expected": [
+        "#1F4E79",
+        "Arial",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#1F4E79",
+        "Arial",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 inspects and edits shared colors and fonts using the installed client [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "theme once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 inspects and edits shared colors and fonts using the installed client [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "shared palette and title font after change",
+      "expected": [
+        "#135724",
+        "Georgia",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#135724",
+        "Georgia",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 inspects and edits shared colors and fonts using the installed client [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "restart by identity",
+      "expected": [
+        "#135724",
+        "Georgia",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#135724",
+        "Georgia",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 inspects and edits shared colors and fonts using the installed client [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "another organization cannot inspect",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 inspects and edits shared colors and fonts using the installed client [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "missing slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 inspects and edits shared colors and fonts using the installed client [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "empty maps",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 inspects and edits shared colors and fonts using the installed client [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "invalid color",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 inspects and edits shared colors and fonts using the installed client [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "missing Latin name",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 inspects and edits shared colors and fonts using the installed client [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "batch rollback",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 inspects and edits shared colors and fonts using the installed client [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "invalid edits leave theme untouched",
+      "expected": [
+        "#135724",
+        "Georgia",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#135724",
+        "Georgia",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 inspects and edits shared colors and fonts using the installed client [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale write",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 inspects and edits shared colors and fonts using the installed client [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo only the design",
+      "expected": [
+        "#1F4E79",
+        "Arial",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#1F4E79",
+        "Arial",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 inspects and edits shared colors and fonts using the installed client [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo both tokens",
+      "expected": [
+        "#135724",
+        "Georgia",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#135724",
+        "Georgia",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 inspects and edits shared colors and fonts using the installed client [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "peer note remains",
+      "expected": "Keep",
+      "actual": "Keep",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 inspects and edits shared colors and fonts using the installed client [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer sees only palette and affected slides",
+      "expected": [
+        "#135724",
+        null,
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#135724",
+        null,
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 inspects and edits shared colors and fonts using the installed client [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer discovery setTheme",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 inspects and edits shared colors and fonts using the installed client [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer refusal setTheme",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 inspects and edits shared colors and fonts using the installed client [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter sees only palette and affected slides",
+      "expected": [
+        "#135724",
+        null,
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#135724",
+        null,
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 inspects and edits shared colors and fonts using the installed client [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter discovery setTheme",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 inspects and edits shared colors and fonts using the installed client [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter refusal setTheme",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 inspects and edits shared colors and fonts using the installed client [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "concurrent theme replacement needs review",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 inspects and edits shared colors and fonts using the installed client [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retain newer design on main",
+      "expected": [
+        "#987654",
+        "Arial",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#987654",
+        "Arial",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 inspects and edits shared colors and fonts using the installed client [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover setTheme",
+      "expected": [
+        "deck.setTheme",
+        "editor",
+        "allowed",
+        [
+          "colors",
+          "fonts",
+          "scope"
+        ]
+      ],
+      "actual": [
+        "deck.setTheme",
+        "editor",
+        "allowed",
+        [
+          "colors",
+          "fonts",
+          "scope"
+        ]
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "http",
+      "operation": "preview affected slides before editing",
+      "expected": [
+        "#1F4E79",
+        "Arial",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#1F4E79",
+        "Arial",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "http",
+      "operation": "theme once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "http",
+      "operation": "shared palette and title font after change",
+      "expected": [
+        "#135724",
+        "Georgia",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#135724",
+        "Georgia",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "http",
+      "operation": "restart by identity",
+      "expected": [
+        "#135724",
+        "Georgia",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#135724",
+        "Georgia",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "http",
+      "operation": "another organization cannot inspect",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "http",
+      "operation": "missing slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "http",
+      "operation": "empty maps",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "http",
+      "operation": "invalid color",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "http",
+      "operation": "missing Latin name",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "http",
+      "operation": "batch rollback",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "http",
+      "operation": "invalid edits leave theme untouched",
+      "expected": [
+        "#135724",
+        "Georgia",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#135724",
+        "Georgia",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale write",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo only the design",
+      "expected": [
+        "#1F4E79",
+        "Arial",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#1F4E79",
+        "Arial",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo both tokens",
+      "expected": [
+        "#135724",
+        "Georgia",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#135724",
+        "Georgia",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "http",
+      "operation": "peer note remains",
+      "expected": "Keep",
+      "actual": "Keep",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer sees only palette and affected slides",
+      "expected": [
+        "#135724",
+        null,
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#135724",
+        null,
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer discovery setTheme",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer refusal setTheme",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter sees only palette and affected slides",
+      "expected": [
+        "#135724",
+        null,
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#135724",
+        null,
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter discovery setTheme",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter refusal setTheme",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "http",
+      "operation": "concurrent theme replacement needs review",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "http",
+      "operation": "retain newer design on main",
+      "expected": [
+        "#987654",
+        "Arial",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#987654",
+        "Arial",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover setTheme",
+      "expected": [
+        "deck.setTheme",
+        "editor",
+        "allowed",
+        [
+          "colors",
+          "fonts",
+          "scope"
+        ]
+      ],
+      "actual": [
+        "deck.setTheme",
+        "editor",
+        "allowed",
+        [
+          "colors",
+          "fonts",
+          "scope"
+        ]
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "preview affected slides before editing",
+      "expected": [
+        "#1F4E79",
+        "Arial",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#1F4E79",
+        "Arial",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "theme once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "shared palette and title font after change",
+      "expected": [
+        "#135724",
+        "Georgia",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#135724",
+        "Georgia",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "restart by identity",
+      "expected": [
+        "#135724",
+        "Georgia",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#135724",
+        "Georgia",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "another organization cannot inspect",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "missing slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "empty maps",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "invalid color",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "missing Latin name",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "batch rollback",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "invalid edits leave theme untouched",
+      "expected": [
+        "#135724",
+        "Georgia",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#135724",
+        "Georgia",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale write",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo only the design",
+      "expected": [
+        "#1F4E79",
+        "Arial",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#1F4E79",
+        "Arial",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo both tokens",
+      "expected": [
+        "#135724",
+        "Georgia",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#135724",
+        "Georgia",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "peer note remains",
+      "expected": "Keep",
+      "actual": "Keep",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer sees only palette and affected slides",
+      "expected": [
+        "#135724",
+        null,
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#135724",
+        null,
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer discovery setTheme",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer refusal setTheme",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter sees only palette and affected slides",
+      "expected": [
+        "#135724",
+        null,
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#135724",
+        null,
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter discovery setTheme",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter refusal setTheme",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "concurrent theme replacement needs review",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retain newer design on main",
+      "expected": [
+        "#987654",
+        "Arial",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "actual": [
+        "#987654",
+        "Arial",
+        [
+          "Slide 1",
+          "Slide 2"
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/theme-clients.test.ts",
+      "title": "D03 compares theme scope, privacy, retry and undo over HTTP and MCP [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+    }
+  ]
+}

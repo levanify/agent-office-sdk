@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-MOVE-BLOCKS",
+  "kind": "red",
+  "build": "83421cb15f3dc12763bafd639ba8a63060a6a775",
+  "run": "Bun 1.5.0 isolated JUnit do33-move-red",
+  "fixture": "A two-level table subtree moved beneath 31 existing tables",
+  "expected": "Expected value: \"invalid\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"invalid\"\n\nUnable to find property\n\n      at packages/doc/src/read/nested-move.test.ts:19:33",
+  "file": "packages/doc/src/read/nested-move.test.ts",
+  "title": "W03 refuses a moved subtree crossing the nesting limit and preserves its children at the boundary [cap:CMD-DOCUMENT-MOVE-BLOCKS] [cap:DO-33]"
+}

@@ -1,0 +1,879 @@
+{
+  "id": "PD-03",
+  "kind": "integration",
+  "build": "f8c4d7831a717a8ea9b86e3a381669a4a833c120",
+  "run": "Bun 1.5.0 isolated PDF comparisons 88befe44a435399e",
+  "fixture": "Two-page PDF with a rotated crop, a blue vector rectangle and an embedded RGB scan",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "session discovery",
+      "expected": {
+        "action": "pdf.navigate",
+        "step": "start",
+        "revision": 0,
+        "view": {
+          "page": 1,
+          "zoom": 1
+        }
+      },
+      "actual": {
+        "action": "pdf.navigate",
+        "step": "start",
+        "revision": 0,
+        "view": {
+          "page": 1,
+          "zoom": 1
+        }
+      },
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 navigates a private PDF session using the installed action client [cap:PD-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "rotated anchor",
+      "expected": {
+        "page": 1,
+        "zoom": 2,
+        "canBack": true,
+        "canForward": false,
+        "frame": {
+          "x": 24,
+          "y": 51,
+          "width": 140,
+          "height": 360
+        },
+        "matrix": [
+          0,
+          2,
+          2,
+          0,
+          -16,
+          31
+        ],
+        "inverse": [
+          0,
+          0.5,
+          0.5,
+          0,
+          -15.5,
+          8
+        ]
+      },
+      "actual": {
+        "page": 1,
+        "zoom": 2,
+        "canBack": true,
+        "canForward": false,
+        "frame": {
+          "x": 24,
+          "y": 51,
+          "width": 140,
+          "height": 360
+        },
+        "matrix": [
+          0,
+          2,
+          2,
+          0,
+          -16,
+          31
+        ],
+        "inverse": [
+          0,
+          0.5,
+          0.5,
+          0,
+          -15.5,
+          8
+        ]
+      },
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 navigates a private PDF session using the installed action client [cap:PD-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "same change twice",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 navigates a private PDF session using the installed action client [cap:PD-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale sequence",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 navigates a private PDF session using the installed action client [cap:PD-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "invalid page",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 navigates a private PDF session using the installed action client [cap:PD-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "point outside crop",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 navigates a private PDF session using the installed action client [cap:PD-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale revision",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 navigates a private PDF session using the installed action client [cap:PD-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "another editor",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 navigates a private PDF session using the installed action client [cap:PD-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "same user other token",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 navigates a private PDF session using the installed action client [cap:PD-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer control",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 navigates a private PDF session using the installed action client [cap:PD-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "other organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 navigates a private PDF session using the installed action client [cap:PD-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "concurrent motion",
+      "expected": [
+        "3",
+        "changed_since"
+      ],
+      "actual": [
+        "3",
+        "changed_since"
+      ],
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 navigates a private PDF session using the installed action client [cap:PD-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "poll current page",
+      "expected": [
+        3,
+        2,
+        1,
+        true,
+        false
+      ],
+      "actual": [
+        3,
+        2,
+        1,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 navigates a private PDF session using the installed action client [cap:PD-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "restore zoom",
+      "expected": [
+        4,
+        1,
+        2,
+        true,
+        true
+      ],
+      "actual": [
+        4,
+        1,
+        2,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 navigates a private PDF session using the installed action client [cap:PD-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "resume session",
+      "expected": [
+        4,
+        1,
+        2,
+        true,
+        true
+      ],
+      "actual": [
+        4,
+        1,
+        2,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 navigates a private PDF session using the installed action client [cap:PD-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "forward page",
+      "expected": [
+        5,
+        2,
+        1,
+        true,
+        false
+      ],
+      "actual": [
+        5,
+        2,
+        1,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 navigates a private PDF session using the installed action client [cap:PD-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "close session",
+      "expected": "closed",
+      "actual": "closed",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 navigates a private PDF session using the installed action client [cap:PD-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "cannot reopen closed session",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 navigates a private PDF session using the installed action client [cap:PD-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "restart ends session",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 navigates a private PDF session using the installed action client [cap:PD-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no file edits",
+      "expected": 0,
+      "actual": 0,
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 navigates a private PDF session using the installed action client [cap:PD-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "session discovery",
+      "expected": {
+        "action": "pdf.navigate",
+        "step": "start",
+        "revision": 0,
+        "view": {
+          "page": 1,
+          "zoom": 1
+        }
+      },
+      "actual": {
+        "action": "pdf.navigate",
+        "step": "start",
+        "revision": 0,
+        "view": {
+          "page": 1,
+          "zoom": 1
+        }
+      },
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "rotated anchor",
+      "expected": {
+        "page": 1,
+        "zoom": 2,
+        "canBack": true,
+        "canForward": false,
+        "frame": {
+          "x": 24,
+          "y": 51,
+          "width": 140,
+          "height": 360
+        },
+        "matrix": [
+          0,
+          2,
+          2,
+          0,
+          -16,
+          31
+        ],
+        "inverse": [
+          0,
+          0.5,
+          0.5,
+          0,
+          -15.5,
+          8
+        ]
+      },
+      "actual": {
+        "page": 1,
+        "zoom": 2,
+        "canBack": true,
+        "canForward": false,
+        "frame": {
+          "x": 24,
+          "y": 51,
+          "width": 140,
+          "height": 360
+        },
+        "matrix": [
+          0,
+          2,
+          2,
+          0,
+          -16,
+          31
+        ],
+        "inverse": [
+          0,
+          0.5,
+          0.5,
+          0,
+          -15.5,
+          8
+        ]
+      },
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "same change twice",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale sequence",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "invalid page",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "point outside crop",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale revision",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "another editor",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "same user other token",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer control",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "other organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "concurrent motion",
+      "expected": [
+        "3",
+        "changed_since"
+      ],
+      "actual": [
+        "3",
+        "changed_since"
+      ],
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "poll current page",
+      "expected": [
+        3,
+        2,
+        1,
+        true,
+        false
+      ],
+      "actual": [
+        3,
+        2,
+        1,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "restore zoom",
+      "expected": [
+        4,
+        1,
+        2,
+        true,
+        true
+      ],
+      "actual": [
+        4,
+        1,
+        2,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "resume session",
+      "expected": [
+        4,
+        1,
+        2,
+        true,
+        true
+      ],
+      "actual": [
+        4,
+        1,
+        2,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "forward page",
+      "expected": [
+        5,
+        2,
+        1,
+        true,
+        false
+      ],
+      "actual": [
+        5,
+        2,
+        1,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "close session",
+      "expected": "closed",
+      "actual": "closed",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "cannot reopen closed session",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "restart ends session",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "no file edits",
+      "expected": 0,
+      "actual": 0,
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "session discovery",
+      "expected": {
+        "action": "pdf.navigate",
+        "step": "start",
+        "revision": 0,
+        "view": {
+          "page": 1,
+          "zoom": 1
+        }
+      },
+      "actual": {
+        "action": "pdf.navigate",
+        "step": "start",
+        "revision": 0,
+        "view": {
+          "page": 1,
+          "zoom": 1
+        }
+      },
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "rotated anchor",
+      "expected": {
+        "page": 1,
+        "zoom": 2,
+        "canBack": true,
+        "canForward": false,
+        "frame": {
+          "x": 24,
+          "y": 51,
+          "width": 140,
+          "height": 360
+        },
+        "matrix": [
+          0,
+          2,
+          2,
+          0,
+          -16,
+          31
+        ],
+        "inverse": [
+          0,
+          0.5,
+          0.5,
+          0,
+          -15.5,
+          8
+        ]
+      },
+      "actual": {
+        "page": 1,
+        "zoom": 2,
+        "canBack": true,
+        "canForward": false,
+        "frame": {
+          "x": 24,
+          "y": 51,
+          "width": 140,
+          "height": 360
+        },
+        "matrix": [
+          0,
+          2,
+          2,
+          0,
+          -16,
+          31
+        ],
+        "inverse": [
+          0,
+          0.5,
+          0.5,
+          0,
+          -15.5,
+          8
+        ]
+      },
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "same change twice",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale sequence",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "invalid page",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "point outside crop",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale revision",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "another editor",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "same user other token",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer control",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "other organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "concurrent motion",
+      "expected": [
+        "3",
+        "changed_since"
+      ],
+      "actual": [
+        "3",
+        "changed_since"
+      ],
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "poll current page",
+      "expected": [
+        3,
+        2,
+        1,
+        true,
+        false
+      ],
+      "actual": [
+        3,
+        2,
+        1,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "restore zoom",
+      "expected": [
+        4,
+        1,
+        2,
+        true,
+        true
+      ],
+      "actual": [
+        4,
+        1,
+        2,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "resume session",
+      "expected": [
+        4,
+        1,
+        2,
+        true,
+        true
+      ],
+      "actual": [
+        4,
+        1,
+        2,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "forward page",
+      "expected": [
+        5,
+        2,
+        1,
+        true,
+        false
+      ],
+      "actual": [
+        5,
+        2,
+        1,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "close session",
+      "expected": "closed",
+      "actual": "closed",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "cannot reopen closed session",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "restart ends session",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no file edits",
+      "expected": 0,
+      "actual": 0,
+      "file": "packages/checks/src/server/pdf-navigation.test.ts",
+      "title": "L09 compares anchored PDF navigation, expiry and isolated histories over HTTP and MCP [cap:PD-03]"
+    }
+  ]
+}

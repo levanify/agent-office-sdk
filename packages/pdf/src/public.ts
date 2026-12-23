@@ -1,88 +1,76 @@
-import { isRefusal, type Context, type Role, type Refusal } from '@office/core'
-import { introduction, setBookmarks } from './edits/outline/set-bookmarks.ts'
-import { firstPage, setLinkTarget } from './edits/links/set-link-target.ts'
-import type { FontFace } from '@office/draw'
-import { visibleImages, type InsertImage, type SetImageBounds, type PlacedImage } from './model/placed-image.ts'
-import { readPictures } from './file/placed-images.ts'
-import type { HistoryStep, PdfHistory, PdfChange } from './model/history.ts'
-import type { ReplacePlan, ReplaceQuery } from './model/replacement.ts'
-import type { EditText, ImportedRun } from './model/imported-run.ts'
-import type { SetTextStyle } from './model/text-style.ts'
-import { textBoxes, type TextBox, type SetTextBounds, type SetTextBox } from './model/text-box.ts'
-import { readTextPages } from './file/text-boxes.ts'
-import { SetLinkTarget, type PageLink } from './model/links.ts'
-import type { Layer, SetLayer } from './model/layers.ts'
-import { readGroups } from './file/optional-content.ts'
-import { pageLinks, visibleLinks } from './file/page-links.ts'
-import { draft, type PdfDraft } from './file/draft.ts'
-import { readOutline } from './file/outlines.ts'
-import { SetBookmarks, type Bookmark } from './model/outline.ts'
-import { openObjects } from './file/objects.ts'
-import { pageTree } from './file/page-tree.ts'
-import { navigate, type Navigation, type Viewport } from './layout/navigation.ts'
-import { renderPage, type PageRequest, type Rendition } from './layout/render-page.ts'
-import { previews, type Thumbnail } from './layout/thumbnails.ts'
-import { search, type Match, type Search } from './read/search.ts'
-
-export type { InsertImage, SetImageBounds, PlacedImage, HistoryStep, PdfHistory, PdfChange, ReplacePlan, ReplaceQuery, EditText, ImportedRun, SetTextBounds, SetTextStyle, TextBox, SetTextBox, Layer, SetLayer, PageLink, SetLinkTarget, Bookmark, SetBookmarks, PdfDraft, Match, Search, Navigation, PageRequest, Rendition, Thumbnail, Viewport }
-
+import { openPdf } from './read/open-pdf.ts'
+export { openPdf, openPdfSource, type PdfSource } from './read/open-pdf.ts'
+export type { IndexedPdfReader, PdfReader } from './read/pdf-reader.ts'
+import { combine, split, type FileInput } from './file/page-files.ts'
+export type { PageBoxes, RotatePages, MovePages, DeletePages, PageEntry } from './model/page-arrangement.ts'
+export { pdfReplace, replacementAt } from './model/replacement.ts'
+export type { PdfLink, SetPdfLink } from './model/link-regions.ts'
+export { pdfSearch, searchAt, type SearchRequest } from './model/search-request.ts'
+export type { InsertPage, PageState } from './model/page-insertion.ts'
+export type { PdfEdit } from './file/navigation-batch.ts'
+export type { ImageCrop, ImageOrder, InsertImage, SetImageBounds, PlacedImage } from './model/placed-image.ts'
+export type { HistoryStep, PdfHistory, PdfChange } from './model/history.ts'
+export type { ReplacePlan, ReplaceQuery } from './model/replacement.ts'
+export type { EditText, ImportedRun } from './model/imported-run.ts'
+export type { SetTextStyle } from './model/text-style.ts'
+export type { TextBox, SetTextBounds, SetTextBox } from './model/text-box.ts'
+export type { SetLinkTarget, PageLink } from './model/links.ts'
+export type { Layer, SetLayer } from './model/layers.ts'
+export type { Bates } from './model/bates.ts'
+export type { Watermark } from './model/watermark.ts'
+export type { PdfReview, ReplyAnnotation, ReviewAnnotation } from './model/annotation-review.ts'
+export type { PdfDraft, PdfCommentDraft } from './file/pdf-draft.ts'
+export type { ImageRotation, RotationState } from './model/image-turn.ts'
+export type { SetBookmarks, Bookmark } from './model/outline.ts'
+export type { PageFurniture } from './model/page-furniture.ts'
+export type { Navigation, Viewport } from './layout/navigation.ts'
+export { pdfRender, pdfPageAt, pdfThumbnail, type PageRequest, type Thumbnail } from './model/page-request.ts'
+import { pdfOperations } from './file/operations.ts'
 export const pdf = Object.freeze({
-  name: 'pdf',
-  edits: Object.freeze([
-    Object.freeze({
-      name: setBookmarks.name, role: setBookmarks.role, version: setBookmarks.version,
-      says: setBookmarks.says, refuses: setBookmarks.refuses, input: SetBookmarks,
-      example: Object.freeze({ revision: 0, entries: introduction }),
-    }),
-    Object.freeze({
-      name: setLinkTarget.name, role: setLinkTarget.role, version: setLinkTarget.version,
-      says: setLinkTarget.says, refuses: setLinkTarget.refuses, input: SetLinkTarget,
-      example: Object.freeze({ revision: 0, ...firstPage }),
-    }),
-  ]),
+  ...pdfOperations,
+  combine: (files: readonly FileInput[]) => combine(openPdf, files),
+  split: (bytes: Uint8Array, partitions: readonly (readonly string[])[]) => split(openPdf, bytes, partitions),
 })
+export {
+  pdfEngine,
+  replyAnnotation,
+  reviewAnnotation,
+  ink,
+  stamp,
+  highlight,
+  strike,
+  underline,
+  pdfCommands,
+  setTextBox,
+  setTextStyle,
+  setTextBounds,
+  editText,
+  replaceText,
+  pageBoxes,
+  pageFurniture,
+  watermark,
+  formField,
+  fill,
+  bates,
+  rotatePages,
+  deletePages,
+  movePages,
+  restorePages,
+  setPdfLink,
+  insertPage,
+  setBookmarks,
+  setLinkTarget,
+  setLayer,
+  imageCrop,
+  imageOrder,
+  imageRotation,
+  insertImage,
+  setImageBounds,
+} from './file/operations.ts'
+export { pageManifest, type PdfDocument } from './model/pdf-document.ts'
+export type { Rendition } from './layout/render-page.ts'
+export type { Match, Search } from './read/search.ts'
 
-export interface PdfReader {
-  readonly images: () => readonly PlacedImage[]
-  readonly textBoxes: () => readonly TextBox[]
-  readonly layers: () => readonly Layer[]
-  readonly links: () => readonly PageLink[]
-  readonly bookmarks: () => readonly Bookmark[] | Refusal
-  readonly edit: (role: Role, context: Context) => PdfDraft | Refusal
-  readonly search: (request: Search) => readonly Match[] | Refusal
-  readonly count: number
-  readonly render: (request: PageRequest) => Rendition | Refusal
-  readonly thumbnail: (request: Thumbnail) => Rendition | Refusal
-  readonly navigate: (request: Navigation) => Viewport | Refusal
-}
-
-export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): PdfReader | Refusal {
-  const file = openObjects(bytes)
-  if (isRefusal(file)) return file
-  const groups = readGroups(file)
-  if (isRefusal(groups)) return groups
-  const pages = pageTree(file.root, file.resolve, groups)
-  if (isRefusal(pages)) return pages
-  const text = readTextPages(file, pages)
-  if (isRefusal(text)) return text
-  const source = readPictures(file, pages, text)
-  if (isRefusal(source)) return source
-  const links = pageLinks(pages, file.resolve)
-  if (isRefusal(links)) return links
-  return {
-    images: () => visibleImages(source),
-    textBoxes: () => textBoxes(text),
-    layers: () => Array.from(groups.values(), (layer) => ({ ...layer })),
-    links: () => visibleLinks(links),
-    count: pages.length,
-    bookmarks: () => {
-      const data = readOutline(file, pages)
-      return isRefusal(data) ? data : data.entries
-    },
-    edit: (role, context) => draft(file, pages, links, groups, source, role, context),
-    navigate: (request) => navigate(pages, request),
-    thumbnail: previews(pages, file.resolve, text.stories, face, bold),
-    render: (request) => renderPage(pages, file.resolve, request, text.stories, face, bold),
-    search: (request) => search(pages, file.resolve, request, text.stories),
-  }
-}
+export type { Highlight, LineMark, PdfMarkup } from './model/markup.ts'
+export type { Ink, Stamp } from './model/page-drawing.ts'
+export type { PdfAnnotation } from './model/drawing-geometry.ts'

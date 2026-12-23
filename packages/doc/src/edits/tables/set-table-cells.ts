@@ -7,23 +7,72 @@ import type { Doc, DocReader } from '../../model/doc.ts'
 import { Making } from '../../model/making.ts'
 import { areaNamed, tableAt } from '../../model/table-changes.ts'
 import { allSeats } from '../../model/table-grid.ts'
+import { tableField } from '../../model/table-values.ts'
 import { At, insteadOf } from '../../model/targets.ts'
 import { asSteps } from '../undo/put-back.ts'
 
 export const setTableCells = defineEdit<DocReader, Doc>()({
-  ...asSteps, name: 'setTableCells',
+  ...asSteps,
+  name: 'setTableCells',
   says: 'Writes into cells of a table, or changes how they look: text, fill, borders and alignment',
-  input: z.strictObject({ table: At, cells: z.string().min(1).max(50).describe('B2, A1:C3 or all'), content: z.array(z.array(CellInput).max(63)).min(1).max(5_000).optional(), style: CellLook.optional(), linksMayGo: z.boolean().optional() }),
+  input: z.strictObject({
+    expression: z
+      .string()
+      .min(2)
+      .max(256)
+      .nullable()
+      .optional()
+      .describe(
+        'For one cell use =SUM(ABOVE), =AVERAGE(B2:B4), =B2-C2 or arithmetic with COUNT, MIN, MAX and PRODUCT. Directions ABOVE, BELOW, LEFT and RIGHT use the same table. Send null to keep only the result. Send separately from content and style.',
+      ),
+    table: At,
+    cells: z.string().min(1).max(50).describe('B2, A1:C3 or all'),
+    content: z.array(z.array(CellInput).max(63)).min(1).max(5_000).optional(),
+    style: CellLook.optional(),
+    linksMayGo: z.boolean().optional(),
+  }),
   resolve: (doc, input, context) => {
     const at = tableAt(doc, input.table)
     if (isRefusal(at)) return at
-    const area = areaNamed(at.element, input.cells), making = new Making(doc, context, doc.storyOf(at.id)?.path)
+    const area = areaNamed(at.element, input.cells),
+      making = new Making(doc, context, doc.storyOf(at.id)?.path)
     if (isRefusal(area)) return area
-    if (input.content === undefined && input.style === undefined) return refuse('invalid', 'Say what should change: content or style')
+    if (input.expression !== undefined) {
+      if (input.content !== undefined || input.style !== undefined || input.linksMayGo !== undefined)
+        return refuse('invalid', 'Set the formula separately from content or style')
+      const next = tableField(doc, at.element, area, input.expression)
+      return isRefusal(next) ? next : making.steps(insteadOf(doc, [next]))
+    }
+    if (input.content === undefined && input.style === undefined)
+      return refuse('invalid', 'Say what should change: content or style')
     const next = writtenInto(making, at.element, area, input.content, input.style)
     if (isRefusal(next)) return next
-    const before = allSeats(at.element).flat().map((s) => s.cell), after = allSeats(next).flat().map((s) => s.cell), lost = linksReplaced(doc, { before: [at.element], after: [next], linksMayGo: input.linksMayGo, later: context.later })
-    return isRefusal(lost) ? lost : making.steps([...insteadOf(doc, after.filter((cell, i) => cell !== before[i])), ...lost])
+    const before = allSeats(at.element)
+        .flat()
+        .map((s) => s.cell),
+      after = allSeats(next)
+        .flat()
+        .map((s) => s.cell),
+      lost = linksReplaced(doc, {
+        before: [at.element],
+        after: [next],
+        linksMayGo: input.linksMayGo,
+        later: context.later,
+      })
+    return isRefusal(lost)
+      ? lost
+      : making.steps([
+          ...insteadOf(
+            doc,
+            after.filter((cell, i) => cell !== before[i]),
+          ),
+          ...lost,
+        ])
   },
-  example: { table: 'table 1', cells: 'A1:B1', content: [['Year', 'EBITDA']], style: { style: { bold: true }, fill: { theme: 'light2' } } },
+  example: {
+    table: 'table 1',
+    cells: 'A1:B1',
+    content: [['Year', 'EBITDA']],
+    style: { style: { bold: true }, fill: { theme: 'light2' } },
+  },
 })

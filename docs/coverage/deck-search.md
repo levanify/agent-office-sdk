@@ -1,0 +1,11 @@
+# SL-14 · Scoped find and replace
+
+D07 and CMD-DECK-REPLACE-TEXT must find the same eligible occurrences in the editor and the command. Search each text-bearing shape, including group members, and each uncovered table cell independently. Count non-overlapping matches using the shared whole-word and Unicode rules. Never join neighbouring cells into an editable phrase. Keep the current default of excluding speaker notes. An editor may opt in with `includeNotes` in the existing command and in the Find panel. Keep notes out of viewer and commenter results.
+
+The existing `in` field scopes the change to named slides or stable slide IDs. Support the active slide, a multi-slide selection or the whole deck in the panel. Keep unaffected text, run styling, links, notes paragraphs and other slides intact. Refuse repeated slide identities, missing targets, a no-match operation and failed batches without partial edits. Demonstrate fresh read, replay, undo, redo, restart, retry and competing authors through the installed SDK, HTTP and MCP. Verify the reopened PowerPoint package after replacement and after undo.
+
+## Focused verification
+
+`5be81f23` reproduced missing note inclusion and an accepted replacement across a whole slide when a shape was passed as scope. The editor and command now share one traversal and the Unicode matcher. Slide address validation, optional `includeNotes`, the editor switch and selected-slide control landed at `0b42cde7`. A separate failure at `78f8b19c` reproduced undo drift on imported speaker notes. The restored PowerPoint bytes matched but the saved snapshot retained an edited XML tree. Both reading and comparison now apply the same paragraph identity normalization in `481e7b19`.
+
+Bun 1.5.0 on `42f726fcff774f1399680bf0ba4bf3bc91506c42` passed 250 tests in 23 files with 2,677 assertions. Engine, browser and server types, lint and format passed. The editor checked whole words, three slides and two selected targets, opt-in speaker notes, undo, redo and reload. The installed SDK, HTTP and MCP matched 93 new observations, including a notes-only query, restricted visibility, conflicts and restart. Paragraph and format transfer reruns matched another 192 observations. Both isolated database checks cleaned up. Native PowerPoint, combined checks and release performance remain outstanding.

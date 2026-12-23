@@ -1,0 +1,11 @@
+{
+  "id": "SL-39",
+  "kind": "red",
+  "build": "e39616c72f512b2903fe11dc1b8a1ef999c6d3e3",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl39-red.xml ./packages/checks/src/decks/slide-builds.test.ts",
+  "fixture": "D11 P08 prefers literal shape names over seek syntax and restricts hidden motion targets for viewers [cap:SL-39]",
+  "expected": "expect(received).toBe(expected)\n\nExpected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true",
+  "file": "packages/checks/src/decks/slide-builds.test.ts",
+  "title": "D11 P08 prefers literal shape names over seek syntax and restricts hidden motion targets for viewers [cap:SL-39]"
+}

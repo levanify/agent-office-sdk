@@ -1,0 +1,14 @@
+{
+  "id": "RT-33",
+  "kind": "integration",
+  "build": "68e24a8e84f1f2ccccee1a35a21841ed036df925",
+  "run": "Bun 1.5.0 isolated clients 68e24a8e84f1",
+  "fixture": "Time ledger with regions, nullable flags and durations over several days",
+  "path": "docs/coverage/evidence/rt-33-68e24a8e-observations.json",
+  "digest": "1ad6fa71bc494bd3dc4e2ae33b192ced44454fa76da8979745c3fbec13b06543",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in records provider",
+  "scope": "Compare nullable groups, totals, unit changes, private sorted pages, invalid measures, export, update, retry and undo.",
+  "expected": "69 matched",
+  "actual": "69 matched"
+}

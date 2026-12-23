@@ -1,0 +1,1770 @@
+{
+  "id": "N05",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "commonly used functions with whole results: SUM(H1:H6)",
+      "expected": 108,
+      "actual": 108
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "commonly used functions with whole results: SUM(H1:H6)",
+      "expected": 108,
+      "actual": 108
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "commonly used functions with whole results: AVERAGE(H1:H6)",
+      "expected": 18,
+      "actual": 18
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "commonly used functions with whole results: AVERAGE(H1:H6)",
+      "expected": 18,
+      "actual": 18
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A5 value · saved by Office",
+      "operation": "commonly used functions with whole results: MEDIAN(H1:H6)",
+      "expected": 15.5,
+      "actual": 15.5
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A5 value · reopened by us",
+      "operation": "commonly used functions with whole results: MEDIAN(H1:H6)",
+      "expected": 15.5,
+      "actual": 15.5
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A7 value · saved by Office",
+      "operation": "commonly used functions with whole results: MAX(H1:H6)",
+      "expected": 42,
+      "actual": 42
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A7 value · reopened by us",
+      "operation": "commonly used functions with whole results: MAX(H1:H6)",
+      "expected": 42,
+      "actual": 42
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A9 value · saved by Office",
+      "operation": "commonly used functions with whole results: MIN(H1:H6)",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A9 value · reopened by us",
+      "operation": "commonly used functions with whole results: MIN(H1:H6)",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A11 value · saved by Office",
+      "operation": "commonly used functions with whole results: LARGE(H1:H6,2)",
+      "expected": 23,
+      "actual": 23
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A11 value · reopened by us",
+      "operation": "commonly used functions with whole results: LARGE(H1:H6,2)",
+      "expected": 23,
+      "actual": 23
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A13 value · saved by Office",
+      "operation": "commonly used functions with whole results: RANK(16,H1:H6)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A13 value · reopened by us",
+      "operation": "commonly used functions with whole results: RANK(16,H1:H6)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A15 value · saved by Office",
+      "operation": "commonly used functions with whole results: SUBTOTAL(9,H1:H6)",
+      "expected": 108,
+      "actual": 108
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A15 value · reopened by us",
+      "operation": "commonly used functions with whole results: SUBTOTAL(9,H1:H6)",
+      "expected": 108,
+      "actual": 108
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A17 value · saved by Office",
+      "operation": "commonly used functions with whole results: PRODUCT(H1:H2)",
+      "expected": 32,
+      "actual": 32
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A17 value · reopened by us",
+      "operation": "commonly used functions with whole results: PRODUCT(H1:H2)",
+      "expected": 32,
+      "actual": 32
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A19 value · saved by Office",
+      "operation": "commonly used functions with whole results: ABS(-3)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A19 value · reopened by us",
+      "operation": "commonly used functions with whole results: ABS(-3)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A21 value · saved by Office",
+      "operation": "commonly used functions with whole results: POWER(2,10)",
+      "expected": 1024,
+      "actual": 1024
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A21 value · reopened by us",
+      "operation": "commonly used functions with whole results: POWER(2,10)",
+      "expected": 1024,
+      "actual": 1024
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A23 value · saved by Office",
+      "operation": "commonly used functions with whole results: SIGN(-2)",
+      "expected": -1,
+      "actual": -1
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A23 value · reopened by us",
+      "operation": "commonly used functions with whole results: SIGN(-2)",
+      "expected": -1,
+      "actual": -1
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A25 value · saved by Office",
+      "operation": "commonly used functions with whole results: FACT(5)",
+      "expected": 120,
+      "actual": 120
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A25 value · reopened by us",
+      "operation": "commonly used functions with whole results: FACT(5)",
+      "expected": 120,
+      "actual": 120
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A27 value · saved by Office",
+      "operation": "commonly used functions with whole results: COMBIN(5,2)",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A27 value · reopened by us",
+      "operation": "commonly used functions with whole results: COMBIN(5,2)",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A29 value · saved by Office",
+      "operation": "commonly used functions with whole results: GCD(12,18)",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A29 value · reopened by us",
+      "operation": "commonly used functions with whole results: GCD(12,18)",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A31 value · saved by Office",
+      "operation": "commonly used functions with whole results: LCM(4,6)",
+      "expected": 12,
+      "actual": 12
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A31 value · reopened by us",
+      "operation": "commonly used functions with whole results: LCM(4,6)",
+      "expected": 12,
+      "actual": 12
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A33 value · saved by Office",
+      "operation": "commonly used functions with whole results: LEN(\"harbour\")",
+      "expected": 7,
+      "actual": 7
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A33 value · reopened by us",
+      "operation": "commonly used functions with whole results: LEN(\"harbour\")",
+      "expected": 7,
+      "actual": 7
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A35 value · saved by Office",
+      "operation": "commonly used functions with whole results: LEFT(\"harbour\",3)",
+      "expected": "har",
+      "actual": "har"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A35 value · reopened by us",
+      "operation": "commonly used functions with whole results: LEFT(\"harbour\",3)",
+      "expected": "har",
+      "actual": "har"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A37 value · saved by Office",
+      "operation": "commonly used functions with whole results: RIGHT(\"harbour\",2)",
+      "expected": "ur",
+      "actual": "ur"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A37 value · reopened by us",
+      "operation": "commonly used functions with whole results: RIGHT(\"harbour\",2)",
+      "expected": "ur",
+      "actual": "ur"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A39 value · saved by Office",
+      "operation": "commonly used functions with whole results: MID(\"harbour\",2,3)",
+      "expected": "arb",
+      "actual": "arb"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A39 value · reopened by us",
+      "operation": "commonly used functions with whole results: MID(\"harbour\",2,3)",
+      "expected": "arb",
+      "actual": "arb"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A41 value · saved by Office",
+      "operation": "commonly used functions with whole results: UPPER(\"ab\")",
+      "expected": "AB",
+      "actual": "AB"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A41 value · reopened by us",
+      "operation": "commonly used functions with whole results: UPPER(\"ab\")",
+      "expected": "AB",
+      "actual": "AB"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A43 value · saved by Office",
+      "operation": "commonly used functions with whole results: PROPER(\"north berth\")",
+      "expected": "North Berth",
+      "actual": "North Berth"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A43 value · reopened by us",
+      "operation": "commonly used functions with whole results: PROPER(\"north berth\")",
+      "expected": "North Berth",
+      "actual": "North Berth"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A45 value · saved by Office",
+      "operation": "commonly used functions with whole results: TRIM(\"  a   b \")",
+      "expected": "a b",
+      "actual": "a b"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A45 value · reopened by us",
+      "operation": "commonly used functions with whole results: TRIM(\"  a   b \")",
+      "expected": "a b",
+      "actual": "a b"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A47 value · saved by Office",
+      "operation": "commonly used functions with whole results: SUBSTITUTE(\"a-b-a\",\"a\",\"x\",2)",
+      "expected": "a-b-x",
+      "actual": "a-b-x"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A47 value · reopened by us",
+      "operation": "commonly used functions with whole results: SUBSTITUTE(\"a-b-a\",\"a\",\"x\",2)",
+      "expected": "a-b-x",
+      "actual": "a-b-x"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A49 value · saved by Office",
+      "operation": "commonly used functions with whole results: REPLACE(\"harbour\",1,3,\"P\")",
+      "expected": "Pbour",
+      "actual": "Pbour"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A49 value · reopened by us",
+      "operation": "commonly used functions with whole results: REPLACE(\"harbour\",1,3,\"P\")",
+      "expected": "Pbour",
+      "actual": "Pbour"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A51 value · saved by Office",
+      "operation": "commonly used functions with whole results: FIND(\"b\",\"harbour\")",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A51 value · reopened by us",
+      "operation": "commonly used functions with whole results: FIND(\"b\",\"harbour\")",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A53 value · saved by Office",
+      "operation": "commonly used functions with whole results: SEARCH(\"B\",\"harbour\")",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A53 value · reopened by us",
+      "operation": "commonly used functions with whole results: SEARCH(\"B\",\"harbour\")",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A55 value · saved by Office",
+      "operation": "commonly used functions with whole results: TEXTJOIN(\",\",TRUE,\"a\",\"\",\"b\")",
+      "expected": "a,b",
+      "actual": "a,b"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A55 value · reopened by us",
+      "operation": "commonly used functions with whole results: TEXTJOIN(\",\",TRUE,\"a\",\"\",\"b\")",
+      "expected": "a,b",
+      "actual": "a,b"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A57 value · saved by Office",
+      "operation": "commonly used functions with whole results: CONCAT(\"a\",1)",
+      "expected": "a1",
+      "actual": "a1"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A57 value · reopened by us",
+      "operation": "commonly used functions with whole results: CONCAT(\"a\",1)",
+      "expected": "a1",
+      "actual": "a1"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A59 value · saved by Office",
+      "operation": "commonly used functions with whole results: TEXT(1234.5,\"#,##0.00\")",
+      "expected": "1,234.50",
+      "actual": "1,234.50"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A59 value · reopened by us",
+      "operation": "commonly used functions with whole results: TEXT(1234.5,\"#,##0.00\")",
+      "expected": "1,234.50",
+      "actual": "1,234.50"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A61 value · saved by Office",
+      "operation": "commonly used functions with whole results: TEXT(46387,\"yyyy-mm-dd\")",
+      "expected": "2026-12-31",
+      "actual": "2026-12-31"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A61 value · reopened by us",
+      "operation": "commonly used functions with whole results: TEXT(46387,\"yyyy-mm-dd\")",
+      "expected": "2026-12-31",
+      "actual": "2026-12-31"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A63 value · saved by Office",
+      "operation": "commonly used functions with whole results: EXACT(\"a\",\"A\")",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A63 value · reopened by us",
+      "operation": "commonly used functions with whole results: EXACT(\"a\",\"A\")",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A65 value · saved by Office",
+      "operation": "commonly used functions with whole results: DATE(2024,2,30)",
+      "expected": 45352,
+      "actual": 45352
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A65 value · reopened by us",
+      "operation": "commonly used functions with whole results: DATE(2024,2,30)",
+      "expected": 45352,
+      "actual": 45352
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A67 value · saved by Office",
+      "operation": "commonly used functions with whole results: YEAR(46387)",
+      "expected": 2026,
+      "actual": 2026
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A67 value · reopened by us",
+      "operation": "commonly used functions with whole results: YEAR(46387)",
+      "expected": 2026,
+      "actual": 2026
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A69 value · saved by Office",
+      "operation": "commonly used functions with whole results: MONTH(46387)",
+      "expected": 12,
+      "actual": 12
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A69 value · reopened by us",
+      "operation": "commonly used functions with whole results: MONTH(46387)",
+      "expected": 12,
+      "actual": 12
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A71 value · saved by Office",
+      "operation": "commonly used functions with whole results: DAY(46387)",
+      "expected": 31,
+      "actual": 31
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A71 value · reopened by us",
+      "operation": "commonly used functions with whole results: DAY(46387)",
+      "expected": 31,
+      "actual": 31
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A73 value · saved by Office",
+      "operation": "commonly used functions with whole results: WEEKDAY(46387)",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A73 value · reopened by us",
+      "operation": "commonly used functions with whole results: WEEKDAY(46387)",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A75 value · saved by Office",
+      "operation": "commonly used functions with whole results: EDATE(DATE(2024,1,31),1)",
+      "expected": 45351,
+      "actual": 45351
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A75 value · reopened by us",
+      "operation": "commonly used functions with whole results: EDATE(DATE(2024,1,31),1)",
+      "expected": 45351,
+      "actual": 45351
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A77 value · saved by Office",
+      "operation": "commonly used functions with whole results: EOMONTH(DATE(2024,1,15),1)",
+      "expected": 45351,
+      "actual": 45351
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A77 value · reopened by us",
+      "operation": "commonly used functions with whole results: EOMONTH(DATE(2024,1,15),1)",
+      "expected": 45351,
+      "actual": 45351
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A79 value · saved by Office",
+      "operation": "commonly used functions with whole results: NETWORKDAYS(DATE(2024,1,1),DATE(2024,1,31))",
+      "expected": 23,
+      "actual": 23
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A79 value · reopened by us",
+      "operation": "commonly used functions with whole results: NETWORKDAYS(DATE(2024,1,1),DATE(2024,1,31))",
+      "expected": 23,
+      "actual": 23
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A81 value · saved by Office",
+      "operation": "commonly used functions with whole results: WORKDAY(DATE(2024,1,1),5)",
+      "expected": 45299,
+      "actual": 45299
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A81 value · reopened by us",
+      "operation": "commonly used functions with whole results: WORKDAY(DATE(2024,1,1),5)",
+      "expected": 45299,
+      "actual": 45299
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A83 value · saved by Office",
+      "operation": "commonly used functions with whole results: DATEDIF(DATE(2020,1,15),DATE(2024,3,10),\"y\")",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A83 value · reopened by us",
+      "operation": "commonly used functions with whole results: DATEDIF(DATE(2020,1,15),DATE(2024,3,10),\"y\")",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A85 value · saved by Office",
+      "operation": "commonly used functions with whole results: DAYS360(DATE(2024,1,1),DATE(2024,12,31))",
+      "expected": 360,
+      "actual": 360
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A85 value · reopened by us",
+      "operation": "commonly used functions with whole results: DAYS360(DATE(2024,1,1),DATE(2024,12,31))",
+      "expected": 360,
+      "actual": 360
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A87 value · saved by Office",
+      "operation": "commonly used functions with whole results: YEARFRAC(DATE(2024,1,1),DATE(2024,7,1))",
+      "expected": 0.5,
+      "actual": 0.5
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A87 value · reopened by us",
+      "operation": "commonly used functions with whole results: YEARFRAC(DATE(2024,1,1),DATE(2024,7,1))",
+      "expected": 0.5,
+      "actual": 0.5
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A89 value · saved by Office",
+      "operation": "commonly used functions with whole results: WEEKNUM(DATE(2024,1,8))",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A89 value · reopened by us",
+      "operation": "commonly used functions with whole results: WEEKNUM(DATE(2024,1,8))",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A91 value · saved by Office",
+      "operation": "commonly used functions with whole results: ISOWEEKNUM(DATE(2024,1,1))",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A91 value · reopened by us",
+      "operation": "commonly used functions with whole results: ISOWEEKNUM(DATE(2024,1,1))",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A93 value · saved by Office",
+      "operation": "commonly used functions with whole results: IF(1>2,\"a\",\"b\")",
+      "expected": "b",
+      "actual": "b"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A93 value · reopened by us",
+      "operation": "commonly used functions with whole results: IF(1>2,\"a\",\"b\")",
+      "expected": "b",
+      "actual": "b"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A95 value · saved by Office",
+      "operation": "commonly used functions with whole results: IFS(FALSE,1,TRUE,2)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A95 value · reopened by us",
+      "operation": "commonly used functions with whole results: IFS(FALSE,1,TRUE,2)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A97 value · saved by Office",
+      "operation": "commonly used functions with whole results: SWITCH(3,1,\"a\",3,\"c\",\"z\")",
+      "expected": "c",
+      "actual": "c"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A97 value · reopened by us",
+      "operation": "commonly used functions with whole results: SWITCH(3,1,\"a\",3,\"c\",\"z\")",
+      "expected": "c",
+      "actual": "c"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A99 value · saved by Office",
+      "operation": "commonly used functions with whole results: XOR(TRUE,TRUE)",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A99 value · reopened by us",
+      "operation": "commonly used functions with whole results: XOR(TRUE,TRUE)",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A101 value · saved by Office",
+      "operation": "commonly used functions with whole results: NPV(0,1,2,3)",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A101 value · reopened by us",
+      "operation": "commonly used functions with whole results: NPV(0,1,2,3)",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A103 value · saved by Office",
+      "operation": "commonly used functions with whole results: SLN(1000,100,9)",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A103 value · reopened by us",
+      "operation": "commonly used functions with whole results: SLN(1000,100,9)",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A105 value · saved by Office",
+      "operation": "commonly used functions with whole results: ROMAN(14)",
+      "expected": "XIV",
+      "actual": "XIV"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A105 value · reopened by us",
+      "operation": "commonly used functions with whole results: ROMAN(14)",
+      "expected": "XIV",
+      "actual": "XIV"
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A107 value · saved by Office",
+      "operation": "commonly used functions with whole results: BIN2DEC(\"1010\")",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A107 value · reopened by us",
+      "operation": "commonly used functions with whole results: BIN2DEC(\"1010\")",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A109 value · saved by Office",
+      "operation": "commonly used functions with whole results: HEX2DEC(\"FF\")",
+      "expected": 255,
+      "actual": 255
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A109 value · reopened by us",
+      "operation": "commonly used functions with whole results: HEX2DEC(\"FF\")",
+      "expected": 255,
+      "actual": 255
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A111 value · saved by Office",
+      "operation": "commonly used functions with whole results: VAR.P({2,4,4,4,5,5,7,9})",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A111 value · reopened by us",
+      "operation": "commonly used functions with whole results: VAR.P({2,4,4,4,5,5,7,9})",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A113 value · saved by Office",
+      "operation": "commonly used functions with whole results: STDEV.P({2,4,4,4,5,5,7,9})",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "common-functions",
+      "input": "a5562b177914ac0c0a7f840938b9d0980634f6e6e042ece93af04d1a09031be9",
+      "saved": "6a37851ae42a99f42718cc149fbaedb0f6b1db086637c764a15f7231ceb24132",
+      "at": "Sheet1!A113 value · reopened by us",
+      "operation": "commonly used functions with whole results: STDEV.P({2,4,4,4,5,5,7,9})",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: SUBTOTAL(9,H1:H4)",
+      "expected": 30,
+      "actual": 30
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: SUBTOTAL(9,H1:H4)",
+      "expected": 30,
+      "actual": 30
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: SUBTOTAL(109,H1:H4)",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: SUBTOTAL(109,H1:H4)",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A5 value · saved by Office",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: SUBTOTAL(101,H1:H4)",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A5 value · reopened by us",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: SUBTOTAL(101,H1:H4)",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A7 value · saved by Office",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: SUBTOTAL(102,H1:H4)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A7 value · reopened by us",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: SUBTOTAL(102,H1:H4)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A9 value · saved by Office",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: AGGREGATE(9,5,H1:H4)",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A9 value · reopened by us",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: AGGREGATE(9,5,H1:H4)",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A11 value · saved by Office",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: IF(DATE(2024,2,29)<DATE(2024,3,1),TEXT(1234.5,\"#,##0.00\"),\"late\")",
+      "expected": "1,234.50",
+      "actual": "1,234.50"
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A11 value · reopened by us",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: IF(DATE(2024,2,29)<DATE(2024,3,1),TEXT(1234.5,\"#,##0.00\"),\"late\")",
+      "expected": "1,234.50",
+      "actual": "1,234.50"
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A13 value · saved by Office",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: IF(DATE(2024,3,1)<DATE(2024,3,1),TEXT(1234.5,\"#,##0.00\"),\"late\")",
+      "expected": "late",
+      "actual": "late"
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A13 value · reopened by us",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: IF(DATE(2024,3,1)<DATE(2024,3,1),TEXT(1234.5,\"#,##0.00\"),\"late\")",
+      "expected": "late",
+      "actual": "late"
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A15 value · saved by Office",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: XLOOKUP(\"b\",J1:J3,K1:K3)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A15 value · reopened by us",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: XLOOKUP(\"b\",J1:J3,K1:K3)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A17 value · saved by Office",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: XLOOKUP(\"b\",J1:J3,K1:K3,0,0,-1)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A17 value · reopened by us",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: XLOOKUP(\"b\",J1:J3,K1:K3,0,0,-1)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A19 value · saved by Office",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: MATCH(\"z\",J1:J3,0)",
+      "expected": "#N/A",
+      "actual": "#N/A"
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A19 value · reopened by us",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: MATCH(\"z\",J1:J3,0)",
+      "expected": "#N/A",
+      "actual": "#N/A"
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: TEXTJOIN(\",\",TRUE,UNIQUE(SORT(FILTER(H1:H6,H1:H6>1))))",
+      "expected": "2,3,5",
+      "actual": "2,3,5"
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: TEXTJOIN(\",\",TRUE,UNIQUE(SORT(FILTER(H1:H6,H1:H6>1))))",
+      "expected": "2,3,5",
+      "actual": "2,3,5"
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: ROWS(UNIQUE(SORT(FILTER(H1:H6,H1:H6>1))))",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: ROWS(UNIQUE(SORT(FILTER(H1:H6,H1:H6>1))))",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A5 value · saved by Office",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: COLUMNS(UNIQUE(SORT(FILTER(H1:H6,H1:H6>1))))",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A5 value · reopened by us",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: COLUMNS(UNIQUE(SORT(FILTER(H1:H6,H1:H6>1))))",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A7 value · saved by Office",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: LET(k,3,k*4+1)",
+      "expected": 13,
+      "actual": 13
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A7 value · reopened by us",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: LET(k,3,k*4+1)",
+      "expected": 13,
+      "actual": 13
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A9 value · saved by Office",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: SUM(MAP({1,2,3},LAMBDA(x,x*x)))",
+      "expected": 14,
+      "actual": 14
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A9 value · reopened by us",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: SUM(MAP({1,2,3},LAMBDA(x,x*x)))",
+      "expected": 14,
+      "actual": 14
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A11 value · saved by Office",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: REDUCE(0,{1,2,3},LAMBDA(t,x,t+x))",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A11 value · reopened by us",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: REDUCE(0,{1,2,3},LAMBDA(t,x,t+x))",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A13 value · saved by Office",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: TEXTJOIN(\",\",TRUE,SCAN(0,{1,2,3},LAMBDA(t,x,t+x)))",
+      "expected": "1,3,6",
+      "actual": "1,3,6"
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A13 value · reopened by us",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: TEXTJOIN(\",\",TRUE,SCAN(0,{1,2,3},LAMBDA(t,x,t+x)))",
+      "expected": "1,3,6",
+      "actual": "1,3,6"
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A15 value · saved by Office",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: SUM(MAKEARRAY(2,3,LAMBDA(r,c,r*c)))",
+      "expected": 18,
+      "actual": 18
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A15 value · reopened by us",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: SUM(MAKEARRAY(2,3,LAMBDA(r,c,r*c)))",
+      "expected": 18,
+      "actual": 18
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A17 value · saved by Office",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: TEXTJOIN(\",\",TRUE,SEQUENCE(2,3,10,5))",
+      "expected": "10,15,20,25,30,35",
+      "actual": "10,15,20,25,30,35"
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A17 value · reopened by us",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: TEXTJOIN(\",\",TRUE,SEQUENCE(2,3,10,5))",
+      "expected": "10,15,20,25,30,35",
+      "actual": "10,15,20,25,30,35"
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A19 value · saved by Office",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: TEXTJOIN(\",\",TRUE,SEQUENCE(3,1,1,2))",
+      "expected": "1,3,5",
+      "actual": "1,3,5"
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A19 value · reopened by us",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: TEXTJOIN(\",\",TRUE,SEQUENCE(3,1,1,2))",
+      "expected": "1,3,5",
+      "actual": "1,3,5"
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A21 value · saved by Office",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: ROWS(RANDARRAY(2,3))&\"x\"&COLUMNS(RANDARRAY(2,3))",
+      "expected": "2x3",
+      "actual": "2x3"
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A21 value · reopened by us",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: ROWS(RANDARRAY(2,3))&\"x\"&COLUMNS(RANDARRAY(2,3))",
+      "expected": "2x3",
+      "actual": "2x3"
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A23 value · saved by Office",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: RANDARRAY(1,1,5,5,TRUE)",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "arrays-made-and-folded",
+      "input": "0be74afcc9ff2ab52c27d04f1035e3872f225beb5c8aee075f52ac94cffbed49",
+      "saved": "10824f26c62aabdbad25629f3d87b3b1c242a00e9f459e970c8c2d9a2d2ba064",
+      "at": "Sheet1!A23 value · reopened by us",
+      "operation": "arrays are sorted, made, mapped and folded, and random values themselves are not compared: RANDARRAY(1,1,5,5,TRUE)",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "cash flows, units and complex numbers: ROUND(IRR(H1:H3),6)",
+      "expected": 0.130662,
+      "actual": 0.130662
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "cash flows, units and complex numbers: ROUND(IRR(H1:H3),6)",
+      "expected": 0.130662,
+      "actual": 0.130662
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "cash flows, units and complex numbers: ROUND(PMT(0.01,12,-1000),6)",
+      "expected": 88.848789,
+      "actual": 88.848789
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "cash flows, units and complex numbers: ROUND(PMT(0.01,12,-1000),6)",
+      "expected": 88.848789,
+      "actual": 88.848789
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A5 value · saved by Office",
+      "operation": "cash flows, units and complex numbers: ROUND(PV(0.01,12,-100),6)",
+      "expected": 1125.507747,
+      "actual": 1125.507747
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A5 value · reopened by us",
+      "operation": "cash flows, units and complex numbers: ROUND(PV(0.01,12,-100),6)",
+      "expected": 1125.507747,
+      "actual": 1125.507747
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A7 value · saved by Office",
+      "operation": "cash flows, units and complex numbers: ROUND(NPV(0.1,110,121),6)",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A7 value · reopened by us",
+      "operation": "cash flows, units and complex numbers: ROUND(NPV(0.1,110,121),6)",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A9 value · saved by Office",
+      "operation": "cash flows, units and complex numbers: ROUND(CONVERT(36,\"km/h\",\"m/s\"),9)",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A9 value · reopened by us",
+      "operation": "cash flows, units and complex numbers: ROUND(CONVERT(36,\"km/h\",\"m/s\"),9)",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A11 value · saved by Office",
+      "operation": "cash flows, units and complex numbers: ROUND(CONVERT(2,\"hr\",\"mn\"),9)",
+      "expected": 120,
+      "actual": 120
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A11 value · reopened by us",
+      "operation": "cash flows, units and complex numbers: ROUND(CONVERT(2,\"hr\",\"mn\"),9)",
+      "expected": 120,
+      "actual": 120
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A13 value · saved by Office",
+      "operation": "cash flows, units and complex numbers: IMPRODUCT(\"3+4j\",IMCONJUGATE(\"3+4j\"))",
+      "expected": "25",
+      "actual": "25"
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A13 value · reopened by us",
+      "operation": "cash flows, units and complex numbers: IMPRODUCT(\"3+4j\",IMCONJUGATE(\"3+4j\"))",
+      "expected": "25",
+      "actual": "25"
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A15 value · saved by Office",
+      "operation": "cash flows, units and complex numbers: IMSUM(\"1+2i\",\"3-5i\")",
+      "expected": "4-3i",
+      "actual": "4-3i"
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A15 value · reopened by us",
+      "operation": "cash flows, units and complex numbers: IMSUM(\"1+2i\",\"3-5i\")",
+      "expected": "4-3i",
+      "actual": "4-3i"
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A17 value · saved by Office",
+      "operation": "cash flows, units and complex numbers: IMABS(\"3+4i\")",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A17 value · reopened by us",
+      "operation": "cash flows, units and complex numbers: IMABS(\"3+4i\")",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A19 value · saved by Office",
+      "operation": "cash flows, units and complex numbers: CONVERT(1,\"m\",\"g\")",
+      "expected": "#N/A",
+      "actual": "#N/A"
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A19 value · reopened by us",
+      "operation": "cash flows, units and complex numbers: CONVERT(1,\"m\",\"g\")",
+      "expected": "#N/A",
+      "actual": "#N/A"
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A21 value · saved by Office",
+      "operation": "cash flows, units and complex numbers: IMDIV(IMPRODUCT(\"3+4j\",\"j\"),\"j\")",
+      "expected": "3+4j",
+      "actual": "3+4j"
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A21 value · reopened by us",
+      "operation": "cash flows, units and complex numbers: IMDIV(IMPRODUCT(\"3+4j\",\"j\"),\"j\")",
+      "expected": "3+4j",
+      "actual": "3+4j"
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A23 value · saved by Office",
+      "operation": "cash flows, units and complex numbers: IMPRODUCT(\"5-12i\",\"j\")",
+      "expected": "#VALUE!",
+      "actual": "#VALUE!"
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A23 value · reopened by us",
+      "operation": "cash flows, units and complex numbers: IMPRODUCT(\"5-12i\",\"j\")",
+      "expected": "#VALUE!",
+      "actual": "#VALUE!"
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A25 value · saved by Office",
+      "operation": "cash flows, units and complex numbers: IMDIV(IMPRODUCT(\"5-12i\",\"j\"),\"j\")",
+      "expected": "#VALUE!",
+      "actual": "#VALUE!"
+    },
+    {
+      "fixture": "cash-units-and-complex-numbers",
+      "input": "3ec3344667e06cce05f5c87889559f14fb04b1ce9389fb1900926918d6cbcfcf",
+      "saved": "a2a7720ec5e2aaff0655158e05972c50edafaa44cfae7b9e8544851f3337b2ca",
+      "at": "Sheet1!A25 value · reopened by us",
+      "operation": "cash flows, units and complex numbers: IMDIV(IMPRODUCT(\"5-12i\",\"j\"),\"j\")",
+      "expected": "#VALUE!",
+      "actual": "#VALUE!"
+    },
+    {
+      "fixture": "fixed-array-and-converging-cycle",
+      "input": "fe4d475ab27a7ffdb448732ac720dcdf844d8db1fa73a4bb20a79c394fa0ce0c",
+      "saved": "f52d2e211ddeaffb7a886eed47a490b90e3defae214a9d83456f620baf375ef4",
+      "at": "Sheet1!D1 formula kind · saved by Office",
+      "operation": "one array formula fills a fixed block, and typing over a part of it is not compared",
+      "expected": "array",
+      "actual": "array"
+    },
+    {
+      "fixture": "fixed-array-and-converging-cycle",
+      "input": "fe4d475ab27a7ffdb448732ac720dcdf844d8db1fa73a4bb20a79c394fa0ce0c",
+      "saved": "f52d2e211ddeaffb7a886eed47a490b90e3defae214a9d83456f620baf375ef4",
+      "at": "Sheet1!D1 formula range · saved by Office",
+      "operation": "one array formula fills a fixed block, and typing over a part of it is not compared",
+      "expected": "D1:E2",
+      "actual": "D1:E2"
+    },
+    {
+      "fixture": "fixed-array-and-converging-cycle",
+      "input": "fe4d475ab27a7ffdb448732ac720dcdf844d8db1fa73a4bb20a79c394fa0ce0c",
+      "saved": "f52d2e211ddeaffb7a886eed47a490b90e3defae214a9d83456f620baf375ef4",
+      "at": "Sheet1!D1 value · saved by Office",
+      "operation": "one array formula fills a fixed block, and typing over a part of it is not compared",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "fixed-array-and-converging-cycle",
+      "input": "fe4d475ab27a7ffdb448732ac720dcdf844d8db1fa73a4bb20a79c394fa0ce0c",
+      "saved": "f52d2e211ddeaffb7a886eed47a490b90e3defae214a9d83456f620baf375ef4",
+      "at": "Sheet1!E1 value · saved by Office",
+      "operation": "one array formula fills a fixed block, and typing over a part of it is not compared",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "fixed-array-and-converging-cycle",
+      "input": "fe4d475ab27a7ffdb448732ac720dcdf844d8db1fa73a4bb20a79c394fa0ce0c",
+      "saved": "f52d2e211ddeaffb7a886eed47a490b90e3defae214a9d83456f620baf375ef4",
+      "at": "Sheet1!D2 value · saved by Office",
+      "operation": "one array formula fills a fixed block, and typing over a part of it is not compared",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "fixed-array-and-converging-cycle",
+      "input": "fe4d475ab27a7ffdb448732ac720dcdf844d8db1fa73a4bb20a79c394fa0ce0c",
+      "saved": "f52d2e211ddeaffb7a886eed47a490b90e3defae214a9d83456f620baf375ef4",
+      "at": "Sheet1!E2 value · saved by Office",
+      "operation": "one array formula fills a fixed block, and typing over a part of it is not compared",
+      "expected": 8,
+      "actual": 8
+    },
+    {
+      "fixture": "fixed-array-and-converging-cycle",
+      "input": "fe4d475ab27a7ffdb448732ac720dcdf844d8db1fa73a4bb20a79c394fa0ce0c",
+      "saved": "f52d2e211ddeaffb7a886eed47a490b90e3defae214a9d83456f620baf375ef4",
+      "at": "Sheet1!D1 formula kind · reopened by us",
+      "operation": "one array formula fills a fixed block, and typing over a part of it is not compared",
+      "expected": "array",
+      "actual": "array"
+    },
+    {
+      "fixture": "fixed-array-and-converging-cycle",
+      "input": "fe4d475ab27a7ffdb448732ac720dcdf844d8db1fa73a4bb20a79c394fa0ce0c",
+      "saved": "f52d2e211ddeaffb7a886eed47a490b90e3defae214a9d83456f620baf375ef4",
+      "at": "Sheet1!D1 formula range · reopened by us",
+      "operation": "one array formula fills a fixed block, and typing over a part of it is not compared",
+      "expected": "D1:E2",
+      "actual": "D1:E2"
+    },
+    {
+      "fixture": "fixed-array-and-converging-cycle",
+      "input": "fe4d475ab27a7ffdb448732ac720dcdf844d8db1fa73a4bb20a79c394fa0ce0c",
+      "saved": "f52d2e211ddeaffb7a886eed47a490b90e3defae214a9d83456f620baf375ef4",
+      "at": "Sheet1!D1 value · reopened by us",
+      "operation": "one array formula fills a fixed block, and typing over a part of it is not compared",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "fixed-array-and-converging-cycle",
+      "input": "fe4d475ab27a7ffdb448732ac720dcdf844d8db1fa73a4bb20a79c394fa0ce0c",
+      "saved": "f52d2e211ddeaffb7a886eed47a490b90e3defae214a9d83456f620baf375ef4",
+      "at": "Sheet1!E1 value · reopened by us",
+      "operation": "one array formula fills a fixed block, and typing over a part of it is not compared",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "fixed-array-and-converging-cycle",
+      "input": "fe4d475ab27a7ffdb448732ac720dcdf844d8db1fa73a4bb20a79c394fa0ce0c",
+      "saved": "f52d2e211ddeaffb7a886eed47a490b90e3defae214a9d83456f620baf375ef4",
+      "at": "Sheet1!D2 value · reopened by us",
+      "operation": "one array formula fills a fixed block, and typing over a part of it is not compared",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "fixed-array-and-converging-cycle",
+      "input": "fe4d475ab27a7ffdb448732ac720dcdf844d8db1fa73a4bb20a79c394fa0ce0c",
+      "saved": "f52d2e211ddeaffb7a886eed47a490b90e3defae214a9d83456f620baf375ef4",
+      "at": "Sheet1!E2 value · reopened by us",
+      "operation": "one array formula fills a fixed block, and typing over a part of it is not compared",
+      "expected": 8,
+      "actual": 8
+    }
+  ]
+}

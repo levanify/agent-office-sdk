@@ -1,0 +1,14 @@
+{
+  "id": "RT-37",
+  "kind": "integration",
+  "build": "7232121ef8b1b91bd4d6f5f3a2bc8449de1d7c29",
+  "run": "Bun 1.5.0 isolated record-dashboard 7232121ef8b1",
+  "fixture": "Time ledger with nullable flags and regions in a two-level group",
+  "path": "docs/coverage/evidence/rt-37-7232121e-observations.json",
+  "digest": "3e91c0fc8b5fbb5c84d06febec25271db18ed1cb4b36b0c300bad70729ee922b",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in records provider",
+  "scope": "Compare filtered metrics, windowed bars, contributor IDs, controls, cursor binding, retry, undo and independent reopen.",
+  "expected": "87 matched",
+  "actual": "87 matched"
+}

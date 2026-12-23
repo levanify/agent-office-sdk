@@ -1,0 +1,11 @@
+{
+  "id": "SH-46",
+  "kind": "red",
+  "build": "80b4d17675965761289e37979a955d681f0ee62d",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/expression-red.xml ./packages/core/src/define/expression-steps.test.ts ./packages/sheet/src/read/expression-steps.test.ts ./packages/checks/src/engines/expression-steps.test.ts",
+  "fixture": "packages/sheet/src/read/expression-steps.test.ts",
+  "expected": "Expected path: \"evaluation\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"evaluation\"\n\nExpected value: {\n  state: \"complete\",\n  steps: [\n    {\n      operation: \"read\",\n      at: \"S!A1\",\n      result: 8,\n    }, {\n      operation: \"percent\",\n      input: 25,\n      result: 0.25,\n    }, {\n      operation: \"*\",\n      left: 8,\n      right: 0.25,\n      result: 2,\n    }, {\n      operation: \"negate\",\n      input: 2,\n      result: -2,\n    }, {\n      operation: \"+\",\n      left: -2,\n      right: 3,\n      result: 1,\n    }, {\n      operation: \"=\",\n      left: 1,\n      right: 1,\n      result: true,\n    }\n  ],\n}\n\nUnable to find property\n\n      at packages/sheet/src/read/expression-steps.test.ts:13:41",
+  "file": "packages/sheet/src/read/expression-steps.test.ts",
+  "title": "N05 L05 explains nested percentage and comparison operations in calculation order and carries spreadsheet errors [cap:SH-46]"
+}

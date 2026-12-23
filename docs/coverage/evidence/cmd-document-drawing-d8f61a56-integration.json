@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-DRAWING",
+  "build": "d8f61a563521ba15a98238a178bfb5f42044dd4a",
+  "kind": "integration",
+  "fixture": "Two linked shapes at a paragraph and a viewer from the same organization",
+  "run": "Bun 1.5.0 isolated CMD-DOCUMENT-DRAWING 5d25cc6706d0960c",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Create, retry, move, observe connector references, deny incomplete graphs and stale edits, undo and reject unrelated readers and viewer changes.",
+  "expected": "33 matched",
+  "actual": "33 matched",
+  "path": "docs/coverage/evidence/cmd-document-drawing-d8f61a56-observations.json",
+  "digest": "322458bd4ed5d9232459c132292e5b47b11f83fa2d57ca657ca21ba45a7ab131"
+}

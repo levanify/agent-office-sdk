@@ -1,0 +1,14 @@
+{
+  "id": "PD-01",
+  "kind": "integration",
+  "build": "dc8b9fabf28c42154c7b8b815c6b2e16bb707848",
+  "run": "Bun test run of pdf-pages.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/pdf-pages.test.ts",
+  "scope": "15 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "45 matched",
+  "actual": "45 matched",
+  "path": "docs/coverage/evidence/pd-01-dc8b9fab-integration-results.json",
+  "digest": "f59fccd5b80cf0b9d2c20cca2d045308067cc40969969dcaa2747a7189519fa3"
+}

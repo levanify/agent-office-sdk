@@ -1,0 +1,14 @@
+{
+  "id": "CMD-SPREADSHEET-SET-SENSITIVITY-TABLE",
+  "kind": "integration",
+  "build": "4d8b6af7f498e82a7fccbb69f3c5b8f9fb552cb4",
+  "run": "Bun 1.5.0 isolated scenario comparison c36dc45466eb6cfc",
+  "fixture": "Prices at 12 and 3 plus a grid evaluating 100 and 200 against 1 and 2.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared spreadsheets on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Compare the grid to direct calculation, save and restore Base after a server restart. Detect duplicate input, occupied and invalid grids, unauthorized operations, stale changes and partial writes. Verify undo, redo and re-evaluation.",
+  "expected": "96 matched",
+  "actual": "96 matched",
+  "path": "docs/coverage/evidence/cmd-spreadsheet-set-sensitivity-table-4d8b6af7-observations.json",
+  "digest": "5d7cb6ec316c4d8799bb05228bd53f986d835b458b9770369f54f5d96e61970e"
+}

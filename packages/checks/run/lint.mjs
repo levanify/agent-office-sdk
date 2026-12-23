@@ -77,7 +77,7 @@ for (const file of scriptFiles(root, only))
       'Do not import by absolute path. It works on one computer only, and in a copy it reaches back into the real folder',
     )
 await closeParser()
-const inputs = only.length ? only : ['packages', 'app']
+const inputs = only.length ? only : ['packages', 'app', 'packaging/image-archives.ts']
 const delegated = ['typescript/no-misused-promises', 'react/refs']
 const commands = [
   [

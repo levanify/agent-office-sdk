@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-RANGE-POLICY",
+  "kind": "red",
+  "build": "83b691f8dd47277c249c4312872f784ef203fe5d",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "A current editor merges two edits on the same protected workbook",
+  "expected": "Expected: \"merged\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"merged\"\nReceived: \"needs_review\"\n",
+  "file": "packages/checks/src/server/range-policy-draft.test.ts",
+  "title": "P10 E09 accepts two protected draft edits by the current writer and reuses the merge receipt [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY]"
+}

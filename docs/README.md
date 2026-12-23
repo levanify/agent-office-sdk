@@ -15,7 +15,7 @@ An SDK that gives a chat application spreadsheets, slide decks and documents tha
 | [status.md](status.md) | What exists, how far is it proven, and what is missing? |
 | [guide/run-it.md](guide/run-it.md), [guide/put-it-in-your-app.md](guide/put-it-in-your-app.md), [guide/agents.md](guide/agents.md) | How do I run it, put it into my own app, and connect an agent? |
 | [plan.md](plan.md) | What are we building, and why? |
-| [first-version.md](first-version.md) | Which features are in the first version? |
+| [first-version.md](first-version.md), [release-1.md](release-1.md) | Which features are in the first version, what is a preview, and what is left out? |
 | [implementation-plan.md](implementation-plan.md) | How does each part work? |
 | [formula-coverage.md](formula-coverage.md) | Which Excel functions do we calculate, and how do we prove each one? |
 | [specs.md](specs.md) | What does each edit take, and when is it refused? How do we get from spec to test to code? |
@@ -24,6 +24,7 @@ An SDK that gives a chat application spreadsheets, slide decks and documents tha
 | [codebase.md](codebase.md) | How is the code organised, and what enforces the rules? |
 | [front-end.md](front-end.md) | How do the editors stay correct, and smooth at 60 frames a second? |
 | [known-gaps.md](known-gaps.md) | Which ways past our checks did reviewers find, and which test closes each? |
+| [remaining-work.md](remaining-work.md) | What is left to do after the first beta? |
 | [contracts.md](contracts.md) | How do we update without breaking what customers built? |
 | [hosting.md](hosting.md) | How does it run on one computer, as our service, and at a customer? How do people try and buy it? |
 | [factory.md](factory.md) | How do agents turn a bug report into a checked fix, and stop the same mistake coming back? |
@@ -63,6 +64,7 @@ The research reports record what we found at the time. Where one disagrees with 
 | Everything is organised by organisation, each with its own users. Sharing between organisations is planned for later, has to be intentional on both sides, and is not built now | 18 December 2026 |
 | No React effects, strict React rules, 60 frames a second, and checks for correctness and speed in every build | 18 December 2026 |
 | Agents write no comments. A file's path says what it is | 18 December 2026 |
+| Version 1 is Sheets, Documents and Decks. Boards, Contact tables and PDF editing are previews | 23 December 2026 |
 
 Choices we assumed and the owner has not confirmed are in [section 17](implementation-plan.md#17-choices-to-confirm).
 

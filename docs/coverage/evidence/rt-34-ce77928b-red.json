@@ -1,0 +1,11 @@
+{
+  "id": "RT-34",
+  "kind": "red",
+  "build": "ce77928b301aa5edbe3fae71d9cde9a259d2b941",
+  "run": "Bun 1.5.0 isolated record color provider test",
+  "fixture": "packages/checks/src/served/record-colors.test.ts",
+  "expected": "Return the first matching highlight on a projected record",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"objects\": [\n-     {\n-       \"id\": \"r_2\",\n-       \"record\": {\n-         \"frozen\": 1,\n-         \"highlight\": {\n-           \"color\": \"#112233\",\n-           \"priority\": 1,\n-         },\n-       },\n-       \"text\": \"Pat\tWest\",\n-     },\n-   ],\n+ Refused {\n+   \"message\": \"Choose distinct grid columns and freeze only visible columns\",\n+   \"old\": [],\n+   \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 14\n+ Received  + 5",
+  "file": "packages/checks/src/served/record-colors.test.ts",
+  "title": "R01 assigns only the first matching color to a projected row without editing the file [cap:RT-34]"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "CMD-RECORDS-DELETE-RECORD",
+  "kind": "integration",
+  "build": "7119188b6b767903709f3169ffabb293774a1b90",
+  "run": "Bun 1.5.0 isolated record-coedit 7119188b6b76",
+  "fixture": "Two editors, a viewer and an unrelated organization working with a synthetic directory",
+  "path": "docs/coverage/evidence/cmd-records-delete-record-7119188b-observations.json",
+  "digest": "6a6e905deae0514b0277c483a88071be1664bbe98d9bfa769ccf6418f5fe88ed",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in records provider",
+  "scope": "Compare deleteRecord in a shared file with validation, retries, undo, redo and independent reopen.",
+  "expected": "42 matched",
+  "actual": "42 matched"
+}

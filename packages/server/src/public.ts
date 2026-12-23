@@ -1,5 +1,12 @@
 export * from './artifacts/served-type.ts'
-export { registryOf, serve, type EditListing, type OpenFile, type Registry, type Served } from './artifacts/open-file.ts'
+export {
+  registryOf,
+  serve,
+  type EditListing,
+  type OpenFile,
+  type Registry,
+  type Served,
+} from './artifacts/open-file.ts'
 export { Keeper, type Opened, type Opener, type Work, type World } from './artifacts/keeper.ts'
 export { filesOnDisk, type FileStore } from './store/db/stored-file.ts'
 export { migrate, addressesOf } from './store/db/migrate.ts'
@@ -25,6 +32,9 @@ export type { Letter } from './plans/letters.ts'
 export type { Payment, Plan, PlanOptions } from './plans/plans.ts'
 export { limits } from './access/limits.data.ts'
 export { createServer, type Office, type ServerOptions } from './deploy/create-server.ts'
+export { pdfPages } from './deploy/pdf-pages.ts'
+export { contactTables } from './deploy/contact-tables.ts'
+export { boardFrames } from './deploy/board-frames.ts'
 export { decks } from './deploy/decks.ts'
 export { documents } from './deploy/documents.ts'
 export { spreadsheets } from './deploy/spreadsheets.ts'

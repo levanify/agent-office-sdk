@@ -1,0 +1,165 @@
+{
+  "id": "SH-69",
+  "kind": "integration",
+  "build": "1554b7eab0b0a8ef90982ade6efa93e6b537a9d8",
+  "run": "Bun 1.5.0 focused integration 1554b7eab0b0",
+  "fixture": "A synthetic shared budget with editor, viewer and separate organization agents. The owner changes workbook structure policy between copy, undo and redo.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "inspect all six tab actions",
+      "expected": [
+        "add",
+        "copy",
+        "delete",
+        "move",
+        "rename",
+        "visibility"
+      ],
+      "actual": [
+        "add",
+        "copy",
+        "delete",
+        "move",
+        "rename",
+        "visibility"
+      ],
+      "file": "packages/checks/src/server/tab-policy.test.ts",
+      "title": "S18 discovers workbook rules and rechecks copy authority after a concurrent change with the installed SDK [cap:SH-69]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer permission",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/tab-policy.test.ts",
+      "title": "S18 discovers workbook rules and rechecks copy authority after a concurrent change with the installed SDK [cap:SH-69]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "repeat the same policy request",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/tab-policy.test.ts",
+      "title": "S18 discovers workbook rules and rechecks copy authority after a concurrent change with the installed SDK [cap:SH-69]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "recheck policy before redoing the copy",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/tab-policy.test.ts",
+      "title": "S18 discovers workbook rules and rechecks copy authority after a concurrent change with the installed SDK [cap:SH-69]"
+    },
+    {
+      "surface": "http",
+      "operation": "inspect all six tab actions",
+      "expected": [
+        "add",
+        "copy",
+        "delete",
+        "move",
+        "rename",
+        "visibility"
+      ],
+      "actual": [
+        "add",
+        "copy",
+        "delete",
+        "move",
+        "rename",
+        "visibility"
+      ],
+      "file": "packages/checks/src/server/tab-policy.test.ts",
+      "title": "S18 discovers workbook rules and rechecks copy authority after a concurrent change over HTTP and MCP [cap:SH-69]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer permission",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/tab-policy.test.ts",
+      "title": "S18 discovers workbook rules and rechecks copy authority after a concurrent change over HTTP and MCP [cap:SH-69]"
+    },
+    {
+      "surface": "http",
+      "operation": "repeat the same policy request",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/tab-policy.test.ts",
+      "title": "S18 discovers workbook rules and rechecks copy authority after a concurrent change over HTTP and MCP [cap:SH-69]"
+    },
+    {
+      "surface": "http",
+      "operation": "recheck policy before redoing the copy",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/tab-policy.test.ts",
+      "title": "S18 discovers workbook rules and rechecks copy authority after a concurrent change over HTTP and MCP [cap:SH-69]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "inspect all six tab actions",
+      "expected": [
+        "add",
+        "copy",
+        "delete",
+        "move",
+        "rename",
+        "visibility"
+      ],
+      "actual": [
+        "add",
+        "copy",
+        "delete",
+        "move",
+        "rename",
+        "visibility"
+      ],
+      "file": "packages/checks/src/server/tab-policy.test.ts",
+      "title": "S18 discovers workbook rules and rechecks copy authority after a concurrent change over HTTP and MCP [cap:SH-69]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer permission",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/tab-policy.test.ts",
+      "title": "S18 discovers workbook rules and rechecks copy authority after a concurrent change over HTTP and MCP [cap:SH-69]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "repeat the same policy request",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/tab-policy.test.ts",
+      "title": "S18 discovers workbook rules and rechecks copy authority after a concurrent change over HTTP and MCP [cap:SH-69]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "recheck policy before redoing the copy",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/tab-policy.test.ts",
+      "title": "S18 discovers workbook rules and rechecks copy authority after a concurrent change over HTTP and MCP [cap:SH-69]"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "PD-12-EXT",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF service with local painter and isolated PostgreSQL",
+  "fixture": "Three imported PDF pages with adjacent strings, a second matching page and a third word entirely outside its crop",
+  "scope": "Rewrite a selected imported range, review next and all, compare geometry, protect clipped content and original streams, refuse stale and altered hit lists and verify restart and undo.",
+  "build": "e7917892d660c8d9547c7f90fd178ac1f8e76a1e",
+  "run": "Bun 1.5.0 isolated PDF comparisons a20e89bc8c11c7e7",
+  "expected": "117 matched",
+  "actual": "117 matched",
+  "path": "docs/coverage/evidence/pd-12-ext-e7917892-observations.json",
+  "digest": "a9ecafbe99276b4b333d383df1ac959a67bdad62852989487a42f8c59d58d28a"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "XLSX-SPILL-ERROR",
+  "kind": "native",
+  "build": "ac5d511821f8b1bab03c9aa9512a068cec2bb4f7",
+  "run": "Excel worksheet recalculation, Save As, rich-value inspection and independent SDK reopen",
+  "fixture": "blocked and joins",
+  "expected": "12 matched",
+  "actual": "12 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Five prior blocked cases plus the two existing calculation errors, their error type, a blocked spill, blocker, scalar and REPT control. Joined length overflows are separately recorded differences.",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/xlsx-spill-error-ac5d5118-cases.json",
+  "digest": "c26b11af301f3855f29415d0d470c9c4f45c176a8b44c300fb6f476b78e43ce2"
+}

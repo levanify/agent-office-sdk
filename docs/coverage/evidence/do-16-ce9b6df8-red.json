@@ -1,0 +1,11 @@
+{
+  "id": "DO-16",
+  "kind": "red",
+  "build": "ce9b6df87500b77b977df37e3eeac89c5c138187",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta2-outline-red.xml ./packages/checks/src/beside-chat/duplicate-headings.test.ts",
+  "fixture": "Two Sales sections with duplicate Profit subheadings and one remote move",
+  "expected": "Expected value: \"changed_since\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"changed_since\"\n\nUnable to find property\n\n      at packages/checks/src/beside-chat/duplicate-headings.test.ts:73:58\n",
+  "file": "packages/checks/src/beside-chat/duplicate-headings.test.ts",
+  "title": "W02 keeps each editor on the same duplicate heading when an agent moves its section [cap:DO-16]"
+}

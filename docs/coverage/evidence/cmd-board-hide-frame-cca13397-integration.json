@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-HIDE-FRAME",
+  "kind": "integration",
+  "build": "cca133976927a6814510f60193c47ad0994d22d4",
+  "run": "Bun 1.5.0 focused tests 3d85f62fee9306aa",
+  "fixture": "A layered Board with a nested child and a production worker restart under explicitly permitted commands",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Check discovery, rights, sibling order, group membership, saved visibility, stale edits, retries, restart and both reversals.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "60 matched",
+  "actual": "60 matched",
+  "path": "docs/coverage/evidence/cmd-board-hide-frame-cca13397-observations.json",
+  "digest": "80e5e9861ce6b10505c9f7c2a5afd4a1c4a2853d6e5a6b649fb726f2e121d496"
+}

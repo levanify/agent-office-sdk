@@ -1,0 +1,14 @@
+{
+  "id": "CMD-RECORDS-ADD-RECORD",
+  "kind": "integration",
+  "build": "7119188b6b767903709f3169ffabb293774a1b90",
+  "run": "Bun 1.5.0 isolated record-coedit 7119188b6b76",
+  "fixture": "Two editors, a viewer and an unrelated organization working with a synthetic directory",
+  "path": "docs/coverage/evidence/cmd-records-add-record-7119188b-observations.json",
+  "digest": "94bd29c0b159bf6fcf75cdb34da181078491acde35234ab195f0315a6a37a0b6",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in records provider",
+  "scope": "Compare addRecord in a shared file with validation, retries, undo, redo and independent reopen.",
+  "expected": "30 matched",
+  "actual": "30 matched"
+}

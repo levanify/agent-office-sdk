@@ -1,0 +1,11 @@
+{
+  "id": "BO-02",
+  "kind": "red",
+  "build": "c16da618f9115469b763fffd7181b2bad6b11bba",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T08:35:42.971Z missing field diff excerpt, transient IDs and request data excluded",
+  "fixture": "packages/checks/src/server/board-geometry.test.ts",
+  "file": "packages/checks/src/server/board-geometry.test.ts",
+  "title": "T13 returns stable local transforms and ancestor-clipped world paint to a Board viewer [cap:BO-02]",
+  "expected": "\"local\": {",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n-         \"local\": {\n-           \"x\": -20,\n-           \"y\": 10,\n-         },\n-         \"paint\": {\n-           \"bottom\": 110,\n-           \"left\": -20,\n-           \"right\": 180,\n-           \"top\": 10,\n-         },\n-         \"local\": {\n-           \"x\": 150,\n-           \"y\": 20,\n-         },\n-         \"paint\": {\n-           \"bottom\": 110,\n-           \"left\": 130,\n-           \"right\": 180,\n-           \"top\": 30,\n-         },\n-         \"local\": {\n-           \"x\": -10,\n-           \"y\": 20,\n-         },\n-         \"paint\": {\n-           \"bottom\": 110,\n-           \"left\": 120,\n-           \"right\": 180,\n-           \"top\": 50,\n-         },\n-         \"local\": {\n-           \"x\": 80,\n-           \"y\": 40,\n-         },\n-         \"paint\": null,\n- Expected  - 35"
+}

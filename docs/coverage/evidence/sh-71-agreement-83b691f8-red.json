@@ -1,0 +1,11 @@
+{
+  "id": "SH-71",
+  "kind": "red",
+  "build": "83b691f8dd47277c249c4312872f784ef203fe5d",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "The consenting editor regains access to the private workbook before a second editor merges both files",
+  "expected": "Expected: \"merged\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"merged\"\nReceived: \"not_allowed\"\n",
+  "file": "packages/checks/src/server/range-policy-draft.test.ts",
+  "title": "P10 E09 binds the protected file to its agreeing editor and verifies their current grant before either file is saved [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY]"
+}

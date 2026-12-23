@@ -1,0 +1,11 @@
+{
+  "id": "SH-01",
+  "kind": "red",
+  "build": "c158c81a3333629f1946187e102a2dd0cf4377b4",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Copy a sheet with a local data table and a report following a filter on a different tab.",
+  "expected": "Received: \"View!F1\"",
+  "actual": "AssertionError: expect(received).toBeUndefined()\n\nReceived: \"View!F1\"\n",
+  "file": "packages/checks/src/engines/copied-filter.test.ts",
+  "title": "S09 detaches a copied table from an external filter owner and keeps the active selection [cap:SH-01]"
+}

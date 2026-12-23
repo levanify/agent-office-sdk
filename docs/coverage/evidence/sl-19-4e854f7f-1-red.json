@@ -1,0 +1,11 @@
+{
+  "id": "SL-19",
+  "kind": "red",
+  "build": "4e854f7fcab0f2af9cb87c018b20890cf309d548",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/picture-red.xml ./packages/checks/src/engines/picture-replacement.test.ts",
+  "fixture": "packages/checks/src/engines/picture-replacement.test.ts",
+  "expected": "-     \"picture\": {",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  [\n    {\n-     \"picture\": {\n-       \"crop\": {\n-         \"bottom\": 0.375,\n-         \"left\": 0.25,\n-         \"right\": 0.125,\n-         \"top\": 0.125,\n-       },\n-       \"frame\": {\n-         \"flipH\": true,\n-         \"flipV\": false,\n-         \"height\": 40,\n-         \"rotation\": 90,\n-         \"width\": 100,\n-         \"x\": 80,\n-         \"y\": 30,\n-       },\n-     },\n+     \"id\": \"p_local1/s_local2\",\n+     \"kind\": \"picture\",\n      \"place\": \"Slide 1/Photo\",\n      \"text\": \"First\",\n    },\n  ]\n\n- Expected  - 17\n+ Received  + 2\n\n      at see (packages/checks/src/engines/picture-replacement.test.ts:167:75)\n      at packages/checks/src/engines/picture-replacement.test.ts:173:5",
+  "file": "packages/checks/src/engines/picture-replacement.test.ts",
+  "title": "D10 exposes the cropped frame on slide, object and content reads [cap:SL-19]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "DO-12",
+  "kind": "red",
+  "build": "455744212a1fd325de82e4e0081f98517d52a209",
+  "run": "Bun 1.5.0 isolated JUnit do12-red",
+  "fixture": "A numbered item selected in the Paragraph panel",
+  "expected": "Expected: 1\nReceived: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n\n      at packages/checks/src/beside-chat/list-levels.test.ts:41:33",
+  "file": "packages/checks/src/beside-chat/list-levels.test.ts",
+  "title": "W02 indents a numbered item, resumes from its parent across a break and undoes a custom restart [cap:DO-12]"
+}

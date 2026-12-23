@@ -4,7 +4,12 @@ import type { FormulaReader } from './read-formulas.ts'
 import type { RuleLook } from './read-styles.ts'
 import { slicesNamed, treeOf, type Sliced } from './xml-slices.ts'
 
-export const extensions = { formatRules: '{78C0D931-6437-407d-A8EE-F0AAD7539E65}', inputRules: '{CCE6A557-97BC-4b89-ADB6-D9C93CAAB3DF}', sparklines: '{05C60535-1F16-4fd2-B633-F4F36F0B64E0}' } as const
+export const extensions = {
+  outlines: 'urn:agent-office:worksheet:outlines:1',
+  formatRules: '{78C0D931-6437-407d-A8EE-F0AAD7539E65}',
+  inputRules: '{CCE6A557-97BC-4b89-ADB6-D9C93CAAB3DF}',
+  sparklines: '{05C60535-1F16-4fd2-B633-F4F36F0B64E0}',
+} as const
 export interface SheetSource {
   readonly sheet: Sheet
   readonly number: number
@@ -15,7 +20,10 @@ export interface SheetSource {
   readonly all: (name: string) => readonly Element[]
   readonly extension: (uri: string) => Element | undefined
 }
-export function sheetSource(sliced: Sliced, about: Pick<SheetSource, 'sheet' | 'number' | 'formulas' | 'ruleStyles' | 'theme'>): SheetSource {
+export function sheetSource(
+  sliced: Sliced,
+  about: Pick<SheetSource, 'sheet' | 'number' | 'formulas' | 'ruleStyles' | 'theme'>,
+): SheetSource {
   const trees = new Map<string, readonly Element[]>()
   const all = (name: string): readonly Element[] => {
     const known = trees.get(name) ?? slicesNamed(sliced, name).map(treeOf)

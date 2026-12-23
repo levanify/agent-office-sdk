@@ -1,0 +1,1647 @@
+{
+  "id": "RT-41",
+  "kind": "integration",
+  "build": "7119188b6b767903709f3169ffabb293774a1b90",
+  "run": "Bun 1.5.0 isolated record-coedit 7119188b6b76",
+  "fixture": "Two editors, a viewer and an unrelated organization working with a synthetic directory",
+  "rows": [
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "addRecord discovery",
+      "expected": [
+        [
+          "records.addRecord",
+          "requires_file"
+        ]
+      ],
+      "actual": [
+        [
+          "records.addRecord",
+          "requires_file"
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "setField discovery",
+      "expected": [
+        [
+          "records.setField",
+          "requires_file"
+        ]
+      ],
+      "actual": [
+        [
+          "records.setField",
+          "requires_file"
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "deleteRecord discovery",
+      "expected": [
+        [
+          "records.deleteRecord",
+          "requires_file"
+        ]
+      ],
+      "actual": [
+        [
+          "records.deleteRecord",
+          "requires_file"
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "foreign table",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "addRecord viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "addRecord required",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "addRecord unchanged",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "addRecord retry",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "addRecord reopened",
+      "expected": [
+        2,
+        [
+          [
+            true,
+            "North",
+            null
+          ]
+        ]
+      ],
+      "actual": [
+        2,
+        [
+          [
+            true,
+            "North",
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "addRecord undo",
+      "expected": [
+        3,
+        []
+      ],
+      "actual": [
+        3,
+        []
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "addRecord redo",
+      "expected": [
+        4,
+        [
+          [
+            true,
+            "North",
+            null
+          ]
+        ]
+      ],
+      "actual": [
+        4,
+        [
+          [
+            true,
+            "North",
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "setField viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "setField invalid",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "deleteRecord viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "deleteRecord invalid",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "setField and deleteRecord unchanged",
+      "expected": [
+        4,
+        [
+          [
+            true,
+            "North",
+            null
+          ]
+        ]
+      ],
+      "actual": [
+        4,
+        [
+          [
+            true,
+            "North",
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "setField retry",
+      "expected": [
+        5,
+        5,
+        true
+      ],
+      "actual": [
+        5,
+        5,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "setField exact revision",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "setField collision",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "deleteRecord collision",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "setField winner",
+      "expected": [
+        5,
+        [
+          [
+            true,
+            "South",
+            null
+          ]
+        ]
+      ],
+      "actual": [
+        5,
+        [
+          [
+            true,
+            "South",
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "setField independent retry",
+      "expected": [
+        6,
+        6,
+        true
+      ],
+      "actual": [
+        6,
+        6,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "setField convergence",
+      "expected": [
+        6,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ],
+      "actual": [
+        6,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "setField reopened",
+      "expected": [
+        6,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ],
+      "actual": [
+        6,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "setField independent undo",
+      "expected": [
+        7,
+        [
+          [
+            true,
+            "North",
+            "team@example.org"
+          ]
+        ]
+      ],
+      "actual": [
+        7,
+        [
+          [
+            true,
+            "North",
+            "team@example.org"
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "setField redo",
+      "expected": [
+        8,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ],
+      "actual": [
+        8,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "deleteRecord retry",
+      "expected": [
+        9,
+        9,
+        true
+      ],
+      "actual": [
+        9,
+        9,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "deleteRecord reopened",
+      "expected": [
+        9,
+        []
+      ],
+      "actual": [
+        9,
+        []
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "deleteRecord missing",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "deleteRecord unchanged",
+      "expected": [
+        9,
+        []
+      ],
+      "actual": [
+        9,
+        []
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "deleteRecord undo",
+      "expected": [
+        10,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ],
+      "actual": [
+        10,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "deleteRecord redo",
+      "expected": [
+        11,
+        []
+      ],
+      "actual": [
+        11,
+        []
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "independent import",
+      "expected": [
+        true,
+        0,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ],
+      "actual": [
+        true,
+        0,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T13 E08 merges disjoint record updates and rejects overlapping writes through an installed typed client [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "sdk",
+      "operation": "deleteRecord still removed",
+      "expected": [
+        11,
+        []
+      ],
+      "actual": [
+        11,
+        []
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "addRecord discovery",
+      "expected": [
+        [
+          "records.addRecord",
+          "requires_file"
+        ]
+      ],
+      "actual": [
+        [
+          "records.addRecord",
+          "requires_file"
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "setField discovery",
+      "expected": [
+        [
+          "records.setField",
+          "requires_file"
+        ]
+      ],
+      "actual": [
+        [
+          "records.setField",
+          "requires_file"
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "deleteRecord discovery",
+      "expected": [
+        [
+          "records.deleteRecord",
+          "requires_file"
+        ]
+      ],
+      "actual": [
+        [
+          "records.deleteRecord",
+          "requires_file"
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "foreign table",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "addRecord viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "addRecord required",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "addRecord unchanged",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "addRecord retry",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "addRecord reopened",
+      "expected": [
+        2,
+        [
+          [
+            true,
+            "North",
+            null
+          ]
+        ]
+      ],
+      "actual": [
+        2,
+        [
+          [
+            true,
+            "North",
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "addRecord undo",
+      "expected": [
+        3,
+        []
+      ],
+      "actual": [
+        3,
+        []
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "addRecord redo",
+      "expected": [
+        4,
+        [
+          [
+            true,
+            "North",
+            null
+          ]
+        ]
+      ],
+      "actual": [
+        4,
+        [
+          [
+            true,
+            "North",
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "setField viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "setField invalid",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "deleteRecord viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "deleteRecord invalid",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "setField and deleteRecord unchanged",
+      "expected": [
+        4,
+        [
+          [
+            true,
+            "North",
+            null
+          ]
+        ]
+      ],
+      "actual": [
+        4,
+        [
+          [
+            true,
+            "North",
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "setField retry",
+      "expected": [
+        5,
+        5,
+        true
+      ],
+      "actual": [
+        5,
+        5,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "setField exact revision",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "setField collision",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "deleteRecord collision",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "setField winner",
+      "expected": [
+        5,
+        [
+          [
+            true,
+            "South",
+            null
+          ]
+        ]
+      ],
+      "actual": [
+        5,
+        [
+          [
+            true,
+            "South",
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "setField independent retry",
+      "expected": [
+        6,
+        6,
+        true
+      ],
+      "actual": [
+        6,
+        6,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "setField convergence",
+      "expected": [
+        6,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ],
+      "actual": [
+        6,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "setField reopened",
+      "expected": [
+        6,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ],
+      "actual": [
+        6,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "setField independent undo",
+      "expected": [
+        7,
+        [
+          [
+            true,
+            "North",
+            "team@example.org"
+          ]
+        ]
+      ],
+      "actual": [
+        7,
+        [
+          [
+            true,
+            "North",
+            "team@example.org"
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "setField redo",
+      "expected": [
+        8,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ],
+      "actual": [
+        8,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "deleteRecord retry",
+      "expected": [
+        9,
+        9,
+        true
+      ],
+      "actual": [
+        9,
+        9,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "deleteRecord reopened",
+      "expected": [
+        9,
+        []
+      ],
+      "actual": [
+        9,
+        []
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "deleteRecord missing",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "deleteRecord unchanged",
+      "expected": [
+        9,
+        []
+      ],
+      "actual": [
+        9,
+        []
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "deleteRecord undo",
+      "expected": [
+        10,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ],
+      "actual": [
+        10,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "deleteRecord redo",
+      "expected": [
+        11,
+        []
+      ],
+      "actual": [
+        11,
+        []
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "independent import",
+      "expected": [
+        true,
+        0,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ],
+      "actual": [
+        true,
+        0,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "http",
+      "operation": "deleteRecord still removed",
+      "expected": [
+        11,
+        []
+      ],
+      "actual": [
+        11,
+        []
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "addRecord discovery",
+      "expected": [
+        [
+          "records.addRecord",
+          "requires_file"
+        ]
+      ],
+      "actual": [
+        [
+          "records.addRecord",
+          "requires_file"
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "setField discovery",
+      "expected": [
+        [
+          "records.setField",
+          "requires_file"
+        ]
+      ],
+      "actual": [
+        [
+          "records.setField",
+          "requires_file"
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "deleteRecord discovery",
+      "expected": [
+        [
+          "records.deleteRecord",
+          "requires_file"
+        ]
+      ],
+      "actual": [
+        [
+          "records.deleteRecord",
+          "requires_file"
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "foreign table",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "addRecord viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "addRecord required",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "addRecord unchanged",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "addRecord retry",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "addRecord reopened",
+      "expected": [
+        2,
+        [
+          [
+            true,
+            "North",
+            null
+          ]
+        ]
+      ],
+      "actual": [
+        2,
+        [
+          [
+            true,
+            "North",
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "addRecord undo",
+      "expected": [
+        3,
+        []
+      ],
+      "actual": [
+        3,
+        []
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "addRecord redo",
+      "expected": [
+        4,
+        [
+          [
+            true,
+            "North",
+            null
+          ]
+        ]
+      ],
+      "actual": [
+        4,
+        [
+          [
+            true,
+            "North",
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "setField viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "setField invalid",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "deleteRecord viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "deleteRecord invalid",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "setField and deleteRecord unchanged",
+      "expected": [
+        4,
+        [
+          [
+            true,
+            "North",
+            null
+          ]
+        ]
+      ],
+      "actual": [
+        4,
+        [
+          [
+            true,
+            "North",
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "setField retry",
+      "expected": [
+        5,
+        5,
+        true
+      ],
+      "actual": [
+        5,
+        5,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "setField exact revision",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "setField collision",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "deleteRecord collision",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "setField winner",
+      "expected": [
+        5,
+        [
+          [
+            true,
+            "South",
+            null
+          ]
+        ]
+      ],
+      "actual": [
+        5,
+        [
+          [
+            true,
+            "South",
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "setField independent retry",
+      "expected": [
+        6,
+        6,
+        true
+      ],
+      "actual": [
+        6,
+        6,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "setField convergence",
+      "expected": [
+        6,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ],
+      "actual": [
+        6,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "setField reopened",
+      "expected": [
+        6,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ],
+      "actual": [
+        6,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "setField independent undo",
+      "expected": [
+        7,
+        [
+          [
+            true,
+            "North",
+            "team@example.org"
+          ]
+        ]
+      ],
+      "actual": [
+        7,
+        [
+          [
+            true,
+            "North",
+            "team@example.org"
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "setField redo",
+      "expected": [
+        8,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ],
+      "actual": [
+        8,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "deleteRecord retry",
+      "expected": [
+        9,
+        9,
+        true
+      ],
+      "actual": [
+        9,
+        9,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "deleteRecord reopened",
+      "expected": [
+        9,
+        []
+      ],
+      "actual": [
+        9,
+        []
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "deleteRecord missing",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "deleteRecord unchanged",
+      "expected": [
+        9,
+        []
+      ],
+      "actual": [
+        9,
+        []
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "deleteRecord undo",
+      "expected": [
+        10,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ],
+      "actual": [
+        10,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "deleteRecord redo",
+      "expected": [
+        11,
+        []
+      ],
+      "actual": [
+        11,
+        []
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "independent import",
+      "expected": [
+        true,
+        0,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ],
+      "actual": [
+        true,
+        0,
+        [
+          [
+            true,
+            "South",
+            "team@example.org"
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-coedit.test.ts",
+      "title": "T16 E08 merges disjoint record updates and rejects overlapping writes over HTTP and MCP [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]",
+      "surface": "mcp",
+      "operation": "deleteRecord still removed",
+      "expected": [
+        11,
+        []
+      ],
+      "actual": [
+        11,
+        []
+      ]
+    }
+  ]
+}

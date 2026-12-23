@@ -1,5 +1,7 @@
 # Agents
 
+**Beta.** Spreadsheets, documents and slide decks work and are tested here, but not every feature has been compared with Microsoft Office. Keep the original of every file that matters. [What version 1 has](../release-1.md) lists the rest.
+
 An agent works in the same files as people. It has the rights of the person who gave it a key, and never more. Each change has its name on it. `undo` takes back what it did to the content of files and to folders. Changes to who has access are taken back with `share`, a choice in a review can be made anew until the merge, and what is in a draft is changed in the draft.
 
 There are two doors to the same actions:
@@ -209,6 +211,12 @@ curl --silent --output report.docx "$(tool download '{ "id": "'$ID'", "format": 
 
 The link from `download` works for a short time. Whoever has it can get the file.
 
+## Previews
+
+Boards, Contact tables and PDF editing are previews. Their kinds are `board`, `records` and `pdf`. Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet. A PDF that you get with `download` from a spreadsheet, deck or document is not a preview.
+
+An agent reads this in the instructions of the MCP server and in the text of `create`. In the list of common edits a preview kind is marked `(preview)`. Over HTTP, `GET /v1/description` has a field `preview` with the kinds of this server, what a preview means and the known limits of each. The field is not there if the server has no preview.
+
 ## Limits
 
 One key can make 600 calls in a minute. One call can have up to 1,000 edits.
@@ -335,7 +343,7 @@ Check the response for rendering warnings before sharing the image.
 
 ## Print a deck
 
-Open **Download** for all slides, visible slides, handouts, speaker pages or an archive of visible slide images. The full PDF includes hidden slides. Speaker pages contain private text. Editors can set headers and footers separately in the slide panel and set a two, four or six slide handout grid.
+Open **Download** for all slides, visible slides, handouts, speaker pages or an archive of visible slide images. The full PDF includes hidden slides. Speaker pages contain private text. Editors can set headers and footers separately in the slide panel and choose handouts with two, three, four, six or nine slides on a page. Three slides stand beside lines to write on.
 
 The same options work with the download action over HTTP and MCP. For example, print slides three and one in that order using the handout master.
 
@@ -343,7 +351,7 @@ The same options work with the download action over HTTP and MCP. For example, p
 {"id":"DECK_ID","format":"pdf","slides":{"layout":"handouts","numbers":[3,1]}}
 ```
 
-Choose `handouts2`, `handouts4` or `handouts6` to override the grid. Choose `notes` for speaker pages. With `slides` specified, hidden slides are skipped unless you set `includeHidden` to true. Omit `numbers` for the entire deck. Use either `slides` or `place`. An image request using `slides` returns a ZIP, limited to 32 slides and 48 MiB of encoded images.
+Choose `handouts2`, `handouts3`, `handouts4`, `handouts6` or `handouts9` to override the grid. Choose `notes` for speaker pages. With `slides` specified, hidden slides are skipped unless you set `includeHidden` to true. Omit `numbers` for the entire deck. Use either `slides` or `place`. An image request using `slides` returns a ZIP, limited to 32 slides and 48 MiB of encoded images.
 
 ```json
 {"id":"DECK_ID","format":"png","width":1920,"slides":{"numbers":[1,2],"background":"#FFFFFF"}}

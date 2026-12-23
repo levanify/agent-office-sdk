@@ -1,0 +1,11 @@
+{
+  "id": "SH-50",
+  "kind": "red",
+  "build": "0626949a3a0327bad4abfecc4d24d2ce90e49012",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/validation/pivot-excel-groups-red.xml ./packages/checks/src/engines/pivot-excel-groups.test.ts",
+  "fixture": "A pivot by quarter with the largest subtotal first.",
+  "expected": "A native Excel pivot with a derived group field that stays live after import.",
+  "actual": "Error: Cannot save a native pivot at Summary!B2. Native date groups are not available. Choose a numbers-only copy to keep the displayed values",
+  "file": "packages/checks/src/engines/pivot-excel-groups.test.ts",
+  "title": "S11 S02 downloads quarters with the largest subtotal first as a native pivot that stays live after reimport [cap:SH-50]"
+}

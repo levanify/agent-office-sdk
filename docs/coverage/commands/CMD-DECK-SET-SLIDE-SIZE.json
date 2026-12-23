@@ -1,0 +1,18 @@
+{
+  "id": "CMD-DECK-SET-SLIDE-SIZE",
+  "operation": "deck.edit.setSlideSize",
+  "family": "Command",
+  "purpose": "Resize every slide in points. Fit centers all anchors within the canvas. Crop fills the canvas and lets the edges extend beyond it. Keep text sizes and proportions.",
+  "inputs": "editor v1 {\"width\":540,\"height\":960,\"orientation\":\"portrait\",\"resizePolicy\":\"fit\"} under schema f3e77703fa26f02aac61968b27d131b94aade72a51ce808431814b7f0467b283",
+  "outputs": "Change only resolved deck targets. Compare the stored revision and undo. Check refusals invalid, deleted, not_allowed, unsupported",
+  "route": "edit",
+  "acceptance": "Exercise setSlideSize on an independent deck fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "SL-02"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}

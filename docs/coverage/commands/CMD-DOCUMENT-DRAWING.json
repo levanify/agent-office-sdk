@@ -1,0 +1,18 @@
+{
+  "id": "CMD-DOCUMENT-DRAWING",
+  "operation": "document.edit.drawing",
+  "family": "Command",
+  "purpose": "Create or replace a canvas of shapes and connectors, or edit a Word text box. Inspect with object at picture 1.",
+  "inputs": "editor v1 {\"at\":\"paragraph 1\",\"change\":{\"kind\":\"create\",\"canvas\":{\"nodes\":[{\"id\":1,\"kind\":\"textBox\",\"box\":{\"x\":6,\"y\":6,\"width\":108,\"height\":42},\"text\":\"Summary\",\"fill\":\"E2F0FA\",\"stroke\":\"336699\"}],\"connectors\":[]}}} under schema 251295452362df1722373eb0f0e4f3bfb55ccad4f489732a0ff5dcb8e0b5865a",
+  "outputs": "Change only resolved document targets. Compare the stored revision and undo. Check refusals invalid, deleted, changed_since, not_allowed, unsupported",
+  "route": "edit",
+  "acceptance": "Exercise drawing on an independent document fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "DO-39"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}

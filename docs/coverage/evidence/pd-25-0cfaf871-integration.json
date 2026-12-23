@@ -1,0 +1,14 @@
+{
+  "id": "PD-25",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of page-boxes.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/page-boxes.test.ts",
+  "scope": "24 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "72 matched",
+  "actual": "72 matched",
+  "path": "docs/coverage/evidence/pd-25-0cfaf871-integration-results.json",
+  "digest": "0b98fc3e7e1b70dcdaca1d88b3bf784fe80dd0412ed9abd86a9e978be1da266d"
+}

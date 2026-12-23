@@ -1,0 +1,14 @@
+{
+  "id": "DO-29",
+  "build": "d71166871c23692be70851c4341efda84a73e8f0",
+  "kind": "integration",
+  "fixture": "A three-row table, inserted column and retained B3 cell",
+  "run": "Bun 1.5.0 isolated DO-29 fdc0b82f8cfa6bff",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Move a row, retry, refuse a stale move, insert a column, locate a column by a cell ID, refuse an off-grid move, undo and deny unauthorized access.",
+  "expected": "30 matched",
+  "actual": "30 matched",
+  "path": "docs/coverage/evidence/do-29-d7116687-observations.json",
+  "digest": "bfe2dd4b6cfcf73288fb575344f8736ea9c9c0d76e6910cd884f052d7adea705"
+}

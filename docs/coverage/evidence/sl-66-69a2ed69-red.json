@@ -1,0 +1,11 @@
+{
+  "id": "SL-66",
+  "kind": "red",
+  "build": "69a2ed69d9e7e4df3f0bc19ca1b2480b8531820d",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/v1decks/r66.xml ./packages/checks/src/decks/reading-order.test.ts",
+  "fixture": "A table, a chart and a group with alternative text, read back beside their content.",
+  "expected": "\"description\": \"Costs by year\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"description\": \"Costs by year\",\n+   \"id\": \"p_f6n/s_f16n\",\n+   \"kind\": \"table\",\n+   \"place\": \"Slide 2/Table 2\",\n+   \"shapePlacement\": {\n+     \"depth\": 1,\n+     \"frame\": {\n+       \"flipH\": false,\n+       \"flipV\": false,\n+       \"height\": 87.6,\n+       \"rotation\": 0,\n+       \"width\": 600,\n+       \"x\": 60,\n+       \"y\": 140,\n+     },\n+     \"groups\": [],\n+   },\n+   \"tableGrid\": {\n+     \"columns\": [\n+       {\n+         \"id\": \"g_x1544224743\",\n+         \"width\": 200,\n+       },\n+       {\n+         \"id\": \"g_x1077262079\",\n+         \"width\": 200,\n+       },\n+       {\n+         \"id\": \"g_x1893314517\",\n+         \"width\": 200,\n+       },\n+     ],\n+     \"rows\": [\n+       {\n+         \"height\": 29.2,\n+         \"id\": \"w_x1426248117\",\n+       },\n+       {\n+         \"height\": 29.2,\n+         \"id\": \"w_x1311548813\",\n+       },\n+       {\n+         \"height\": 29.2,\n+         \"id\": \"w_x1775310640\",\n+       },\n+     ],\n+     \"spans\": [],\n+   },\n+   \"text\": \n+ \"Year | Revenue | Cost\n+ 2026 | 120 | 80\n+ 2027 | 140 | 90\"\n+ ,\n  }\n\n- Expected  - 1\n+ Received  + 52\n",
+  "file": "packages/checks/src/decks/reading-order.test.ts",
+  "title": "D08 reads the description of a table, a chart and a group beside its content [cap:SL-66]"
+}

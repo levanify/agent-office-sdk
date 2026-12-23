@@ -1,0 +1,14 @@
+{
+  "id": "CMD-RECORDS-FREEZE-BASELINE",
+  "kind": "integration",
+  "build": "2cd095d7aa05ccc220333e2fef586ce5563f88ad",
+  "run": "Bun 1.5.0 isolated record-planning 2cd095d7aa05",
+  "fixture": "Two dependent successors across leap day plus an unscheduled task on an opt-in scalar table",
+  "path": "docs/coverage/evidence/cmd-records-freeze-baseline-2cd095d7-observations.json",
+  "digest": "1eb34e0e1c6a5aaba88296e3573b17585fcb9eed4f025783ba24389df4dc5cf5",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in records provider",
+  "scope": "Compare command discovery, permissions, tenant isolation, link validation, frozen dates, successor previews, drift, stale writes, retry, undo, redo and independent reopen.",
+  "expected": "129 matched",
+  "actual": "129 matched"
+}

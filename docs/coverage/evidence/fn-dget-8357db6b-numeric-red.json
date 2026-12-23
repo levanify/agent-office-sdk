@@ -1,0 +1,11 @@
+{
+  "id": "FN-DGET",
+  "kind": "red",
+  "build": "8357db6bd5db3466f95a91e56ec0238197d5132e",
+  "run": "bun run test packages/sheet/src/calculator/record-criteria.test.ts",
+  "fixture": "packages/sheet/src/calculator/record-criteria.test.ts",
+  "expected": "Received: \"#VALUE!\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"yes\"\nReceived: \"#VALUE!\"",
+  "file": "packages/sheet/src/calculator/record-criteria.test.ts",
+  "title": "N05 resolves numeric criteria headings by value [cap:FN-DGET]"
+}

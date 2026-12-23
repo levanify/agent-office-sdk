@@ -1,0 +1,11 @@
+{
+  "id": "SL-33",
+  "kind": "red",
+  "build": "450e22a902e3836d4cbd9843955cdc6db4cd0173",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl33-auto-red.xml ./packages/checks/src/beside-chat/automatic-slide-table.test.ts",
+  "fixture": "L04 follows committed spreadsheet changes while open and pauses when a person undoes the refresh [cap:SL-33]",
+  "expected": "expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "file": "packages/checks/src/beside-chat/automatic-slide-table.test.ts",
+  "title": "L04 follows committed spreadsheet changes while open and pauses when a person undoes the refresh [cap:SL-33]"
+}

@@ -6,13 +6,19 @@ import { graphChange, type GraphChange } from '../../model/flow.ts'
 const stale = () => refuse('changed_since', 'Inspect the current flow before replacing it')
 const invalid = () => refuse('invalid', 'Use unique unlocked flow nodes and links within the imported graph')
 function check(state: BoardReader, { frames, edges, insert }: GraphChange) {
+  if (state.template !== undefined) return refuse('unsupported', 'Make an editable copy of this template first')
   if (frames.length === 0 || frames.length > 1000 || edges.length > 1000) return invalid()
-  const nodes = new Map(frames.map(item => [item.id, item.entity])), links = new Set(edges.map(edge => edge.id))
+  const nodes = new Map(frames.map((item) => [item.id, item.entity])),
+    links = new Set(edges.map((edge) => edge.id))
   if (nodes.size !== frames.length || links.size !== edges.length) return invalid()
   for (const item of frames) {
-    if (item.parent !== null || item.locked || item.x + item.width <= item.x || item.y + item.height <= item.y) return invalid()
+    if (item.parent !== null || item.locked || item.x + item.width <= item.x || item.y + item.height <= item.y)
+      return invalid()
     const current = state.frames.get(item.id)
-    if (insert ? current !== undefined : JSON.stringify(current) !== JSON.stringify(item) || state.children.has(item.id)) return stale()
+    if (
+      insert ? current !== undefined : JSON.stringify(current) !== JSON.stringify(item) || state.children.has(item.id)
+    )
+      return stale()
   }
   for (const edge of edges) {
     if (edge.from.id === edge.to.id || !nodes.has(edge.from.id) || !nodes.has(edge.to.id)) return invalid()
@@ -21,8 +27,8 @@ function check(state: BoardReader, { frames, edges, insert }: GraphChange) {
     if (insert ? current !== undefined : JSON.stringify(current) !== JSON.stringify(edge)) return stale()
   }
   if (!insert) {
-    const anchors = new Set(state.margin.comments.map(c => c.at.split('/')[0]))
-    if (frames.some(item => anchors.has(item.id))) return stale()
+    const anchors = new Set(state.margin.comments.map((c) => c.at.split('/')[0]))
+    if (frames.some((item) => anchors.has(item.id))) return stale()
     for (const edge of state.edges.values()) {
       if (!links.has(edge.id) && (nodes.has(edge.from.id) || nodes.has(edge.to.id))) return stale()
     }
@@ -38,7 +44,10 @@ function touches(_state: BoardReader, change: GraphChange): NonEmpty<Touch> {
 }
 
 export const flowChange = Object.freeze({
-  version: 1, check, touches, refuses: ['invalid', 'unsupported', 'changed_since'] as const,
+  version: 1,
+  check,
+  touches,
+  refuses: ['invalid', 'unsupported', 'changed_since'] as const,
   apply: (state: Board, change: GraphChange) => {
     if (change.insert) {
       for (const item of change.frames) state.put(item)
@@ -50,6 +59,10 @@ export const flowChange = Object.freeze({
     return undoWith(restoreFlow, { ...change, insert: !change.insert })
   },
 })
-export const restoreFlow: Inverse<BoardReader, Board, 'restoreFlow', GraphChange> = defineInverse<BoardReader, Board>()({
-  ...flowChange, name: 'restoreFlow', stored: graphChange,
-})
+export const restoreFlow: Inverse<BoardReader, Board, 'restoreFlow', GraphChange> = defineInverse<BoardReader, Board>()(
+  {
+    ...flowChange,
+    name: 'restoreFlow',
+    stored: graphChange,
+  },
+)

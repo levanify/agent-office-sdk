@@ -1,0 +1,11 @@
+{
+  "id": "SH-07",
+  "kind": "red",
+  "build": "ab396c627a6744b22cd2b14473dd7486bffd8997",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Copy a note onto a protected worksheet without object permission.",
+  "expected": "Expected value: \"not_allowed\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"not_allowed\"\n\nUnable to find property\n",
+  "file": "packages/checks/src/engines/paste-permissions.test.ts",
+  "title": "S19 S18 requires object permission for a note arriving with copied content [cap:SH-07]"
+}

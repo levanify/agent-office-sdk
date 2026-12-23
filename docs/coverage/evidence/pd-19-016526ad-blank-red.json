@@ -1,0 +1,11 @@
+{
+  "id": "PD-19",
+  "kind": "red",
+  "build": "016526ad8b4bc9c09c8b1f7244866d3a7c496c47",
+  "run": "Bun 1.5.0 isolated JUnit PDF link blank",
+  "fixture": "L09 reverses a PDF page insertion after undoing its only link and retains the blank page check [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK] [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+  "expected": "Expected: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n",
+  "file": "packages/pdf/src/file/link-insert.test.ts",
+  "title": "L09 reverses a PDF page insertion after undoing its only link and retains the blank page check [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK] [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]"
+}

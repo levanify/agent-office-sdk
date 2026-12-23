@@ -1,0 +1,11 @@
+{
+  "id": "CMD-BOARD-INSERT-DIAGRAM",
+  "kind": "red",
+  "build": "b86ad734a0146047ee9dda48d20b972700e8f77a",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T15:04:16.379Z",
+  "fixture": "packages/checks/src/served/board-diagrams.test.ts",
+  "file": "packages/checks/src/served/board-diagrams.test.ts",
+  "title": "A02 T13 reports typed participants and directional sequence order after worker snapshot reopen [cap:BO-16] [cap:CMD-BOARD-INSERT-DIAGRAM]",
+  "expected": "Expected path: not \"refusal\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refusal\"\n\nReceived value: Refused {\n  refused: \"invalid\",\n  message: \"A board has no edit called insertDiagram\",\n  tryAgainIn: undefined,\n  old: [],\n}\n\n      at packages/checks/src/served/board-diagrams.test.ts:92:57\n"
+}

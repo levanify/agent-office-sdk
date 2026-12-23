@@ -1,0 +1,42 @@
+[
+  {
+    "build": "95458feb558300b30c1f2c202588e906e16b09be",
+    "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+    "sha256": "38513e33f5c08ab09a15817629dfd2217af5942288f98c3491ca30173210b041",
+    "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]",
+    "error": "AssertionError",
+    "actual": "expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n"
+  },
+  {
+    "build": "95458feb558300b30c1f2c202588e906e16b09be",
+    "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+    "sha256": "38513e33f5c08ab09a15817629dfd2217af5942288f98c3491ca30173210b041",
+    "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]",
+    "error": "AssertionError",
+    "actual": "expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n"
+  },
+  {
+    "build": "95458feb558300b30c1f2c202588e906e16b09be",
+    "file": "packages/checks/src/beside-chat/pdf-link-regions.test.ts",
+    "sha256": "aaa9731480717191795263e0d769df67d9f60f0d048349ba5409506ed54eb024",
+    "title": "L09 creates a named PDF link and changes it to a passive web address without a viewer request [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]",
+    "error": "Error",
+    "actual": "This version lacks what was announced to customers already: edit pdf setPdfLink. Start a version that has it. Nothing in the files was changed"
+  },
+  {
+    "build": "e57528378e9cd79a28d82416d78f567338158146",
+    "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+    "sha256": "999ff2caabc42bbad8fcc60ccb25186cad2c1b68dfdb57867cba6597a6b0af20",
+    "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]",
+    "error": "AssertionError",
+    "actual": "expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n"
+  },
+  {
+    "build": "e57528378e9cd79a28d82416d78f567338158146",
+    "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+    "sha256": "999ff2caabc42bbad8fcc60ccb25186cad2c1b68dfdb57867cba6597a6b0af20",
+    "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]",
+    "error": "AssertionError",
+    "actual": "expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n"
+  }
+]

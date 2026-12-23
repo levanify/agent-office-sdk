@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-DUPLICATE-SLIDE",
+  "kind": "integration",
+  "build": "6b4a0bdd8703d651b705967a3f9688c293f6964d",
+  "run": "Bun 1.5.0 isolated slide comparison b09c82fecb48dc60",
+  "fixture": "Results followed by Review, distinct notes and a revised copy of Results.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Discover the four commands. Duplicate and move slides with speaker notes, restart, refuse invalid and unauthorized edits, detect stale revisions and undo and redo a deletion. Compare slide identities and ordered notes.",
+  "expected": "111 matched",
+  "actual": "111 matched",
+  "path": "docs/coverage/evidence/cmd-deck-duplicate-slide-6b4a0bdd-observations.json",
+  "digest": "1237cd99a619c00b31b32b25d082c05cca43e23d5c552aeac85507469f2b7fb9"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "CMD-SPREADSHEET-RECORD-OPERATIONS",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of worksheet-recipe-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/worksheet-recipe-clients.test.ts",
+  "scope": "15 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "45 matched",
+  "actual": "45 matched",
+  "path": "docs/coverage/evidence/cmd-spreadsheet-record-operations-0cfaf871-integration-results.json",
+  "digest": "9eee99bba74aceda45b5dbdc0cb548c2e84dc2a858e348f669d421f0655a9642"
+}

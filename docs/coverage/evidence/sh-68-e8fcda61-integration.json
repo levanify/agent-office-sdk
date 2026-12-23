@@ -1,0 +1,14 @@
+{
+  "id": "SH-68",
+  "kind": "integration",
+  "build": "e8fcda61d005ffa52d1079a879bc1d4efacf5f55",
+  "run": "2026-12-22T13:30:44Z",
+  "fixture": "Two writers, a sorted sales table, a renamed tab and a different organization.",
+  "scope": "Historical cell authors, value changes, range limits, access boundaries and reopening.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/sh-68-e8fcda61-observations.json",
+  "digest": "57ae450528e95ec0f53f2b37d72564b18f13834f70d89ee396177466394f5bb6"
+}

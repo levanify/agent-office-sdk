@@ -1,0 +1,225 @@
+{
+ "id": "CMD-DOCUMENT-SET-SECTION",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of frame-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/frame-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/frame-clients.test.ts",
+   "title": "W05 T13 edits later page borders behind text with the installed SDK [cap:DO-28-EXT] [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]",
+   "surface": "sdk",
+   "operation": "discover border controls",
+   "expected": [
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/frame-clients.test.ts",
+   "title": "W05 edits later page borders behind text on HTTP and MCP [cap:DO-28-EXT] [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]",
+   "surface": "http",
+   "operation": "discover border controls",
+   "expected": [
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/frame-clients.test.ts",
+   "title": "W05 edits later page borders behind text on HTTP and MCP [cap:DO-28-EXT] [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]",
+   "surface": "mcp",
+   "operation": "discover border controls",
+   "expected": [
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/frame-clients.test.ts",
+   "title": "W05 T13 edits later page borders behind text with the installed SDK [cap:DO-28-EXT] [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]",
+   "surface": "sdk",
+   "operation": "apply to annex only display and order",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/frame-clients.test.ts",
+   "title": "W05 edits later page borders behind text on HTTP and MCP [cap:DO-28-EXT] [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]",
+   "surface": "http",
+   "operation": "apply to annex only display and order",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/frame-clients.test.ts",
+   "title": "W05 edits later page borders behind text on HTTP and MCP [cap:DO-28-EXT] [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]",
+   "surface": "mcp",
+   "operation": "apply to annex only display and order",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/frame-clients.test.ts",
+   "title": "W05 T13 edits later page borders behind text with the installed SDK [cap:DO-28-EXT] [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]",
+   "surface": "sdk",
+   "operation": "refusals preserve annex display and order",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/frame-clients.test.ts",
+   "title": "W05 edits later page borders behind text on HTTP and MCP [cap:DO-28-EXT] [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]",
+   "surface": "http",
+   "operation": "refusals preserve annex display and order",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/frame-clients.test.ts",
+   "title": "W05 edits later page borders behind text on HTTP and MCP [cap:DO-28-EXT] [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]",
+   "surface": "mcp",
+   "operation": "refusals preserve annex display and order",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/frame-clients.test.ts",
+   "title": "W05 T13 edits later page borders behind text with the installed SDK [cap:DO-28-EXT] [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]",
+   "surface": "sdk",
+   "operation": "undo frame and binding display and order",
+   "expected": [
+    false,
+    false
+   ],
+   "actual": [
+    false,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/frame-clients.test.ts",
+   "title": "W05 edits later page borders behind text on HTTP and MCP [cap:DO-28-EXT] [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]",
+   "surface": "http",
+   "operation": "undo frame and binding display and order",
+   "expected": [
+    false,
+    false
+   ],
+   "actual": [
+    false,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/frame-clients.test.ts",
+   "title": "W05 edits later page borders behind text on HTTP and MCP [cap:DO-28-EXT] [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]",
+   "surface": "mcp",
+   "operation": "undo frame and binding display and order",
+   "expected": [
+    false,
+    false
+   ],
+   "actual": [
+    false,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/frame-clients.test.ts",
+   "title": "W05 T13 edits later page borders behind text with the installed SDK [cap:DO-28-EXT] [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]",
+   "surface": "sdk",
+   "operation": "restore frame and binding display and order",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/frame-clients.test.ts",
+   "title": "W05 edits later page borders behind text on HTTP and MCP [cap:DO-28-EXT] [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]",
+   "surface": "http",
+   "operation": "restore frame and binding display and order",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/frame-clients.test.ts",
+   "title": "W05 edits later page borders behind text on HTTP and MCP [cap:DO-28-EXT] [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]",
+   "surface": "mcp",
+   "operation": "restore frame and binding display and order",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  }
+ ]
+}

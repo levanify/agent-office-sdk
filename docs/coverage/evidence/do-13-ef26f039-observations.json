@@ -1,0 +1,483 @@
+{
+  "id": "DO-13",
+  "build": "ef26f0394c8e742cd98403eca1ad2c1e391ac94b",
+  "kind": "integration",
+  "fixture": "Two identically named subtasks, a family move and a separate undo",
+  "run": "Bun 1.5.0 isolated DO-13 d594702bdd8ccb88",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover completion",
+      "expected": {
+        "permission": "allowed",
+        "checked": "boolean"
+      },
+      "actual": {
+        "permission": "allowed",
+        "checked": "boolean"
+      },
+      "file": "packages/checks/src/server/task-clients.test.ts",
+      "title": "W02 T13 discovers and completes a subtask with the installed typed client [cap:DO-13]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "read duplicate siblings",
+      "expected": [
+        {
+          "text": "☐Confirm",
+          "label": "Confirm",
+          "checked": false
+        },
+        {
+          "text": "☐Confirm",
+          "label": "Confirm",
+          "checked": false
+        }
+      ],
+      "actual": [
+        {
+          "text": "☐Confirm",
+          "label": "Confirm",
+          "checked": false
+        },
+        {
+          "text": "☐Confirm",
+          "label": "Confirm",
+          "checked": false
+        }
+      ],
+      "file": "packages/checks/src/server/task-clients.test.ts",
+      "title": "W02 T13 discovers and completes a subtask with the installed typed client [cap:DO-13]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry completion",
+      "expected": {
+        "revision": 2,
+        "repeat": 2,
+        "sameChange": true
+      },
+      "actual": {
+        "revision": 2,
+        "repeat": 2,
+        "sameChange": true
+      },
+      "file": "packages/checks/src/server/task-clients.test.ts",
+      "title": "W02 T13 discovers and completes a subtask with the installed typed client [cap:DO-13]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "refuse stale edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/task-clients.test.ts",
+      "title": "W02 T13 discovers and completes a subtask with the installed typed client [cap:DO-13]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "move family",
+      "expected": {
+        "revision": 3,
+        "same": true,
+        "left": {
+          "text": "☐Confirm",
+          "label": "Confirm",
+          "checked": false
+        },
+        "right": {
+          "text": "☒Confirm",
+          "label": "Confirm",
+          "checked": true
+        }
+      },
+      "actual": {
+        "revision": 3,
+        "same": true,
+        "left": {
+          "text": "☐Confirm",
+          "label": "Confirm",
+          "checked": false
+        },
+        "right": {
+          "text": "☒Confirm",
+          "label": "Confirm",
+          "checked": true
+        }
+      },
+      "file": "packages/checks/src/server/task-clients.test.ts",
+      "title": "W02 T13 discovers and completes a subtask with the installed typed client [cap:DO-13]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo move",
+      "expected": {
+        "revision": 4,
+        "same": true,
+        "left": {
+          "text": "☐Confirm",
+          "label": "Confirm",
+          "checked": false
+        },
+        "right": {
+          "text": "☒Confirm",
+          "label": "Confirm",
+          "checked": true
+        }
+      },
+      "actual": {
+        "revision": 4,
+        "same": true,
+        "left": {
+          "text": "☐Confirm",
+          "label": "Confirm",
+          "checked": false
+        },
+        "right": {
+          "text": "☒Confirm",
+          "label": "Confirm",
+          "checked": true
+        }
+      },
+      "file": "packages/checks/src/server/task-clients.test.ts",
+      "title": "W02 T13 discovers and completes a subtask with the installed typed client [cap:DO-13]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny viewer write",
+      "expected": {
+        "refused": "not_allowed",
+        "revision": 4
+      },
+      "actual": {
+        "refused": "not_allowed",
+        "revision": 4
+      },
+      "file": "packages/checks/src/server/task-clients.test.ts",
+      "title": "W02 T13 discovers and completes a subtask with the installed typed client [cap:DO-13]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny other tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/task-clients.test.ts",
+      "title": "W02 T13 discovers and completes a subtask with the installed typed client [cap:DO-13]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover completion",
+      "expected": {
+        "permission": "allowed",
+        "checked": "boolean"
+      },
+      "actual": {
+        "permission": "allowed",
+        "checked": "boolean"
+      },
+      "file": "packages/checks/src/server/task-clients.test.ts",
+      "title": "W02 checks the same subtask and undoes a family move over HTTP and MCP [cap:DO-13]"
+    },
+    {
+      "surface": "http",
+      "operation": "read duplicate siblings",
+      "expected": [
+        {
+          "text": "☐Confirm",
+          "label": "Confirm",
+          "checked": false
+        },
+        {
+          "text": "☐Confirm",
+          "label": "Confirm",
+          "checked": false
+        }
+      ],
+      "actual": [
+        {
+          "text": "☐Confirm",
+          "label": "Confirm",
+          "checked": false
+        },
+        {
+          "text": "☐Confirm",
+          "label": "Confirm",
+          "checked": false
+        }
+      ],
+      "file": "packages/checks/src/server/task-clients.test.ts",
+      "title": "W02 checks the same subtask and undoes a family move over HTTP and MCP [cap:DO-13]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry completion",
+      "expected": {
+        "revision": 2,
+        "repeat": 2,
+        "sameChange": true
+      },
+      "actual": {
+        "revision": 2,
+        "repeat": 2,
+        "sameChange": true
+      },
+      "file": "packages/checks/src/server/task-clients.test.ts",
+      "title": "W02 checks the same subtask and undoes a family move over HTTP and MCP [cap:DO-13]"
+    },
+    {
+      "surface": "http",
+      "operation": "refuse stale edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/task-clients.test.ts",
+      "title": "W02 checks the same subtask and undoes a family move over HTTP and MCP [cap:DO-13]"
+    },
+    {
+      "surface": "http",
+      "operation": "move family",
+      "expected": {
+        "revision": 3,
+        "same": true,
+        "left": {
+          "text": "☐Confirm",
+          "label": "Confirm",
+          "checked": false
+        },
+        "right": {
+          "text": "☒Confirm",
+          "label": "Confirm",
+          "checked": true
+        }
+      },
+      "actual": {
+        "revision": 3,
+        "same": true,
+        "left": {
+          "text": "☐Confirm",
+          "label": "Confirm",
+          "checked": false
+        },
+        "right": {
+          "text": "☒Confirm",
+          "label": "Confirm",
+          "checked": true
+        }
+      },
+      "file": "packages/checks/src/server/task-clients.test.ts",
+      "title": "W02 checks the same subtask and undoes a family move over HTTP and MCP [cap:DO-13]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo move",
+      "expected": {
+        "revision": 4,
+        "same": true,
+        "left": {
+          "text": "☐Confirm",
+          "label": "Confirm",
+          "checked": false
+        },
+        "right": {
+          "text": "☒Confirm",
+          "label": "Confirm",
+          "checked": true
+        }
+      },
+      "actual": {
+        "revision": 4,
+        "same": true,
+        "left": {
+          "text": "☐Confirm",
+          "label": "Confirm",
+          "checked": false
+        },
+        "right": {
+          "text": "☒Confirm",
+          "label": "Confirm",
+          "checked": true
+        }
+      },
+      "file": "packages/checks/src/server/task-clients.test.ts",
+      "title": "W02 checks the same subtask and undoes a family move over HTTP and MCP [cap:DO-13]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny viewer write",
+      "expected": {
+        "refused": "not_allowed",
+        "revision": 4
+      },
+      "actual": {
+        "refused": "not_allowed",
+        "revision": 4
+      },
+      "file": "packages/checks/src/server/task-clients.test.ts",
+      "title": "W02 checks the same subtask and undoes a family move over HTTP and MCP [cap:DO-13]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny other tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/task-clients.test.ts",
+      "title": "W02 checks the same subtask and undoes a family move over HTTP and MCP [cap:DO-13]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover completion",
+      "expected": {
+        "permission": "allowed",
+        "checked": "boolean"
+      },
+      "actual": {
+        "permission": "allowed",
+        "checked": "boolean"
+      },
+      "file": "packages/checks/src/server/task-clients.test.ts",
+      "title": "W02 checks the same subtask and undoes a family move over HTTP and MCP [cap:DO-13]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "read duplicate siblings",
+      "expected": [
+        {
+          "text": "☐Confirm",
+          "label": "Confirm",
+          "checked": false
+        },
+        {
+          "text": "☐Confirm",
+          "label": "Confirm",
+          "checked": false
+        }
+      ],
+      "actual": [
+        {
+          "text": "☐Confirm",
+          "label": "Confirm",
+          "checked": false
+        },
+        {
+          "text": "☐Confirm",
+          "label": "Confirm",
+          "checked": false
+        }
+      ],
+      "file": "packages/checks/src/server/task-clients.test.ts",
+      "title": "W02 checks the same subtask and undoes a family move over HTTP and MCP [cap:DO-13]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry completion",
+      "expected": {
+        "revision": 2,
+        "repeat": 2,
+        "sameChange": true
+      },
+      "actual": {
+        "revision": 2,
+        "repeat": 2,
+        "sameChange": true
+      },
+      "file": "packages/checks/src/server/task-clients.test.ts",
+      "title": "W02 checks the same subtask and undoes a family move over HTTP and MCP [cap:DO-13]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "refuse stale edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/task-clients.test.ts",
+      "title": "W02 checks the same subtask and undoes a family move over HTTP and MCP [cap:DO-13]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "move family",
+      "expected": {
+        "revision": 3,
+        "same": true,
+        "left": {
+          "text": "☐Confirm",
+          "label": "Confirm",
+          "checked": false
+        },
+        "right": {
+          "text": "☒Confirm",
+          "label": "Confirm",
+          "checked": true
+        }
+      },
+      "actual": {
+        "revision": 3,
+        "same": true,
+        "left": {
+          "text": "☐Confirm",
+          "label": "Confirm",
+          "checked": false
+        },
+        "right": {
+          "text": "☒Confirm",
+          "label": "Confirm",
+          "checked": true
+        }
+      },
+      "file": "packages/checks/src/server/task-clients.test.ts",
+      "title": "W02 checks the same subtask and undoes a family move over HTTP and MCP [cap:DO-13]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo move",
+      "expected": {
+        "revision": 4,
+        "same": true,
+        "left": {
+          "text": "☐Confirm",
+          "label": "Confirm",
+          "checked": false
+        },
+        "right": {
+          "text": "☒Confirm",
+          "label": "Confirm",
+          "checked": true
+        }
+      },
+      "actual": {
+        "revision": 4,
+        "same": true,
+        "left": {
+          "text": "☐Confirm",
+          "label": "Confirm",
+          "checked": false
+        },
+        "right": {
+          "text": "☒Confirm",
+          "label": "Confirm",
+          "checked": true
+        }
+      },
+      "file": "packages/checks/src/server/task-clients.test.ts",
+      "title": "W02 checks the same subtask and undoes a family move over HTTP and MCP [cap:DO-13]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny viewer write",
+      "expected": {
+        "refused": "not_allowed",
+        "revision": 4
+      },
+      "actual": {
+        "refused": "not_allowed",
+        "revision": 4
+      },
+      "file": "packages/checks/src/server/task-clients.test.ts",
+      "title": "W02 checks the same subtask and undoes a family move over HTTP and MCP [cap:DO-13]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny other tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/task-clients.test.ts",
+      "title": "W02 checks the same subtask and undoes a family move over HTTP and MCP [cap:DO-13]"
+    }
+  ]
+}

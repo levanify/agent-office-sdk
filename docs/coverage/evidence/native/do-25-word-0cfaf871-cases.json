@@ -1,0 +1,78 @@
+{
+  "id": "DO-25",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "page 1 says 501 · in the PDF from Office",
+      "operation": "the lines of one section are numbered and start again on each page",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "page 3 says 501 · in the PDF from Office",
+      "operation": "the lines of one section are numbered and start again on each page",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "page 3 says 502 · in the PDF from Office",
+      "operation": "the lines of one section are numbered and start again on each page",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "page 3 says 503 · in the PDF from Office",
+      "operation": "the lines of one section are numbered and start again on each page",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "page 4 says 501 · in the PDF from Office",
+      "operation": "the lines of one section are numbered and start again on each page",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "page 5 says 502 · in the PDF from Office",
+      "operation": "the lines of one section are numbered and start again on each page",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "page 5 says 503 · in the PDF from Office",
+      "operation": "the lines of one section are numbered and start again on each page",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "page 6 says 501 · in the PDF from Office",
+      "operation": "the lines of one section are numbered and start again on each page",
+      "expected": false,
+      "actual": false
+    }
+  ]
+}

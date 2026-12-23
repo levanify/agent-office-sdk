@@ -1,0 +1,14 @@
+{
+  "kind": "native",
+  "id": "SH-65",
+  "build": "ddf93e9d814e4180a3fc5aa330248d0a9b4cfac6",
+  "run": "Reopen the 4875c9a9 saved workbook after locating fallback notes per cell. Regenerate and compare the mixed-workbook input separately.",
+  "fixture": "moved-note",
+  "client": "Bun 1.5.0 workbook SDK and independent XML inspection",
+  "provider": "Retained Excel 16.118 for Mac output",
+  "scope": "Check the original input and output hashes and B3 drawing anchors, then reopen the saved note at B3. No new Excel save in this replay.",
+  "expected": "1 matched",
+  "actual": "1 matched",
+  "path": "docs/coverage/evidence/native/sh-65-cases-replay-ddf93e9d.json",
+  "digest": "ac3cd6c5d93361ec0455f6efaac1f17f9610bfe345b854ed5a7196f8529c21ab"
+}

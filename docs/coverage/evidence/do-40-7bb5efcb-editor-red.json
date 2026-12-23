@@ -1,0 +1,11 @@
+{
+  "id": "DO-40",
+  "kind": "red",
+  "build": "7bb5efcb1e0b4fad4df6a6ea38a5d6f422be33e0",
+  "run": "Bun 1.5.0 isolated JUnit do40-controls-red",
+  "fixture": "Editor with the document diagram command explicitly announced by the host",
+  "expected": "Expected: 1\nReceived: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n\n      at packages/checks/src/beside-chat/hierarchy-controls.test.ts:24:34",
+  "file": "packages/checks/src/beside-chat/hierarchy-controls.test.ts",
+  "title": "W01 edits and reparents a SmartArt hierarchy in the editor [cap:DO-40]"
+}

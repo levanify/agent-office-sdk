@@ -2,8 +2,33 @@
 
 ## Unreleased
 
+## 0.1.0-beta.1 (24 December 2026)
+
+The first beta. It is for Sheets, Documents and Decks. Boards, Contact tables, PDF editing and the Office add-ins are previews. The [release notes](docs/release-notes.md) have the limits.
+
+### Security
+
+- A file that comes back from the bin asks first when somebody who can open it may not see everything in it. Before, such a person could see a value from a file that they may not open. The public source before this version has this fault.
+- A page of your own app that names its person with `signIn` never works as somebody else. Before, it could work as another account that was signed in to the Office server in the same browser, and it did not say so. The public source before this version has this fault.
+
+### Fixed
+
+- Clean copies of Word documents with a chart could fail to open in Word when the chart had its own style and colour parts, as Word usually writes them. Full copies were not affected.
+- A downloaded workbook with a missing link to another workbook keeps its unrelated formulas. Before, some of them could leave as `#N/A`.
+- Formulas that work on every value of a range inside another function, such as `=SUMPRODUCT(IF(A1:A6="x",B1:B6,0))` or `=SUM(ROW(A1:A5))`, now leave in XLSX files with the mark that Excel needs to calculate them the same way. Before, Excel could show another number for them after calculating again. The number shown in this SDK was right. This applies to formulas typed from now on. For a formula typed earlier, open the cell and enter it again. A range that holds such a formula can no longer be sorted.
+- A formula with a calculation where Excel needs cells, such as `=RANK(2,C1:C6*1)`, no longer makes Excel repair the downloaded file. The copy holds its value, and a note names the cell.
+- The help for `ACCRINTM` and `PROB` no longer calls a value optional that Excel asks for.
+- The first start of a new local installation no longer fails with "the database system is starting up". The local database counts as ready only when it answers over the network, and the server waits up to 30 seconds for a database that is still starting. After this update, the next local start makes the database container anew once. Its data stay.
+- Words that could not be saved in a document or on a slide now come back whole. Before, the question "That text could not be saved" could leave out letters that the new word shared with the old one, and typing one emoji over another could send half a character. This was an old fault, present since the first public source.
+- The next words typed after inserting a number, note, reference, citation, date or equation in a document now stand behind it. Before, they could stand in front. The dialogs for a date and for a number from a spreadsheet stay open until the server has answered.
+
 ### Added
 
+- Sheets: a form that runs a report with 1 to 64 inputs and shows the results first, tick boxes in their cells, filters by a typed date, and formulas shown in place of results.
+- Documents: a comparison of two separate documents, with the differences as tracked changes in a new document.
+- Decks: saving a deck as an MP4 film in the browser.
+- Office files with a password: a person can upload them and download locked copies. An agent never handles the password.
+- 43 more edits are announced to agents and apps: 13 for spreadsheets, 11 for documents and 19 for decks. The descriptions now list them.
 - Expanded editing, inspection, SDK, HTTP and MCP coverage across the six workstreams. The [verification ledger](docs/coverage/verification.md) records which parts still need evidence.
 - Regression checks for imported slide drawing IDs, test discovery, retained first failures and verification of prior specifications.
 
@@ -13,10 +38,13 @@
 
 ### Changed
 
+- A workbook that is too large to change can still be downloaded as it was uploaded. A file that uses up the memory of a file worker is tried once more at most and then refused.
+- In the replies of `edit`, `fetch`, `merge`, `restore` and `undo`, `checkbox.checked` and `checkbox.unchecked` can now also be a number or true or false. Before, they were always text.
+- In the reply of `session`, `screen` can now be missing, or describe something other than a slide, such as a page or a filter view.
 - Development, CI, builds and runtime require Bun 1.5.0. Use `bun install --frozen-lockfile` and `bun run check` with full Git history. Use the [operator guide](docs/guide/run-it.md) for the new container and worker layout.
 - The full check bounds compiler and test concurrency, checks changed source formatting, and preserves type-aware lint, original test identities and independent compiler comparisons.
 - Database migration 044 records revocations in the active transaction. Back up the database and files together before changing versions.
 
 - SDK archives include the MIT license alongside third-party notices. The offline bundle also carries the project license.
 
-The project remains in developer preview. See the [release policy](RELEASING.md) and [known limitations](docs/status.md).
+The project is in beta. See the [release policy](RELEASING.md) and [known limitations](docs/status.md).

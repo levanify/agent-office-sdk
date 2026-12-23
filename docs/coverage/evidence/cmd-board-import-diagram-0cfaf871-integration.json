@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-IMPORT-DIAGRAM",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of board-diagrams.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/board-diagrams.test.ts",
+  "scope": "37 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "111 matched",
+  "actual": "111 matched",
+  "path": "docs/coverage/evidence/cmd-board-import-diagram-0cfaf871-integration-results.json",
+  "digest": "48ff7b21797df90c9737eb903e8fb492769fb191e00ce474413bf7d58daf36c4"
+}

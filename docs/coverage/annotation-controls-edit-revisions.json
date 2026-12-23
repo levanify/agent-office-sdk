@@ -1,0 +1,20 @@
+[
+  {
+    "id": "CMD-SPREADSHEET-SET-CALCULATION",
+    "field": "inputs",
+    "prior": "6fa60d7d8cb712726a9634836a6cb0784a37bf6fec505cfacc9908a9949eb07e",
+    "current": "986aa56b9a41538475c458642273d6ba48ff71bc4ee2cc567bcf53a596fe45ae"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-SECTION",
+    "field": "inputs",
+    "prior": "67a23efa494a541347e6161544f2a1c9dcf40f7ee3c0fa9292456d624c89f171",
+    "current": "968e38a8833edbe502a8c887c18fe9730ea5ad68a14bd6c135d11da1b8cd28bc"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE",
+    "field": "inputs",
+    "prior": "d2c3ca0049ec13f535100c1a361a1b148f4dff04f54d20ef85b1a1a3347930e5",
+    "current": "03e84f173210ed2022a774f02d4e305fcd0d4060710d8dda796ecb4099da8703"
+  }
+]

@@ -1,0 +1,312 @@
+[
+  {
+    "id": "CMD-SPREADSHEET-ADD-COMMENT",
+    "prior": "Write a comment beside a place. Others can reply to it",
+    "current": "Start a discussion at a place."
+  },
+  {
+    "id": "CMD-SPREADSHEET-EDIT-COMMENT",
+    "prior": "Change the text of your own comment or reply",
+    "current": "Edit your own comment or reply."
+  },
+  {
+    "id": "CMD-SPREADSHEET-RESOLVE-COMMENT",
+    "prior": "Close a discussion, or open it again",
+    "current": "Close or reopen a discussion."
+  },
+  {
+    "id": "CMD-SPREADSHEET-DELETE-COMMENT",
+    "prior": "Delete your own comment with its replies, or your own reply. An owner of the file may delete any",
+    "current": "Delete your own thread or reply. Owners can delete any."
+  },
+  {
+    "id": "CMD-SPREADSHEET-CITE-SOURCE",
+    "prior": "Say where a number or a claim comes from: a file and its page, a web address, or a note that says why",
+    "current": "Cite a file page, URL or reason for a value or claim."
+  },
+  {
+    "id": "CMD-SPREADSHEET-REMOVE-SOURCE",
+    "prior": "Take the sources away from a place. A source that was cited for several cells stays with the others",
+    "current": "Remove sources here. Keep other citations intact."
+  },
+  {
+    "id": "CMD-SPREADSHEET-ADD-SERIES",
+    "prior": "Adds one or more series to a chart, or a straight line at one value or at the average of a series",
+    "current": "Add series or a line at a fixed value or series mean."
+  },
+  {
+    "id": "CMD-SPREADSHEET-REMOVE-SERIES",
+    "prior": "Removes a series. The others keep their colours and labels",
+    "current": "Remove series, retaining other colours and labels."
+  },
+  {
+    "id": "CMD-SPREADSHEET-MOVE-SERIES",
+    "prior": "Puts a series at another position. In a chart of columns and lines, among those of its own kind. A pie shows the first",
+    "current": "Reorder series within its type. Pie uses the first."
+  },
+  {
+    "id": "CMD-SPREADSHEET-SET-AXIS",
+    "prior": "Sets the scale, limits, number format, title, unit, labels and gridlines of an axis. What is left out stays as it is, and null goes back to automatic",
+    "current": "Set axis scale, limits, number format, title, unit, labels and grid. Omit to keep, null for auto."
+  },
+  {
+    "id": "CMD-SPREADSHEET-SET-FINANCE-PARTS",
+    "prior": "Says which bars of a bridge are totals, how their connectors look, where the markers of a football field are, and where a growth arrow starts and ends",
+    "current": "Set bridge totals and connectors, football field markers or growth arrow endpoints."
+  },
+  {
+    "id": "CMD-SPREADSHEET-SET-CHART-TEXT",
+    "prior": "Sets the title, the labels of all series, the legend, and the table of numbers below a chart. null removes one of them",
+    "current": "Set chart title, all series labels, legend or data table. null removes."
+  },
+  {
+    "id": "CMD-SPREADSHEET-SET-CHART-STYLE",
+    "prior": "Sets the colours, the gaps between bars, the gridlines, the background and the size of the text of a chart",
+    "current": "Style chart colours, bar gaps, grid, background and text size."
+  },
+  {
+    "id": "CMD-SPREADSHEET-COPY-CHART",
+    "prior": "Copies a chart with everything in it, also one that cannot be edited. Changing the copy never changes the original",
+    "current": "Copy any chart independently, even a read-only chart."
+  },
+  {
+    "id": "CMD-DOCUMENT-ADD-COMMENT",
+    "prior": "Write a comment beside a place. Others can reply to it",
+    "current": "Start a discussion at a place."
+  },
+  {
+    "id": "CMD-DOCUMENT-EDIT-COMMENT",
+    "prior": "Change the text of your own comment or reply",
+    "current": "Edit your own comment or reply."
+  },
+  {
+    "id": "CMD-DOCUMENT-RESOLVE-COMMENT",
+    "prior": "Close a discussion, or open it again",
+    "current": "Close or reopen a discussion."
+  },
+  {
+    "id": "CMD-DOCUMENT-DELETE-COMMENT",
+    "prior": "Delete your own comment with its replies, or your own reply. An owner of the file may delete any",
+    "current": "Delete your own thread or reply. Owners can delete any."
+  },
+  {
+    "id": "CMD-DOCUMENT-CITE-SOURCE",
+    "prior": "Say where a number or a claim comes from: a file and its page, a web address, or a note that says why",
+    "current": "Cite a file page, URL or reason for a value or claim."
+  },
+  {
+    "id": "CMD-DOCUMENT-REMOVE-SOURCE",
+    "prior": "Take the sources away from a place. A source that was cited for several cells stays with the others",
+    "current": "Remove sources here. Keep other citations intact."
+  },
+  {
+    "id": "CMD-DOCUMENT-ADD-SERIES",
+    "prior": "Adds one or more series to a chart, or a straight line at one value or at the average of a series",
+    "current": "Add series or a line at a fixed value or series mean."
+  },
+  {
+    "id": "CMD-DOCUMENT-REMOVE-SERIES",
+    "prior": "Removes a series. The others keep their colours and labels",
+    "current": "Remove series, retaining other colours and labels."
+  },
+  {
+    "id": "CMD-DOCUMENT-MOVE-SERIES",
+    "prior": "Puts a series at another position. In a chart of columns and lines, among those of its own kind. A pie shows the first",
+    "current": "Reorder series within its type. Pie uses the first."
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-AXIS",
+    "prior": "Sets the scale, limits, number format, title, unit, labels and gridlines of an axis. What is left out stays as it is, and null goes back to automatic",
+    "current": "Set axis scale, limits, number format, title, unit, labels and grid. Omit to keep, null for auto."
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-FINANCE-PARTS",
+    "prior": "Says which bars of a bridge are totals, how their connectors look, where the markers of a football field are, and where a growth arrow starts and ends",
+    "current": "Set bridge totals and connectors, football field markers or growth arrow endpoints."
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-CHART-TEXT",
+    "prior": "Sets the title, the labels of all series, the legend, and the table of numbers below a chart. null removes one of them",
+    "current": "Set chart title, all series labels, legend or data table. null removes."
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-CHART-STYLE",
+    "prior": "Sets the colours, the gaps between bars, the gridlines, the background and the size of the text of a chart",
+    "current": "Style chart colours, bar gaps, grid, background and text size."
+  },
+  {
+    "id": "CMD-DECK-REPLACE-PICTURE",
+    "prior": "Replace a picture, preserving crop and effects. Fit the crop inside the frame without distortion.",
+    "current": "Replace picture. Keep crop and effects, fitting proportionally inside the frame."
+  },
+  {
+    "id": "CMD-DECK-COPY-FORMAT",
+    "prior": "Copy chosen formatting from one object to others without changing text, links or geometry. Fetch Format of Slide 1/Title 1 for available attributes and Text format of Slide 1/Title 1 for text runs.",
+    "current": "Copy selected formatting. Keep text, links and geometry. Fetch Format of Slide 1/Title 1 for attributes or Text format of Slide 1/Title 1 for runs."
+  },
+  {
+    "id": "CMD-DECK-SET-POSITION",
+    "prior": "Transform shapes and attached lines. Use connectorPorts alone to reconnect. One dimension preserves image proportions.",
+    "current": "Transform shapes and lines. Reconnect via connectorPorts alone. One size preserves image ratio."
+  },
+  {
+    "id": "CMD-DECK-SET-PRINT-MASTER",
+    "prior": "Repeat header/footer or set handout grid. Inspect Notes Master or Handout Master. Empty text clears.",
+    "current": "Repeat header/footer or set handout grid. See Notes Master or Handout Master. Blank clears."
+  },
+  {
+    "id": "CMD-DECK-SET-SLIDE-SIZE",
+    "prior": "Resize all slides in points. Fit centers all anchors inside. Crop fills with overflow. Preserve proportions and font sizes.",
+    "current": "Resize deck in points. Fit centers all anchors. Crop fills with overflow. Keep ratios and font sizes."
+  },
+  {
+    "id": "CMD-DECK-SET-THEME",
+    "prior": "Theme all masters or one shared design. Inspect Theme of Slide 1 for values and scope. Keep overrides.",
+    "current": "Theme all masters or one design, keeping overrides. See Theme of Slide 1 for values and scope."
+  },
+  {
+    "id": "CMD-DECK-SET-SLIDE-NUMBERS",
+    "prior": "Set slide number fields or deck start. Fetch Slide numbers for labels and native fields.",
+    "current": "Set slide numbers or deck start. Fetch Slide numbers for labels and fields."
+  },
+  {
+    "id": "CMD-DECK-SET-SECTION",
+    "prior": "Group consecutive slides. Rename, fold or move with the full ordered list. Fetch Slide sections for IDs and first playable slide.",
+    "current": "Group adjacent slides. Rename, fold or reorder by full list. See Slide sections for IDs and first playable slide."
+  },
+  {
+    "id": "CMD-DECK-SET-DESIGN-LAYOUT",
+    "prior": "Inspect Slide designs for IDs. Derive a master or layout, adjust boxes in points or bind placeholders while preserving overrides.",
+    "current": "See Slide designs for IDs. Derive masters or layouts, size boxes in points or bind placeholders. Keep overrides."
+  },
+  {
+    "id": "CMD-DECK-REPLACE-TEXT",
+    "prior": "Replace text in shapes and cells, preserving styles. Speaker notes require includeNotes.",
+    "current": "Replace styled shape and cell text. Use includeNotes for speaker notes."
+  },
+  {
+    "id": "CMD-DECK-SET-NAVIGATION",
+    "prior": "On click or hover, go to a slide, return to the last slide viewed or play a sequence then come back. null clears the trigger",
+    "current": "On click or hover, jump, return to last slide or play a sequence and return. null clears."
+  },
+  {
+    "id": "CMD-DECK-MOVE-PARAGRAPHS",
+    "prior": "Move consecutive paragraphs with styles and links. For indices inspect Text format of Slide 1/Title 1.",
+    "current": "Move styled paragraphs with links. See Text format of Slide 1/Title 1 for indices."
+  },
+  {
+    "id": "CMD-DECK-SET-TEXT",
+    "prior": "Replace all or part of shape or cell text in style. Newlines start paragraphs. Supports linked values.",
+    "current": "Replace styled shape or cell text in part or full. Newline starts a paragraph. Allow links."
+  },
+  {
+    "id": "CMD-DECK-ADD-SERIES",
+    "prior": "Adds one or more series to a chart, or a straight line at one value or at the average of a series",
+    "current": "Add series or a line at a fixed value or series mean."
+  },
+  {
+    "id": "CMD-DECK-REMOVE-SERIES",
+    "prior": "Removes a series. The others keep their colours and labels",
+    "current": "Remove series, retaining other colours and labels."
+  },
+  {
+    "id": "CMD-DECK-MOVE-SERIES",
+    "prior": "Puts a series at another position. In a chart of columns and lines, among those of its own kind. A pie shows the first",
+    "current": "Reorder series within its type. Pie uses the first."
+  },
+  {
+    "id": "CMD-DECK-SET-AXIS",
+    "prior": "Sets the scale, limits, number format, title, unit, labels and gridlines of an axis. What is left out stays as it is, and null goes back to automatic",
+    "current": "Set axis scale, limits, number format, title, unit, labels and grid. Omit to keep, null for auto."
+  },
+  {
+    "id": "CMD-DECK-SET-FINANCE-PARTS",
+    "prior": "Says which bars of a bridge are totals, how their connectors look, where the markers of a football field are, and where a growth arrow starts and ends",
+    "current": "Set bridge totals and connectors, football field markers or growth arrow endpoints."
+  },
+  {
+    "id": "CMD-DECK-SET-CHART-TEXT",
+    "prior": "Sets the title, the labels of all series, the legend, and the table of numbers below a chart. null removes one of them",
+    "current": "Set chart title, all series labels, legend or data table. null removes."
+  },
+  {
+    "id": "CMD-DECK-SET-CHART-STYLE",
+    "prior": "Sets the colours, the gaps between bars, the gridlines, the background and the size of the text of a chart",
+    "current": "Style chart colours, bar gaps, grid, background and text size."
+  },
+  {
+    "id": "CMD-DECK-COPY-CHART",
+    "prior": "Copies a chart with everything in it, also one that cannot be edited. Changing the copy never changes the original",
+    "current": "Copy any chart independently, even a read-only chart."
+  },
+  {
+    "id": "CMD-DECK-ADD-COMMENT",
+    "prior": "Write a comment beside a place. Others can reply to it",
+    "current": "Start a discussion at a place."
+  },
+  {
+    "id": "CMD-DECK-EDIT-COMMENT",
+    "prior": "Change the text of your own comment or reply",
+    "current": "Edit your own comment or reply."
+  },
+  {
+    "id": "CMD-DECK-RESOLVE-COMMENT",
+    "prior": "Close a discussion, or open it again",
+    "current": "Close or reopen a discussion."
+  },
+  {
+    "id": "CMD-DECK-DELETE-COMMENT",
+    "prior": "Delete your own comment with its replies, or your own reply. An owner of the file may delete any",
+    "current": "Delete your own thread or reply. Owners can delete any."
+  },
+  {
+    "id": "CMD-DECK-CITE-SOURCE",
+    "prior": "Say where a number or a claim comes from: a file and its page, a web address, or a note that says why",
+    "current": "Cite a file page, URL or reason for a value or claim."
+  },
+  {
+    "id": "CMD-DECK-REMOVE-SOURCE",
+    "prior": "Take the sources away from a place. A source that was cited for several cells stays with the others",
+    "current": "Remove sources here. Keep other citations intact."
+  },
+  {
+    "id": "CMD-BOARD-ADD-COMMENT",
+    "prior": "Write a comment beside a place. Others can reply to it",
+    "current": "Start a discussion at a place."
+  },
+  {
+    "id": "CMD-BOARD-EDIT-COMMENT",
+    "prior": "Change the text of your own comment or reply",
+    "current": "Edit your own comment or reply."
+  },
+  {
+    "id": "CMD-BOARD-RESOLVE-COMMENT",
+    "prior": "Close a discussion, or open it again",
+    "current": "Close or reopen a discussion."
+  },
+  {
+    "id": "CMD-BOARD-DELETE-COMMENT",
+    "prior": "Delete your own comment with its replies, or your own reply. An owner of the file may delete any",
+    "current": "Delete your own thread or reply. Owners can delete any."
+  },
+  {
+    "id": "CMD-RECORDS-ADD-COMMENT",
+    "prior": "Write a comment beside a place. Others can reply to it",
+    "current": "Start a discussion at a place."
+  },
+  {
+    "id": "CMD-RECORDS-EDIT-COMMENT",
+    "prior": "Change the text of your own comment or reply",
+    "current": "Edit your own comment or reply."
+  },
+  {
+    "id": "CMD-RECORDS-RESOLVE-COMMENT",
+    "prior": "Close a discussion, or open it again",
+    "current": "Close or reopen a discussion."
+  },
+  {
+    "id": "CMD-RECORDS-DELETE-COMMENT",
+    "prior": "Delete your own comment with its replies, or your own reply. An owner of the file may delete any",
+    "current": "Delete your own thread or reply. Owners can delete any."
+  }
+]

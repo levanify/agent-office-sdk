@@ -1,0 +1,909 @@
+{
+  "id": "CMD-DECK-SET-SLIDE",
+  "kind": "integration",
+  "build": "b5ac126f03ea710cc5401459d763d455cfed7337",
+  "run": "Bun 1.5.0 isolated skip comparison 63fff007fc308321",
+  "fixture": "Two slides with one title, two editors, authorized readers and an outsider.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover setSlide",
+      "expected": [
+        "deck.setSlide",
+        "editor",
+        "allowed",
+        [
+          "hidden",
+          "slide"
+        ]
+      ],
+      "actual": [
+        "deck.setSlide",
+        "editor",
+        "allowed",
+        [
+          "hidden",
+          "slide"
+        ]
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 hides and restores a slide by identity using the installed client [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "default visible slide",
+      "expected": [
+        true,
+        "Slide 1",
+        false,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 1",
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 hides and restores a slide by identity using the installed client [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "hide once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 hides and restores a slide by identity using the installed client [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "direct navigation still works",
+      "expected": [
+        true,
+        "Slide 1",
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 1",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 hides and restores a slide by identity using the installed client [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retained after restart",
+      "expected": [
+        true,
+        "Slide 1",
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 1",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 hides and restores a slide by identity using the installed client [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 hides and restores a slide by identity using the installed client [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "missing slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 hides and restores a slide by identity using the installed client [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "rollback after missing layout",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 hides and restores a slide by identity using the installed client [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "invalid transition duration",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 hides and restores a slide by identity using the installed client [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "invalid edit leaves original state",
+      "expected": [
+        true,
+        "Slide 1",
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 1",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 hides and restores a slide by identity using the installed client [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale request",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 hides and restores a slide by identity using the installed client [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reorder preserves status",
+      "expected": [
+        true,
+        "Slide 2",
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 2",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 hides and restores a slide by identity using the installed client [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo exclusion without undoing peer move",
+      "expected": [
+        true,
+        "Slide 2",
+        false,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 2",
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 hides and restores a slide by identity using the installed client [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo exclusion by identity",
+      "expected": [
+        true,
+        "Slide 2",
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 2",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 hides and restores a slide by identity using the installed client [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer may inspect a skipped slide",
+      "expected": [
+        true,
+        "Slide 2",
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 2",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 hides and restores a slide by identity using the installed client [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer discovery setSlide",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 hides and restores a slide by identity using the installed client [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer refusal setSlide",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 hides and restores a slide by identity using the installed client [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter may inspect a skipped slide",
+      "expected": [
+        true,
+        "Slide 2",
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 2",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 hides and restores a slide by identity using the installed client [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter discovery setSlide",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 hides and restores a slide by identity using the installed client [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter refusal setSlide",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 hides and restores a slide by identity using the installed client [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "another author changed visibility",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 hides and restores a slide by identity using the installed client [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "keep current visibility",
+      "expected": [
+        true,
+        "Slide 2",
+        false,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 2",
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 hides and restores a slide by identity using the installed client [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover setSlide",
+      "expected": [
+        "deck.setSlide",
+        "editor",
+        "allowed",
+        [
+          "hidden",
+          "slide"
+        ]
+      ],
+      "actual": [
+        "deck.setSlide",
+        "editor",
+        "allowed",
+        [
+          "hidden",
+          "slide"
+        ]
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "http",
+      "operation": "default visible slide",
+      "expected": [
+        true,
+        "Slide 1",
+        false,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 1",
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "http",
+      "operation": "hide once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "http",
+      "operation": "direct navigation still works",
+      "expected": [
+        true,
+        "Slide 1",
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 1",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "http",
+      "operation": "retained after restart",
+      "expected": [
+        true,
+        "Slide 1",
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 1",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "http",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "http",
+      "operation": "missing slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "http",
+      "operation": "rollback after missing layout",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "http",
+      "operation": "invalid transition duration",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "http",
+      "operation": "invalid edit leaves original state",
+      "expected": [
+        true,
+        "Slide 1",
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 1",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale request",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "http",
+      "operation": "reorder preserves status",
+      "expected": [
+        true,
+        "Slide 2",
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 2",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo exclusion without undoing peer move",
+      "expected": [
+        true,
+        "Slide 2",
+        false,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 2",
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo exclusion by identity",
+      "expected": [
+        true,
+        "Slide 2",
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 2",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer may inspect a skipped slide",
+      "expected": [
+        true,
+        "Slide 2",
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 2",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer discovery setSlide",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer refusal setSlide",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter may inspect a skipped slide",
+      "expected": [
+        true,
+        "Slide 2",
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 2",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter discovery setSlide",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter refusal setSlide",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "http",
+      "operation": "another author changed visibility",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "http",
+      "operation": "keep current visibility",
+      "expected": [
+        true,
+        "Slide 2",
+        false,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 2",
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover setSlide",
+      "expected": [
+        "deck.setSlide",
+        "editor",
+        "allowed",
+        [
+          "hidden",
+          "slide"
+        ]
+      ],
+      "actual": [
+        "deck.setSlide",
+        "editor",
+        "allowed",
+        [
+          "hidden",
+          "slide"
+        ]
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "default visible slide",
+      "expected": [
+        true,
+        "Slide 1",
+        false,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 1",
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "hide once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "direct navigation still works",
+      "expected": [
+        true,
+        "Slide 1",
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 1",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retained after restart",
+      "expected": [
+        true,
+        "Slide 1",
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 1",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "missing slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "rollback after missing layout",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "invalid transition duration",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "invalid edit leaves original state",
+      "expected": [
+        true,
+        "Slide 1",
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 1",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale request",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reorder preserves status",
+      "expected": [
+        true,
+        "Slide 2",
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 2",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo exclusion without undoing peer move",
+      "expected": [
+        true,
+        "Slide 2",
+        false,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 2",
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo exclusion by identity",
+      "expected": [
+        true,
+        "Slide 2",
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 2",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer may inspect a skipped slide",
+      "expected": [
+        true,
+        "Slide 2",
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 2",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer discovery setSlide",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer refusal setSlide",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter may inspect a skipped slide",
+      "expected": [
+        true,
+        "Slide 2",
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 2",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter discovery setSlide",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter refusal setSlide",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "another author changed visibility",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "keep current visibility",
+      "expected": [
+        true,
+        "Slide 2",
+        false,
+        true
+      ],
+      "actual": [
+        true,
+        "Slide 2",
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/skipped-clients.test.ts",
+      "title": "D06 compares skipped-slide navigation, conflict review and restoration over HTTP and MCP [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+    }
+  ]
+}

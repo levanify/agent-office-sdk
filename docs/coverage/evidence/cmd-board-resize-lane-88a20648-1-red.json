@@ -1,0 +1,11 @@
+{
+  "id": "CMD-BOARD-RESIZE-LANE",
+  "kind": "red",
+  "build": "88a20648e9749dad98bea3a9e1439ba4c8910ff1",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T08:58:44.802Z",
+  "fixture": "packages/board/src/layout/lane-pool.test.ts",
+  "file": "packages/board/src/layout/lane-pool.test.ts",
+  "title": "A09 refuses a missing lane beyond the selected pair before changing any divider [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]",
+  "expected": "Expected value: \"deleted\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"deleted\"\n\nUnable to find property\n\n      at packages/board/src/layout/lane-pool.test.ts:38:73\n"
+}

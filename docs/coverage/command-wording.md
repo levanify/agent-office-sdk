@@ -1,0 +1,5 @@
+# WORK-G1 · Reviewed changes to an installed edit description
+
+Display an accurate description of a registered command when capabilities change. A contributor must retain the original contract and commit a separate, fingerprinted sequence of exact prior and replacement descriptions. The factory applies the sequence only to existing CMD entries. Refuse blank descriptions, unknown edits, mismatched prior wording, unchanged wording, reversals and attempts to change actions, roles, examples, inputs, outputs or any other property through the wording register. The published description must match the resulting specification verbatim.
+
+For slide picture replacement the new description covers retained crop and proportional fitting. For slide table writes it names links to sheet ranges. Editor help, SDK discovery, HTTP and MCP must share those descriptions without granting access. The comparison reads public definitions, mutates no artifacts or historical data and runs in linear time in the catalogue and revisions. Opening prior artifacts and all existing refusal and undo requirements are unaffected.

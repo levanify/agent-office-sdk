@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-ADD-SHAPE",
+  "kind": "integration",
+  "build": "dbbee87a389d4de433d8acf9834f78374238cd7d",
+  "run": "Bun 1.5.0 isolated fit comparison 8369f88689ba44c4",
+  "fixture": "A ten-point box with a 24 point label, two editors, two read-only roles and another organization.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Compare shrink floors, actual rendered size and remaining overflow before and after revisions, restart, concurrent rewrites, rollback, undo and redo across transports.",
+  "expected": "111 matched",
+  "actual": "111 matched",
+  "path": "docs/coverage/evidence/cmd-deck-add-shape-dbbee87a-observations.json",
+  "digest": "fe50aca0a7a47b1428af8488524b750385b686fbe0f0d1667f409915b0b72b16"
+}

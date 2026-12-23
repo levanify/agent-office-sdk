@@ -1,0 +1,15 @@
+# Shared outline lists
+
+## RT-14, RT-23, CMD-RECORDS-MOVE-RECORD and CMD-RECORDS-COLLAPSE-RECORD
+
+Enable recordOutlines explicitly alongside scalarFields and contactTables. Reject a missing prerequisite before startup. In a custom registry, use contactTables({ scalarFields: true, recordOutlines: true }). An ordinary contact or flat scalar provider must continue to reject nested snapshots, outline edits and outline reads. Ignore any provider flags in a submitted worker input. Never grant write access through the new option. The host controls operation announcements.
+
+Keep the ordinary grid in stable record order and include collapsed descendants there. A private choice to view the outline does not change the file. For an outline read use fetch at a table ID with what set to object, recordGrid.outline set to true and visible columns. Reject combinations with unrelated views, filters, groups or sorts. Return visible records in depth-first order with each record's outline parent, depth, zero-based sibling position, collapsed flag and direct child count. Page the visible sequence. Bind continuations to the same view and revision. Hide excluded columns in every projection. Collapse hides descendants from this projection only.
+
+An editor can move a record and its descendants to a zero-based position under a parent or at the root. Preserve the order and expansion choices of the moved subtree. Reject missing records, cycles, invalid positions and stale operations without changing data. Keep each branch's collapse choice in the saved artifact. Prevent deletion of a nonempty parent. Verify the same behavior after undo, redo, retries, concurrent reads, export, strict import and independent reopening. Verify provider opt-in and boundaries in deployed workers, browser editing with a viewer, installed SDK, HTTP and MCP.
+
+## Focused verification
+
+At 3cfa43e4 the opt-in service returned no edits for a move followed by collapse and reparenting. Product 2b5d4f71 uses the existing record hierarchy and persisted placements, authorizes the deployed commands only with recordOutlines enabled and keeps the ordinary grid order independent. In an unfiltered, unsorted table, choose Outline. Move a branch by selecting its parent and one-based position in the editor. The API uses zero-based sibling positions. Use Grid to return to the ordinary table.
+
+The clean product passed 82 tests in 22 files with 1,364 assertions. A deployed editor and viewer followed moves, collapse, undo, redo and reopening. The editor rejected a cycle and a stale selection. Workers honored configured options independently of the submitted data. Thirty-five observations per installed SDK, HTTP and MCP agreed across all three clients, including the ordinary flat order, branch positions, tenant and role boundaries, independent reopen and continuation checks. The four claims share these same 105 comparisons. All three affected strict type checks, lint and formatting passed. Integrated fetch schemas, shared source evidence, native interoperability, performance, approvals and release gates remain separate.

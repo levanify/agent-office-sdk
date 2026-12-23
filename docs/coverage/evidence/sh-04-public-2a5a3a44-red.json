@@ -1,0 +1,11 @@
+{
+  "id": "SH-04",
+  "kind": "red",
+  "build": "2a5a3a4473f65230b1cf1f4339bf300bcc996047",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Ask to merge across a two-by-two range with a title at B1 and a formula at B2. Inspect the refused command before allowing displacement.",
+  "expected": "Expected to contain: \"Move B1 to A1\"",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"Move B1 to A1\"\nReceived: \"2 filled cells would lose their content, or move to the first cell. Ask a person, and then add \\\"contentMayGo\\\": true\"\n",
+  "file": "packages/checks/src/engines/displaced-cells.test.ts",
+  "title": "S29 identifies moved and lost addresses before merging across and restores displaced formulas with undo [cap:SH-04]"
+}

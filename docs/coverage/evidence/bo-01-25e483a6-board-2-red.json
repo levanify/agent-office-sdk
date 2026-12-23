@@ -1,0 +1,11 @@
+{
+  "id": "BO-01",
+  "kind": "red",
+  "build": "25e483a683f9bad859b54c06b420580ba5b2c37f",
+  "run": "bun run test --workers 1 packages/checks/src/served/board-frames.test.ts",
+  "fixture": "packages/checks/src/served/board-frames.test.ts",
+  "expected": "Expected: true\nReceived: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false",
+  "file": "packages/checks/src/served/board-frames.test.ts",
+  "title": "A02 pages stable Board objects in world coordinates and refreshes child marks when their parent moves [cap:BO-01] [cap:BO-02]"
+}

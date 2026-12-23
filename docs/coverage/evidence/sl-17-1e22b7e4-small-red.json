@@ -1,0 +1,11 @@
+{
+  "id": "SL-17",
+  "kind": "red",
+  "build": "1e22b7e43e67dd05d4da68c77b74c1da105b20a3",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/decks/sl17-floor-red.xml ./packages/checks/src/decks/fit-floor.test.ts",
+  "fixture": "A minimum above an existing small run must never enlarge it. Remove that floor when switching to warning mode.",
+  "expected": "Received value: \"invalid\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n",
+  "file": "packages/checks/src/decks/fit-floor.test.ts",
+  "title": "D08 never enlarges a smaller existing run and clears the floor on return to warning mode [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE]"
+}

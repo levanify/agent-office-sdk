@@ -1,0 +1,537 @@
+{
+  "id": "S15",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "sensitivity",
+      "input": "5d1f7ef7abee3a05a649a2d810f6ca969c5a0777014e0a86d053abf57598a6e9",
+      "saved": "c3ec632a542a3b1008e7b45a0ef9103af1a985bd98d08e7e8792e7c18a31506b",
+      "at": "Sheet1!E2 value · saved by Office",
+      "operation": "a table of two inputs is worked out",
+      "expected": 50,
+      "actual": 50
+    },
+    {
+      "fixture": "sensitivity",
+      "input": "5d1f7ef7abee3a05a649a2d810f6ca969c5a0777014e0a86d053abf57598a6e9",
+      "saved": "c3ec632a542a3b1008e7b45a0ef9103af1a985bd98d08e7e8792e7c18a31506b",
+      "at": "Sheet1!F2 value · saved by Office",
+      "operation": "a table of two inputs is worked out",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "sensitivity",
+      "input": "5d1f7ef7abee3a05a649a2d810f6ca969c5a0777014e0a86d053abf57598a6e9",
+      "saved": "c3ec632a542a3b1008e7b45a0ef9103af1a985bd98d08e7e8792e7c18a31506b",
+      "at": "Sheet1!E3 value · saved by Office",
+      "operation": "a table of two inputs is worked out",
+      "expected": 60,
+      "actual": 60
+    },
+    {
+      "fixture": "sensitivity",
+      "input": "5d1f7ef7abee3a05a649a2d810f6ca969c5a0777014e0a86d053abf57598a6e9",
+      "saved": "c3ec632a542a3b1008e7b45a0ef9103af1a985bd98d08e7e8792e7c18a31506b",
+      "at": "Sheet1!F3 value · saved by Office",
+      "operation": "a table of two inputs is worked out",
+      "expected": 120,
+      "actual": 120
+    },
+    {
+      "fixture": "sensitivity",
+      "input": "5d1f7ef7abee3a05a649a2d810f6ca969c5a0777014e0a86d053abf57598a6e9",
+      "saved": "c3ec632a542a3b1008e7b45a0ef9103af1a985bd98d08e7e8792e7c18a31506b",
+      "at": "Sheet1!D1 value · saved by Office",
+      "operation": "a table of two inputs is worked out",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "sensitivity",
+      "input": "5d1f7ef7abee3a05a649a2d810f6ca969c5a0777014e0a86d053abf57598a6e9",
+      "saved": "c3ec632a542a3b1008e7b45a0ef9103af1a985bd98d08e7e8792e7c18a31506b",
+      "at": "Sheet1!E2 formula kind · saved by Office",
+      "operation": "a table of two inputs is worked out",
+      "expected": "dataTable",
+      "actual": "dataTable"
+    },
+    {
+      "fixture": "sensitivity",
+      "input": "5d1f7ef7abee3a05a649a2d810f6ca969c5a0777014e0a86d053abf57598a6e9",
+      "saved": "c3ec632a542a3b1008e7b45a0ef9103af1a985bd98d08e7e8792e7c18a31506b",
+      "at": "Sheet1!E2 formula range · saved by Office",
+      "operation": "a table of two inputs is worked out",
+      "expected": "E2:F3",
+      "actual": "E2:F3"
+    },
+    {
+      "fixture": "sensitivity",
+      "input": "5d1f7ef7abee3a05a649a2d810f6ca969c5a0777014e0a86d053abf57598a6e9",
+      "saved": "c3ec632a542a3b1008e7b45a0ef9103af1a985bd98d08e7e8792e7c18a31506b",
+      "at": "Sheet1!E2 value · reopened by us",
+      "operation": "a table of two inputs is worked out",
+      "expected": 50,
+      "actual": 50
+    },
+    {
+      "fixture": "sensitivity",
+      "input": "5d1f7ef7abee3a05a649a2d810f6ca969c5a0777014e0a86d053abf57598a6e9",
+      "saved": "c3ec632a542a3b1008e7b45a0ef9103af1a985bd98d08e7e8792e7c18a31506b",
+      "at": "Sheet1!F2 value · reopened by us",
+      "operation": "a table of two inputs is worked out",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "sensitivity",
+      "input": "5d1f7ef7abee3a05a649a2d810f6ca969c5a0777014e0a86d053abf57598a6e9",
+      "saved": "c3ec632a542a3b1008e7b45a0ef9103af1a985bd98d08e7e8792e7c18a31506b",
+      "at": "Sheet1!E3 value · reopened by us",
+      "operation": "a table of two inputs is worked out",
+      "expected": 60,
+      "actual": 60
+    },
+    {
+      "fixture": "sensitivity",
+      "input": "5d1f7ef7abee3a05a649a2d810f6ca969c5a0777014e0a86d053abf57598a6e9",
+      "saved": "c3ec632a542a3b1008e7b45a0ef9103af1a985bd98d08e7e8792e7c18a31506b",
+      "at": "Sheet1!F3 value · reopened by us",
+      "operation": "a table of two inputs is worked out",
+      "expected": 120,
+      "actual": 120
+    },
+    {
+      "fixture": "sensitivity",
+      "input": "5d1f7ef7abee3a05a649a2d810f6ca969c5a0777014e0a86d053abf57598a6e9",
+      "saved": "c3ec632a542a3b1008e7b45a0ef9103af1a985bd98d08e7e8792e7c18a31506b",
+      "at": "Sheet1!D1 value · reopened by us",
+      "operation": "a table of two inputs is worked out",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "sensitivity",
+      "input": "5d1f7ef7abee3a05a649a2d810f6ca969c5a0777014e0a86d053abf57598a6e9",
+      "saved": "c3ec632a542a3b1008e7b45a0ef9103af1a985bd98d08e7e8792e7c18a31506b",
+      "at": "Sheet1!E2 formula kind · reopened by us",
+      "operation": "a table of two inputs is worked out",
+      "expected": "dataTable",
+      "actual": "dataTable"
+    },
+    {
+      "fixture": "sensitivity",
+      "input": "5d1f7ef7abee3a05a649a2d810f6ca969c5a0777014e0a86d053abf57598a6e9",
+      "saved": "c3ec632a542a3b1008e7b45a0ef9103af1a985bd98d08e7e8792e7c18a31506b",
+      "at": "Sheet1!E2 formula range · reopened by us",
+      "operation": "a table of two inputs is worked out",
+      "expected": "E2:F3",
+      "actual": "E2:F3"
+    },
+    {
+      "fixture": "rules-on-a-growing-table",
+      "input": "c71671602b987cf79f8005ce7abd95216f224f43d2417a779a4950d9f8e8fdba",
+      "saved": "0a92eba091ebfbf4ce65a50256be6acfbc1b10a847005ae2195f74d2a9e5665a",
+      "at": "table Stock range · saved by Office",
+      "operation": "a formula rule, a text rule and a number rule compete after two rows were put into the table",
+      "expected": "Sheet1!A1:B6",
+      "actual": "Sheet1!A1:B6"
+    },
+    {
+      "fixture": "rules-on-a-growing-table",
+      "input": "c71671602b987cf79f8005ce7abd95216f224f43d2417a779a4950d9f8e8fdba",
+      "saved": "0a92eba091ebfbf4ce65a50256be6acfbc1b10a847005ae2195f74d2a9e5665a",
+      "at": "Sheet1!A2:B6 condition 1 formula · saved by Office",
+      "operation": "a formula rule, a text rule and a number rule compete after two rows were put into the table",
+      "expected": "$B2>400",
+      "actual": "$B2>400"
+    },
+    {
+      "fixture": "rules-on-a-growing-table",
+      "input": "c71671602b987cf79f8005ce7abd95216f224f43d2417a779a4950d9f8e8fdba",
+      "saved": "0a92eba091ebfbf4ce65a50256be6acfbc1b10a847005ae2195f74d2a9e5665a",
+      "at": "Sheet1!A2:B6 condition 2 kind · saved by Office",
+      "operation": "a formula rule, a text rule and a number rule compete after two rows were put into the table",
+      "expected": "containsText",
+      "actual": "containsText"
+    },
+    {
+      "fixture": "rules-on-a-growing-table",
+      "input": "c71671602b987cf79f8005ce7abd95216f224f43d2417a779a4950d9f8e8fdba",
+      "saved": "0a92eba091ebfbf4ce65a50256be6acfbc1b10a847005ae2195f74d2a9e5665a",
+      "at": "Sheet1!A2:B6 condition 3 formula · saved by Office",
+      "operation": "a formula rule, a text rule and a number rule compete after two rows were put into the table",
+      "expected": "200",
+      "actual": "200"
+    },
+    {
+      "fixture": "rules-on-a-growing-table",
+      "input": "c71671602b987cf79f8005ce7abd95216f224f43d2417a779a4950d9f8e8fdba",
+      "saved": "0a92eba091ebfbf4ce65a50256be6acfbc1b10a847005ae2195f74d2a9e5665a",
+      "at": "table Stock range · reopened by us",
+      "operation": "a formula rule, a text rule and a number rule compete after two rows were put into the table",
+      "expected": "Sheet1!A1:B6",
+      "actual": "Sheet1!A1:B6"
+    },
+    {
+      "fixture": "rules-on-a-growing-table",
+      "input": "c71671602b987cf79f8005ce7abd95216f224f43d2417a779a4950d9f8e8fdba",
+      "saved": "0a92eba091ebfbf4ce65a50256be6acfbc1b10a847005ae2195f74d2a9e5665a",
+      "at": "Sheet1!A2:B6 condition 1 formula · reopened by us",
+      "operation": "a formula rule, a text rule and a number rule compete after two rows were put into the table",
+      "expected": "$B2>400",
+      "actual": "$B2>400"
+    },
+    {
+      "fixture": "rules-on-a-growing-table",
+      "input": "c71671602b987cf79f8005ce7abd95216f224f43d2417a779a4950d9f8e8fdba",
+      "saved": "0a92eba091ebfbf4ce65a50256be6acfbc1b10a847005ae2195f74d2a9e5665a",
+      "at": "Sheet1!A2:B6 condition 2 kind · reopened by us",
+      "operation": "a formula rule, a text rule and a number rule compete after two rows were put into the table",
+      "expected": "containsText",
+      "actual": "containsText"
+    },
+    {
+      "fixture": "rules-on-a-growing-table",
+      "input": "c71671602b987cf79f8005ce7abd95216f224f43d2417a779a4950d9f8e8fdba",
+      "saved": "0a92eba091ebfbf4ce65a50256be6acfbc1b10a847005ae2195f74d2a9e5665a",
+      "at": "Sheet1!A2:B6 condition 3 formula · reopened by us",
+      "operation": "a formula rule, a text rule and a number rule compete after two rows were put into the table",
+      "expected": "200",
+      "actual": "200"
+    },
+    {
+      "fixture": "rules-on-a-growing-table",
+      "input": "c71671602b987cf79f8005ce7abd95216f224f43d2417a779a4950d9f8e8fdba",
+      "saved": "0a92eba091ebfbf4ce65a50256be6acfbc1b10a847005ae2195f74d2a9e5665a",
+      "at": "page 1 colour behind Anchor · in the PDF from Office",
+      "operation": "a formula rule, a text rule and a number rule compete after two rows were put into the table",
+      "expected": "#C6EFCE",
+      "actual": "#C6EFCE"
+    },
+    {
+      "fixture": "rules-on-a-growing-table",
+      "input": "c71671602b987cf79f8005ce7abd95216f224f43d2417a779a4950d9f8e8fdba",
+      "saved": "0a92eba091ebfbf4ce65a50256be6acfbc1b10a847005ae2195f74d2a9e5665a",
+      "at": "page 1 colour behind 101 · in the PDF from Office",
+      "operation": "a formula rule, a text rule and a number rule compete after two rows were put into the table",
+      "expected": "#D9E1F2",
+      "actual": "#D9E1F2"
+    },
+    {
+      "fixture": "rules-on-a-growing-table",
+      "input": "c71671602b987cf79f8005ce7abd95216f224f43d2417a779a4950d9f8e8fdba",
+      "saved": "0a92eba091ebfbf4ce65a50256be6acfbc1b10a847005ae2195f74d2a9e5665a",
+      "at": "page 1 colour behind Buoy · in the PDF from Office",
+      "operation": "a formula rule, a text rule and a number rule compete after two rows were put into the table",
+      "expected": "#FFC7CE",
+      "actual": "#FFC7CE"
+    },
+    {
+      "fixture": "rules-on-a-growing-table",
+      "input": "c71671602b987cf79f8005ce7abd95216f224f43d2417a779a4950d9f8e8fdba",
+      "saved": "0a92eba091ebfbf4ce65a50256be6acfbc1b10a847005ae2195f74d2a9e5665a",
+      "at": "page 1 colour behind 202 · in the PDF from Office",
+      "operation": "a formula rule, a text rule and a number rule compete after two rows were put into the table",
+      "expected": "#FFC7CE",
+      "actual": "#FFC7CE"
+    },
+    {
+      "fixture": "rules-on-a-growing-table",
+      "input": "c71671602b987cf79f8005ce7abd95216f224f43d2417a779a4950d9f8e8fdba",
+      "saved": "0a92eba091ebfbf4ce65a50256be6acfbc1b10a847005ae2195f74d2a9e5665a",
+      "at": "page 1 colour behind Crane · in the PDF from Office",
+      "operation": "a formula rule, a text rule and a number rule compete after two rows were put into the table",
+      "expected": "#BDD7EE",
+      "actual": "#BDD7EE"
+    },
+    {
+      "fixture": "rules-on-a-growing-table",
+      "input": "c71671602b987cf79f8005ce7abd95216f224f43d2417a779a4950d9f8e8fdba",
+      "saved": "0a92eba091ebfbf4ce65a50256be6acfbc1b10a847005ae2195f74d2a9e5665a",
+      "at": "page 1 colour behind 404 · in the PDF from Office",
+      "operation": "a formula rule, a text rule and a number rule compete after two rows were put into the table",
+      "expected": "#BDD7EE",
+      "actual": "#BDD7EE"
+    },
+    {
+      "fixture": "rules-on-a-growing-table",
+      "input": "c71671602b987cf79f8005ce7abd95216f224f43d2417a779a4950d9f8e8fdba",
+      "saved": "0a92eba091ebfbf4ce65a50256be6acfbc1b10a847005ae2195f74d2a9e5665a",
+      "at": "page 1 colour behind Drum · in the PDF from Office",
+      "operation": "a formula rule, a text rule and a number rule compete after two rows were put into the table",
+      "expected": "#FFC7CE",
+      "actual": "#FFC7CE"
+    },
+    {
+      "fixture": "rules-on-a-growing-table",
+      "input": "c71671602b987cf79f8005ce7abd95216f224f43d2417a779a4950d9f8e8fdba",
+      "saved": "0a92eba091ebfbf4ce65a50256be6acfbc1b10a847005ae2195f74d2a9e5665a",
+      "at": "page 1 colour behind 99 · in the PDF from Office",
+      "operation": "a formula rule, a text rule and a number rule compete after two rows were put into the table",
+      "expected": "#FFFFFF",
+      "actual": "#FFFFFF"
+    },
+    {
+      "fixture": "rules-on-a-growing-table",
+      "input": "c71671602b987cf79f8005ce7abd95216f224f43d2417a779a4950d9f8e8fdba",
+      "saved": "0a92eba091ebfbf4ce65a50256be6acfbc1b10a847005ae2195f74d2a9e5665a",
+      "at": "page 1 colour behind 303 · in the PDF from Office",
+      "operation": "a formula rule, a text rule and a number rule compete after two rows were put into the table",
+      "expected": "#FFC7CE",
+      "actual": "#FFC7CE"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!A1:A5 condition 3 thresholds · saved by Office",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "num -11, num 0, num 15",
+      "actual": "num -11, num 0, num 15"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!A1:A5 condition 3 colours · saved by Office",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "#F8696B #FFFFFF #63BE7B",
+      "actual": "#F8696B #FFFFFF #63BE7B"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!B1:B5 condition 2 thresholds · saved by Office",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "min, num 50",
+      "actual": "min, num 50"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!B1:B5 condition 2 colours · saved by Office",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "#638EC6",
+      "actual": "#638EC6"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!C1:C5 condition 1 icons · saved by Office",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "3Arrows",
+      "actual": "3Arrows"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!C1:C5 condition 1 thresholds · saved by Office",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "num -99, num 0, num 33",
+      "actual": "num -99, num 0, num 33"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!B1 value · saved by Office",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": -21,
+      "actual": -21
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!A1:A5 condition 3 thresholds · reopened by us",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "num -11, num 0, num 15",
+      "actual": "num -11, num 0, num 15"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!A1:A5 condition 3 colours · reopened by us",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "#F8696B #FFFFFF #63BE7B",
+      "actual": "#F8696B #FFFFFF #63BE7B"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!B1:B5 condition 2 thresholds · reopened by us",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "min, num 50",
+      "actual": "min, num 50"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!B1:B5 condition 2 colours · reopened by us",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "#638EC6",
+      "actual": "#638EC6"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!C1:C5 condition 1 icons · reopened by us",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "3Arrows",
+      "actual": "3Arrows"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!C1:C5 condition 1 thresholds · reopened by us",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "num -99, num 0, num 33",
+      "actual": "num -99, num 0, num 33"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!B1 value · reopened by us",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": -21,
+      "actual": -21
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "page 1 colour behind -11 · in the PDF from Office",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "#F8696B",
+      "actual": "#F8696B"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "page 1 colour behind 15 · in the PDF from Office",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "#63BE7B",
+      "actual": "#63BE7B"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "page 1 colour behind 0 · in the PDF from Office",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "#FFFFFF",
+      "actual": "#FFFFFF"
+    },
+    {
+      "fixture": "rules-reordered",
+      "input": "6357283064da816651edad0f7452210dc0628209ac950b7f660735057996db99",
+      "saved": "7ffc22769ea2be567089244ca37fdb8718152afccf4b9375b083f3a4296ab56f",
+      "at": "Sheet1!A1:A3 condition 1 formula · saved by Office",
+      "operation": "a rule that stops is put first, and the first rule that holds decides",
+      "expected": "900",
+      "actual": "900"
+    },
+    {
+      "fixture": "rules-reordered",
+      "input": "6357283064da816651edad0f7452210dc0628209ac950b7f660735057996db99",
+      "saved": "7ffc22769ea2be567089244ca37fdb8718152afccf4b9375b083f3a4296ab56f",
+      "at": "Sheet1!A1:A3 condition 1 stops · saved by Office",
+      "operation": "a rule that stops is put first, and the first rule that holds decides",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "rules-reordered",
+      "input": "6357283064da816651edad0f7452210dc0628209ac950b7f660735057996db99",
+      "saved": "7ffc22769ea2be567089244ca37fdb8718152afccf4b9375b083f3a4296ab56f",
+      "at": "Sheet1!A1:A3 condition 2 formula · saved by Office",
+      "operation": "a rule that stops is put first, and the first rule that holds decides",
+      "expected": "500",
+      "actual": "500"
+    },
+    {
+      "fixture": "rules-reordered",
+      "input": "6357283064da816651edad0f7452210dc0628209ac950b7f660735057996db99",
+      "saved": "7ffc22769ea2be567089244ca37fdb8718152afccf4b9375b083f3a4296ab56f",
+      "at": "Sheet1!A1:A3 condition 3 formula · saved by Office",
+      "operation": "a rule that stops is put first, and the first rule that holds decides",
+      "expected": "100",
+      "actual": "100"
+    },
+    {
+      "fixture": "rules-reordered",
+      "input": "6357283064da816651edad0f7452210dc0628209ac950b7f660735057996db99",
+      "saved": "7ffc22769ea2be567089244ca37fdb8718152afccf4b9375b083f3a4296ab56f",
+      "at": "Sheet1!A1:A3 condition 1 formula · reopened by us",
+      "operation": "a rule that stops is put first, and the first rule that holds decides",
+      "expected": "900",
+      "actual": "900"
+    },
+    {
+      "fixture": "rules-reordered",
+      "input": "6357283064da816651edad0f7452210dc0628209ac950b7f660735057996db99",
+      "saved": "7ffc22769ea2be567089244ca37fdb8718152afccf4b9375b083f3a4296ab56f",
+      "at": "Sheet1!A1:A3 condition 1 stops · reopened by us",
+      "operation": "a rule that stops is put first, and the first rule that holds decides",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "rules-reordered",
+      "input": "6357283064da816651edad0f7452210dc0628209ac950b7f660735057996db99",
+      "saved": "7ffc22769ea2be567089244ca37fdb8718152afccf4b9375b083f3a4296ab56f",
+      "at": "Sheet1!A1:A3 condition 2 formula · reopened by us",
+      "operation": "a rule that stops is put first, and the first rule that holds decides",
+      "expected": "500",
+      "actual": "500"
+    },
+    {
+      "fixture": "rules-reordered",
+      "input": "6357283064da816651edad0f7452210dc0628209ac950b7f660735057996db99",
+      "saved": "7ffc22769ea2be567089244ca37fdb8718152afccf4b9375b083f3a4296ab56f",
+      "at": "Sheet1!A1:A3 condition 3 formula · reopened by us",
+      "operation": "a rule that stops is put first, and the first rule that holds decides",
+      "expected": "100",
+      "actual": "100"
+    },
+    {
+      "fixture": "rules-reordered",
+      "input": "6357283064da816651edad0f7452210dc0628209ac950b7f660735057996db99",
+      "saved": "7ffc22769ea2be567089244ca37fdb8718152afccf4b9375b083f3a4296ab56f",
+      "at": "page 1 colour behind 101 · in the PDF from Office",
+      "operation": "a rule that stops is put first, and the first rule that holds decides",
+      "expected": "#BDD7EE",
+      "actual": "#BDD7EE"
+    },
+    {
+      "fixture": "rules-reordered",
+      "input": "6357283064da816651edad0f7452210dc0628209ac950b7f660735057996db99",
+      "saved": "7ffc22769ea2be567089244ca37fdb8718152afccf4b9375b083f3a4296ab56f",
+      "at": "page 1 colour behind 505 · in the PDF from Office",
+      "operation": "a rule that stops is put first, and the first rule that holds decides",
+      "expected": "#C6EFCE",
+      "actual": "#C6EFCE"
+    },
+    {
+      "fixture": "rules-reordered",
+      "input": "6357283064da816651edad0f7452210dc0628209ac950b7f660735057996db99",
+      "saved": "7ffc22769ea2be567089244ca37fdb8718152afccf4b9375b083f3a4296ab56f",
+      "at": "page 1 colour behind 909 · in the PDF from Office",
+      "operation": "a rule that stops is put first, and the first rule that holds decides",
+      "expected": "#FFC7CE",
+      "actual": "#FFC7CE"
+    }
+  ]
+}

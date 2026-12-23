@@ -1,0 +1,11 @@
+{
+  "id": "DO-28",
+  "kind": "red",
+  "build": "e8d53e2ad7370557ee082a6e5779d9d77465b353",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Cover followed by a two-page annex with restarted page numbering",
+  "expected": "Received value: \"invalid\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n",
+  "file": "packages/doc/src/layout/page-frames.test.ts",
+  "title": "W05 binds facing sheets independently of numbered pages and retains distinct frame edges in Word [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+}

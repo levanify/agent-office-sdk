@@ -1,0 +1,1533 @@
+{
+  "id": "CMD-DECK-SET-BACKGROUND",
+  "kind": "integration",
+  "build": "a3a82bf1cb0fc3d7610ddc207162f4af3cdaa613",
+  "run": "Bun 1.5.0 isolated fill comparison dc1c4f0825191b3a",
+  "fixture": "Title Slide and Blank with a synthetic PNG and a two-stop 135-degree linear gradient.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover setBackground",
+      "expected": [
+        "deck.setBackground",
+        "editor",
+        "allowed",
+        [
+          "background",
+          "slides"
+        ]
+      ],
+      "actual": [
+        "deck.setBackground",
+        "editor",
+        "allowed",
+        [
+          "background",
+          "slides"
+        ]
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "inherit layout",
+      "expected": [
+        "layout",
+        "solid",
+        [
+          "#17324D",
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "layout",
+        "solid",
+        [
+          "#17324D",
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "inherit master",
+      "expected": [
+        "master",
+        "solid",
+        [
+          "#FFFFFF",
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "master",
+        "solid",
+        [
+          "#FFFFFF",
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "fill once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "solid colour",
+      "expected": [
+        "slide",
+        "solid",
+        [
+          "#2468AC",
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "solid",
+        [
+          "#2468AC",
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "two stops at 135 degrees",
+      "expected": [
+        "slide",
+        "gradient",
+        [
+          null,
+          135,
+          [
+            "#13579B",
+            "#ACE024"
+          ]
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "gradient",
+        [
+          null,
+          135,
+          [
+            "#13579B",
+            "#ACE024"
+          ]
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reopen by stable identity",
+      "expected": [
+        "slide",
+        "gradient",
+        [
+          null,
+          135,
+          [
+            "#13579B",
+            "#ACE024"
+          ]
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "gradient",
+        [
+          null,
+          135,
+          [
+            "#13579B",
+            "#ACE024"
+          ]
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "another organization cannot inspect",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unsupported angle",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "invalid colour rolls back reset",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "missing slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "duplicate slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "invalid edits leave the gradient",
+      "expected": [
+        "slide",
+        "gradient",
+        [
+          null,
+          135,
+          [
+            "#13579B",
+            "#ACE024"
+          ]
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "gradient",
+        [
+          null,
+          135,
+          [
+            "#13579B",
+            "#ACE024"
+          ]
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale reset",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "picture with no internal path",
+      "expected": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo picture",
+      "expected": [
+        "slide",
+        "gradient",
+        [
+          null,
+          135,
+          [
+            "#13579B",
+            "#ACE024"
+          ]
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "gradient",
+        [
+          null,
+          135,
+          [
+            "#13579B",
+            "#ACE024"
+          ]
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo picture",
+      "expected": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer sees picture without a package path",
+      "expected": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer discovery setBackground",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer refusal setBackground",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter sees picture without a package path",
+      "expected": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter discovery setBackground",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter refusal setBackground",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "denied edits keep picture",
+      "expected": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "remove local override",
+      "expected": [
+        "layout",
+        "solid",
+        [
+          "#17324D",
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "layout",
+        "solid",
+        [
+          "#17324D",
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "other slide retains master",
+      "expected": [
+        "master",
+        "solid",
+        [
+          "#FFFFFF",
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "master",
+        "solid",
+        [
+          "#FFFFFF",
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 switches slide fills and restores the layout using the installed client [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover setBackground",
+      "expected": [
+        "deck.setBackground",
+        "editor",
+        "allowed",
+        [
+          "background",
+          "slides"
+        ]
+      ],
+      "actual": [
+        "deck.setBackground",
+        "editor",
+        "allowed",
+        [
+          "background",
+          "slides"
+        ]
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "inherit layout",
+      "expected": [
+        "layout",
+        "solid",
+        [
+          "#17324D",
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "layout",
+        "solid",
+        [
+          "#17324D",
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "inherit master",
+      "expected": [
+        "master",
+        "solid",
+        [
+          "#FFFFFF",
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "master",
+        "solid",
+        [
+          "#FFFFFF",
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "fill once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "solid colour",
+      "expected": [
+        "slide",
+        "solid",
+        [
+          "#2468AC",
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "solid",
+        [
+          "#2468AC",
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "two stops at 135 degrees",
+      "expected": [
+        "slide",
+        "gradient",
+        [
+          null,
+          135,
+          [
+            "#13579B",
+            "#ACE024"
+          ]
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "gradient",
+        [
+          null,
+          135,
+          [
+            "#13579B",
+            "#ACE024"
+          ]
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "reopen by stable identity",
+      "expected": [
+        "slide",
+        "gradient",
+        [
+          null,
+          135,
+          [
+            "#13579B",
+            "#ACE024"
+          ]
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "gradient",
+        [
+          null,
+          135,
+          [
+            "#13579B",
+            "#ACE024"
+          ]
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "another organization cannot inspect",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "unsupported angle",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "invalid colour rolls back reset",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "missing slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "duplicate slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "invalid edits leave the gradient",
+      "expected": [
+        "slide",
+        "gradient",
+        [
+          null,
+          135,
+          [
+            "#13579B",
+            "#ACE024"
+          ]
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "gradient",
+        [
+          null,
+          135,
+          [
+            "#13579B",
+            "#ACE024"
+          ]
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale reset",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "picture with no internal path",
+      "expected": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo picture",
+      "expected": [
+        "slide",
+        "gradient",
+        [
+          null,
+          135,
+          [
+            "#13579B",
+            "#ACE024"
+          ]
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "gradient",
+        [
+          null,
+          135,
+          [
+            "#13579B",
+            "#ACE024"
+          ]
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo picture",
+      "expected": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer sees picture without a package path",
+      "expected": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer discovery setBackground",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer refusal setBackground",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter sees picture without a package path",
+      "expected": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter discovery setBackground",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter refusal setBackground",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "denied edits keep picture",
+      "expected": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "remove local override",
+      "expected": [
+        "layout",
+        "solid",
+        [
+          "#17324D",
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "layout",
+        "solid",
+        [
+          "#17324D",
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "http",
+      "operation": "other slide retains master",
+      "expected": [
+        "master",
+        "solid",
+        [
+          "#FFFFFF",
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "master",
+        "solid",
+        [
+          "#FFFFFF",
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover setBackground",
+      "expected": [
+        "deck.setBackground",
+        "editor",
+        "allowed",
+        [
+          "background",
+          "slides"
+        ]
+      ],
+      "actual": [
+        "deck.setBackground",
+        "editor",
+        "allowed",
+        [
+          "background",
+          "slides"
+        ]
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "inherit layout",
+      "expected": [
+        "layout",
+        "solid",
+        [
+          "#17324D",
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "layout",
+        "solid",
+        [
+          "#17324D",
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "inherit master",
+      "expected": [
+        "master",
+        "solid",
+        [
+          "#FFFFFF",
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "master",
+        "solid",
+        [
+          "#FFFFFF",
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "fill once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "solid colour",
+      "expected": [
+        "slide",
+        "solid",
+        [
+          "#2468AC",
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "solid",
+        [
+          "#2468AC",
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "two stops at 135 degrees",
+      "expected": [
+        "slide",
+        "gradient",
+        [
+          null,
+          135,
+          [
+            "#13579B",
+            "#ACE024"
+          ]
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "gradient",
+        [
+          null,
+          135,
+          [
+            "#13579B",
+            "#ACE024"
+          ]
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reopen by stable identity",
+      "expected": [
+        "slide",
+        "gradient",
+        [
+          null,
+          135,
+          [
+            "#13579B",
+            "#ACE024"
+          ]
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "gradient",
+        [
+          null,
+          135,
+          [
+            "#13579B",
+            "#ACE024"
+          ]
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "another organization cannot inspect",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unsupported angle",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "invalid colour rolls back reset",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "missing slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "duplicate slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "invalid edits leave the gradient",
+      "expected": [
+        "slide",
+        "gradient",
+        [
+          null,
+          135,
+          [
+            "#13579B",
+            "#ACE024"
+          ]
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "gradient",
+        [
+          null,
+          135,
+          [
+            "#13579B",
+            "#ACE024"
+          ]
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale reset",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "picture with no internal path",
+      "expected": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo picture",
+      "expected": [
+        "slide",
+        "gradient",
+        [
+          null,
+          135,
+          [
+            "#13579B",
+            "#ACE024"
+          ]
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "gradient",
+        [
+          null,
+          135,
+          [
+            "#13579B",
+            "#ACE024"
+          ]
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo picture",
+      "expected": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer sees picture without a package path",
+      "expected": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer discovery setBackground",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer refusal setBackground",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter sees picture without a package path",
+      "expected": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter discovery setBackground",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter refusal setBackground",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "denied edits keep picture",
+      "expected": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "slide",
+        "picture",
+        [
+          null,
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "remove local override",
+      "expected": [
+        "layout",
+        "solid",
+        [
+          "#17324D",
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "layout",
+        "solid",
+        [
+          "#17324D",
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "other slide retains master",
+      "expected": [
+        "master",
+        "solid",
+        [
+          "#FFFFFF",
+          null,
+          null
+        ],
+        false
+      ],
+      "actual": [
+        "master",
+        "solid",
+        [
+          "#FFFFFF",
+          null,
+          null
+        ],
+        false
+      ],
+      "file": "packages/checks/src/server/fill-clients.test.ts",
+      "title": "D03 compares slide fill sources, picture privacy and undo over HTTP and MCP [cap:SL-03] [cap:CMD-DECK-SET-BACKGROUND]"
+    }
+  ]
+}

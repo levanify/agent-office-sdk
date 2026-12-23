@@ -1,0 +1,18 @@
+{
+  "id": "CMD-RECORDS-FREEZE-BASELINE",
+  "operation": "records.edit.freezeBaseline",
+  "family": "Command",
+  "purpose": "Freeze the current task dates once for a table. Compare planned and current dates in a schedule.",
+  "inputs": "editor v1 {\"table\":\"t_1\",\"start\":\"f_1\",\"end\":\"f_2\"} under schema ad1d622467527e8ecb6a0f55dcfdd22f8ed9cc13256d197d236a781a7b198ba3",
+  "outputs": "Change only resolved records targets. Compare the stored revision and undo. Check refusals invalid, deleted, changed_since",
+  "route": "edit",
+  "acceptance": "Exercise freezeBaseline on an independent records fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "RT-26"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}

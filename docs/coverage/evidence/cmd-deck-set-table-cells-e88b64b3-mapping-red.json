@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-TABLE-CELLS",
+  "kind": "red",
+  "build": "e88b64b38c9ee12373055fce3c52706f10e1df0a",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl33-red.xml ./packages/checks/src/decks/linked-table-range.test.ts ./packages/checks/src/beside-chat/linked-table-range.test.ts ./packages/checks/src/server/linked-table-range.test.ts",
+  "fixture": "L01 maps a quoted spreadsheet range across column Z without losing table anchors [cap:SL-33] [cap:CMD-DECK-SET-TABLE-CELLS]",
+  "expected": "expect(received).toHaveProperty(path)\n\nExpected path: \"edits\"\n\nUnable to find property",
+  "actual": "AssertionError: expect(received).toHaveProperty(path)\n\nExpected path: \"edits\"\n\nUnable to find property",
+  "file": "packages/checks/src/decks/linked-table-range.test.ts",
+  "title": "L01 maps a quoted spreadsheet range across column Z without losing table anchors [cap:SL-33] [cap:CMD-DECK-SET-TABLE-CELLS]"
+}

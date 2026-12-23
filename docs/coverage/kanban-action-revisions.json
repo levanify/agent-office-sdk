@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ACTION-FETCH",
+    "field": "inputs",
+    "prior": "dfcc631b93221f408393ebb7cbd68f64aca8227e2c2fc44a01e2064088321f6f",
+    "current": "36d8eeacb821ad8a3ffcc2a3cc5da1a7232e42cfd498ee68576e867ad364e075"
+  },
+  {
+    "id": "ACTION-FETCH",
+    "field": "outputs",
+    "prior": "84414d0db16353480cb91f528da01115c3f6744a5f13bcb5433c17a88f3afe57",
+    "current": "282abf4e0c519c9ad3d7ae50e35b1a886fcc414eb20610a57a672f3d754d1a2e"
+  },
+  {
+    "id": "ACTION-CREATE",
+    "field": "inputs",
+    "prior": "7839a343fe2d13fdc2d4ae1fc808a51f584ad82d75354e9a66aa81a36bb62e0a",
+    "current": "34c6962fd9d6114aa6aae8c991f05fae77234b52c24f78b263eb4bb343d9601b"
+  }
+]

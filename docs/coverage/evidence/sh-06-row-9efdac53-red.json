@@ -1,0 +1,11 @@
+{
+  "id": "SH-06",
+  "kind": "red",
+  "build": "9efdac53ccca971d67f50fc57a43632bc3de9ef8",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Insert a row inside a closed nested group. Row 2 is manually hidden and rows 3 and 4 also belong to a closed child group.",
+  "expected": "-   4,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    2,\n    3,\n-   4,\n    5,\n    6,\n    7,\n  ]\n\n- Expected  - 1\n+ Received  + 0\n",
+  "file": "packages/checks/src/engines/worksheet-outlines.test.ts",
+  "title": "S08 keeps manual and inner hiding when a closed row group grows and its parent reopens [cap:SH-06]"
+}

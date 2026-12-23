@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-SORT",
+  "kind": "red",
+  "build": "cd8e746c114b88d3c6c9b1679e7cb2b3b9b68683",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/order/legacy.xml ./packages/sheet/src/changing/historic-row-order.test.ts",
+  "fixture": "Replay a stored sort made before clipped links followed records and compare a fresh sort of the same initial workbook.",
+  "expected": "+       \"fromRow\": 3,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    {\n      \"area\": {\n+       \"fromColumn\": 2,\n+       \"fromRow\": 3,\n+       \"toColumn\": 2,\n+       \"toRow\": 3,\n+     },\n+     \"inside\": false,\n+     \"to\": \"https://example.org/offer\",\n+   },\n+   {\n+     \"area\": {\n        \"fromColumn\": 1,\n        \"fromRow\": 2,\n-       \"toColumn\": 2,\n+       \"toColumn\": 1,\n        \"toRow\": 2,\n      },\n      \"inside\": false,\n      \"to\": \"https://example.org/offer\",\n    },\n  ]\n\n- Expected  - 1\n+ Received  + 11\n",
+  "file": "packages/sheet/src/changing/historic-row-order.test.ts",
+  "title": "E17 S12 replays the original unsplit partial hyperlink and the recorded permutation on a previous sort [cap:SH-19] [cap:CMD-SPREADSHEET-SORT]"
+}

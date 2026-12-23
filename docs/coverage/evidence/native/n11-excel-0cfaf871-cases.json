@@ -1,0 +1,222 @@
+{
+  "id": "N11",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "chosen-ranges",
+      "input": "3e9e2acac9c179da085f7c100cf993d8207a122a9bf656c09750ac1030b96ae3",
+      "saved": "cd134c917a304082b539e27f6a0df7b7dc39f3f94642f7024edd2f3509441c16",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "a formula chooses its own range: SUM(OFFSET(H1,1,0,2,1))",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "chosen-ranges",
+      "input": "3e9e2acac9c179da085f7c100cf993d8207a122a9bf656c09750ac1030b96ae3",
+      "saved": "cd134c917a304082b539e27f6a0df7b7dc39f3f94642f7024edd2f3509441c16",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "a formula chooses its own range: SUM(OFFSET(H1,1,0,2,1))",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "chosen-ranges",
+      "input": "3e9e2acac9c179da085f7c100cf993d8207a122a9bf656c09750ac1030b96ae3",
+      "saved": "cd134c917a304082b539e27f6a0df7b7dc39f3f94642f7024edd2f3509441c16",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "a formula chooses its own range: SUM(INDEX(H1:I4,0,2))",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "chosen-ranges",
+      "input": "3e9e2acac9c179da085f7c100cf993d8207a122a9bf656c09750ac1030b96ae3",
+      "saved": "cd134c917a304082b539e27f6a0df7b7dc39f3f94642f7024edd2f3509441c16",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "a formula chooses its own range: SUM(INDEX(H1:I4,0,2))",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "chosen-ranges",
+      "input": "3e9e2acac9c179da085f7c100cf993d8207a122a9bf656c09750ac1030b96ae3",
+      "saved": "cd134c917a304082b539e27f6a0df7b7dc39f3f94642f7024edd2f3509441c16",
+      "at": "Sheet1!A5 value · saved by Office",
+      "operation": "a formula chooses its own range: SUM(H1:INDEX(H1:H4,3))",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "chosen-ranges",
+      "input": "3e9e2acac9c179da085f7c100cf993d8207a122a9bf656c09750ac1030b96ae3",
+      "saved": "cd134c917a304082b539e27f6a0df7b7dc39f3f94642f7024edd2f3509441c16",
+      "at": "Sheet1!A5 value · reopened by us",
+      "operation": "a formula chooses its own range: SUM(H1:INDEX(H1:H4,3))",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "chosen-ranges",
+      "input": "3e9e2acac9c179da085f7c100cf993d8207a122a9bf656c09750ac1030b96ae3",
+      "saved": "cd134c917a304082b539e27f6a0df7b7dc39f3f94642f7024edd2f3509441c16",
+      "at": "Sheet1!A7 value · saved by Office",
+      "operation": "a formula chooses its own range: INDIRECT(\"H\"&2)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "chosen-ranges",
+      "input": "3e9e2acac9c179da085f7c100cf993d8207a122a9bf656c09750ac1030b96ae3",
+      "saved": "cd134c917a304082b539e27f6a0df7b7dc39f3f94642f7024edd2f3509441c16",
+      "at": "Sheet1!A7 value · reopened by us",
+      "operation": "a formula chooses its own range: INDIRECT(\"H\"&2)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "chosen-ranges",
+      "input": "3e9e2acac9c179da085f7c100cf993d8207a122a9bf656c09750ac1030b96ae3",
+      "saved": "cd134c917a304082b539e27f6a0df7b7dc39f3f94642f7024edd2f3509441c16",
+      "at": "Sheet1!A9 value · saved by Office",
+      "operation": "a formula chooses its own range: INDIRECT(H5&\"!\"&I5)",
+      "expected": 55,
+      "actual": 55
+    },
+    {
+      "fixture": "chosen-ranges",
+      "input": "3e9e2acac9c179da085f7c100cf993d8207a122a9bf656c09750ac1030b96ae3",
+      "saved": "cd134c917a304082b539e27f6a0df7b7dc39f3f94642f7024edd2f3509441c16",
+      "at": "Sheet1!A9 value · reopened by us",
+      "operation": "a formula chooses its own range: INDIRECT(H5&\"!\"&I5)",
+      "expected": 55,
+      "actual": 55
+    },
+    {
+      "fixture": "chosen-ranges",
+      "input": "3e9e2acac9c179da085f7c100cf993d8207a122a9bf656c09750ac1030b96ae3",
+      "saved": "cd134c917a304082b539e27f6a0df7b7dc39f3f94642f7024edd2f3509441c16",
+      "at": "Sheet1!A11 value · saved by Office",
+      "operation": "a formula chooses its own range: SUM(INDIRECT(\"R1C8:R4C8\",FALSE))",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "chosen-ranges",
+      "input": "3e9e2acac9c179da085f7c100cf993d8207a122a9bf656c09750ac1030b96ae3",
+      "saved": "cd134c917a304082b539e27f6a0df7b7dc39f3f94642f7024edd2f3509441c16",
+      "at": "Sheet1!A11 value · reopened by us",
+      "operation": "a formula chooses its own range: SUM(INDIRECT(\"R1C8:R4C8\",FALSE))",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "chosen-ranges",
+      "input": "3e9e2acac9c179da085f7c100cf993d8207a122a9bf656c09750ac1030b96ae3",
+      "saved": "cd134c917a304082b539e27f6a0df7b7dc39f3f94642f7024edd2f3509441c16",
+      "at": "Sheet1!A13 value · saved by Office",
+      "operation": "a formula chooses its own range: SUM(CHOOSE(2,H1:H4,I1:I4))",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "chosen-ranges",
+      "input": "3e9e2acac9c179da085f7c100cf993d8207a122a9bf656c09750ac1030b96ae3",
+      "saved": "cd134c917a304082b539e27f6a0df7b7dc39f3f94642f7024edd2f3509441c16",
+      "at": "Sheet1!A13 value · reopened by us",
+      "operation": "a formula chooses its own range: SUM(CHOOSE(2,H1:H4,I1:I4))",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "chosen-ranges",
+      "input": "3e9e2acac9c179da085f7c100cf993d8207a122a9bf656c09750ac1030b96ae3",
+      "saved": "cd134c917a304082b539e27f6a0df7b7dc39f3f94642f7024edd2f3509441c16",
+      "at": "Sheet1!A15 value · saved by Office",
+      "operation": "a formula chooses its own range: ROWS(OFFSET(H1,0,0,3,2))",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "chosen-ranges",
+      "input": "3e9e2acac9c179da085f7c100cf993d8207a122a9bf656c09750ac1030b96ae3",
+      "saved": "cd134c917a304082b539e27f6a0df7b7dc39f3f94642f7024edd2f3509441c16",
+      "at": "Sheet1!A15 value · reopened by us",
+      "operation": "a formula chooses its own range: ROWS(OFFSET(H1,0,0,3,2))",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "chosen-ranges",
+      "input": "3e9e2acac9c179da085f7c100cf993d8207a122a9bf656c09750ac1030b96ae3",
+      "saved": "cd134c917a304082b539e27f6a0df7b7dc39f3f94642f7024edd2f3509441c16",
+      "at": "Sheet1!A17 value · saved by Office",
+      "operation": "a formula chooses its own range: INDIRECT(\"Missing!A1\")",
+      "expected": "#REF!",
+      "actual": "#REF!"
+    },
+    {
+      "fixture": "chosen-ranges",
+      "input": "3e9e2acac9c179da085f7c100cf993d8207a122a9bf656c09750ac1030b96ae3",
+      "saved": "cd134c917a304082b539e27f6a0df7b7dc39f3f94642f7024edd2f3509441c16",
+      "at": "Sheet1!A17 value · reopened by us",
+      "operation": "a formula chooses its own range: INDIRECT(\"Missing!A1\")",
+      "expected": "#REF!",
+      "actual": "#REF!"
+    },
+    {
+      "fixture": "chosen-ranges",
+      "input": "3e9e2acac9c179da085f7c100cf993d8207a122a9bf656c09750ac1030b96ae3",
+      "saved": "cd134c917a304082b539e27f6a0df7b7dc39f3f94642f7024edd2f3509441c16",
+      "at": "Sheet1!A19 value · saved by Office",
+      "operation": "a formula chooses its own range: INDEX(H1:I4,3,2)",
+      "expected": 30,
+      "actual": 30
+    },
+    {
+      "fixture": "chosen-ranges",
+      "input": "3e9e2acac9c179da085f7c100cf993d8207a122a9bf656c09750ac1030b96ae3",
+      "saved": "cd134c917a304082b539e27f6a0df7b7dc39f3f94642f7024edd2f3509441c16",
+      "at": "Sheet1!A19 value · reopened by us",
+      "operation": "a formula chooses its own range: INDEX(H1:I4,3,2)",
+      "expected": 30,
+      "actual": 30
+    },
+    {
+      "fixture": "chosen-ranges",
+      "input": "3e9e2acac9c179da085f7c100cf993d8207a122a9bf656c09750ac1030b96ae3",
+      "saved": "cd134c917a304082b539e27f6a0df7b7dc39f3f94642f7024edd2f3509441c16",
+      "at": "Sheet1!A21 value · saved by Office",
+      "operation": "a formula chooses its own range: SUM(OFFSET(H1:H2,2,1))",
+      "expected": 70,
+      "actual": 70
+    },
+    {
+      "fixture": "chosen-ranges",
+      "input": "3e9e2acac9c179da085f7c100cf993d8207a122a9bf656c09750ac1030b96ae3",
+      "saved": "cd134c917a304082b539e27f6a0df7b7dc39f3f94642f7024edd2f3509441c16",
+      "at": "Sheet1!A21 value · reopened by us",
+      "operation": "a formula chooses its own range: SUM(OFFSET(H1:H2,2,1))",
+      "expected": 70,
+      "actual": 70
+    },
+    {
+      "fixture": "chosen-ranges",
+      "input": "3e9e2acac9c179da085f7c100cf993d8207a122a9bf656c09750ac1030b96ae3",
+      "saved": "cd134c917a304082b539e27f6a0df7b7dc39f3f94642f7024edd2f3509441c16",
+      "at": "Sheet1!A23 value · saved by Office",
+      "operation": "a formula chooses its own range: ADDRESS(2,3)",
+      "expected": "$C$2",
+      "actual": "$C$2"
+    },
+    {
+      "fixture": "chosen-ranges",
+      "input": "3e9e2acac9c179da085f7c100cf993d8207a122a9bf656c09750ac1030b96ae3",
+      "saved": "cd134c917a304082b539e27f6a0df7b7dc39f3f94642f7024edd2f3509441c16",
+      "at": "Sheet1!A23 value · reopened by us",
+      "operation": "a formula chooses its own range: ADDRESS(2,3)",
+      "expected": "$C$2",
+      "actual": "$C$2"
+    }
+  ]
+}

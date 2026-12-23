@@ -1,0 +1,11 @@
+{
+  "id": "BO-04",
+  "kind": "red",
+  "build": "ddb6a6a29fa397ef4853894578ed26bd8af363cd",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T09:51:48.204Z",
+  "fixture": "packages/checks/src/beside-chat/board-styled-drag.test.ts",
+  "file": "packages/checks/src/beside-chat/board-styled-drag.test.ts",
+  "title": "U02 previews the rotated face and clip together while dragging a Board group [cap:BO-04] [cap:CMD-BOARD-STYLE-FRAME]",
+  "expected": "+   false,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   true,\n-   true,\n+   false,\n+   false,\n  ]\n\n- Expected  - 2\n+ Received  + 2\n\n      at packages/checks/src/beside-chat/board-styled-drag.test.ts:53:82\n"
+}

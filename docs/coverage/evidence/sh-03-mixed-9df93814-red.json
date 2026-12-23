@@ -1,0 +1,11 @@
+{
+  "id": "SH-03",
+  "kind": "red",
+  "build": "9df93814c025be542861151171ed00a445379a8d",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Fit MWMW Net at 11 points with its four opening letters in 28-point bold Arial. Compare the width stored in XLSX with loaded font advances.",
+  "expected": "Expected: 163",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 163\nReceived: 78\n",
+  "file": "packages/checks/src/engines/worksheet-sizing.test.ts",
+  "title": "S08 fits mixed font runs to actual glyph widths and restores manual sizing after undo [cap:SH-03]"
+}

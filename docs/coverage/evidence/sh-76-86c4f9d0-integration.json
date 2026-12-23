@@ -1,0 +1,14 @@
+{
+  "id": "SH-76",
+  "kind": "integration",
+  "build": "86c4f9d043fdd20a1fe3cdac1e1668068117fc82",
+  "run": "2026-12-22T17:32:14Z",
+  "fixture": "Automatic tabular downloads for a writer, viewer and foreign tenant. Configured CSV and TSV with German amounts, a stored formula result, quoted delimiters and non-ASCII names.",
+  "scope": "Retain all preceding historical reads and permission checks. Discover both schemas and compare exact UTF-16LE exports, private imports, rejected settings and idempotent retries.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "102 matched",
+  "actual": "102 matched",
+  "path": "docs/coverage/evidence/sh-76-86c4f9d0-observations.json",
+  "digest": "f46def83601c87585b62435f25abd13e40d98de6850c7e0e52c28be6da3547aa"
+}

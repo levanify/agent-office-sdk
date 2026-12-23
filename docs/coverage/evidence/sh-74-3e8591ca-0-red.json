@@ -1,0 +1,11 @@
+{
+  "id": "SH-74",
+  "kind": "red",
+  "build": "3e8591ca26f8c5bd04d29ca76bdc066216adb6d2",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/xls-names-red.xml ./packages/checks/src/engines/legacy-names.test.ts",
+  "fixture": "packages/checks/src/engines/legacy-names.test.ts",
+  "expected": "-   58,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- [\n-   58,\n-   59,\n- ]\n+ []\n\n- Expected  - 4\n+ Received  + 1\n\n      at packages/checks/src/engines/legacy-names.test.ts:59:59",
+  "file": "packages/checks/src/engines/legacy-names.test.ts",
+  "title": "F02 keeps named XLS cells and ranges live across edits and XLSX reopening [cap:SH-74] [cap:SH-75]"
+}

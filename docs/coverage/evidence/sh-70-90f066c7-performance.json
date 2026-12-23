@@ -1,0 +1,14 @@
+{
+  "id": "SH-70",
+  "kind": "performance",
+  "build": "90f066c7dd97d7f7fe09b91c8ec5bc502806a853",
+  "run": "Bun 1.5.0 focused performance 90f066c7dd97",
+  "fixture": "One allowed B1000 input in a workbook with 20,000 cells, 2,000 formulas, a structure lock and sheet protection.",
+  "scope": "100 successive authorized edits from request to acknowledgement. Check revision, protected neighbor, final sum and refusal to add a tab.",
+  "client": "Bun 1.5.0 local service client",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "1 matched",
+  "actual": "1 matched",
+  "path": "docs/coverage/evidence/sh-70-90f066c7-samples.json",
+  "digest": "4cb0760fa3719af7fcf5d79e52b7f629b0170f519f563841623c55076e17e7bc"
+}

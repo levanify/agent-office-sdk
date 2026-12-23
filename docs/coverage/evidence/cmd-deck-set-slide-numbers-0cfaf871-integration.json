@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-SET-SLIDE-NUMBERS",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of number-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/number-clients.test.ts",
+  "scope": "34 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "102 matched",
+  "actual": "102 matched",
+  "path": "docs/coverage/evidence/cmd-deck-set-slide-numbers-0cfaf871-integration-results.json",
+  "digest": "57b85c4fd28cf3e5d9ecc4625d9f461be999b49b6185c3844b9a08620d8bd4af"
+}

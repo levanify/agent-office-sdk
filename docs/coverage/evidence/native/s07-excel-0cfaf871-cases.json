@@ -1,0 +1,402 @@
+{
+  "id": "S07",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!A1 bold · saved by Office",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!A1 italic · saved by Office",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!A1 size · saved by Office",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": 14,
+      "actual": 14
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!A1 font · saved by Office",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": "Arial",
+      "actual": "Arial"
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!A1 colour · saved by Office",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": "#174664",
+      "actual": "#174664"
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!A1 fill · saved by Office",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": "#E2F0FA",
+      "actual": "#E2F0FA"
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!A1 bottom border · saved by Office",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": "medium",
+      "actual": "medium"
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!B1 colour · saved by Office",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": "theme 4",
+      "actual": "theme 4"
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!B1 fill · saved by Office",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": "theme 5 tint 0.6",
+      "actual": "theme 5 tint 0.6"
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!A2 wrapped · saved by Office",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!A2 down · saved by Office",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": "top",
+      "actual": "top"
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!A2 bold · saved by Office",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!A3 turned · saved by Office",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": 45,
+      "actual": 45
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!A3 across · saved by Office",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": "center",
+      "actual": "center"
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!B2 bottom border · saved by Office",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": "thin",
+      "actual": "thin"
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!B3 top border · saved by Office",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": "thin",
+      "actual": "thin"
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!B3 format · saved by Office",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": "0.0",
+      "actual": "0.0"
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!A1 bold · reopened by us",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!A1 italic · reopened by us",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!A1 size · reopened by us",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": 14,
+      "actual": 14
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!A1 font · reopened by us",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": "Arial",
+      "actual": "Arial"
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!A1 colour · reopened by us",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": "#174664",
+      "actual": "#174664"
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!A1 fill · reopened by us",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": "#E2F0FA",
+      "actual": "#E2F0FA"
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!A1 bottom border · reopened by us",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": "medium",
+      "actual": "medium"
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!B1 colour · reopened by us",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": "theme 4",
+      "actual": "theme 4"
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!B1 fill · reopened by us",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": "theme 5 tint 0.6",
+      "actual": "theme 5 tint 0.6"
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!A2 wrapped · reopened by us",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!A2 down · reopened by us",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": "top",
+      "actual": "top"
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!A2 bold · reopened by us",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!A3 turned · reopened by us",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": 45,
+      "actual": 45
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!A3 across · reopened by us",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": "center",
+      "actual": "center"
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!B2 bottom border · reopened by us",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": "thin",
+      "actual": "thin"
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!B3 top border · reopened by us",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": "thin",
+      "actual": "thin"
+    },
+    {
+      "fixture": "styles",
+      "input": "cd4d95e47fa1f164bbffa48006f6846ff7e142677333265163f849104c411d6c",
+      "saved": "708fcba44d005fe300c02440a66f29ce37574d78efb0830d8ffb9ffc967adf7e",
+      "at": "Sheet1!B3 format · reopened by us",
+      "operation": "fonts, colours with a tint, fills, borders shared by two cells and alignment are set",
+      "expected": "0.0",
+      "actual": "0.0"
+    },
+    {
+      "fixture": "formats-replayed",
+      "input": "5b11d9a55700ef6f0449f2e351cfba8ac28585c1da50d3d8a1dee2e37c1003a5",
+      "saved": "cb5c25507a91ed7692658c2a02b3c17c45cfc4017888a50834081735e8b2b1fc",
+      "at": "Sheet1!B1 bold · saved by Office",
+      "operation": "recorded formats are replayed on another range",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "formats-replayed",
+      "input": "5b11d9a55700ef6f0449f2e351cfba8ac28585c1da50d3d8a1dee2e37c1003a5",
+      "saved": "cb5c25507a91ed7692658c2a02b3c17c45cfc4017888a50834081735e8b2b1fc",
+      "at": "Sheet1!B1 fill · saved by Office",
+      "operation": "recorded formats are replayed on another range",
+      "expected": "#FFEB9C",
+      "actual": "#FFEB9C"
+    },
+    {
+      "fixture": "formats-replayed",
+      "input": "5b11d9a55700ef6f0449f2e351cfba8ac28585c1da50d3d8a1dee2e37c1003a5",
+      "saved": "cb5c25507a91ed7692658c2a02b3c17c45cfc4017888a50834081735e8b2b1fc",
+      "at": "Sheet1!B2 format · saved by Office",
+      "operation": "recorded formats are replayed on another range",
+      "expected": "0.00",
+      "actual": "0.00"
+    },
+    {
+      "fixture": "formats-replayed",
+      "input": "5b11d9a55700ef6f0449f2e351cfba8ac28585c1da50d3d8a1dee2e37c1003a5",
+      "saved": "cb5c25507a91ed7692658c2a02b3c17c45cfc4017888a50834081735e8b2b1fc",
+      "at": "Sheet1!B3 format · saved by Office",
+      "operation": "recorded formats are replayed on another range",
+      "expected": "0.00",
+      "actual": "0.00"
+    },
+    {
+      "fixture": "formats-replayed",
+      "input": "5b11d9a55700ef6f0449f2e351cfba8ac28585c1da50d3d8a1dee2e37c1003a5",
+      "saved": "cb5c25507a91ed7692658c2a02b3c17c45cfc4017888a50834081735e8b2b1fc",
+      "at": "Sheet1!B1 bold · reopened by us",
+      "operation": "recorded formats are replayed on another range",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "formats-replayed",
+      "input": "5b11d9a55700ef6f0449f2e351cfba8ac28585c1da50d3d8a1dee2e37c1003a5",
+      "saved": "cb5c25507a91ed7692658c2a02b3c17c45cfc4017888a50834081735e8b2b1fc",
+      "at": "Sheet1!B1 fill · reopened by us",
+      "operation": "recorded formats are replayed on another range",
+      "expected": "#FFEB9C",
+      "actual": "#FFEB9C"
+    },
+    {
+      "fixture": "formats-replayed",
+      "input": "5b11d9a55700ef6f0449f2e351cfba8ac28585c1da50d3d8a1dee2e37c1003a5",
+      "saved": "cb5c25507a91ed7692658c2a02b3c17c45cfc4017888a50834081735e8b2b1fc",
+      "at": "Sheet1!B2 format · reopened by us",
+      "operation": "recorded formats are replayed on another range",
+      "expected": "0.00",
+      "actual": "0.00"
+    },
+    {
+      "fixture": "formats-replayed",
+      "input": "5b11d9a55700ef6f0449f2e351cfba8ac28585c1da50d3d8a1dee2e37c1003a5",
+      "saved": "cb5c25507a91ed7692658c2a02b3c17c45cfc4017888a50834081735e8b2b1fc",
+      "at": "Sheet1!B3 format · reopened by us",
+      "operation": "recorded formats are replayed on another range",
+      "expected": "0.00",
+      "actual": "0.00"
+    },
+    {
+      "fixture": "formats-replayed",
+      "input": "5b11d9a55700ef6f0449f2e351cfba8ac28585c1da50d3d8a1dee2e37c1003a5",
+      "saved": "cb5c25507a91ed7692658c2a02b3c17c45cfc4017888a50834081735e8b2b1fc",
+      "at": "Sheet1!B2 shown · on screen in Office",
+      "operation": "recorded formats are replayed on another range",
+      "expected": "1.00",
+      "actual": "1.00"
+    },
+    {
+      "fixture": "formats-replayed",
+      "input": "5b11d9a55700ef6f0449f2e351cfba8ac28585c1da50d3d8a1dee2e37c1003a5",
+      "saved": "cb5c25507a91ed7692658c2a02b3c17c45cfc4017888a50834081735e8b2b1fc",
+      "at": "page 1 colour behind 2.00 · in the PDF from Office",
+      "operation": "recorded formats are replayed on another range",
+      "expected": "#FFFFFF",
+      "actual": "#FFFFFF"
+    }
+  ]
+}

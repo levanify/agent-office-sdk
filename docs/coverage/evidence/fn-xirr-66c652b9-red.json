@@ -1,0 +1,11 @@
+{
+  "id": "FN-XIRR",
+  "kind": "red",
+  "build": "66c652b9a718f26624c6971737cd2ce3f164ec58",
+  "run": "bun run test packages/sheet/src/calculator/discounted-payments.test.ts",
+  "fixture": "packages/sheet/src/calculator/discounted-payments.test.ts",
+  "expected": "Received: 12",
+  "actual": "AssertionError: expect(received).toBeCloseTo(expected, precision)\n\nExpected: 9\nReceived: 12\n\nExpected precision: 6\nExpected difference: < 0.0000005\nReceived difference: 3",
+  "file": "packages/sheet/src/calculator/discounted-payments.test.ts",
+  "title": "N05 rejects XIRR guesses that leave discounted payments out of balance [cap:FN-XIRR]"
+}

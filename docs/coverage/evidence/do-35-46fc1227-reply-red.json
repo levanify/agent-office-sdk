@@ -1,0 +1,11 @@
+{
+  "id": "DO-35",
+  "kind": "red",
+  "build": "46fc122720fb72e0965673a89aaae6cc12e84b8f",
+  "run": "Bun 1.5.0 isolated JUnit do35-red",
+  "fixture": "An empty expression in document cell inspection",
+  "expected": "Expected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/core/src/define/table-field-reply.test.ts:11:96",
+  "file": "packages/core/src/define/table-field-reply.test.ts",
+  "title": "T13 accepts a bounded document expression without allowing blank or unbounded instructions [cap:DO-35]"
+}

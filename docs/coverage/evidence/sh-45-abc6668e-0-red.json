@@ -1,0 +1,11 @@
+{
+  "id": "SH-45",
+  "kind": "red",
+  "build": "abc6668e6a5ea7da6c8222ab403f17bde60b1e9c",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/cycles-red.xml ./packages/checks/src/engines/cycle-solver.test.ts ./packages/core/src/define/cycle-report.test.ts",
+  "fixture": "packages/checks/src/engines/cycle-solver.test.ts",
+  "expected": "Expected path: \"iteration\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"iteration\"\n\nExpected value: {\n  state: \"converged\",\n  rounds: 4,\n  residual: 0.125,\n}\n\nUnable to find property\n\n      at packages/checks/src/engines/cycle-solver.test.ts:34:15",
+  "file": "packages/checks/src/engines/cycle-solver.test.ts",
+  "title": "N10 reports the measured last-round change for converged and exhausted components on typed reads [cap:SH-45]"
+}

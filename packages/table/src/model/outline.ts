@@ -1,6 +1,16 @@
 import { isRefusal, listOf, placeFrom, record, refuse, type NonEmpty, type Touch } from '@office/core'
 import { z } from 'zod'
-import { ordered, placement, recordId, rowData, tableId, type Base, type BaseReader, type Row, type TableReader } from './records.ts'
+import {
+  ordered,
+  placement,
+  recordId,
+  rowData,
+  tableId,
+  type Base,
+  type BaseReader,
+  type Row,
+  type TableReader,
+} from './records.ts'
 
 const entry = record({ id: recordId, placement: placement.nullable() })
 const entries = listOf(entry)
@@ -12,7 +22,8 @@ type Parent = Id | null
 type Operation = { readonly parent: string | null; readonly position: number } | { readonly collapsed: boolean }
 const invalid = () => refuse('invalid', 'Choose a valid sibling position and an acyclic record hierarchy')
 const missing = () => refuse('deleted', 'Choose an existing table, record and parent')
-const current = (table: TableReader) => ordered(table.rows).map(row => ({ id: row.id, placement: row.placement ?? null }))
+const current = (table: TableReader) =>
+  ordered(table.rows).map((row) => ({ id: row.id, placement: row.placement ?? null }))
 
 function children(items: readonly Entry[]) {
   const groups = new Map<Parent, Entry[]>()
@@ -23,14 +34,16 @@ function children(items: readonly Entry[]) {
     groups.set(parent, group)
   }
   for (const group of groups.values()) {
-    group.sort((a, b) => (a.placement?.position ?? Number.MAX_SAFE_INTEGER) - (b.placement?.position ?? Number.MAX_SAFE_INTEGER))
+    group.sort(
+      (a, b) => (a.placement?.position ?? Number.MAX_SAFE_INTEGER) - (b.placement?.position ?? Number.MAX_SAFE_INTEGER),
+    )
   }
   return groups
 }
 
 function walk(items: readonly Entry[], includeCollapsed: boolean) {
   const groups = children(items)
-  const pending = (groups.get(null) ?? []).reverse().map(item => ({ item, depth: 0 }))
+  const pending = (groups.get(null) ?? []).reverse().map((item) => ({ item, depth: 0 }))
   const rows: { readonly id: Id; readonly depth: number; readonly collapsed: boolean; readonly parent: Parent }[] = []
   while (pending.length > 0) {
     const next = pending.pop()
@@ -59,11 +72,21 @@ export function validOutline(table: TableReader) {
   return valid(current(table))
 }
 export function outline(table: TableReader) {
-  return walk(current(table), false)
+  const counts = new Map<Parent, number>()
+  for (const row of table.rows.values()) {
+    const parent = row.placement?.parent ?? null
+    counts.set(parent, (counts.get(parent) ?? 0) + 1)
+  }
+  const positions = new Map<Parent, number>()
+  return walk(current(table), false).map((item) => {
+    const position = positions.get(item.parent) ?? 0
+    positions.set(item.parent, position + 1)
+    return { ...item, position, children: counts.get(item.id) ?? 0 }
+  })
 }
 
 function move(before: readonly Entry[], item: Entry, parent: Parent, index: number) {
-  const groups = children(before.filter(row => row.id !== item.id))
+  const groups = children(before.filter((row) => row.id !== item.id))
   const group = groups.get(parent) ?? []
   if (index > group.length) return invalid()
   group.splice(index, 0, item)
@@ -74,7 +97,7 @@ function move(before: readonly Entry[], item: Entry, parent: Parent, index: numb
       positions.set(row.id, placement.parse({ parent: key, position, collapsed: row.placement?.collapsed ?? false }))
     }
   }
-  return before.map(row => ({ id: row.id, placement: positions.get(row.id) ?? null }))
+  return before.map((row) => ({ id: row.id, placement: positions.get(row.id) ?? null }))
 }
 
 export function arrange(state: BaseReader, tableKey: string, key: string, operation: Operation) {
@@ -82,17 +105,25 @@ export function arrange(state: BaseReader, tableKey: string, key: string, operat
   if (!id.success) return invalid()
   const table = state.tables.get(id.data)
   if (table === undefined) return missing()
-  const before = current(table), item = before.find(row => row.id === key)
+  const before = current(table),
+    item = before.find((row) => row.id === key)
   if (item === undefined) return missing()
-  const parent = recordId.nullable().safeParse('parent' in operation ? operation.parent : item.placement?.parent ?? null)
+  const parent = recordId
+    .nullable()
+    .safeParse('parent' in operation ? operation.parent : (item.placement?.parent ?? null))
   if (!parent.success) return invalid()
   if (parent.data !== null && !table.rows.has(parent.data)) return missing()
-  const index = 'position' in operation ? operation.position : children(before).get(parent.data)?.findIndex(row => row.id === key)
+  const index =
+    'position' in operation
+      ? operation.position
+      : children(before)
+          .get(parent.data)
+          ?.findIndex((row) => row.id === key)
   if (index === undefined || index < 0) return invalid()
   const after = move(before, item, parent.data, index)
   if (isRefusal(after)) return after
   if ('collapsed' in operation) {
-    const row = after.find(row => row.id === key)
+    const row = after.find((row) => row.id === key)
     if (row === undefined || row.placement === null) return missing()
     row.placement = placement.parse({ ...row.placement, collapsed: operation.collapsed })
   }
@@ -102,13 +133,19 @@ export function arrange(state: BaseReader, tableKey: string, key: string, operat
 export function checkOutline(state: BaseReader, edit: OutlineChange) {
   const table = state.tables.get(edit.table)
   if (table === undefined) return missing()
-  if (JSON.stringify(current(table)) !== JSON.stringify(edit.before)) return refuse('changed_since', 'Read the current outline')
-  if (edit.before.length !== edit.after.length || edit.after.some((item, index) => item.id !== edit.before[index]?.id) || !valid(edit.after)) return invalid()
+  if (JSON.stringify(current(table)) !== JSON.stringify(edit.before))
+    return refuse('changed_since', 'Read the current outline')
+  if (
+    edit.before.length !== edit.after.length ||
+    edit.after.some((item, index) => item.id !== edit.before[index]?.id) ||
+    !valid(edit.after)
+  )
+    return invalid()
   return undefined
 }
 
 export function outlineTouches(_state: BaseReader, edit: OutlineChange): NonEmpty<Touch> {
-  const rows: Touch[] = edit.before.map(row => ({ uses: placeFrom(edit.table + '/' + row.id), what: 'existence' }))
+  const rows: Touch[] = edit.before.map((row) => ({ uses: placeFrom(edit.table + '/' + row.id), what: 'existence' }))
   return [{ writes: placeFrom(edit.table + '/outline'), what: 'content' }, ...rows]
 }
 

@@ -1,0 +1,14 @@
+{
+  "id": "BO-09",
+  "kind": "integration",
+  "build": "6310e85f8e2405edc36b09aade26406bcfa02cc2",
+  "run": "Bun 1.5.0 focused tests 2cf33006f2090ae2",
+  "fixture": "Board picture and pressure stroke through the announced file worker and local slide renderer",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Compare discovery, guarded edits, concurrent changes, retries and undo across three clients. Include only the listed operations from the restart and export scenario.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "63 matched",
+  "actual": "63 matched",
+  "path": "docs/coverage/evidence/bo-09-6310e85f-observations.json",
+  "digest": "59603e54bd5197d9732606be35915db2205abf05a48236f580348b8882d06f6e"
+}

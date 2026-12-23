@@ -1,0 +1,13 @@
+[
+  {"id": "SH-51", "why": "The full Excel copy refuses a pivot with a rank, a running total or a share of the total, so Excel has no such pivot of ours to compare. The clean copy and the numbers-only copy hold its values.", "accepted": "2026-12-23"},
+  {"id": "SH-52", "why": "The full Excel copy refuses a pivot whose filter is shared through a slicer, so Excel has no such pivot of ours to compare. The clean copy and the numbers-only copy hold its values.", "accepted": "2026-12-23"},
+  {"id": "SH-53", "why": "The full Excel copy refuses a pivot with a date window, so Excel has no such pivot of ours to compare. The clean copy and the numbers-only copy hold its values.", "accepted": "2026-12-23"},
+  {"id": "SH-54", "why": "The full Excel copy refuses a pivot with a calculated measure, so Excel has no such pivot of ours to compare. The clean copy and the numbers-only copy hold its values.", "accepted": "2026-12-23"},
+  {"id": "SH-56", "why": "The full Excel copy refuses a pivot that has a chart, so Excel has no such pivot of ours to compare. The clean copy and the numbers-only copy hold its values.", "accepted": "2026-12-23"},
+  {"id": "SH-70", "why": "Excel kept the protection of a sheet with a password, refused a value in a locked cell and took one in an open cell. The password itself was not tried in Excel, because no password is entered into Office automatically.", "accepted": "2026-12-23"},
+  {"id": "SH-72", "why": "Excel opened this file with its password on 23 December at 20:49, and all 17 compared values matched. It was not repeated on the final version, because no password is entered into Office automatically.", "accepted": "2026-12-23"},
+  {"id": "SH-77", "why": "Comparing it needs a workbook with real macros in Excel. No such file was opened. Our own tests show that the macro part stays unchanged through edits and saves.", "accepted": "2026-12-23"},
+  {"id": "DO-65", "why": "Word opened this file with its password on 23 December at 15:01, and all 11 compared values matched. It was not repeated on the final version, because no password is entered into Office automatically.", "accepted": "2026-12-23"},
+  {"id": "SL-54", "why": "Comparing it needs a rights service, or a password typed into PowerPoint. Our own tests use a stand-in for such a service.", "accepted": "2026-12-23"},
+  {"id": "SL-60", "why": "Comparing it needs a presentation with real macros and controls in PowerPoint. No such file was opened. Our own tests show that the controls stay in the file and never run.", "accepted": "2026-12-23"}
+]

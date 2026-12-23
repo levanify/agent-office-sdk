@@ -1,0 +1,11 @@
+{
+  "id": "SH-71",
+  "kind": "red",
+  "build": "d7ecc45ce5deda6c8aaa0f4bb68b353c9ca00e4c",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "A live signed-in editor writes to an authorized range and reconnects after revocation",
+  "expected": "\"kind\": \"changed\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"change\": {\n-     \"revision\": 3,\n-   },\n-   \"kind\": \"changed\",\n-   \"yours\": 1,\n+   \"kind\": \"refused\",\n+   \"message\": \"A workbook range rule prevents this change\",\n+   \"refused\": \"not_allowed\",\n+   \"turn\": 1,\n  }\n\n- Expected  - 5\n+ Received  + 4\n",
+  "file": "packages/checks/src/server/range-policy-live.test.ts",
+  "title": "P10 E01 revalidates an editor change on the live connection and acknowledges an exact retry once [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY]"
+}

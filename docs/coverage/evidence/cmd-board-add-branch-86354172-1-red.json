@@ -1,0 +1,11 @@
+{
+  "id": "CMD-BOARD-ADD-BRANCH",
+  "kind": "red",
+  "build": "863541723c1358613687f0019f407e8b6f715f59",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T14:35:46.375Z",
+  "fixture": "packages/checks/src/served/board-mind-map.test.ts",
+  "file": "packages/checks/src/served/board-mind-map.test.ts",
+  "title": "T13 A02 exposes branch count on Board lists and ordered world positions on demand through a subtree move [cap:BO-14] [cap:CMD-BOARD-ADD-BRANCH] [cap:CMD-BOARD-MOVE-BRANCH]",
+  "expected": "\"addBranch\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- [\n-   \"addBranch\",\n-   \"moveBranch\",\n- ]\n+ []\n\n- Expected  - 4\n+ Received  + 1\n\n      at packages/checks/src/served/board-mind-map.test.ts:43:5\n"
+}

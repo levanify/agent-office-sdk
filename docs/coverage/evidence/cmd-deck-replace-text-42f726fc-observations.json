@@ -1,0 +1,1125 @@
+{
+  "id": "CMD-DECK-REPLACE-TEXT",
+  "kind": "integration",
+  "build": "42f726fcff774f1399680bf0ba4bf3bc91506c42",
+  "run": "Bun 1.5.0 isolated find comparison 70de287934469c8c",
+  "fixture": "Two slides with private notes, two editors, a viewer, a commenter and another organization.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover replaceText",
+      "expected": [
+        "deck.replaceText",
+        "editor",
+        "allowed",
+        [
+          "find",
+          "in",
+          "includeNotes",
+          "matchCase",
+          "replacement",
+          "wholeWords"
+        ]
+      ],
+      "actual": [
+        "deck.replaceText",
+        "editor",
+        "allowed",
+        [
+          "find",
+          "in",
+          "includeNotes",
+          "matchCase",
+          "replacement",
+          "wholeWords"
+        ]
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "before replacement",
+      "expected": [
+        "Gate Gate gateway",
+        "Backstage gate",
+        "Second gate",
+        "Private gate"
+      ],
+      "actual": [
+        "Gate Gate gateway",
+        "Backstage gate",
+        "Second gate",
+        "Private gate"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "editor notes in search",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry scoped replacement",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "inspect notes and title",
+      "expected": [
+        "door door gateway",
+        "Backstage door",
+        "Second gate",
+        "Private gate"
+      ],
+      "actual": [
+        "door door gateway",
+        "Backstage door",
+        "Second gate",
+        "Private gate"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after restart",
+      "expected": [
+        "door door gateway",
+        "Backstage door",
+        "Second gate",
+        "Private gate"
+      ],
+      "actual": [
+        "door door gateway",
+        "Backstage door",
+        "Second gate",
+        "Private gate"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unknown slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "shape is not slide scope",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "notes are not slide scope",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no matches",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "empty search",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "empty slide list",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "repeated slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "silent notes exclusion",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "rollback after a valid replacement",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "atomic original after refusal",
+      "expected": [
+        "door door gateway",
+        "Backstage door",
+        "Second gate",
+        "Private gate"
+      ],
+      "actual": [
+        "door door gateway",
+        "Backstage door",
+        "Second gate",
+        "Private gate"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale request",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo across independent note",
+      "expected": [
+        "Gate Gate gateway",
+        "Backstage gate",
+        "Second gate",
+        "Peer note"
+      ],
+      "actual": [
+        "Gate Gate gateway",
+        "Backstage gate",
+        "Second gate",
+        "Peer note"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo scoped changes",
+      "expected": [
+        "door door gateway",
+        "Backstage door",
+        "Second gate",
+        "Peer note"
+      ],
+      "actual": [
+        "door door gateway",
+        "Backstage door",
+        "Second gate",
+        "Peer note"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer sees only slide text",
+      "expected": [
+        "door door gateway",
+        "Second gate"
+      ],
+      "actual": [
+        "door door gateway",
+        "Second gate"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer notes in search",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer discovery replaceText",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer refusal replaceText",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter sees only slide text",
+      "expected": [
+        "door door gateway",
+        "Second gate"
+      ],
+      "actual": [
+        "door door gateway",
+        "Second gate"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter notes in search",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter discovery replaceText",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter refusal replaceText",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "notes-only change",
+      "expected": [
+        "door door gateway",
+        "Speaker door",
+        "Second gate",
+        "Peer note"
+      ],
+      "actual": [
+        "door door gateway",
+        "Speaker door",
+        "Second gate",
+        "Peer note"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "review conflict in same note",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "leave peer text intact",
+      "expected": [
+        "door door gateway",
+        "Peer correction",
+        "Second gate",
+        "Peer note"
+      ],
+      "actual": [
+        "door door gateway",
+        "Peer correction",
+        "Second gate",
+        "Peer note"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 scopes title and notes replacement with the installed client [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover replaceText",
+      "expected": [
+        "deck.replaceText",
+        "editor",
+        "allowed",
+        [
+          "find",
+          "in",
+          "includeNotes",
+          "matchCase",
+          "replacement",
+          "wholeWords"
+        ]
+      ],
+      "actual": [
+        "deck.replaceText",
+        "editor",
+        "allowed",
+        [
+          "find",
+          "in",
+          "includeNotes",
+          "matchCase",
+          "replacement",
+          "wholeWords"
+        ]
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "before replacement",
+      "expected": [
+        "Gate Gate gateway",
+        "Backstage gate",
+        "Second gate",
+        "Private gate"
+      ],
+      "actual": [
+        "Gate Gate gateway",
+        "Backstage gate",
+        "Second gate",
+        "Private gate"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "editor notes in search",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry scoped replacement",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "inspect notes and title",
+      "expected": [
+        "door door gateway",
+        "Backstage door",
+        "Second gate",
+        "Private gate"
+      ],
+      "actual": [
+        "door door gateway",
+        "Backstage door",
+        "Second gate",
+        "Private gate"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "after restart",
+      "expected": [
+        "door door gateway",
+        "Backstage door",
+        "Second gate",
+        "Private gate"
+      ],
+      "actual": [
+        "door door gateway",
+        "Backstage door",
+        "Second gate",
+        "Private gate"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "unknown slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "shape is not slide scope",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "notes are not slide scope",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "no matches",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "empty search",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "empty slide list",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "repeated slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "silent notes exclusion",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "rollback after a valid replacement",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "atomic original after refusal",
+      "expected": [
+        "door door gateway",
+        "Backstage door",
+        "Second gate",
+        "Private gate"
+      ],
+      "actual": [
+        "door door gateway",
+        "Backstage door",
+        "Second gate",
+        "Private gate"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale request",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo across independent note",
+      "expected": [
+        "Gate Gate gateway",
+        "Backstage gate",
+        "Second gate",
+        "Peer note"
+      ],
+      "actual": [
+        "Gate Gate gateway",
+        "Backstage gate",
+        "Second gate",
+        "Peer note"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo scoped changes",
+      "expected": [
+        "door door gateway",
+        "Backstage door",
+        "Second gate",
+        "Peer note"
+      ],
+      "actual": [
+        "door door gateway",
+        "Backstage door",
+        "Second gate",
+        "Peer note"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer sees only slide text",
+      "expected": [
+        "door door gateway",
+        "Second gate"
+      ],
+      "actual": [
+        "door door gateway",
+        "Second gate"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer notes in search",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer discovery replaceText",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer refusal replaceText",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter sees only slide text",
+      "expected": [
+        "door door gateway",
+        "Second gate"
+      ],
+      "actual": [
+        "door door gateway",
+        "Second gate"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter notes in search",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter discovery replaceText",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter refusal replaceText",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "notes-only change",
+      "expected": [
+        "door door gateway",
+        "Speaker door",
+        "Second gate",
+        "Peer note"
+      ],
+      "actual": [
+        "door door gateway",
+        "Speaker door",
+        "Second gate",
+        "Peer note"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "review conflict in same note",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "http",
+      "operation": "leave peer text intact",
+      "expected": [
+        "door door gateway",
+        "Peer correction",
+        "Second gate",
+        "Peer note"
+      ],
+      "actual": [
+        "door door gateway",
+        "Peer correction",
+        "Second gate",
+        "Peer note"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover replaceText",
+      "expected": [
+        "deck.replaceText",
+        "editor",
+        "allowed",
+        [
+          "find",
+          "in",
+          "includeNotes",
+          "matchCase",
+          "replacement",
+          "wholeWords"
+        ]
+      ],
+      "actual": [
+        "deck.replaceText",
+        "editor",
+        "allowed",
+        [
+          "find",
+          "in",
+          "includeNotes",
+          "matchCase",
+          "replacement",
+          "wholeWords"
+        ]
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "before replacement",
+      "expected": [
+        "Gate Gate gateway",
+        "Backstage gate",
+        "Second gate",
+        "Private gate"
+      ],
+      "actual": [
+        "Gate Gate gateway",
+        "Backstage gate",
+        "Second gate",
+        "Private gate"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "editor notes in search",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry scoped replacement",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "inspect notes and title",
+      "expected": [
+        "door door gateway",
+        "Backstage door",
+        "Second gate",
+        "Private gate"
+      ],
+      "actual": [
+        "door door gateway",
+        "Backstage door",
+        "Second gate",
+        "Private gate"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after restart",
+      "expected": [
+        "door door gateway",
+        "Backstage door",
+        "Second gate",
+        "Private gate"
+      ],
+      "actual": [
+        "door door gateway",
+        "Backstage door",
+        "Second gate",
+        "Private gate"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unknown slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "shape is not slide scope",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "notes are not slide scope",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no matches",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "empty search",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "empty slide list",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "repeated slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "silent notes exclusion",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "rollback after a valid replacement",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "atomic original after refusal",
+      "expected": [
+        "door door gateway",
+        "Backstage door",
+        "Second gate",
+        "Private gate"
+      ],
+      "actual": [
+        "door door gateway",
+        "Backstage door",
+        "Second gate",
+        "Private gate"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale request",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo across independent note",
+      "expected": [
+        "Gate Gate gateway",
+        "Backstage gate",
+        "Second gate",
+        "Peer note"
+      ],
+      "actual": [
+        "Gate Gate gateway",
+        "Backstage gate",
+        "Second gate",
+        "Peer note"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo scoped changes",
+      "expected": [
+        "door door gateway",
+        "Backstage door",
+        "Second gate",
+        "Peer note"
+      ],
+      "actual": [
+        "door door gateway",
+        "Backstage door",
+        "Second gate",
+        "Peer note"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer sees only slide text",
+      "expected": [
+        "door door gateway",
+        "Second gate"
+      ],
+      "actual": [
+        "door door gateway",
+        "Second gate"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer notes in search",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer discovery replaceText",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer refusal replaceText",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter sees only slide text",
+      "expected": [
+        "door door gateway",
+        "Second gate"
+      ],
+      "actual": [
+        "door door gateway",
+        "Second gate"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter notes in search",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter discovery replaceText",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter refusal replaceText",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "notes-only change",
+      "expected": [
+        "door door gateway",
+        "Speaker door",
+        "Second gate",
+        "Peer note"
+      ],
+      "actual": [
+        "door door gateway",
+        "Speaker door",
+        "Second gate",
+        "Peer note"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "review conflict in same note",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "leave peer text intact",
+      "expected": [
+        "door door gateway",
+        "Peer correction",
+        "Second gate",
+        "Peer note"
+      ],
+      "actual": [
+        "door door gateway",
+        "Peer correction",
+        "Second gate",
+        "Peer note"
+      ],
+      "file": "packages/checks/src/server/find-clients.test.ts",
+      "title": "D07 compares note visibility, search and scoped edits over HTTP and MCP [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+    }
+  ]
+}

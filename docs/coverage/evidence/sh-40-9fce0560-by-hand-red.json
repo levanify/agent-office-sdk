@@ -1,0 +1,11 @@
+{
+  "id": "SH-40",
+  "kind": "red",
+  "build": "9fce05607d78e76314eaee97744d38c684f35169",
+  "run": "bun run test --workers=1 packages/checks/src/beside-chat/sheet-by-hand.test.ts",
+  "fixture": "packages/checks/src/beside-chat/sheet-by-hand.test.ts",
+  "expected": "Received: \"46053\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\nExpected: \"1/31/2026\"\nReceived: \"46053\"\n\n      at until (packages/checks/src/beside-chat/hands.ts:7:174)\n      at <anonymous> (packages/checks/src/beside-chat/sheet-by-hand.test.ts:185:13)\n      at async <anonymous> (packages/checks/src/beside-chat/sheet-by-hand.test.ts:192:11)\n      at async <anonymous> (packages/checks/src/beside-chat/sheet-by-hand.test.ts:28:11)\n      at async <anonymous> (packages/checks/src/beside-chat/sheet-by-hand.test.ts:177:9)\n\nThe comparison was repeated until its time was over and gave this result to the end: Matcher did not succeed in time.",
+  "file": "packages/checks/src/beside-chat/sheet-by-hand.test.ts",
+  "title": "S06 shows a date when a person types a date formula and draws new random numbers on request [cap:SH-32] [cap:SH-40]"
+}

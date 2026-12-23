@@ -1,0 +1,150 @@
+{
+  "id": "SH-30",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "tables",
+      "input": "4fd37b360ab79661cb009e350b216edffeb559a524d35b753ecaabe078890313",
+      "saved": "30e87a50e3fcbbfcbc0a07198915a83d8fb899449afcd553acbbb267c9aacc62",
+      "at": "table Berths range · saved by Office",
+      "operation": "a table with a calculated column is made and a heading that formulas use is renamed",
+      "expected": "Sheet1!A1:C3",
+      "actual": "Sheet1!A1:C3"
+    },
+    {
+      "fixture": "tables",
+      "input": "4fd37b360ab79661cb009e350b216edffeb559a524d35b753ecaabe078890313",
+      "saved": "30e87a50e3fcbbfcbc0a07198915a83d8fb899449afcd553acbbb267c9aacc62",
+      "at": "table Berths columns · saved by Office",
+      "operation": "a table with a calculated column is made and a heading that formulas use is renamed",
+      "expected": "Berth | Metres | Fee",
+      "actual": "Berth | Metres | Fee"
+    },
+    {
+      "fixture": "tables",
+      "input": "4fd37b360ab79661cb009e350b216edffeb559a524d35b753ecaabe078890313",
+      "saved": "30e87a50e3fcbbfcbc0a07198915a83d8fb899449afcd553acbbb267c9aacc62",
+      "at": "table Berths style · saved by Office",
+      "operation": "a table with a calculated column is made and a heading that formulas use is renamed",
+      "expected": "TableStyleMedium2",
+      "actual": "TableStyleMedium2"
+    },
+    {
+      "fixture": "tables",
+      "input": "4fd37b360ab79661cb009e350b216edffeb559a524d35b753ecaabe078890313",
+      "saved": "30e87a50e3fcbbfcbc0a07198915a83d8fb899449afcd553acbbb267c9aacc62",
+      "at": "Sheet1!C3 value · saved by Office",
+      "operation": "a table with a calculated column is made and a heading that formulas use is renamed",
+      "expected": 40,
+      "actual": 40
+    },
+    {
+      "fixture": "tables",
+      "input": "4fd37b360ab79661cb009e350b216edffeb559a524d35b753ecaabe078890313",
+      "saved": "30e87a50e3fcbbfcbc0a07198915a83d8fb899449afcd553acbbb267c9aacc62",
+      "at": "Sheet1!E1 value · saved by Office",
+      "operation": "a table with a calculated column is made and a heading that formulas use is renamed",
+      "expected": 30,
+      "actual": 30
+    },
+    {
+      "fixture": "tables",
+      "input": "4fd37b360ab79661cb009e350b216edffeb559a524d35b753ecaabe078890313",
+      "saved": "30e87a50e3fcbbfcbc0a07198915a83d8fb899449afcd553acbbb267c9aacc62",
+      "at": "Sheet1!E1 formula in file · saved by Office",
+      "operation": "a table with a calculated column is made and a heading that formulas use is renamed",
+      "expected": "=SUM(Berths[Metres])",
+      "actual": "=SUM(Berths[Metres])"
+    },
+    {
+      "fixture": "tables",
+      "input": "4fd37b360ab79661cb009e350b216edffeb559a524d35b753ecaabe078890313",
+      "saved": "30e87a50e3fcbbfcbc0a07198915a83d8fb899449afcd553acbbb267c9aacc62",
+      "at": "Sheet1!E2 value · saved by Office",
+      "operation": "a table with a calculated column is made and a heading that formulas use is renamed",
+      "expected": 60,
+      "actual": 60
+    },
+    {
+      "fixture": "tables",
+      "input": "4fd37b360ab79661cb009e350b216edffeb559a524d35b753ecaabe078890313",
+      "saved": "30e87a50e3fcbbfcbc0a07198915a83d8fb899449afcd553acbbb267c9aacc62",
+      "at": "Sheet1!E3 value · saved by Office",
+      "operation": "a table with a calculated column is made and a heading that formulas use is renamed",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "tables",
+      "input": "4fd37b360ab79661cb009e350b216edffeb559a524d35b753ecaabe078890313",
+      "saved": "30e87a50e3fcbbfcbc0a07198915a83d8fb899449afcd553acbbb267c9aacc62",
+      "at": "table Berths range · reopened by us",
+      "operation": "a table with a calculated column is made and a heading that formulas use is renamed",
+      "expected": "Sheet1!A1:C3",
+      "actual": "Sheet1!A1:C3"
+    },
+    {
+      "fixture": "tables",
+      "input": "4fd37b360ab79661cb009e350b216edffeb559a524d35b753ecaabe078890313",
+      "saved": "30e87a50e3fcbbfcbc0a07198915a83d8fb899449afcd553acbbb267c9aacc62",
+      "at": "table Berths columns · reopened by us",
+      "operation": "a table with a calculated column is made and a heading that formulas use is renamed",
+      "expected": "Berth | Metres | Fee",
+      "actual": "Berth | Metres | Fee"
+    },
+    {
+      "fixture": "tables",
+      "input": "4fd37b360ab79661cb009e350b216edffeb559a524d35b753ecaabe078890313",
+      "saved": "30e87a50e3fcbbfcbc0a07198915a83d8fb899449afcd553acbbb267c9aacc62",
+      "at": "table Berths style · reopened by us",
+      "operation": "a table with a calculated column is made and a heading that formulas use is renamed",
+      "expected": "TableStyleMedium2",
+      "actual": "TableStyleMedium2"
+    },
+    {
+      "fixture": "tables",
+      "input": "4fd37b360ab79661cb009e350b216edffeb559a524d35b753ecaabe078890313",
+      "saved": "30e87a50e3fcbbfcbc0a07198915a83d8fb899449afcd553acbbb267c9aacc62",
+      "at": "Sheet1!C3 value · reopened by us",
+      "operation": "a table with a calculated column is made and a heading that formulas use is renamed",
+      "expected": 40,
+      "actual": 40
+    },
+    {
+      "fixture": "tables",
+      "input": "4fd37b360ab79661cb009e350b216edffeb559a524d35b753ecaabe078890313",
+      "saved": "30e87a50e3fcbbfcbc0a07198915a83d8fb899449afcd553acbbb267c9aacc62",
+      "at": "Sheet1!E1 value · reopened by us",
+      "operation": "a table with a calculated column is made and a heading that formulas use is renamed",
+      "expected": 30,
+      "actual": 30
+    },
+    {
+      "fixture": "tables",
+      "input": "4fd37b360ab79661cb009e350b216edffeb559a524d35b753ecaabe078890313",
+      "saved": "30e87a50e3fcbbfcbc0a07198915a83d8fb899449afcd553acbbb267c9aacc62",
+      "at": "Sheet1!E1 formula in file · reopened by us",
+      "operation": "a table with a calculated column is made and a heading that formulas use is renamed",
+      "expected": "=SUM(Berths[Metres])",
+      "actual": "=SUM(Berths[Metres])"
+    },
+    {
+      "fixture": "tables",
+      "input": "4fd37b360ab79661cb009e350b216edffeb559a524d35b753ecaabe078890313",
+      "saved": "30e87a50e3fcbbfcbc0a07198915a83d8fb899449afcd553acbbb267c9aacc62",
+      "at": "Sheet1!E2 value · reopened by us",
+      "operation": "a table with a calculated column is made and a heading that formulas use is renamed",
+      "expected": 60,
+      "actual": 60
+    },
+    {
+      "fixture": "tables",
+      "input": "4fd37b360ab79661cb009e350b216edffeb559a524d35b753ecaabe078890313",
+      "saved": "30e87a50e3fcbbfcbc0a07198915a83d8fb899449afcd553acbbb267c9aacc62",
+      "at": "Sheet1!E3 value · reopened by us",
+      "operation": "a table with a calculated column is made and a heading that formulas use is renamed",
+      "expected": 3,
+      "actual": 3
+    }
+  ]
+}

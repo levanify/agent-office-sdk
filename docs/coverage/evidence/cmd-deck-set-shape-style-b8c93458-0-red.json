@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-SHAPE-STYLE",
+  "kind": "red",
+  "build": "b8c934581b03ba458fee139c14433058743a3659",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/gradient-panel-red.xml ./packages/checks/src/beside-chat/gradient-panel.test.ts",
+  "fixture": "packages/checks/src/beside-chat/gradient-panel.test.ts",
+  "expected": "Expected: 1",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n\n      at packages/checks/src/beside-chat/gradient-panel.test.ts:40:33",
+  "file": "packages/checks/src/beside-chat/gradient-panel.test.ts",
+  "title": "D08 A07 edits gradient stops and line dashes in Format and resolves theme colours across agents [cap:SL-25] [cap:CMD-DECK-SET-SHAPE-STYLE]"
+}

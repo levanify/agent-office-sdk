@@ -1,0 +1,951 @@
+{
+  "id": "CMD-BOARD-RESIZE-LANE",
+  "kind": "integration",
+  "build": "01e4854e048bc09f725a989a83133bb48a4aaf1a",
+  "run": "Bun 1.5.0 focused tests c574c454079f30fd",
+  "fixture": "Adjacent vertical lanes, a child card and an independent worker restart under explicit host announcements",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover",
+      "expected": [
+        "board.resizeLane",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.resizeLane",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T13 A02 resizes announced swimlanes with an installed client across a worker restart [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T13 A02 resizes announced swimlanes with an installed client across a worker restart [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T13 A02 resizes announced swimlanes with an installed client across a worker restart [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "member overhang",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T13 A02 resizes announced swimlanes with an installed client across a worker restart [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "minimum",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T13 A02 resizes announced swimlanes with an installed client across a worker restart [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unchanged",
+      "expected": [
+        2,
+        [
+          [
+            20,
+            100,
+            20,
+            120,
+            false
+          ],
+          [
+            120,
+            100,
+            120,
+            220,
+            false
+          ],
+          [
+            130,
+            40,
+            10,
+            170,
+            true
+          ]
+        ]
+      ],
+      "actual": [
+        2,
+        [
+          [
+            20,
+            100,
+            20,
+            120,
+            false
+          ],
+          [
+            120,
+            100,
+            120,
+            220,
+            false
+          ],
+          [
+            130,
+            40,
+            10,
+            170,
+            true
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T13 A02 resizes announced swimlanes with an installed client across a worker restart [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T13 A02 resizes announced swimlanes with an installed client across a worker restart [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "competing divider",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T13 A02 resizes announced swimlanes with an installed client across a worker restart [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer geometry",
+      "expected": [
+        3,
+        [
+          [
+            20,
+            130,
+            20,
+            150,
+            false
+          ],
+          [
+            150,
+            70,
+            150,
+            220,
+            false
+          ],
+          [
+            160,
+            40,
+            10,
+            200,
+            true
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          [
+            20,
+            130,
+            20,
+            150,
+            false
+          ],
+          [
+            150,
+            70,
+            150,
+            220,
+            false
+          ],
+          [
+            160,
+            40,
+            10,
+            200,
+            true
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T13 A02 resizes announced swimlanes with an installed client across a worker restart [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "worker restart",
+      "expected": [
+        3,
+        [
+          [
+            20,
+            130,
+            20,
+            150,
+            false
+          ],
+          [
+            150,
+            70,
+            150,
+            220,
+            false
+          ],
+          [
+            160,
+            40,
+            10,
+            200,
+            true
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          [
+            20,
+            130,
+            20,
+            150,
+            false
+          ],
+          [
+            150,
+            70,
+            150,
+            220,
+            false
+          ],
+          [
+            160,
+            40,
+            10,
+            200,
+            true
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T13 A02 resizes announced swimlanes with an installed client across a worker restart [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T13 A02 resizes announced swimlanes with an installed client across a worker restart [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "restored members",
+      "expected": [
+        4,
+        [
+          [
+            20,
+            100,
+            20,
+            120,
+            false
+          ],
+          [
+            120,
+            100,
+            120,
+            220,
+            false
+          ],
+          [
+            130,
+            40,
+            10,
+            170,
+            true
+          ]
+        ]
+      ],
+      "actual": [
+        4,
+        [
+          [
+            20,
+            100,
+            20,
+            120,
+            false
+          ],
+          [
+            120,
+            100,
+            120,
+            220,
+            false
+          ],
+          [
+            130,
+            40,
+            10,
+            170,
+            true
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T13 A02 resizes announced swimlanes with an installed client across a worker restart [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover",
+      "expected": [
+        "board.resizeLane",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.resizeLane",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T16 A02 resizes announced swimlanes over HTTP and MCP across worker restarts [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "http",
+      "operation": "tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T16 A02 resizes announced swimlanes over HTTP and MCP across worker restarts [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T16 A02 resizes announced swimlanes over HTTP and MCP across worker restarts [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "http",
+      "operation": "member overhang",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T16 A02 resizes announced swimlanes over HTTP and MCP across worker restarts [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "http",
+      "operation": "minimum",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T16 A02 resizes announced swimlanes over HTTP and MCP across worker restarts [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "http",
+      "operation": "unchanged",
+      "expected": [
+        2,
+        [
+          [
+            20,
+            100,
+            20,
+            120,
+            false
+          ],
+          [
+            120,
+            100,
+            120,
+            220,
+            false
+          ],
+          [
+            130,
+            40,
+            10,
+            170,
+            true
+          ]
+        ]
+      ],
+      "actual": [
+        2,
+        [
+          [
+            20,
+            100,
+            20,
+            120,
+            false
+          ],
+          [
+            120,
+            100,
+            120,
+            220,
+            false
+          ],
+          [
+            130,
+            40,
+            10,
+            170,
+            true
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T16 A02 resizes announced swimlanes over HTTP and MCP across worker restarts [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T16 A02 resizes announced swimlanes over HTTP and MCP across worker restarts [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "http",
+      "operation": "competing divider",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T16 A02 resizes announced swimlanes over HTTP and MCP across worker restarts [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer geometry",
+      "expected": [
+        3,
+        [
+          [
+            20,
+            130,
+            20,
+            150,
+            false
+          ],
+          [
+            150,
+            70,
+            150,
+            220,
+            false
+          ],
+          [
+            160,
+            40,
+            10,
+            200,
+            true
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          [
+            20,
+            130,
+            20,
+            150,
+            false
+          ],
+          [
+            150,
+            70,
+            150,
+            220,
+            false
+          ],
+          [
+            160,
+            40,
+            10,
+            200,
+            true
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T16 A02 resizes announced swimlanes over HTTP and MCP across worker restarts [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "http",
+      "operation": "worker restart",
+      "expected": [
+        3,
+        [
+          [
+            20,
+            130,
+            20,
+            150,
+            false
+          ],
+          [
+            150,
+            70,
+            150,
+            220,
+            false
+          ],
+          [
+            160,
+            40,
+            10,
+            200,
+            true
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          [
+            20,
+            130,
+            20,
+            150,
+            false
+          ],
+          [
+            150,
+            70,
+            150,
+            220,
+            false
+          ],
+          [
+            160,
+            40,
+            10,
+            200,
+            true
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T16 A02 resizes announced swimlanes over HTTP and MCP across worker restarts [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T16 A02 resizes announced swimlanes over HTTP and MCP across worker restarts [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "http",
+      "operation": "restored members",
+      "expected": [
+        4,
+        [
+          [
+            20,
+            100,
+            20,
+            120,
+            false
+          ],
+          [
+            120,
+            100,
+            120,
+            220,
+            false
+          ],
+          [
+            130,
+            40,
+            10,
+            170,
+            true
+          ]
+        ]
+      ],
+      "actual": [
+        4,
+        [
+          [
+            20,
+            100,
+            20,
+            120,
+            false
+          ],
+          [
+            120,
+            100,
+            120,
+            220,
+            false
+          ],
+          [
+            130,
+            40,
+            10,
+            170,
+            true
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T16 A02 resizes announced swimlanes over HTTP and MCP across worker restarts [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover",
+      "expected": [
+        "board.resizeLane",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.resizeLane",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T16 A02 resizes announced swimlanes over HTTP and MCP across worker restarts [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T16 A02 resizes announced swimlanes over HTTP and MCP across worker restarts [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T16 A02 resizes announced swimlanes over HTTP and MCP across worker restarts [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "member overhang",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T16 A02 resizes announced swimlanes over HTTP and MCP across worker restarts [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "minimum",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T16 A02 resizes announced swimlanes over HTTP and MCP across worker restarts [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unchanged",
+      "expected": [
+        2,
+        [
+          [
+            20,
+            100,
+            20,
+            120,
+            false
+          ],
+          [
+            120,
+            100,
+            120,
+            220,
+            false
+          ],
+          [
+            130,
+            40,
+            10,
+            170,
+            true
+          ]
+        ]
+      ],
+      "actual": [
+        2,
+        [
+          [
+            20,
+            100,
+            20,
+            120,
+            false
+          ],
+          [
+            120,
+            100,
+            120,
+            220,
+            false
+          ],
+          [
+            130,
+            40,
+            10,
+            170,
+            true
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T16 A02 resizes announced swimlanes over HTTP and MCP across worker restarts [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T16 A02 resizes announced swimlanes over HTTP and MCP across worker restarts [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "competing divider",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T16 A02 resizes announced swimlanes over HTTP and MCP across worker restarts [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer geometry",
+      "expected": [
+        3,
+        [
+          [
+            20,
+            130,
+            20,
+            150,
+            false
+          ],
+          [
+            150,
+            70,
+            150,
+            220,
+            false
+          ],
+          [
+            160,
+            40,
+            10,
+            200,
+            true
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          [
+            20,
+            130,
+            20,
+            150,
+            false
+          ],
+          [
+            150,
+            70,
+            150,
+            220,
+            false
+          ],
+          [
+            160,
+            40,
+            10,
+            200,
+            true
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T16 A02 resizes announced swimlanes over HTTP and MCP across worker restarts [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "worker restart",
+      "expected": [
+        3,
+        [
+          [
+            20,
+            130,
+            20,
+            150,
+            false
+          ],
+          [
+            150,
+            70,
+            150,
+            220,
+            false
+          ],
+          [
+            160,
+            40,
+            10,
+            200,
+            true
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          [
+            20,
+            130,
+            20,
+            150,
+            false
+          ],
+          [
+            150,
+            70,
+            150,
+            220,
+            false
+          ],
+          [
+            160,
+            40,
+            10,
+            200,
+            true
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T16 A02 resizes announced swimlanes over HTTP and MCP across worker restarts [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T16 A02 resizes announced swimlanes over HTTP and MCP across worker restarts [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "restored members",
+      "expected": [
+        4,
+        [
+          [
+            20,
+            100,
+            20,
+            120,
+            false
+          ],
+          [
+            120,
+            100,
+            120,
+            220,
+            false
+          ],
+          [
+            130,
+            40,
+            10,
+            170,
+            true
+          ]
+        ]
+      ],
+      "actual": [
+        4,
+        [
+          [
+            20,
+            100,
+            20,
+            120,
+            false
+          ],
+          [
+            120,
+            100,
+            120,
+            220,
+            false
+          ],
+          [
+            130,
+            40,
+            10,
+            170,
+            true
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-lanes.test.ts",
+      "title": "T16 A02 resizes announced swimlanes over HTTP and MCP across worker restarts [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]"
+    }
+  ]
+}

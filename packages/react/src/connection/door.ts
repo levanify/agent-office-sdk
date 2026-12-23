@@ -2,10 +2,28 @@ import { connectionHeader } from '@office/core'
 import { Lifetime } from '@office/draw/editor'
 import { noAnswer, offline } from './failure.ts'
 
-export interface Asked { readonly method: 'GET' | 'POST' | 'PUT' | 'DELETE'; readonly path: string; readonly body?: string | Uint8Array; readonly type?: string; readonly connection?: string | undefined }
-export interface Answered { readonly status: number; readonly header: (name: string) => string | undefined; readonly text: () => Promise<string>; readonly bytes: () => Promise<Uint8Array> }
-export interface Heard { readonly opened: () => void; readonly said: (text: string) => void; readonly ended: () => void }
-export interface Line { readonly send: (text: string) => void; readonly close: () => void }
+export interface Asked {
+  readonly method: 'GET' | 'POST' | 'PUT' | 'DELETE'
+  readonly path: string
+  readonly body?: string | Uint8Array
+  readonly type?: string
+  readonly connection?: string | undefined
+}
+export interface Answered {
+  readonly status: number
+  readonly header: (name: string) => string | undefined
+  readonly text: () => Promise<string>
+  readonly bytes: () => Promise<Uint8Array>
+}
+export interface Heard {
+  readonly opened: () => void
+  readonly said: (text: string) => void
+  readonly ended: () => void
+}
+export interface Line {
+  readonly send: (text: string) => void
+  readonly close: () => void
+}
 export interface Door {
   readonly ask: (asked: Asked) => Promise<Answered>
   readonly dial: (path: string, heard: Heard) => Line
@@ -14,32 +32,64 @@ export interface Door {
 
 const longest = 120_000
 
-export function webDoor(server: string, token: () => string | undefined): Door {
+export function webDoor(server: string, token: () => string | undefined, browserSession: boolean): Door {
   const base = new URL(server, window.location.href).href.replace(/\/$/, '')
   return {
     ask: async ({ method, path, body, connection, type = 'application/json' }) => {
-      const whole = /^https?:/.test(path) ? path : `${base}${path}`, ours = new URL(whole).origin === new URL(base).origin, key = ours ? token() : undefined
+      const whole = /^https?:/.test(path) ? path : `${base}${path}`,
+        authenticated =
+          new URL(whole).origin === new URL(base).origin && !(method === 'GET' && path === '/v1/description'),
+        key = authenticated ? token() : undefined
       const answer = await fetch(whole, {
-        method, credentials: ours ? 'include' : 'omit', signal: AbortSignal.timeout(longest),
-        headers: { ...(key === undefined ? {} : { authorization: `Bearer ${key}` }), ...(body === undefined ? {} : { 'content-type': type }), ...(connection === undefined || !ours ? {} : { [connectionHeader]: connection }) },
+        method,
+        credentials: authenticated && browserSession && key === undefined ? 'include' : 'omit',
+        signal: AbortSignal.timeout(longest),
+        headers: {
+          ...(key === undefined ? {} : { authorization: `Bearer ${key}` }),
+          ...(body === undefined ? {} : { 'content-type': type }),
+          ...(connection === undefined || !authenticated ? {} : { [connectionHeader]: connection }),
+        },
         ...(body === undefined ? {} : { body: typeof body === 'string' ? body : new Uint8Array(body) }),
-      }).catch((error: unknown) => { throw error instanceof DOMException && error.name === 'TimeoutError' ? noAnswer() : offline() })
-      return { status: answer.status, header: (name) => answer.headers.get(name) ?? undefined, text: () => answer.text(), bytes: async () => new Uint8Array(await answer.arrayBuffer()) }
+      }).catch((error: unknown) => {
+        throw error instanceof DOMException && error.name === 'TimeoutError' ? noAnswer() : offline()
+      })
+      return {
+        status: answer.status,
+        header: (name) => answer.headers.get(name) ?? undefined,
+        text: () => answer.text(),
+        bytes: async () => new Uint8Array(await answer.arrayBuffer()),
+      }
     },
     dial: (path, heard) => {
-      const life = new Lifetime(), socket = new WebSocket(`${base.replace(/^http/, 'ws')}${path}`)
-      const end = (): void => { if (!life.open) return; life.close(); heard.ended() }
-      life.until(() => { socket.close() })
+      const life = new Lifetime(),
+        socket = new WebSocket(`${base.replace(/^http/, 'ws')}${path}`)
+      const end = (): void => {
+        if (!life.open) return
+        life.close()
+        heard.ended()
+      }
+      life.until(() => {
+        socket.close()
+      })
       life.listen<WebSocketEventMap, 'open'>(socket, 'open', heard.opened)
-      life.listen<WebSocketEventMap, 'message'>(socket, 'message', (event) => { if (typeof event.data === 'string') heard.said(event.data) })
+      life.listen<WebSocketEventMap, 'message'>(socket, 'message', (event) => {
+        if (typeof event.data === 'string') heard.said(event.data)
+      })
       life.listen<WebSocketEventMap, 'close'>(socket, 'close', end)
       life.listen<WebSocketEventMap, 'error'>(socket, 'error', end)
-      return { send: (text) => { if (socket.readyState === WebSocket.OPEN) socket.send(text) }, close: life.close }
+      return {
+        send: (text) => {
+          if (socket.readyState === WebSocket.OPEN) socket.send(text)
+        },
+        close: life.close,
+      }
     },
     whenBack: (go) => {
       const life = new Lifetime()
       life.listen<WindowEventMap, 'online'>(window, 'online', go)
-      life.listen<DocumentEventMap, 'visibilitychange'>(document, 'visibilitychange', () => { if (document.visibilityState === 'visible') go() })
+      life.listen<DocumentEventMap, 'visibilitychange'>(document, 'visibilitychange', () => {
+        if (document.visibilityState === 'visible') go()
+      })
       return life.close
     },
   }

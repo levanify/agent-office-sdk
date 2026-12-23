@@ -1,0 +1,11 @@
+{
+  "id": "CHAT-INSPECT",
+  "kind": "red",
+  "build": "29a1bce5a69706f685519d61552c3c0007433e35",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/beside-chat/frame-selection.test.ts ./app/src/server/frames-inputs.test.ts",
+  "fixture": "app/src/server/frames-inputs.test.ts",
+  "expected": "Select text or spreadsheet cells first",
+  "actual": "AssertionError: expect(received).not.toThrow()\n\nError name: \"Error\"\nError message: \"Select text or spreadsheet cells first\"\n\n      at app/src/server/frames-inputs.test.ts:6:89",
+  "file": "app/src/server/frames-inputs.test.ts",
+  "title": "U03 treats locked Board labels as read only and refuses ambiguous or hidden objects [cap:CHAT-INSPECT]"
+}

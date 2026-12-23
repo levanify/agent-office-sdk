@@ -1,0 +1,11 @@
+{
+  "id": "DO-31",
+  "kind": "red",
+  "build": "c461ac483fd2f4a45572c7578d7b2d24caec5c4b",
+  "run": "Bun 1.5.0 isolated JUnit do31-red",
+  "fixture": "A negative document cell width",
+  "expected": "Expected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/core/src/define/cell-layout-reply.test.ts:28:57",
+  "file": "packages/core/src/define/cell-layout-reply.test.ts",
+  "title": "T13 validates measured column widths and resolved cell colours [cap:DO-31]"
+}

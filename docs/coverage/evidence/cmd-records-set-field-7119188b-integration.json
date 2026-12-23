@@ -1,0 +1,14 @@
+{
+  "id": "CMD-RECORDS-SET-FIELD",
+  "kind": "integration",
+  "build": "7119188b6b767903709f3169ffabb293774a1b90",
+  "run": "Bun 1.5.0 isolated record-coedit 7119188b6b76",
+  "fixture": "Two editors, a viewer and an unrelated organization working with a synthetic directory",
+  "path": "docs/coverage/evidence/cmd-records-set-field-7119188b-observations.json",
+  "digest": "ec572ca607ea9474c975172006996111d801b9f248f02bbd4c8db2cb4374ac3c",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in records provider",
+  "scope": "Compare setField in a shared file with validation, retries, undo, redo and independent reopen.",
+  "expected": "45 matched",
+  "actual": "45 matched"
+}

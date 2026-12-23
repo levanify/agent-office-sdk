@@ -1,0 +1,11 @@
+{
+  "id": "SH-75",
+  "kind": "red",
+  "build": "21fbf051ae1e98420dd5e4638ec4275954ae2032",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/xls-currency-red.xml ./packages/checks/src/engines/legacy-currency.test.ts",
+  "fixture": "packages/checks/src/engines/legacy-currency.test.ts",
+  "expected": "Expected path: not \"refused\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n\n      at packages/checks/src/engines/legacy-currency.test.ts:71:24",
+  "file": "packages/checks/src/engines/legacy-currency.test.ts",
+  "title": "N05 writes explicit DOLLAR region changes and undoes them with the same dependent formulas [cap:FN-DOLLAR] [cap:SH-75] [cap:CMD-SPREADSHEET-SET-CALCULATION]"
+}

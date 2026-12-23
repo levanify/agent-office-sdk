@@ -1,0 +1,11 @@
+{
+  "id": "WORK-K1",
+  "kind": "red",
+  "build": "4b9065c6884672afb68bb34c6cb38a9f126cc779",
+  "run": "bun run test --workers=1 packages/checks/src/beside-chat/chat-embedding.test.ts",
+  "fixture": "packages/checks/src/beside-chat/chat-embedding.test.ts",
+  "expected": "Received: undefined",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"Sheet1!F6\"\nReceived: undefined",
+  "file": "packages/checks/src/beside-chat/chat-embedding.test.ts",
+  "title": "T09 keeps the target on retry after losing the first host fetch [cap:WORK-K1]"
+}

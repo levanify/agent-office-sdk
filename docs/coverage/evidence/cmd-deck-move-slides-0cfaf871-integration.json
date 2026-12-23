@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-MOVE-SLIDES",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of slide-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/slide-clients.test.ts",
+  "scope": "37 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "111 matched",
+  "actual": "111 matched",
+  "path": "docs/coverage/evidence/cmd-deck-move-slides-0cfaf871-integration-results.json",
+  "digest": "ae4f5ff628170449cee5b0437ceb0a5756b6dd98b143e46cb750f184fe6b850f"
+}

@@ -1,0 +1,14 @@
+{
+  "kind": "native",
+  "id": "SH-65",
+  "build": "99b03884ed6f4074292516986e274fe96f096353",
+  "run": "Match both stored Office workbook hashes. Import the Excel-saved workbook and read the previously moved B3 note in the current SDK.",
+  "fixture": "moved-note",
+  "client": "Bun 1.5.0 workbook SDK and independent XML inspection",
+  "provider": "Retained Excel 16.118 for Mac output",
+  "scope": "Read-only replay of the retained fixture after the combined artifact schema changes. No new Excel save.",
+  "expected": "1 matched",
+  "actual": "1 matched",
+  "path": "docs/coverage/evidence/native/sh-65-cases-replay-99b03884.json",
+  "digest": "db0f5eeded47a10670c2ff3bfb4a2b59c389a36e9edc9f0e25dc31bdb86e4c8f"
+}

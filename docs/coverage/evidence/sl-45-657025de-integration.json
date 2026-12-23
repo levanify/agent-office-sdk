@@ -1,0 +1,14 @@
+{
+  "id": "SL-45",
+  "kind": "integration",
+  "build": "657025dee0cfab96f30eb98fd89814ecdaf83f51",
+  "run": "Bun 1.5.0 isolated narration-clients 5cc263aefe463561",
+  "fixture": "Two slides with a synthetic WAV and MP4, each with a different timed cue. A writer, an owner and a viewer.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Local Office servers with synthetic presentations on isolated disposable PostgreSQL databases",
+  "scope": "Discover setMedia, reject remote recording and stale slide order, retry the same attachment, compare permanent addresses with slide positions and the exported deck across reordering, viewer restrictions, undo and redo.",
+  "expected": "99 matched",
+  "actual": "99 matched",
+  "path": "docs/coverage/evidence/sl-45-657025de-observations.json",
+  "digest": "c4b04e47fed7672a26a96d8eb1efb735127cf6a0eb674e39cfafc0e9a44a1165"
+}

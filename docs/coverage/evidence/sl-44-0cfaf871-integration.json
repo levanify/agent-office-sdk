@@ -1,0 +1,14 @@
+{
+  "id": "SL-44",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of media-clients.test.ts, movie-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/media-clients.test.ts, packages/checks/src/server/movie-clients.test.ts",
+  "scope": "66 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "198 matched",
+  "actual": "198 matched",
+  "path": "docs/coverage/evidence/sl-44-0cfaf871-integration-results.json",
+  "digest": "b7740c1dccf3af64cf2d7be09f943d7e261573af5792f50baf2988e350c321f3"
+}

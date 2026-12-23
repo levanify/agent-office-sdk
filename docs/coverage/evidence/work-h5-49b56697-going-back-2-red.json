@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H5",
+  "kind": "red",
+  "build": "49b566979a572f222af9a680128d1fbac89419f7",
+  "run": "bun run test --workers=1 packages/checks/src/contracts/one-version-back.test.ts",
+  "fixture": "A test database and a record folder in which one version ran, then a version that announces a new edit, then the first one again.",
+  "expected": "+ [CannotStart: This version lacks what was announced to customers already: edit spreadsheet deleteRows, edit spreadsheet setCells, edit spreadsheet setCells takes at, edit spreadsheet setCells takes linksMayGo, edit spreadsheet setCells takes validate and 1 more. Start a version that has it. Nothing in the files was changed]",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"cause\": [\n-     \"edit spreadsheet deleteRows\",\n-   ],\n- }\n+ [CannotStart: This version lacks what was announced to customers already: edit spreadsheet deleteRows, edit spreadsheet setCells, edit spreadsheet setCells takes at, edit spreadsheet setCells takes linksMayGo, edit spreadsheet setCells takes validate and 1 more. Start a version that has it. Nothing in the files was changed]\n\n- Expected  - 5\n+ Received  + 1\n\n      at <anonymous> (packages/checks/src/contracts/one-version-back.test.ts:68:81)",
+  "file": "packages/checks/src/contracts/one-version-back.test.ts",
+  "title": "C01 a version that lacks an older name is still refused, and so is one that lacks a name of its own [cap:WORK-H5]"
+}

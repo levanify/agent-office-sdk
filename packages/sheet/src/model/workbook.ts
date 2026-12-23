@@ -17,8 +17,15 @@ export const tabActions = ['add', 'copy', 'delete', 'move', 'rename', 'visibilit
 export const Structure = record({ allowed: listOf(z.enum(tabActions)), managed: z.literal(true).optional() })
 export type Structure = z.infer<typeof Structure>
 export const visibilities = ['visible', 'hidden', 'veryHidden'] as const
-export const DefinedName = record({ name: UserText, sheet: SheetId.optional(), means: StoredFormula, hidden: z.boolean(), note: UserText.optional() })
+export const DefinedName = record({
+  name: UserText,
+  sheet: SheetId.optional(),
+  means: StoredFormula,
+  hidden: z.boolean(),
+  note: UserText.optional(),
+})
 export type DefinedName = z.infer<typeof DefinedName>
+export const currencyRegion = z.enum(['US', 'GB'])
 export const characterSet = z.enum(['windows-1252', 'mac-roman'])
 export function legacyGeneration(id: number | undefined): 12 | 15 | undefined {
   if (id === undefined) return undefined
@@ -26,19 +33,58 @@ export function legacyGeneration(id: number | undefined): 12 | 15 | undefined {
   return generation === 12 || generation === 15 ? generation : undefined
 }
 export const Calculation = record({
-  characterSet: characterSet.optional(), legacyCalcId: Amount.optional(),
-  mode: z.enum(['auto', 'autoNoTable', 'manual']), loops: z.boolean(), loopCount: Amount, loopChange: Amount, precisionAsShown: z.boolean(), date1904: z.boolean(), zone: UserText, day: UserText.optional(), moment: UserText.optional(), random: Amount,
+  currencyRegion: currencyRegion.optional(),
+  characterSet: characterSet.optional(),
+  legacyCalcId: Amount.optional(),
+  mode: z.enum(['auto', 'autoNoTable', 'manual']),
+  loops: z.boolean(),
+  loopCount: Amount,
+  loopChange: Amount,
+  precisionAsShown: z.boolean(),
+  date1904: z.boolean(),
+  zone: UserText,
+  day: UserText.optional(),
+  moment: UserText.optional(),
+  random: Amount,
 })
 export type Calculation = z.infer<typeof Calculation>
 export const OutsideBook = record({ number: Amount, name: UserText, part: UserText.optional() })
 export type OutsideBook = z.infer<typeof OutsideBook>
-export const themeColourNames = ['lt1', 'dk1', 'lt2', 'dk2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'hlink', 'folHlink'] as const
-export const Theme = record({ colours: listOf(FixedColour), major: UserText, minor: UserText, kept: KeptXml.optional() })
+export const themeColourNames = [
+  'lt1',
+  'dk1',
+  'lt2',
+  'dk2',
+  'accent1',
+  'accent2',
+  'accent3',
+  'accent4',
+  'accent5',
+  'accent6',
+  'hlink',
+  'folHlink',
+] as const
+export const Theme = record({
+  colours: listOf(FixedColour),
+  major: UserText,
+  minor: UserText,
+  kept: KeptXml.optional(),
+})
 export type Theme = z.infer<typeof Theme>
 
-export interface RowsTouched { readonly turn: number; readonly sizes: boolean; readonly rows: readonly RowKey[] | undefined }
-export interface SheetMoment { readonly turn: number; readonly axes: string }
-export interface ColumnsTouched { readonly now: SheetMoment; readonly columns: readonly ColumnKey[] | undefined }
+export interface RowsTouched {
+  readonly turn: number
+  readonly sizes: boolean
+  readonly rows: readonly RowKey[] | undefined
+}
+export interface SheetMoment {
+  readonly turn: number
+  readonly axes: string
+}
+export interface ColumnsTouched {
+  readonly now: SheetMoment
+  readonly columns: readonly ColumnKey[] | undefined
+}
 export interface SheetReader {
   readonly id: SheetId
   readonly name: string
@@ -59,10 +105,21 @@ export interface SheetReader {
   readonly recentPivots?: RecentPivots
   readonly columnsTouched?: (since: SheetMoment | undefined) => ColumnsTouched
 }
-export interface Made { readonly as: string; readonly kind: 'rows' | 'columns' | 'sheet' | 'other'; readonly sheet: SheetId | undefined; readonly id: string; readonly row?: RowKey; readonly column?: ColumnKey }
+export interface Made {
+  readonly as: string
+  readonly kind: 'rows' | 'columns' | 'sheet' | 'other'
+  readonly sheet: SheetId | undefined
+  readonly id: string
+  readonly row?: RowKey
+  readonly column?: ColumnKey
+}
 export interface Seen {
   readonly sheets: readonly { readonly id: SheetId; readonly name: string }[]
-  readonly tables: readonly { readonly id: TableId; readonly name: string; readonly columns: readonly { readonly column: ColumnKey; readonly name: string }[] }[]
+  readonly tables: readonly {
+    readonly id: TableId
+    readonly name: string
+    readonly columns: readonly { readonly column: ColumnKey; readonly name: string }[]
+  }[]
   readonly rows: (sheet: SheetId) => AxisReader<'RowKey'> | undefined
   readonly columns: (sheet: SheetId) => AxisReader<'ColumnKey'> | undefined
   readonly made: readonly Made[]
@@ -94,7 +151,10 @@ export interface WorkbookReader extends HasMargin {
   readonly reachWith?: (make: () => KeptReach) => KeptReach
 }
 
-interface Used { readonly rows: number; readonly columns: number }
+interface Used {
+  readonly rows: number
+  readonly columns: number
+}
 export class Sheet implements SheetReader {
   readonly id: SheetId
   readonly rows: Axis<'RowKey'>
@@ -105,6 +165,7 @@ export class Sheet implements SheetReader {
   #name: string
   #visibility: (typeof visibilities)[number] = 'visible'
   readonly #cells = new Map<RowKey, Map<ColumnKey, Cell>>()
+  readonly #borrowed = new Set<RowKey>()
   readonly #spilling = new Map<string, { readonly row: RowKey; readonly column: ColumnKey }>()
   #turn = 0
   #touched: Map<RowKey, number> | undefined
@@ -113,7 +174,13 @@ export class Sheet implements SheetReader {
   #used: Used | undefined
   #axes = ''
   #parts: SheetParts
-  constructor(id: SheetId, name: string, parts: SheetParts, axes?: { readonly rows: Axis<'RowKey'>; readonly columns: Axis<'ColumnKey'> }, part?: string) {
+  constructor(
+    id: SheetId,
+    name: string,
+    parts: SheetParts,
+    axes?: { readonly rows: Axis<'RowKey'>; readonly columns: Axis<'ColumnKey'> },
+    part?: string,
+  ) {
     this.id = id
     this.#name = name
     this.#parts = parts
@@ -121,59 +188,123 @@ export class Sheet implements SheetReader {
     this.rows = axes?.rows ?? new Axis(rowKey, [{ first: rowKey(1), count: rowKey(mostRows) }])
     this.columns = axes?.columns ?? new Axis(columnKey, [{ first: columnKey(1), count: columnKey(mostColumns) }])
   }
-  get name(): string { return this.#name }
-  get visibility(): (typeof visibilities)[number] { return this.#visibility }
-  get parts(): SheetParts { return this.#parts }
-  readonly rename = (next: string): string => { const before = this.#name; this.#name = next; return before }
-  readonly show = (next: (typeof visibilities)[number]): (typeof visibilities)[number] => { const before = this.#visibility; this.#visibility = next; return before }
-  get filledRows(): ReadonlyMap<RowKey, ReadonlyMap<ColumnKey, Cell>> { return this.#cells }
+  close(): void {
+    this.#cells.clear()
+  }
+  get name(): string {
+    return this.#name
+  }
+  get visibility(): (typeof visibilities)[number] {
+    return this.#visibility
+  }
+  get parts(): SheetParts {
+    return this.#parts
+  }
+  readonly rename = (next: string): string => {
+    const before = this.#name
+    this.#name = next
+    return before
+  }
+  readonly show = (next: (typeof visibilities)[number]): (typeof visibilities)[number] => {
+    const before = this.#visibility
+    this.#visibility = next
+    return before
+  }
+  get filledRows(): ReadonlyMap<RowKey, ReadonlyMap<ColumnKey, Cell>> {
+    return this.#cells
+  }
   readonly cell = (row: RowKey, column: ColumnKey): Cell | undefined => this.#cells.get(row)?.get(column)
   readonly cellsIn = (row: RowKey): ReadonlyMap<ColumnKey, Cell> | undefined => this.#cells.get(row)
   readonly maySpillTo = (row?: RowKey, column?: ColumnKey): boolean => {
     if (row === undefined || column === undefined || this.#spilling.size === 0) return this.#spilling.size > 0
-    const down = this.rows.positionOf(row) ?? 0, right = this.columns.positionOf(column) ?? 0
-    return [...this.#spilling.values()].some((s) => (this.rows.positionOf(s.row) ?? Infinity) <= down && (this.columns.positionOf(s.column) ?? Infinity) <= right)
+    const down = this.rows.positionOf(row) ?? 0,
+      right = this.columns.positionOf(column) ?? 0
+    return [...this.#spilling.values()].some(
+      (s) =>
+        (this.rows.positionOf(s.row) ?? Infinity) <= down && (this.columns.positionOf(s.column) ?? Infinity) <= right,
+    )
   }
   readonly rowsTouched = (since: number | undefined): RowsTouched => {
-    const touched = this.#touched ??= new Map<RowKey, number>(), turn = this.#turn
-    return { turn, sizes: since === undefined || this.#sized > since, rows: since === undefined ? undefined : since === turn ? [] : [...touched].flatMap(([row, at]) => (at > since ? [row] : [])) }
+    const touched = (this.#touched ??= new Map<RowKey, number>()),
+      turn = this.#turn
+    return {
+      turn,
+      sizes: since === undefined || this.#sized > since,
+      rows:
+        since === undefined
+          ? undefined
+          : since === turn
+            ? []
+            : [...touched].flatMap(([row, at]) => (at > since ? [row] : [])),
+    }
   }
   readonly recentPivots = new RecentPivots()
   readonly columnsTouched = (since: SheetMoment | undefined): ColumnsTouched => {
     this.#touched ??= new Map<RowKey, number>()
     const now = { turn: this.#turn, axes: this.#axesNow }
-    return { now, columns: since?.axes === now.axes ? [...this.#touchedColumns].flatMap(([column, at]) => (at > since.turn ? [column] : [])) : undefined }
+    return {
+      now,
+      columns:
+        since?.axes === now.axes
+          ? [...this.#touchedColumns].flatMap(([column, at]) => (at > since.turn ? [column] : []))
+          : undefined,
+    }
   }
   #touch(row: RowKey, column?: ColumnKey): void {
     if (this.#touched === undefined) return
     this.#touched.set(row, ++this.#turn)
     if (column !== undefined) this.#touchedColumns.set(column, this.#turn)
   }
-  get #axesNow(): string { return `${this.rows.changes} ${this.columns.changes}` }
+  get #axesNow(): string {
+    return `${this.rows.changes} ${this.columns.changes}`
+  }
   get used(): { readonly rows: number; readonly columns: number } {
     const axes = this.#axesNow
     if (this.#used !== undefined && this.#axes === axes) return this.#used
-    let rows = 0, columns = 0
+    let rows = 0,
+      columns = 0
     for (const [row, cells] of this.#cells) {
       rows = Math.max(rows, this.rows.positionOf(row) ?? 0)
       for (const column of cells.keys()) columns = Math.max(columns, this.columns.positionOf(column) ?? 0)
     }
     this.#axes = axes
-    return this.#used = { rows, columns }
+    return (this.#used = { rows, columns })
   }
   #reaches(row: RowKey, column: ColumnKey, more: boolean): void {
-    const used = this.#used, at = this.rows.positionOf(row) ?? 0, across = this.columns.positionOf(column) ?? 0
+    const used = this.#used,
+      at = this.rows.positionOf(row) ?? 0,
+      across = this.columns.positionOf(column) ?? 0
     if (used === undefined || this.#axes !== this.#axesNow) return
     if (more) this.#used = { ...used, rows: Math.max(used.rows, at), columns: Math.max(used.columns, across) }
     else if (at >= used.rows || across >= used.columns) this.#used = undefined
   }
+  borrowRow(row: RowKey, lender: Sheet): void {
+    const cells = lender.#cells.get(row)
+    if (cells === undefined) return
+    this.#cells.set(row, cells)
+    this.#borrowed.add(row)
+  }
+  #ownRow(row: RowKey): Map<ColumnKey, Cell> | undefined {
+    const cells = this.#cells.get(row)
+    if (cells === undefined || !this.#borrowed.delete(row)) return cells
+    const own = new Map(cells)
+    this.#cells.set(row, own)
+    return own
+  }
   readonly putCell = (row: RowKey, column: ColumnKey, next: Cell | undefined): Cell | undefined => {
-    const cells = this.#cells.get(row), before = cells?.get(column)
+    const cells = this.#ownRow(row),
+      before = cells?.get(column)
     this.#touch(row, column)
-    if (next?.formula?.kind === 'dynamic') this.#spilling.set(`${row} ${column}`, { row, column }); else if (before?.formula?.kind === 'dynamic') this.#spilling.delete(`${row} ${column}`)
+    if (next?.formula?.kind === 'dynamic') this.#spilling.set(`${row} ${column}`, { row, column })
+    else if (before?.formula?.kind === 'dynamic') this.#spilling.delete(`${row} ${column}`)
     if ((before === undefined) !== (next === undefined)) this.#reaches(row, column, next !== undefined)
-    if (next !== undefined) { if (cells === undefined) this.#cells.set(row, new Map([[column, next]])); else cells.set(column, next) }
-    else if (cells !== undefined) { cells.delete(column); if (cells.size === 0) this.#cells.delete(row) }
+    if (next !== undefined) {
+      if (cells === undefined) this.#cells.set(row, new Map([[column, next]]))
+      else cells.set(column, next)
+    } else if (cells !== undefined) {
+      cells.delete(column)
+      if (cells.size === 0) this.#cells.delete(row)
+    }
     return before
   }
   readonly putPart = <Name extends SheetPartName>(name: Name, next: SheetParts[Name]): SheetParts[Name] => {
@@ -185,18 +316,31 @@ export class Sheet implements SheetReader {
     const before = this.rowSizes.get(row)
     this.#touch(row)
     this.#sized = this.#turn
-    if (next === undefined) this.rowSizes.delete(row); else this.rowSizes.set(row, next)
+    if (next === undefined) this.rowSizes.delete(row)
+    else this.rowSizes.set(row, next)
     return before
   }
   readonly putColumnSize = (column: ColumnKey, next: LineSize | undefined): LineSize | undefined => {
     const before = this.columnSizes.get(column)
-    if (next === undefined) this.columnSizes.delete(column); else this.columnSizes.set(column, next)
+    if (next === undefined) this.columnSizes.delete(column)
+    else this.columnSizes.set(column, next)
     return before
   }
 }
 
-export interface OfferedResult { readonly sheet: SheetId; readonly row: RowKey; readonly column: ColumnKey; readonly value: Scalar | undefined; readonly reads: string | undefined }
-export interface Touched { readonly cells: readonly { readonly sheet: SheetId; readonly row: RowKey; readonly column: ColumnKey }[]; readonly everything: boolean; readonly moved: ReadonlySet<BesideCells>; readonly offered: readonly OfferedResult[] }
+export interface OfferedResult {
+  readonly sheet: SheetId
+  readonly row: RowKey
+  readonly column: ColumnKey
+  readonly value: Scalar | undefined
+  readonly reads: string | undefined
+}
+export interface Touched {
+  readonly cells: readonly { readonly sheet: SheetId; readonly row: RowKey; readonly column: ColumnKey }[]
+  readonly everything: boolean
+  readonly moved: ReadonlySet<BesideCells>
+  readonly offered: readonly OfferedResult[]
+}
 export interface WorkbookStart {
   readonly title: string
   readonly sheets: readonly Sheet[]

@@ -1,0 +1,11 @@
+{
+  "id": "PD-04",
+  "kind": "red",
+  "build": "7c640b893b453391aad64d33bf87a93fb2221f35",
+  "run": "Bun 1.5.0 isolated JUnit pdf search crop",
+  "fixture": "L09 excludes invisible and partially clipped PDF glyphs without joining text across them [cap:PD-04]",
+  "expected": "quads",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- []\n+ [\n+   {\n+     \"id\": \"3 0 R\",\n+     \"page\": 1,\n+     \"quads\": [\n+       [\n+         56,\n+         -20,\n+         56,\n+         -8,\n+         36,\n+         -8,\n+         36,\n+         -20,\n+       ],\n+     ],\n+     \"text\": \"A\",\n+   },\n+ ]\n\n- Expected  - 1\n+ Received  + 19\n",
+  "file": "packages/pdf/src/file/selectable-search.test.ts",
+  "title": "L09 excludes invisible and partially clipped PDF glyphs without joining text across them [cap:PD-04]"
+}

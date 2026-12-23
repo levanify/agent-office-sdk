@@ -1,0 +1,11 @@
+{
+  "id": "BO-01",
+  "kind": "red",
+  "build": "11bb2f6da3265445127121181cc8f905800e8583",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T07:30:30.774Z",
+  "fixture": "packages/board/src/model/tiny-zoom.test.ts",
+  "file": "packages/board/src/model/tiny-zoom.test.ts",
+  "title": "R01 zooms to and from a one-pixel Board at a finite scale with an overflowing reciprocal [cap:BO-01]",
+  "expected": "\"refused\": \"invalid\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"camera\": {\n-     \"center\": {\n-       \"x\": 0,\n-       \"y\": 0,\n-     },\n-     \"height\": 1,\n-     \"width\": 1,\n-     \"zoom\": 1,\n-   },\n-   \"region\": {\n-     \"bottom\": 0.5,\n-     \"left\": -0.5,\n-     \"right\": 0.5,\n-     \"top\": -0.5,\n-   },\n+ Refused {\n+   \"message\": \"Use finite coordinates and a positive zoom with a representable visible region\",\n+   \"old\": [],\n+   \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 16\n+ Received  + 5\n\n      at packages/board/src/model/tiny-zoom.test.ts:17:18\n"
+}

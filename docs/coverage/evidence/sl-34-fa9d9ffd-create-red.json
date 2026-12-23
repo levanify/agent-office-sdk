@@ -1,0 +1,11 @@
+{
+  "id": "SL-34",
+  "kind": "red",
+  "build": "fa9d9ffd5e1f0ed552add2c4e561b87f62e38cb2",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl34-create-red.xml ./packages/checks/src/decks/live-table-creation.test.ts ./packages/checks/src/server/live-table-creation.test.ts",
+  "fixture": "L01 creates a live model frame with explicit bounds from a quoted range across column Z [cap:SL-34] [cap:CMD-DECK-ADD-TABLE]",
+  "expected": "expect(received).toHaveProperty(path)\n\nExpected path: \"edits\"\n\nUnable to find property",
+  "actual": "AssertionError: expect(received).toHaveProperty(path)\n\nExpected path: \"edits\"\n\nUnable to find property",
+  "file": "packages/checks/src/decks/live-table-creation.test.ts",
+  "title": "L01 creates a live model frame with explicit bounds from a quoted range across column Z [cap:SL-34] [cap:CMD-DECK-ADD-TABLE]"
+}

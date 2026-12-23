@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-SLIDE",
+  "kind": "red",
+  "build": "ba811ae8e39a4f968ec984252e506b45b38d3d52",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl40-red.xml ./packages/checks/src/decks/morph-targets.test.ts",
+  "fixture": "D06 P08 D12 avoids ambiguous matches and hidden objects on the previous slide after file reopening [cap:SL-40] [cap:CMD-DECK-SET-SLIDE]",
+  "expected": "expect(received).toBe(expected)\n\nExpected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true",
+  "file": "packages/checks/src/decks/morph-targets.test.ts",
+  "title": "D06 P08 D12 avoids ambiguous matches and hidden objects on the previous slide after file reopening [cap:SL-40] [cap:CMD-DECK-SET-SLIDE]"
+}

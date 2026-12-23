@@ -1,0 +1,14 @@
+{
+  "id": "DO-56",
+  "kind": "integration",
+  "build": "e4d141ecec1137083e4ffd797ca2a36f50d953b7",
+  "run": "2026-12-23T05:02:29Z",
+  "fixture": "A shared Word template with a required, an optional and a repeated slot. Editor and read-only agents, viewer, commenter and unrelated tenant.",
+  "scope": "Discover the command, report empty and unresolved slots, fill once under retry, fill the same data again, refuse wrong types, older data and stale fills, undo, reopen a DOCX and revoke access.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "66 matched",
+  "actual": "66 matched",
+  "path": "docs/coverage/evidence/do-56-e4d141ec-observations.json",
+  "digest": "f728750da43494e22fc8c0e2871e907195264bec902640a56e20c4e2638a960c"
+}

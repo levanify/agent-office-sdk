@@ -1,0 +1,11 @@
+{
+  "id": "CMD-PDF-IMAGE-ROTATION",
+  "kind": "red",
+  "build": "3f83ec15b3adcef67c1c4777709d4bb724f2d665",
+  "run": "Bun 1.5.0 isolated JUnit PDF placement",
+  "fixture": "L09 waits for placement geometry before offering the first click on a zoomed PDF page [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]",
+  "expected": "Expected: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 0\nReceived: 1\n",
+  "file": "packages/checks/src/beside-chat/pdf-placement-ready.test.ts",
+  "title": "L09 waits for placement geometry before offering the first click on a zoomed PDF page [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+}

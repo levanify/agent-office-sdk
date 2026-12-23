@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-ADD-SHAPE",
+  "kind": "red",
+  "build": "18bf8bbdfc32fc9be88e01548e2859308f249a1a",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/decks/sl16-line-red.xml ./packages/checks/src/decks/line-writing.test.ts",
+  "fixture": "Request vertical writing during line insertion and reject the missing text body before placing a connector.",
+  "expected": "\"refused\": \"invalid\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"refused\": \"invalid\",\n+   \"edits\": [\n+     {\n+       \"edit\": \"addShape\",\n+       \"recorded\": {\n+         \"changes\": [\n+           {\n+             \"after\": undefined,\n+             \"before\": \"end\",\n+             \"kind\": \"addShape\",\n+             \"slide\": \"p_t1n\",\n+             \"xml\": \"<p:cxnSp office:id=\"s_t2n\"><p:nvCxnSpPr><p:cNvPr id=\"1218593686\" name=\"Straight Connector 1\"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:spPr><a:xfrm><a:off x=\"304800\" y=\"812800\"/><a:ext cx=\"2540000\" cy=\"127000\"/></a:xfrm><a:prstGeom prst=\"line\"><a:avLst/></a:prstGeom></p:spPr><p:style><a:lnRef idx=\"1\"><a:schemeClr val=\"accent1\"/></a:lnRef><a:fillRef idx=\"0\"><a:schemeClr val=\"accent1\"/></a:fillRef><a:effectRef idx=\"0\"><a:schemeClr val=\"accent1\"/></a:effectRef><a:fontRef idx=\"minor\"><a:schemeClr val=\"tx1\"/></a:fontRef></p:style></p:cxnSp>\",\n+           },\n+         ],\n+       },\n+       \"version\": 1,\n+     },\n+   ],\n+   \"moved\": 0,\n+   \"results\": undefined,\n+   \"resultsBefore\": undefined,\n+   \"touched\": [\n+     {\n+       \"uses\": \"p_t1n/shapes\",\n+       \"what\": \"existence\",\n+     },\n+   ],\n+   \"undo\": [\n+     {\n+       \"edit\": \"putBack\",\n+       \"recorded\": {\n+         \"changes\": [\n+           {\n+             \"kind\": \"removeShape\",\n+             \"shape\": \"s_t2n\",\n+             \"slide\": \"p_t1n\",\n+           },\n+         ],\n+       },\n+       \"version\": 1,\n+     },\n+   ],\n  }\n\n- Expected  - 1\n+ Received  + 41\n",
+  "file": "packages/checks/src/decks/line-writing.test.ts",
+  "title": "D08 refuses writing instructions for a connector before it can be inserted without its text box [cap:SL-16] [cap:CMD-DECK-ADD-SHAPE]"
+}

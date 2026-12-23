@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-SET-NOTES",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of presenter-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/beside-chat/presenter-clients.test.ts",
+  "scope": "47 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "141 matched",
+  "actual": "141 matched",
+  "path": "docs/coverage/evidence/cmd-deck-set-notes-0cfaf871-integration-results.json",
+  "digest": "770e8b986dbb1be00ca41e1adc439a3ae08a7485b7e0674b1cf4ad9445a631fb"
+}

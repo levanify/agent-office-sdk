@@ -1,0 +1,11 @@
+{
+  "id": "SL-24",
+  "kind": "red",
+  "build": "1dc794684884adaa3d97e6e70e18b59a757d2c4d",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/placement-red.xml ./packages/checks/src/engines/group-placement.test.ts ./packages/core/src/define/shape-inspection.test.ts",
+  "fixture": "packages/core/src/define/shape-inspection.test.ts",
+  "expected": "Expected value: \"invalid\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"invalid\"\n\nUnable to find property\n\n      at packages/core/src/define/shape-inspection.test.ts:35:36",
+  "file": "packages/core/src/define/shape-inspection.test.ts",
+  "title": "D08 T13 rejects malformed group frames, member addresses and stacking depth in shape replies [cap:SL-23] [cap:SL-24]"
+}

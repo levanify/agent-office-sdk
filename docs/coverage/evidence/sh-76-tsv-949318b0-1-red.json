@@ -1,0 +1,11 @@
+{
+  "id": "SH-76",
+  "kind": "red",
+  "build": "949318b0a7ff5d2787080bbfaaf7dc6a2821a32e",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "A single sheet with embedded delimiters, literal values and non-Latin names, and a column of cities.",
+  "expected": "Expected: \"tsv\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"tsv\"\nReceived: \"csv\"\n",
+  "file": "packages/sheet/src/file/tsv.test.ts",
+  "title": "T14 exchanges tab fields with embedded newlines, literal numbers and guarded text [cap:SH-76]"
+}

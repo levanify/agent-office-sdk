@@ -1,0 +1,14 @@
+{
+  "id": "SL-03",
+  "kind": "integration",
+  "build": "111a0c028b6fe7a84176dc7bf08e406c54c5ee3a",
+  "run": "Bun 1.5.0 isolated fill comparison 231a7f09fac3165c",
+  "fixture": "Title Slide and Blank with a synthetic PNG and a two-stop 135-degree linear gradient.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Inspect master and layout fills and apply local solid, gradient and picture overrides. Test cross-organization isolation, disabled roles, rollback, retry, restart, concurrent changes, undo, redo and restoration of inheritance.",
+  "expected": "78 matched",
+  "actual": "78 matched",
+  "path": "docs/coverage/evidence/sl-03-111a0c02-observations.json",
+  "digest": "c3c76c22dbf567cdb4c3bfed482507befea5052ba33e20f9cccfeb6ce7a0e791"
+}

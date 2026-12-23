@@ -1,0 +1,11 @@
+{
+  "id": "SH-71",
+  "kind": "red",
+  "build": "d3144f03500f220c64f8b5bc477f257746c823c3",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "An authorized writer restores 1001 edits in a file worker after an excluded owner is refused",
+  "expected": "Expected: \"done\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"done\"\nReceived: \"not_allowed\"\n",
+  "file": "packages/checks/src/server/range-policy-restore.test.ts",
+  "title": "P10 E07 validates a restricted version restore across 1001 inverse edits and reuses the receipt [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY]"
+}

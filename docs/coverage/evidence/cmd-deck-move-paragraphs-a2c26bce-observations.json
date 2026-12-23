@@ -1,0 +1,3171 @@
+{
+  "id": "CMD-DECK-MOVE-PARAGRAPHS",
+  "kind": "integration",
+  "build": "a2c26bceeef77088bb7f9cabb690afd01e693fff",
+  "run": "Bun 1.5.0 isolated list comparison 98ca315b71eaad56",
+  "fixture": "A four-item list, two editors, a viewer, a commenter and another organization.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover setParagraphStyle",
+      "expected": [
+        "deck.setParagraphStyle",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "part",
+          "style"
+        ]
+      ],
+      "actual": [
+        "deck.setParagraphStyle",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "part",
+          "style"
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "discover moveParagraphs",
+      "expected": [
+        "deck.moveParagraphs",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "paragraphs",
+          "to"
+        ]
+      ],
+      "actual": [
+        "deck.moveParagraphs",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "paragraphs",
+          "to"
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "read initial defaults",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Three",
+          "5.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "6.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Three",
+          "5.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "6.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "style and move the block once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "nested list after movement",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after restart",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unknown style target",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "missing paragraph",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "invalid indent",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "destination past end",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "destination before first",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "same destination",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "non-contiguous range",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "repeated item",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unknown shape",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "atomic rollback",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no partial changes",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale request",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo movement and paragraph style",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Three",
+          "5.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "6.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Three",
+          "5.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "6.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo the move",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "peer notes survive",
+      "expected": "Peer notes",
+      "actual": "Peer notes",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer may inspect runs",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer discovery setParagraphStyle",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer refusal setParagraphStyle",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer discovery moveParagraphs",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer refusal moveParagraphs",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter may inspect runs",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter discovery setParagraphStyle",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter refusal setParagraphStyle",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter discovery moveParagraphs",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter refusal moveParagraphs",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "competing paragraph style needs review",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "leave peer style intact",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Three",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Two",
+          "b)",
+          2,
+          48,
+          22,
+          10,
+          3,
+          28
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Three",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Two",
+          "b)",
+          2,
+          48,
+          22,
+          10,
+          3,
+          28
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 moves and renumbers a styled block with the installed client [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover setParagraphStyle",
+      "expected": [
+        "deck.setParagraphStyle",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "part",
+          "style"
+        ]
+      ],
+      "actual": [
+        "deck.setParagraphStyle",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "part",
+          "style"
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover moveParagraphs",
+      "expected": [
+        "deck.moveParagraphs",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "paragraphs",
+          "to"
+        ]
+      ],
+      "actual": [
+        "deck.moveParagraphs",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "paragraphs",
+          "to"
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "read initial defaults",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Three",
+          "5.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "6.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Three",
+          "5.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "6.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "style and move the block once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "nested list after movement",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "after restart",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "unknown style target",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "missing paragraph",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "invalid indent",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "destination past end",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "destination before first",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "same destination",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "non-contiguous range",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "repeated item",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "unknown shape",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "atomic rollback",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "no partial changes",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale request",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo movement and paragraph style",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Three",
+          "5.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "6.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Three",
+          "5.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "6.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo the move",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "peer notes survive",
+      "expected": "Peer notes",
+      "actual": "Peer notes",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer may inspect runs",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer discovery setParagraphStyle",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer refusal setParagraphStyle",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer discovery moveParagraphs",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer refusal moveParagraphs",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter may inspect runs",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter discovery setParagraphStyle",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter refusal setParagraphStyle",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter discovery moveParagraphs",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter refusal moveParagraphs",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "competing paragraph style needs review",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "http",
+      "operation": "leave peer style intact",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Three",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Two",
+          "b)",
+          2,
+          48,
+          22,
+          10,
+          3,
+          28
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Three",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Two",
+          "b)",
+          2,
+          48,
+          22,
+          10,
+          3,
+          28
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover setParagraphStyle",
+      "expected": [
+        "deck.setParagraphStyle",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "part",
+          "style"
+        ]
+      ],
+      "actual": [
+        "deck.setParagraphStyle",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "part",
+          "style"
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover moveParagraphs",
+      "expected": [
+        "deck.moveParagraphs",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "paragraphs",
+          "to"
+        ]
+      ],
+      "actual": [
+        "deck.moveParagraphs",
+        "editor",
+        "allowed",
+        [
+          "at",
+          "paragraphs",
+          "to"
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "read initial defaults",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Three",
+          "5.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "6.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Three",
+          "5.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "6.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "style and move the block once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "nested list after movement",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after restart",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unknown style target",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "missing paragraph",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "invalid indent",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "destination past end",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "destination before first",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "same destination",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "non-contiguous range",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "repeated item",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unknown shape",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "atomic rollback",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no partial changes",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale request",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo movement and paragraph style",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Three",
+          "5.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "6.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Three",
+          "5.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "6.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo the move",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "peer notes survive",
+      "expected": "Peer notes",
+      "actual": "Peer notes",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer may inspect runs",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer discovery setParagraphStyle",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer refusal setParagraphStyle",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer discovery moveParagraphs",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer refusal moveParagraphs",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter may inspect runs",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Two",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Three",
+          "b)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter discovery setParagraphStyle",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter refusal setParagraphStyle",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter discovery moveParagraphs",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter refusal moveParagraphs",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "competing paragraph style needs review",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "leave peer style intact",
+      "expected": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Three",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Two",
+          "b)",
+          2,
+          48,
+          22,
+          10,
+          3,
+          28
+        ]
+      ],
+      "actual": [
+        [
+          "One",
+          "3.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Four",
+          "4.",
+          1,
+          36,
+          18,
+          1,
+          0,
+          0
+        ],
+        [
+          "Three",
+          "a)",
+          2,
+          48,
+          22,
+          9,
+          3,
+          28
+        ],
+        [
+          "Two",
+          "b)",
+          2,
+          48,
+          22,
+          10,
+          3,
+          28
+        ]
+      ],
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "D07 compares paragraph spacing, list movement and conflict review over HTTP and MCP [cap:SL-11] [cap:SL-12] [cap:CMD-DECK-SET-PARAGRAPH-STYLE] [cap:CMD-DECK-MOVE-PARAGRAPHS]"
+    }
+  ]
+}

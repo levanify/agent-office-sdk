@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-SET-TEXT-BOUNDS",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF-only Office service with local painter, Liberation Mono and isolated PostgreSQL",
+  "fixture": "Two pages with empty space for one editable story and imported rectangular artwork on its neighbor",
+  "scope": "Create, replace, style and reflow a PDF story, inspect line geometry and substitute faces, retain other artwork, verify access, refusals, restart and history.",
+  "build": "3607fa746dddfa56091c48e3465354faa228e3c8",
+  "run": "Bun 1.5.0 isolated PDF comparisons 97ec71969649dee7",
+  "expected": "123 matched",
+  "actual": "123 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-set-text-bounds-3607fa74-observations.json",
+  "digest": "dd82576b8359e73e67274116363fac715e4b56242ba113e7cfeaa549af1706bf"
+}

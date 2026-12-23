@@ -1,0 +1,14 @@
+{
+  "id": "RT-41",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of record-coedit.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/record-coedit.test.ts",
+  "scope": "34 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "102 matched",
+  "actual": "102 matched",
+  "path": "docs/coverage/evidence/rt-41-0cfaf871-integration-results.json",
+  "digest": "b243d91b5b509f42bd861632da5942544834f19fc9d9808e79927b648b1b94d3"
+}

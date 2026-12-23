@@ -1,0 +1,11 @@
+{
+  "id": "SH-71",
+  "kind": "red",
+  "build": "87246c56de8a523180ee7a28fb445b019ec252cc",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "The connected workbook owner opens the sheet protection dialog looking for range management",
+  "expected": "Expected: 1",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n",
+  "file": "packages/checks/src/beside-chat/range-permissions.test.ts",
+  "title": "P10 S18 manages a range as the signed-in owner and writes as the invited editor after reload [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY]"
+}

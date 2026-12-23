@@ -1,9 +1,23 @@
 import { isRefusal, refuse } from '@office/core'
-import { dropAt, interval, invalidDates, successors, timeline, type Dependency, type Interval, type Span } from '../model/intervals.ts'
+import {
+  dropAt,
+  interval,
+  invalidDates,
+  scheduledItems,
+  successors,
+  timeline,
+  type Dependency,
+  type Interval,
+  type Span,
+} from '../model/intervals.ts'
 import type { ViewHost } from './view-host.ts'
 
-export interface Baseline { readonly revision: number }
-export interface Plan extends Baseline { readonly changes: readonly Span[] }
+export interface Baseline {
+  readonly revision: number
+}
+export interface Plan extends Baseline {
+  readonly changes: readonly Span[]
+}
 const denied = () => refuse('not_allowed', 'Choose visible scheduled records and dates')
 const stale = () => refuse('changed_since', 'Refresh the schedule preview')
 
@@ -14,28 +28,18 @@ export function schedule(host: ViewHost, table: string, first: string, last: str
   function current() {
     const data = host.current(table)
     if (isRefusal(data)) return data
-    const start = data.definition.fields.findIndex(f => f.id === first && f.kind === 'date')
-    const end = data.definition.fields.findIndex(f => f.id === last && f.kind === 'date')
-    if (start < 0 || end < 0 || start === end) return invalidDates()
-    const items = new Map<string, Interval>()
-    for (const row of data.rows.values()) {
-      const a = row.values[start]?.display ?? null, b = row.values[end]?.display ?? null
-      if (a === null && b === null) continue
-      if (a === null || b === null) return invalidDates()
-      const task = interval(row.id, a, b)
-      if (task === undefined) return invalidDates()
-      items.set(row.id, task)
-    }
-    return items
+    return scheduledItems(data, first, last)
   }
-
   function write(revision: number, changes: readonly Span[]) {
     if (revision !== host.revision()) return stale()
     if (changes.length === 0) return undefined
-    return host.patch(revision, changes.flatMap(change => [
-      { table, record: change.id, field: first, display: change.start },
-      { table, record: change.id, field: last, display: change.end },
-    ]))
+    return host.patch(
+      revision,
+      changes.flatMap((change) => [
+        { table, record: change.id, field: first, display: change.start },
+        { table, record: change.id, field: last, display: change.end },
+      ]),
+    )
   }
 
   return Object.freeze({
@@ -73,7 +77,7 @@ export function schedule(host: ViewHost, table: string, first: string, last: str
       if (plan.revision !== host.revision()) return stale()
       const items = current()
       if (isRefusal(items)) return items
-      if (links.some(link => !items.has(link.from) || !items.has(link.to))) return denied()
+      if (links.some((link) => !items.has(link.from) || !items.has(link.to))) return denied()
       return write(plan.revision, plan.changes)
     },
     baseline: () => {
@@ -88,9 +92,11 @@ export function schedule(host: ViewHost, table: string, first: string, last: str
       if (prior === undefined) return denied()
       const items = current()
       if (isRefusal(items)) return items
-      return Array.from(items.values()).flatMap(item => {
+      return Array.from(items.values()).flatMap((item) => {
         const old = prior.get(item.id)
-        return old === undefined ? [] : [{ id: item.id, startDays: item.start - old.start, endDays: item.end - old.end }]
+        return old === undefined
+          ? []
+          : [{ id: item.id, startDays: item.start - old.start, endDays: item.end - old.end }]
       })
     },
   })

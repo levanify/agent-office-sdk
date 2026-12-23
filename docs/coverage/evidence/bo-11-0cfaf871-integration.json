@@ -1,0 +1,14 @@
+{
+  "id": "BO-11",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of board-typography.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/board-typography.test.ts",
+  "scope": "24 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "72 matched",
+  "actual": "72 matched",
+  "path": "docs/coverage/evidence/bo-11-0cfaf871-integration-results.json",
+  "digest": "891a02c471e2822e3c2536a89d9e4a39bc76d4799daf331adcfd8045cf3a5bc0"
+}

@@ -8,14 +8,24 @@ import { changes } from '../../model/targets.ts'
 import { asChanges } from '../undo/put-back.ts'
 
 export const removeLink = defineEdit<DeckReader, Deck>()({
-  ...asChanges, name: 'removeLink', role: 'editor', refuses: ['deleted', ...endReasons],
-  says: 'Cuts the connection to the other file. The number stays, as if typed',
+  ...asChanges,
+  name: 'removeLink',
+  role: 'editor',
+  refuses: ['deleted', ...endReasons],
+  says: 'Unlink, keeping the value.',
   input: EndInput,
   resolve: (deck, input, context) => {
     const ended = endedLinks(deck, input, context)
     if (isRefusal(ended)) return ended
-    const notes = ended.unconfirmed.flatMap(({ at }): readonly DeckChange[] => { const source = typedFromOld(context, UserText.parse(at.replace(/\/t_[^/]*$/, ''))); return source === undefined ? [] : [{ kind: 'source', id: source.id, source }] })
-    return changes(deck, [...changedFields(deck, ended.links, freeField).changes, ...ended.links.map(({ id }) => ({ kind: 'link', id }) as const), ...notes])
+    const notes = ended.unconfirmed.flatMap(({ at }): readonly DeckChange[] => {
+      const source = typedFromOld(context, UserText.parse(at.replace(/\/t_[^/]*$/, '')))
+      return source === undefined ? [] : [{ kind: 'source', id: source.id, source }]
+    })
+    return changes(deck, [
+      ...changedFields(deck, ended.links, freeField).changes,
+      ...ended.links.map(({ id }) => ({ kind: 'link', id }) as const),
+      ...notes,
+    ])
   },
   example: { at: 'Slide 1/Title 1' },
 })

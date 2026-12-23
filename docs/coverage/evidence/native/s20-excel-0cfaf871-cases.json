@@ -1,0 +1,132 @@
+{
+  "id": "S20",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "single-cells",
+      "input": "1a51a0b4141d5e6163ac7b20caf93cd685dcc5629693008e77f72f61f7e604b0",
+      "saved": "fc897fc68f807ecf69e4c834f763958bd3231fc5ac24d2474e15420841f7d768",
+      "at": "Sheet1!B3 value · saved by Office",
+      "operation": "one cell is inserted in the second column and one deleted from the third",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "single-cells",
+      "input": "1a51a0b4141d5e6163ac7b20caf93cd685dcc5629693008e77f72f61f7e604b0",
+      "saved": "fc897fc68f807ecf69e4c834f763958bd3231fc5ac24d2474e15420841f7d768",
+      "at": "Sheet1!B5 formula in file · saved by Office",
+      "operation": "one cell is inserted in the second column and one deleted from the third",
+      "expected": "=B3",
+      "actual": "=B3"
+    },
+    {
+      "fixture": "single-cells",
+      "input": "1a51a0b4141d5e6163ac7b20caf93cd685dcc5629693008e77f72f61f7e604b0",
+      "saved": "fc897fc68f807ecf69e4c834f763958bd3231fc5ac24d2474e15420841f7d768",
+      "at": "Sheet1!B5 value · saved by Office",
+      "operation": "one cell is inserted in the second column and one deleted from the third",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "single-cells",
+      "input": "1a51a0b4141d5e6163ac7b20caf93cd685dcc5629693008e77f72f61f7e604b0",
+      "saved": "fc897fc68f807ecf69e4c834f763958bd3231fc5ac24d2474e15420841f7d768",
+      "at": "Sheet1!C1 value · saved by Office",
+      "operation": "one cell is inserted in the second column and one deleted from the third",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "fixture": "single-cells",
+      "input": "1a51a0b4141d5e6163ac7b20caf93cd685dcc5629693008e77f72f61f7e604b0",
+      "saved": "fc897fc68f807ecf69e4c834f763958bd3231fc5ac24d2474e15420841f7d768",
+      "at": "Sheet1!C3 formula in file · saved by Office",
+      "operation": "one cell is inserted in the second column and one deleted from the third",
+      "expected": "=C1",
+      "actual": "=C1"
+    },
+    {
+      "fixture": "single-cells",
+      "input": "1a51a0b4141d5e6163ac7b20caf93cd685dcc5629693008e77f72f61f7e604b0",
+      "saved": "fc897fc68f807ecf69e4c834f763958bd3231fc5ac24d2474e15420841f7d768",
+      "at": "Sheet1!C3 value · saved by Office",
+      "operation": "one cell is inserted in the second column and one deleted from the third",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "fixture": "single-cells",
+      "input": "1a51a0b4141d5e6163ac7b20caf93cd685dcc5629693008e77f72f61f7e604b0",
+      "saved": "fc897fc68f807ecf69e4c834f763958bd3231fc5ac24d2474e15420841f7d768",
+      "at": "Sheet1!A4 value · saved by Office",
+      "operation": "one cell is inserted in the second column and one deleted from the third",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "single-cells",
+      "input": "1a51a0b4141d5e6163ac7b20caf93cd685dcc5629693008e77f72f61f7e604b0",
+      "saved": "fc897fc68f807ecf69e4c834f763958bd3231fc5ac24d2474e15420841f7d768",
+      "at": "Sheet1!B3 value · reopened by us",
+      "operation": "one cell is inserted in the second column and one deleted from the third",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "single-cells",
+      "input": "1a51a0b4141d5e6163ac7b20caf93cd685dcc5629693008e77f72f61f7e604b0",
+      "saved": "fc897fc68f807ecf69e4c834f763958bd3231fc5ac24d2474e15420841f7d768",
+      "at": "Sheet1!B5 formula in file · reopened by us",
+      "operation": "one cell is inserted in the second column and one deleted from the third",
+      "expected": "=B3",
+      "actual": "=B3"
+    },
+    {
+      "fixture": "single-cells",
+      "input": "1a51a0b4141d5e6163ac7b20caf93cd685dcc5629693008e77f72f61f7e604b0",
+      "saved": "fc897fc68f807ecf69e4c834f763958bd3231fc5ac24d2474e15420841f7d768",
+      "at": "Sheet1!B5 value · reopened by us",
+      "operation": "one cell is inserted in the second column and one deleted from the third",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "single-cells",
+      "input": "1a51a0b4141d5e6163ac7b20caf93cd685dcc5629693008e77f72f61f7e604b0",
+      "saved": "fc897fc68f807ecf69e4c834f763958bd3231fc5ac24d2474e15420841f7d768",
+      "at": "Sheet1!C1 value · reopened by us",
+      "operation": "one cell is inserted in the second column and one deleted from the third",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "fixture": "single-cells",
+      "input": "1a51a0b4141d5e6163ac7b20caf93cd685dcc5629693008e77f72f61f7e604b0",
+      "saved": "fc897fc68f807ecf69e4c834f763958bd3231fc5ac24d2474e15420841f7d768",
+      "at": "Sheet1!C3 formula in file · reopened by us",
+      "operation": "one cell is inserted in the second column and one deleted from the third",
+      "expected": "=C1",
+      "actual": "=C1"
+    },
+    {
+      "fixture": "single-cells",
+      "input": "1a51a0b4141d5e6163ac7b20caf93cd685dcc5629693008e77f72f61f7e604b0",
+      "saved": "fc897fc68f807ecf69e4c834f763958bd3231fc5ac24d2474e15420841f7d768",
+      "at": "Sheet1!C3 value · reopened by us",
+      "operation": "one cell is inserted in the second column and one deleted from the third",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "fixture": "single-cells",
+      "input": "1a51a0b4141d5e6163ac7b20caf93cd685dcc5629693008e77f72f61f7e604b0",
+      "saved": "fc897fc68f807ecf69e4c834f763958bd3231fc5ac24d2474e15420841f7d768",
+      "at": "Sheet1!A4 value · reopened by us",
+      "operation": "one cell is inserted in the second column and one deleted from the third",
+      "expected": 6,
+      "actual": 6
+    }
+  ]
+}

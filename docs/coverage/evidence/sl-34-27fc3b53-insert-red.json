@@ -1,0 +1,11 @@
+{
+  "id": "SL-34",
+  "kind": "red",
+  "build": "27fc3b53ee281118978f20aaeadc6ecc86d3ada3",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl34-insert-red.xml ./packages/checks/src/beside-chat/insert-live-sheet.test.ts",
+  "fixture": "D12 L01 previews a formula range before creating a live frame and rejects a stale review on a blank slide [cap:SL-34]",
+  "expected": "expect(received).toContain(expected)\n\nExpected to contain: \"New live sheet\"\nReceived: [ \"Number or column chart\", \"Scatter chart\", \"Bubble chart\" ]",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"New live sheet\"\nReceived: [ \"Number or column chart\", \"Scatter chart\", \"Bubble chart\" ]",
+  "file": "packages/checks/src/beside-chat/insert-live-sheet.test.ts",
+  "title": "D12 L01 previews a formula range before creating a live frame and rejects a stale review on a blank slide [cap:SL-34]"
+}

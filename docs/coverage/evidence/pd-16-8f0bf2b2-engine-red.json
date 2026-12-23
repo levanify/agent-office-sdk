@@ -1,0 +1,11 @@
+{
+  "id": "PD-16",
+  "kind": "red",
+  "build": "8f0bf2b23ba9685cda2b37629f1054d9e45580bd",
+  "run": "Bun 1.5.0 isolated JUnit pdf rotation engine",
+  "fixture": "L09 turns only the selected PDF placement and preserves its center and JPEG across reopen, undo and redo [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]",
+  "expected": "Expected to contain: \"imageRotation\"",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"imageRotation\"\nReceived: [ \"setBookmarks\", \"setLinkTarget\" ]\n",
+  "file": "packages/pdf/src/file/image-rotation.test.ts",
+  "title": "L09 turns only the selected PDF placement and preserves its center and JPEG across reopen, undo and redo [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+}

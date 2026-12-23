@@ -3,7 +3,9 @@
 @import "@office/sheet/editor.css";
 @import "@office/deck/editor.css";
 @import "@office/doc/editor.css";
-@import "@office/doc/editor.css";
+@import "@office/board/editor.css";
+@import "@office/table/editor.css";
+@import "@office/pdf/editor.css";
 .ao-office { position: relative; display: block; width: 100%; height: 100%; min-height: 0; container-type: inline-size; background: var(--desk); }
 .ao-kept { height: 100%; }
 .ao-shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); height: 100%; min-height: 0; position: relative; }
@@ -21,6 +23,7 @@
 .ao-kind[data-kind="spreadsheet"] { color: var(--sheet); }
 .ao-kind[data-kind="deck"] { color: var(--deck); }
 .ao-kind[data-kind="document"] { color: var(--doc); }
+.ao-kind[data-kind="board"] { color: var(--accent); }
 .ao-face { display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; color: #fff; font-size: 10px; font-weight: 600; letter-spacing: .02em; }
 .ao-mark { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
 
@@ -95,7 +98,9 @@
 .ao-entry > input { margin: 0; width: 14px; height: 14px; accent-color: var(--accent); opacity: 0; }
 .ao-entry:hover > input, .ao-entry > input:checked, .ao-entry > input:focus-visible, .ao-chosen[data-some="yes"] + .ao-rows .ao-entry > input { opacity: 1; }
 .ao-row-name { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; height: 40px; padding: 0; border: 0; background: none; text-align: start; }
-.ao-row-name span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ao-preview { display: inline-flex; flex: none; font-weight: 400; }
+.ao-preview-note { width: min(340px, 80vw); padding: 8px 10px; } .ao-preview-note p { margin: 8px 0 0; color: var(--ink-2); }
+.ao-row-name > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ao-row-name:focus-visible { outline-offset: -2px; }
 .ao-row-kind { width: 110px; flex: none; color: var(--ink-3); }
 .ao-lately { display: flex; gap: 10px; width: 310px; flex: none; color: var(--ink-3); }
@@ -162,6 +167,9 @@ button.ao-title:hover { background: var(--hover); }
 .ao-side-by-side[data-sides="four"] > .ao-heads, .ao-side-by-side[data-sides="four"] li { grid-template-columns: minmax(110px, 1fr) repeat(4, minmax(100px, 2fr)); min-width: 600px; }
 .ao-heads { color: var(--ink-3); font-size: 12px; } .ao-side-by-side li > div { margin: 0; } .ao-side-by-side > .ao-press { margin: 8px 14px; }
 .ao-before { background: var(--bad-soft); } .ao-after { background: var(--good-soft); }
+.ao-saved-values { border-collapse: collapse; width: 100%; }
+.ao-saved-values caption { padding-bottom: 8px; text-align: left; font-weight: 500; overflow-wrap: anywhere; }
+.ao-saved-values td { padding: 6px 8px; border: 1px solid var(--line); vertical-align: top; min-width: 64px; overflow-wrap: anywhere; }
 .ao-value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-variant-numeric: tabular-nums; }
 .ao-value b { font-weight: 500; } .ao-value code { color: var(--ink-3); font: var(--mono); overflow-wrap: anywhere; } .ao-value small { color: var(--warn); }
 .ao-which { flex-direction: row; align-items: center; justify-content: space-between; padding: 6px 14px 6px 6px; color: var(--ink-3); }
@@ -220,10 +228,11 @@ button.ao-side:hover:not(:disabled) { border-color: var(--ink-3); } .ao-side[ari
 .ao-brand { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--ink-3); } .ao-sign-in > .ao-press[data-look="quiet"] { color: var(--ink-2); }
 .ao-sign-in h1 { margin: 0; font-size: 18px; font-weight: 600; } .ao-sign-in .ao-choosing { height: auto; } .ao-closed { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; } .ao-closed p { margin: 0; color: var(--ink-2); }
 .ao-sayings { position: absolute; bottom: 20px; left: 50%; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; transform: translateX(-50%); z-index: 5; }
-.ao-sayings li { display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 16px; border-radius: var(--radius); background: var(--ink); color: #fff; box-shadow: var(--lift); } .ao-sayings .ao-press:hover:not(:disabled) { background: #2a2f3d; }
+.ao-sayings li { display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 16px; border-radius: var(--radius); background: var(--ink); color: #fff; box-shadow: var(--lift); } .ao-sayings .ao-press:hover:not(:disabled) { background: #2a2f3d; } .ao-sayings .ao-press { color: inherit; } .ao-sayings .ao-press[data-look] { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; } .ao-sayings li > span { overflow-wrap: anywhere; }
 .ao-card { display: inline-flex; align-items: center; gap: 12px; max-width: 320px; padding: 10px 14px 10px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); text-align: start; } .ao-card:hover { border-color: var(--line-2); background: var(--desk); }
-.ao-card span { display: flex; flex-direction: column; min-width: 0; } .ao-card b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ao-card small { color: var(--ink-3); }
+.ao-card > span:not(.ao-preview) { display: flex; flex-direction: column; min-width: 0; } .ao-card b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ao-card small { color: var(--ink-3); }
 .ao-card-kind { width: 4px; height: 32px; border-radius: 2px; background: var(--sheet); flex: none; } .ao-card-kind[data-kind="deck"] { background: var(--deck); } .ao-card-kind[data-kind="document"] { background: var(--doc); }
+.ao-card-kind[data-kind="board"] { background: var(--accent); }
 
 @container (max-width: 820px) {
   .ao-shell { grid-template-columns: minmax(0, 1fr); } .ao-shell > .ao-rail, .ao-rail-toggle { display: none; }

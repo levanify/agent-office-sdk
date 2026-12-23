@@ -1,0 +1,11 @@
+{
+  "id": "CHAT-EDIT",
+  "kind": "red",
+  "build": "d361ffed0ed7305e46569b560c407c332cf296d6",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/beside-chat/chat-first.test.ts",
+  "fixture": "packages/checks/src/beside-chat/chat-first.test.ts",
+  "expected": "/v1/me",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n+   \"/v1/me\",\n    \"/office-token\",\n  ]\n\n- Expected  - 0\n+ Received  + 1\n\n      at packages/checks/src/beside-chat/chat-first.test.ts:22:19",
+  "file": "packages/checks/src/beside-chat/chat-first.test.ts",
+  "title": "U08 retries a failed initial sign-in before connecting the chat workspace [cap:CHAT-EDIT]"
+}

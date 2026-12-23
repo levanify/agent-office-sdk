@@ -1,0 +1,11 @@
+{
+  "id": "DO-55",
+  "kind": "red",
+  "build": "c4505731f4bce02fcdf847b168c5f12a817aea62",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Merge two recipients with different optional fields and row counts from a template with a comment and a saved fragment. Search every package part.",
+  "expected": "recipientCopies",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"recipientCopies\"\nReceived: [\n  \"BlockId\", \"Doc\", \"cameBack\", \"changeFor\", \"changed\", \"chartsRead\", \"chartsWritten\", \"common\",\n  \"copy\", \"countsPages\", \"differences\", \"doc\", \"documentPages\", \"documents\", \"emptyDocument\", \"endings\",\n  \"fitsNoMore\", \"guarded\", \"halvesOf\", \"layOutInSteps\", \"links\", \"linksShown\", \"markOf\", \"openSnapshot\",\n  \"overWhatIsThere\", \"pages\", \"placeOf\", \"read\", \"readDocument\", \"readOffice\", \"saveSnapshot\", \"searchEntries\",\n  \"seenPage\", \"shownAt\", \"signedBy\", \"snapshotFor\", \"valueAt\", \"withoutNumbers\", \"wordChanges\",\n  \"writeDocument\", \"writeOffice\"\n]\n",
+  "file": "packages/checks/src/documents/recipient-merge.test.ts",
+  "title": "W01 makes one separate Word file for each recipient with nothing of the other or of the template people [cap:DO-55]"
+}

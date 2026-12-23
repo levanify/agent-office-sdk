@@ -1,0 +1,11 @@
+{
+  "id": "SH-74",
+  "kind": "red",
+  "build": "154f6f2776aa4d6dd22fa0fd9f1694dd7012a9b7",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/xls-read-red.xml ./packages/checks/src/engines/legacy-read.test.ts",
+  "fixture": "packages/checks/src/engines/legacy-read.test.ts",
+  "expected": "Expected path: not \"refused\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n\n      at open (packages/checks/src/engines/legacy-read.test.ts:25:22)\n      at packages/checks/src/engines/legacy-read.test.ts:32:16",
+  "file": "packages/checks/src/engines/legacy-read.test.ts",
+  "title": "F01 imports numeric, boolean, error and continued XLS strings with live SUM and IF through an XLSX edit [cap:SH-74]"
+}

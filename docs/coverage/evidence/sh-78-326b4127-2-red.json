@@ -1,0 +1,11 @@
+{
+  "id": "SH-78",
+  "kind": "red",
+  "build": "326b41276f9f1ae63e46402231e59f3b272f6bb2",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/xlsb-writer-corrected-red.xml ./packages/checks/src/engines/binary-write.test.ts",
+  "fixture": "packages/checks/src/engines/binary-write.test.ts",
+  "expected": "Expected path: \"exportXlsb\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path)\n\nExpected path: \"exportXlsb\"\n\nUnable to find property\n\n      at send (packages/checks/src/engines/binary-write.test.ts:31:16)\n      at packages/checks/src/engines/binary-write.test.ts:170:26",
+  "file": "packages/checks/src/engines/binary-write.test.ts",
+  "title": "F11 limits a single-sheet XLSB copy and emits a numbers copy without tokens [cap:SH-78]"
+}

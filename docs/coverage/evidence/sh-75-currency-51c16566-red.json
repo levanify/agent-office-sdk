@@ -1,0 +1,11 @@
+{
+  "id": "SH-75",
+  "kind": "red",
+  "build": "51c165660f05dbc84a4d27bb77bbc86fe7c73c7b",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/validation/exchange-settings-red.xml ./packages/checks/src/engines/exchange-settings.test.ts",
+  "fixture": "Cells with the regional currency and accounting formats. Expected: The saved files hold the code of each format.",
+  "expected": "Expected: ExpectArrayContaining {}",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\nExpected: ExpectArrayContaining {}\nReceived: []",
+  "file": "packages/checks/src/engines/exchange-settings.test.ts",
+  "title": "F01 writes the code of every currency and accounting format, so that a region cannot replace it [cap:SH-73][cap:SH-75]"
+}

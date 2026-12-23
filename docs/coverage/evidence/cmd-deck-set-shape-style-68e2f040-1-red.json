@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-SHAPE-STYLE",
+  "kind": "red",
+  "build": "68e2f0406262299afeb1e26abbb9c856d99ad933",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/gradients-sdk-red.xml ./packages/checks/src/engines/shape-gradients.test.ts ./packages/core/src/define/shape-paint.test.ts",
+  "fixture": "packages/checks/src/engines/shape-gradients.test.ts",
+  "expected": "Received value: \"invalid\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n\n      at packages/checks/src/engines/shape-gradients.test.ts:126:67",
+  "file": "packages/checks/src/engines/shape-gradients.test.ts",
+  "title": "D08 adds, recolours and removes stops on the original two-colour gradient with undo redo and a saved snapshot [cap:SL-25] [cap:CMD-DECK-SET-SHAPE-STYLE]"
+}

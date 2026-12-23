@@ -1,0 +1,14 @@
+{
+  "id": "PD-22",
+  "kind": "integration",
+  "build": "dc8b9fabf28c42154c7b8b815c6b2e16bb707848",
+  "run": "Bun test run of page-story.test.ts, pdf-arrangement.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/page-story.test.ts, packages/checks/src/server/pdf-arrangement.test.ts",
+  "scope": "59 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "177 matched",
+  "actual": "177 matched",
+  "path": "docs/coverage/evidence/pd-22-dc8b9fab-integration-results.json",
+  "digest": "eb67d91aa9c7c7b432e86b39798a5ba321075e619831cb4c787b86f65796f803"
+}

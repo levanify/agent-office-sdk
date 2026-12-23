@@ -1,0 +1,14 @@
+{
+  "id": "PD-06",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF-only Office service with local painter and isolated PostgreSQL",
+  "fixture": "Synthetic three-page PDF with a rotated crop at two physical units, full, clipped and invisible link regions, and a bookmark",
+  "scope": "Discover and retarget a page annotation, check rotated clipped geometry, permission and revision refusals, retries, rollback, saved annotations, original download, restart and insertion undo and redo.",
+  "build": "25607d1cde18daf4d4d3e5a2f6de2852cfed32f1",
+  "run": "Bun 1.5.0 isolated PDF comparisons 51f74f963ff22dda",
+  "expected": "84 matched",
+  "actual": "84 matched",
+  "path": "docs/coverage/evidence/pd-06-25607d1c-observations.json",
+  "digest": "1710047ac1ba82056d5b37c33392540b62ea5735a49e90f50ae511e225c811fb"
+}

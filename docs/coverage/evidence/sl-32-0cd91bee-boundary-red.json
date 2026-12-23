@@ -1,0 +1,11 @@
+{
+  "id": "SL-32",
+  "kind": "red",
+  "build": "0cd91bee94dbf97c570fd76cd4a941b11958a682",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl32-red.xml ./packages/checks/src/charts/slide-series-order.test.ts ./packages/checks/src/beside-chat/slide-series-order.test.ts",
+  "fixture": "H04 refuses to cross plot groups and moves by one place within the second group [cap:SL-32]",
+  "expected": "expect(received).toHaveProperty(path)\n\nExpected path: \"recorded\"\n\nUnable to find property",
+  "actual": "AssertionError: expect(received).toHaveProperty(path)\n\nExpected path: \"recorded\"\n\nUnable to find property",
+  "file": "packages/checks/src/charts/slide-series-order.test.ts",
+  "title": "H04 refuses to cross plot groups and moves by one place within the second group [cap:SL-32]"
+}

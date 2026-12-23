@@ -1,0 +1,14 @@
+{
+  "id": "DO-48",
+  "kind": "native",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Microsoft Word opens and saves each file, and our reader opens what it saved",
+  "fixture": "captions, pages-we-know, pages-word-counts, conditional-fields",
+  "expected": "33 matched",
+  "actual": "33 matched",
+  "client": "Microsoft Word 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/do-48-word-0cfaf871-cases.json",
+  "digest": "d500afcf50d38e19409275c05f8dcd42f408422ca3a1f2fb348950edeadd78ca"
+}

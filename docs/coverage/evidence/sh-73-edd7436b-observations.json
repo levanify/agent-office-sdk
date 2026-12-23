@@ -1,0 +1,387 @@
+{
+  "id": "SH-73",
+  "kind": "integration",
+  "build": "edd7436b8459baac55725bf01fa28535b2365851",
+  "run": "2026-12-22T14:35:15Z",
+  "fixture": "Edited workbook with a four-byte inert project, a formula, an authorized editor, a viewer and a different organization.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "project bytes",
+      "expected": [
+        1,
+        3,
+        7,
+        9
+      ],
+      "actual": [
+        1,
+        3,
+        7,
+        9
+      ],
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 verifies opaque project notices and bytes with the installed SDK [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "project content type",
+      "expected": "application/vnd.ms-office.vbaProject",
+      "actual": "application/vnd.ms-office.vbaProject",
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 verifies opaque project notices and bytes with the installed SDK [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "internal target",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 verifies opaque project notices and bytes with the installed SDK [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "edited value",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 verifies opaque project notices and bytes with the installed SDK [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "preserved formula",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 verifies opaque project notices and bytes with the installed SDK [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retained notice",
+      "expected": [
+        "VBA project 1 and its linked parts were preserved byte for byte. No macros were run."
+      ],
+      "actual": [
+        "VBA project 1 and its linked parts were preserved byte for byte. No macros were run."
+      ],
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 verifies opaque project notices and bytes with the installed SDK [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "clean removal",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 verifies opaque project notices and bytes with the installed SDK [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "omission notice",
+      "expected": [
+        "VBA project 1 was omitted from this copy."
+      ],
+      "actual": [
+        "VBA project 1 was omitted from this copy."
+      ],
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 verifies opaque project notices and bytes with the installed SDK [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "full retry",
+      "expected": [
+        "VBA project 1 and its linked parts were preserved byte for byte. No macros were run."
+      ],
+      "actual": [
+        "VBA project 1 and its linked parts were preserved byte for byte. No macros were run."
+      ],
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 verifies opaque project notices and bytes with the installed SDK [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "different tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 verifies opaque project notices and bytes with the installed SDK [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "explicit current viewer",
+      "expected": "clean",
+      "actual": "clean",
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 verifies opaque project notices and bytes with the installed SDK [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "historical viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 verifies opaque project notices and bytes with the installed SDK [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unchanged revision",
+      "expected": 1,
+      "actual": 1,
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 verifies opaque project notices and bytes with the installed SDK [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "http",
+      "operation": "project bytes",
+      "expected": [
+        1,
+        3,
+        7,
+        9
+      ],
+      "actual": [
+        1,
+        3,
+        7,
+        9
+      ],
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "http",
+      "operation": "project content type",
+      "expected": "application/vnd.ms-office.vbaProject",
+      "actual": "application/vnd.ms-office.vbaProject",
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "http",
+      "operation": "internal target",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "http",
+      "operation": "edited value",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "http",
+      "operation": "preserved formula",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "http",
+      "operation": "retained notice",
+      "expected": [
+        "VBA project 1 and its linked parts were preserved byte for byte. No macros were run."
+      ],
+      "actual": [
+        "VBA project 1 and its linked parts were preserved byte for byte. No macros were run."
+      ],
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "http",
+      "operation": "clean removal",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "http",
+      "operation": "omission notice",
+      "expected": [
+        "VBA project 1 was omitted from this copy."
+      ],
+      "actual": [
+        "VBA project 1 was omitted from this copy."
+      ],
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "http",
+      "operation": "full retry",
+      "expected": [
+        "VBA project 1 and its linked parts were preserved byte for byte. No macros were run."
+      ],
+      "actual": [
+        "VBA project 1 and its linked parts were preserved byte for byte. No macros were run."
+      ],
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "http",
+      "operation": "different tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "http",
+      "operation": "explicit current viewer",
+      "expected": "clean",
+      "actual": "clean",
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "http",
+      "operation": "historical viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "http",
+      "operation": "unchanged revision",
+      "expected": 1,
+      "actual": 1,
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "project bytes",
+      "expected": [
+        1,
+        3,
+        7,
+        9
+      ],
+      "actual": [
+        1,
+        3,
+        7,
+        9
+      ],
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "project content type",
+      "expected": "application/vnd.ms-office.vbaProject",
+      "actual": "application/vnd.ms-office.vbaProject",
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "internal target",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "edited value",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "preserved formula",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retained notice",
+      "expected": [
+        "VBA project 1 and its linked parts were preserved byte for byte. No macros were run."
+      ],
+      "actual": [
+        "VBA project 1 and its linked parts were preserved byte for byte. No macros were run."
+      ],
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "clean removal",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "omission notice",
+      "expected": [
+        "VBA project 1 was omitted from this copy."
+      ],
+      "actual": [
+        "VBA project 1 was omitted from this copy."
+      ],
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "full retry",
+      "expected": [
+        "VBA project 1 and its linked parts were preserved byte for byte. No macros were run."
+      ],
+      "actual": [
+        "VBA project 1 and its linked parts were preserved byte for byte. No macros were run."
+      ],
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "different tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "explicit current viewer",
+      "expected": "clean",
+      "actual": "clean",
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "historical viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unchanged revision",
+      "expected": 1,
+      "actual": 1,
+      "file": "packages/checks/src/server/part-clients.test.ts",
+      "title": "F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]"
+    }
+  ]
+}

@@ -1,0 +1,543 @@
+{
+  "id": "RT-32",
+  "kind": "integration",
+  "build": "a392d0f2c9c7c6d4fe4462861878b44a8aacb083",
+  "run": "Bun 1.5.0 isolated clients a392d0f2c9c7",
+  "fixture": "Roster with repeated names, nullable regions and notes omitted from the projected view",
+  "rows": [
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T13 limits grid discovery to records hosts and reads private pages with the installed SDK [cap:RT-19] [cap:RT-32]",
+      "surface": "sdk",
+      "operation": "other tenant",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T13 limits grid discovery to records hosts and reads private pages with the installed SDK [cap:RT-19] [cap:RT-32]",
+      "surface": "sdk",
+      "operation": "other session cursor",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T13 limits grid discovery to records hosts and reads private pages with the installed SDK [cap:RT-19] [cap:RT-32]",
+      "surface": "sdk",
+      "operation": "different columns",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T13 limits grid discovery to records hosts and reads private pages with the installed SDK [cap:RT-19] [cap:RT-32]",
+      "surface": "sdk",
+      "operation": "different frozen count",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T13 limits grid discovery to records hosts and reads private pages with the installed SDK [cap:RT-19] [cap:RT-32]",
+      "surface": "sdk",
+      "operation": "different order",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T13 limits grid discovery to records hosts and reads private pages with the installed SDK [cap:RT-19] [cap:RT-32]",
+      "surface": "sdk",
+      "operation": "rows",
+      "expected": [
+        "Zed\tEast",
+        "Sam\tEast",
+        "Sam\tEast",
+        "Sam\tWest",
+        "Ada\t"
+      ],
+      "actual": [
+        "Zed\tEast",
+        "Sam\tEast",
+        "Sam\tEast",
+        "Sam\tWest",
+        "Ada\t"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T13 limits grid discovery to records hosts and reads private pages with the installed SDK [cap:RT-19] [cap:RT-32]",
+      "surface": "sdk",
+      "operation": "IDs break ties",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T13 limits grid discovery to records hosts and reads private pages with the installed SDK [cap:RT-19] [cap:RT-32]",
+      "surface": "sdk",
+      "operation": "columns",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T13 limits grid discovery to records hosts and reads private pages with the installed SDK [cap:RT-19] [cap:RT-32]",
+      "surface": "sdk",
+      "operation": "terminal page",
+      "expected": [
+        5,
+        true
+      ],
+      "actual": [
+        5,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T13 limits grid discovery to records hosts and reads private pages with the installed SDK [cap:RT-19] [cap:RT-32]",
+      "surface": "sdk",
+      "operation": "private key order",
+      "expected": [
+        "Zed",
+        "Sam",
+        "Sam",
+        "Sam",
+        "Ada"
+      ],
+      "actual": [
+        "Zed",
+        "Sam",
+        "Sam",
+        "Sam",
+        "Ada"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T13 limits grid discovery to records hosts and reads private pages with the installed SDK [cap:RT-19] [cap:RT-32]",
+      "surface": "sdk",
+      "operation": "unavailable",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T13 limits grid discovery to records hosts and reads private pages with the installed SDK [cap:RT-19] [cap:RT-32]",
+      "surface": "sdk",
+      "operation": "duplicate",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T13 limits grid discovery to records hosts and reads private pages with the installed SDK [cap:RT-19] [cap:RT-32]",
+      "surface": "sdk",
+      "operation": "too many frozen",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T13 limits grid discovery to records hosts and reads private pages with the installed SDK [cap:RT-19] [cap:RT-32]",
+      "surface": "sdk",
+      "operation": "wrong target",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T13 limits grid discovery to records hosts and reads private pages with the installed SDK [cap:RT-19] [cap:RT-32]",
+      "surface": "sdk",
+      "operation": "private read",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T13 limits grid discovery to records hosts and reads private pages with the installed SDK [cap:RT-19] [cap:RT-32]",
+      "surface": "sdk",
+      "operation": "stale cursor",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T13 limits grid discovery to records hosts and reads private pages with the installed SDK [cap:RT-19] [cap:RT-32]",
+      "surface": "sdk",
+      "operation": "new revision",
+      "expected": [
+        3,
+        "Text\tEast"
+      ],
+      "actual": [
+        3,
+        "Text\tEast"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "http",
+      "operation": "other tenant",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "http",
+      "operation": "other session cursor",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "http",
+      "operation": "different columns",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "http",
+      "operation": "different frozen count",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "http",
+      "operation": "different order",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "http",
+      "operation": "rows",
+      "expected": [
+        "Zed\tEast",
+        "Sam\tEast",
+        "Sam\tEast",
+        "Sam\tWest",
+        "Ada\t"
+      ],
+      "actual": [
+        "Zed\tEast",
+        "Sam\tEast",
+        "Sam\tEast",
+        "Sam\tWest",
+        "Ada\t"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "http",
+      "operation": "IDs break ties",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "http",
+      "operation": "columns",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "http",
+      "operation": "terminal page",
+      "expected": [
+        5,
+        true
+      ],
+      "actual": [
+        5,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "http",
+      "operation": "private key order",
+      "expected": [
+        "Zed",
+        "Sam",
+        "Sam",
+        "Sam",
+        "Ada"
+      ],
+      "actual": [
+        "Zed",
+        "Sam",
+        "Sam",
+        "Sam",
+        "Ada"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "http",
+      "operation": "unavailable",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "http",
+      "operation": "duplicate",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "http",
+      "operation": "too many frozen",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "http",
+      "operation": "wrong target",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "http",
+      "operation": "private read",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "http",
+      "operation": "stale cursor",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "http",
+      "operation": "new revision",
+      "expected": [
+        3,
+        "Text\tEast"
+      ],
+      "actual": [
+        3,
+        "Text\tEast"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "mcp",
+      "operation": "other tenant",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "mcp",
+      "operation": "other session cursor",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "mcp",
+      "operation": "different columns",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "mcp",
+      "operation": "different frozen count",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "mcp",
+      "operation": "different order",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "mcp",
+      "operation": "rows",
+      "expected": [
+        "Zed\tEast",
+        "Sam\tEast",
+        "Sam\tEast",
+        "Sam\tWest",
+        "Ada\t"
+      ],
+      "actual": [
+        "Zed\tEast",
+        "Sam\tEast",
+        "Sam\tEast",
+        "Sam\tWest",
+        "Ada\t"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "mcp",
+      "operation": "IDs break ties",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "mcp",
+      "operation": "columns",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "mcp",
+      "operation": "terminal page",
+      "expected": [
+        5,
+        true
+      ],
+      "actual": [
+        5,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "mcp",
+      "operation": "private key order",
+      "expected": [
+        "Zed",
+        "Sam",
+        "Sam",
+        "Sam",
+        "Ada"
+      ],
+      "actual": [
+        "Zed",
+        "Sam",
+        "Sam",
+        "Sam",
+        "Ada"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "mcp",
+      "operation": "unavailable",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "mcp",
+      "operation": "duplicate",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "mcp",
+      "operation": "too many frozen",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "mcp",
+      "operation": "wrong target",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "mcp",
+      "operation": "private read",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "mcp",
+      "operation": "stale cursor",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-grid.test.ts",
+      "title": "T16 compares projected record pages and stable ties on HTTP and MCP [cap:RT-19] [cap:RT-32]",
+      "surface": "mcp",
+      "operation": "new revision",
+      "expected": [
+        3,
+        "Text\tEast"
+      ],
+      "actual": [
+        3,
+        "Text\tEast"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "WORK-R3",
+  "kind": "red",
+  "build": "06c090399da209d7789eb2ace9ecc323782162d8",
+  "run": "bun run test --workers=1 packages/checks/src/server/compared-draft-rights.test.ts",
+  "fixture": "Two format changes in one draft, merged by the person who holds the right to the cell, on the build before review used current rights.",
+  "expected": "Received: \"needs_review\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"merged\"\nReceived: \"needs_review\"\n\n      at <anonymous> (packages/checks/src/server/compared-draft-rights.test.ts:21:67)",
+  "file": "packages/checks/src/server/compared-draft-rights.test.ts",
+  "title": "E09 P10 compares two format changes in a draft and merges them for the person with the right to the cell [cap:WORK-R3]"
+}

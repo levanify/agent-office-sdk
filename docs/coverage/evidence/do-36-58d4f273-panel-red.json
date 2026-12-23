@@ -1,0 +1,11 @@
+{
+  "id": "DO-36",
+  "kind": "red",
+  "build": "58d4f27399437e782c267547aa6e369110c925ec",
+  "run": "Bun 1.5.0 isolated JUnit do36-red",
+  "fixture": "Two selected paragraphs with semicolons in the document editor",
+  "expected": "Expected: 1\nReceived: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n\n      at packages/checks/src/beside-chat/table-conversion.test.ts:32:35",
+  "file": "packages/checks/src/beside-chat/table-conversion.test.ts",
+  "title": "W03 converts selected paragraphs with a semicolon, reopens the table and restores its text [cap:DO-36]"
+}

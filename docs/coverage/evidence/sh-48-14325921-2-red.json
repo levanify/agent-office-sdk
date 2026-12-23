@@ -1,0 +1,11 @@
+{
+  "id": "SH-48",
+  "kind": "red",
+  "build": "143259212aadf9d402200c444a7c4daea01ecfb7",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/registered-red.xml ./packages/core/src/define/registered-function.test.ts ./packages/sheet/src/read/registered-function.test.ts ./packages/checks/src/engines/registered-function.test.ts",
+  "fixture": "packages/checks/src/engines/registered-function.test.ts",
+  "expected": "Expected path: \"registeredFunction\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"registeredFunction\"\n\nExpected value: {\n  package: \"Sales\",\n  version: 1,\n  parameters: [\n    {\n      name: \"unitPrice\",\n      type: \"number\",\n    }, {\n      name: \"units\",\n      type: \"number\",\n    }\n  ],\n  returns: \"number\",\n  functions: [ \"ROUND\", \"MAX\" ],\n  limits: {\n    parameters: 8,\n    characters: 512,\n    tokens: 128,\n  },\n}\n\nUnable to find property\n\n      at packages/checks/src/engines/registered-function.test.ts:49:27",
+  "file": "packages/checks/src/engines/registered-function.test.ts",
+  "title": "S10 N05 recovers callable signatures and distinct direct dependencies after XLSX exchange [cap:SH-48]"
+}

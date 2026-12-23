@@ -7,3 +7,4 @@ export type { Office, OfficeView, Screen, Selection } from './connection/office.
 export type { TakenBack } from './connection/connection.ts'
 export { FileInChat } from './in-chat/file-in-chat.tsx'
 export { openInChat, type ChatSession } from './in-chat/session/chat-session.ts'
+export type { RecoveryPolicy, RecoveryScope } from './connection/recovery-policy.ts'

@@ -1,0 +1,11 @@
+{
+  "id": "RT-01",
+  "kind": "red",
+  "build": "21016cdd673392fa08ad62e0e36294309b5b46da",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/beside-chat/chat-entry.test.ts",
+  "fixture": "packages/checks/src/beside-chat/chat-entry.test.ts",
+  "expected": "Received: 111162",
+  "actual": "AssertionError: expect(received).toBeLessThan(expected)\n\nExpected: < 110000\nReceived: 111162\n\n      at packages/checks/src/beside-chat/chat-entry.test.ts:25:58",
+  "file": "packages/checks/src/beside-chat/chat-entry.test.ts",
+  "title": "U09 keeps the production chat entry and module preloads below 110000 bytes with optional file types [cap:WORK-K2] [cap:RT-01]"
+}

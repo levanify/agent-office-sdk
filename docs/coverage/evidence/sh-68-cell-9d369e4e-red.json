@@ -1,0 +1,11 @@
+{
+  "id": "SH-68",
+  "kind": "red",
+  "build": "9d369e4e52b7f9437ff8af10a6a99ec83909de89",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "A two-author workbook with sorted sales, a replacement edit at the old address and formula changes.",
+  "expected": "expect(received).toMatchObject(expected)",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n- Expected  - 15\n+ Received  + 28",
+  "file": "packages/checks/src/server/cell-history.test.ts",
+  "title": "S12 E07 looks up the last two authors and values of a stable cell following a sort [cap:SH-68]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "CHAT-EDIT",
+  "kind": "red",
+  "build": "bcf718a70d4197acd01899114a01298cbfad2fb0",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/beside-chat/board-chat.test.ts",
+  "fixture": "packages/checks/src/beside-chat/board-chat.test.ts",
+  "expected": "/v1/me 401",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n+   \"/v1/me 401\",\n    \"/office-token 200\",\n-   \"/v1/me 200\",\n  ]\n\n- Expected  - 1\n+ Received  + 1\n\n      at packages/checks/src/beside-chat/board-chat.test.ts:62:33",
+  "file": "packages/checks/src/beside-chat/board-chat.test.ts",
+  "title": "U03 opens a selected Board from a chat result and undoes only its label change [cap:CHAT-EDIT]"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "PD-16",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF-only Office service with local painter and isolated PostgreSQL",
+  "fixture": "Two handmade managed images sharing one JPEG on a cropped page rotated 90 degrees and on a second upright page",
+  "scope": "Discover the edit, compare displayed placement matrices, reject malformed and competing writes, deny viewer changes and cross-tenant access, retry and undo. Confirm selected page projection, editable PDF operators, source preservation and restart.",
+  "build": "edc5d939dafeb96d657eee7065e5cc38437ebad2",
+  "run": "Bun 1.5.0 isolated PDF comparisons 698fac97ee56f061",
+  "expected": "69 matched",
+  "actual": "69 matched",
+  "path": "docs/coverage/evidence/pd-16-edc5d939-observations.json",
+  "digest": "2106780dfb8b04806e83a418ca3659ebe18f66e6467e46e6dbdc6ba2bc1bee9e"
+}

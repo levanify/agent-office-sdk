@@ -1,0 +1,348 @@
+{
+  "id": "BO-01",
+  "build": "56cf5ef4c10974ad8957459c7d0d110cdf7dde32",
+  "rows": [
+    {
+      "fixture": "East region",
+      "input": "67ff95b6ff6e2a4958a233d4349ca7e060d33b195f321f522dede2056c7d4c4f",
+      "saved": "c4fd2da45175fe4c11ad78d5cd2fd9cef452ec02d4fba5d6d85cc3a7298992c8",
+      "at": "original 1 label",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": "East",
+      "actual": "East"
+    },
+    {
+      "fixture": "East region",
+      "input": "67ff95b6ff6e2a4958a233d4349ca7e060d33b195f321f522dede2056c7d4c4f",
+      "saved": "c4fd2da45175fe4c11ad78d5cd2fd9cef452ec02d4fba5d6d85cc3a7298992c8",
+      "at": "original 1 x",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "East region",
+      "input": "67ff95b6ff6e2a4958a233d4349ca7e060d33b195f321f522dede2056c7d4c4f",
+      "saved": "c4fd2da45175fe4c11ad78d5cd2fd9cef452ec02d4fba5d6d85cc3a7298992c8",
+      "at": "original 1 y",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "East region",
+      "input": "67ff95b6ff6e2a4958a233d4349ca7e060d33b195f321f522dede2056c7d4c4f",
+      "saved": "c4fd2da45175fe4c11ad78d5cd2fd9cef452ec02d4fba5d6d85cc3a7298992c8",
+      "at": "original 1 width",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "fixture": "East region",
+      "input": "67ff95b6ff6e2a4958a233d4349ca7e060d33b195f321f522dede2056c7d4c4f",
+      "saved": "c4fd2da45175fe4c11ad78d5cd2fd9cef452ec02d4fba5d6d85cc3a7298992c8",
+      "at": "original 1 height",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "East region",
+      "input": "67ff95b6ff6e2a4958a233d4349ca7e060d33b195f321f522dede2056c7d4c4f",
+      "saved": "c4fd2da45175fe4c11ad78d5cd2fd9cef452ec02d4fba5d6d85cc3a7298992c8",
+      "at": "original 2 label",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": "Detail",
+      "actual": "Detail"
+    },
+    {
+      "fixture": "East region",
+      "input": "67ff95b6ff6e2a4958a233d4349ca7e060d33b195f321f522dede2056c7d4c4f",
+      "saved": "c4fd2da45175fe4c11ad78d5cd2fd9cef452ec02d4fba5d6d85cc3a7298992c8",
+      "at": "original 2 x",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": 180,
+      "actual": 180
+    },
+    {
+      "fixture": "East region",
+      "input": "67ff95b6ff6e2a4958a233d4349ca7e060d33b195f321f522dede2056c7d4c4f",
+      "saved": "c4fd2da45175fe4c11ad78d5cd2fd9cef452ec02d4fba5d6d85cc3a7298992c8",
+      "at": "original 2 y",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": 40,
+      "actual": 40
+    },
+    {
+      "fixture": "East region",
+      "input": "67ff95b6ff6e2a4958a233d4349ca7e060d33b195f321f522dede2056c7d4c4f",
+      "saved": "c4fd2da45175fe4c11ad78d5cd2fd9cef452ec02d4fba5d6d85cc3a7298992c8",
+      "at": "original 2 width",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": 80,
+      "actual": 80
+    },
+    {
+      "fixture": "East region",
+      "input": "67ff95b6ff6e2a4958a233d4349ca7e060d33b195f321f522dede2056c7d4c4f",
+      "saved": "c4fd2da45175fe4c11ad78d5cd2fd9cef452ec02d4fba5d6d85cc3a7298992c8",
+      "at": "original 2 height",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": 30,
+      "actual": 30
+    },
+    {
+      "fixture": "East region",
+      "input": "67ff95b6ff6e2a4958a233d4349ca7e060d33b195f321f522dede2056c7d4c4f",
+      "saved": "c4fd2da45175fe4c11ad78d5cd2fd9cef452ec02d4fba5d6d85cc3a7298992c8",
+      "at": "original hit 1",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": "Detail",
+      "actual": "Detail"
+    },
+    {
+      "fixture": "East region",
+      "input": "67ff95b6ff6e2a4958a233d4349ca7e060d33b195f321f522dede2056c7d4c4f",
+      "saved": "c4fd2da45175fe4c11ad78d5cd2fd9cef452ec02d4fba5d6d85cc3a7298992c8",
+      "at": "original hit 2",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": "empty",
+      "actual": "empty"
+    },
+    {
+      "fixture": "East region",
+      "input": "67ff95b6ff6e2a4958a233d4349ca7e060d33b195f321f522dede2056c7d4c4f",
+      "saved": "c4fd2da45175fe4c11ad78d5cd2fd9cef452ec02d4fba5d6d85cc3a7298992c8",
+      "at": "resized 1 label",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": "East",
+      "actual": "East"
+    },
+    {
+      "fixture": "East region",
+      "input": "67ff95b6ff6e2a4958a233d4349ca7e060d33b195f321f522dede2056c7d4c4f",
+      "saved": "c4fd2da45175fe4c11ad78d5cd2fd9cef452ec02d4fba5d6d85cc3a7298992c8",
+      "at": "resized 1 x",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "East region",
+      "input": "67ff95b6ff6e2a4958a233d4349ca7e060d33b195f321f522dede2056c7d4c4f",
+      "saved": "c4fd2da45175fe4c11ad78d5cd2fd9cef452ec02d4fba5d6d85cc3a7298992c8",
+      "at": "resized 1 y",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "East region",
+      "input": "67ff95b6ff6e2a4958a233d4349ca7e060d33b195f321f522dede2056c7d4c4f",
+      "saved": "c4fd2da45175fe4c11ad78d5cd2fd9cef452ec02d4fba5d6d85cc3a7298992c8",
+      "at": "resized 1 width",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "fixture": "East region",
+      "input": "67ff95b6ff6e2a4958a233d4349ca7e060d33b195f321f522dede2056c7d4c4f",
+      "saved": "c4fd2da45175fe4c11ad78d5cd2fd9cef452ec02d4fba5d6d85cc3a7298992c8",
+      "at": "resized 1 height",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "East region",
+      "input": "67ff95b6ff6e2a4958a233d4349ca7e060d33b195f321f522dede2056c7d4c4f",
+      "saved": "c4fd2da45175fe4c11ad78d5cd2fd9cef452ec02d4fba5d6d85cc3a7298992c8",
+      "at": "resized 2 label",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": "Detail",
+      "actual": "Detail"
+    },
+    {
+      "fixture": "East region",
+      "input": "67ff95b6ff6e2a4958a233d4349ca7e060d33b195f321f522dede2056c7d4c4f",
+      "saved": "c4fd2da45175fe4c11ad78d5cd2fd9cef452ec02d4fba5d6d85cc3a7298992c8",
+      "at": "resized 2 x",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": 180,
+      "actual": 180
+    },
+    {
+      "fixture": "East region",
+      "input": "67ff95b6ff6e2a4958a233d4349ca7e060d33b195f321f522dede2056c7d4c4f",
+      "saved": "c4fd2da45175fe4c11ad78d5cd2fd9cef452ec02d4fba5d6d85cc3a7298992c8",
+      "at": "resized 2 y",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": 40,
+      "actual": 40
+    },
+    {
+      "fixture": "East region",
+      "input": "67ff95b6ff6e2a4958a233d4349ca7e060d33b195f321f522dede2056c7d4c4f",
+      "saved": "c4fd2da45175fe4c11ad78d5cd2fd9cef452ec02d4fba5d6d85cc3a7298992c8",
+      "at": "resized 2 width",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": 80,
+      "actual": 80
+    },
+    {
+      "fixture": "East region",
+      "input": "67ff95b6ff6e2a4958a233d4349ca7e060d33b195f321f522dede2056c7d4c4f",
+      "saved": "c4fd2da45175fe4c11ad78d5cd2fd9cef452ec02d4fba5d6d85cc3a7298992c8",
+      "at": "resized 2 height",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": 30,
+      "actual": 30
+    },
+    {
+      "fixture": "East region",
+      "input": "67ff95b6ff6e2a4958a233d4349ca7e060d33b195f321f522dede2056c7d4c4f",
+      "saved": "c4fd2da45175fe4c11ad78d5cd2fd9cef452ec02d4fba5d6d85cc3a7298992c8",
+      "at": "resized hit 1",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": "Detail",
+      "actual": "Detail"
+    },
+    {
+      "fixture": "East region",
+      "input": "67ff95b6ff6e2a4958a233d4349ca7e060d33b195f321f522dede2056c7d4c4f",
+      "saved": "c4fd2da45175fe4c11ad78d5cd2fd9cef452ec02d4fba5d6d85cc3a7298992c8",
+      "at": "resized hit 2",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": "empty",
+      "actual": "empty"
+    },
+    {
+      "fixture": "West region",
+      "input": "6b2675615648f8cd032516708cb0e4b548001fae82fcd5b409c5a5170814ec52",
+      "saved": "959f62529dc551bf91c731effe0cc96a4291ab45fb54ef13207057904a5b0b56",
+      "at": "original 1 label",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": "West",
+      "actual": "West"
+    },
+    {
+      "fixture": "West region",
+      "input": "6b2675615648f8cd032516708cb0e4b548001fae82fcd5b409c5a5170814ec52",
+      "saved": "959f62529dc551bf91c731effe0cc96a4291ab45fb54ef13207057904a5b0b56",
+      "at": "original 1 x",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "West region",
+      "input": "6b2675615648f8cd032516708cb0e4b548001fae82fcd5b409c5a5170814ec52",
+      "saved": "959f62529dc551bf91c731effe0cc96a4291ab45fb54ef13207057904a5b0b56",
+      "at": "original 1 y",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "West region",
+      "input": "6b2675615648f8cd032516708cb0e4b548001fae82fcd5b409c5a5170814ec52",
+      "saved": "959f62529dc551bf91c731effe0cc96a4291ab45fb54ef13207057904a5b0b56",
+      "at": "original 1 width",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "fixture": "West region",
+      "input": "6b2675615648f8cd032516708cb0e4b548001fae82fcd5b409c5a5170814ec52",
+      "saved": "959f62529dc551bf91c731effe0cc96a4291ab45fb54ef13207057904a5b0b56",
+      "at": "original 1 height",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "West region",
+      "input": "6b2675615648f8cd032516708cb0e4b548001fae82fcd5b409c5a5170814ec52",
+      "saved": "959f62529dc551bf91c731effe0cc96a4291ab45fb54ef13207057904a5b0b56",
+      "at": "original hit 1",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": "West",
+      "actual": "West"
+    },
+    {
+      "fixture": "West region",
+      "input": "6b2675615648f8cd032516708cb0e4b548001fae82fcd5b409c5a5170814ec52",
+      "saved": "959f62529dc551bf91c731effe0cc96a4291ab45fb54ef13207057904a5b0b56",
+      "at": "original hit 2",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": "empty",
+      "actual": "empty"
+    },
+    {
+      "fixture": "West region",
+      "input": "6b2675615648f8cd032516708cb0e4b548001fae82fcd5b409c5a5170814ec52",
+      "saved": "959f62529dc551bf91c731effe0cc96a4291ab45fb54ef13207057904a5b0b56",
+      "at": "resized 1 label",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": "West",
+      "actual": "West"
+    },
+    {
+      "fixture": "West region",
+      "input": "6b2675615648f8cd032516708cb0e4b548001fae82fcd5b409c5a5170814ec52",
+      "saved": "959f62529dc551bf91c731effe0cc96a4291ab45fb54ef13207057904a5b0b56",
+      "at": "resized 1 x",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "West region",
+      "input": "6b2675615648f8cd032516708cb0e4b548001fae82fcd5b409c5a5170814ec52",
+      "saved": "959f62529dc551bf91c731effe0cc96a4291ab45fb54ef13207057904a5b0b56",
+      "at": "resized 1 y",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "West region",
+      "input": "6b2675615648f8cd032516708cb0e4b548001fae82fcd5b409c5a5170814ec52",
+      "saved": "959f62529dc551bf91c731effe0cc96a4291ab45fb54ef13207057904a5b0b56",
+      "at": "resized 1 width",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "fixture": "West region",
+      "input": "6b2675615648f8cd032516708cb0e4b548001fae82fcd5b409c5a5170814ec52",
+      "saved": "959f62529dc551bf91c731effe0cc96a4291ab45fb54ef13207057904a5b0b56",
+      "at": "resized 1 height",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "West region",
+      "input": "6b2675615648f8cd032516708cb0e4b548001fae82fcd5b409c5a5170814ec52",
+      "saved": "959f62529dc551bf91c731effe0cc96a4291ab45fb54ef13207057904a5b0b56",
+      "at": "resized hit 1",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": "West",
+      "actual": "West"
+    },
+    {
+      "fixture": "West region",
+      "input": "6b2675615648f8cd032516708cb0e4b548001fae82fcd5b409c5a5170814ec52",
+      "saved": "959f62529dc551bf91c731effe0cc96a4291ab45fb54ef13207057904a5b0b56",
+      "at": "resized hit 2",
+      "operation": "Read native SVG geometry in original viewport units and hit-test clipped paths",
+      "expected": "empty",
+      "actual": "empty"
+    }
+  ]
+}

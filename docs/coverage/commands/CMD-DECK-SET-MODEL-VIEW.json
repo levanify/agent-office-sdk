@@ -1,0 +1,18 @@
+{
+  "id": "CMD-DECK-SET-MODEL-VIEW",
+  "operation": "deck.edit.setModelView",
+  "family": "Command",
+  "purpose": "Place an indexed triangle mesh as an embedded GLB or change its view. Use coordinates from -1 to 1, zero-based triangle indices, XYZ degrees and perspective camera distance in model units. Regenerate the PNG fallback for each view.",
+  "inputs": "editor v1 {\"action\":\"create\",\"slide\":\"Slide 1\",\"name\":\"Sail\",\"position\":{\"x\":60,\"y\":80,\"width\":300,\"height\":300},\"asset\":{\"vertices\":[{\"x\":0,\"y\":1,\"z\":0},{\"x\":-1,\"y\":-1,\"z\":0},{\"x\":1,\"y\":-1,\"z\":0}],\"triangles\":[{\"a\":0,\"b\":1,\"c\":2}],\"colour\":\"#0077BB\"},\"rotation\":{\"x\":0,\"y\":20,\"z\":0},\"camera\":{\"distance\":4,\"fieldOfView\":45}} under schema bd563ffea0fd62200add90302648806ab1de24b82e81625ec493d53297d0e0e5",
+  "outputs": "Change only resolved deck targets. Compare the stored revision and undo. Check refusals deleted, invalid, unsupported",
+  "route": "edit",
+  "acceptance": "Exercise setModelView on an independent deck fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "SL-28"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}

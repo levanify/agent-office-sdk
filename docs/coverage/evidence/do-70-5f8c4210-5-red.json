@@ -1,0 +1,11 @@
+{
+  "id": "DO-70",
+  "kind": "red",
+  "build": "5f8c4210194a65db078f435b132ae7ac7b4d4fb0",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/odt-exchange-red.xml ./packages/checks/src/engines/odt-exchange.test.ts",
+  "fixture": "packages/checks/src/engines/odt-exchange.test.ts",
+  "expected": "Expected path: not \"refused\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n\n      at open (packages/checks/src/engines/odt-exchange.test.ts:36:23)\n      at packages/checks/src/engines/odt-exchange.test.ts:258:19",
+  "file": "packages/checks/src/engines/odt-exchange.test.ts",
+  "title": "F11 writes accepted text only and refuses to drop an editing restriction from an ODT copy [cap:DO-70]"
+}

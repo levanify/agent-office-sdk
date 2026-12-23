@@ -1,0 +1,11 @@
+{
+  "id": "WORK-G1",
+  "kind": "red",
+  "build": "d6bd804e968a61c26e4f787cd05032f73d2b73f6",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/factory/command-history.test.ts",
+  "fixture": "packages/checks/src/factory/command-history.test.ts",
+  "expected": "Received: \"missing\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"accepted\"\nReceived: \"missing\"\n\n      at packages/checks/src/factory/command-history.test.ts:41:39",
+  "file": "packages/checks/src/factory/command-history.test.ts",
+  "title": "M04 accepts a pinned edit specification already present before the first failure [cap:WORK-G1]"
+}

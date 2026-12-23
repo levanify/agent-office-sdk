@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-COPY-SHAPES",
+  "kind": "red",
+  "build": "ce76975ebba6f4225964b49102b406b46dff3d90",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/diagram-copy-red.xml ./packages/checks/src/engines/diagram-copy.test.ts",
+  "fixture": "packages/checks/src/engines/diagram-copy.test.ts",
+  "expected": "AlphaStaff",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    \"AlphaStaff\",\n-   \"AlphaStaff\",\n    \"BravoStaff\",\n  ]\n\n- Expected  - 1\n+ Received  + 0\n\n      at packages/checks/src/engines/diagram-copy.test.ts:56:36",
+  "file": "packages/checks/src/engines/diagram-copy.test.ts",
+  "title": "D08 copies a hierarchy to a second slide with an existing drawing and retitles it after PPTX reimport [cap:SL-26] [cap:CMD-DECK-SET-DIAGRAM] [cap:CMD-DECK-COPY-SHAPES]"
+}

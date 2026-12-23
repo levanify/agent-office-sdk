@@ -1,0 +1,14 @@
+{
+  "id": "BO-01",
+  "kind": "integration",
+  "build": "0bacf52332df22d7be25a329000db08b9f447d39",
+  "run": "Bun 1.5.0 isolated Board reads and rendering 417ebc5fa5f50be7",
+  "fixture": "East and West at opposite trillion-unit origins with a clipped child, viewer camera changes and a parent move",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "scope": "Compare the executable outline example, exact frame bounds and parent identity, camera-specific continuation and permission refusals for read-only viewer agents.",
+  "provider": "Local isolated Board frame provider with synthetic workspaces",
+  "expected": "42 matched",
+  "actual": "42 matched",
+  "path": "docs/coverage/evidence/bo-01-0bacf523-observations.json",
+  "digest": "f75f722d8dc03ff7801c668990120eb79be0606c902e684f55fb418d72338300"
+}

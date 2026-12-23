@@ -1,0 +1,11 @@
+{
+  "id": "SH-03",
+  "kind": "red",
+  "build": "9df93814c025be542861151171ed00a445379a8d",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Autofit a wrapped heading, keeping a longer hidden row and merged title on the same sheet. Compare to the wider visible line.",
+  "expected": "Expected: 40",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 40\nReceived: 185\n",
+  "file": "packages/checks/src/engines/worksheet-sizing.test.ts",
+  "title": "S08 excludes hidden rows and merged titles when fitting visible wrapped lines [cap:SH-03]"
+}

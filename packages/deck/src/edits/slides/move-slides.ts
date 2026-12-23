@@ -7,8 +7,11 @@ import { afterWhat, At, changes, slidesAt, Where } from '../../model/targets.ts'
 import { asChanges } from '../undo/put-back.ts'
 
 export const moveSlides = defineEdit<DeckReader, Deck>()({
-  ...asChanges, name: 'moveSlides', role: 'editor', refuses: ['deleted'],
-  says: 'Moves slides, in the order in which they are named. They join the section they land in',
+  ...asChanges,
+  name: 'moveSlides',
+  role: 'editor',
+  refuses: ['deleted'],
+  says: 'Move slides in given order into the destination section.',
   input: z.strictObject({ slides: z.array(At).min(1).max(1_000), where: Where }),
   resolve: (deck, input) => {
     const slides = slidesAt(deck, input.slides)
@@ -17,8 +20,23 @@ export const moveSlides = defineEdit<DeckReader, Deck>()({
     if (isRefusal(after)) return after
     const section = sectionAfter(deck, after)
     let last = after
-    const moves = slides.map((slide): DeckChange => { const change = { kind: 'moveSlide', slide: slide.id, after: last } as const; last = slide.id; return change })
-    return changes(deck, [...moves, ...(slides.every((s) => s.section === section) ? [] : [{ kind: 'setSections' as const, sections: deck.sections, slides: slides.map((s) => ({ slide: s.id, section })) }])])
+    const moves = slides.map((slide): DeckChange => {
+      const change = { kind: 'moveSlide', slide: slide.id, after: last } as const
+      last = slide.id
+      return change
+    })
+    return changes(deck, [
+      ...moves,
+      ...(slides.every((s) => s.section === section)
+        ? []
+        : [
+            {
+              kind: 'setSections' as const,
+              sections: deck.sections,
+              slides: slides.map((s) => ({ slide: s.id, section })),
+            },
+          ]),
+    ])
   },
   example: { slides: ['Slide 1'], where: 'end' },
 })

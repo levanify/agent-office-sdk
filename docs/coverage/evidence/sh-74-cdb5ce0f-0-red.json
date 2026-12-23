@@ -1,0 +1,11 @@
+{
+  "id": "SH-74",
+  "kind": "red",
+  "build": "cdb5ce0f17b6a4b0c5b77ac6f37ae93bcf4e665c",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/xls-width-red.xml ./packages/checks/src/engines/legacy-width.test.ts",
+  "fixture": "packages/checks/src/engines/legacy-width.test.ts",
+  "expected": "Expected path: not \"refused\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n\n      at packages/checks/src/engines/legacy-width.test.ts:22:20",
+  "file": "packages/checks/src/engines/legacy-width.test.ts",
+  "title": "F01 reads the visible XLS trailing default width without inventing a 257th column [cap:SH-74]"
+}

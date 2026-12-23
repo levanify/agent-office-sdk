@@ -1,0 +1,14 @@
+{
+  "id": "DO-49",
+  "kind": "integration",
+  "build": "7f36828e5ff70072ae478cd888d478a898adf84c",
+  "run": "2026-12-22T18:01:51Z",
+  "fixture": "Managed citations for a report and an audit in shared body text, editor and read-only agents, viewer, commenter and unrelated tenant.",
+  "scope": "Discover and inspect saved publications, reject mixed and stale changes, reopen DOCX, remove only the report, verify replay, history, undo and revoked access.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "66 matched",
+  "actual": "66 matched",
+  "path": "docs/coverage/evidence/do-49-7f36828e-observations.json",
+  "digest": "0e91d7771dca5dbab7d0c1faaf48f67f4e934f33ab56e75be3a397dc021781b0"
+}

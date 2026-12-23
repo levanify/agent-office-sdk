@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-SHAPE-PATH",
+  "kind": "red",
+  "build": "7251c0f49ca072a0b919ef4d0ed2729e9c0c504b",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/shape-paths-red.xml ./packages/checks/src/engines/shape-paths.test.ts",
+  "fixture": "packages/checks/src/engines/shape-paths.test.ts",
+  "expected": "Received value: \"invalid\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n\n      at packages/checks/src/engines/shape-paths.test.ts:107:66",
+  "file": "packages/checks/src/engines/shape-paths.test.ts",
+  "title": "D04 D08 cuts a hole of opposite winding then moves, inserts and removes vertices after reimport [cap:SL-27] [cap:SL-27-EXT] [cap:CMD-DECK-SET-SHAPE-PATH]"
+}

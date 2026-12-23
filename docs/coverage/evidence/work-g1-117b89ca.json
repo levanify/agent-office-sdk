@@ -1,0 +1,11 @@
+{
+  "id": "WORK-G1",
+  "kind": "red",
+  "build": "117b89cac5ed336448ba32752b0c0a04fbaa4949",
+  "run": "bun test --no-install --no-env-file --isolate --parallel=1 --timeout=30000 ./packages/checks/src/factory/child-verification.test.ts",
+  "fixture": "packages/checks/src/factory/child-verification.test.ts",
+  "expected": "parent has unfinished children",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- []\n+ [\n+   \"parent has unfinished children\",\n+   \"middle has unfinished children\",\n+ ]\n\n- Expected  - 1\n+ Received  + 4\n\n      at packages/checks/src/factory/child-verification.test.ts:41:29",
+  "file": "packages/checks/src/factory/child-verification.test.ts",
+  "title": "M04 keeps complete descendants pending execution without reporting false implementation gaps [cap:WORK-G1]"
+}

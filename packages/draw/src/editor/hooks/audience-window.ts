@@ -1,9 +1,18 @@
+import { slideTransition } from './slide-transition.ts'
 import type { AudienceMark } from '@office/core'
-import { audienceInk } from './audience-ink.ts'
+import { audienceInk, type Overlay } from './audience-ink.ts'
 import { Lifetime, type Stop } from './lifetime.ts'
+import { nothingHasKeys } from './text-field.ts'
 
 export interface Audience {
-  readonly show: (number: number, black: boolean, effect: 'fade' | 'push' | 'wipe' | 'none' | undefined, duration: number, paint: (canvas: HTMLCanvasElement) => Stop) => void
+  readonly strokes: Overlay['strokes']
+  readonly show: (
+    number: number,
+    black: boolean,
+    effect: 'fade' | 'push' | 'wipe' | 'none' | 'morph' | undefined,
+    duration: number,
+    paint: (canvas: HTMLCanvasElement) => Stop,
+  ) => void
   readonly mark: (mark: AudienceMark) => void
   readonly choose: (tool: 'none' | 'ink' | 'laser') => void
   readonly close: Stop
@@ -12,20 +21,39 @@ export interface Audience {
   readonly pause: (on: boolean) => void
 }
 
-export function audienceWindow(key: (pressed: string) => void, exited: Stop, report: (error: unknown) => void, aspect: number): Audience | undefined {
+export function audienceWindow(
+  key: (pressed: string) => void,
+  exited: Stop,
+  report: (error: unknown) => void,
+  aspect: number,
+): Audience | undefined {
   const other = window.open('', '_blank', 'popup,width=1100,height=680')
   if (other === null) return undefined
   other.opener = null
-  const life = new Lifetime(), page = other.document, canvas = page.createElement('canvas'), body = page.body
+  const life = new Lifetime(),
+    page = other.document,
+    canvas = page.createElement('canvas'),
+    body = page.body
   page.title = 'Audience'
   body.style.cssText = 'margin:0;background:#000;overflow:hidden'
   canvas.style.cssText = 'width:100vw;height:100vh'
   body.append(canvas)
   const ink = audienceInk(page, life, aspect)
-  let stop: Stop | undefined, since = performance.now(), held: number | undefined
+  let stop: Stop | undefined,
+    cancel: Stop | undefined,
+    since = performance.now(),
+    held: number | undefined
   life.listen<WindowEventMap, 'keydown'>(other, 'keydown', (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return
-    if (['ArrowRight', 'ArrowLeft', 'PageUp', 'PageDown', ' ', 'Enter', 'b', '.', 'Escape'].includes(event.key)) { event.preventDefault(); key(event.key) }
+    if (['ArrowRight', 'ArrowLeft', 'PageUp', 'PageDown', ' ', 'Enter', 'b', '.', 'Escape'].includes(event.key)) {
+      event.preventDefault()
+      key(event.key)
+    }
+  })
+  life.listen<DocumentEventMap, 'keydown'>(document, 'keydown', (event) => {
+    if (event.key !== 'Escape' || !nothingHasKeys()) return
+    event.preventDefault()
+    exited()
   })
   life.listen<WindowEventMap, 'pagehide'>(other, 'pagehide', exited)
   life.listen<WindowEventMap, 'pagehide'>(window, 'pagehide', life.close)
@@ -34,16 +62,19 @@ export function audienceWindow(key: (pressed: string) => void, exited: Stop, rep
     if (page.fullscreenElement === null) body.requestFullscreen().catch(report)
     else key('ArrowRight')
   })
-  life.until(() => { stop?.(); if (!other.closed) other.close() })
+  life.until(() => {
+    cancel?.()
+    stop?.()
+    if (!other.closed) other.close()
+  })
   return {
-    mark: ink.mark, choose: ink.choose,
+    strokes: ink.strokes,
+    mark: ink.mark,
+    choose: ink.choose,
     show: (number, black, effect, duration, paint) => {
       const changed = canvas.getAttribute('aria-label') !== 'Slide ' + number
-      if (changed || black) for (const animation of canvas.getAnimations()) animation.cancel()
-      if (changed && !black && effect !== undefined && effect !== 'none' && !other.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const start = effect === 'fade' ? { opacity: 0 } : effect === 'push' ? { transform: 'translateX(100%)' } : { clipPath: 'inset(0 0 0 100%)' }
-        canvas.animate([start, { opacity: 1, transform: 'none', clipPath: 'inset(0)' }], duration)
-      }
+      if (changed || black) cancel?.()
+      if (changed && !black) cancel = slideTransition(canvas, effect, duration)
       ink.slide(number, black)
       stop?.()
       canvas.setAttribute('aria-label', 'Slide ' + number)
@@ -55,7 +86,10 @@ export function audienceWindow(key: (pressed: string) => void, exited: Stop, rep
     elapsed: () => (held ?? performance.now()) - since,
     pause: (on) => {
       if (on) held ??= performance.now()
-      else if (held !== undefined) { since += performance.now() - held; held = undefined }
+      else if (held !== undefined) {
+        since += performance.now() - held
+        held = undefined
+      }
     },
   }
 }

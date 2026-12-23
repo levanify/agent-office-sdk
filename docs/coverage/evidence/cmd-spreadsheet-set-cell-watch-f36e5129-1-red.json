@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-SET-CELL-WATCH",
+  "kind": "red",
+  "build": "f36e5129610a4a4e4cb1776e506ceab9257c6efe",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/watch-red.xml ./packages/checks/src/engines/cell-watch.test.ts",
+  "fixture": "packages/checks/src/engines/cell-watch.test.ts",
+  "expected": "Expected: \"nothing_to_change\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected: \"nothing_to_change\"\nReceived: \"invalid\"\n\n      at packages/checks/src/engines/cell-watch.test.ts:89:33",
+  "file": "packages/checks/src/engines/cell-watch.test.ts",
+  "title": "L05 S18 refuses duplicate and protected watch changes without materializing a blank target [cap:SH-46] [cap:CMD-SPREADSHEET-SET-CELL-WATCH]"
+}

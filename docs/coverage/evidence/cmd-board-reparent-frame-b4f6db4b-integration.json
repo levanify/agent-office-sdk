@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-REPARENT-FRAME",
+  "kind": "integration",
+  "build": "b4f6db4b87aff6d9cf01f72199c96045373e5da2",
+  "run": "Bun 1.5.0 focused tests c1f049b949bce640",
+  "fixture": "Independent synthetic Boards with a root and clipped detail, authorized editor, second writer, viewer and outside tenant",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Discovery, refusals, identity-preserving retry, competing writes, world and local geometry, restart and undo for reparentFrame, detach.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "60 matched",
+  "actual": "60 matched",
+  "path": "docs/coverage/evidence/cmd-board-reparent-frame-b4f6db4b-observations.json",
+  "digest": "319a93dc7f5abb8c2ee5c98936ae27a7326417b6bb7b69c1384eb6c1fd5a1b55"
+}

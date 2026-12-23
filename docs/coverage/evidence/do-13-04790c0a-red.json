@@ -1,0 +1,11 @@
+{
+  "id": "DO-13",
+  "kind": "red",
+  "build": "04790c0acbdafd2b0ddd06ef6debf0cffc558d29",
+  "run": "Bun 1.5.0 isolated JUnit do13-red",
+  "fixture": "A checklist with a string completion value",
+  "expected": "Expected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/core/src/define/task-reply.test.ts:16:74",
+  "file": "packages/core/src/define/task-reply.test.ts",
+  "title": "T13 validates completion and labels without rejecting older replies or future task fields [cap:DO-13]"
+}

@@ -1,0 +1,103 @@
+import { join } from 'node:path'
+import { z } from 'zod'
+import { readIfThere } from '../closed/if-there.ts'
+import type { Claim } from './assess.ts'
+import { fingerprint } from './catalog.ts'
+
+const words = z.string().trim().min(1),
+  digest = z.string().regex(/^[a-f0-9]{64}$/)
+const list = z
+  .strictObject({
+    decided: z.iso.date(),
+    reasons: z.record(words, words),
+    firstFailure: z
+      .array(z.strictObject({ id: words, reason: words }))
+      .max(27)
+      .readonly(),
+    files: z.array(z.strictObject({ path: words, digest, reason: words })).readonly(),
+    moved: z.array(z.strictObject({ path: words, digest, now: words, nowDigest: digest, reason: words })).readonly(),
+  })
+  .refine(({ files, moved }) => files.length + moved.length <= 200, 'At most 200 files may be exempt')
+export type Exempt = z.infer<typeof list>
+export const readExempt = (text: string): Exempt => list.parse(JSON.parse(text))
+
+export async function movedAway(
+  repository: string,
+  before: ReadonlyMap<string, string>,
+  moved: Exempt['moved'],
+  path: string,
+): Promise<boolean> {
+  const move = moved.find((one) => one.path === path)
+  if (move === undefined || (await readIfThere(join(repository, path))) !== undefined) return false
+  const now = await readIfThere(join(repository, move.now))
+  if (before.get(path) !== move.digest || now === undefined || fingerprint(now) !== move.nowDigest)
+    throw new Error(path + ' unproven move to ' + move.now, { cause: 'unproven move' })
+  return true
+}
+
+interface Seen {
+  readonly known: ReadonlySet<string>
+  readonly claims: readonly Claim[]
+  readonly files: ReadonlyMap<string, string>
+  readonly before: ReadonlyMap<string, string>
+  readonly changed: readonly string[]
+}
+export interface Spared {
+  readonly firstFailure: ReadonlyMap<string, string>
+}
+const twice = (names: readonly string[]): readonly string[] =>
+  names.filter((name, at) => names.indexOf(name) !== at).map((name) => name + ' is exempt twice')
+const linkedIn = ({ sources, tests, retiredDeclarations = [] }: Claim): readonly string[] => [
+  ...[...sources, ...retiredDeclarations].map(({ path }) => path),
+  ...tests.flatMap(({ file, fixtures = [] }) => [file, ...fixtures.map(({ path }) => path)]),
+]
+
+export function exemptions({ reasons, firstFailure, files, moved }: Exempt, seen: Seen) {
+  const errors = [...twice(firstFailure.map(({ id }) => id)), ...twice([...files, ...moved].map(({ path }) => path))]
+  const claims = new Map(seen.claims.map((claim) => [claim.id, claim])),
+    linked = new Set(seen.claims.flatMap(linkedIn)),
+    changed = new Set(seen.changed)
+  const spared = new Map<string, string>(),
+    paths = new Set<string>()
+  const reasonOf = (name: string, reason: string): string | undefined => {
+    if (!Object.hasOwn(reasons, reason)) errors.push(name + ' is exempt for the unknown reason ' + reason)
+    return Object.hasOwn(reasons, reason) ? reasons[reason] : undefined
+  }
+  for (const { id, reason } of firstFailure) {
+    const why = reasonOf(id, reason),
+      claim = claims.get(id)
+    if (claim === undefined || !seen.known.has(id)) errors.push(id + ' is exempt but not claimed')
+    else if (claim.receipts.some(({ kind }) => kind === 'red'))
+      errors.push(id + ' has a first failure and needs no exemption')
+    else if (why !== undefined) spared.set(id, why)
+  }
+  for (const { path, digest: fixed, reason } of files) {
+    const why = reasonOf(path, reason)
+    if (linked.has(path) || !changed.has(path)) errors.push(path + ' is linked and needs no exemption')
+    else if (seen.files.get(path) !== fixed) errors.push(path + ' changed after it was exempt')
+    else if (why !== undefined) paths.add(path)
+  }
+  for (const { path, digest: original, now, nowDigest, reason } of moved) {
+    const why = reasonOf(path, reason),
+      current = seen.files.get(now)
+    const claimed = seen.claims.some(({ sources }) =>
+      sources.some((source) => source.path === now && source.digest === current),
+    )
+    if (seen.before.get(path) !== original || seen.files.has(path) || current !== nowDigest || !claimed)
+      errors.push(path + ' unproven move to ' + now)
+    else if (why !== undefined) paths.add(path)
+  }
+  return { errors, firstFailure: spared, paths }
+}
+
+export function refreshed(decision: Exempt, { claims, files, changed }: Seen): Exempt {
+  const linked = new Set(claims.flatMap(linkedIn)),
+    red = new Set(claims.filter(({ receipts }) => receipts.some(({ kind }) => kind === 'red')).map(({ id }) => id))
+  return {
+    ...decision,
+    firstFailure: decision.firstFailure.filter(({ id }) => !red.has(id)),
+    files: decision.files
+      .filter(({ path }) => !linked.has(path) && changed.includes(path) && files.has(path))
+      .map((one) => ({ ...one, digest: files.get(one.path) ?? one.digest })),
+  }
+}

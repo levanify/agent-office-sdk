@@ -1,0 +1,2733 @@
+{
+  "id": "RT-01",
+  "kind": "integration",
+  "build": "d399de96cf9db34917d7c969da62ae7305787ed8",
+  "run": "Bun 1.5.0 isolated clients d399de96cf9d",
+  "fixture": "Friends contact table with email, phone, optional URL and Unicode notes",
+  "rows": [
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "discover table creation",
+      "expected": [
+        [
+          "records.createTable",
+          "requires_file"
+        ]
+      ],
+      "actual": [
+        [
+          "records.createTable",
+          "requires_file"
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "viewer createTable",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "foreign schema",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "duplicate field",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "table label over 256 characters",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "createTable retry",
+      "expected": [
+        1,
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "concurrent createTable",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "one table after retry",
+      "expected": {
+        "label": "Friends",
+        "fields": [
+          {
+            "id": "f_1",
+            "kind": "email",
+            "label": "Work",
+            "required": true
+          },
+          {
+            "id": "f_2",
+            "kind": "phone",
+            "label": "Call",
+            "required": false
+          },
+          {
+            "id": "f_3",
+            "kind": "url",
+            "label": "Site",
+            "required": false
+          },
+          {
+            "id": "f_4",
+            "kind": "text",
+            "label": "Notes",
+            "required": false
+          }
+        ]
+      },
+      "actual": {
+        "label": "Friends",
+        "fields": [
+          {
+            "id": "f_1",
+            "label": "Work",
+            "kind": "email",
+            "required": true
+          },
+          {
+            "id": "f_2",
+            "label": "Call",
+            "kind": "phone",
+            "required": false
+          },
+          {
+            "id": "f_3",
+            "label": "Site",
+            "kind": "url",
+            "required": false
+          },
+          {
+            "id": "f_4",
+            "label": "Notes",
+            "kind": "text",
+            "required": false
+          }
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "typed values",
+      "expected": [
+        {
+          "field": "f_1",
+          "kind": "email",
+          "display": "A@EXAMPLE.org",
+          "value": "A@example.org"
+        },
+        {
+          "field": "f_2",
+          "kind": "phone",
+          "display": "+65 1234-5678",
+          "value": "+6512345678"
+        },
+        {
+          "field": "f_3",
+          "kind": "url",
+          "display": null,
+          "value": null
+        },
+        {
+          "field": "f_4",
+          "kind": "text",
+          "display": "Björk, \"L\"\n東京",
+          "value": "Björk, \"L\"\n東京"
+        }
+      ],
+      "actual": [
+        {
+          "field": "f_1",
+          "kind": "email",
+          "display": "A@EXAMPLE.org",
+          "value": "A@example.org"
+        },
+        {
+          "field": "f_2",
+          "kind": "phone",
+          "display": "+65 1234-5678",
+          "value": "+6512345678"
+        },
+        {
+          "field": "f_3",
+          "kind": "url",
+          "display": null,
+          "value": null
+        },
+        {
+          "field": "f_4",
+          "kind": "text",
+          "display": "Björk, \"L\"\n東京",
+          "value": "Björk, \"L\"\n東京"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "second writer",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "winner visible to other writer",
+      "expected": [
+        3,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "new@example.org",
+            "value": "new@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "new@example.org",
+            "value": "new@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "foreign export",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "selected export",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "numbers only",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "viewer history",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "editor past revision",
+      "expected": [
+        2,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "A@EXAMPLE.org",
+            "value": "A@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ],
+      "actual": [
+        2,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "A@EXAMPLE.org",
+            "value": "A@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "viewer export",
+      "expected": [
+        3,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "new@example.org",
+            "value": "new@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "new@example.org",
+            "value": "new@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "schema after restart",
+      "expected": [
+        true,
+        [
+          {
+            "id": "f_1",
+            "kind": "email",
+            "label": "Work",
+            "required": true
+          },
+          {
+            "id": "f_2",
+            "kind": "phone",
+            "label": "Call",
+            "required": false
+          },
+          {
+            "id": "f_3",
+            "kind": "url",
+            "label": "Site",
+            "required": false
+          },
+          {
+            "id": "f_4",
+            "kind": "text",
+            "label": "Notes",
+            "required": false
+          }
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          {
+            "id": "f_1",
+            "label": "Work",
+            "kind": "email",
+            "required": true
+          },
+          {
+            "id": "f_2",
+            "label": "Call",
+            "kind": "phone",
+            "required": false
+          },
+          {
+            "id": "f_3",
+            "label": "Site",
+            "kind": "url",
+            "required": false
+          },
+          {
+            "id": "f_4",
+            "label": "Notes",
+            "kind": "text",
+            "required": false
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "contact after restart",
+      "expected": [
+        3,
+        true,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "new@example.org",
+            "value": "new@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ],
+      "actual": [
+        3,
+        true,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "new@example.org",
+            "value": "new@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "independent schema",
+      "expected": [
+        true,
+        true,
+        "Friends",
+        [
+          {
+            "id": "f_1",
+            "kind": "email",
+            "label": "Work",
+            "required": true
+          },
+          {
+            "id": "f_2",
+            "kind": "phone",
+            "label": "Call",
+            "required": false
+          },
+          {
+            "id": "f_3",
+            "kind": "url",
+            "label": "Site",
+            "required": false
+          },
+          {
+            "id": "f_4",
+            "kind": "text",
+            "label": "Notes",
+            "required": false
+          }
+        ]
+      ],
+      "actual": [
+        true,
+        true,
+        "Friends",
+        [
+          {
+            "id": "f_1",
+            "label": "Work",
+            "kind": "email",
+            "required": true
+          },
+          {
+            "id": "f_2",
+            "label": "Call",
+            "kind": "phone",
+            "required": false
+          },
+          {
+            "id": "f_3",
+            "label": "Site",
+            "kind": "url",
+            "required": false
+          },
+          {
+            "id": "f_4",
+            "label": "Notes",
+            "kind": "text",
+            "required": false
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "reopened contact",
+      "expected": [
+        0,
+        true,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "new@example.org",
+            "value": "new@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ],
+      "actual": [
+        0,
+        true,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "new@example.org",
+            "value": "new@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "truncated import",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "undo after restart",
+      "expected": [
+        "done",
+        4,
+        true,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "A@EXAMPLE.org",
+            "value": "A@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ],
+      "actual": [
+        "done",
+        4,
+        true,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "A@EXAMPLE.org",
+            "value": "A@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "copy remains independent",
+      "expected": [
+        {
+          "field": "f_1",
+          "kind": "email",
+          "display": "new@example.org",
+          "value": "new@example.org"
+        },
+        {
+          "field": "f_2",
+          "kind": "phone",
+          "display": "+65 1234-5678",
+          "value": "+6512345678"
+        },
+        {
+          "field": "f_3",
+          "kind": "url",
+          "display": null,
+          "value": null
+        },
+        {
+          "field": "f_4",
+          "kind": "text",
+          "display": "Björk, \"L\"\n東京",
+          "value": "Björk, \"L\"\n東京"
+        }
+      ],
+      "actual": [
+        {
+          "field": "f_1",
+          "kind": "email",
+          "display": "new@example.org",
+          "value": "new@example.org"
+        },
+        {
+          "field": "f_2",
+          "kind": "phone",
+          "display": "+65 1234-5678",
+          "value": "+6512345678"
+        },
+        {
+          "field": "f_3",
+          "kind": "url",
+          "display": null,
+          "value": null
+        },
+        {
+          "field": "f_4",
+          "kind": "text",
+          "display": "Björk, \"L\"\n東京",
+          "value": "Björk, \"L\"\n東京"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "table label at 256 characters",
+      "expected": [
+        1,
+        2,
+        true
+      ],
+      "actual": [
+        1,
+        2,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T13 A02 reopens concurrent contact edits through an installed typed client [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "sdk",
+      "operation": "undo table creation",
+      "expected": [
+        "done",
+        true,
+        [
+          {
+            "id": "f_1",
+            "kind": "email",
+            "label": "Work",
+            "required": true
+          },
+          {
+            "id": "f_2",
+            "kind": "phone",
+            "label": "Call",
+            "required": false
+          },
+          {
+            "id": "f_3",
+            "kind": "url",
+            "label": "Site",
+            "required": false
+          },
+          {
+            "id": "f_4",
+            "kind": "text",
+            "label": "Notes",
+            "required": false
+          }
+        ]
+      ],
+      "actual": [
+        "done",
+        true,
+        [
+          {
+            "id": "f_1",
+            "label": "Work",
+            "kind": "email",
+            "required": true
+          },
+          {
+            "id": "f_2",
+            "label": "Call",
+            "kind": "phone",
+            "required": false
+          },
+          {
+            "id": "f_3",
+            "label": "Site",
+            "kind": "url",
+            "required": false
+          },
+          {
+            "id": "f_4",
+            "label": "Notes",
+            "kind": "text",
+            "required": false
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "discover table creation",
+      "expected": [
+        [
+          "records.createTable",
+          "requires_file"
+        ]
+      ],
+      "actual": [
+        [
+          "records.createTable",
+          "requires_file"
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "viewer createTable",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "foreign schema",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "duplicate field",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "table label over 256 characters",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "createTable retry",
+      "expected": [
+        1,
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "concurrent createTable",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "one table after retry",
+      "expected": {
+        "label": "Friends",
+        "fields": [
+          {
+            "id": "f_1",
+            "kind": "email",
+            "label": "Work",
+            "required": true
+          },
+          {
+            "id": "f_2",
+            "kind": "phone",
+            "label": "Call",
+            "required": false
+          },
+          {
+            "id": "f_3",
+            "kind": "url",
+            "label": "Site",
+            "required": false
+          },
+          {
+            "id": "f_4",
+            "kind": "text",
+            "label": "Notes",
+            "required": false
+          }
+        ]
+      },
+      "actual": {
+        "label": "Friends",
+        "fields": [
+          {
+            "id": "f_1",
+            "label": "Work",
+            "kind": "email",
+            "required": true
+          },
+          {
+            "id": "f_2",
+            "label": "Call",
+            "kind": "phone",
+            "required": false
+          },
+          {
+            "id": "f_3",
+            "label": "Site",
+            "kind": "url",
+            "required": false
+          },
+          {
+            "id": "f_4",
+            "label": "Notes",
+            "kind": "text",
+            "required": false
+          }
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "typed values",
+      "expected": [
+        {
+          "field": "f_1",
+          "kind": "email",
+          "display": "A@EXAMPLE.org",
+          "value": "A@example.org"
+        },
+        {
+          "field": "f_2",
+          "kind": "phone",
+          "display": "+65 1234-5678",
+          "value": "+6512345678"
+        },
+        {
+          "field": "f_3",
+          "kind": "url",
+          "display": null,
+          "value": null
+        },
+        {
+          "field": "f_4",
+          "kind": "text",
+          "display": "Björk, \"L\"\n東京",
+          "value": "Björk, \"L\"\n東京"
+        }
+      ],
+      "actual": [
+        {
+          "field": "f_1",
+          "kind": "email",
+          "display": "A@EXAMPLE.org",
+          "value": "A@example.org"
+        },
+        {
+          "field": "f_2",
+          "kind": "phone",
+          "display": "+65 1234-5678",
+          "value": "+6512345678"
+        },
+        {
+          "field": "f_3",
+          "kind": "url",
+          "display": null,
+          "value": null
+        },
+        {
+          "field": "f_4",
+          "kind": "text",
+          "display": "Björk, \"L\"\n東京",
+          "value": "Björk, \"L\"\n東京"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "second writer",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "winner visible to other writer",
+      "expected": [
+        3,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "new@example.org",
+            "value": "new@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "new@example.org",
+            "value": "new@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "foreign export",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "selected export",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "numbers only",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "viewer history",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "editor past revision",
+      "expected": [
+        2,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "A@EXAMPLE.org",
+            "value": "A@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ],
+      "actual": [
+        2,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "A@EXAMPLE.org",
+            "value": "A@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "viewer export",
+      "expected": [
+        3,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "new@example.org",
+            "value": "new@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "new@example.org",
+            "value": "new@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "schema after restart",
+      "expected": [
+        true,
+        [
+          {
+            "id": "f_1",
+            "kind": "email",
+            "label": "Work",
+            "required": true
+          },
+          {
+            "id": "f_2",
+            "kind": "phone",
+            "label": "Call",
+            "required": false
+          },
+          {
+            "id": "f_3",
+            "kind": "url",
+            "label": "Site",
+            "required": false
+          },
+          {
+            "id": "f_4",
+            "kind": "text",
+            "label": "Notes",
+            "required": false
+          }
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          {
+            "id": "f_1",
+            "label": "Work",
+            "kind": "email",
+            "required": true
+          },
+          {
+            "id": "f_2",
+            "label": "Call",
+            "kind": "phone",
+            "required": false
+          },
+          {
+            "id": "f_3",
+            "label": "Site",
+            "kind": "url",
+            "required": false
+          },
+          {
+            "id": "f_4",
+            "label": "Notes",
+            "kind": "text",
+            "required": false
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "contact after restart",
+      "expected": [
+        3,
+        true,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "new@example.org",
+            "value": "new@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ],
+      "actual": [
+        3,
+        true,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "new@example.org",
+            "value": "new@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "independent schema",
+      "expected": [
+        true,
+        true,
+        "Friends",
+        [
+          {
+            "id": "f_1",
+            "kind": "email",
+            "label": "Work",
+            "required": true
+          },
+          {
+            "id": "f_2",
+            "kind": "phone",
+            "label": "Call",
+            "required": false
+          },
+          {
+            "id": "f_3",
+            "kind": "url",
+            "label": "Site",
+            "required": false
+          },
+          {
+            "id": "f_4",
+            "kind": "text",
+            "label": "Notes",
+            "required": false
+          }
+        ]
+      ],
+      "actual": [
+        true,
+        true,
+        "Friends",
+        [
+          {
+            "id": "f_1",
+            "label": "Work",
+            "kind": "email",
+            "required": true
+          },
+          {
+            "id": "f_2",
+            "label": "Call",
+            "kind": "phone",
+            "required": false
+          },
+          {
+            "id": "f_3",
+            "label": "Site",
+            "kind": "url",
+            "required": false
+          },
+          {
+            "id": "f_4",
+            "label": "Notes",
+            "kind": "text",
+            "required": false
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "reopened contact",
+      "expected": [
+        0,
+        true,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "new@example.org",
+            "value": "new@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ],
+      "actual": [
+        0,
+        true,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "new@example.org",
+            "value": "new@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "truncated import",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "undo after restart",
+      "expected": [
+        "done",
+        4,
+        true,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "A@EXAMPLE.org",
+            "value": "A@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ],
+      "actual": [
+        "done",
+        4,
+        true,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "A@EXAMPLE.org",
+            "value": "A@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "copy remains independent",
+      "expected": [
+        {
+          "field": "f_1",
+          "kind": "email",
+          "display": "new@example.org",
+          "value": "new@example.org"
+        },
+        {
+          "field": "f_2",
+          "kind": "phone",
+          "display": "+65 1234-5678",
+          "value": "+6512345678"
+        },
+        {
+          "field": "f_3",
+          "kind": "url",
+          "display": null,
+          "value": null
+        },
+        {
+          "field": "f_4",
+          "kind": "text",
+          "display": "Björk, \"L\"\n東京",
+          "value": "Björk, \"L\"\n東京"
+        }
+      ],
+      "actual": [
+        {
+          "field": "f_1",
+          "kind": "email",
+          "display": "new@example.org",
+          "value": "new@example.org"
+        },
+        {
+          "field": "f_2",
+          "kind": "phone",
+          "display": "+65 1234-5678",
+          "value": "+6512345678"
+        },
+        {
+          "field": "f_3",
+          "kind": "url",
+          "display": null,
+          "value": null
+        },
+        {
+          "field": "f_4",
+          "kind": "text",
+          "display": "Björk, \"L\"\n東京",
+          "value": "Björk, \"L\"\n東京"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "table label at 256 characters",
+      "expected": [
+        1,
+        2,
+        true
+      ],
+      "actual": [
+        1,
+        2,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "http",
+      "operation": "undo table creation",
+      "expected": [
+        "done",
+        true,
+        [
+          {
+            "id": "f_1",
+            "kind": "email",
+            "label": "Work",
+            "required": true
+          },
+          {
+            "id": "f_2",
+            "kind": "phone",
+            "label": "Call",
+            "required": false
+          },
+          {
+            "id": "f_3",
+            "kind": "url",
+            "label": "Site",
+            "required": false
+          },
+          {
+            "id": "f_4",
+            "kind": "text",
+            "label": "Notes",
+            "required": false
+          }
+        ]
+      ],
+      "actual": [
+        "done",
+        true,
+        [
+          {
+            "id": "f_1",
+            "label": "Work",
+            "kind": "email",
+            "required": true
+          },
+          {
+            "id": "f_2",
+            "label": "Call",
+            "kind": "phone",
+            "required": false
+          },
+          {
+            "id": "f_3",
+            "label": "Site",
+            "kind": "url",
+            "required": false
+          },
+          {
+            "id": "f_4",
+            "label": "Notes",
+            "kind": "text",
+            "required": false
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "discover table creation",
+      "expected": [
+        [
+          "records.createTable",
+          "requires_file"
+        ]
+      ],
+      "actual": [
+        [
+          "records.createTable",
+          "requires_file"
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "viewer createTable",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "foreign schema",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "duplicate field",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "table label over 256 characters",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "createTable retry",
+      "expected": [
+        1,
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        1,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "concurrent createTable",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "one table after retry",
+      "expected": {
+        "label": "Friends",
+        "fields": [
+          {
+            "id": "f_1",
+            "kind": "email",
+            "label": "Work",
+            "required": true
+          },
+          {
+            "id": "f_2",
+            "kind": "phone",
+            "label": "Call",
+            "required": false
+          },
+          {
+            "id": "f_3",
+            "kind": "url",
+            "label": "Site",
+            "required": false
+          },
+          {
+            "id": "f_4",
+            "kind": "text",
+            "label": "Notes",
+            "required": false
+          }
+        ]
+      },
+      "actual": {
+        "label": "Friends",
+        "fields": [
+          {
+            "id": "f_1",
+            "label": "Work",
+            "kind": "email",
+            "required": true
+          },
+          {
+            "id": "f_2",
+            "label": "Call",
+            "kind": "phone",
+            "required": false
+          },
+          {
+            "id": "f_3",
+            "label": "Site",
+            "kind": "url",
+            "required": false
+          },
+          {
+            "id": "f_4",
+            "label": "Notes",
+            "kind": "text",
+            "required": false
+          }
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "typed values",
+      "expected": [
+        {
+          "field": "f_1",
+          "kind": "email",
+          "display": "A@EXAMPLE.org",
+          "value": "A@example.org"
+        },
+        {
+          "field": "f_2",
+          "kind": "phone",
+          "display": "+65 1234-5678",
+          "value": "+6512345678"
+        },
+        {
+          "field": "f_3",
+          "kind": "url",
+          "display": null,
+          "value": null
+        },
+        {
+          "field": "f_4",
+          "kind": "text",
+          "display": "Björk, \"L\"\n東京",
+          "value": "Björk, \"L\"\n東京"
+        }
+      ],
+      "actual": [
+        {
+          "field": "f_1",
+          "kind": "email",
+          "display": "A@EXAMPLE.org",
+          "value": "A@example.org"
+        },
+        {
+          "field": "f_2",
+          "kind": "phone",
+          "display": "+65 1234-5678",
+          "value": "+6512345678"
+        },
+        {
+          "field": "f_3",
+          "kind": "url",
+          "display": null,
+          "value": null
+        },
+        {
+          "field": "f_4",
+          "kind": "text",
+          "display": "Björk, \"L\"\n東京",
+          "value": "Björk, \"L\"\n東京"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "second writer",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "winner visible to other writer",
+      "expected": [
+        3,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "new@example.org",
+            "value": "new@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "new@example.org",
+            "value": "new@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "foreign export",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "selected export",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "numbers only",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "viewer history",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "editor past revision",
+      "expected": [
+        2,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "A@EXAMPLE.org",
+            "value": "A@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ],
+      "actual": [
+        2,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "A@EXAMPLE.org",
+            "value": "A@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "viewer export",
+      "expected": [
+        3,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "new@example.org",
+            "value": "new@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "new@example.org",
+            "value": "new@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "schema after restart",
+      "expected": [
+        true,
+        [
+          {
+            "id": "f_1",
+            "kind": "email",
+            "label": "Work",
+            "required": true
+          },
+          {
+            "id": "f_2",
+            "kind": "phone",
+            "label": "Call",
+            "required": false
+          },
+          {
+            "id": "f_3",
+            "kind": "url",
+            "label": "Site",
+            "required": false
+          },
+          {
+            "id": "f_4",
+            "kind": "text",
+            "label": "Notes",
+            "required": false
+          }
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          {
+            "id": "f_1",
+            "label": "Work",
+            "kind": "email",
+            "required": true
+          },
+          {
+            "id": "f_2",
+            "label": "Call",
+            "kind": "phone",
+            "required": false
+          },
+          {
+            "id": "f_3",
+            "label": "Site",
+            "kind": "url",
+            "required": false
+          },
+          {
+            "id": "f_4",
+            "label": "Notes",
+            "kind": "text",
+            "required": false
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "contact after restart",
+      "expected": [
+        3,
+        true,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "new@example.org",
+            "value": "new@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ],
+      "actual": [
+        3,
+        true,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "new@example.org",
+            "value": "new@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "independent schema",
+      "expected": [
+        true,
+        true,
+        "Friends",
+        [
+          {
+            "id": "f_1",
+            "kind": "email",
+            "label": "Work",
+            "required": true
+          },
+          {
+            "id": "f_2",
+            "kind": "phone",
+            "label": "Call",
+            "required": false
+          },
+          {
+            "id": "f_3",
+            "kind": "url",
+            "label": "Site",
+            "required": false
+          },
+          {
+            "id": "f_4",
+            "kind": "text",
+            "label": "Notes",
+            "required": false
+          }
+        ]
+      ],
+      "actual": [
+        true,
+        true,
+        "Friends",
+        [
+          {
+            "id": "f_1",
+            "label": "Work",
+            "kind": "email",
+            "required": true
+          },
+          {
+            "id": "f_2",
+            "label": "Call",
+            "kind": "phone",
+            "required": false
+          },
+          {
+            "id": "f_3",
+            "label": "Site",
+            "kind": "url",
+            "required": false
+          },
+          {
+            "id": "f_4",
+            "label": "Notes",
+            "kind": "text",
+            "required": false
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "reopened contact",
+      "expected": [
+        0,
+        true,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "new@example.org",
+            "value": "new@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ],
+      "actual": [
+        0,
+        true,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "new@example.org",
+            "value": "new@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "truncated import",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "undo after restart",
+      "expected": [
+        "done",
+        4,
+        true,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "A@EXAMPLE.org",
+            "value": "A@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ],
+      "actual": [
+        "done",
+        4,
+        true,
+        [
+          {
+            "field": "f_1",
+            "kind": "email",
+            "display": "A@EXAMPLE.org",
+            "value": "A@example.org"
+          },
+          {
+            "field": "f_2",
+            "kind": "phone",
+            "display": "+65 1234-5678",
+            "value": "+6512345678"
+          },
+          {
+            "field": "f_3",
+            "kind": "url",
+            "display": null,
+            "value": null
+          },
+          {
+            "field": "f_4",
+            "kind": "text",
+            "display": "Björk, \"L\"\n東京",
+            "value": "Björk, \"L\"\n東京"
+          }
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "copy remains independent",
+      "expected": [
+        {
+          "field": "f_1",
+          "kind": "email",
+          "display": "new@example.org",
+          "value": "new@example.org"
+        },
+        {
+          "field": "f_2",
+          "kind": "phone",
+          "display": "+65 1234-5678",
+          "value": "+6512345678"
+        },
+        {
+          "field": "f_3",
+          "kind": "url",
+          "display": null,
+          "value": null
+        },
+        {
+          "field": "f_4",
+          "kind": "text",
+          "display": "Björk, \"L\"\n東京",
+          "value": "Björk, \"L\"\n東京"
+        }
+      ],
+      "actual": [
+        {
+          "field": "f_1",
+          "kind": "email",
+          "display": "new@example.org",
+          "value": "new@example.org"
+        },
+        {
+          "field": "f_2",
+          "kind": "phone",
+          "display": "+65 1234-5678",
+          "value": "+6512345678"
+        },
+        {
+          "field": "f_3",
+          "kind": "url",
+          "display": null,
+          "value": null
+        },
+        {
+          "field": "f_4",
+          "kind": "text",
+          "display": "Björk, \"L\"\n東京",
+          "value": "Björk, \"L\"\n東京"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "table label at 256 characters",
+      "expected": [
+        1,
+        2,
+        true
+      ],
+      "actual": [
+        1,
+        2,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/contact-clients.test.ts",
+      "title": "T16 A02 reopens concurrent contact edits over HTTP and MCP [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE]",
+      "surface": "mcp",
+      "operation": "undo table creation",
+      "expected": [
+        "done",
+        true,
+        [
+          {
+            "id": "f_1",
+            "kind": "email",
+            "label": "Work",
+            "required": true
+          },
+          {
+            "id": "f_2",
+            "kind": "phone",
+            "label": "Call",
+            "required": false
+          },
+          {
+            "id": "f_3",
+            "kind": "url",
+            "label": "Site",
+            "required": false
+          },
+          {
+            "id": "f_4",
+            "kind": "text",
+            "label": "Notes",
+            "required": false
+          }
+        ]
+      ],
+      "actual": [
+        "done",
+        true,
+        [
+          {
+            "id": "f_1",
+            "label": "Work",
+            "kind": "email",
+            "required": true
+          },
+          {
+            "id": "f_2",
+            "label": "Call",
+            "kind": "phone",
+            "required": false
+          },
+          {
+            "id": "f_3",
+            "label": "Site",
+            "kind": "url",
+            "required": false
+          },
+          {
+            "id": "f_4",
+            "label": "Notes",
+            "kind": "text",
+            "required": false
+          }
+        ]
+      ]
+    }
+  ]
+}

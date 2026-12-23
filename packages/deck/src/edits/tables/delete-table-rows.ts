@@ -8,14 +8,22 @@ import { At, changes } from '../../model/targets.ts'
 import { asChanges } from '../undo/put-back.ts'
 
 export const deleteTableRows = defineEdit<DeckReader, Deck>()({
-  ...asChanges, name: 'deleteTableRows', role: 'editor', refuses: ['deleted'], says: 'Deletes rows of a table',
+  ...asChanges,
+  name: 'deleteTableRows',
+  role: 'editor',
+  refuses: ['deleted'],
+  says: 'Delete table rows.',
   input: z.strictObject({ table: At, rows: z.array(z.int().min(1)).min(1).max(500).describe('Their numbers, from 1') }),
   resolve: (deck, input) => {
-    const place = tableAt(deck, input.table), gone = new Set(input.rows.map((n) => n - 1))
+    const place = tableAt(deck, input.table),
+      gone = new Set(input.rows.map((n) => n - 1))
     if (isRefusal(place)) return place
+    if (gone.size !== input.rows.length) return refuse('invalid', 'Name each table row only once')
     const now = rowsOf(place.table).length
     if (input.rows.some((n) => n > now)) return refuse('invalid', `That table has ${now} rows`)
-    return gone.size === now ? refuse('invalid', 'That would remove every row. Delete the table instead') : changes(deck, tableChanges(deck, place, withoutRows(place.table, gone)))
+    return gone.size === now
+      ? refuse('invalid', 'That would remove every row. Delete the table instead')
+      : changes(deck, tableChanges(deck, place, withoutRows(place.table, gone)))
   },
   example: { table: 'Slide 1/Table 3', rows: [2] },
 })

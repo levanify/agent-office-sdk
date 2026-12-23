@@ -1,0 +1,14 @@
+{
+  "id": "CMD-RECORDS-FREEZE-BASELINE",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of record-planning.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/record-planning.test.ts",
+  "scope": "43 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "129 matched",
+  "actual": "129 matched",
+  "path": "docs/coverage/evidence/cmd-records-freeze-baseline-0cfaf871-integration-results.json",
+  "digest": "016bc8f0c9bcd18c1816e795378f6ba51ef881523d0924c5b2928a2ce6042218"
+}

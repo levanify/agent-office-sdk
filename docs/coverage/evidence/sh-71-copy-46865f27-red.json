@@ -1,0 +1,11 @@
+{
+  "id": "SH-71",
+  "kind": "red",
+  "build": "46865f27f3d8c6454c361c8acf04d27d32cacd66",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "An editor attempts to duplicate a shared restricted workbook and acquire management authority",
+  "expected": "Expected value: \"not_allowed\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"not_allowed\"\n\nUnable to find property\n",
+  "file": "packages/checks/src/server/range-policy-private.test.ts",
+  "title": "P10 S18 refuses a protected workbook copy that would promote the recipient to owner [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY]"
+}

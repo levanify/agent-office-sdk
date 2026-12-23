@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-MODEL-VIEW",
+  "kind": "red",
+  "build": "5d70ceaa9b44f40c99f0acfbf998643e56ea66a0",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/model-view-red.xml ./packages/checks/src/engines/model-view.test.ts",
+  "fixture": "packages/checks/src/engines/model-view.test.ts",
+  "expected": "Received value: \"invalid\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n\n      at packages/checks/src/engines/model-view.test.ts:200:35",
+  "file": "packages/checks/src/engines/model-view.test.ts",
+  "title": "D10 rejects invalid faces and empty projections and detects concurrent view changes [cap:SL-28] [cap:CMD-DECK-SET-MODEL-VIEW]"
+}

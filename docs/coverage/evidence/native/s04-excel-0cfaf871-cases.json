@@ -1,0 +1,114 @@
+{
+  "id": "S04",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "rows-inserted",
+      "input": "b26787e5fdcf8a12f3c87188fb353c0309b72f145f341ce53e32c0c5f1cc9c0e",
+      "saved": "e3824d790e87477344d2950d0280c45a66aae0673fa7f0a4cb88cbfd8dc38496",
+      "at": "name Lengths · saved by Office",
+      "operation": "a name, a fixed reference and formulas that point at the total follow the inserted rows and column",
+      "expected": "Sheet1!$C$3:$C$6",
+      "actual": "Sheet1!$C$3:$C$6"
+    },
+    {
+      "fixture": "rows-inserted",
+      "input": "b26787e5fdcf8a12f3c87188fb353c0309b72f145f341ce53e32c0c5f1cc9c0e",
+      "saved": "e3824d790e87477344d2950d0280c45a66aae0673fa7f0a4cb88cbfd8dc38496",
+      "at": "Sheet1!E2 value · saved by Office",
+      "operation": "a name, a fixed reference and formulas that point at the total follow the inserted rows and column",
+      "expected": 65,
+      "actual": 65
+    },
+    {
+      "fixture": "rows-inserted",
+      "input": "b26787e5fdcf8a12f3c87188fb353c0309b72f145f341ce53e32c0c5f1cc9c0e",
+      "saved": "e3824d790e87477344d2950d0280c45a66aae0673fa7f0a4cb88cbfd8dc38496",
+      "at": "Sheet1!E2 formula in file · saved by Office",
+      "operation": "a name, a fixed reference and formulas that point at the total follow the inserted rows and column",
+      "expected": "=C7",
+      "actual": "=C7"
+    },
+    {
+      "fixture": "rows-inserted",
+      "input": "b26787e5fdcf8a12f3c87188fb353c0309b72f145f341ce53e32c0c5f1cc9c0e",
+      "saved": "e3824d790e87477344d2950d0280c45a66aae0673fa7f0a4cb88cbfd8dc38496",
+      "at": "Sheet1!E3 value · saved by Office",
+      "operation": "a name, a fixed reference and formulas that point at the total follow the inserted rows and column",
+      "expected": 65,
+      "actual": 65
+    },
+    {
+      "fixture": "rows-inserted",
+      "input": "b26787e5fdcf8a12f3c87188fb353c0309b72f145f341ce53e32c0c5f1cc9c0e",
+      "saved": "e3824d790e87477344d2950d0280c45a66aae0673fa7f0a4cb88cbfd8dc38496",
+      "at": "Sheet1!E5 value · saved by Office",
+      "operation": "a name, a fixed reference and formulas that point at the total follow the inserted rows and column",
+      "expected": 60,
+      "actual": 60
+    },
+    {
+      "fixture": "rows-inserted",
+      "input": "b26787e5fdcf8a12f3c87188fb353c0309b72f145f341ce53e32c0c5f1cc9c0e",
+      "saved": "e3824d790e87477344d2950d0280c45a66aae0673fa7f0a4cb88cbfd8dc38496",
+      "at": "Sheet1!E5 formula in file · saved by Office",
+      "operation": "a name, a fixed reference and formulas that point at the total follow the inserted rows and column",
+      "expected": "=$C$6*2",
+      "actual": "=$C$6*2"
+    },
+    {
+      "fixture": "rows-inserted",
+      "input": "b26787e5fdcf8a12f3c87188fb353c0309b72f145f341ce53e32c0c5f1cc9c0e",
+      "saved": "e3824d790e87477344d2950d0280c45a66aae0673fa7f0a4cb88cbfd8dc38496",
+      "at": "name Lengths · reopened by us",
+      "operation": "a name, a fixed reference and formulas that point at the total follow the inserted rows and column",
+      "expected": "Sheet1!$C$3:$C$6",
+      "actual": "Sheet1!$C$3:$C$6"
+    },
+    {
+      "fixture": "rows-inserted",
+      "input": "b26787e5fdcf8a12f3c87188fb353c0309b72f145f341ce53e32c0c5f1cc9c0e",
+      "saved": "e3824d790e87477344d2950d0280c45a66aae0673fa7f0a4cb88cbfd8dc38496",
+      "at": "Sheet1!E2 value · reopened by us",
+      "operation": "a name, a fixed reference and formulas that point at the total follow the inserted rows and column",
+      "expected": 65,
+      "actual": 65
+    },
+    {
+      "fixture": "rows-inserted",
+      "input": "b26787e5fdcf8a12f3c87188fb353c0309b72f145f341ce53e32c0c5f1cc9c0e",
+      "saved": "e3824d790e87477344d2950d0280c45a66aae0673fa7f0a4cb88cbfd8dc38496",
+      "at": "Sheet1!E2 formula in file · reopened by us",
+      "operation": "a name, a fixed reference and formulas that point at the total follow the inserted rows and column",
+      "expected": "=C7",
+      "actual": "=C7"
+    },
+    {
+      "fixture": "rows-inserted",
+      "input": "b26787e5fdcf8a12f3c87188fb353c0309b72f145f341ce53e32c0c5f1cc9c0e",
+      "saved": "e3824d790e87477344d2950d0280c45a66aae0673fa7f0a4cb88cbfd8dc38496",
+      "at": "Sheet1!E3 value · reopened by us",
+      "operation": "a name, a fixed reference and formulas that point at the total follow the inserted rows and column",
+      "expected": 65,
+      "actual": 65
+    },
+    {
+      "fixture": "rows-inserted",
+      "input": "b26787e5fdcf8a12f3c87188fb353c0309b72f145f341ce53e32c0c5f1cc9c0e",
+      "saved": "e3824d790e87477344d2950d0280c45a66aae0673fa7f0a4cb88cbfd8dc38496",
+      "at": "Sheet1!E5 value · reopened by us",
+      "operation": "a name, a fixed reference and formulas that point at the total follow the inserted rows and column",
+      "expected": 60,
+      "actual": 60
+    },
+    {
+      "fixture": "rows-inserted",
+      "input": "b26787e5fdcf8a12f3c87188fb353c0309b72f145f341ce53e32c0c5f1cc9c0e",
+      "saved": "e3824d790e87477344d2950d0280c45a66aae0673fa7f0a4cb88cbfd8dc38496",
+      "at": "Sheet1!E5 formula in file · reopened by us",
+      "operation": "a name, a fixed reference and formulas that point at the total follow the inserted rows and column",
+      "expected": "=$C$6*2",
+      "actual": "=$C$6*2"
+    }
+  ]
+}

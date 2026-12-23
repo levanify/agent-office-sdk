@@ -1,0 +1,14 @@
+{
+  "id": "RT-39",
+  "kind": "integration",
+  "build": "29a7946ddfb0bbc8daf9b1900099934887aa8580",
+  "run": "Bun 1.5.0 isolated record-detail 29a7946ddfb0",
+  "fixture": "Roster with separate profile and area sections and an omitted notes column",
+  "path": "docs/coverage/evidence/rt-39-29a7946d-observations.json",
+  "digest": "d1771ebb068ca37ee3b0737ef15eae7062f2d107289cce66367ce33051a77448",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in records provider",
+  "scope": "Compare versioned layout reads, stable field IDs, omission, permissions, refused settings, retry, undo and exported values.",
+  "expected": "66 matched",
+  "actual": "66 matched"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "SH-70",
+  "kind": "red",
+  "build": "b4523eb324f70a390367861369396cb2dcb82709",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Undo an old sheet protection policy after a second author replaced it.",
+  "expected": "\"refused\": \"not_allowed\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"refusal\": {\n-     \"refused\": \"not_allowed\",\n-   },\n+   \"edits\": [\n+     {\n+       \"edit\": \"putBack\",\n+       \"recorded\": {\n+         \"steps\": [\n+           {\n+             \"do\": \"protection\",\n+             \"from\": {\n+               \"allowed\": [\n+                 \"selectLockedCells\",\n+                 \"selectUnlockedCells\",\n+               ],\n+             },\n+             \"sheet\": \"w_1\",\n+             \"to\": null,\n+           },\n+         ],\n+       },\n+       \"version\": 1,\n+     },\n+   ],\n+   \"moved\": 0,\n+   \"results\": undefined,\n+   \"resultsBefore\": undefined,\n+   \"touched\": [\n+     {\n+       \"what\": \"content\",\n+       \"writes\": \"w_1/protection\",\n+     },\n+   ],\n+   \"undo\": [\n+     {\n+       \"edit\": \"putBack\",\n+       \"recorded\": {\n+         \"steps\": [\n+           {\n+             \"do\": \"protection\",\n+             \"from\": null,\n+             \"sheet\": \"w_1\",\n+             \"to\": {\n+               \"allowed\": [\n+                 \"formatRows\",\n+               ],\n+             },\n+           },\n+         ],\n+       },\n+       \"version\": 1,\n+     },\n+   ],\n  }\n\n- Expected  - 3\n+ Received  + 50\n",
+  "file": "packages/sheet/src/changing/protected-inverses.test.ts",
+  "title": "S18 refuses an old protection inverse after another policy replaces the original [cap:SH-70]"
+}

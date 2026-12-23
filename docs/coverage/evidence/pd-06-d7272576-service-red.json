@@ -1,0 +1,11 @@
+{
+  "id": "PD-06",
+  "kind": "red",
+  "build": "d727257687e81385620784c25c5a2da7254341d3",
+  "run": "Bun 1.5.0 isolated JUnit PDF link service",
+  "fixture": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]",
+  "expected": "Expected: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n",
+  "file": "packages/checks/src/server/pdf-links.test.ts",
+  "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+}

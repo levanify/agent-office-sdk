@@ -1,0 +1,12 @@
+[
+  {
+    "id": "CMD-DECK-REPLACE-PICTURE",
+    "prior": "Shows another picture in the same place. It keeps the proportions of the new one, inside the frame of the old one",
+    "current": "Replaces a picture while keeping its crop. The cropped part of the new picture fits inside the old frame without stretching."
+  },
+  {
+    "id": "CMD-DECK-SET-TABLE-CELLS",
+    "prior": "Writes text into cells of a table, or changes how they look",
+    "current": "Write table cells, link them to a spreadsheet range or change their appearance"
+  }
+]

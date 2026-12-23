@@ -1,0 +1,150 @@
+{
+  "id": "S24",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "fixed-references",
+      "input": "37cf9155eb2e7ba80f6c7463c180c4ee087d52e3f17600f09243d0b11f95d67c",
+      "saved": "2c4dff01bc1aa18e9b34fa71b65078d3fbecef5633501967d1b39b55c5665136",
+      "at": "Sheet1!A1 formula in file · saved by Office",
+      "operation": "references are switched to fixed, fixed by row and fixed by column",
+      "expected": "=$B$1+$C$1",
+      "actual": "=$B$1+$C$1"
+    },
+    {
+      "fixture": "fixed-references",
+      "input": "37cf9155eb2e7ba80f6c7463c180c4ee087d52e3f17600f09243d0b11f95d67c",
+      "saved": "2c4dff01bc1aa18e9b34fa71b65078d3fbecef5633501967d1b39b55c5665136",
+      "at": "Sheet1!A2 formula in file · saved by Office",
+      "operation": "references are switched to fixed, fixed by row and fixed by column",
+      "expected": "=$B$1*$C$1",
+      "actual": "=$B$1*$C$1"
+    },
+    {
+      "fixture": "fixed-references",
+      "input": "37cf9155eb2e7ba80f6c7463c180c4ee087d52e3f17600f09243d0b11f95d67c",
+      "saved": "2c4dff01bc1aa18e9b34fa71b65078d3fbecef5633501967d1b39b55c5665136",
+      "at": "Sheet1!A3 formula in file · saved by Office",
+      "operation": "references are switched to fixed, fixed by row and fixed by column",
+      "expected": "=B$1&\"x\"",
+      "actual": "=B$1&\"x\""
+    },
+    {
+      "fixture": "fixed-references",
+      "input": "37cf9155eb2e7ba80f6c7463c180c4ee087d52e3f17600f09243d0b11f95d67c",
+      "saved": "2c4dff01bc1aa18e9b34fa71b65078d3fbecef5633501967d1b39b55c5665136",
+      "at": "Sheet1!A4 formula in file · saved by Office",
+      "operation": "references are switched to fixed, fixed by row and fixed by column",
+      "expected": "=SUM($B1:$C1)",
+      "actual": "=SUM($B1:$C1)"
+    },
+    {
+      "fixture": "fixed-references",
+      "input": "37cf9155eb2e7ba80f6c7463c180c4ee087d52e3f17600f09243d0b11f95d67c",
+      "saved": "2c4dff01bc1aa18e9b34fa71b65078d3fbecef5633501967d1b39b55c5665136",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "references are switched to fixed, fixed by row and fixed by column",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "fixed-references",
+      "input": "37cf9155eb2e7ba80f6c7463c180c4ee087d52e3f17600f09243d0b11f95d67c",
+      "saved": "2c4dff01bc1aa18e9b34fa71b65078d3fbecef5633501967d1b39b55c5665136",
+      "at": "Sheet1!A2 value · saved by Office",
+      "operation": "references are switched to fixed, fixed by row and fixed by column",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "fixed-references",
+      "input": "37cf9155eb2e7ba80f6c7463c180c4ee087d52e3f17600f09243d0b11f95d67c",
+      "saved": "2c4dff01bc1aa18e9b34fa71b65078d3fbecef5633501967d1b39b55c5665136",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "references are switched to fixed, fixed by row and fixed by column",
+      "expected": "2x",
+      "actual": "2x"
+    },
+    {
+      "fixture": "fixed-references",
+      "input": "37cf9155eb2e7ba80f6c7463c180c4ee087d52e3f17600f09243d0b11f95d67c",
+      "saved": "2c4dff01bc1aa18e9b34fa71b65078d3fbecef5633501967d1b39b55c5665136",
+      "at": "Sheet1!A4 value · saved by Office",
+      "operation": "references are switched to fixed, fixed by row and fixed by column",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "fixed-references",
+      "input": "37cf9155eb2e7ba80f6c7463c180c4ee087d52e3f17600f09243d0b11f95d67c",
+      "saved": "2c4dff01bc1aa18e9b34fa71b65078d3fbecef5633501967d1b39b55c5665136",
+      "at": "Sheet1!A1 formula in file · reopened by us",
+      "operation": "references are switched to fixed, fixed by row and fixed by column",
+      "expected": "=$B$1+$C$1",
+      "actual": "=$B$1+$C$1"
+    },
+    {
+      "fixture": "fixed-references",
+      "input": "37cf9155eb2e7ba80f6c7463c180c4ee087d52e3f17600f09243d0b11f95d67c",
+      "saved": "2c4dff01bc1aa18e9b34fa71b65078d3fbecef5633501967d1b39b55c5665136",
+      "at": "Sheet1!A2 formula in file · reopened by us",
+      "operation": "references are switched to fixed, fixed by row and fixed by column",
+      "expected": "=$B$1*$C$1",
+      "actual": "=$B$1*$C$1"
+    },
+    {
+      "fixture": "fixed-references",
+      "input": "37cf9155eb2e7ba80f6c7463c180c4ee087d52e3f17600f09243d0b11f95d67c",
+      "saved": "2c4dff01bc1aa18e9b34fa71b65078d3fbecef5633501967d1b39b55c5665136",
+      "at": "Sheet1!A3 formula in file · reopened by us",
+      "operation": "references are switched to fixed, fixed by row and fixed by column",
+      "expected": "=B$1&\"x\"",
+      "actual": "=B$1&\"x\""
+    },
+    {
+      "fixture": "fixed-references",
+      "input": "37cf9155eb2e7ba80f6c7463c180c4ee087d52e3f17600f09243d0b11f95d67c",
+      "saved": "2c4dff01bc1aa18e9b34fa71b65078d3fbecef5633501967d1b39b55c5665136",
+      "at": "Sheet1!A4 formula in file · reopened by us",
+      "operation": "references are switched to fixed, fixed by row and fixed by column",
+      "expected": "=SUM($B1:$C1)",
+      "actual": "=SUM($B1:$C1)"
+    },
+    {
+      "fixture": "fixed-references",
+      "input": "37cf9155eb2e7ba80f6c7463c180c4ee087d52e3f17600f09243d0b11f95d67c",
+      "saved": "2c4dff01bc1aa18e9b34fa71b65078d3fbecef5633501967d1b39b55c5665136",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "references are switched to fixed, fixed by row and fixed by column",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "fixed-references",
+      "input": "37cf9155eb2e7ba80f6c7463c180c4ee087d52e3f17600f09243d0b11f95d67c",
+      "saved": "2c4dff01bc1aa18e9b34fa71b65078d3fbecef5633501967d1b39b55c5665136",
+      "at": "Sheet1!A2 value · reopened by us",
+      "operation": "references are switched to fixed, fixed by row and fixed by column",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "fixed-references",
+      "input": "37cf9155eb2e7ba80f6c7463c180c4ee087d52e3f17600f09243d0b11f95d67c",
+      "saved": "2c4dff01bc1aa18e9b34fa71b65078d3fbecef5633501967d1b39b55c5665136",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "references are switched to fixed, fixed by row and fixed by column",
+      "expected": "2x",
+      "actual": "2x"
+    },
+    {
+      "fixture": "fixed-references",
+      "input": "37cf9155eb2e7ba80f6c7463c180c4ee087d52e3f17600f09243d0b11f95d67c",
+      "saved": "2c4dff01bc1aa18e9b34fa71b65078d3fbecef5633501967d1b39b55c5665136",
+      "at": "Sheet1!A4 value · reopened by us",
+      "operation": "references are switched to fixed, fixed by row and fixed by column",
+      "expected": 5,
+      "actual": 5
+    }
+  ]
+}

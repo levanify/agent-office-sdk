@@ -1,0 +1,11 @@
+{
+  "id": "CMD-BOARD-ARRANGE-FRAMES",
+  "kind": "red",
+  "build": "83ed5c050b4ba04a8d1a0baa8d2525226b24c8b1",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T09:34:24.898Z",
+  "fixture": "packages/board/src/layout/arrange-precision.test.ts",
+  "file": "packages/board/src/layout/arrange-precision.test.ts",
+  "title": "A09 refuses aligning to a world edge lost at the selected group’s parent offset [cap:BO-04] [cap:CMD-BOARD-ARRANGE-FRAMES]",
+  "expected": "Expected value: \"invalid\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"invalid\"\n\nUnable to find property\n\n      at packages/board/src/layout/arrange-precision.test.ts:26:30\n"
+}

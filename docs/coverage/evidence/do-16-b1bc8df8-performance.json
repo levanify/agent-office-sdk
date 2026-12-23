@@ -1,0 +1,14 @@
+{
+  "id": "DO-16",
+  "kind": "performance",
+  "build": "b1bc8df8f410586cf11181f0f90c3f56df123dda",
+  "run": "2026-12-22T00:45:55.995Z",
+  "fixture": "125-part report with two Sales and Profit sections",
+  "client": "Chrome 159.0.8154.113",
+  "scope": "Scroll 302 times by 420 pixels with the second Profit target selected. Compare 300 intervals after startup against a zero dropped frame budget with idle controls before and after.",
+  "provider": "Apple M4, Bun 1.5.0, 1440 by 900",
+  "expected": "1 matched",
+  "actual": "1 matched",
+  "path": "docs/coverage/evidence/do-16-b1bc8df8-frames.json",
+  "digest": "cf66dd5f35d5965400f5a900920b423cb09ea4cedc99a6faa129438f31fddf80"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H4",
+  "kind": "red",
+  "build": "53b549e9f26bca08f0daa389ca270a3862bb669f",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./app/src/server/pdf-provider.test.ts",
+  "fixture": "app/src/server/pdf-provider.test.ts",
+  "expected": "Received: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false\n\n      at app/src/server/pdf-provider.test.ts:28:32",
+  "file": "app/src/server/pdf-provider.test.ts",
+  "title": "V01 installs PDF pages independently and rejects ambiguous choices before any file access [cap:WORK-H4]"
+}

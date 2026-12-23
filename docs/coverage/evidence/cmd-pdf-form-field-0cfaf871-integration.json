@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-FORM-FIELD",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of form-field.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/form-field.test.ts",
+  "scope": "20 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "60 matched",
+  "actual": "60 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-form-field-0cfaf871-integration-results.json",
+  "digest": "6d4afd5491c2dc079e198c8a6decda3d9d1368cffd3e199a4dba8917fc727fa5"
+}

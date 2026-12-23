@@ -1,0 +1,11 @@
+{
+  "id": "BO-06",
+  "kind": "red",
+  "build": "00a71bbe243eedd526937d90b5974ae5707b0252",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T11:20:52.971Z",
+  "fixture": "packages/board/src/layout/inherited-lock.test.ts",
+  "file": "packages/board/src/layout/inherited-lock.test.ts",
+  "title": "A09 A02 blocks previews through a locked Board grandparent before and after reopening [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]",
+  "expected": "\"refused\": \"locked\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"refused\": \"locked\",\n+   \"cancel\": [Function],\n+   \"id\": \"b_card\",\n+   \"preview\": [Function],\n+   \"release\": [Function],\n  }\n\n- Expected  - 1\n+ Received  + 4\n\n      at packages/board/src/layout/inherited-lock.test.ts:44:28\n"
+}

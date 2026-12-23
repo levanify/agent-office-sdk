@@ -1,0 +1,11 @@
+{
+  "id": "SH-57",
+  "kind": "red",
+  "build": "cde02d4c8f82e52dc35e8f405f73f74f02d3a34a",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sh57-hidden-red.xml ./packages/sheet/src/file/hidden-chart-tabs.test.ts",
+  "fixture": "H14 S18 refuses a move of a hidden drawing on a visible worksheet [cap:SH-57]",
+  "expected": "expect(received).toBe(expected)\n\nExpected: \"not_allowed\"\nReceived: \"it was changed\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"not_allowed\"\nReceived: \"it was changed\"",
+  "file": "packages/sheet/src/file/hidden-chart-tabs.test.ts",
+  "title": "H14 S18 refuses a move of a hidden drawing on a visible worksheet [cap:SH-57]"
+}

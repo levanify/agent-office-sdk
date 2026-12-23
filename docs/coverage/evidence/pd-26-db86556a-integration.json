@@ -1,0 +1,14 @@
+{
+  "id": "PD-26",
+  "kind": "integration",
+  "build": "db86556ab44124a503f724a7fc3f63f969f6dba4",
+  "run": "Bun 1.5.0 isolated page-furniture db86556ab441",
+  "fixture": "Two cropped PDF pages with rotated image placements",
+  "path": "docs/coverage/evidence/pd-26-db86556a-observations.json",
+  "digest": "963aaa01bcdc9dc421b12b3de10b263870bbe4d0db1d848e859f0e1faf028e88",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in PDF provider",
+  "scope": "Compare command discovery, permissions, tenant isolation, running text, numbering, insertion, removal, revision comparison, stale writes, retry, undo, redo and independent reopen.",
+  "expected": "69 matched",
+  "actual": "69 matched"
+}

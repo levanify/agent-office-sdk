@@ -1,0 +1,11 @@
+{
+  "id": "BO-15",
+  "kind": "red",
+  "build": "686b0af6dbee22abf55eede2ba94fd5ec8aeea04",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T15:05:39.878Z",
+  "fixture": "packages/board/src/file/flow-boundary.test.ts",
+  "file": "packages/board/src/file/flow-boundary.test.ts",
+  "title": "A09 rejects empty flow statements and empty or markup link labels before requesting IDs [cap:BO-15] [cap:CMD-BOARD-IMPORT-FLOW]",
+  "expected": "\"refused\": \"invalid\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"refused\": \"invalid\",\n+   \"kind\": \"edit\",\n+   \"recalculated\": 0,\n+   \"revision\": 1,\n  }\n\n- Expected  - 1\n+ Received  + 3\n\n      at packages/board/src/file/flow-boundary.test.ts:23:72\n"
+}

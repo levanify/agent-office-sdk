@@ -1,0 +1,11 @@
+{
+  "id": "SL-31",
+  "kind": "red",
+  "build": "c2242697ed4c27e41c6029c18c9583385d316bab",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/deck-cell-style-red.xml ./packages/checks/src/engines/deck-cell-style.test.ts",
+  "fixture": "packages/checks/src/engines/deck-cell-style.test.ts",
+  "expected": "\"appearance\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n+   \"id\": \"p_t1n/s_t7n/w_x1930915162/g_x1814371298\",\n+   \"kind\": \"table cell\",\n+   \"place\": \"Slide 1/Items/A1\",\n    \"tableCell\": {\n-     \"appearance\": {\n-       \"borders\": {\n-         \"bottom\": [\n-           {\n-             \"colour\": \"#0022CC\",\n-             \"kind\": \"line\",\n-             \"source\": \"cell\",\n-             \"width\": 2,\n-           },\n-           {\n-             \"colour\": \"#CC1122\",\n-             \"kind\": \"line\",\n-             \"source\": \"cell\",\n-             \"width\": 3,\n-           },\n-         ],\n-       },\n-     },\n+     \"columnSpan\": 2,\n+     \"covered\": false,\n      \"owner\": \"A1\",\n+     \"rowSpan\": 1,\n    },\n+   \"text\": \n+ \"Month\n+ Price\"\n+ ,\n  }\n\n- Expected  - 18\n+ Received  + 10\n\n      at packages/checks/src/engines/deck-cell-style.test.ts:135:35",
+  "file": "packages/checks/src/engines/deck-cell-style.test.ts",
+  "title": "D09 resolves each segment of a merged table border and reads the visible owner from the covered address [cap:SL-31]"
+}

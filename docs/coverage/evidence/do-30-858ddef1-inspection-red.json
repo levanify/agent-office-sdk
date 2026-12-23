@@ -1,0 +1,11 @@
+{
+  "id": "DO-30",
+  "kind": "red",
+  "build": "858ddef1dd8a10c4cea5456da536ec68ddd630be",
+  "run": "Bun 1.5.0 isolated JUnit do30-red",
+  "fixture": "A two-by-two merged table cell with four paragraphs",
+  "expected": "-     \"anchor\": \"A2\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"documentCell\": {\n-     \"anchor\": \"A2\",\n-     \"columnSpan\": 2,\n-     \"rowSpan\": 2,\n-     \"table\": \"k_00000032\",\n-   },\n+   \"id\": \"k_00000009\",\n+   \"kind\": \"table cell\",\n+   \"place\": \"table 1 A2\",\n+   \"text\": \n+ \"North\n+ Alpha\n+ South\n+ Beta\"\n+ ,\n  }\n\n- Expected  - 6\n+ Received  + 9\n\n      at packages/doc/src/read/span-inspection.test.ts:51:40",
+  "file": "packages/doc/src/read/span-inspection.test.ts",
+  "title": "W03 reports a rectangular cell span on the original and reopened table [cap:DO-30]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "PD-02",
+  "kind": "red",
+  "build": "3f7da86ef0e2f7e85601d98c274e8adbfea6a1b3",
+  "run": ".local/pd-02-provider-red.xml",
+  "fixture": "L09 serves only the selected scan through the PDF preview provider [cap:PD-02]",
+  "expected": "pdf.render page request",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"count\": 1,\n+ Refused {\n+   \"message\": \"Name a PDF page such as page 2, or supply a pdf.render page request\",\n+   \"old\": [],\n+   \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 2\n+ Received  + 5\n",
+  "file": "packages/checks/src/server/pdf-previews.test.ts",
+  "title": "L09 serves only the selected scan through the PDF preview provider [cap:PD-02]"
+}

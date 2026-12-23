@@ -1,0 +1,78 @@
+{
+  "id": "DO-40",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "diagram-in-text",
+      "input": "11a2cf24413e7ed21ee01669972cf0b2249939c47189a8e3eeea371ba5f48ad9",
+      "saved": "7d1976e336cc2f6ce6bd8f3e1525be15918b9cc0a13559dfa95f8181c01b2593",
+      "at": "document diagram 1 · saved by Office",
+      "operation": "a diagram is drawn in a document, one item moves below another, and Word shows and keeps all items. The look of the diagram is not compared",
+      "expected": "Bridge > Radio | Captain > Bridge | Captain > Engine",
+      "actual": "Bridge > Radio | Captain > Bridge | Captain > Engine"
+    },
+    {
+      "fixture": "diagram-in-text",
+      "input": "11a2cf24413e7ed21ee01669972cf0b2249939c47189a8e3eeea371ba5f48ad9",
+      "saved": "7d1976e336cc2f6ce6bd8f3e1525be15918b9cc0a13559dfa95f8181c01b2593",
+      "at": "document diagram 1 · reopened by us",
+      "operation": "a diagram is drawn in a document, one item moves below another, and Word shows and keeps all items. The look of the diagram is not compared",
+      "expected": "Bridge > Radio | Captain > Bridge | Captain > Engine",
+      "actual": "Bridge > Radio | Captain > Bridge | Captain > Engine"
+    },
+    {
+      "fixture": "diagram-in-text",
+      "input": "11a2cf24413e7ed21ee01669972cf0b2249939c47189a8e3eeea371ba5f48ad9",
+      "saved": "7d1976e336cc2f6ce6bd8f3e1525be15918b9cc0a13559dfa95f8181c01b2593",
+      "at": "pages · in the PDF from Office",
+      "operation": "a diagram is drawn in a document, one item moves below another, and Word shows and keeps all items. The look of the diagram is not compared",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "diagram-in-text",
+      "input": "11a2cf24413e7ed21ee01669972cf0b2249939c47189a8e3eeea371ba5f48ad9",
+      "saved": "7d1976e336cc2f6ce6bd8f3e1525be15918b9cc0a13559dfa95f8181c01b2593",
+      "at": "page 1 says Captain · in the PDF from Office",
+      "operation": "a diagram is drawn in a document, one item moves below another, and Word shows and keeps all items. The look of the diagram is not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "diagram-in-text",
+      "input": "11a2cf24413e7ed21ee01669972cf0b2249939c47189a8e3eeea371ba5f48ad9",
+      "saved": "7d1976e336cc2f6ce6bd8f3e1525be15918b9cc0a13559dfa95f8181c01b2593",
+      "at": "page 1 says Engine · in the PDF from Office",
+      "operation": "a diagram is drawn in a document, one item moves below another, and Word shows and keeps all items. The look of the diagram is not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "diagram-in-text",
+      "input": "11a2cf24413e7ed21ee01669972cf0b2249939c47189a8e3eeea371ba5f48ad9",
+      "saved": "7d1976e336cc2f6ce6bd8f3e1525be15918b9cc0a13559dfa95f8181c01b2593",
+      "at": "page 1 says Bridge · in the PDF from Office",
+      "operation": "a diagram is drawn in a document, one item moves below another, and Word shows and keeps all items. The look of the diagram is not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "diagram-in-text",
+      "input": "11a2cf24413e7ed21ee01669972cf0b2249939c47189a8e3eeea371ba5f48ad9",
+      "saved": "7d1976e336cc2f6ce6bd8f3e1525be15918b9cc0a13559dfa95f8181c01b2593",
+      "at": "page 1 says Radio · in the PDF from Office",
+      "operation": "a diagram is drawn in a document, one item moves below another, and Word shows and keeps all items. The look of the diagram is not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "diagram-in-text",
+      "input": "11a2cf24413e7ed21ee01669972cf0b2249939c47189a8e3eeea371ba5f48ad9",
+      "saved": "7d1976e336cc2f6ce6bd8f3e1525be15918b9cc0a13559dfa95f8181c01b2593",
+      "at": "page 1 says After the crew · in the PDF from Office",
+      "operation": "a diagram is drawn in a document, one item moves below another, and Word shows and keeps all items. The look of the diagram is not compared",
+      "expected": true,
+      "actual": true
+    }
+  ]
+}

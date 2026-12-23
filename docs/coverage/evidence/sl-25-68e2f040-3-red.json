@@ -1,0 +1,11 @@
+{
+  "id": "SL-25",
+  "kind": "red",
+  "build": "68e2f0406262299afeb1e26abbb9c856d99ad933",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/gradients-sdk-red.xml ./packages/checks/src/engines/shape-gradients.test.ts ./packages/core/src/define/shape-paint.test.ts",
+  "fixture": "packages/core/src/define/shape-paint.test.ts",
+  "expected": "Expected value: \"invalid\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"invalid\"\n\nUnable to find property\n\n      at packages/core/src/define/shape-paint.test.ts:40:36",
+  "file": "packages/core/src/define/shape-paint.test.ts",
+  "title": "D08 T13 checks normalized stop fields and resolved line colours in shape replies [cap:SL-25]"
+}

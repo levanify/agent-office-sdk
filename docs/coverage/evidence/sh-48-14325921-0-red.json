@@ -1,0 +1,11 @@
+{
+  "id": "SH-48",
+  "kind": "red",
+  "build": "143259212aadf9d402200c444a7c4daea01ecfb7",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/registered-red.xml ./packages/core/src/define/registered-function.test.ts ./packages/sheet/src/read/registered-function.test.ts ./packages/checks/src/engines/registered-function.test.ts",
+  "fixture": "packages/core/src/define/registered-function.test.ts",
+  "expected": "Expected: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/core/src/define/registered-function.test.ts:38:26",
+  "file": "packages/core/src/define/registered-function.test.ts",
+  "title": "S10 T16 validates scalar workbook registrations and their execution limits in outline replies [cap:SH-48]"
+}

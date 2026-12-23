@@ -1,0 +1,477 @@
+{
+  "id": "SH-03",
+  "kind": "integration",
+  "build": "bd6fedddefbd68a3ca155dc37df50ff974d32ce4",
+  "run": "2026-12-22T14:57:34Z",
+  "fixture": "A 90-point column and 45-point row containing MWMW Net with four letters in 28-point Arial bold. A separate editor writes B3 before an exact-revision fit.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "foreign workbook",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing through the installed SDK [cap:SH-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "discover sizing",
+      "expected": [
+        "spreadsheet.setSize",
+        "editor",
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "spreadsheet.setSize",
+        "editor",
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing through the installed SDK [cap:SH-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer sizing",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing through the installed SDK [cap:SH-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "manual dimensions",
+      "expected": [
+        120,
+        45
+      ],
+      "actual": [
+        120,
+        45
+      ],
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing through the installed SDK [cap:SH-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "two axes",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing through the installed SDK [cap:SH-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "excessive row height",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing through the installed SDK [cap:SH-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "atomic refusal",
+      "expected": [
+        120,
+        45
+      ],
+      "actual": [
+        120,
+        45
+      ],
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing through the installed SDK [cap:SH-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale sizing",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing through the installed SDK [cap:SH-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry sizing",
+      "expected": [
+        true,
+        [
+          163,
+          0
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          163,
+          0
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing through the installed SDK [cap:SH-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo sizing",
+      "expected": [
+        120,
+        45
+      ],
+      "actual": [
+        120,
+        45
+      ],
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing through the installed SDK [cap:SH-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo sizing",
+      "expected": [
+        163,
+        0
+      ],
+      "actual": [
+        163,
+        0
+      ],
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing through the installed SDK [cap:SH-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "resize both axes",
+      "expected": [
+        52,
+        36
+      ],
+      "actual": [
+        52,
+        36
+      ],
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing through the installed SDK [cap:SH-03]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unchanged content",
+      "expected": "MWMW Net",
+      "actual": "MWMW Net",
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing through the installed SDK [cap:SH-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "foreign workbook",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover sizing",
+      "expected": [
+        "spreadsheet.setSize",
+        "editor",
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "spreadsheet.setSize",
+        "editor",
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer sizing",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "manual dimensions",
+      "expected": [
+        120,
+        45
+      ],
+      "actual": [
+        120,
+        45
+      ],
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "two axes",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "excessive row height",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "atomic refusal",
+      "expected": [
+        120,
+        45
+      ],
+      "actual": [
+        120,
+        45
+      ],
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale sizing",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry sizing",
+      "expected": [
+        true,
+        [
+          163,
+          0
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          163,
+          0
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo sizing",
+      "expected": [
+        120,
+        45
+      ],
+      "actual": [
+        120,
+        45
+      ],
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo sizing",
+      "expected": [
+        163,
+        0
+      ],
+      "actual": [
+        163,
+        0
+      ],
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "resize both axes",
+      "expected": [
+        52,
+        36
+      ],
+      "actual": [
+        52,
+        36
+      ],
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "http",
+      "operation": "unchanged content",
+      "expected": "MWMW Net",
+      "actual": "MWMW Net",
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "foreign workbook",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover sizing",
+      "expected": [
+        "spreadsheet.setSize",
+        "editor",
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "spreadsheet.setSize",
+        "editor",
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer sizing",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "manual dimensions",
+      "expected": [
+        120,
+        45
+      ],
+      "actual": [
+        120,
+        45
+      ],
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "two axes",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "excessive row height",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "atomic refusal",
+      "expected": [
+        120,
+        45
+      ],
+      "actual": [
+        120,
+        45
+      ],
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale sizing",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry sizing",
+      "expected": [
+        true,
+        [
+          163,
+          0
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          163,
+          0
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo sizing",
+      "expected": [
+        120,
+        45
+      ],
+      "actual": [
+        120,
+        45
+      ],
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo sizing",
+      "expected": [
+        163,
+        0
+      ],
+      "actual": [
+        163,
+        0
+      ],
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "resize both axes",
+      "expected": [
+        52,
+        36
+      ],
+      "actual": [
+        52,
+        36
+      ],
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unchanged content",
+      "expected": "MWMW Net",
+      "actual": "MWMW Net",
+      "file": "packages/checks/src/server/worksheet-sizing-clients.test.ts",
+      "title": "S08 M01 fits styled content, restores manual dimensions and rejects excessive sizing over HTTP and MCP [cap:SH-03]"
+    }
+  ]
+}

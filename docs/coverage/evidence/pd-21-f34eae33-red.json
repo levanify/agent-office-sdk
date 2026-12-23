@@ -1,0 +1,11 @@
+{
+  "id": "PD-21",
+  "kind": "red",
+  "build": "f34eae3304e71ea01bbf11a154851b64204261fc",
+  "run": "Bun 1.5.0 isolated PDF page arrangement test",
+  "fixture": "packages/pdf/src/file/page-arrangement.test.ts",
+  "expected": "Expected path: \"movePages\"\n\nUnable to find property",
+  "actual": "AssertionError: expect(received).toHaveProperty(path)\n\nExpected path: \"movePages\"\n\nUnable to find property",
+  "file": "packages/pdf/src/file/page-arrangement.test.ts",
+  "title": "L09 reorders PDF pages while keeping bookmark, source and destination identities [cap:PD-21] [cap:CMD-PDF-MOVE-PAGES]"
+}

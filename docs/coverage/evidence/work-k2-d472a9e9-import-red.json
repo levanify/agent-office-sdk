@@ -1,0 +1,11 @@
+{
+  "id": "WORK-K2",
+  "build": "d472a9e9e1341856d5dac10a1269fc7a1053b08b",
+  "kind": "red",
+  "run": "bun test --isolate --parallel=1 --timeout=240000 ./packages/checks/src/beside-chat/pdf-import.test.ts",
+  "fixture": "packages/checks/src/beside-chat/pdf-import.test.ts",
+  "expected": "Expected: true\nReceived: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false\n\n      at packages/checks/src/beside-chat/pdf-import.test.ts:23:42",
+  "file": "packages/checks/src/beside-chat/pdf-import.test.ts",
+  "title": "U01 imports a mixed PDF only on enabled hosts and downloads its unchanged original [cap:WORK-K2] [cap:PD-01]"
+}

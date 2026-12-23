@@ -1,0 +1,14 @@
+{
+  "id": "SH-02",
+  "kind": "integration",
+  "build": "f9c182eb6da582c663756693b2fbb71b0a0f6e80",
+  "run": "2026-12-22T14:41:14Z",
+  "fixture": "A workbook with a price formula reading a named range and a pivot reading another worksheet. A separate editor changes one input before the first move.",
+  "scope": "Check discovery, cross-sheet split and atomic refusal, stale revision, movement, insertion, deletion, retry, access checks and restoration of the formula and range.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "57 matched",
+  "actual": "57 matched",
+  "path": "docs/coverage/evidence/sh-02-f9c182eb-observations.json",
+  "digest": "64249fbbcb603d5aba3fe586b1e4ea5e52ba41e0491015f201662ed9097ed58b"
+}

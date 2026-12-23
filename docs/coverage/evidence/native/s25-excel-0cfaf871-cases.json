@@ -1,0 +1,240 @@
+{
+  "id": "S25",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!A1:A3 input kind · saved by Office",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "list",
+      "actual": "list"
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!A1:A3 input first · saved by Office",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "\"Actual,Forecast\"",
+      "actual": "\"Actual,Forecast\""
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!A1:A3 input when wrong · saved by Office",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "stop",
+      "actual": "stop"
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!A1:A3 input text · saved by Office",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "Choose one",
+      "actual": "Choose one"
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!B1:B3 input first · saved by Office",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "Lists!$A$1:$A$2",
+      "actual": "Lists!$A$1:$A$2"
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!B1:B3 input when wrong · saved by Office",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "warning",
+      "actual": "warning"
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!C1:C3 input kind · saved by Office",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "whole",
+      "actual": "whole"
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!C1:C3 input first · saved by Office",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "1",
+      "actual": "1"
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!C1:C3 input second · saved by Office",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "10",
+      "actual": "10"
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!C1:C3 input when wrong · saved by Office",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "information",
+      "actual": "information"
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!D1:D3 input test · saved by Office",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "lessThanOrEqual",
+      "actual": "lessThanOrEqual"
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!E1:E3 input kind · saved by Office",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "custom",
+      "actual": "custom"
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!E1:E3 input first · saved by Office",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "E1>D1",
+      "actual": "E1>D1"
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!A1:A3 input kind · reopened by us",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "list",
+      "actual": "list"
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!A1:A3 input first · reopened by us",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "\"Actual,Forecast\"",
+      "actual": "\"Actual,Forecast\""
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!A1:A3 input when wrong · reopened by us",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "stop",
+      "actual": "stop"
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!A1:A3 input text · reopened by us",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "Choose one",
+      "actual": "Choose one"
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!B1:B3 input first · reopened by us",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "Lists!$A$1:$A$2",
+      "actual": "Lists!$A$1:$A$2"
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!B1:B3 input when wrong · reopened by us",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "warning",
+      "actual": "warning"
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!C1:C3 input kind · reopened by us",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "whole",
+      "actual": "whole"
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!C1:C3 input first · reopened by us",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "1",
+      "actual": "1"
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!C1:C3 input second · reopened by us",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "10",
+      "actual": "10"
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!C1:C3 input when wrong · reopened by us",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "information",
+      "actual": "information"
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!D1:D3 input test · reopened by us",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "lessThanOrEqual",
+      "actual": "lessThanOrEqual"
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!E1:E3 input kind · reopened by us",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "custom",
+      "actual": "custom"
+    },
+    {
+      "fixture": "input-rules",
+      "input": "bf866e62c55b2eaa465fed990b95a6ec63b803d8221417ed64afcaef5500ce5f",
+      "saved": "0e75bce9a7cf0489cb716ea641df5145236476be470ede3227c9ff8eb9cca844",
+      "at": "Sheet1!E1:E3 input first · reopened by us",
+      "operation": "lists, whole numbers, text length and a formula limit what may be typed",
+      "expected": "E1>D1",
+      "actual": "E1>D1"
+    }
+  ]
+}

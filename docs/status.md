@@ -1,10 +1,16 @@
 # What exists, and how far it is proven
 
-Built and checked locally on macOS with Apple silicon, 18–20 December 2026. The source is public. Local results are tied to the revisions listed below. Use the [revision map](coverage/revisions.csv) to look up the original commit IDs. No hosted service or registry package is provided.
+**The first beta is `v0.1.0-beta.1` of 24 December 2026.** Its files say `0.1.0`. [release-1.md](release-1.md) says what is in it and what is not, as of 23 December, and [release-notes.md](release-notes.md) how to install it.
 
-**Release decision — hold customer distribution.** All 241 planned capabilities have tests. The checks below describe this build. The outstanding Office comparisons, formula differences and performance limits matter for customer use.
+Built and checked locally on macOS with Apple silicon since 18 December 2026. The source is public. Local results are tied to the revisions listed below. Use the [revision map](coverage/revisions.csv) to look up the original commit IDs. No hosted service or registry package is provided.
+
+**Release decision: a beta for trials. Customer distribution stays on hold.** The beta has [rules of its own](../RELEASING.md#beta-releases), and [beta-proof.json](coverage/beta-proof.json) lists the proofs that it does without. The stricter check for customers has not passed. All 241 planned capabilities have tests. The entries up to "Version 1 and previews" describe earlier builds, each at the revision that it names, and say nothing about the beta. The outstanding Office comparisons, formula differences and performance limits matter for customer use.
 
 ## Expanded verification
+
+The [continuous V1 cycle](coordination/cycle.md) starts from the [third round](coordination/beta3.md) corrections at `ba326716`. Eight focused streams continue while the coordinator integrates their exact revisions. All 406 features are active, including the 196 originally deferred. Keep the historical counts, 241 original capabilities and dependencies separate. New comprehensive checks wait until implementation is complete and combined on local main. Release remains on hold.
+
+The [round 2 submissions](coordination/beta2.md) reached verified local main `0abfedf5` on 22 December 2026. Both complete development checks passed 8,300 cases across 1,048 files. The separate customer run held release. All 241 original capabilities have passing cases and 83 were proven under the release rules. DO-16 qualified individually. The [round 3 register](coordination/beta3.md) tracks later repairs and evidence separately. Use the catalogue generated on the exact candidate for current results.
 
 The combined integration and local main at `3d47d81c` both passed 8,002 cases in 913 files. Follow the [Bun qualification log](coverage/bun-migration.md) for the runtime transition and [six-workstream review](coordination/round-16-review.md) for subsequent corrections. The earlier checkpoints below describe their own revisions.
 
@@ -34,13 +40,29 @@ The 073f720 local packages passed 70 smoke, 21 restore and 5 guide cases. Later 
 
 The full check at 80968ee passed 6,571 of 6,574 tests. All three affected suites passed after fixes. The [verification record](coverage/README.md) lists subsequent fixes and focused checks for deck downloads, chart calculations, new sheet edits and workbook search. Release remains on hold pending an integrated run, contract review, Office validation and the remaining scope.
 
+## Version 1 and previews
+
+Version 1 is Sheets, Documents and Decks. Its first beta is `v0.1.0-beta.1`. [release-1.md](release-1.md) lists what is in it. Exporting one of the three to PDF is part of version 1 and is not a preview.
+
+Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet.
+
+| Preview | Known limits |
+| --- | --- |
+| Boards | In the workspace a board has no comments panel, and it downloads only as PowerPoint slides |
+| Contact tables | In the workspace they have no comments panel. They open and download only as a `.records` file |
+| PDF editing | In our check of 401 ordinary PDFs, 342 opened, and none of those could be displayed, searched or edited, because compressed page content is not supported |
+
+A server has a preview only if its owner turns it on. See [the settings](guide/run-it.md#settings-for-previews).
+
 ## What you can do with it today
 
 | Part | What works |
 | --- | --- |
 | Spreadsheets, decks and documents | Open, edit, comment, undo, compare versions, work in drafts and merge them. Save as Office files, PDF and pictures |
 | Many people at once | Everybody sees changes while they are made. A place is held while somebody types in it. If two people change the same number, a person decides. An agent can suggest, and decides if a person asks it to |
-| Agents | 13 tools over MCP, and the same 13 over HTTP. An agent reads, edits, searches, traces and downloads. Sharing and deleting wait for a person |
+| Reports and comparisons | A form that runs a workbook report with 1 to 64 inputs. Two documents compared, with the differences as tracked changes. A deck saved as an MP4 film in the browser |
+| Passwords | A person can upload an Office file that is locked with a password, and download a locked copy. An agent never handles the password |
+| Agents | 14 tools over MCP, and the same 14 over HTTP. An agent reads, edits, searches, traces and downloads. Sharing and deleting wait for a person |
 | Linked numbers | A number in a deck, document or other spreadsheet knows its source cell, and follows it when rows are inserted, sorted or moved. A changed or missing source is shown |
 | Access | Each file has its own access. Organisations are kept apart by the database itself |
 | Your own application | React parts for the editors beside a chat, or the whole page in a frame. See [the guide](guide/put-it-in-your-app.md) |
@@ -49,6 +71,8 @@ The full check at 80968ee passed 6,571 of 6,574 tests. All three affected suites
 | The factory | Turns a bug report into a checked fix. See [factory.md](factory.md). Its drill with real agents has not been done |
 
 ## What was tested
+
+These results come from the build of 20 December. The files that real Office opened on 23 December, and the comparison of 16,601 calls with Excel, are in [known-gaps.md](known-gaps.md#what-real-office-has-opened-and-compared).
 
 | Check | Evidence |
 | --- | --- |
@@ -70,7 +94,9 @@ The local artifacts are in `packaging/dist/archives/` and `packaging/dist/office
 
 ## Where it does not reach its own limits
 
-The dedicated speed suite passed 20 of 21 in the full run. At quarter CPU speed the scrolling test missed 6 of 298 frames. The standalone repeat missed zero. This target was not consistently met. Timings below are local observations.
+Speed was not measured on the first beta. All numbers here are from earlier builds.
+
+On one of them the dedicated speed suite passed 20 of 21 in the full run. At quarter CPU speed the scrolling test missed 6 of 298 frames. The standalone repeat missed zero. This target was not consistently met. Timings below are local observations.
 
 | Operation | Target | Measured |
 | --- | --- | --- |
@@ -93,21 +119,20 @@ The large edit check measured 267 ms of work for 5,000 independent formulas and 
 - A connection to a payment company, and the sending of letters.
 - Storing files in a service such as S3. They lie in a folder.
 - Sites, and sharing between organisations. Both are planned for later.
-- Adding a picture to a spreadsheet. Pictures that a file brings along are kept and drawn.
-- Structural edits in workbooks with macros. Other edits work.
-- Files with a password. They are refused with a message.
-- Writing tracked changes into documents. Those in a file are kept and shown.
-- Editing text inside a text box of an uploaded document.
+- Inserting or removing rows and columns in a workbook with buttons, form controls, embedded objects or old macro sheets. Macros alone do not prevent it. They stay in the file and never run.
+- Passwords from agents. A person types the password into our own page, and an agent only passes on the address.
+- Writing every change to a document as a tracked change. Simple text changes can be. Fields and changes over several paragraphs cannot.
+- Editing text inside a text box of an uploaded document, unless the box is plain and all its text has the same look.
 - A font for Chinese, Japanese and Korean. Such text is kept, and drawn only if the computer has a font.
 - Sheets that run from right to left are drawn from left to right.
-- Changes to tools are not announced to connected agents before they take effect.
+- A message to connected agents when their tools change. This release announces 43 more edits: 13 for spreadsheets, 11 for documents and 19 for decks. Agents find them in the list of edits from this version on.
 
 The known limits of each part are listed where the part is described: [spreadsheets for viewers, decks, charts, documents and the server](implementation-plan.md), [hosting](hosting.md#what-is-not-built), [the factory](factory.md#what-is-not-built), [agents](guide/agents.md#limits).
 
 ## What is not proven
 
-1. **Office compatibility.** Excel, PowerPoint and Word for Mac 16.118 opened a generated workbook, slide deck and document. Excel also calculated and saved the comparison workbook. These spot checks do not establish fidelity for the 71 capabilities requiring real Office evidence. No sign-off was inferred from a file opening.
-2. **Calculations.** The checked-in Excel examples and public workbooks meet the minimum sample requirements. They cover matching cases. The broader comparison still disagrees with Excel on 222 of 15,756 calls. These include Mac character encoding, error precedence in lookups, text and logical coercion, rounding, coupon dates and depreciation. TODAY and NOW use separate clock tests. For a fresh comparison, run `node packages/checks/run/functions.mjs --workbook calls.xlsx`, calculate and save in Excel, then run `node packages/checks/run/functions.mjs --answers calls.xlsx --all`. Review the differences before relying on financial results.
+1. **Office compatibility.** Excel, PowerPoint and Word for Mac 16.118 opened our test files without a repair, and [known-gaps.md](known-gaps.md#what-real-office-has-opened-and-compared) lists what was compared in them. Most of this ran on earlier commits than the beta. In the customer check of 20 December, 71 of the 241 original capabilities still needed a comparison with real Office and 84 the owner's review. That check has not been repeated for the beta. No sign-off was inferred from a file opening.
+2. **Calculations.** The checked-in Excel examples and public workbooks meet the minimum sample requirements. They cover matching cases. On 23 December, 16,598 of 16,601 calls of 269 functions agreed with Excel for Mac, both with the Mac character set. With our normal setting 59 more calls of CHAR and CODE differ. The other 214 functions have no call in this comparison. [known-gaps.md](known-gaps.md#where-our-numbers-differ-from-excel-on-purpose) has examples where we differ on purpose. The comparison of 20 December still differed in 222 of 15,756 calls. TODAY and NOW use separate clock tests. For a fresh comparison, run `node packages/checks/run/functions.mjs --workbook calls.xlsx`, calculate and save in Excel, then run `node packages/checks/run/functions.mjs --answers calls.xlsx --all`. Review the differences before relying on financial results.
 3. **Page appearance.** Automated image comparisons use LibreOffice. No minimum similarity score is set. Selected browser screens were inspected. The inner editor files were checked by tooling and targeted reading, without a complete line-by-line read.
 4. **Agents.** The 50 tasks with real agents and the paid 30-run factory drill remain untested. Scripted chat tests use the example agent.
 5. **Other environments.** Windows, Safari, Firefox, touch, screen readers, Asian-language input methods, real sign-in providers, integration in an external chat application and the container on Intel remain unverified.
@@ -115,7 +140,7 @@ The known limits of each part are listed where the part is described: [spreadshe
 
 ## Other limits a user can encounter
 
-- A download omits a formula that reads another workbook and notes the omission. A sensitivity table with a deleted input keeps the old numbers marked stale. A circular calculation that never settles depends on the number of passes. Check SUBTOTAL on manually hidden rows. Linked pastes stop at 500 cells. A note cannot be copied over a comment. A concurrent sheet copy captures the state before or after the other change.
+- An Excel copy keeps a formula that reads another workbook only while the file has its link to that workbook and the number is up to date. Otherwise the last number or `#N/A` stands in its place, with a note. A sensitivity table with a deleted input keeps the old numbers marked stale. A circular calculation that never settles depends on the number of passes. Check SUBTOTAL on manually hidden rows. Linked pastes stop at 500 cells. A note cannot be copied over a comment. A concurrent sheet copy captures the state before or after the other change.
 - Page numbers in an edited table of contents use the local layout. Nested fields can be wrong. Editing comments from before Office 2013 loses reply links. Undoing a move can require review if a neighbouring slide or shape changed.
 - Hidden slides reach viewers and search includes hidden rows. Hiding content is unsuitable for restricting access. Search does not find folders by name.
 - One key permits 600 requests per minute, roughly 13 cold page loads. Exceeding it or opening an unknown address can show raw JSON. Switching users drops unsent work.

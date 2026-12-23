@@ -1,0 +1,1473 @@
+{
+  "id": "PD-11",
+  "kind": "integration",
+  "build": "3607fa746dddfa56091c48e3465354faa228e3c8",
+  "run": "Bun 1.5.0 isolated PDF comparisons 97ec71969649dee7",
+  "fixture": "Three imported PDF pages with adjacent strings, a second matching page and a third word entirely outside its crop",
+  "rows": [
+    {
+      "operation": "import discovery editText",
+      "surface": "sdk",
+      "expected": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "import discovery replaceText",
+      "surface": "sdk",
+      "expected": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "discovery instructions",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "source segments",
+      "surface": "sdk",
+      "expected": [
+        "r_6g0R",
+        {
+          "text": "AB AB ab",
+          "font": "Courier",
+          "size": 10
+        }
+      ],
+      "actual": [
+        "r_6g0R",
+        {
+          "text": "AB AB ab",
+          "font": "Courier",
+          "size": 10
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "clipped run hidden",
+      "surface": "sdk",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "tenant",
+      "surface": "sdk",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "tenant preview",
+      "surface": "sdk",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "clipped preview",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "unknown field",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "malformed",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "wrong page",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "longer",
+      "surface": "sdk",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "bad start",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "viewer direct",
+      "surface": "sdk",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "incompatible length",
+      "surface": "sdk",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "hidden stream",
+      "surface": "sdk",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "bad revision",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "wrong encoding",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "invalid range",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "direct retry",
+      "surface": "sdk",
+      "expected": [
+        1,
+        true,
+        "XY AB ab"
+      ],
+      "actual": [
+        1,
+        true,
+        "XY AB ab"
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "peer stale",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "original stream rewritten",
+      "surface": "sdk",
+      "expected": [
+        true,
+        false,
+        true
+      ],
+      "actual": [
+        true,
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "selected geometry",
+      "surface": "sdk",
+      "expected": [
+        {
+          "runId": "r_6g0R",
+          "page": 1,
+          "start": 3,
+          "end": 5,
+          "text": "AB",
+          "font": "Courier",
+          "size": 10,
+          "advance": 12,
+          "quads": [
+            [
+              38,
+              52,
+              44,
+              52,
+              44,
+              62,
+              38,
+              62
+            ],
+            [
+              44,
+              52,
+              50,
+              52,
+              50,
+              62,
+              44,
+              62
+            ]
+          ]
+        }
+      ],
+      "actual": [
+        {
+          "runId": "r_6g0R",
+          "page": 1,
+          "start": 3,
+          "end": 5,
+          "text": "AB",
+          "font": "Courier",
+          "size": 10,
+          "advance": 12,
+          "quads": [
+            [
+              38,
+              52,
+              44,
+              52,
+              44,
+              62,
+              38,
+              62
+            ],
+            [
+              44,
+              52,
+              50,
+              52,
+              50,
+              62,
+              44,
+              62
+            ]
+          ]
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "viewer replace",
+      "surface": "sdk",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "review all before",
+      "surface": "sdk",
+      "expected": [
+        3,
+        6,
+        0
+      ],
+      "actual": [
+        3,
+        6,
+        0
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "altered geometry",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "missing hit",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "wrong plan revision",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "atomic rollback",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "unchanged after rollback",
+      "surface": "sdk",
+      "expected": "XY AB ab",
+      "actual": "XY AB ab",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "replace next",
+      "surface": "sdk",
+      "expected": "XY CD ab",
+      "actual": "XY CD ab",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "all remaining",
+      "surface": "sdk",
+      "expected": [
+        [
+          1,
+          6,
+          "ab"
+        ],
+        [
+          2,
+          0,
+          "AB"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          6,
+          "ab"
+        ],
+        [
+          2,
+          0,
+          "AB"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "all retry",
+      "surface": "sdk",
+      "expected": [
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "final text",
+      "surface": "sdk",
+      "expected": [
+        "XY CD EF",
+        "EF BA"
+      ],
+      "actual": [
+        "XY CD EF",
+        "EF BA"
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "reopened search",
+      "surface": "sdk",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "original unchanged",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "undo all",
+      "surface": "sdk",
+      "expected": [
+        "XY CD ab",
+        "AB BA"
+      ],
+      "actual": [
+        "XY CD ab",
+        "AB BA"
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "redo all",
+      "surface": "sdk",
+      "expected": [
+        "XY CD EF",
+        "EF BA"
+      ],
+      "actual": [
+        "XY CD EF",
+        "EF BA"
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "undo original",
+      "surface": "sdk",
+      "expected": [
+        "AB AB ab",
+        "AB BA"
+      ],
+      "actual": [
+        "AB AB ab",
+        "AB BA"
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 edits adjacent imported strings and reviews next and all through the installed PDF client [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "import discovery editText",
+      "surface": "http",
+      "expected": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "import discovery replaceText",
+      "surface": "http",
+      "expected": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "discovery instructions",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "source segments",
+      "surface": "http",
+      "expected": [
+        "r_6g0R",
+        {
+          "text": "AB AB ab",
+          "font": "Courier",
+          "size": 10
+        }
+      ],
+      "actual": [
+        "r_6g0R",
+        {
+          "text": "AB AB ab",
+          "font": "Courier",
+          "size": 10
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "clipped run hidden",
+      "surface": "http",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "tenant",
+      "surface": "http",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "tenant preview",
+      "surface": "http",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "clipped preview",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "unknown field",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "malformed",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "wrong page",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "longer",
+      "surface": "http",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "bad start",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "viewer direct",
+      "surface": "http",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "incompatible length",
+      "surface": "http",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "hidden stream",
+      "surface": "http",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "bad revision",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "wrong encoding",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "invalid range",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "direct retry",
+      "surface": "http",
+      "expected": [
+        1,
+        true,
+        "XY AB ab"
+      ],
+      "actual": [
+        1,
+        true,
+        "XY AB ab"
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "peer stale",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "original stream rewritten",
+      "surface": "http",
+      "expected": [
+        true,
+        false,
+        true
+      ],
+      "actual": [
+        true,
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "selected geometry",
+      "surface": "http",
+      "expected": [
+        {
+          "runId": "r_6g0R",
+          "page": 1,
+          "start": 3,
+          "end": 5,
+          "text": "AB",
+          "font": "Courier",
+          "size": 10,
+          "advance": 12,
+          "quads": [
+            [
+              38,
+              52,
+              44,
+              52,
+              44,
+              62,
+              38,
+              62
+            ],
+            [
+              44,
+              52,
+              50,
+              52,
+              50,
+              62,
+              44,
+              62
+            ]
+          ]
+        }
+      ],
+      "actual": [
+        {
+          "runId": "r_6g0R",
+          "page": 1,
+          "start": 3,
+          "end": 5,
+          "text": "AB",
+          "font": "Courier",
+          "size": 10,
+          "advance": 12,
+          "quads": [
+            [
+              38,
+              52,
+              44,
+              52,
+              44,
+              62,
+              38,
+              62
+            ],
+            [
+              44,
+              52,
+              50,
+              52,
+              50,
+              62,
+              44,
+              62
+            ]
+          ]
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "viewer replace",
+      "surface": "http",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "review all before",
+      "surface": "http",
+      "expected": [
+        3,
+        6,
+        0
+      ],
+      "actual": [
+        3,
+        6,
+        0
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "altered geometry",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "missing hit",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "wrong plan revision",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "atomic rollback",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "unchanged after rollback",
+      "surface": "http",
+      "expected": "XY AB ab",
+      "actual": "XY AB ab",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "replace next",
+      "surface": "http",
+      "expected": "XY CD ab",
+      "actual": "XY CD ab",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "all remaining",
+      "surface": "http",
+      "expected": [
+        [
+          1,
+          6,
+          "ab"
+        ],
+        [
+          2,
+          0,
+          "AB"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          6,
+          "ab"
+        ],
+        [
+          2,
+          0,
+          "AB"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "all retry",
+      "surface": "http",
+      "expected": [
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "final text",
+      "surface": "http",
+      "expected": [
+        "XY CD EF",
+        "EF BA"
+      ],
+      "actual": [
+        "XY CD EF",
+        "EF BA"
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "reopened search",
+      "surface": "http",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "original unchanged",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "undo all",
+      "surface": "http",
+      "expected": [
+        "XY CD ab",
+        "AB BA"
+      ],
+      "actual": [
+        "XY CD ab",
+        "AB BA"
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "redo all",
+      "surface": "http",
+      "expected": [
+        "XY CD EF",
+        "EF BA"
+      ],
+      "actual": [
+        "XY CD EF",
+        "EF BA"
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "undo original",
+      "surface": "http",
+      "expected": [
+        "AB AB ab",
+        "AB BA"
+      ],
+      "actual": [
+        "AB AB ab",
+        "AB BA"
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "import discovery editText",
+      "surface": "mcp",
+      "expected": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "import discovery replaceText",
+      "surface": "mcp",
+      "expected": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "discovery instructions",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "source segments",
+      "surface": "mcp",
+      "expected": [
+        "r_6g0R",
+        {
+          "text": "AB AB ab",
+          "font": "Courier",
+          "size": 10
+        }
+      ],
+      "actual": [
+        "r_6g0R",
+        {
+          "text": "AB AB ab",
+          "font": "Courier",
+          "size": 10
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "clipped run hidden",
+      "surface": "mcp",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "tenant",
+      "surface": "mcp",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "tenant preview",
+      "surface": "mcp",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "clipped preview",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "unknown field",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "malformed",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "wrong page",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "longer",
+      "surface": "mcp",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "bad start",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "viewer direct",
+      "surface": "mcp",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "incompatible length",
+      "surface": "mcp",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "hidden stream",
+      "surface": "mcp",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "bad revision",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "wrong encoding",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "invalid range",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "direct retry",
+      "surface": "mcp",
+      "expected": [
+        1,
+        true,
+        "XY AB ab"
+      ],
+      "actual": [
+        1,
+        true,
+        "XY AB ab"
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "peer stale",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "original stream rewritten",
+      "surface": "mcp",
+      "expected": [
+        true,
+        false,
+        true
+      ],
+      "actual": [
+        true,
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "selected geometry",
+      "surface": "mcp",
+      "expected": [
+        {
+          "runId": "r_6g0R",
+          "page": 1,
+          "start": 3,
+          "end": 5,
+          "text": "AB",
+          "font": "Courier",
+          "size": 10,
+          "advance": 12,
+          "quads": [
+            [
+              38,
+              52,
+              44,
+              52,
+              44,
+              62,
+              38,
+              62
+            ],
+            [
+              44,
+              52,
+              50,
+              52,
+              50,
+              62,
+              44,
+              62
+            ]
+          ]
+        }
+      ],
+      "actual": [
+        {
+          "runId": "r_6g0R",
+          "page": 1,
+          "start": 3,
+          "end": 5,
+          "text": "AB",
+          "font": "Courier",
+          "size": 10,
+          "advance": 12,
+          "quads": [
+            [
+              38,
+              52,
+              44,
+              52,
+              44,
+              62,
+              38,
+              62
+            ],
+            [
+              44,
+              52,
+              50,
+              52,
+              50,
+              62,
+              44,
+              62
+            ]
+          ]
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "viewer replace",
+      "surface": "mcp",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "review all before",
+      "surface": "mcp",
+      "expected": [
+        3,
+        6,
+        0
+      ],
+      "actual": [
+        3,
+        6,
+        0
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "altered geometry",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "missing hit",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "wrong plan revision",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "atomic rollback",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "unchanged after rollback",
+      "surface": "mcp",
+      "expected": "XY AB ab",
+      "actual": "XY AB ab",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "replace next",
+      "surface": "mcp",
+      "expected": "XY CD ab",
+      "actual": "XY CD ab",
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "all remaining",
+      "surface": "mcp",
+      "expected": [
+        [
+          1,
+          6,
+          "ab"
+        ],
+        [
+          2,
+          0,
+          "AB"
+        ]
+      ],
+      "actual": [
+        [
+          1,
+          6,
+          "ab"
+        ],
+        [
+          2,
+          0,
+          "AB"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "all retry",
+      "surface": "mcp",
+      "expected": [
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "final text",
+      "surface": "mcp",
+      "expected": [
+        "XY CD EF",
+        "EF BA"
+      ],
+      "actual": [
+        "XY CD EF",
+        "EF BA"
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "reopened search",
+      "surface": "mcp",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "original unchanged",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "undo all",
+      "surface": "mcp",
+      "expected": [
+        "XY CD ab",
+        "AB BA"
+      ],
+      "actual": [
+        "XY CD ab",
+        "AB BA"
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "redo all",
+      "surface": "mcp",
+      "expected": [
+        "XY CD EF",
+        "EF BA"
+      ],
+      "actual": [
+        "XY CD EF",
+        "EF BA"
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    },
+    {
+      "operation": "undo original",
+      "surface": "mcp",
+      "expected": [
+        "AB AB ab",
+        "AB BA"
+      ],
+      "actual": [
+        "AB AB ab",
+        "AB BA"
+      ],
+      "file": "packages/checks/src/server/pdf-imported.test.ts",
+      "title": "L09 compares imported PDF changes, crop boundaries, preview integrity, persistence and undo via HTTP and MCP [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+    }
+  ]
+}

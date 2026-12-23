@@ -1,0 +1,11 @@
+{
+  "id": "SL-14",
+  "kind": "red",
+  "build": "78f8b19ca83019a085c299807de555ae300fa922",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/decks/sl14-reversal-red.xml ./packages/checks/src/decks/notes-reversal.test.ts",
+  "fixture": "Revise one word of imported speaker notes, undo and compare the complete snapshot with its original bytes.",
+  "expected": "Received: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false\n",
+  "file": "packages/checks/src/decks/notes-reversal.test.ts",
+  "title": "D11 restores the original imported notes snapshot after a speaker revises one word and undoes it [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+}

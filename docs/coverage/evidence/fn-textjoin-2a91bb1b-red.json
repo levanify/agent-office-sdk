@@ -1,0 +1,11 @@
+{
+  "id": "FN-TEXTJOIN",
+  "kind": "red",
+  "build": "2a91bb1b33105abba386131936a31b45c9af7644",
+  "run": "bun run test packages/sheet/src/calculator/join-limits.test.ts",
+  "fixture": "packages/sheet/src/calculator/join-limits.test.ts",
+  "expected": "Received: \"#VALUE!\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 32767\nReceived: \"#VALUE!\"",
+  "file": "packages/sheet/src/calculator/join-limits.test.ts",
+  "title": "N05 counts TEXTJOIN separators between retained blank fields [cap:FN-TEXTJOIN]"
+}

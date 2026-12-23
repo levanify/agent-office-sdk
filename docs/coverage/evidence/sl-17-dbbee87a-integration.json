@@ -1,0 +1,14 @@
+{
+  "id": "SL-17",
+  "kind": "integration",
+  "build": "dbbee87a389d4de433d8acf9834f78374238cd7d",
+  "run": "Bun 1.5.0 isolated fit comparison 8369f88689ba44c4",
+  "fixture": "A ten-point box with a 24 point label, two editors, two read-only roles and another organization.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Compare shrink floors, actual rendered size and remaining overflow before and after revisions, restart, concurrent rewrites, rollback, undo and redo across transports.",
+  "expected": "111 matched",
+  "actual": "111 matched",
+  "path": "docs/coverage/evidence/sl-17-dbbee87a-observations.json",
+  "digest": "c7f160a72b029eaf9eeab3156bbfbb6a41e84818a041b9b2c36a4364a865c522"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "SL-26",
+  "kind": "red",
+  "build": "60f0b2f04a46b374416ecf9e095f4b40bee05c68",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/diagram-red.xml ./packages/checks/src/engines/diagram-tree.test.ts",
+  "fixture": "packages/checks/src/engines/diagram-tree.test.ts",
+  "expected": "Received value: \"invalid\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n\n      at packages/checks/src/engines/diagram-tree.test.ts:93:37",
+  "file": "packages/checks/src/engines/diagram-tree.test.ts",
+  "title": "D04 D08 promotes, reparents and relabels a native diagram before switching its layout and reopening [cap:SL-26]"
+}

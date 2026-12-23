@@ -1,0 +1,11 @@
+{
+  "id": "BO-01",
+  "kind": "red",
+  "build": "11bb2f6da3265445127121181cc8f905800e8583",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T07:30:30.774Z",
+  "fixture": "packages/board/src/model/tiny-zoom.test.ts",
+  "file": "packages/board/src/model/tiny-zoom.test.ts",
+  "title": "R01 keeps an off-center world anchor across two tiny Board scales and repeat zoom [cap:BO-01]",
+  "expected": "\"refused\": \"invalid\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"camera\": {\n-     \"center\": {\n-       \"x\": -2.247116418577895e+307,\n-       \"y\": 2.247116418577895e+307,\n-     },\n-     \"height\": 0.5,\n-     \"width\": 0.5,\n-     \"zoom\": 2.781342323134e-309,\n-   },\n+ Refused {\n+   \"message\": \"Use finite coordinates and a positive zoom with a representable visible region\",\n+   \"old\": [],\n+   \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 10\n+ Received  + 5\n\n      at packages/board/src/model/tiny-zoom.test.ts:36:16\n"
+}

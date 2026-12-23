@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-INSERT-PAGE",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of pdf-insertion.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/pdf-insertion.test.ts",
+  "scope": "20 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "60 matched",
+  "actual": "60 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-insert-page-0cfaf871-integration-results.json",
+  "digest": "175ff8d2ddb5d47727f5399c83b49e86767343cea16da6477622c63730055e88"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "SH-01",
+  "kind": "integration",
+  "build": "64b4f347f409a8eb6764043e4964722fed6397c4",
+  "run": "2026-12-22T14:30:07Z",
+  "fixture": "An imported regional sales worksheet with a local name, table, report and chart. A second editor changes the source before duplication.",
+  "scope": "Compare addition, copying, movement, removal, formulas and local pivot totals after refresh. Verify access, stale copy, duplicate names, retries, undo and redo.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "51 matched",
+  "actual": "51 matched",
+  "path": "docs/coverage/evidence/sh-01-64b4f347-observations.json",
+  "digest": "4dec11a7a8ab6b64be0d00f50dfa5559225610f0c3a48539ab59893e37db4de3"
+}

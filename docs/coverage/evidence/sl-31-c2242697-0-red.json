@@ -1,0 +1,11 @@
+{
+  "id": "SL-31",
+  "kind": "red",
+  "build": "c2242697ed4c27e41c6029c18c9583385d316bab",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/deck-cell-style-red.xml ./packages/checks/src/engines/deck-cell-style.test.ts",
+  "fixture": "packages/checks/src/engines/deck-cell-style.test.ts",
+  "expected": "\"appearance\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n+   \"id\": \"p_t1n/s_t7n/w_x2397845846/g_x1814371298\",\n+   \"kind\": \"table cell\",\n+   \"place\": \"Slide 1/Items/A2\",\n    \"tableCell\": {\n-     \"appearance\": {\n-       \"anchor\": \"bottom\",\n-       \"borders\": {\n-         \"right\": [\n-           {\n-             \"colour\": \"#CC1122\",\n-             \"kind\": \"line\",\n-             \"source\": \"cell\",\n-             \"width\": 3,\n-           },\n-         ],\n-       },\n-       \"fill\": {\n-         \"colour\": \"#DDF0FF\",\n-         \"kind\": \"solid\",\n-         \"source\": \"cell\",\n-       },\n-       \"margins\": {\n-         \"bottom\": 6,\n-         \"left\": 8,\n-         \"right\": 9,\n-         \"top\": 5,\n-       },\n-       \"runs\": [\n-         {\n-           \"bold\": true,\n-           \"colour\": \"#123456\",\n-           \"font\": \"Arial\",\n-           \"italic\": true,\n-           \"size\": 16,\n-           \"text\": \"June\",\n-         },\n-       ],\n-       \"style\": \"Medium Style 2 - Accent 1\",\n-     },\n+     \"columnSpan\": 1,\n+     \"covered\": false,\n+     \"owner\": \"A2\",\n+     \"rowSpan\": 1,\n    },\n+   \"text\": \"June\",\n  }\n\n- Expected  - 35\n+ Received  + 8\n\n      at packages/checks/src/engines/deck-cell-style.test.ts:89:33",
+  "file": "packages/checks/src/engines/deck-cell-style.test.ts",
+  "title": "D09 resolves inherited table and cell styling with the same saved line on both sides of an edited edge [cap:SL-31] [cap:CMD-DECK-SET-TABLE-LAYOUT] [cap:CMD-DECK-SET-TABLE-CELLS]"
+}

@@ -4,26 +4,49 @@ import { dictionary, invalid, latin, reference, unsupported, type Resolve } from
 import { pageImages } from './images.ts'
 import type { Sheet } from './page-tree.ts'
 
-const channel = (value: number): string => Math.round(Math.max(0, Math.min(1, value)) * 255).toString(16).padStart(2, '0').toUpperCase()
-interface State { readonly matrix: Matrix; readonly colour: string }
+const channel = (value: number): string =>
+  Math.round(Math.max(0, Math.min(1, value)) * 255)
+    .toString(16)
+    .padStart(2, '0')
+    .toUpperCase()
+interface State {
+  readonly matrix: Matrix
+  readonly colour: string
+}
 function concatenate([a, b, c, d, e, f]: Matrix, [g, h, i, j, k, l]: Matrix): Matrix {
   return [a * g + c * h, b * g + d * h, a * i + c * j, b * i + d * j, a * k + c * l + e, b * k + d * l + f]
 }
-export function commands(page: Sheet, resolve: Resolve, imageOf: (name: string) => Instruction | Refusal, intent: 'view' | 'print' | 'validate' = 'view'): readonly Instruction[] | Refusal {
+export function commands(
+  page: Sheet,
+  resolve: Resolve,
+  imageOf: (name: string) => Instruction | Refusal,
+  intent: 'view' | 'print' | 'validate' = 'view',
+): readonly Instruction[] | Refusal {
   const stream = contents(page, resolve)
   if (isRefusal(stream)) return stream
-  const output: Instruction[] = [], operands: number[] = [], stack: State[] = []
-  let matrix: Matrix = [1, 0, 0, 1, 0, 0], name: string | undefined
+  const output: Instruction[] = [],
+    operands: number[] = [],
+    stack: State[] = []
+  let matrix: Matrix = [1, 0, 0, 1, 0, 0],
+    name: string | undefined
   const visibility: boolean[] = []
-  let visible = true, property: string | undefined
-  const paint = (item: Instruction): void => { if (visible && intent !== 'validate') output.push({ kind: 'group', matrix, inside: [item] }) }
-  let colour = '#000000', path = '', count = 0
+  let visible = true,
+    property: string | undefined
+  const paint = (item: Instruction): void => {
+    if (visible && intent !== 'validate') output.push({ kind: 'group', matrix, inside: [item] })
+  }
+  let colour = '#000000',
+    path = '',
+    count = 0
   for (const match of latin(stream).matchAll(/%[^\r\n]*|[^\s%]+/g)) {
     const token = match[0]
     if (token.startsWith('%')) continue
     if (++count > 100000) return unsupported()
     if (name !== undefined) {
-      if (name === '/OC' && property === undefined && /^\/[\w.-]+$/.test(token)) { property = token; continue }
+      if (name === '/OC' && property === undefined && /^\/[\w.-]+$/.test(token)) {
+        property = token
+        continue
+      }
       if (property !== undefined) {
         if (token !== 'BDC') return invalid()
         if (visibility.length >= 64) return unsupported()
@@ -50,7 +73,10 @@ export function commands(page: Sheet, resolve: Resolve, imageOf: (name: string) 
       name = undefined
       continue
     }
-    if (/^\/[\w.-]+$/.test(token) && operands.length === 0 && path === '') { name = token; continue }
+    if (/^\/[\w.-]+$/.test(token) && operands.length === 0 && path === '') {
+      name = token
+      continue
+    }
     if (/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(token)) {
       const n = Number(token)
       if (Math.abs(n) > 1000000 || operands.length === 6) return invalid()
@@ -62,7 +88,8 @@ export function commands(page: Sheet, resolve: Resolve, imageOf: (name: string) 
       const previous = visibility.pop()
       if (previous === undefined) return invalid()
       visible = previous
-    } else if (token === 'q' && operands.length === 0 && path === '' && stack.length < 64) stack.push({ matrix, colour })
+    } else if (token === 'q' && operands.length === 0 && path === '' && stack.length < 64)
+      stack.push({ matrix, colour })
     else if (token === 'Q' && operands.length === 0 && path === '') {
       const saved = stack.pop()
       if (saved === undefined) return invalid()
@@ -82,7 +109,9 @@ export function commands(page: Sheet, resolve: Resolve, imageOf: (name: string) 
     } else return refuse('unsupported', 'This page uses unsupported PDF drawing commands')
     operands.length = 0
   }
-  return name === undefined && visibility.length === 0 && stack.length === 0 && path === '' && operands.length === 0 ? output : invalid()
+  return name === undefined && visibility.length === 0 && stack.length === 0 && path === '' && operands.length === 0
+    ? output
+    : invalid()
 }
 
 export function contents(page: Sheet, resolve: Resolve): Uint8Array | Refusal {
@@ -90,7 +119,13 @@ export function contents(page: Sheet, resolve: Resolve): Uint8Array | Refusal {
   const object = resolve(page.contents)
   if (isRefusal(object)) return object
   if (object.stream === undefined) return invalid()
-  if (object.fields.has('/F') || object.fields.has('/Filter') || object.stream.length > 1024 * 1024) return unsupported()
+  if (
+    object.fields.has('/OC') ||
+    object.fields.has('/F') ||
+    object.fields.has('/Filter') ||
+    object.stream.length > 1024 * 1024
+  )
+    return unsupported()
   return object.stream
 }
 

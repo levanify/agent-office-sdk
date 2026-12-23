@@ -1,0 +1,14 @@
+{
+  "id": "PD-06",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of pdf-link-regions.test.ts, pdf-links.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/pdf-link-regions.test.ts, packages/checks/src/server/pdf-links.test.ts",
+  "scope": "52 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "156 matched",
+  "actual": "156 matched",
+  "path": "docs/coverage/evidence/pd-06-0cfaf871-integration-results.json",
+  "digest": "5740de0db44f6cbbbfbc0a62b035de18641a23337c5a2848a280636288bc75d4"
+}

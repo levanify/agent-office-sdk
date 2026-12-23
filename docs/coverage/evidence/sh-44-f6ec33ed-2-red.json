@@ -1,0 +1,11 @@
+{
+  "id": "SH-44",
+  "kind": "red",
+  "build": "f6ec33edcb59e15dd3439a51182c0d615c34d3d1",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/name-formula-red.xml ./packages/checks/src/engines/name-formula.test.ts",
+  "fixture": "packages/checks/src/engines/name-formula.test.ts",
+  "expected": "Expected path: not \"refused\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"unsupported\"\n\n      at packages/checks/src/engines/name-formula.test.ts:142:23",
+  "file": "packages/checks/src/engines/name-formula.test.ts",
+  "title": "N05 S10 accepts a terminating recursive function at creation and after XLSX import without hiding unknown calls [cap:SH-36] [cap:SH-44] [cap:CMD-SPREADSHEET-SET-NAME]"
+}

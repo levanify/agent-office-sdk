@@ -1,0 +1,11 @@
+{
+  "id": "GATE-530",
+  "kind": "red",
+  "build": "f0547ff40ca7cf2211a546c9e471f4cf5858d3eb",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/sheet/src/layout/revisited-chart.test.ts",
+  "fixture": "packages/sheet/src/layout/revisited-chart.test.ts",
+  "expected": "Received: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false\n\n      at packages/sheet/src/layout/revisited-chart.test.ts:46:65",
+  "file": "packages/sheet/src/layout/revisited-chart.test.ts",
+  "title": "R03 reuses a displayed chart after unrelated edits and refreshes its formulas, labels and bounds [cap:GATE-530]"
+}

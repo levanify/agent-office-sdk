@@ -1,0 +1,14 @@
+{
+  "id": "SH-22",
+  "kind": "integration",
+  "build": "22d11c3910d79b6bc3995b3b3dbac24f3b4b6924",
+  "run": "Bun 1.5.0 isolated private_views comparison a516c924600e6996",
+  "fixture": "Orders with East, West and Both rows and two accounts each saving a Mine view under its own name.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared spreadsheets on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Inspect and save separate personal filters for two editors. Check live subsets, undo, redo, invalid predicates, simultaneous changes, replay, stale workbook, limited users and protected targets.",
+  "expected": "81 matched",
+  "actual": "81 matched",
+  "path": "docs/coverage/evidence/sh-22-22d11c39-observations.json",
+  "digest": "7de0f1e228c4603e3a64103b6231b1a1791cd2eb4039d020fa0b61d03ad47369"
+}

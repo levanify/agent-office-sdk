@@ -1,0 +1,11 @@
+{
+  "id": "DO-25",
+  "kind": "red",
+  "build": "6c0ae25359b6fe491faa5597514532ba4c8580a3",
+  "run": "Bun 1.5.0 isolated JUnit do25-red",
+  "fixture": "Imported line numbers from seven in the second section with a suppressed paragraph",
+  "expected": "-     \"7\",\n-     \"8\",\n-     \"9\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    [],\n-   [\n-     \"7\",\n-     \"8\",\n-     \"9\",\n-   ],\n-   [\n-     \"10\",\n-     \"11\",\n-   ],\n+   [],\n+   [],\n  ]\n\n- Expected  - 9\n+ Received  + 2\n\n      at packages/doc/src/layout/line-counters.test.ts:64:25",
+  "file": "packages/doc/src/layout/line-counters.test.ts",
+  "title": "W04 draws imported section line numbers after pagination without counting a suppressed paragraph [cap:DO-25]"
+}

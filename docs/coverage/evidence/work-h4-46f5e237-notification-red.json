@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H4",
+  "kind": "red",
+  "build": "46f5e2372084e027e4b3392186afb49c12dfe48c",
+  "run": "bun run test --workers=1 packages/checks/src/server/notification-drain.test.ts",
+  "fixture": "packages/checks/src/server/notification-drain.test.ts",
+  "expected": "- []\n+ [\n+   [PostgresError: Connection closed],\n+   [PostgresError: Connection closed],\n+   [PostgresError: Connection closed],\n+   [PostgresError: Connection closed],\n+   [PostgresError: Connection closed],\n+   [PostgresError: Connection closed],\n+   [PostgresError: Connection closed],\n+   [PostgresError: Connection closed],\n+   [PostgresError: Connection closed],\n+ ]",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- []\n+ [\n+   [PostgresError: Connection closed],\n+   [PostgresError: Connection closed],\n+   [PostgresError: Connection closed],\n+   [PostgresError: Connection closed],\n+   [PostgresError: Connection closed],\n+   [PostgresError: Connection closed],\n+   [PostgresError: Connection closed],\n+   [PostgresError: Connection closed],\n+   [PostgresError: Connection closed],\n+ ]\n\n- Expected  - 1\n+ Received  + 11",
+  "file": "packages/checks/src/server/notification-drain.test.ts",
+  "title": "V04 shuts down during notification startup without reporting its own disconnect [cap:WORK-H4]"
+}

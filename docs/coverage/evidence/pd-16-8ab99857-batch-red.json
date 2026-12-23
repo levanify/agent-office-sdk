@@ -1,0 +1,11 @@
+{
+  "id": "PD-16",
+  "kind": "red",
+  "build": "8ab99857240fe3deabe98751b609a20fe4b68084",
+  "run": "Bun 1.5.0 isolated JUnit pdf rotation batch",
+  "fixture": "A08 rotates a PDF image and adds a bookmark as one change or refuses both [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]",
+  "expected": "valid bookmark or link edits",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 2\nReceived: Refused {\n  refused: \"invalid\",\n  message: \"Supply one through 1,000 valid bookmark or link edits\",\n  tryAgainIn: undefined,\n  old: [],\n}\n",
+  "file": "packages/pdf/src/file/rotation-batch.test.ts",
+  "title": "A08 rotates a PDF image and adds a bookmark as one change or refuses both [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+}

@@ -1,0 +1,64 @@
+import type { Sheet } from '../model/workbook.ts'
+import { badXls } from './xls-container.ts'
+import { LegacyLines } from './xls-dimensions.ts'
+import { formulaRecords, records, type Biff } from './xls-records.ts'
+
+interface Group {
+  readonly firstRow: number
+  readonly lastRow: number
+  readonly firstColumn: number
+  readonly lastColumn: number
+  readonly bytes: Uint8Array
+}
+function inside(group: Group, row: number, column: number): boolean {
+  return row >= group.firstRow && row <= group.lastRow && column >= group.firstColumn && column <= group.lastColumn
+}
+export function worksheetLayout(
+  data: Biff,
+  start: number,
+  limit: number | undefined,
+  sheet: Sheet,
+  note: (text: string) => void,
+) {
+  const groups = new Map<number, Group>(),
+    lines = new LegacyLines(sheet, note)
+  let anchor: Biff | undefined
+  for (const { type, body } of records(data, start, 16, limit)) {
+    if (type === 0x4bc) {
+      if (anchor === undefined || anchor.word(20) !== 5 || anchor.byte(22) !== 1)
+        badXls('Missing shared formula anchor.')
+      const row = anchor.word(0),
+        column = anchor.word(2),
+        key = row * 256 + column
+      const group = {
+        firstRow: body.word(0),
+        lastRow: body.word(2),
+        firstColumn: body.byte(4),
+        lastColumn: body.byte(5),
+        bytes: body.bytes.subarray(10),
+      }
+      if (
+        groups.has(key) ||
+        groups.size >= 65536 ||
+        !inside(group, row, column) ||
+        anchor.word(23) !== row ||
+        anchor.word(25) !== column ||
+        group.bytes.length === 0 ||
+        group.bytes.length !== body.word(8)
+      )
+        badXls('Invalid shared formula definition.')
+      groups.set(key, group)
+    } else lines.take(type, body)
+    anchor = formulaRecords.has(type) ? body : undefined
+  }
+  lines.finish()
+  return (body: Biff, row: number, column: number): Uint8Array | undefined => {
+    if (body.byte(22) !== 1 || body.word(20) !== 5) return undefined
+    const anchorColumn = body.word(25)
+    if (anchorColumn >= 256) badXls('Invalid anchor column.')
+    const group = groups.get(body.word(23) * 256 + anchorColumn)
+    if (group === undefined) return undefined
+    if (!inside(group, row, column)) badXls('Shared formula outside its declared group.')
+    return group.bytes
+  }
+}

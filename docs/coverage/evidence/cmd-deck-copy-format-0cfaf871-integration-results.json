@@ -1,0 +1,1863 @@
+{
+ "id": "CMD-DECK-COPY-FORMAT",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of format-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/format-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "discover copyFormat",
+   "expected": [
+    "deck.copyFormat",
+    "editor",
+    "allowed",
+    [
+     "attributes",
+     "source",
+     "targets"
+    ]
+   ],
+   "actual": [
+    "deck.copyFormat",
+    "editor",
+    "allowed",
+    [
+     "attributes",
+     "source",
+     "targets"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "discover copyFormat",
+   "expected": [
+    "deck.copyFormat",
+    "editor",
+    "allowed",
+    [
+     "attributes",
+     "source",
+     "targets"
+    ]
+   ],
+   "actual": [
+    "deck.copyFormat",
+    "editor",
+    "allowed",
+    [
+     "attributes",
+     "source",
+     "targets"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "discover copyFormat",
+   "expected": [
+    "deck.copyFormat",
+    "editor",
+    "allowed",
+    [
+     "attributes",
+     "source",
+     "targets"
+    ]
+   ],
+   "actual": [
+    "deck.copyFormat",
+    "editor",
+    "allowed",
+    [
+     "attributes",
+     "source",
+     "targets"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "inspect initial formats",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#EECCBB",
+     1
+    ],
+    [
+     "Slide 1/Second",
+     "#EECCBB",
+     1
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#EECCBB",
+     1
+    ],
+    [
+     "Slide 1/Second",
+     "#EECCBB",
+     1
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "inspect initial formats",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#EECCBB",
+     1
+    ],
+    [
+     "Slide 1/Second",
+     "#EECCBB",
+     1
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#EECCBB",
+     1
+    ],
+    [
+     "Slide 1/Second",
+     "#EECCBB",
+     1
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "inspect initial formats",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#EECCBB",
+     1
+    ],
+    [
+     "Slide 1/Second",
+     "#EECCBB",
+     1
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#EECCBB",
+     1
+    ],
+    [
+     "Slide 1/Second",
+     "#EECCBB",
+     1
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "copy formatting to two targets once",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "copy formatting to two targets once",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "copy formatting to two targets once",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "inspect both after copy",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "inspect both after copy",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "inspect both after copy",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "after restart",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "after restart",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "after restart",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "outside organization",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "outside organization",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "outside organization",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "unknown source",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "unknown source",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "unknown source",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "unknown second target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "unknown second target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "unknown second target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "self",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "self",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "self",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "repeated target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "repeated target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "repeated target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "repeat attribute",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "repeat attribute",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "repeat attribute",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "empty attributes",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "empty attributes",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "empty attributes",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "empty targets",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "empty targets",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "empty targets",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "atomic rollback after valid edit",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "atomic rollback after valid edit",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "atomic rollback after valid edit",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "atomic rollback after valid copy",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "atomic rollback after valid copy",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "atomic rollback after valid copy",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "no partial changes",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "no partial changes",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "no partial changes",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "changed sample",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "changed sample",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "changed sample",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "stale request",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "stale request",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "stale request",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "later source edits leave targets untouched",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "later source edits leave targets untouched",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "later source edits leave targets untouched",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "undo leaves peer source intact",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#EECCBB",
+     1
+    ],
+    [
+     "Slide 1/Second",
+     "#EECCBB",
+     1
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#EECCBB",
+     1
+    ],
+    [
+     "Slide 1/Second",
+     "#EECCBB",
+     1
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "undo leaves peer source intact",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#EECCBB",
+     1
+    ],
+    [
+     "Slide 1/Second",
+     "#EECCBB",
+     1
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#EECCBB",
+     1
+    ],
+    [
+     "Slide 1/Second",
+     "#EECCBB",
+     1
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "undo leaves peer source intact",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#EECCBB",
+     1
+    ],
+    [
+     "Slide 1/Second",
+     "#EECCBB",
+     1
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#EECCBB",
+     1
+    ],
+    [
+     "Slide 1/Second",
+     "#EECCBB",
+     1
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "redo original sample without resampling",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "redo original sample without resampling",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "redo original sample without resampling",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "viewer may inspect format",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "viewer may inspect format",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "viewer may inspect format",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "viewer discovery copyFormat",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "viewer discovery copyFormat",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "viewer discovery copyFormat",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "viewer refusal copyFormat",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "viewer refusal copyFormat",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "viewer refusal copyFormat",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "commenter may inspect format",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "commenter may inspect format",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "commenter may inspect format",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#883399",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#883399",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "commenter discovery copyFormat",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "commenter discovery copyFormat",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "commenter discovery copyFormat",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "commenter refusal copyFormat",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "commenter refusal copyFormat",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "commenter refusal copyFormat",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "copy new source fill",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#112244",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#112244",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "copy new source fill",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#112244",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#112244",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "copy new source fill",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#112244",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#112244",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "competing target fill needs review",
+   "expected": "needs_review",
+   "actual": "needs_review"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "competing target fill needs review",
+   "expected": "needs_review",
+   "actual": "needs_review"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "competing target fill needs review",
+   "expected": "needs_review",
+   "actual": "needs_review"
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 copies line and fill to two targets with the installed client [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "sdk",
+   "operation": "peer target stays intact",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#112255",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#112255",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "http",
+   "operation": "peer target stays intact",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#112255",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#112255",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/format-clients.test.ts",
+   "title": "D08 compares format transfer, rollback and conflict review over HTTP and MCP [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]",
+   "surface": "mcp",
+   "operation": "peer target stays intact",
+   "expected": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#112255",
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "Slide 1/Sample",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/First",
+     "#112244",
+     3
+    ],
+    [
+     "Slide 1/Second",
+     "#112255",
+     3
+    ]
+   ]
+  }
+ ]
+}

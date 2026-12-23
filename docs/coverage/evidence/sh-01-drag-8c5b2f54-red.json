@@ -1,0 +1,11 @@
+{
+  "id": "SH-01",
+  "kind": "red",
+  "build": "8c5b2f5453b5807516027c831476dc47c7586ffa",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Duplicate Sheet1 then drag the copied tab in front of it in the authenticated workbook editor.",
+  "expected": "-   \"Sheet1 copy\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"Sheet1 copy\",\n    \"Sheet1\",\n+   \"Sheet1 copy\",\n  ]\n\n- Expected  - 1\n+ Received  + 1\n",
+  "file": "packages/checks/src/beside-chat/worksheet-copy.test.ts",
+  "title": "S09 duplicates a tab, drags the copy before the original and recalculates only that copy on reopen [cap:SH-01]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "CMD-PDF-IMAGE-ORDER",
+  "kind": "red",
+  "build": "a6e67661f324f82535cee2e013f7191dc4ea4bbc",
+  "run": "Bun 1.5.0 isolated JUnit PDF sdk",
+  "fixture": "L09 reorders overlapping PDF picture groups in prior relative order and rejects mixed pages without changing paint [cap:PD-18] [cap:CMD-PDF-IMAGE-ORDER]",
+  "expected": "Received: undefined",
+  "actual": "AssertionError: expect(received).toBeDefined()\n\nReceived: undefined\n",
+  "file": "packages/pdf/src/file/image-crop.test.ts",
+  "title": "L09 reorders overlapping PDF picture groups in prior relative order and rejects mixed pages without changing paint [cap:PD-18] [cap:CMD-PDF-IMAGE-ORDER]"
+}

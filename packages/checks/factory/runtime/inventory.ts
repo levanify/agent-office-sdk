@@ -13,7 +13,8 @@ export function missingCases(expected: Inventory, actual: Inventory): readonly (
       remaining.set(key, (remaining.get(key) ?? 0) + 1)
     }
     for (const path of cases) {
-      const key = JSON.stringify(path), count = remaining.get(key) ?? 0
+      const key = JSON.stringify(path),
+        count = remaining.get(key) ?? 0
       if (count === 0) lost.push([file, ...path])
       else remaining.set(key, count - 1)
     }
@@ -21,11 +22,14 @@ export function missingCases(expected: Inventory, actual: Inventory): readonly (
   return lost
 }
 
-export async function baseline(repository: string): Promise<Inventory> {
-  return inventory.parse(JSON.parse(await original(repository, 'test-inventory.json')))
+export async function baseline(repository: string, mode: 'release' | 'speed' = 'release'): Promise<Inventory> {
+  return inventory.parse(
+    JSON.parse(await original(repository, mode === 'speed' ? 'speed-inventory.json' : 'test-inventory.json')),
+  )
 }
 
 export async function requireBaseline(repository: string, actual: Inventory): Promise<void> {
   const missing = missingCases(await baseline(repository), actual)
-  if (missing.length > 0) throw new Error(String(missing.length) + ' verified cases missing, starting with ' + JSON.stringify(missing[0]))
+  if (missing.length > 0)
+    throw new Error(String(missing.length) + ' verified cases missing, starting with ' + JSON.stringify(missing[0]))
 }

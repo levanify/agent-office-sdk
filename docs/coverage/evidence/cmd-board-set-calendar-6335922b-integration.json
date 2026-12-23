@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-SET-CALENDAR",
+  "kind": "integration",
+  "build": "6335922b8b903005cc3582a33769f7eec5cf2a74",
+  "run": "Bun 1.5.0 focused tests 34802eaef19265a4",
+  "fixture": "A nested Board calendar and authorized Records table with a leap-day window and a standalone plan with a dependent task",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Compare guarded range changes, clipping, current roles, lock and visibility, reopen, retry, child undo and standalone dependency reflow.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "81 matched",
+  "actual": "81 matched",
+  "path": "docs/coverage/evidence/cmd-board-set-calendar-6335922b-observations.json",
+  "digest": "60217877b5805a9b1af9ed7986f7a7b6ee35461fb81e8f855f771abea257520b"
+}

@@ -1,0 +1,89 @@
+{
+  "source": "9a3875f019a0a09b924ebca55da87a09060614fa352bcc49b30ca8ca76681ebe",
+  "converted": "e65ec47524686b6ff18a967f437eeb3eafe1cefbc205b325f68bceeca3fb3c8e",
+  "replay": "d06cb37ace8db15d215e6c374871e06389c6a91efd12e057b228c1cc87e67900",
+  "changes": [
+    {
+      "sheet": "DGet",
+      "cell": "H47",
+      "converted": "#NAME?=TRUE()",
+      "original": "glasses=TRUE"
+    },
+    {
+      "sheet": "DGet",
+      "cell": "I47",
+      "converted": "#NAME?<7",
+      "original": "age<7"
+    },
+    {
+      "sheet": "DGet",
+      "cell": "J47",
+      "converted": "#NAME?/7=10",
+      "original": "size/7=10"
+    }
+  ],
+  "untouched": {
+    "compared": 163,
+    "same": 160,
+    "unexplained": [
+      "DGet.xls DGet 47/2 DGET($F$2:$J$7,\"name\",H46:H47): Excel Scrooge, ours #VALUE!",
+      "DGet.xls DGet 48/2 DGET($F$2:$J$7,\"name\",I46:I47): Excel Huey, ours #VALUE!",
+      "DGet.xls DGet 49/2 DGET($F$2:$J$7,\"name\",J46:J47): Excel Donald, ours #VALUE!"
+    ]
+  },
+  "restored": {
+    "compared": 163,
+    "same": 163,
+    "unexplained": []
+  },
+  "differences": [
+    {
+      "place": "DGet 47/2",
+      "excel": "Scrooge",
+      "converted": "#VALUE!",
+      "source": "Scrooge",
+      "before": "DGET($F$2:$J$7,\"name\",H46:H47)",
+      "after": "DGET($F$2:$J$7,\"name\",H46:H47)"
+    },
+    {
+      "place": "DGet 47/8",
+      "excel": "#NAME?",
+      "converted": "#NAME?",
+      "source": "#NAME?",
+      "before": "#NAME?=TRUE()",
+      "after": "glasses=TRUE"
+    },
+    {
+      "place": "DGet 47/9",
+      "excel": "#NAME?",
+      "converted": "#NAME?",
+      "source": "#NAME?",
+      "before": "#NAME?<7",
+      "after": "age<7"
+    },
+    {
+      "place": "DGet 47/10",
+      "excel": "#NAME?",
+      "converted": "#NAME?",
+      "source": "#NAME?",
+      "before": "#NAME?/7=10",
+      "after": "size/7=10"
+    },
+    {
+      "place": "DGet 48/2",
+      "excel": "Huey",
+      "converted": "#VALUE!",
+      "source": "Huey",
+      "before": "DGET($F$2:$J$7,\"name\",I46:I47)",
+      "after": "DGET($F$2:$J$7,\"name\",I46:I47)"
+    },
+    {
+      "place": "DGet 49/2",
+      "excel": "Donald",
+      "converted": "#VALUE!",
+      "source": "Donald",
+      "before": "DGET($F$2:$J$7,\"name\",J46:J47)",
+      "after": "DGET($F$2:$J$7,\"name\",J46:J47)"
+    }
+  ]
+}

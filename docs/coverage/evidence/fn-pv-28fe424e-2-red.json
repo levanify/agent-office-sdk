@@ -1,0 +1,11 @@
+{
+  "id": "FN-PV",
+  "kind": "red",
+  "build": "28fe424e51b60af6376fb32b5cd63b1456ce2d69",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/finance-final-red.xml ./packages/sheet/src/calculator/cash-scale.test.ts ./packages/checks/src/engines/finance-lifecycle.test.ts",
+  "fixture": "packages/sheet/src/calculator/cash-scale.test.ts",
+  "expected": "+   \"#NUM!\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   1e+308,\n+   \"#NUM!\",\n    5e+307,\n-   1.5e+308,\n+   \"#NUM!\",\n    \"#NUM!\",\n  ]\n\n- Expected  - 2\n+ Received  + 2\n\n      at packages/sheet/src/calculator/cash-scale.test.ts:47:49",
+  "file": "packages/sheet/src/calculator/cash-scale.test.ts",
+  "title": "N05 discounts an immediate payment only for later instalments [cap:SH-42] [cap:FN-PV]"
+}

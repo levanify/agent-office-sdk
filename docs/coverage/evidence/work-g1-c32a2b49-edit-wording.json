@@ -1,0 +1,11 @@
+{
+  "id": "WORK-G1",
+  "kind": "red",
+  "build": "c32a2b49d2a3b266e2eb35cf302a1f48435bfc95",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/factory/edit-wording.test.ts",
+  "fixture": "packages/checks/src/factory/edit-wording.test.ts",
+  "expected": "Received: \"Shows another picture in the same place.",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"Keep the crop and fit the new picture inside the old frame.\"\nReceived: \"Shows another picture in the same place. It keeps the proportions of the new one, inside the frame of the old one\"\n\n      at packages/checks/src/factory/edit-wording.test.ts:20:44",
+  "file": "packages/checks/src/factory/edit-wording.test.ts",
+  "title": "C02 M04 updates only the reviewed wording of the named edit and refuses invalid histories [cap:WORK-G1]"
+}

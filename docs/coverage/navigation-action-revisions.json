@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ACTION-FETCH",
+    "field": "inputs",
+    "prior": "718011dbfb5a8a8ebe8008be34569ca3fbb7e2e27c0a02da94ae827c149fdbda",
+    "current": "462a1e94e625c44fe54502988d39b58e68d0128c22126fb657f7448f3a6f088e"
+  },
+  {
+    "id": "ACTION-FETCH",
+    "field": "outputs",
+    "prior": "c6956a11d68ac277e9c1aed2240902d70e6b4b34e0da14dd7217c024004e777c",
+    "current": "c1b70ea1f68a315f7bb5a4eefc40d5be580c758cc34596f72adc827c82d91629"
+  },
+  {
+    "id": "ACTION-SESSION",
+    "field": "inputs",
+    "prior": "365929eec3900785ffc10acc0a2db6e63303a236b624d71c6585bcb47d783b0b",
+    "current": "2e40fd51431101a1a1703ff80f1c81d9e79ad6f5e3c0788822766cf0acd2592d"
+  },
+  {
+    "id": "ACTION-SESSION",
+    "field": "outputs",
+    "prior": "a5e51c2267d7c236b51bffce4e8edee870379dff71d44ca5e962256fd03c4dc5",
+    "current": "c10d08eb45dd24de769d8730104426da1b3d085806ff717b3dff1719390f4ad0"
+  }
+]

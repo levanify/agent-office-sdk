@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-INK",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF service with local painter and isolated PostgreSQL",
+  "fixture": "A cropped 90 degree page with user unit two and a second page",
+  "scope": "Compare pressure paths, explicit dates, saved appearances, edits by ID, discovery, permissions, atomic rollback, conflicting revisions, retries, restart, undo and redo.",
+  "build": "b249744d9570bb7d2323c838e41fc9e5686e4365",
+  "run": "Bun 1.5.0 isolated PDF comparisons 2733a045abb7d9a3",
+  "expected": "117 matched",
+  "actual": "117 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-ink-b249744d-observations.json",
+  "digest": "6ccc0f31ef42e47d18d7caf03248d692f39d8c800d01c04c39b20d6a500bf99d"
+}

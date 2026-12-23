@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-REPLACE-TEXT",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of find-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/find-clients.test.ts",
+  "scope": "31 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "93 matched",
+  "actual": "93 matched",
+  "path": "docs/coverage/evidence/cmd-deck-replace-text-0cfaf871-integration-results.json",
+  "digest": "f29f6e2641a8903fa3df202613192d70168965bef0b4ff82dbeb02f7d25719f1"
+}

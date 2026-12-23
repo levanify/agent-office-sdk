@@ -1,0 +1,14 @@
+{
+  "id": "SH-54",
+  "kind": "integration",
+  "build": "315b216f9f7eddcc99d77ebd3573c22b368fba52",
+  "run": "Bun 1.5.0 isolated derived comparison 99a3d6275e966f53",
+  "fixture": "Five sales with costs across East and West including two West Q1 sales. Calculate grouped and individual profit margins, then absolute profit.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared spreadsheets on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Independently compute all nine subtotal intersections. Change between row and group scope and alter the formula. Inspect both source fields and compare results across restart, rollback, undo, redo and clear. Refuse circular, stale and unauthorized edits.",
+  "expected": "75 matched",
+  "actual": "75 matched",
+  "path": "docs/coverage/evidence/sh-54-315b216f-observations.json",
+  "digest": "9ae20f294f26ee61cac5f7010c1d1e4a03f521259421a6e9b9981b6a7928bbba"
+}

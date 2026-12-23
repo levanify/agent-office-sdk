@@ -40,13 +40,15 @@ import { AccessNews } from '../store/db/access-news.ts'
 import { addressesOf } from '../store/db/migrate.ts'
 import type { Use } from '../store/together/transaction.ts'
 import { outsideListIn, type OutsidePlace } from '../store/db/outside-list.ts'
-import { filesOnDisk } from '../store/db/stored-file.ts'
+import { filesOnDisk, type FileStore } from '../store/db/stored-file.ts'
 import { after, every } from './lifetime.ts'
+import { memoryHere } from './memory.ts'
+import type { Memory } from '../artifacts/open-files.ts'
 import { listenOn, type Listening, type Where } from './listening.ts'
 
 export interface ServerOptions {
   readonly database: { readonly owner: string; readonly password: string; readonly connections?: number }
-  readonly files: string
+  readonly files: string | FileStore
   readonly origin: string
   readonly alsoFrom?: readonly string[]
   readonly addressHeader?: string
@@ -66,6 +68,7 @@ export interface ServerOptions {
   readonly licence?: Licence
   readonly plans?: PlanOptions
   readonly outside?: OutsidePlace
+  readonly memoryForFiles?: Partial<Memory>
 }
 export interface Office {
   readonly signIn: SignIn
@@ -84,28 +87,170 @@ export interface Office {
 }
 const idle = 10 * 60_000
 
+function storageFor(files: string | FileStore | null | undefined): FileStore {
+  if (typeof files === 'string') return filesOnDisk(files)
+  if (
+    typeof files !== 'object' ||
+    files === null ||
+    typeof files.put !== 'function' ||
+    typeof files.putAt !== 'function' ||
+    typeof files.get !== 'function' ||
+    typeof files.writtenBefore !== 'function' ||
+    typeof files.remove !== 'function' ||
+    typeof files.removeAll !== 'function'
+  )
+    throw new TypeError('Provide a folder path or a complete FileStore')
+  return files
+}
+
 export function createServer(options: ServerOptions): Office {
-  const types = registryOf(options.workshop === undefined && options.painter === undefined
-    ? options.types.map((type) => ({ ...type, capabilities: Object.freeze({ ...type.capabilities, pages: false, view: false }) }))
-    : options.types)
-  const { report, origin, alsoFrom = [], leaseSeconds = 30, now = () => new Date() } = options, outside = options.outside === undefined ? undefined : outsideListIn(options.outside), at = addressesOf(options.database.owner, options.database.password), database = new Database(at, report, sharesOf(options.database.connections ?? limits.atOnce.transactions, limits.shareOfTransactions), outside)
-  const licence = options.licence === undefined ? undefined : new LicenceWatch(options.licence, database, now), workshop = options.workshop ?? onTheSpot(new Workbench(types, options.painter, report)), files = filesOnDisk(options.files), keeper = new Keeper({ types, workshop, right: new RightToChange(licence, now), files, server: options.server ?? randomBytes(8).toString('hex'), leaseSeconds, now, report })
-  const contract = new Contract(), care = new Care(database, keeper), signIn = new SignIn(database, options.plans === undefined ? undefined : beginTrial(options.plans, now)), pace = new Pace(now), rooms: Rooms = new Rooms(keeper, database, pace, () => news.isDeaf()), news = new AccessNews(at.work, { changed: (organisation) => { rooms.accessChanged(organisation) }, fileSaved: (file) => { rooms.savedElsewhere(file).catch(report) }, hearsAgain: () => { rooms.askAll() }, report }), listening = new Set<Listening>()
-  const quietly = (go: () => Promise<unknown>) => (): void => { go().catch(report) }, accessChanged = (organisation: string): void => { rooms.accessChanged(organisation) }
-  const looking = new Looking({ database, options: options.plans, outside, origin, now, after, removeFiles: files.removeAll, accessChanged }), lane = new Lane({ database, kinds: looking.kinds, one: looking.carryOut, report })
-  const wake = quietly(() => care.run()), wakeLane = quietly(() => lane.run()), settings = new Settings(database, accessChanged)
-  const desk: Desk = { handlers: allHandlers(), problems: (name, reply) => contract.check(name, reply), database, keeper, looks: new Looks(), origin, agentWorkOfAllTrials: options.plans?.agentWorkOfAllTrials ?? null, accessChanged, folderChanged: accessChanged, wake }
-  const versions = new Versions(options.oldVersions ?? oldVersions, now), whoUses = new WhoUses(database, now)
-  const letters = options.plans?.letters, trials = options.plans === undefined || letters === undefined ? undefined : new Trials({ database, signIn, origin, days: options.plans.trial.days, send: letters, report })
+  const files = storageFor(options.files)
+  const types = registryOf(
+    options.workshop === undefined && options.painter === undefined
+      ? options.types.map((type) => ({
+          ...type,
+          capabilities: Object.freeze({ ...type.capabilities, pages: false, view: false }),
+        }))
+      : options.types,
+  )
+  const { report, origin, alsoFrom = [], leaseSeconds = 30, now = () => new Date() } = options,
+    outside = options.outside === undefined ? undefined : outsideListIn(options.outside),
+    at = addressesOf(options.database.owner, options.database.password),
+    database = new Database(
+      at,
+      report,
+      sharesOf(options.database.connections ?? limits.atOnce.transactions, limits.shareOfTransactions),
+      outside,
+    )
+  const licence = options.licence === undefined ? undefined : new LicenceWatch(options.licence, database, now),
+    workshop = options.workshop ?? onTheSpot(new Workbench(types, options.painter, report)),
+    keeper = new Keeper({
+      types,
+      workshop,
+      right: new RightToChange(licence, now),
+      files,
+      server: options.server ?? randomBytes(8).toString('hex'),
+      leaseSeconds,
+      now,
+      report,
+      memory: memoryHere(options.memoryForFiles),
+    })
+  const contract = new Contract(),
+    care = new Care(database, keeper),
+    signIn = new SignIn(database, options.plans === undefined ? undefined : beginTrial(options.plans, now)),
+    pace = new Pace(now),
+    rooms: Rooms = new Rooms(keeper, database, pace, () => news.isDeaf()),
+    news = new AccessNews(at.work, {
+      changed: (organisation) => {
+        rooms.accessChanged(organisation)
+      },
+      fileSaved: (file) => {
+        rooms.savedElsewhere(file).catch(report)
+      },
+      hearsAgain: () => {
+        rooms.askAll()
+      },
+      report,
+    }),
+    listening = new Set<Listening>()
+  keeper.staysWhile((name) => rooms.isOpen(name))
+  const quietly = (go: () => Promise<unknown>) => (): void => {
+      go().catch(report)
+    },
+    accessChanged = (organisation: string): void => {
+      rooms.accessChanged(organisation)
+    }
+  const looking = new Looking({
+      database,
+      options: options.plans,
+      outside,
+      origin,
+      now,
+      after,
+      removeFiles: (organization) => files.removeAll(organization),
+      accessChanged,
+    }),
+    lane = new Lane({ database, kinds: looking.kinds, one: looking.carryOut, report })
+  const wake = quietly(() => care.run()),
+    wakeLane = quietly(() => lane.run()),
+    settings = new Settings(database, accessChanged)
+  const desk: Desk = {
+    handlers: allHandlers(rooms.selections),
+    problems: (name, reply) => contract.check(name, reply),
+    database,
+    keeper,
+    looks: new Looks(),
+    origin,
+    agentWorkOfAllTrials: options.plans?.agentWorkOfAllTrials ?? null,
+    accessChanged,
+    folderChanged: accessChanged,
+    wake,
+  }
+  const versions = new Versions(options.oldVersions ?? oldVersions, now),
+    whoUses = new WhoUses(database, now)
+  const letters = options.plans?.letters,
+    trials =
+      options.plans === undefined || letters === undefined
+        ? undefined
+        : new Trials({ database, signIn, origin, days: options.plans.trial.days, send: letters, report })
   const doors: Doors = {
-    desk, signIn, trials, settings, inChat: options.inChat, contract, versions, whoUses, types, origin, alsoFrom, now, report, apps: new ConnectedApps(database, options.internalHosts ?? [], now), ownApplications: new OwnApplications(database, origin, now), openIds: (options.signInWith ?? []).map((p) => new OpenId(p, `${origin}/sign-in/back/${p.name}`, now, database)), tickets: rooms.tickets, pace, addressHeader: options.addressHeader, version: options.version ?? '0.1.0',
+    desk,
+    signIn,
+    trials,
+    settings,
+    inChat: options.inChat,
+    contract,
+    versions,
+    whoUses,
+    types,
+    origin,
+    alsoFrom,
+    now,
+    report,
+    apps: new ConnectedApps(database, options.internalHosts ?? [], now),
+    ownApplications: new OwnApplications(database, origin, now),
+    openIds: (options.signInWith ?? []).map((p) => new OpenId(p, `${origin}/sign-in/back/${p.name}`, now, database)),
+    tickets: rooms.tickets,
+    pace,
+    addressHeader: options.addressHeader,
+    version: options.version ?? '0.1.0',
     mayTryAgain: (error) => error instanceof CommitUnknown || error instanceof NotConnected,
   }
-  const http = httpDoor(doors, (app) => { mcpRoutes(doors)(app); options.morePages?.(app) })
-  const listenToOthers = quietly(() => news.listen()), keepTime = quietly(async () => licence?.keepTime()), clean = quietly(() => care.clean())
+  const http = httpDoor(doors, (app) => {
+    mcpRoutes(doors)(app)
+    options.morePages?.(app)
+  })
+  const listenToOthers = quietly(() => news.listen()),
+    keepTime = quietly(async () => licence?.keepTime()),
+    clean = quietly(() => care.clean())
   const stops = [
-    keeper.follow((saved) => { rooms.saved(saved); wake() }), every(2_000, wake), every(2_000, wakeLane), after(60_000, clean), every(3_600_000, clean), every(10 * 60_000, keepTime), every(1_000, () => { rooms.tick() }), every(nowEvery, () => { rooms.sayNow() }), every(1_000, quietly(() => rooms.tellTyping())), every(1_000, listenToOthers), every((leaseSeconds * 1_000) / 3, quietly(() => rooms.checkAll())),
-    every(60_000, () => { keeper.tidy(Date.now() - idle, (name) => rooms.isOpen(name)) }),
+    keeper.follow((saved) => {
+      rooms.saved(saved)
+      wake()
+    }),
+    every(2_000, wake),
+    every(2_000, wakeLane),
+    after(60_000, clean),
+    every(3_600_000, clean),
+    every(10 * 60_000, keepTime),
+    every(1_000, () => {
+      rooms.tick()
+    }),
+    every(nowEvery, () => {
+      rooms.sayNow()
+    }),
+    every(
+      1_000,
+      quietly(() => rooms.tellTyping()),
+    ),
+    every(1_000, listenToOthers),
+    every(
+      (leaseSeconds * 1_000) / 3,
+      quietly(() => rooms.checkAll()),
+    ),
+    every(60_000, () => {
+      keeper.tidy(Date.now() - idle)
+    }),
   ]
   keepTime()
   listenToOthers()
@@ -122,10 +267,37 @@ export function createServer(options: ServerOptions): Office {
   }
   let closing: Promise<void> | undefined
   return {
-    signIn, settings, keeper, rooms, care, plans: { look: async (organisation) => { await looking.ask(organisation); wakeLane() }, run: () => lane.run() }, http, licence, act: (key, name, input) => perform(desk, { key }, name, input),
-    listen: async (where) => { await licence?.keepTime(); await looking.closeAgain(); const its = listenOn(http, rooms, (from) => isKnownOrigin(doors, from), { addressHeader: options.addressHeader, ...where }); listening.add(its); return its },
+    signIn,
+    settings,
+    keeper,
+    rooms,
+    care,
+    plans: {
+      look: async (organisation) => {
+        await looking.ask(organisation)
+        wakeLane()
+      },
+      run: () => lane.run(),
+    },
+    http,
+    licence,
+    act: (key, name, input) => perform(desk, { key }, name, input),
+    listen: async (where) => {
+      await licence?.keepTime()
+      await looking.closeAgain()
+      const its = listenOn(http, rooms, (from) => isKnownOrigin(doors, from), {
+        addressHeader: options.addressHeader,
+        ...where,
+      })
+      listening.add(its)
+      return its
+    },
     stillInUse: () => database.whoUses(daysThatCount),
-    able: () => namesIn(describeAll(contract, '', types, versions.all, () => true), { addresses: addressesIn(http), records: new Map([...types].map(([name, its]) => [name, its.records])) }),
+    able: () =>
+      namesIn(
+        describeAll(contract, '', types, versions.all, () => true),
+        { addresses: addressesIn(http), records: new Map([...types].map(([name, its]) => [name, its.records])) },
+      ),
     close: () => (closing ??= close()),
   }
 }

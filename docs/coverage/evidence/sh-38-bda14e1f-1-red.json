@@ -1,0 +1,11 @@
+{
+  "id": "SH-38",
+  "kind": "red",
+  "build": "bda14e1ff111d50aa3fad032c5941eb19cc23b64",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/dynamic-red.xml ./packages/checks/src/engines/dynamic-spill.test.ts",
+  "fixture": "packages/checks/src/engines/dynamic-spill.test.ts",
+  "expected": "\"spillBlocker\": \"C3\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n    \"error\": \"#SPILL!\",\n-   \"spillBlocker\": \"C3\",\n+   \"formula\": \"=SEQUENCE(4,2)\",\n+   \"state\": \"calculated\",\n  }\n\n- Expected  - 1\n+ Received  + 2\n\n      at packages/checks/src/engines/dynamic-spill.test.ts:109:18",
+  "file": "packages/checks/src/engines/dynamic-spill.test.ts",
+  "title": "N12 reports the first merged intersection and moves a later obstruction when a row is inserted [cap:SH-38]"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-MOVE-PARAGRAPHS",
+  "kind": "integration",
+  "build": "111a0c028b6fe7a84176dc7bf08e406c54c5ee3a",
+  "run": "Bun 1.5.0 isolated list comparison 231a7f09fac3165c",
+  "fixture": "A four-item list, two editors, a viewer, a commenter and another organization.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Change indentation and line spacing on a block and move it in a shared list. Compare marker labels and positions, roles, invalid and stale requests, undo and peer changes.",
+  "expected": "102 matched",
+  "actual": "102 matched",
+  "path": "docs/coverage/evidence/cmd-deck-move-paragraphs-111a0c02-observations.json",
+  "digest": "88741f83f54acb665250c898b0b21b7a4fd71bfdc5830304aebed91bd2b242b0"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "WORK-G1",
+  "kind": "red",
+  "build": "1884e7faeee83d36dc0babc16d8e2d430bf076cb",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/factory/draft-history.test.ts",
+  "fixture": "packages/checks/src/factory/draft-history.test.ts",
+  "expected": "test already present before red commit",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  {\n-   \"status\": \"fulfilled\",\n-   \"value\": undefined,\n+   \"reason\": [Error: docs/coverage/evidence/sh-71-draft-cf8de6a1-red.json test already present before red commit],\n+   \"status\": \"rejected\",\n  }\n\n- Expected  - 2\n+ Received  + 2\n\n      at packages/checks/src/factory/draft-history.test.ts:20:20",
+  "file": "packages/checks/src/factory/draft-history.test.ts",
+  "title": "M04 preserves original draft failures and counts only assertions after repairing the undo fixture [cap:WORK-G1]"
+}

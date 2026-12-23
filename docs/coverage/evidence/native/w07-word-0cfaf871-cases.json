@@ -1,0 +1,105 @@
+{
+  "id": "W07",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "suggested",
+      "input": "197273ce6c7b6daed4b06b55e6f0a7c8230346b84b844406d29c9eeb3528daf7",
+      "saved": "b9816432a5e5705ad5a1990cc47ca24e07e58e3f4bcc48541c7db1e5d50cd1fd",
+      "at": "paragraph 1 text · saved by Office",
+      "operation": "three suggested changes are made, one is accepted, one refused and one stays",
+      "expected": "Fees are high.",
+      "actual": "Fees are high."
+    },
+    {
+      "fixture": "suggested",
+      "input": "197273ce6c7b6daed4b06b55e6f0a7c8230346b84b844406d29c9eeb3528daf7",
+      "saved": "b9816432a5e5705ad5a1990cc47ca24e07e58e3f4bcc48541c7db1e5d50cd1fd",
+      "at": "paragraph 2 text · saved by Office",
+      "operation": "three suggested changes are made, one is accepted, one refused and one stays",
+      "expected": "Ships are late.",
+      "actual": "Ships are late."
+    },
+    {
+      "fixture": "suggested",
+      "input": "197273ce6c7b6daed4b06b55e6f0a7c8230346b84b844406d29c9eeb3528daf7",
+      "saved": "b9816432a5e5705ad5a1990cc47ca24e07e58e3f4bcc48541c7db1e5d50cd1fd",
+      "at": "paragraph 3 text · saved by Office",
+      "operation": "three suggested changes are made, one is accepted, one refused and one stays",
+      "expected": "Berths are empty.",
+      "actual": "Berths are empty."
+    },
+    {
+      "fixture": "suggested",
+      "input": "197273ce6c7b6daed4b06b55e6f0a7c8230346b84b844406d29c9eeb3528daf7",
+      "saved": "b9816432a5e5705ad5a1990cc47ca24e07e58e3f4bcc48541c7db1e5d50cd1fd",
+      "at": "insertions · saved by Office",
+      "operation": "three suggested changes are made, one is accepted, one refused and one stays",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "suggested",
+      "input": "197273ce6c7b6daed4b06b55e6f0a7c8230346b84b844406d29c9eeb3528daf7",
+      "saved": "b9816432a5e5705ad5a1990cc47ca24e07e58e3f4bcc48541c7db1e5d50cd1fd",
+      "at": "deletions · saved by Office",
+      "operation": "three suggested changes are made, one is accepted, one refused and one stays",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "suggested",
+      "input": "197273ce6c7b6daed4b06b55e6f0a7c8230346b84b844406d29c9eeb3528daf7",
+      "saved": "b9816432a5e5705ad5a1990cc47ca24e07e58e3f4bcc48541c7db1e5d50cd1fd",
+      "at": "paragraph 1 text · reopened by us",
+      "operation": "three suggested changes are made, one is accepted, one refused and one stays",
+      "expected": "Fees are high.",
+      "actual": "Fees are high."
+    },
+    {
+      "fixture": "suggested",
+      "input": "197273ce6c7b6daed4b06b55e6f0a7c8230346b84b844406d29c9eeb3528daf7",
+      "saved": "b9816432a5e5705ad5a1990cc47ca24e07e58e3f4bcc48541c7db1e5d50cd1fd",
+      "at": "paragraph 2 text · reopened by us",
+      "operation": "three suggested changes are made, one is accepted, one refused and one stays",
+      "expected": "Ships are late.",
+      "actual": "Ships are late."
+    },
+    {
+      "fixture": "suggested",
+      "input": "197273ce6c7b6daed4b06b55e6f0a7c8230346b84b844406d29c9eeb3528daf7",
+      "saved": "b9816432a5e5705ad5a1990cc47ca24e07e58e3f4bcc48541c7db1e5d50cd1fd",
+      "at": "paragraph 3 text · reopened by us",
+      "operation": "three suggested changes are made, one is accepted, one refused and one stays",
+      "expected": "Berths are empty.",
+      "actual": "Berths are empty."
+    },
+    {
+      "fixture": "suggested",
+      "input": "197273ce6c7b6daed4b06b55e6f0a7c8230346b84b844406d29c9eeb3528daf7",
+      "saved": "b9816432a5e5705ad5a1990cc47ca24e07e58e3f4bcc48541c7db1e5d50cd1fd",
+      "at": "insertions · reopened by us",
+      "operation": "three suggested changes are made, one is accepted, one refused and one stays",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "suggested",
+      "input": "197273ce6c7b6daed4b06b55e6f0a7c8230346b84b844406d29c9eeb3528daf7",
+      "saved": "b9816432a5e5705ad5a1990cc47ca24e07e58e3f4bcc48541c7db1e5d50cd1fd",
+      "at": "deletions · reopened by us",
+      "operation": "three suggested changes are made, one is accepted, one refused and one stays",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "suggested",
+      "input": "197273ce6c7b6daed4b06b55e6f0a7c8230346b84b844406d29c9eeb3528daf7",
+      "saved": "b9816432a5e5705ad5a1990cc47ca24e07e58e3f4bcc48541c7db1e5d50cd1fd",
+      "at": "revisions · on screen in Office",
+      "operation": "three suggested changes are made, one is accepted, one refused and one stays",
+      "expected": 2,
+      "actual": 2
+    }
+  ]
+}

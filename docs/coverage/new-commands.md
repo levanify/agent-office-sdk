@@ -1,0 +1,7 @@
+# WORK-G1 · Add an edit after the initial command inventory
+
+A contributor registers one new edit in a separate specification commit under `docs/coverage/commands/<command ID>.json`. Use the full specification schema, a unique CMD identifier, the exact public operation, role, example, input fingerprint, refusal and undo contract. Name ACTION-EDIT and the affected roadmap features as parents. Use the edit or governed policy as appropriate. The normal editor, installed client, authorization, recovery, persistence, native and performance requirements apply. A registration grants no permission to run the edit.
+
+The factory pins each file independently. Reject unregistered files, a substituted ID, a missing or invalid parent, duplicate operations and drift between the declaration and the installed provider. Keep the frozen inventory unchanged. Review subsequent schema changes separately through the existing revision chain.
+
+For each new command, the first parent of the isolated failing test must already contain the exact pinned specification. A specification introduced with or after that test, a different command, a parent-only reference or a rewritten specification cannot support its failure receipt. Existing commands still require their prior inventory entry. Batch history reads by object identity. A failure closes the release gate without modifying artifacts, credentials, reference results or prior evidence.

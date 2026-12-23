@@ -1,0 +1,11 @@
+{
+  "id": "SH-73",
+  "kind": "red",
+  "build": "425100b34c5e2e6a72c4f74294af720e3e316174",
+  "run": "Bun 1.5.0 isolated JUnit. Assertion excerpt before the workbook bytes.",
+  "fixture": "Inert synthetic package with omitted or modified objects.",
+  "expected": "Unrecognized workbook part 1 changed.",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"notes\": [\n-     \"Unrecognized workbook part 1 changed.\",",
+  "file": "packages/sheet/src/file/package-review.test.ts",
+  "title": "F05 distinguishes changed and missing workbook parts and bounds the finding count [cap:SH-73]"
+}

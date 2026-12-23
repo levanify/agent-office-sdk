@@ -1,0 +1,18 @@
+{
+  "id": "CMD-DECK-SET-SECTION",
+  "operation": "deck.edit.setSection",
+  "family": "Command",
+  "purpose": "Fetch Slide sections to inspect member IDs and the first playable slide for a session jump. Name a contiguous range to form a section. Provide its full ordered membership to rename, fold or move it before or after another section by slide.",
+  "inputs": "editor v1 {\"slides\":[\"Slide 1\"],\"name\":\"Opening\",\"collapsed\":true} under schema bddf2453cdf69f081d4d7bc54daf30dd34916692cda56f98a8d541064daba327",
+  "outputs": "Change only resolved deck targets. Compare the stored revision and undo. Check refusals invalid, deleted, not_allowed, unsupported",
+  "route": "edit",
+  "acceptance": "Exercise setSection on an independent deck fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "SL-08"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}

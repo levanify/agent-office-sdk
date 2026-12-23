@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-ADD-PICTURE",
+  "kind": "red",
+  "build": "a555b6850904f8768719e55c67491bf0261be919",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/vector-red.xml ./packages/checks/src/engines/vector-pictures.test.ts",
+  "fixture": "packages/checks/src/engines/vector-pictures.test.ts",
+  "expected": "Received value: \"invalid\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n\n      at packages/checks/src/engines/vector-pictures.test.ts:86:24",
+  "file": "packages/checks/src/engines/vector-pictures.test.ts",
+  "title": "D10 saves both SVG and PNG relationships and displays the vector after reopening [cap:SL-20] [cap:CMD-DECK-ADD-PICTURE]"
+}

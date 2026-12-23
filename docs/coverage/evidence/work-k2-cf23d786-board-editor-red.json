@@ -1,0 +1,11 @@
+{
+  "id": "WORK-K2",
+  "kind": "red",
+  "build": "cf23d786126bf3bcebb8915da196fb0695adb193",
+  "run": "bun run test --workers 1 packages/react/src/workspace/board-registration.test.ts",
+  "fixture": "packages/react/src/workspace/board-registration.test.ts",
+  "file": "packages/react/src/workspace/board-registration.test.ts",
+  "title": "U07 keeps the default Office connection limited to Office editors [cap:WORK-K2] [cap:WORK-K3]",
+  "expected": "+   \"board\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n+   \"board\",\n    \"deck\",\n    \"document\",\n    \"spreadsheet\",\n  ]\n\n- Expected  - 0\n+ Received  + 1"
+}

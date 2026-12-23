@@ -1,0 +1,11 @@
+{
+  "id": "SH-65",
+  "kind": "red",
+  "build": "8786e501c28ee0ca39205df0b80fd332e5543795",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/notes-orphan.xml ./packages/checks/src/contracts/orphaned-note.test.ts",
+  "fixture": "Exact legacy comment XML from the 700c4814 Calc output after discussion removal. B8 and C8 remain real notes.",
+  "expected": "+ \"[Threaded comment]",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  {\n    \"cells\": [\n      \"Awaiting filing\",\n      \"Tax included\",\n-     null,\n+     \n+ \"[Threaded comment]\n+ \n+ Your version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924\n+ \n+ Comment:\n+     Please confirm\"\n+ ,\n      null,\n    ],\n    \"count\": 8,\n  }\n\n- Expected  - 1\n+ Received  + 8\n",
+  "file": "packages/checks/src/contracts/orphaned-note.test.ts",
+  "title": "S26 keeps Calc’s orphaned Excel compatibility message separate from the two moved plain notes [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]"
+}

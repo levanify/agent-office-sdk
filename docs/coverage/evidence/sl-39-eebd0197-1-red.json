@@ -1,0 +1,11 @@
+{
+  "id": "SL-39",
+  "kind": "red",
+  "build": "eebd01977fe68e822b6045406a7da109ef08737c",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl39-browser-red.xml ./packages/checks/src/beside-chat/slide-builds.test.ts",
+  "fixture": "D11 D06 adds and reorders a grouped entrance before a pulse and plays the saved order after reload [cap:SL-39] [cap:CMD-DECK-SET-BUILDS]",
+  "expected": "expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "file": "packages/checks/src/beside-chat/slide-builds.test.ts",
+  "title": "D11 D06 adds and reorders a grouped entrance before a pulse and plays the saved order after reload [cap:SL-39] [cap:CMD-DECK-SET-BUILDS]"
+}

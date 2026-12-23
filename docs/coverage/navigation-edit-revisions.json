@@ -1,0 +1,20 @@
+[
+  {
+    "id": "CMD-DOCUMENT-SET-TABLE-LAYOUT",
+    "field": "inputs",
+    "prior": "264e97d3b4e5cdbb3d337f91b32e75e72bbdb50e8a5e16f131b48e746c5f3b01",
+    "current": "6c663388bc8850ebc4775031dbdbf20d09cb1a491045e603b418b93dcb7cda53"
+  },
+  {
+    "id": "CMD-DECK-ADD-PICTURE",
+    "field": "inputs",
+    "prior": "e4a7c661f2ed2b31606374d760b36e8f01a485b684b255d577d498350cc3ae71",
+    "current": "12740961d817bc00c8ab60484d759e034e451a6ffd856012129d46ec3fb195cb"
+  },
+  {
+    "id": "CMD-DECK-REPLACE-PICTURE",
+    "field": "inputs",
+    "prior": "c2aa701f5fcae959329c39c5933f87cccc6012e8c14a3d938a9e1814651f2759",
+    "current": "38d9255387233dd83392fa65e57f13799c970a807f5a9cc2f3486165693b6e33"
+  }
+]

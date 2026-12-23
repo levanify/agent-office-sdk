@@ -1,0 +1,11 @@
+{
+  "id": "SL-33",
+  "kind": "red",
+  "build": "0eb9416335bbed41f0dd176e4d330d4449f3dfc3",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl33-pinned-red.xml ./packages/checks/src/server/reviewed-slide-refresh.test.ts",
+  "fixture": "L04 keeps spreadsheet revisions private from a deck editor without source access [cap:SL-33]",
+  "expected": "expect(received).not.toMatch(expected)\n\nExpected substring or pattern: not /revision changed|Internal figures|sourceRevisions/\nReceived: \"\\\"sourceRevisions\\\" is not known.",
+  "actual": "AssertionError: expect(received).not.toMatch(expected)\n\nExpected substring or pattern: not /revision changed|Internal figures|sourceRevisions/\nReceived: \"\\\"sourceRevisions\\\" is not known.",
+  "file": "packages/checks/src/server/reviewed-slide-refresh.test.ts",
+  "title": "L04 keeps spreadsheet revisions private from a deck editor without source access [cap:SL-33]"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-DRAW-STROKE",
+  "kind": "integration",
+  "build": "5120a3576958646fade31641742dbec480b1e962",
+  "run": "Bun 1.5.0 focused tests 58be6b6ba18bea33",
+  "fixture": "Board picture and pressure stroke through the announced file worker and local slide renderer",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Compare discovery, guarded edits, concurrent changes, retries and undo across three clients. Include only the listed operations from the restart and export scenario.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/cmd-board-draw-stroke-5120a357-observations.json",
+  "digest": "95219b9e1c5ec39d5ffbbb94319084e68accfb2bb8818a3b1647c0fab187ebe7"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "SH-42",
+  "kind": "red",
+  "build": "7167ba18e278b3a977d21c1fc79672b858c147f2",
+  "run": "bun run test packages/sheet/src/calculator/periodic-payments.test.ts",
+  "fixture": "packages/sheet/src/calculator/periodic-payments.test.ts",
+  "expected": "Received: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false",
+  "file": "packages/sheet/src/calculator/periodic-payments.test.ts",
+  "title": "N05 budgets periodic return searches and settles a changed guess [cap:SH-42] [cap:FN-IRR]"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "SL-05",
+  "kind": "integration",
+  "build": "f064cbc8c9851dea243b4368a2f62e2596505ef6",
+  "run": "Bun 1.5.0 isolated theme comparison d26b04b9458cde3d",
+  "fixture": "Two slides sharing a design with a title layout and a blank layout.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Inspect the palette, typefaces and scope. Edit the shared theme, retry and restart. Test role and organization restrictions, invalid requests, rollback, concurrent notes, stale requests and undo after another editor changes the design.",
+  "expected": "72 matched",
+  "actual": "72 matched",
+  "path": "docs/coverage/evidence/sl-05-f064cbc8-observations.json",
+  "digest": "a0d970017440226ccb032dc0906f80b266ca46aed049ccf95c8c7925fb7d988a"
+}

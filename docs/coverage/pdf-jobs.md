@@ -1,0 +1,18 @@
+# PDF combination and splitting
+
+PD-23 and PD-24 use a worker job on ACTION-DOWNLOAD. They produce new files and leave all stored sources unchanged. Rerunning the same job against unchanged source revisions must produce the same PDF bytes. Undo is unnecessary for a read-only export. A newly issued download has its own single-use lease.
+
+## PDF jobs
+
+Use the active PDF's ID as the top-level id and format pdf. Supply pdfJob with a current revision and a simple output name without a path or extension. Read page references from pdf.pages on each source at its stated revision. These jobs require editor or owner access to every input. Only current PDFs are supported. Do not combine this input with place, drafts, older versions, refresh, slide selection, partial result cursors or image options.
+
+- For pdf.combine, supply an optional ordered pages list for the first file and one to seven additional files, each with id, revision and optional ordered pages. Omitting a list selects all pages of that file. A source ID can occur only once. Return one PDF.
+- For pdf.split, supply one to sixteen named partitions. Each contains an ordered pages list. Page selections must be nonempty and must not overlap. Return the partition directly for output pdf, which requires exactly one partition. For output zip return one independent PDF per partition.
+- The typed standalone API exposes pdf.combine with an ordered array of byte sources and optional page selections and pdf.split with source bytes and an ordered array of partitions. Each result identifies source positions and references in output order.
+- Service replies expose output lineage alongside the expiring URL, linking each output page to its input artifact ID, revision and page reference. Do not expose URLs or source identities in rejection diagnostics. The editor previews the names, page selections and revisions and offers the permitted jobs on a current PDF.
+
+Validate all requests before issuing an export. Bound the complete job to eight source files, 512 selected pages, 16 MiB of input PDFs, 16 MiB per output PDF and 32 MiB of aggregate output. Preserve the existing reader and writer limits. Reject invalid inputs, unsupported active features, exhausted resources, missing source references and invalid partitions atomically. Check access and all revisions at creation and again before consuming the link. Retain prior single-file download behavior. Reject delivery after revocation, intervening revision, deletion or prior use. Check tenant isolation, restart, concurrent redemption, retries and role loss on a secondary source.
+
+## Independent document structure
+
+Rebuild the page tree, preserving page order, effective media and crop boxes, user units, orientation, selectable text and image geometry. Reconcile indirect references per source and retain local resource scopes. Resolve duplicate names without changing visible content or linking different documents accidentally. Keep selected bookmark targets, preserve hierarchy among survivors and remove links to excluded destinations with an explicit report. Emit only resources reachable from selected pages. Remap supported document field names on collision. Refuse unsupported forms, scripts, signatures and structures instead of silently dropping them. Check standalone and service downloads by opening the results independently, including two input files with different page dimensions and duplicate resource names, split outputs with distinct page sets, and mixed text and images. Record native reader checks, performance, security approvals and other release gates separately.

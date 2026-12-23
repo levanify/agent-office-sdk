@@ -1,0 +1,7 @@
+[
+  {
+    "id": "ACTION-SESSION",
+    "prior": "Inspect or control a live deck presentation explicitly shared by this user",
+    "current": "Control a deck presentation shared by its presenter or navigate a private PDF session with pdf.navigate"
+  }
+]

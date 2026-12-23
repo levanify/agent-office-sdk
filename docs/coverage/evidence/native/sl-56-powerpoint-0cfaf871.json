@@ -1,0 +1,14 @@
+{
+  "id": "SL-56",
+  "kind": "native",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Microsoft PowerPoint opens and saves each file, and our reader opens what it saved",
+  "fixture": "diagram-notes-and-chart",
+  "expected": "22 matched",
+  "actual": "22 matched",
+  "client": "Microsoft PowerPoint 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/sl-56-powerpoint-0cfaf871-cases.json",
+  "digest": "80474a560a971ecb49ce1a887cf1fbb0e1e149e6ab1e244c7278516fd6369eeb"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "SH-82",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of worksheet-recipe-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/worksheet-recipe-clients.test.ts",
+  "scope": "15 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "45 matched",
+  "actual": "45 matched",
+  "path": "docs/coverage/evidence/sh-82-0cfaf871-integration-results.json",
+  "digest": "1b5351ef3309565e76daeaaa9855ae2e3d3843c88efc8f28e8cc825ffb3b74b8"
+}

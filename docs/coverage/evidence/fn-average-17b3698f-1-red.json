@@ -1,0 +1,11 @@
+{
+  "id": "FN-AVERAGE",
+  "kind": "red",
+  "build": "17b3698fcaec25ec4b17664f822e96a3a67b2bd9",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/totals-red.xml ./packages/sheet/src/calculator/aggregate-scale.test.ts ./packages/checks/src/engines/aggregate-workbook.test.ts",
+  "fixture": "packages/sheet/src/calculator/aggregate-scale.test.ts",
+  "expected": "+   \"#NUM!\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   1e+308,\n-   3.333333333333333e+307,\n-   0,\n-   1e+308,\n-   1e+308,\n+   \"#NUM!\",\n+   \"#NUM!\",\n+   \"#NUM!\",\n+   \"#NUM!\",\n+   \"#NUM!\",\n    \"#DIV/0!\",\n  ]\n\n- Expected  - 5\n+ Received  + 5\n\n      at packages/sheet/src/calculator/aggregate-scale.test.ts:52:63",
+  "file": "packages/sheet/src/calculator/aggregate-scale.test.ts",
+  "title": "N05 averages full size payments without requiring a representable total [cap:SH-31] [cap:FN-AVERAGE]"
+}

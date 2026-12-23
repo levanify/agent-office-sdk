@@ -1,0 +1,11 @@
+{
+  "id": "CMD-BOARD-STACK-FRAME",
+  "kind": "red",
+  "build": "8f3771b6ff1ba204c7e998d9f197cbfbc41e1436",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T10:16:15.930Z",
+  "fixture": "packages/checks/src/served/board-layers.test.ts",
+  "file": "packages/checks/src/served/board-layers.test.ts",
+  "title": "T13 keeps presentation edits outside the geometry engine [cap:BO-05] [cap:CMD-BOARD-HIDE-FRAME] [cap:CMD-BOARD-STACK-FRAME]",
+  "expected": "- []",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- []\n+ [\n+   \"stackFrame\",\n+   \"hideFrame\",\n+ ]\n\n- Expected  - 1\n+ Received  + 4\n\n      at packages/checks/src/served/board-layers.test.ts:23:88\n"
+}

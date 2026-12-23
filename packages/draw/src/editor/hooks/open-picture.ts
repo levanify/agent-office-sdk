@@ -9,11 +9,30 @@ function contextOf(canvas: OffscreenCanvas): OffscreenCanvasRenderingContext2D {
   if (context === null) throw new Error('This browser has no room for a canvas')
   return context
 }
-async function fromLines(blob: Blob): Promise<{ readonly image: Bitmap; readonly width: number; readonly height: number }> {
-  const address = URL.createObjectURL(blob), picture = new Image()
+async function decodedArt(blob: Blob): Promise<HTMLImageElement> {
+  const address = URL.createObjectURL(blob),
+    picture = new Image()
   picture.src = address
-  await picture.decode().finally(() => { URL.revokeObjectURL(address) })
-  const width = Math.max(1, picture.naturalWidth), height = Math.max(1, picture.naturalHeight), larger = Math.max(1, sharpest / Math.max(width, height)), canvas = new OffscreenCanvas(Math.ceil(width * larger), Math.ceil(height * larger))
+  await picture.decode().finally(() => {
+    URL.revokeObjectURL(address)
+  })
+  return picture
+}
+export async function pngRendition(art: Uint8Array): Promise<Uint8Array> {
+  const picture = await decodedArt(new Blob([new Uint8Array(art)], { type: 'image/svg+xml' }))
+  const canvas = new OffscreenCanvas(picture.naturalWidth, picture.naturalHeight)
+  contextOf(canvas).drawImage(picture, 0, 0)
+  const png = await canvas.convertToBlob({ type: 'image/png' })
+  return new Uint8Array(await png.arrayBuffer())
+}
+async function fromLines(
+  blob: Blob,
+): Promise<{ readonly image: Bitmap; readonly width: number; readonly height: number }> {
+  const picture = await decodedArt(blob)
+  const width = Math.max(1, picture.naturalWidth),
+    height = Math.max(1, picture.naturalHeight),
+    larger = Math.max(1, sharpest / Math.max(width, height)),
+    canvas = new OffscreenCanvas(Math.ceil(width * larger), Math.ceil(height * larger))
   contextOf(canvas).drawImage(picture, 0, 0, canvas.width, canvas.height)
   return { image: canvas, width: canvas.width, height: canvas.height }
 }
@@ -24,9 +43,20 @@ const tools = (): PictureTools<Bitmap> => ({
     const image = await createImageBitmap(blob)
     return { image, width: image.width, height: image.height }
   },
-  fromPixels: ({ data, width, height }) => { const canvas = new OffscreenCanvas(width, height); contextOf(canvas).putImageData(new ImageData(data, width, height), 0, 0); return canvas },
-  pixelsOf: (image, width, height) => { const context = contextOf(new OffscreenCanvas(width, height)); context.drawImage(image, 0, 0, width, height); return { width, height, data: context.getImageData(0, 0, width, height).data } },
-  close: (image) => { if ('close' in image) image.close() },
+  fromPixels: ({ data, width, height }) => {
+    const canvas = new OffscreenCanvas(width, height)
+    contextOf(canvas).putImageData(new ImageData(data, width, height), 0, 0)
+    return canvas
+  },
+  pixelsOf: (image, width, height) => {
+    const context = contextOf(new OffscreenCanvas(width, height))
+    context.drawImage(image, 0, 0, width, height)
+    return { width, height, data: context.getImageData(0, 0, width, height).data }
+  },
+  close: (image) => {
+    if ('close' in image) image.close()
+  },
   words: (bytes, encoding) => new TextDecoder(encoding).decode(bytes),
 })
-export const openPicture = (bytes: Uint8Array, fonts: FontBook): Promise<OpenPicture | undefined> => openAnyPicture(bytes, tools(), fonts)
+export const openPicture = (bytes: Uint8Array, fonts: FontBook): Promise<OpenPicture | undefined> =>
+  openAnyPicture(bytes, tools(), fonts)

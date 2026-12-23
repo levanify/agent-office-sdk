@@ -1,0 +1,11 @@
+{
+  "id": "SH-71",
+  "kind": "red",
+  "build": "d7ecc45ce5deda6c8aaa0f4bb68b353c9ca00e4c",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Queue a value change for a signed-in writer and refresh the local snapshot",
+  "expected": "Expected value: 1",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"turn\"\n\nExpected value: 1\n\nUnable to find property\n",
+  "file": "packages/sheet/src/changing/range-policy-pending.test.ts",
+  "title": "P10 E01 rechecks a pending range edit on reload and refuses replay after revocation [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY]"
+}

@@ -1,0 +1,1581 @@
+{
+  "id": "CMD-PDF-SET-BOOKMARKS",
+  "kind": "integration",
+  "build": "d4f776f4f77f201c69fc574b696afdc3368ac517",
+  "run": "Bun 1.5.0 isolated PDF comparisons 34c47863c814876e",
+  "fixture": "Synthetic two-page PDF with an escaped bookmark title on the second page and a nested replacement with duplicate titles",
+  "rows": [
+    {
+      "operation": "bookmark discovery",
+      "surface": "sdk",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "example",
+      "surface": "sdk",
+      "expected": [
+        {
+          "edit": "setBookmarks",
+          "revision": 0,
+          "entries": [
+            {
+              "title": "Introduction",
+              "page": 1,
+              "depth": 0
+            }
+          ]
+        },
+        "allowed",
+        "editor"
+      ],
+      "actual": [
+        {
+          "edit": "setBookmarks",
+          "revision": 0,
+          "entries": [
+            {
+              "title": "Introduction",
+              "page": 1,
+              "depth": 0
+            }
+          ]
+        },
+        "allowed",
+        "editor"
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "viewer permission",
+      "surface": "sdk",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "escaped title",
+      "surface": "sdk",
+      "expected": [
+        [
+          "Sales (US)",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Sales (US)",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "other tenant",
+      "surface": "sdk",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "viewer mutation",
+      "surface": "sdk",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "mismatch",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "orphan",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "missing",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "empty title",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "atomic refusal",
+      "surface": "sdk",
+      "expected": [
+        0,
+        [
+          [
+            "Sales (US)",
+            0,
+            2,
+            "4 0 R"
+          ]
+        ]
+      ],
+      "actual": [
+        0,
+        [
+          [
+            "Sales (US)",
+            0,
+            2,
+            "4 0 R"
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "retry",
+      "surface": "sdk",
+      "expected": [
+        1,
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "summary",
+      "surface": "sdk",
+      "expected": [
+        "pdf.bookmarks",
+        "3 bookmarks"
+      ],
+      "actual": [
+        "pdf.bookmarks",
+        "3 bookmarks"
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "viewer tree",
+      "surface": "sdk",
+      "expected": [
+        [
+          "Sales",
+          0,
+          1,
+          "3 0 R"
+        ],
+        [
+          "Margin",
+          1,
+          2,
+          "4 0 R"
+        ],
+        [
+          "Sales",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Sales",
+          0,
+          1,
+          "3 0 R"
+        ],
+        [
+          "Margin",
+          1,
+          2,
+          "4 0 R"
+        ],
+        [
+          "Sales",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "first entry",
+      "surface": "sdk",
+      "expected": [
+        [
+          "Sales",
+          0,
+          1,
+          "3 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Sales",
+          0,
+          1,
+          "3 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "remaining entries",
+      "surface": "sdk",
+      "expected": [
+        [
+          "Margin",
+          1,
+          2,
+          "4 0 R"
+        ],
+        [
+          "Sales",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Margin",
+          1,
+          2,
+          "4 0 R"
+        ],
+        [
+          "Sales",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "conflicting outline",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "physical hierarchy",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "saved entries",
+      "surface": "sdk",
+      "expected": [
+        {
+          "title": "Sales",
+          "depth": 0,
+          "page": 1
+        },
+        {
+          "title": "Margin",
+          "depth": 1,
+          "page": 2
+        },
+        {
+          "title": "Sales",
+          "depth": 0,
+          "page": 2
+        }
+      ],
+      "actual": [
+        {
+          "title": "Sales",
+          "page": 1,
+          "depth": 0
+        },
+        {
+          "title": "Margin",
+          "page": 2,
+          "depth": 1
+        },
+        {
+          "title": "Sales",
+          "page": 2,
+          "depth": 0
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "unchanged original",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "mixed destinations",
+      "surface": "sdk",
+      "expected": [
+        [
+          "Cover",
+          0,
+          1,
+          "9 0 R"
+        ],
+        [
+          "Appendix",
+          0,
+          3,
+          "4 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Cover",
+          0,
+          1,
+          "9 0 R"
+        ],
+        [
+          "Appendix",
+          0,
+          3,
+          "4 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "restart",
+      "surface": "sdk",
+      "expected": [
+        [
+          "Cover",
+          0,
+          1,
+          "9 0 R"
+        ],
+        [
+          "Appendix",
+          0,
+          3,
+          "4 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Cover",
+          0,
+          1,
+          "9 0 R"
+        ],
+        [
+          "Appendix",
+          0,
+          3,
+          "4 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "mixed undo",
+      "surface": "sdk",
+      "expected": [
+        [
+          "Sales",
+          0,
+          1,
+          "3 0 R"
+        ],
+        [
+          "Margin",
+          1,
+          2,
+          "4 0 R"
+        ],
+        [
+          "Sales",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Sales",
+          0,
+          1,
+          "3 0 R"
+        ],
+        [
+          "Margin",
+          1,
+          2,
+          "4 0 R"
+        ],
+        [
+          "Sales",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "page count restored",
+      "surface": "sdk",
+      "expected": 2,
+      "actual": 2,
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "mixed redo",
+      "surface": "sdk",
+      "expected": [
+        [
+          "Cover",
+          0,
+          1,
+          "9 0 R"
+        ],
+        [
+          "Appendix",
+          0,
+          3,
+          "4 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Cover",
+          0,
+          1,
+          "9 0 R"
+        ],
+        [
+          "Appendix",
+          0,
+          3,
+          "4 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "restored original",
+      "surface": "sdk",
+      "expected": [
+        [
+          "Sales (US)",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Sales (US)",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 replaces an imported PDF hierarchy with duplicate titles via the installed client [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "bookmark discovery",
+      "surface": "http",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "example",
+      "surface": "http",
+      "expected": [
+        {
+          "edit": "setBookmarks",
+          "revision": 0,
+          "entries": [
+            {
+              "title": "Introduction",
+              "page": 1,
+              "depth": 0
+            }
+          ]
+        },
+        "allowed",
+        "editor"
+      ],
+      "actual": [
+        {
+          "edit": "setBookmarks",
+          "revision": 0,
+          "entries": [
+            {
+              "title": "Introduction",
+              "page": 1,
+              "depth": 0
+            }
+          ]
+        },
+        "allowed",
+        "editor"
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "viewer permission",
+      "surface": "http",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "escaped title",
+      "surface": "http",
+      "expected": [
+        [
+          "Sales (US)",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Sales (US)",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "other tenant",
+      "surface": "http",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "viewer mutation",
+      "surface": "http",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "mismatch",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "orphan",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "missing",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "empty title",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "atomic refusal",
+      "surface": "http",
+      "expected": [
+        0,
+        [
+          [
+            "Sales (US)",
+            0,
+            2,
+            "4 0 R"
+          ]
+        ]
+      ],
+      "actual": [
+        0,
+        [
+          [
+            "Sales (US)",
+            0,
+            2,
+            "4 0 R"
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "retry",
+      "surface": "http",
+      "expected": [
+        1,
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "summary",
+      "surface": "http",
+      "expected": [
+        "pdf.bookmarks",
+        "3 bookmarks"
+      ],
+      "actual": [
+        "pdf.bookmarks",
+        "3 bookmarks"
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "viewer tree",
+      "surface": "http",
+      "expected": [
+        [
+          "Sales",
+          0,
+          1,
+          "3 0 R"
+        ],
+        [
+          "Margin",
+          1,
+          2,
+          "4 0 R"
+        ],
+        [
+          "Sales",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Sales",
+          0,
+          1,
+          "3 0 R"
+        ],
+        [
+          "Margin",
+          1,
+          2,
+          "4 0 R"
+        ],
+        [
+          "Sales",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "first entry",
+      "surface": "http",
+      "expected": [
+        [
+          "Sales",
+          0,
+          1,
+          "3 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Sales",
+          0,
+          1,
+          "3 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "remaining entries",
+      "surface": "http",
+      "expected": [
+        [
+          "Margin",
+          1,
+          2,
+          "4 0 R"
+        ],
+        [
+          "Sales",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Margin",
+          1,
+          2,
+          "4 0 R"
+        ],
+        [
+          "Sales",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "conflicting outline",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "physical hierarchy",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "saved entries",
+      "surface": "http",
+      "expected": [
+        {
+          "title": "Sales",
+          "depth": 0,
+          "page": 1
+        },
+        {
+          "title": "Margin",
+          "depth": 1,
+          "page": 2
+        },
+        {
+          "title": "Sales",
+          "depth": 0,
+          "page": 2
+        }
+      ],
+      "actual": [
+        {
+          "title": "Sales",
+          "page": 1,
+          "depth": 0
+        },
+        {
+          "title": "Margin",
+          "page": 2,
+          "depth": 1
+        },
+        {
+          "title": "Sales",
+          "page": 2,
+          "depth": 0
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "unchanged original",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "mixed destinations",
+      "surface": "http",
+      "expected": [
+        [
+          "Cover",
+          0,
+          1,
+          "9 0 R"
+        ],
+        [
+          "Appendix",
+          0,
+          3,
+          "4 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Cover",
+          0,
+          1,
+          "9 0 R"
+        ],
+        [
+          "Appendix",
+          0,
+          3,
+          "4 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "restart",
+      "surface": "http",
+      "expected": [
+        [
+          "Cover",
+          0,
+          1,
+          "9 0 R"
+        ],
+        [
+          "Appendix",
+          0,
+          3,
+          "4 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Cover",
+          0,
+          1,
+          "9 0 R"
+        ],
+        [
+          "Appendix",
+          0,
+          3,
+          "4 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "mixed undo",
+      "surface": "http",
+      "expected": [
+        [
+          "Sales",
+          0,
+          1,
+          "3 0 R"
+        ],
+        [
+          "Margin",
+          1,
+          2,
+          "4 0 R"
+        ],
+        [
+          "Sales",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Sales",
+          0,
+          1,
+          "3 0 R"
+        ],
+        [
+          "Margin",
+          1,
+          2,
+          "4 0 R"
+        ],
+        [
+          "Sales",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "page count restored",
+      "surface": "http",
+      "expected": 2,
+      "actual": 2,
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "mixed redo",
+      "surface": "http",
+      "expected": [
+        [
+          "Cover",
+          0,
+          1,
+          "9 0 R"
+        ],
+        [
+          "Appendix",
+          0,
+          3,
+          "4 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Cover",
+          0,
+          1,
+          "9 0 R"
+        ],
+        [
+          "Appendix",
+          0,
+          3,
+          "4 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "restored original",
+      "surface": "http",
+      "expected": [
+        [
+          "Sales (US)",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Sales (US)",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "bookmark discovery",
+      "surface": "mcp",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "example",
+      "surface": "mcp",
+      "expected": [
+        {
+          "edit": "setBookmarks",
+          "revision": 0,
+          "entries": [
+            {
+              "title": "Introduction",
+              "page": 1,
+              "depth": 0
+            }
+          ]
+        },
+        "allowed",
+        "editor"
+      ],
+      "actual": [
+        {
+          "edit": "setBookmarks",
+          "revision": 0,
+          "entries": [
+            {
+              "title": "Introduction",
+              "page": 1,
+              "depth": 0
+            }
+          ]
+        },
+        "allowed",
+        "editor"
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "viewer permission",
+      "surface": "mcp",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "escaped title",
+      "surface": "mcp",
+      "expected": [
+        [
+          "Sales (US)",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Sales (US)",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "other tenant",
+      "surface": "mcp",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "viewer mutation",
+      "surface": "mcp",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "mismatch",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "orphan",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "missing",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "empty title",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "atomic refusal",
+      "surface": "mcp",
+      "expected": [
+        0,
+        [
+          [
+            "Sales (US)",
+            0,
+            2,
+            "4 0 R"
+          ]
+        ]
+      ],
+      "actual": [
+        0,
+        [
+          [
+            "Sales (US)",
+            0,
+            2,
+            "4 0 R"
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "retry",
+      "surface": "mcp",
+      "expected": [
+        1,
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "summary",
+      "surface": "mcp",
+      "expected": [
+        "pdf.bookmarks",
+        "3 bookmarks"
+      ],
+      "actual": [
+        "pdf.bookmarks",
+        "3 bookmarks"
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "viewer tree",
+      "surface": "mcp",
+      "expected": [
+        [
+          "Sales",
+          0,
+          1,
+          "3 0 R"
+        ],
+        [
+          "Margin",
+          1,
+          2,
+          "4 0 R"
+        ],
+        [
+          "Sales",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Sales",
+          0,
+          1,
+          "3 0 R"
+        ],
+        [
+          "Margin",
+          1,
+          2,
+          "4 0 R"
+        ],
+        [
+          "Sales",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "first entry",
+      "surface": "mcp",
+      "expected": [
+        [
+          "Sales",
+          0,
+          1,
+          "3 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Sales",
+          0,
+          1,
+          "3 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "remaining entries",
+      "surface": "mcp",
+      "expected": [
+        [
+          "Margin",
+          1,
+          2,
+          "4 0 R"
+        ],
+        [
+          "Sales",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Margin",
+          1,
+          2,
+          "4 0 R"
+        ],
+        [
+          "Sales",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "conflicting outline",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "physical hierarchy",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "saved entries",
+      "surface": "mcp",
+      "expected": [
+        {
+          "title": "Sales",
+          "depth": 0,
+          "page": 1
+        },
+        {
+          "title": "Margin",
+          "depth": 1,
+          "page": 2
+        },
+        {
+          "title": "Sales",
+          "depth": 0,
+          "page": 2
+        }
+      ],
+      "actual": [
+        {
+          "title": "Sales",
+          "page": 1,
+          "depth": 0
+        },
+        {
+          "title": "Margin",
+          "page": 2,
+          "depth": 1
+        },
+        {
+          "title": "Sales",
+          "page": 2,
+          "depth": 0
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "unchanged original",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "mixed destinations",
+      "surface": "mcp",
+      "expected": [
+        [
+          "Cover",
+          0,
+          1,
+          "9 0 R"
+        ],
+        [
+          "Appendix",
+          0,
+          3,
+          "4 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Cover",
+          0,
+          1,
+          "9 0 R"
+        ],
+        [
+          "Appendix",
+          0,
+          3,
+          "4 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "restart",
+      "surface": "mcp",
+      "expected": [
+        [
+          "Cover",
+          0,
+          1,
+          "9 0 R"
+        ],
+        [
+          "Appendix",
+          0,
+          3,
+          "4 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Cover",
+          0,
+          1,
+          "9 0 R"
+        ],
+        [
+          "Appendix",
+          0,
+          3,
+          "4 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "mixed undo",
+      "surface": "mcp",
+      "expected": [
+        [
+          "Sales",
+          0,
+          1,
+          "3 0 R"
+        ],
+        [
+          "Margin",
+          1,
+          2,
+          "4 0 R"
+        ],
+        [
+          "Sales",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Sales",
+          0,
+          1,
+          "3 0 R"
+        ],
+        [
+          "Margin",
+          1,
+          2,
+          "4 0 R"
+        ],
+        [
+          "Sales",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "page count restored",
+      "surface": "mcp",
+      "expected": 2,
+      "actual": 2,
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "mixed redo",
+      "surface": "mcp",
+      "expected": [
+        [
+          "Cover",
+          0,
+          1,
+          "9 0 R"
+        ],
+        [
+          "Appendix",
+          0,
+          3,
+          "4 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Cover",
+          0,
+          1,
+          "9 0 R"
+        ],
+        [
+          "Appendix",
+          0,
+          3,
+          "4 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    },
+    {
+      "operation": "restored original",
+      "surface": "mcp",
+      "expected": [
+        [
+          "Sales (US)",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "actual": [
+        [
+          "Sales (US)",
+          0,
+          2,
+          "4 0 R"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-bookmarks.test.ts",
+      "title": "L09 compares PDF bookmark revision checks, atomic failures, restart and mixed undo over HTTP and MCP [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]"
+    }
+  ]
+}

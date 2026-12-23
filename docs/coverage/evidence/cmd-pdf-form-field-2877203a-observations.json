@@ -1,0 +1,663 @@
+{
+  "id": "CMD-PDF-FORM-FIELD",
+  "kind": "integration",
+  "build": "2877203abaff78e6377f7ab70a2b15deab54705d",
+  "run": "Bun 1.5.0 isolated form-field 2877203abaff",
+  "fixture": "Two cropped image pages with a repeated text field and a checkbox before it",
+  "rows": [
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 creates PDF widgets with explicit order and repeated controls through the installed client [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "discovery",
+      "surface": "sdk",
+      "expected": [
+        "pdf.formField",
+        "editor",
+        "allowed"
+      ],
+      "actual": [
+        "pdf.formField",
+        "editor",
+        "allowed"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 creates PDF widgets with explicit order and repeated controls through the installed client [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "empty",
+      "surface": "sdk",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 creates PDF widgets with explicit order and repeated controls through the installed client [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "viewer",
+      "surface": "sdk",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 creates PDF widgets with explicit order and repeated controls through the installed client [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "tenant",
+      "surface": "sdk",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 creates PDF widgets with explicit order and repeated controls through the installed client [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "missing",
+      "surface": "sdk",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 creates PDF widgets with explicit order and repeated controls through the installed client [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "out of crop",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 creates PDF widgets with explicit order and repeated controls through the installed client [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "atomic duplication",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 creates PDF widgets with explicit order and repeated controls through the installed client [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "rollback",
+      "surface": "sdk",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 creates PDF widgets with explicit order and repeated controls through the installed client [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "retry",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 creates PDF widgets with explicit order and repeated controls through the installed client [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "stale",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 creates PDF widgets with explicit order and repeated controls through the installed client [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "repeated",
+      "surface": "sdk",
+      "expected": [
+        1,
+        2
+      ],
+      "actual": [
+        1,
+        2
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 creates PDF widgets with explicit order and repeated controls through the installed client [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "field order",
+      "surface": "sdk",
+      "expected": [
+        "Consent",
+        "Name"
+      ],
+      "actual": [
+        "Consent",
+        "Name"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 creates PDF widgets with explicit order and repeated controls through the installed client [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "widget order",
+      "surface": "sdk",
+      "expected": [
+        [
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "actual": [
+        [
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 creates PDF widgets with explicit order and repeated controls through the installed client [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "overlap",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 creates PDF widgets with explicit order and repeated controls through the installed client [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "undo",
+      "surface": "sdk",
+      "expected": [
+        "Name"
+      ],
+      "actual": [
+        "Name"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 creates PDF widgets with explicit order and repeated controls through the installed client [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "redo",
+      "surface": "sdk",
+      "expected": [
+        "Consent",
+        "Name"
+      ],
+      "actual": [
+        "Consent",
+        "Name"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 creates PDF widgets with explicit order and repeated controls through the installed client [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "reopened",
+      "surface": "sdk",
+      "expected": [
+        false,
+        "Taylor"
+      ],
+      "actual": [
+        false,
+        "Taylor"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 creates PDF widgets with explicit order and repeated controls through the installed client [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "preserved image",
+      "surface": "sdk",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 creates PDF widgets with explicit order and repeated controls through the installed client [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "original preserved",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 creates PDF widgets with explicit order and repeated controls through the installed client [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "restart",
+      "surface": "sdk",
+      "expected": [
+        "Consent",
+        "Name"
+      ],
+      "actual": [
+        "Consent",
+        "Name"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "discovery",
+      "surface": "http",
+      "expected": [
+        "pdf.formField",
+        "editor",
+        "allowed"
+      ],
+      "actual": [
+        "pdf.formField",
+        "editor",
+        "allowed"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "empty",
+      "surface": "http",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "viewer",
+      "surface": "http",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "tenant",
+      "surface": "http",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "missing",
+      "surface": "http",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "out of crop",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "atomic duplication",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "rollback",
+      "surface": "http",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "retry",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "stale",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "repeated",
+      "surface": "http",
+      "expected": [
+        1,
+        2
+      ],
+      "actual": [
+        1,
+        2
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "field order",
+      "surface": "http",
+      "expected": [
+        "Consent",
+        "Name"
+      ],
+      "actual": [
+        "Consent",
+        "Name"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "widget order",
+      "surface": "http",
+      "expected": [
+        [
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "actual": [
+        [
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "overlap",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "undo",
+      "surface": "http",
+      "expected": [
+        "Name"
+      ],
+      "actual": [
+        "Name"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "redo",
+      "surface": "http",
+      "expected": [
+        "Consent",
+        "Name"
+      ],
+      "actual": [
+        "Consent",
+        "Name"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "reopened",
+      "surface": "http",
+      "expected": [
+        false,
+        "Taylor"
+      ],
+      "actual": [
+        false,
+        "Taylor"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "preserved image",
+      "surface": "http",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "original preserved",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "restart",
+      "surface": "http",
+      "expected": [
+        "Consent",
+        "Name"
+      ],
+      "actual": [
+        "Consent",
+        "Name"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "discovery",
+      "surface": "mcp",
+      "expected": [
+        "pdf.formField",
+        "editor",
+        "allowed"
+      ],
+      "actual": [
+        "pdf.formField",
+        "editor",
+        "allowed"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "empty",
+      "surface": "mcp",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "viewer",
+      "surface": "mcp",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "tenant",
+      "surface": "mcp",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "missing",
+      "surface": "mcp",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "out of crop",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "atomic duplication",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "rollback",
+      "surface": "mcp",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "retry",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "stale",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "repeated",
+      "surface": "mcp",
+      "expected": [
+        1,
+        2
+      ],
+      "actual": [
+        1,
+        2
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "field order",
+      "surface": "mcp",
+      "expected": [
+        "Consent",
+        "Name"
+      ],
+      "actual": [
+        "Consent",
+        "Name"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "widget order",
+      "surface": "mcp",
+      "expected": [
+        [
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "actual": [
+        [
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "overlap",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "undo",
+      "surface": "mcp",
+      "expected": [
+        "Name"
+      ],
+      "actual": [
+        "Name"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "redo",
+      "surface": "mcp",
+      "expected": [
+        "Consent",
+        "Name"
+      ],
+      "actual": [
+        "Consent",
+        "Name"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "reopened",
+      "surface": "mcp",
+      "expected": [
+        false,
+        "Taylor"
+      ],
+      "actual": [
+        false,
+        "Taylor"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "preserved image",
+      "surface": "mcp",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "original preserved",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/form-field.test.ts",
+      "title": "L09 compares PDF field authoring, tab order and recovery over HTTP and MCP [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]",
+      "operation": "restart",
+      "surface": "mcp",
+      "expected": [
+        "Consent",
+        "Name"
+      ],
+      "actual": [
+        "Consent",
+        "Name"
+      ]
+    }
+  ]
+}

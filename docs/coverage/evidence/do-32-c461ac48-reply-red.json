@@ -1,0 +1,11 @@
+{
+  "id": "DO-32",
+  "kind": "red",
+  "build": "c461ac483fd2f4a45572c7578d7b2d24caec5c4b",
+  "run": "Bun 1.5.0 isolated JUnit do31-red",
+  "fixture": "Empty document row ID in a cell reply",
+  "expected": "Expected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/core/src/define/cell-layout-reply.test.ts:42:53",
+  "file": "packages/core/src/define/cell-layout-reply.test.ts",
+  "title": "T13 validates row identity, repeated headings and paginated cell bounds [cap:DO-32]"
+}

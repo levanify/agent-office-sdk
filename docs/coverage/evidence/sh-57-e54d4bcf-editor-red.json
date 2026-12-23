@@ -1,0 +1,11 @@
+{
+  "id": "SH-57",
+  "kind": "red",
+  "build": "e54d4bcfb1d068812cb79228d005cc70d369b235",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sh57-discovery-red.xml ./packages/checks/src/beside-chat/chart-tabs.test.ts",
+  "fixture": "H14 S09 moves a chart through the editor on a host advertising all available commands [cap:SH-57]",
+  "expected": "expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "file": "packages/checks/src/beside-chat/chart-tabs.test.ts",
+  "title": "H14 S09 moves a chart through the editor on a host advertising all available commands [cap:SH-57]"
+}

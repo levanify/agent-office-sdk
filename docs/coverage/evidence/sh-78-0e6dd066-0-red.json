@@ -1,0 +1,11 @@
+{
+  "id": "SH-78",
+  "kind": "red",
+  "build": "0e6dd066030a000e4bdc6109e3ff5c66e28ccd8f",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/xlsb-tabs-red.xml ./packages/checks/src/engines/binary-tabs.test.ts",
+  "fixture": "packages/checks/src/engines/binary-tabs.test.ts",
+  "expected": "Expected path: not \"refused\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n\n      at packages/checks/src/engines/binary-tabs.test.ts:53:20",
+  "file": "packages/checks/src/engines/binary-tabs.test.ts",
+  "title": "F01 reads a BIFF12 tab with a reserved zero before its identifier and binds the related sheet [cap:SH-78]"
+}

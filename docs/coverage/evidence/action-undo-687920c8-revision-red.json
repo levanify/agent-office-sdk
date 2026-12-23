@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-UNDO",
+  "kind": "red",
+  "build": "687920c8c0a8cd6efc539b08ec7e2d083c376d15",
+  "run": "Bun 1.5.0 isolated JUnit PDF revision",
+  "fixture": "E08 returns the final saved revision only for one file across undo, retry and redo [cap:ACTION-UNDO]",
+  "expected": "+   undefined",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   5,\n-   5,\n-   9,\n-   10,\n+   undefined,\n+   undefined,\n+   undefined,\n+   undefined,\n  ]\n\n- Expected  - 4\n+ Received  + 4\n",
+  "file": "packages/checks/src/server/undo-revision.test.ts",
+  "title": "E08 returns the final saved revision only for one file across undo, retry and redo [cap:ACTION-UNDO]"
+}

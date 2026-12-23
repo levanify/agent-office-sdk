@@ -1,0 +1,7 @@
+[
+  {
+    "id": "ACTION-DOWNLOAD",
+    "prior": "Get a link to the Office file, a PDF, a picture or a CSV",
+    "current": "Get a link to the Office file, a PDF, a picture, a CSV or a TSV"
+  }
+]

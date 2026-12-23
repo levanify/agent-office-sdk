@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-IMAGE-ROTATION",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF-only Office service with local painter and isolated PostgreSQL",
+  "fixture": "Two handmade managed images sharing one JPEG on a cropped page rotated 90 degrees and on a second upright page",
+  "scope": "Discover the edit, compare displayed placement matrices, reject malformed and competing writes, deny viewer changes and cross-tenant access, retry and undo. Confirm selected page projection, editable PDF operators, source preservation and restart.",
+  "build": "a033d9d41d8b0b88ed94786ca506d9890f7d4c37",
+  "run": "Bun 1.5.0 isolated PDF comparisons 9008e837507d3a8b",
+  "expected": "69 matched",
+  "actual": "69 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-image-rotation-a033d9d4-observations.json",
+  "digest": "cdd2b1fd5057ca806a1802024441c84c2256242fdaa944263898eaf8c58198b5"
+}

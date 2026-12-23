@@ -1,0 +1,19 @@
+# SH-16, SH-17 and SH-18 · Inspect and maintain conditional formats
+
+Use the existing setConditionalFormats command for replacement, insertion, reprioritization, range edits and removal. Keep ordinary cell reads unchanged. A workbook object read of `Sheet1!@formats` lists rules in priority order, with stable IDs, covered areas, stopping behavior, predicate, formulas, style and indicator thresholds. Its number is the one-based rule position accepted by the command. An object read of `Sheet1!@formats:B2` shows the final style, matched rule IDs, icons, data bars, value visibility and evaluation warnings for that one cell. Respect quoted sheet names, pagination, role filtering, protection and existing response limits. Do not return raw XML or formulas outside a reader's access. Reject malformed references and incompatible private-filter, duplicate, split or search options.
+
+For SH-16, competing numeric, text and formula conditions must update with both direct and indirect cell changes. Append data below a table. Extend conditional ranges that covered the complete body height inside the table. Leave partial and neighboring rules alone. Preserve relative references, rule identity and priority, and capture the format change in undo, redo and conflict checks. Verify with saved workbooks and visible rendering, including Excel package definitions after growth.
+
+For SH-17, compare scale colors, signed data bars and icon thresholds for negatives, blanks, ties and empty or flat domains. Inspect specified limits, effective results and hidden values. For SH-18, move or replace a single rule and verify stable identity, priority, stop behavior and undo. Compare editor and agent workflows against the same resolved cell appearance. Keep external Excel and performance checks separate.
+
+## Signed data bars
+
+After the cell inspector became available, the existing SH-17 case showed that new bars used a legacy axisless scale. With values of −8, 0 and 24, the smallest bar occupied the first tenth of the cell and the zero crossing was absent. The authoring path must retain the sign in the workbook, editor and role-safe reader. For a mixed domain use a zero axis one quarter across this example, and extend negative bars to its left and positive bars to its right. Keep the plain fallback and pair it by ID with the modern native definition. Preserve imported legacy scale and explicit imported axis settings. Check the package directly, reopen and change the source values. Native Excel verification remains separate.
+
+## Focused results
+
+The isolated cases at `3b660f3a4` found missing format reads and rules stuck at B2:B3 after appending two rows. The first repair at `095739b46` extends complete body rules and exposes definitions and effective cell formats. The signed indicator case then showed an axisless negative bar. At `3fc35e5a9` its XLSX lacked the linking ID. The paired writer at `fd6d00bcc` passed both signed and legacy workbook comparisons.
+
+At `57d3c4fab521d9c65e49a4f1c3347c7f50bd2863`, 560 focused engine and contract cases across 16 files passed. Nine more checks passed in the isolated database run, including two repeated boundary cases. The editor revealed each rule on hover, reordered priorities, changed stop and formula behavior, toggled bar values and retained the result across undo, redo and reload. The installed client, HTTP and MCP matched 93 observations for conditional formatting and 141 for earlier pivot and timeline workflows. Engine, browser and server strict types, changed source lint and formatting passed. The ten affected records passed local digest and evidence verification.
+
+These results cover package structure and local reimport. External Excel review, release performance and combined validation remain open. Integration must verify the shared per-range authorization guard against expanded table formatting writes.

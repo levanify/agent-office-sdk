@@ -1,0 +1,14 @@
+{
+  "id": "SH-67",
+  "kind": "integration",
+  "build": "7f0bb18e31466cd6f195d6f5f5c4bfac60391030",
+  "run": "2026-12-22T13:56:52Z",
+  "fixture": "A two-cell workbook with one pending operation, one unrelated remote write and a later conflict in a two-edit batch.",
+  "scope": "Reopen a serialized synthetic request under the same and a different session. Check discovery, permission, revision, generation, original replay, duplicate delivery, changed payload refusal, atomic conflict, undo, redo and reread.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "48 matched",
+  "actual": "48 matched",
+  "path": "docs/coverage/evidence/sh-67-7f0bb18e-observations.json",
+  "digest": "4cee076ed8add8333b54fe07224d76e2bb3dc212a45781953b7e34f848cfc776"
+}

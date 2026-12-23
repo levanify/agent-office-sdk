@@ -1,0 +1,11 @@
+{
+  "id": "SH-46",
+  "kind": "red",
+  "build": "80b4d17675965761289e37979a955d681f0ee62d",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/expression-red.xml ./packages/core/src/define/expression-steps.test.ts ./packages/sheet/src/read/expression-steps.test.ts ./packages/checks/src/engines/expression-steps.test.ts",
+  "fixture": "packages/core/src/define/expression-steps.test.ts",
+  "expected": "Expected: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/core/src/define/expression-steps.test.ts:40:26",
+  "file": "packages/core/src/define/expression-steps.test.ts",
+  "title": "N05 T16 accepts only bounded operator steps or a reason without partial operands [cap:SH-46]"
+}

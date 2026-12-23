@@ -1,0 +1,11 @@
+{
+  "id": "SL-40",
+  "kind": "red",
+  "build": "8466dfbff070f954be1f83d81bf07aff8f4b1278",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl40-browser-red.xml ./packages/checks/src/beside-chat/slide-morph.test.ts",
+  "fixture": "D12 D06 picks object morph in the slide panel and reopens the matched target [cap:SL-40] [cap:CMD-DECK-SET-SLIDE]",
+  "expected": "expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "file": "packages/checks/src/beside-chat/slide-morph.test.ts",
+  "title": "D12 D06 picks object morph in the slide panel and reopens the matched target [cap:SL-40] [cap:CMD-DECK-SET-SLIDE]"
+}

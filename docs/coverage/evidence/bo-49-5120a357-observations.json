@@ -1,0 +1,909 @@
+{
+  "id": "BO-49",
+  "kind": "integration",
+  "build": "5120a3576958646fade31641742dbec480b1e962",
+  "run": "Bun 1.5.0 focused tests 58be6b6ba18bea33",
+  "fixture": "A distant root with a native label, an overlapping omitted root, clipped and hidden children under a production worker",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "outline teaches download",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports a Board through an installed typed client and opens its editable shapes and clipped pictures [cap:BO-49]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "foreign denied",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports a Board through an installed typed client and opens its editable shapes and clipped pictures [cap:BO-49]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer history denied",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports a Board through an installed typed client and opens its editable shapes and clipped pictures [cap:BO-49]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject child selection",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports a Board through an installed typed client and opens its editable shapes and clipped pictures [cap:BO-49]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject implicit Board office",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports a Board through an installed typed client and opens its editable shapes and clipped pictures [cap:BO-49]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer clean copy",
+      "expected": [
+        2,
+        "clean",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Step"
+        ],
+        1,
+        true
+      ],
+      "actual": [
+        2,
+        "clean",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Step"
+        ],
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports a Board through an installed typed client and opens its editable shapes and clipped pictures [cap:BO-49]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry same contents",
+      "expected": [
+        2,
+        "clean",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Step"
+        ],
+        1,
+        true
+      ],
+      "actual": [
+        2,
+        "clean",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Step"
+        ],
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports a Board through an installed typed client and opens its editable shapes and clipped pictures [cap:BO-49]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "concurrent revision isolated",
+      "expected": [
+        2,
+        "full",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Step"
+        ],
+        1,
+        true
+      ],
+      "actual": [
+        2,
+        "full",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Step"
+        ],
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports a Board through an installed typed client and opens its editable shapes and clipped pictures [cap:BO-49]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "current changed label",
+      "expected": [
+        3,
+        "full",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Changed"
+        ],
+        1,
+        true
+      ],
+      "actual": [
+        3,
+        "full",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Changed"
+        ],
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports a Board through an installed typed client and opens its editable shapes and clipped pictures [cap:BO-49]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "restart",
+      "expected": [
+        3,
+        "clean",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Changed"
+        ],
+        1,
+        true
+      ],
+      "actual": [
+        3,
+        "clean",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Changed"
+        ],
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports a Board through an installed typed client and opens its editable shapes and clipped pictures [cap:BO-49]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo labels",
+      "expected": [
+        4,
+        "clean",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Step"
+        ],
+        1,
+        true
+      ],
+      "actual": [
+        4,
+        "clean",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Step"
+        ],
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports a Board through an installed typed client and opens its editable shapes and clipped pictures [cap:BO-49]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unchanged revision",
+      "expected": 4,
+      "actual": 4,
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports a Board through an installed typed client and opens its editable shapes and clipped pictures [cap:BO-49]"
+    },
+    {
+      "surface": "http",
+      "operation": "outline teaches download",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports the same Board selection over HTTP and MCP after restart and undo [cap:BO-49]"
+    },
+    {
+      "surface": "http",
+      "operation": "foreign denied",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports the same Board selection over HTTP and MCP after restart and undo [cap:BO-49]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer history denied",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports the same Board selection over HTTP and MCP after restart and undo [cap:BO-49]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject child selection",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports the same Board selection over HTTP and MCP after restart and undo [cap:BO-49]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject implicit Board office",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports the same Board selection over HTTP and MCP after restart and undo [cap:BO-49]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer clean copy",
+      "expected": [
+        2,
+        "clean",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Step"
+        ],
+        1,
+        true
+      ],
+      "actual": [
+        2,
+        "clean",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Step"
+        ],
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports the same Board selection over HTTP and MCP after restart and undo [cap:BO-49]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry same contents",
+      "expected": [
+        2,
+        "clean",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Step"
+        ],
+        1,
+        true
+      ],
+      "actual": [
+        2,
+        "clean",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Step"
+        ],
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports the same Board selection over HTTP and MCP after restart and undo [cap:BO-49]"
+    },
+    {
+      "surface": "http",
+      "operation": "concurrent revision isolated",
+      "expected": [
+        2,
+        "full",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Step"
+        ],
+        1,
+        true
+      ],
+      "actual": [
+        2,
+        "full",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Step"
+        ],
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports the same Board selection over HTTP and MCP after restart and undo [cap:BO-49]"
+    },
+    {
+      "surface": "http",
+      "operation": "current changed label",
+      "expected": [
+        3,
+        "full",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Changed"
+        ],
+        1,
+        true
+      ],
+      "actual": [
+        3,
+        "full",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Changed"
+        ],
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports the same Board selection over HTTP and MCP after restart and undo [cap:BO-49]"
+    },
+    {
+      "surface": "http",
+      "operation": "restart",
+      "expected": [
+        3,
+        "clean",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Changed"
+        ],
+        1,
+        true
+      ],
+      "actual": [
+        3,
+        "clean",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Changed"
+        ],
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports the same Board selection over HTTP and MCP after restart and undo [cap:BO-49]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo labels",
+      "expected": [
+        4,
+        "clean",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Step"
+        ],
+        1,
+        true
+      ],
+      "actual": [
+        4,
+        "clean",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Step"
+        ],
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports the same Board selection over HTTP and MCP after restart and undo [cap:BO-49]"
+    },
+    {
+      "surface": "http",
+      "operation": "unchanged revision",
+      "expected": 4,
+      "actual": 4,
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports the same Board selection over HTTP and MCP after restart and undo [cap:BO-49]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "outline teaches download",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports the same Board selection over HTTP and MCP after restart and undo [cap:BO-49]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "foreign denied",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports the same Board selection over HTTP and MCP after restart and undo [cap:BO-49]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer history denied",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports the same Board selection over HTTP and MCP after restart and undo [cap:BO-49]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject child selection",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports the same Board selection over HTTP and MCP after restart and undo [cap:BO-49]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject implicit Board office",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports the same Board selection over HTTP and MCP after restart and undo [cap:BO-49]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer clean copy",
+      "expected": [
+        2,
+        "clean",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Step"
+        ],
+        1,
+        true
+      ],
+      "actual": [
+        2,
+        "clean",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Step"
+        ],
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports the same Board selection over HTTP and MCP after restart and undo [cap:BO-49]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry same contents",
+      "expected": [
+        2,
+        "clean",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Step"
+        ],
+        1,
+        true
+      ],
+      "actual": [
+        2,
+        "clean",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Step"
+        ],
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports the same Board selection over HTTP and MCP after restart and undo [cap:BO-49]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "concurrent revision isolated",
+      "expected": [
+        2,
+        "full",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Step"
+        ],
+        1,
+        true
+      ],
+      "actual": [
+        2,
+        "full",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Step"
+        ],
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports the same Board selection over HTTP and MCP after restart and undo [cap:BO-49]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "current changed label",
+      "expected": [
+        3,
+        "full",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Changed"
+        ],
+        1,
+        true
+      ],
+      "actual": [
+        3,
+        "full",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Changed"
+        ],
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports the same Board selection over HTTP and MCP after restart and undo [cap:BO-49]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "restart",
+      "expected": [
+        3,
+        "clean",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Changed"
+        ],
+        1,
+        true
+      ],
+      "actual": [
+        3,
+        "clean",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Changed"
+        ],
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports the same Board selection over HTTP and MCP after restart and undo [cap:BO-49]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo labels",
+      "expected": [
+        4,
+        "clean",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Step"
+        ],
+        1,
+        true
+      ],
+      "actual": [
+        4,
+        "clean",
+        [
+          [
+            "group",
+            "shape",
+            "shape",
+            "picture"
+          ]
+        ],
+        [
+          "Roadmap",
+          "Step"
+        ],
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports the same Board selection over HTTP and MCP after restart and undo [cap:BO-49]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unchanged revision",
+      "expected": 4,
+      "actual": 4,
+      "file": "packages/checks/src/server/board-powerpoint.test.ts",
+      "title": "T13 A02 exports the same Board selection over HTTP and MCP after restart and undo [cap:BO-49]"
+    }
+  ]
+}

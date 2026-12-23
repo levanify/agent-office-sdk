@@ -1,28 +1,40 @@
 import { lastingId, lastingNumber, lastingText, record } from '@office/core'
 import { z } from 'zod'
 
-const places = lastingNumber('DecimalPlaces').refine(n => Number.isInteger(n) && n >= 0 && n <= 30)
-const stars = lastingNumber('RatingMaximum').refine(n => Number.isInteger(n) && n > 0 && n <= 100)
+const places = lastingNumber('DecimalPlaces').refine((n) => Number.isInteger(n) && n >= 0 && n <= 30)
+const stars = lastingNumber('RatingMaximum').refine((n) => Number.isInteger(n) && n > 0 && n <= 100)
 const unit = lastingText('QuantityUnit', 32)
 const currency = lastingText('CurrencyCode', 3, /^[A-Z]{3}$/)
 
 export const fieldId = lastingId('Field', 'f_')
 export const optionId = lastingId('ChoiceOption', 'o_')
-export const optionLabel = lastingText('OptionLabel', 256, /\S/).refine(text => text.isWellFormed())
-const options = z.array(record({ id: optionId, label: optionLabel })).min(1)
-  .refine(items => new Set(items.map(o => o.id)).size === items.length).readonly()
-const label = lastingText('FieldLabel', 256, /\S/).refine(text => text.isWellFormed())
+export const optionLabel = lastingText('OptionLabel', 256, /\S/).refine((text) => text.isWellFormed())
+const options = z
+  .array(record({ id: optionId, label: optionLabel }))
+  .min(1)
+  .refine((items) => new Set(items.map((o) => o.id)).size === items.length)
+  .readonly()
+const label = lastingText('FieldLabel', 256, /\S/).refine((text) => text.isWellFormed())
 const kind = z.enum(['text', 'phone', 'email', 'url', 'date', 'duration', 'flag', 'person', 'file'])
 const input = Object.freeze({ id: z.string(), label: z.string(), required: z.boolean() })
 const stored = Object.freeze({ id: fieldId, label, required: z.boolean() })
-export const fieldInput = z.union([
-  record({ ...input, kind }),
-  record({ ...input, kind: z.literal('choice'), multiple: z.boolean(), options: z.array(record({ id: z.string(), label: z.string() })).readonly() }),
+const configured = [
+  record({
+    ...input,
+    kind: z.literal('choice'),
+    multiple: z.boolean(),
+    options: z.array(record({ id: z.string(), label: z.string() })).readonly(),
+  }),
   record({ ...input, kind: z.literal('decimal'), precision: z.number(), unit: z.string() }),
   record({ ...input, kind: z.literal('currency'), precision: z.number(), currency: z.string() }),
   record({ ...input, kind: z.literal('rating'), maximum: z.number() }),
   record({ ...input, kind: z.literal('barcode'), symbology: z.literal('ean13') }),
+] as const
+export const scalarFieldInput = z.union([
+  record({ ...input, kind: z.enum(['text', 'phone', 'email', 'url', 'date', 'flag', 'duration']) }),
+  ...configured,
 ])
+export const fieldInput = z.union([record({ ...input, kind }), ...configured])
 export const field = z.union([
   record({ ...stored, kind }),
   record({ ...stored, kind: z.literal('choice'), multiple: z.boolean(), options }),

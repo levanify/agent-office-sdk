@@ -1,0 +1,14 @@
+{
+  "id": "RT-09",
+  "kind": "integration",
+  "build": "385707355a09abfe616703ccbc7f21532c7ab6cb",
+  "run": "Bun 1.5.0 isolated record-barcode 385707355a09",
+  "fixture": "Inventory of EAN-13 product codes beginning with zero and four",
+  "path": "docs/coverage/evidence/rt-09-38570735-observations.json",
+  "digest": "bc2dad0ecab78c5ec453e4593331870f1969bd5a58634a37908c2fd952fbc45d",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in records provider",
+  "scope": "Compare discoverability, exact barcode values, filtering, invalid edits, retry, undo, redo and independent reopen.",
+  "expected": "54 matched",
+  "actual": "54 matched"
+}

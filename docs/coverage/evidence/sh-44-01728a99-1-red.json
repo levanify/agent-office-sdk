@@ -1,0 +1,11 @@
+{
+  "id": "SH-44",
+  "kind": "red",
+  "build": "01728a998ab7ae098fbfd1df00f770cf3f06299b",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/transfer-red.xml ./packages/sheet/src/read/function-transfer.test.ts ./packages/core/src/define/named-function.test.ts ./packages/checks/src/engines/function-transfer.test.ts",
+  "fixture": "packages/sheet/src/read/function-transfer.test.ts",
+  "expected": "Received: \"Name: LAMBDA(x,x+SecretRate)\"",
+  "actual": "AssertionError: expect(received).not.toMatch(expected)\n\nExpected substring or pattern: not /SecretRate|WithRate\\(|Vault|LAMBDA\\(/i\nReceived: \"Name: LAMBDA(x,x+SecretRate)\"\n\n      at packages/sheet/src/read/function-transfer.test.ts:51:30",
+  "file": "packages/sheet/src/read/function-transfer.test.ts",
+  "title": "N05 S10 excludes hidden, indirect and destination-dependent function bodies from portable views [cap:SH-44]"
+}

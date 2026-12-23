@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H5",
+  "kind": "red",
+  "build": "49b566979a572f222af9a680128d1fbac89419f7",
+  "run": "bun run test --workers=1 packages/checks/src/contracts/one-version-back.test.ts",
+  "fixture": "A test database and a record folder in which one version ran, then a version that announces a new edit, then the first one again.",
+  "expected": "Received promise that rejected: Promise { <rejected> }",
+  "actual": "AssertionError: expect(received).resolves.toBeUndefined()\n\nExpected promise that resolves\nReceived promise that rejected: Promise { <rejected> }\n\n      at <anonymous> (packages/checks/src/contracts/one-version-back.test.ts:62:44)",
+  "file": "packages/checks/src/contracts/one-version-back.test.ts",
+  "title": "C01 the version before starts after a version that announced something in the release that brought it [cap:WORK-H5]"
+}

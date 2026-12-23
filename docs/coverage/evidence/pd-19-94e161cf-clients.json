@@ -1,0 +1,14 @@
+{
+  "id": "PD-19",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF-only Office service with local painter and isolated PostgreSQL",
+  "fixture": "Two handmade managed images sharing one JPEG on a cropped page rotated 90 degrees and on a second upright page",
+  "scope": "Discover blank page insertion, read the displayed size and stable references, reject malformed and competing writes, deny viewer changes and cross-tenant access, retry and undo. Check the page tree, neighboring placements, original bytes, revision comparison and restart.",
+  "build": "94e161cf044adba138bcd31e2cb994907409a028",
+  "run": "Bun 1.5.0 isolated PDF comparisons 83a9883fb06d2bec",
+  "expected": "60 matched",
+  "actual": "60 matched",
+  "path": "docs/coverage/evidence/pd-19-94e161cf-observations.json",
+  "digest": "09797af8bce16e509d769f011d40a024766c34c568b28078288120becb630e6a"
+}

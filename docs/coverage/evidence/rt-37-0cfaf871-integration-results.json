@@ -1,0 +1,1299 @@
+{
+ "id": "RT-37",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of record-dashboard.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/record-dashboard.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "single revision",
+   "expected": [
+    2,
+    1,
+    [
+     "bars",
+     "metric"
+    ]
+   ],
+   "actual": [
+    2,
+    1,
+    [
+     "bars",
+     "metric"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "single revision",
+   "expected": [
+    2,
+    1,
+    [
+     "bars",
+     "metric"
+    ]
+   ],
+   "actual": [
+    2,
+    1,
+    [
+     "bars",
+     "metric"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "single revision",
+   "expected": [
+    2,
+    1,
+    [
+     "bars",
+     "metric"
+    ]
+   ],
+   "actual": [
+    2,
+    1,
+    [
+     "bars",
+     "metric"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "first bar window",
+   "expected": {
+    "kind": "bars",
+    "offset": 0,
+    "total": 4,
+    "items": [
+     {
+      "path": [
+       {
+        "field": "f_2",
+        "key": null
+       },
+       {
+        "field": "f_1",
+        "key": "East"
+       }
+      ],
+      "count": 2,
+      "seconds": 93537,
+      "elapsed": "1d 01:58:57"
+     }
+    ]
+   },
+   "actual": {
+    "kind": "bars",
+    "offset": 0,
+    "total": 4,
+    "items": [
+     {
+      "path": [
+       {
+        "field": "f_2",
+        "key": null
+       },
+       {
+        "field": "f_1",
+        "key": "East"
+       }
+      ],
+      "count": 2,
+      "seconds": 93537,
+      "elapsed": "1d 01:58:57"
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "first bar window",
+   "expected": {
+    "kind": "bars",
+    "offset": 0,
+    "total": 4,
+    "items": [
+     {
+      "path": [
+       {
+        "field": "f_2",
+        "key": null
+       },
+       {
+        "field": "f_1",
+        "key": "East"
+       }
+      ],
+      "count": 2,
+      "seconds": 93537,
+      "elapsed": "1d 01:58:57"
+     }
+    ]
+   },
+   "actual": {
+    "kind": "bars",
+    "offset": 0,
+    "total": 4,
+    "items": [
+     {
+      "path": [
+       {
+        "field": "f_2",
+        "key": null
+       },
+       {
+        "field": "f_1",
+        "key": "East"
+       }
+      ],
+      "count": 2,
+      "seconds": 93537,
+      "elapsed": "1d 01:58:57"
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "first bar window",
+   "expected": {
+    "kind": "bars",
+    "offset": 0,
+    "total": 4,
+    "items": [
+     {
+      "path": [
+       {
+        "field": "f_2",
+        "key": null
+       },
+       {
+        "field": "f_1",
+        "key": "East"
+       }
+      ],
+      "count": 2,
+      "seconds": 93537,
+      "elapsed": "1d 01:58:57"
+     }
+    ]
+   },
+   "actual": {
+    "kind": "bars",
+    "offset": 0,
+    "total": 4,
+    "items": [
+     {
+      "path": [
+       {
+        "field": "f_2",
+        "key": null
+       },
+       {
+        "field": "f_1",
+        "key": "East"
+       }
+      ],
+      "count": 2,
+      "seconds": 93537,
+      "elapsed": "1d 01:58:57"
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "whole metric",
+   "expected": {
+    "kind": "metric",
+    "count": 5,
+    "seconds": 183600,
+    "elapsed": "2d 03:00:00"
+   },
+   "actual": {
+    "kind": "metric",
+    "count": 5,
+    "seconds": 183600,
+    "elapsed": "2d 03:00:00"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "whole metric",
+   "expected": {
+    "kind": "metric",
+    "count": 5,
+    "seconds": 183600,
+    "elapsed": "2d 03:00:00"
+   },
+   "actual": {
+    "kind": "metric",
+    "count": 5,
+    "seconds": 183600,
+    "elapsed": "2d 03:00:00"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "whole metric",
+   "expected": {
+    "kind": "metric",
+    "count": 5,
+    "seconds": 183600,
+    "elapsed": "2d 03:00:00"
+   },
+   "actual": {
+    "kind": "metric",
+    "count": 5,
+    "seconds": 183600,
+    "elapsed": "2d 03:00:00"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "next contributor same dashboard",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "next contributor same dashboard",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "next contributor same dashboard",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "remaining bars",
+   "expected": [
+    [
+     86463,
+     1
+    ],
+    [
+     3600,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "actual": [
+    [
+     86463,
+     1
+    ],
+    [
+     3600,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "remaining bars",
+   "expected": [
+    [
+     86463,
+     1
+    ],
+    [
+     3600,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "actual": [
+    [
+     86463,
+     1
+    ],
+    [
+     3600,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "remaining bars",
+   "expected": [
+    [
+     86463,
+     1
+    ],
+    [
+     3600,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "actual": [
+    [
+     86463,
+     1
+    ],
+    [
+     3600,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "independent windows",
+   "expected": {
+    "kind": "metric",
+    "count": 5,
+    "seconds": 183600,
+    "elapsed": "2d 03:00:00"
+   },
+   "actual": {
+    "kind": "metric",
+    "count": 5,
+    "seconds": 183600,
+    "elapsed": "2d 03:00:00"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "independent windows",
+   "expected": {
+    "kind": "metric",
+    "count": 5,
+    "seconds": 183600,
+    "elapsed": "2d 03:00:00"
+   },
+   "actual": {
+    "kind": "metric",
+    "count": 5,
+    "seconds": 183600,
+    "elapsed": "2d 03:00:00"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "independent windows",
+   "expected": {
+    "kind": "metric",
+    "count": 5,
+    "seconds": 183600,
+    "elapsed": "2d 03:00:00"
+   },
+   "actual": {
+    "kind": "metric",
+    "count": 5,
+    "seconds": 183600,
+    "elapsed": "2d 03:00:00"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "different chart window",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "different chart window",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "different chart window",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "foreign tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "foreign tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "foreign tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "filtered metric",
+   "expected": {
+    "kind": "metric",
+    "count": 3,
+    "seconds": 97137,
+    "elapsed": "1d 02:58:57"
+   },
+   "actual": {
+    "kind": "metric",
+    "count": 3,
+    "seconds": 97137,
+    "elapsed": "1d 02:58:57"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "filtered metric",
+   "expected": {
+    "kind": "metric",
+    "count": 3,
+    "seconds": 97137,
+    "elapsed": "1d 02:58:57"
+   },
+   "actual": {
+    "kind": "metric",
+    "count": 3,
+    "seconds": 97137,
+    "elapsed": "1d 02:58:57"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "filtered metric",
+   "expected": {
+    "kind": "metric",
+    "count": 3,
+    "seconds": 97137,
+    "elapsed": "1d 02:58:57"
+   },
+   "actual": {
+    "kind": "metric",
+    "count": 3,
+    "seconds": 97137,
+    "elapsed": "1d 02:58:57"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "filtered chart",
+   "expected": [
+    93537,
+    3600
+   ],
+   "actual": [
+    93537,
+    3600
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "filtered chart",
+   "expected": [
+    93537,
+    3600
+   ],
+   "actual": [
+    93537,
+    3600
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "filtered chart",
+   "expected": [
+    93537,
+    3600
+   ],
+   "actual": [
+    93537,
+    3600
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "contributing records",
+   "expected": [
+    2,
+    true,
+    true
+   ],
+   "actual": [
+    2,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "contributing records",
+   "expected": [
+    2,
+    true,
+    true
+   ],
+   "actual": [
+    2,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "contributing records",
+   "expected": [
+    2,
+    true,
+    true
+   ],
+   "actual": [
+    2,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "empty view",
+   "expected": [
+    {
+     "kind": "bars",
+     "total": 0,
+     "offset": 0,
+     "items": []
+    },
+    {
+     "kind": "metric",
+     "count": 0,
+     "seconds": 0,
+     "elapsed": "0d 00:00:00"
+    }
+   ],
+   "actual": [
+    {
+     "kind": "bars",
+     "offset": 0,
+     "total": 0,
+     "items": []
+    },
+    {
+     "kind": "metric",
+     "count": 0,
+     "seconds": 0,
+     "elapsed": "0d 00:00:00"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "empty view",
+   "expected": [
+    {
+     "kind": "bars",
+     "total": 0,
+     "offset": 0,
+     "items": []
+    },
+    {
+     "kind": "metric",
+     "count": 0,
+     "seconds": 0,
+     "elapsed": "0d 00:00:00"
+    }
+   ],
+   "actual": [
+    {
+     "kind": "bars",
+     "offset": 0,
+     "total": 0,
+     "items": []
+    },
+    {
+     "kind": "metric",
+     "count": 0,
+     "seconds": 0,
+     "elapsed": "0d 00:00:00"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "empty view",
+   "expected": [
+    {
+     "kind": "bars",
+     "total": 0,
+     "offset": 0,
+     "items": []
+    },
+    {
+     "kind": "metric",
+     "count": 0,
+     "seconds": 0,
+     "elapsed": "0d 00:00:00"
+    }
+   ],
+   "actual": [
+    {
+     "kind": "bars",
+     "offset": 0,
+     "total": 0,
+     "items": []
+    },
+    {
+     "kind": "metric",
+     "count": 0,
+     "seconds": 0,
+     "elapsed": "0d 00:00:00"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "count only",
+   "expected": [
+    {
+     "kind": "metric",
+     "count": 5
+    }
+   ],
+   "actual": [
+    {
+     "kind": "metric",
+     "count": 5
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "count only",
+   "expected": [
+    {
+     "kind": "metric",
+     "count": 5
+    }
+   ],
+   "actual": [
+    {
+     "kind": "metric",
+     "count": 5
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "count only",
+   "expected": [
+    {
+     "kind": "metric",
+     "count": 5
+    }
+   ],
+   "actual": [
+    {
+     "kind": "metric",
+     "count": 5
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "repeat",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "repeat",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "repeat",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "empty",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "empty",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "empty",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "metric with window",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "metric with window",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "metric with window",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "past end",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "past end",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "past end",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "oversize",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "oversize",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "oversize",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "missing dimensions",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "missing dimensions",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "missing dimensions",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "hidden measure",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "hidden measure",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "hidden measure",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "private query",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "private query",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "private query",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "viewer edit",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "viewer edit",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "viewer edit",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "retry",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "retry",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "retry",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "stale rows",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "stale rows",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "stale rows",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "both refreshed",
+   "expected": [
+    3,
+    100737,
+    190800
+   ],
+   "actual": [
+    3,
+    100737,
+    190800
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "both refreshed",
+   "expected": [
+    3,
+    100737,
+    190800
+   ],
+   "actual": [
+    3,
+    100737,
+    190800
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "both refreshed",
+   "expected": [
+    3,
+    100737,
+    190800
+   ],
+   "actual": [
+    3,
+    100737,
+    190800
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "reopened total",
+   "expected": 190800,
+   "actual": 190800
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "reopened total",
+   "expected": 190800,
+   "actual": 190800
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "reopened total",
+   "expected": 190800,
+   "actual": 190800
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "undo",
+   "expected": [
+    "done",
+    4,
+    true
+   ],
+   "actual": [
+    "done",
+    4,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "undo",
+   "expected": [
+    "done",
+    4,
+    true
+   ],
+   "actual": [
+    "done",
+    4,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "undo",
+   "expected": [
+    "done",
+    4,
+    true
+   ],
+   "actual": [
+    "done",
+    4,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "safe separate groups",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "safe separate groups",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "safe separate groups",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T13 filters dashboard measures and checks contributors using the installed SDK [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "sdk",
+   "operation": "unsafe sum",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "http",
+   "operation": "unsafe sum",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-dashboard.test.ts",
+   "title": "T16 compares synchronized bars and metrics on HTTP and MCP [cap:RT-35] [cap:RT-36] [cap:RT-37]",
+   "surface": "mcp",
+   "operation": "unsafe sum",
+   "expected": "invalid",
+   "actual": "invalid"
+  }
+ ]
+}

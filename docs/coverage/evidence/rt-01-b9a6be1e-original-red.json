@@ -1,0 +1,11 @@
+{
+  "id": "RT-01",
+  "kind": "red",
+  "build": "b9a6be1ebfac7dfc5bf11a8a80bf7d546eb25099",
+  "run": "Bun 1.5.0 isolated contact-attachment.test.ts",
+  "fixture": "packages/checks/src/server/contact-attachment.test.ts",
+  "expected": "- {\n-   \"copy\": \"full\",\n-   \"revision\": 0,\n-   \"status\": \"ready\",\n+ Refused {\n+   \"message\": \"A records has no Office file provider\",\n+   \"old\": [],\n+   \"refused\": \"unsupported\",\n+   \"tryAgainIn\": undefined,\n  }",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"copy\": \"full\",\n-   \"revision\": 0,\n-   \"status\": \"ready\",\n+ Refused {\n+   \"message\": \"A records has no Office file provider\",\n+   \"old\": [],\n+   \"refused\": \"unsupported\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 4\n+ Received  + 5",
+  "file": "packages/checks/src/server/contact-attachment.test.ts",
+  "title": "T16 A02 keeps the uploaded contact bytes separate from current worker exports [cap:RT-01] [cap:WORK-K2]"
+}

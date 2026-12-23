@@ -1,0 +1,11 @@
+{
+  "id": "SL-33",
+  "kind": "red",
+  "build": "44809ae3b011991ff4adeae6b1bc471d642de72b",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl33-revert-red.xml ./packages/checks/src/beside-chat/revert-slide-refresh.test.ts",
+  "fixture": "L04 reverts the last table update across later speaker notes and retires it on a competing refresh [cap:SL-33]",
+  "expected": "expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "file": "packages/checks/src/beside-chat/revert-slide-refresh.test.ts",
+  "title": "L04 reverts the last table update across later speaker notes and retires it on a competing refresh [cap:SL-33]"
+}

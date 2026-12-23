@@ -1,0 +1,11 @@
+{
+  "id": "SL-15",
+  "kind": "red",
+  "build": "79169a7025f5d2e4f7c80228afb8a10a91ce80a2",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/decks/sl15-red.xml ./packages/checks/src/decks/proofing.test.ts",
+  "fixture": "Choose one proposed correction and reopen the file with unchanged charts, position and notes.",
+  "expected": "Received value: \"invalid\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n",
+  "file": "packages/checks/src/decks/proofing.test.ts",
+  "title": "D07 applies a single proposed correction to a grouped shape without altering its position, chart or speaker notes [cap:SL-15] [cap:CMD-DECK-APPLY-PROOFING]"
+}

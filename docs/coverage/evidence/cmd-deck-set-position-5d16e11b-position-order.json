@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-POSITION",
+  "kind": "red",
+  "build": "5d16e11b7d7bab771b8f6e78646f9ad3bdbc2d0b",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/factory/position-order.test.ts",
+  "fixture": "packages/checks/src/factory/position-order.test.ts",
+  "expected": "deleted, invalid, not_allowed, unsupported",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"Change only resolved deck targets. Compare the stored revision and undo. Check refusals deleted, not_allowed, unsupported, invalid\"\nReceived: \"Change only resolved deck targets. Compare the stored revision and undo. Check refusals deleted, invalid, not_allowed, unsupported\"\n\n      at packages/checks/src/factory/position-order.test.ts:6:29",
+  "file": "packages/checks/src/factory/position-order.test.ts",
+  "title": "D08 keeps published position refusals in order while exposing invalid connector requests [cap:CMD-DECK-SET-POSITION]"
+}

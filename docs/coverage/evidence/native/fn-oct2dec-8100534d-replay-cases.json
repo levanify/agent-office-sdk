@@ -1,0 +1,141 @@
+{
+  "id": "FN-OCT2DEC",
+  "build": "8100534df4b54c9e21a477b38188750fe76000dd",
+  "rows": [
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C80",
+      "operation": "OCT2DEC(\"0\")",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C81",
+      "operation": "OCT2DEC(\"1\")",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C82",
+      "operation": "OCT2DEC(\"7\")",
+      "expected": 7,
+      "actual": 7
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C83",
+      "operation": "OCT2DEC(\"11\")",
+      "expected": 9,
+      "actual": 9
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C84",
+      "operation": "OCT2DEC(\"12\")",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C85",
+      "operation": "OCT2DEC(\"40\")",
+      "expected": 32,
+      "actual": 32
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C86",
+      "operation": "OCT2DEC(\"77\")",
+      "expected": 63,
+      "actual": 63
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C87",
+      "operation": "OCT2DEC(\"143\")",
+      "expected": 99,
+      "actual": 99
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C88",
+      "operation": "OCT2DEC(\"377\")",
+      "expected": 255,
+      "actual": 255
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C89",
+      "operation": "OCT2DEC(\"3777777777\")",
+      "expected": 536870911,
+      "actual": 536870911
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C90",
+      "operation": "OCT2DEC(\"7777777777\")",
+      "expected": -1,
+      "actual": -1
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C91",
+      "operation": "OCT2DEC(\"7777777776\")",
+      "expected": -2,
+      "actual": -2
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C92",
+      "operation": "OCT2DEC(\"7777777767\")",
+      "expected": -9,
+      "actual": -9
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C93",
+      "operation": "OCT2DEC(\"7777777733\")",
+      "expected": -37,
+      "actual": -37
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C94",
+      "operation": "OCT2DEC(\"4000000000\")",
+      "expected": -536870912,
+      "actual": -536870912
+    }
+  ]
+}

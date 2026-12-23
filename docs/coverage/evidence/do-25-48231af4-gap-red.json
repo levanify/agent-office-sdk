@@ -1,0 +1,11 @@
+{
+  "id": "DO-25",
+  "kind": "red",
+  "build": "48231af448f36c76383a89b4fae0bd9237fe4b3a",
+  "run": "Bun 1.5.0 isolated JUnit do25-fit2-red",
+  "fixture": "Two columns separated by four points with five-digit line numbers",
+  "expected": "Expected: > 352\nReceived: 164.97314453125",
+  "actual": "AssertionError: expect(received).toBeGreaterThan(expected)\n\nExpected: > 352\nReceived: 164.97314453125\n\n      at packages/doc/src/layout/line-margins.test.ts:77:34",
+  "file": "packages/doc/src/layout/line-margins.test.ts",
+  "title": "W04 keeps numbering out of the preceding column when the column gap is narrow [cap:DO-25]"
+}

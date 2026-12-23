@@ -1,0 +1,14 @@
+{
+  "id": "DO-10",
+  "kind": "integration",
+  "build": "df0aa5cc35b9990a986f06e04fe3ffc3de739e55",
+  "run": "Bun 1.5.0 isolated code-clients 7ccceae3f8158ded",
+  "fixture": "Two styles on one paragraph with a tab, a blank line and trailing spaces",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "scope": "Discover the source fields, apply and retry JSON dark, inspect text and colours, reject an unsupported language, apply plain light and deny unrelated access.",
+  "provider": "Local isolated Office server using synthetic documents",
+  "expected": "24 matched",
+  "actual": "24 matched",
+  "path": "docs/coverage/evidence/do-10-df0aa5cc-observations.json",
+  "digest": "edffc4bee448c57ff4d01bb066cd70b5ec1b81f2b01c654aed3e20942609c9d5"
+}

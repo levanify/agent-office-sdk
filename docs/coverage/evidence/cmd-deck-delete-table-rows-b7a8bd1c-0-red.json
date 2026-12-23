@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-DELETE-TABLE-ROWS",
+  "kind": "red",
+  "build": "b7a8bd1c114243340c50dc14ab089342f9677539",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/deck-table-grid-red.xml ./packages/checks/src/engines/deck-table-grid.test.ts",
+  "fixture": "packages/checks/src/engines/deck-table-grid.test.ts",
+  "expected": "\"tableGrid\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"tableGrid\": {\n-     \"columns\": [\n-       {\n-         \"id\": \"g_x1814371298\",\n-         \"width\": 120,\n-       },\n-       {\n-         \"id\": \"g_x361154917\",\n-         \"width\": 120,\n-       },\n-       {\n-         \"id\": \"g_x2281316929\",\n-         \"width\": 120,\n-       },\n-       {\n-         \"id\": \"g_x1930915162\",\n-         \"width\": 120,\n-       },\n-     ],\n-     \"rows\": [\n-       {\n-         \"height\": 50,\n-         \"id\": \"w_x2397845846\",\n-       },\n-       {\n-         \"height\": 50,\n-         \"id\": \"w_x2742876605\",\n-       },\n-       {\n-         \"height\": 50,\n-         \"id\": \"w_x2512501760\",\n-       },\n-       {\n-         \"height\": 50,\n-         \"id\": \"w_x2048703182\",\n-       },\n-     ],\n-     \"spans\": [],\n+   \"id\": \"p_t1n/s_t8n\",\n+   \"kind\": \"table\",\n+   \"place\": \"Slide 1/Totals\",\n+   \"shapePlacement\": {\n+     \"depth\": 0,\n+     \"frame\": {\n+       \"flipH\": false,\n+       \"flipV\": false,\n+       \"height\": 200,\n+       \"rotation\": 0,\n+       \"width\": 480,\n+       \"x\": 50,\n+       \"y\": 40,\n+     },\n+     \"groups\": [],\n    },\n+   \"text\": \n+ \"West | Central | East | Total\n+ Local | 9 | 3 | 5\n+ 12 | 6 | 15 | 27\n+ 6 | 8 | 4 | 10\"\n+ ,\n  }\n\n- Expected  - 38\n+ Received  + 21\n\n      at packages/checks/src/engines/deck-table-grid.test.ts:79:27",
+  "file": "packages/checks/src/engines/deck-table-grid.test.ts",
+  "title": "D09 inserts and deletes slide table axes while persistent IDs and a cell comment follow the content [cap:SL-29] [cap:CMD-DECK-ADD-TABLE] [cap:CMD-DECK-INSERT-TABLE-ROWS] [cap:CMD-DECK-INSERT-TABLE-COLUMNS] [cap:CMD-DECK-DELETE-TABLE-ROWS] [cap:CMD-DECK-DELETE-TABLE-COLUMNS]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "SH-65",
+  "kind": "red",
+  "build": "b3a72b26021f30e12cd4067a7cef9eed9404045c",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/notes-f11-red.xml ./packages/checks/src/contracts/partial-discussion.test.ts",
+  "fixture": "Remove only the A1 discussion from an SDK workbook. The B1 discussion and two genuine neighboring notes remain.",
+  "expected": "+ \"[Threaded comment]",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   null,\n+   \n+ \"[Threaded comment]\n+ \n+ Your version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924\n+ \n+ Comment:\n+     Removed\"\n+ ,\n    null,\n    \"Territory\",\n    \"[Threaded comment] quoted by the analyst\",\n  ]\n\n- Expected  - 1\n+ Received  + 8\n",
+  "file": "packages/checks/src/contracts/partial-discussion.test.ts",
+  "title": "F11 S26 keeps two genuine notes while one of two discussions loses its thread [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]"
+}

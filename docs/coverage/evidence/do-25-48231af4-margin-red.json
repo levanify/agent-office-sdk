@@ -1,0 +1,11 @@
+{
+  "id": "DO-25",
+  "kind": "red",
+  "build": "48231af448f36c76383a89b4fae0bd9237fe4b3a",
+  "run": "Bun 1.5.0 isolated JUnit do25-fit2-red",
+  "fixture": "Five-digit line number with three points at the left and 48 at the right",
+  "expected": "Expected: > 192\nReceived: 0",
+  "actual": "AssertionError: expect(received).toBeGreaterThan(expected)\n\nExpected: > 192\nReceived: 0\n\n      at packages/doc/src/layout/line-margins.test.ts:38:27",
+  "file": "packages/doc/src/layout/line-margins.test.ts",
+  "title": "W04 keeps five digit line numbers clear of the text in narrow margins [cap:DO-25]"
+}

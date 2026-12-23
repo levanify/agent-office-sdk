@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-SET-SECTION",
+  "kind": "integration",
+  "build": "70f3b4cd1ad8dfd3f95e7572b44d377fa19b28c7",
+  "run": "Bun 1.5.0 section clients single worker",
+  "fixture": "Three paragraphs in two sections with binding on the right and one double rule",
+  "scope": "Inspect and edit only the annex, retry, reject simultaneous edits and excessive binding, reverse and reapply the change and enforce organisation and viewer access.",
+  "client": "Installed offline SDK, HTTP and MCP",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "30 matched",
+  "actual": "30 matched",
+  "path": "docs/coverage/evidence/cmd-document-set-section-70f3b4cd-observations.json",
+  "digest": "49cc19a7d8ec9c91214f85bfc418919af08a351b59ded7db9cbbcbea13a9c79b"
+}

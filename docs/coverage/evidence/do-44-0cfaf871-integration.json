@@ -1,0 +1,14 @@
+{
+  "id": "DO-44",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of footnote-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/footnote-clients.test.ts",
+  "scope": "13 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "39 matched",
+  "actual": "39 matched",
+  "path": "docs/coverage/evidence/do-44-0cfaf871-integration-results.json",
+  "digest": "233862f00e3029b82b97eb9a79f1c409466f6b8ccbc4ff00ad87f568df8b9a6f"
+}

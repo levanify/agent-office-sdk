@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-INSERT-PAGE",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF-only Office service with local painter and isolated PostgreSQL",
+  "fixture": "Two handmade managed images sharing one JPEG on a cropped page rotated 90 degrees and on a second upright page",
+  "scope": "Discover blank page insertion, read the displayed size and stable references, reject malformed and competing writes, deny viewer changes and cross-tenant access, retry and undo. Check the page tree, neighboring placements, original bytes, revision comparison and restart.",
+  "build": "4713e8376c61c80280b57d75edf96dcae7dcf0e1",
+  "run": "Bun 1.5.0 isolated PDF comparisons 3382bc48bc16c003",
+  "expected": "60 matched",
+  "actual": "60 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-insert-page-4713e837-observations.json",
+  "digest": "8cc179e76ec309d6e7f8582745a8499aeecefa7061356de1c4b96f9339b6ca39"
+}

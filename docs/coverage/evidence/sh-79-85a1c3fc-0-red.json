@@ -1,0 +1,11 @@
+{
+  "id": "SH-79",
+  "kind": "red",
+  "build": "85a1c3fc3f10dc4495b1089510ddd50fbd9530d1",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/ods-provider-red.xml ./packages/checks/src/served/ods-provider.test.ts ./packages/checks/src/served/capabilities.test.ts",
+  "fixture": "packages/checks/src/served/ods-provider.test.ts",
+  "expected": "Expected constructor: TypeError",
+  "actual": "AssertionError: expect(received).toThrow(expected)\n\nExpected constructor: TypeError\n\nReceived function did not throw",
+  "file": "packages/checks/src/served/ods-provider.test.ts",
+  "title": "U01 refuses ODS registration on a text provider before it opens a file [cap:SH-79]"
+}

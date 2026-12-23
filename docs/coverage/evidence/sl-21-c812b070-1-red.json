@@ -1,0 +1,11 @@
+{
+  "id": "SL-21",
+  "kind": "red",
+  "build": "c812b070b52c8539ec0ba70cf38e645d43b14362",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/retention-red.xml ./packages/checks/src/engines/styled-replacement.test.ts",
+  "fixture": "packages/checks/src/engines/styled-replacement.test.ts",
+  "expected": "Expected value: \"unsupported\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"unsupported\"\n\nUnable to find property\n\n      at packages/checks/src/engines/styled-replacement.test.ts:135:33",
+  "file": "packages/checks/src/engines/styled-replacement.test.ts",
+  "title": "D10 refuses to reuse a separate imported layer when switching the picture source [cap:SL-19] [cap:SL-21] [cap:SL-21-EXT] [cap:CMD-DECK-REPLACE-PICTURE]"
+}

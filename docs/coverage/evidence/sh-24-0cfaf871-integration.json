@@ -1,0 +1,14 @@
+{
+  "id": "SH-24",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of input-rule-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/input-rule-clients.test.ts",
+  "scope": "25 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "75 matched",
+  "actual": "75 matched",
+  "path": "docs/coverage/evidence/sh-24-0cfaf871-integration-results.json",
+  "digest": "025aa16c03f7edd32a900de214fd54347054d20125701843e9ce46bd9a443810"
+}

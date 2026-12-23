@@ -1,0 +1,14 @@
+{
+  "id": "PD-20",
+  "kind": "integration",
+  "build": "069457312c21abc2b4eeea2da222782cbd1728b5",
+  "run": "Bun 1.5.0 isolated pdf-arrangement 069457312c21",
+  "fixture": "Two cropped PDF pages with rotated image placements",
+  "path": "docs/coverage/evidence/pd-20-06945731-observations.json",
+  "digest": "9fb99da8de7fe95b6248c651ac25c9189f42d6561b40b95df6ad7d029d230afe",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in PDF provider",
+  "scope": "Compare command discovery, permissions, tenant isolation, page index, rotation, reorder, deletion, revision comparison, stale writes, retry, undo, redo and independent reopen.",
+  "expected": "150 matched",
+  "actual": "150 matched"
+}

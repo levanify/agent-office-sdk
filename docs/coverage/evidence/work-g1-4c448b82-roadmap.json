@@ -1,0 +1,11 @@
+{
+  "id": "WORK-G1",
+  "kind": "red",
+  "build": "4c448b827cf2650457e1b9abc406e69161e5e193",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/factory/active-roadmap.test.ts",
+  "fixture": "packages/checks/src/factory/active-roadmap.test.ts",
+  "expected": "Received length: 210",
+  "actual": "AssertionError: expect(received).toHaveLength(expected)\n\nExpected length: 406\nReceived length: 210\n\n      at packages/checks/src/factory/active-roadmap.test.ts:8:18",
+  "file": "packages/checks/src/factory/active-roadmap.test.ts",
+  "title": "M04 activates all 406 features and keeps prior evidence and new dependencies mandatory [cap:WORK-G1]"
+}

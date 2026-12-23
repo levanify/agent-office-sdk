@@ -1,0 +1,14 @@
+{
+  "id": "DO-52",
+  "build": "3b6b9dc09b028fde881ac2cf36a9fc14b1e6fd6e",
+  "kind": "integration",
+  "fixture": "Three-option status control in a shared document, viewer and another organization",
+  "run": "Bun 1.5.0 isolated DO-52 893e9d23fefd14a0",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Discover and insert, retry, select by value, refuse stale and invalid values and viewer writes, undo, reapply and keep the visible words.",
+  "expected": "42 matched",
+  "actual": "42 matched",
+  "path": "docs/coverage/evidence/do-52-3b6b9dc0-observations.json",
+  "digest": "eacc869975f2ee3bc9d3652e981d7918f23c9391e31a69e51e8c891a293e35be"
+}

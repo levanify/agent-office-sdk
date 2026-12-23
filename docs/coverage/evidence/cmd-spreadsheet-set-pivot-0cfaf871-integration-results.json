@@ -1,0 +1,2805 @@
+{
+ "id": "CMD-SPREADSHEET-SET-PIVOT",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of pivot-clients.test.ts, timeline-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/pivot-clients.test.ts, packages/checks/src/server/timeline-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "discover grouped sum with filters",
+   "expected": [
+    "spreadsheet.setPivot",
+    "edit",
+    1,
+    "editor",
+    "allowed",
+    [
+     "at"
+    ],
+    [
+     "source",
+     "rows",
+     "columns",
+     "values",
+     "aggregate",
+     "filter"
+    ]
+   ],
+   "actual": [
+    "spreadsheet.setPivot",
+    "edit",
+    1,
+    "editor",
+    "allowed",
+    [
+     "at"
+    ],
+    [
+     "source",
+     "rows",
+     "columns",
+     "values",
+     "aggregate",
+     "filter"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "discover grouped sum with filters",
+   "expected": [
+    "spreadsheet.setPivot",
+    "edit",
+    1,
+    "editor",
+    "allowed",
+    [
+     "at"
+    ],
+    [
+     "source",
+     "rows",
+     "columns",
+     "values",
+     "aggregate",
+     "filter"
+    ]
+   ],
+   "actual": [
+    "spreadsheet.setPivot",
+    "edit",
+    1,
+    "editor",
+    "allowed",
+    [
+     "at"
+    ],
+    [
+     "source",
+     "rows",
+     "columns",
+     "values",
+     "aggregate",
+     "filter"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "discover grouped sum with filters",
+   "expected": [
+    "spreadsheet.setPivot",
+    "edit",
+    1,
+    "editor",
+    "allowed",
+    [
+     "at"
+    ],
+    [
+     "source",
+     "rows",
+     "columns",
+     "values",
+     "aggregate",
+     "filter"
+    ]
+   ],
+   "actual": [
+    "spreadsheet.setPivot",
+    "edit",
+    1,
+    "editor",
+    "allowed",
+    [
+     "at"
+    ],
+    [
+     "source",
+     "rows",
+     "columns",
+     "values",
+     "aggregate",
+     "filter"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "pivot-clients: acknowledge once on retry",
+   "expected": [
+    2,
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    2,
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "pivot-clients: acknowledge once on retry",
+   "expected": [
+    2,
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    2,
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "pivot-clients: acknowledge once on retry",
+   "expected": [
+    2,
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    2,
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "inspect persisted definition",
+   "expected": [
+    3,
+    "Pivot · current · Orders · Channel in [\"Open\"] · sum of Sales by Team and Quarter"
+   ],
+   "actual": [
+    3,
+    "Pivot · current · Orders · Channel in [\"Open\"] · sum of Sales by Team and Quarter"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "inspect persisted definition",
+   "expected": [
+    3,
+    "Pivot · current · Orders · Channel in [\"Open\"] · sum of Sales by Team and Quarter"
+   ],
+   "actual": [
+    3,
+    "Pivot · current · Orders · Channel in [\"Open\"] · sum of Sales by Team and Quarter"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "inspect persisted definition",
+   "expected": [
+    3,
+    "Pivot · current · Orders · Channel in [\"Open\"] · sum of Sales by Team and Quarter"
+   ],
+   "actual": [
+    3,
+    "Pivot · current · Orders · Channel in [\"Open\"] · sum of Sales by Team and Quarter"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "reopen filtered pivot after restart",
+   "expected": [
+    3,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      15,
+      null,
+      15
+     ],
+     [
+      "Grand Total",
+      17,
+      8,
+      25
+     ]
+    ]
+   ],
+   "actual": [
+    3,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      15,
+      null,
+      15
+     ],
+     [
+      "Grand Total",
+      17,
+      8,
+      25
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "reopen filtered pivot after restart",
+   "expected": [
+    3,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      15,
+      null,
+      15
+     ],
+     [
+      "Grand Total",
+      17,
+      8,
+      25
+     ]
+    ]
+   ],
+   "actual": [
+    3,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      15,
+      null,
+      15
+     ],
+     [
+      "Grand Total",
+      17,
+      8,
+      25
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "reopen filtered pivot after restart",
+   "expected": [
+    3,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      15,
+      null,
+      15
+     ],
+     [
+      "Grand Total",
+      17,
+      8,
+      25
+     ]
+    ]
+   ],
+   "actual": [
+    3,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      15,
+      null,
+      15
+     ],
+     [
+      "Grand Total",
+      17,
+      8,
+      25
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "inspect blank team contributions",
+   "expected": [
+    "Pivot · sum of Sales · 2 source rows",
+    [
+     "Sheet1!H5",
+     "Sheet1!B2",
+     "Sheet1!B3"
+    ]
+   ],
+   "actual": [
+    "Pivot · sum of Sales · 2 source rows",
+    [
+     "Sheet1!H5",
+     "Sheet1!B2",
+     "Sheet1!B3"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "inspect blank team contributions",
+   "expected": [
+    "Pivot · sum of Sales · 2 source rows",
+    [
+     "Sheet1!H5",
+     "Sheet1!B2",
+     "Sheet1!B3"
+    ]
+   ],
+   "actual": [
+    "Pivot · sum of Sales · 2 source rows",
+    [
+     "Sheet1!H5",
+     "Sheet1!B2",
+     "Sheet1!B3"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "inspect blank team contributions",
+   "expected": [
+    "Pivot · sum of Sales · 2 source rows",
+    [
+     "Sheet1!H5",
+     "Sheet1!B2",
+     "Sheet1!B3"
+    ]
+   ],
+   "actual": [
+    "Pivot · sum of Sales · 2 source rows",
+    [
+     "Sheet1!H5",
+     "Sheet1!B2",
+     "Sheet1!B3"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "pivot-clients: viewer write permission",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "pivot-clients: viewer write permission",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "pivot-clients: viewer write permission",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "viewer removal",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "viewer removal",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "viewer removal",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "pivot-clients: commenter write permission",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "pivot-clients: commenter write permission",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "pivot-clients: commenter write permission",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "commenter removal",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "commenter removal",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "commenter removal",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "pivot-clients: other organization trace",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "pivot-clients: other organization trace",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "pivot-clients: other organization trace",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "pivot-clients: other organization discovery",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "pivot-clients: other organization discovery",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "pivot-clients: other organization discovery",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "empty selection",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "empty selection",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "empty selection",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "overwrite derived result",
+   "expected": "pivot",
+   "actual": "pivot"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "overwrite derived result",
+   "expected": "pivot",
+   "actual": "pivot"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "overwrite derived result",
+   "expected": "pivot",
+   "actual": "pivot"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "atomic refusal on filter expansion",
+   "expected": "in_the_way",
+   "actual": "in_the_way"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "atomic refusal on filter expansion",
+   "expected": "in_the_way",
+   "actual": "in_the_way"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "atomic refusal on filter expansion",
+   "expected": "in_the_way",
+   "actual": "in_the_way"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "occupied neighbor intact",
+   "expected": 91,
+   "actual": 91
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "occupied neighbor intact",
+   "expected": 91,
+   "actual": 91
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "occupied neighbor intact",
+   "expected": 91,
+   "actual": 91
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "no partial change",
+   "expected": [
+    3,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      15,
+      null,
+      15
+     ],
+     [
+      "Grand Total",
+      17,
+      8,
+      25
+     ]
+    ]
+   ],
+   "actual": [
+    3,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      15,
+      null,
+      15
+     ],
+     [
+      "Grand Total",
+      17,
+      8,
+      25
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "no partial change",
+   "expected": [
+    3,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      15,
+      null,
+      15
+     ],
+     [
+      "Grand Total",
+      17,
+      8,
+      25
+     ]
+    ]
+   ],
+   "actual": [
+    3,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      15,
+      null,
+      15
+     ],
+     [
+      "Grand Total",
+      17,
+      8,
+      25
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "no partial change",
+   "expected": [
+    3,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      15,
+      null,
+      15
+     ],
+     [
+      "Grand Total",
+      17,
+      8,
+      25
+     ]
+    ]
+   ],
+   "actual": [
+    3,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      15,
+      null,
+      15
+     ],
+     [
+      "Grand Total",
+      17,
+      8,
+      25
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "reject stale replacement",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "reject stale replacement",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "reject stale replacement",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "withhold stale contributors",
+   "expected": [
+    "Refresh the pivot at Sheet1!G2 before tracing source rows"
+   ],
+   "actual": [
+    "Refresh the pivot at Sheet1!G2 before tracing source rows"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "withhold stale contributors",
+   "expected": [
+    "Refresh the pivot at Sheet1!G2 before tracing source rows"
+   ],
+   "actual": [
+    "Refresh the pivot at Sheet1!G2 before tracing source rows"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "withhold stale contributors",
+   "expected": [
+    "Refresh the pivot at Sheet1!G2 before tracing source rows"
+   ],
+   "actual": [
+    "Refresh the pivot at Sheet1!G2 before tracing source rows"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "refresh after source edit",
+   "expected": [
+    5,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      21,
+      null,
+      21
+     ],
+     [
+      "Grand Total",
+      23,
+      8,
+      31
+     ]
+    ]
+   ],
+   "actual": [
+    5,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      21,
+      null,
+      21
+     ],
+     [
+      "Grand Total",
+      23,
+      8,
+      31
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "refresh after source edit",
+   "expected": [
+    5,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      21,
+      null,
+      21
+     ],
+     [
+      "Grand Total",
+      23,
+      8,
+      31
+     ]
+    ]
+   ],
+   "actual": [
+    5,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      21,
+      null,
+      21
+     ],
+     [
+      "Grand Total",
+      23,
+      8,
+      31
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "refresh after source edit",
+   "expected": [
+    5,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      21,
+      null,
+      21
+     ],
+     [
+      "Grand Total",
+      23,
+      8,
+      31
+     ]
+    ]
+   ],
+   "actual": [
+    5,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      21,
+      null,
+      21
+     ],
+     [
+      "Grand Total",
+      23,
+      8,
+      31
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "undo refresh",
+   "expected": [
+    6,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      15,
+      null,
+      15
+     ],
+     [
+      "Grand Total",
+      17,
+      8,
+      25
+     ]
+    ]
+   ],
+   "actual": [
+    6,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      15,
+      null,
+      15
+     ],
+     [
+      "Grand Total",
+      17,
+      8,
+      25
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "undo refresh",
+   "expected": [
+    6,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      15,
+      null,
+      15
+     ],
+     [
+      "Grand Total",
+      17,
+      8,
+      25
+     ]
+    ]
+   ],
+   "actual": [
+    6,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      15,
+      null,
+      15
+     ],
+     [
+      "Grand Total",
+      17,
+      8,
+      25
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "undo refresh",
+   "expected": [
+    6,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      15,
+      null,
+      15
+     ],
+     [
+      "Grand Total",
+      17,
+      8,
+      25
+     ]
+    ]
+   ],
+   "actual": [
+    6,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      15,
+      null,
+      15
+     ],
+     [
+      "Grand Total",
+      17,
+      8,
+      25
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T13 inspects a filtered pivot after restart and refreshes it with an installed client [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "redo refresh",
+   "expected": [
+    7,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      21,
+      null,
+      21
+     ],
+     [
+      "Grand Total",
+      23,
+      8,
+      31
+     ]
+    ]
+   ],
+   "actual": [
+    7,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      21,
+      null,
+      21
+     ],
+     [
+      "Grand Total",
+      23,
+      8,
+      31
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "redo refresh",
+   "expected": [
+    7,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      21,
+      null,
+      21
+     ],
+     [
+      "Grand Total",
+      23,
+      8,
+      31
+     ]
+    ]
+   ],
+   "actual": [
+    7,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      21,
+      null,
+      21
+     ],
+     [
+      "Grand Total",
+      23,
+      8,
+      31
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pivot-clients.test.ts",
+   "title": "S11 T16 compares filtered pivot discovery, drill, refresh and denied edits over HTTP and MCP [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "redo refresh",
+   "expected": [
+    7,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      21,
+      null,
+      21
+     ],
+     [
+      "Grand Total",
+      23,
+      8,
+      31
+     ]
+    ]
+   ],
+   "actual": [
+    7,
+    [
+     [
+      "sum of Sales",
+      "Quarter",
+      null,
+      null
+     ],
+     [
+      "Team",
+      "Q1",
+      "Q2",
+      "Grand Total"
+     ],
+     [
+      "North",
+      2,
+      8,
+      10
+     ],
+     [
+      "(blank)",
+      21,
+      null,
+      21
+     ],
+     [
+      "Grand Total",
+      23,
+      8,
+      31
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "discover date window and linked chart",
+   "expected": [
+    "spreadsheet.setPivot",
+    "edit",
+    1,
+    "editor",
+    "allowed",
+    [
+     "at"
+    ],
+    [
+     "source",
+     "rows",
+     "columns",
+     "values",
+     "aggregate",
+     "filtersFrom",
+     "dateWindow",
+     "chart"
+    ]
+   ],
+   "actual": [
+    "spreadsheet.setPivot",
+    "edit",
+    1,
+    "editor",
+    "allowed",
+    [
+     "at"
+    ],
+    [
+     "source",
+     "rows",
+     "columns",
+     "values",
+     "aggregate",
+     "filtersFrom",
+     "dateWindow",
+     "chart"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "discover date window and linked chart",
+   "expected": [
+    "spreadsheet.setPivot",
+    "edit",
+    1,
+    "editor",
+    "allowed",
+    [
+     "at"
+    ],
+    [
+     "source",
+     "rows",
+     "columns",
+     "values",
+     "aggregate",
+     "filtersFrom",
+     "dateWindow",
+     "chart"
+    ]
+   ],
+   "actual": [
+    "spreadsheet.setPivot",
+    "edit",
+    1,
+    "editor",
+    "allowed",
+    [
+     "at"
+    ],
+    [
+     "source",
+     "rows",
+     "columns",
+     "values",
+     "aggregate",
+     "filtersFrom",
+     "dateWindow",
+     "chart"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "discover date window and linked chart",
+   "expected": [
+    "spreadsheet.setPivot",
+    "edit",
+    1,
+    "editor",
+    "allowed",
+    [
+     "at"
+    ],
+    [
+     "source",
+     "rows",
+     "columns",
+     "values",
+     "aggregate",
+     "filtersFrom",
+     "dateWindow",
+     "chart"
+    ]
+   ],
+   "actual": [
+    "spreadsheet.setPivot",
+    "edit",
+    1,
+    "editor",
+    "allowed",
+    [
+     "at"
+    ],
+    [
+     "source",
+     "rows",
+     "columns",
+     "values",
+     "aggregate",
+     "filtersFrom",
+     "dateWindow",
+     "chart"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "discover all units",
+   "expected": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "discover all units",
+   "expected": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "discover all units",
+   "expected": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "timeline-clients: acknowledge once on retry",
+   "expected": [
+    2,
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    2,
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "timeline-clients: acknowledge once on retry",
+   "expected": [
+    2,
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    2,
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "timeline-clients: acknowledge once on retry",
+   "expected": [
+    2,
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    2,
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "restart keeps all three consumers",
+   "expected": [
+    4,
+    18,
+    true,
+    false,
+    false
+   ],
+   "actual": [
+    4,
+    18,
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "restart keeps all three consumers",
+   "expected": [
+    4,
+    18,
+    true,
+    false,
+    false
+   ],
+   "actual": [
+    4,
+    18,
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "restart keeps all three consumers",
+   "expected": [
+    4,
+    18,
+    true,
+    false,
+    false
+   ],
+   "actual": [
+    4,
+    18,
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "inspect persisted relationship",
+   "expected": [
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "inspect persisted relationship",
+   "expected": [
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "inspect persisted relationship",
+   "expected": [
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "drill selected source rows",
+   "expected": [
+    "Sheet1!O5",
+    "Sheet1!C4",
+    "Sheet1!C5",
+    "Sheet1!C6",
+    "Sheet1!C7"
+   ],
+   "actual": [
+    "Sheet1!O5",
+    "Sheet1!C4",
+    "Sheet1!C5",
+    "Sheet1!C6",
+    "Sheet1!C7"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "drill selected source rows",
+   "expected": [
+    "Sheet1!O5",
+    "Sheet1!C4",
+    "Sheet1!C5",
+    "Sheet1!C6",
+    "Sheet1!C7"
+   ],
+   "actual": [
+    "Sheet1!O5",
+    "Sheet1!C4",
+    "Sheet1!C5",
+    "Sheet1!C6",
+    "Sheet1!C7"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "drill selected source rows",
+   "expected": [
+    "Sheet1!O5",
+    "Sheet1!C4",
+    "Sheet1!C5",
+    "Sheet1!C6",
+    "Sheet1!C7"
+   ],
+   "actual": [
+    "Sheet1!O5",
+    "Sheet1!C4",
+    "Sheet1!C5",
+    "Sheet1!C6",
+    "Sheet1!C7"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "timeline-clients: viewer write permission",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "timeline-clients: viewer write permission",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "timeline-clients: viewer write permission",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "viewer clear",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "viewer clear",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "viewer clear",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "timeline-clients: commenter write permission",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "timeline-clients: commenter write permission",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "timeline-clients: commenter write permission",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "commenter clear",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "commenter clear",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "commenter clear",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "timeline-clients: other organization trace",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "timeline-clients: other organization trace",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "timeline-clients: other organization trace",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "timeline-clients: other organization discovery",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "timeline-clients: other organization discovery",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "timeline-clients: other organization discovery",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "follower cannot override filters",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "follower cannot override filters",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "follower cannot override filters",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "backwards dates in one period",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "backwards dates in one period",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "backwards dates in one period",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "bad date field",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "bad date field",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "bad date field",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "no usable chart dates",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "no usable chart dates",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "no usable chart dates",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "occupied follower rollback",
+   "expected": "in_the_way",
+   "actual": "in_the_way"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "occupied follower rollback",
+   "expected": "in_the_way",
+   "actual": "in_the_way"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "occupied follower rollback",
+   "expected": "in_the_way",
+   "actual": "in_the_way"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "no partial chart or pivot change",
+   "expected": [
+    4,
+    18,
+    true,
+    false,
+    false
+   ],
+   "actual": [
+    4,
+    18,
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "no partial chart or pivot change",
+   "expected": [
+    4,
+    18,
+    true,
+    false,
+    false
+   ],
+   "actual": [
+    4,
+    18,
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "no partial chart or pivot change",
+   "expected": [
+    4,
+    18,
+    true,
+    false,
+    false
+   ],
+   "actual": [
+    4,
+    18,
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "undo previous cell in failed batch",
+   "expected": null,
+   "actual": null
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "undo previous cell in failed batch",
+   "expected": null,
+   "actual": null
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "undo previous cell in failed batch",
+   "expected": null,
+   "actual": null
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "stale exact clear",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "stale exact clear",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "stale exact clear",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "clearing restores both totals and chart categories",
+   "expected": [
+    6,
+    34,
+    true,
+    true,
+    false
+   ],
+   "actual": [
+    6,
+    34,
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "clearing restores both totals and chart categories",
+   "expected": [
+    6,
+    34,
+    true,
+    true,
+    false
+   ],
+   "actual": [
+    6,
+    34,
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "clearing restores both totals and chart categories",
+   "expected": [
+    6,
+    34,
+    true,
+    true,
+    false
+   ],
+   "actual": [
+    6,
+    34,
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "undo shared change",
+   "expected": [
+    4,
+    18,
+    true,
+    false,
+    false
+   ],
+   "actual": [
+    4,
+    18,
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "undo shared change",
+   "expected": [
+    4,
+    18,
+    true,
+    false,
+    false
+   ],
+   "actual": [
+    4,
+    18,
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "undo shared change",
+   "expected": [
+    4,
+    18,
+    true,
+    false,
+    false
+   ],
+   "actual": [
+    4,
+    18,
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "redo shared change",
+   "expected": [
+    6,
+    34,
+    true,
+    true,
+    false
+   ],
+   "actual": [
+    6,
+    34,
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "redo shared change",
+   "expected": [
+    6,
+    34,
+    true,
+    true,
+    false
+   ],
+   "actual": [
+    6,
+    34,
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "redo shared change",
+   "expected": [
+    6,
+    34,
+    true,
+    true,
+    false
+   ],
+   "actual": [
+    6,
+    34,
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "exact days after quarter",
+   "expected": [
+    "Sheet1!O5",
+    "Sheet1!C6",
+    "Sheet1!C7"
+   ],
+   "actual": [
+    "Sheet1!O5",
+    "Sheet1!C6",
+    "Sheet1!C7"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "exact days after quarter",
+   "expected": [
+    "Sheet1!O5",
+    "Sheet1!C6",
+    "Sheet1!C7"
+   ],
+   "actual": [
+    "Sheet1!O5",
+    "Sheet1!C6",
+    "Sheet1!C7"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "exact days after quarter",
+   "expected": [
+    "Sheet1!O5",
+    "Sheet1!C6",
+    "Sheet1!C7"
+   ],
+   "actual": [
+    "Sheet1!O5",
+    "Sheet1!C6",
+    "Sheet1!C7"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "exact two day total",
+   "expected": 5,
+   "actual": 5
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "exact two day total",
+   "expected": 5,
+   "actual": 5
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "exact two day total",
+   "expected": 5,
+   "actual": 5
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T13 sets whole-quarter bounds and compares selection semantics through the installed client [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "sdk",
+   "operation": "peer cell survives undo and date change",
+   "expected": 19,
+   "actual": 19
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "http",
+   "operation": "peer cell survives undo and date change",
+   "expected": 19,
+   "actual": 19
+  },
+  {
+   "file": "packages/checks/src/server/timeline-clients.test.ts",
+   "title": "S11 T16 compares period discovery, drill, rollback, exact days and clear over HTTP and MCP [cap:SH-53] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+   "surface": "mcp",
+   "operation": "peer cell survives undo and date change",
+   "expected": 19,
+   "actual": 19
+  }
+ ]
+}

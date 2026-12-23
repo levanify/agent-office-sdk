@@ -1,0 +1,12 @@
+[
+  {
+    "id": "CMD-DECK-ADD-SHAPE",
+    "prior": "Adds a text box, a shape, a calendar timeline or a line to a slide",
+    "current": "Adds a text box, a shape, a calendar timeline or a line with optional endpoint connections to a slide"
+  },
+  {
+    "id": "CMD-DECK-SET-POSITION",
+    "prior": "Moves, resizes, turns or flips shapes. Lines that are connected to them follow. A picture keeps its proportions when only one size is given",
+    "current": "Moves, resizes, turns or flips shapes. Lines that are connected to them follow. Use connectorPorts alone to reconnect a line. A picture keeps its proportions when only one size is given"
+  }
+]

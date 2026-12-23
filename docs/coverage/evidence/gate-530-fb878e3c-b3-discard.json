@@ -1,0 +1,11 @@
+{
+  "id": "GATE-530",
+  "kind": "red",
+  "build": "fb878e3c0f66b249f5827962987ca880159a682c",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/sheet/src/layout/discarded-chart.test.ts",
+  "fixture": "packages/sheet/src/layout/discarded-chart.test.ts",
+  "expected": "Received: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/sheet/src/layout/discarded-chart.test.ts:35:31",
+  "file": "packages/sheet/src/layout/discarded-chart.test.ts",
+  "title": "R03 releases old chart geometry after canceling an unseen replacement [cap:GATE-530]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "SL-34",
+  "kind": "red",
+  "build": "450e22a902e3836d4cbd9843955cdc6db4cd0173",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl33-auto-red.xml ./packages/checks/src/beside-chat/automatic-slide-table.test.ts",
+  "fixture": "L04 closes the live grid and stops automatic updates when spreadsheet access is revoked [cap:SL-33] [cap:SL-34]",
+  "expected": "expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "file": "packages/checks/src/beside-chat/automatic-slide-table.test.ts",
+  "title": "L04 closes the live grid and stops automatic updates when spreadsheet access is revoked [cap:SL-33] [cap:SL-34]"
+}

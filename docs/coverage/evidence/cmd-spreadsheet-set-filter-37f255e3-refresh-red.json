@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-SET-FILTER",
+  "kind": "red",
+  "build": "37f255e3522a6860f8fa9e4b407df5da38b12096",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/order/masks.xml ./packages/checks/src/engines/visible-masks.test.ts",
+  "fixture": "Loosen a formula threshold and reapply the color mask automatically, including undo and redo.",
+  "expected": "+   6,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    2,\n+   3,\n+   4,\n+   5,\n+   6,\n  ]\n\n- Expected  - 0\n+ Received  + 4\n",
+  "file": "packages/checks/src/engines/visible-masks.test.ts",
+  "title": "S13 refreshes the existing color filter when a rule changes or disappears, including undo [cap:SH-21] [cap:CMD-SPREADSHEET-SET-FILTER]"
+}

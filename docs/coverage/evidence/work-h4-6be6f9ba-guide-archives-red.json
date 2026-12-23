@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H4",
+  "kind": "red",
+  "build": "6be6f9ba7dded5328cb1584826b525e2f2aa5fc2",
+  "run": "bun test --no-env-file --no-install --isolate --parallel=1 --timeout=30000 --reporter=junit --reporter-outfile=.local/t10/red.xml ./packages/checks/src/server/guide-archives.test.ts",
+  "fixture": "packages/checks/src/server/guide-archives.test.ts",
+  "expected": "+   \"@office/board\",\n+   \"@office/table\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- []\n+ [\n+   \"@office/board\",\n+   \"@office/table\",\n+ ]\n\n- Expected  - 1\n+ Received  + 4\n\n      at packages/checks/src/server/guide-archives.test.ts:47:5",
+  "file": "packages/checks/src/server/guide-archives.test.ts",
+  "title": "T10 installs the full dependency graph declared by the embedding guide in an empty project [cap:WORK-H4]"
+}

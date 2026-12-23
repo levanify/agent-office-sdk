@@ -1,0 +1,11 @@
+{
+  "id": "SH-71",
+  "kind": "red",
+  "build": "b2dd27208f3748fdc8c59b7c61682a42e2d87874",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "A signed-in owner grants B1 to a fellow member in a shared workbook",
+  "expected": "Expected: \"restricted\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"restricted\"\nReceived: \"not_allowed\"\n",
+  "file": "packages/checks/src/server/range-policy-host.test.ts",
+  "title": "P10 S18 binds a human owner and current organization members on the server and protects exact undo [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY]"
+}

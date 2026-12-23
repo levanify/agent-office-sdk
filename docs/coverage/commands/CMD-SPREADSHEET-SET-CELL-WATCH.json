@@ -1,0 +1,18 @@
+{
+  "id": "CMD-SPREADSHEET-SET-CELL-WATCH",
+  "operation": "spreadsheet.edit.setCellWatch",
+  "family": "Command",
+  "purpose": "Add or remove a shared watch on one cell. Read watched cells in the workbook outline and inspect their current values with content or object.",
+  "inputs": "editor v1 {\"cell\":\"Revenue!B3\",\"watched\":true} under schema 921675839bbb80c7b9f3881d5998eaf4dad7a6304b9878481ed058a9dfc6e514",
+  "outputs": "Change only resolved spreadsheet targets. Compare the stored revision and undo. Check refusals deleted, not_allowed, nothing_to_change, unsupported",
+  "route": "edit",
+  "acceptance": "Exercise setCellWatch on an independent spreadsheet fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "SH-46"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}

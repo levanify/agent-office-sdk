@@ -1,0 +1,18 @@
+{
+  "id": "CMD-RECORDS-SET-DEPENDENCIES",
+  "operation": "records.edit.setDependencies",
+  "family": "Command",
+  "purpose": "Replace the finish-to-start task links for two date fields. Preview successor moves before applying the proposed edits.",
+  "inputs": "editor v1 {\"table\":\"t_1\",\"start\":\"f_1\",\"end\":\"f_2\",\"links\":[{\"kind\":\"finishToStart\",\"from\":\"r_2\",\"to\":\"r_3\",\"lag\":1}]} under schema 13020ea482315978d5c25c3ba372de483e7f09612d6e37e115e403f03b5edd2a",
+  "outputs": "Change only resolved records targets. Compare the stored revision and undo. Check refusals invalid, deleted, changed_since",
+  "route": "edit",
+  "acceptance": "Exercise setDependencies on an independent records fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "RT-25"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}

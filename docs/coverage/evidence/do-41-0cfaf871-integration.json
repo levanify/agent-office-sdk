@@ -1,0 +1,14 @@
+{
+  "id": "DO-41",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of word-chart-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/word-chart-clients.test.ts",
+  "scope": "17 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "51 matched",
+  "actual": "51 matched",
+  "path": "docs/coverage/evidence/do-41-0cfaf871-integration-results.json",
+  "digest": "56b469175f8ac731c1953742cc6bbce5381bab9e6f91aabd2fae3ae41f3eaa27"
+}

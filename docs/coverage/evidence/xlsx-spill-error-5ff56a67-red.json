@@ -1,0 +1,11 @@
+{
+  "id": "XLSX-SPILL-ERROR",
+  "kind": "red",
+  "build": "5ff56a67603b8ed35ba68c3553f7d9c0d2b3d8f8",
+  "run": "bun run test --workers=1 packages/sheet/src/file/join-errors.test.ts",
+  "fixture": "packages/sheet/src/file/join-errors.test.ts",
+  "expected": "\"#VALUE!\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  {\n-   \"error\": \"#CALC!\",\n+   \"error\": \"#VALUE!\",\n  }\n\n- Expected  - 1\n+ Received  + 1",
+  "file": "packages/sheet/src/file/join-errors.test.ts",
+  "title": "N05 N09 keeps calculation errors from text joins distinct from value and spill errors in XLSX [cap:FN-CONCAT] [cap:FN-TEXTJOIN] [cap:XLSX-SPILL-ERROR]"
+}

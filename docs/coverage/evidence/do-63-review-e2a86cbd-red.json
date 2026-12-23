@@ -1,0 +1,11 @@
+{
+  "id": "DO-63",
+  "kind": "red",
+  "build": "e2a86cbdada7675f150a2d3afb3901d96980ffff",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Close the editor mid-edit and change the same target remotely before reopening.",
+  "expected": "Wrote 91 in a",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- [\n-   \"Wrote 91 in a\",\n- ]\n+ []\n\n- Expected  - 3\n+ Received  + 1\n",
+  "file": "packages/react/src/connection/recovered-edits.test.ts",
+  "title": "E03 remembers a collision across editor restart and leaves the remote value for review [cap:SH-67] [cap:DO-63]"
+}

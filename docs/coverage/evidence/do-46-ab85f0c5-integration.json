@@ -1,0 +1,14 @@
+{
+  "id": "DO-46",
+  "build": "ab85f0c587902562626132fef4e11cf0b9764c13",
+  "kind": "integration",
+  "fixture": "Word named target in a three-paragraph memo with an inbound link, viewer and unrelated company",
+  "run": "Bun 1.5.0 isolated DO-46 ef67cd3b0da63431",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Create and retry, inspect inbound spans, move and rename, refuse stale and duplicate updates, retain private viewer names, remove and undo a target.",
+  "expected": "45 matched",
+  "actual": "45 matched",
+  "path": "docs/coverage/evidence/do-46-ab85f0c5-observations.json",
+  "digest": "545ff509005cedfb9d7ff1e68d4c3bd9153f1b0597d8144ee29fddbabdde0806"
+}

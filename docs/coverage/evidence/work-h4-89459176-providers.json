@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H4",
+  "kind": "red",
+  "build": "8945917601dbc372670ec2688ff367a2ce2c84a8",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./app/src/server/provider-settings.test.ts",
+  "fixture": "app/src/server/provider-settings.test.ts",
+  "expected": "Received: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false\n\n      at app/src/server/provider-settings.test.ts:27:33",
+  "file": "app/src/server/provider-settings.test.ts",
+  "title": "V01 enables Board and contact providers independently without publishing edits [cap:WORK-H4]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "SH-76",
+  "kind": "red",
+  "build": "3953f3a3a3ba33e1dd9169e225c2cb0beacfbb35",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Open the configured import from New, choose a German UTF-16LE sheet with an ambiguous filename and reopen it.",
+  "expected": "Expected: 1",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n",
+  "file": "packages/checks/src/beside-chat/worksheet-text-import.test.ts",
+  "title": "U10 T14 imports text using a chosen delimiter, encoding and decimal mark through the workbook editor [cap:SH-76]"
+}

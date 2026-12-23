@@ -1,0 +1,11 @@
+{
+  "id": "PD-04",
+  "kind": "red",
+  "build": "7c640b893b453391aad64d33bf87a93fb2221f35",
+  "run": "Bun 1.5.0 isolated JUnit pdf search render",
+  "fixture": "L09 paints adjacent imported PDF glyphs at the same physical positions as search hits [cap:PD-04]",
+  "expected": "unsupported PDF drawing commands",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"drawing\": {\n-     \"height\": 200,\n-     \"width\": 100,\n-   },\n-   \"id\": \"3 0 R\",\n+ Refused {\n+   \"message\": \"This page uses unsupported PDF drawing commands\",\n+   \"old\": [],\n+   \"refused\": \"unsupported\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 6\n+ Received  + 5\n",
+  "file": "packages/pdf/src/file/selectable-search.test.ts",
+  "title": "L09 paints adjacent imported PDF glyphs at the same physical positions as search hits [cap:PD-04]"
+}

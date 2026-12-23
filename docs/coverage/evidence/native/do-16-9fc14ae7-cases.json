@@ -1,0 +1,222 @@
+{
+  "id": "DO-16",
+  "build": "9fc14ae7444d4c49f8fdce281fc06e72d0d9a3e3",
+  "rows": [
+    {
+      "fixture": "moved-duplicate-headings",
+      "input": "8da404f0b0130cc859603b0d3de335d0c665befe029839a9642544dc0fb4abba",
+      "saved": "4e8f0d9b8e29ebfca194e4a012cb04a01a4ab6acb38dfc462344d1981484765b",
+      "at": "Document Map row 1 / text",
+      "operation": "Document Map title",
+      "expected": "Sales",
+      "actual": "Sales"
+    },
+    {
+      "fixture": "moved-duplicate-headings",
+      "input": "8da404f0b0130cc859603b0d3de335d0c665befe029839a9642544dc0fb4abba",
+      "saved": "4e8f0d9b8e29ebfca194e4a012cb04a01a4ab6acb38dfc462344d1981484765b",
+      "at": "Document Map row 1 / depth",
+      "operation": "Selected heading style in Word",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "moved-duplicate-headings",
+      "input": "8da404f0b0130cc859603b0d3de335d0c665befe029839a9642544dc0fb4abba",
+      "saved": "4e8f0d9b8e29ebfca194e4a012cb04a01a4ab6acb38dfc462344d1981484765b",
+      "at": "Document Map row 1 / parent",
+      "operation": "Parent paragraph by Document Map collapse",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "moved-duplicate-headings",
+      "input": "8da404f0b0130cc859603b0d3de335d0c665befe029839a9642544dc0fb4abba",
+      "saved": "4e8f0d9b8e29ebfca194e4a012cb04a01a4ab6acb38dfc462344d1981484765b",
+      "at": "Document Map row 1 / start",
+      "operation": "Zero-based start in Word page text",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "moved-duplicate-headings",
+      "input": "8da404f0b0130cc859603b0d3de335d0c665befe029839a9642544dc0fb4abba",
+      "saved": "4e8f0d9b8e29ebfca194e4a012cb04a01a4ab6acb38dfc462344d1981484765b",
+      "at": "Document Map row 1 / paragraph",
+      "operation": "Paragraph number of selected destination",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "moved-duplicate-headings",
+      "input": "8da404f0b0130cc859603b0d3de335d0c665befe029839a9642544dc0fb4abba",
+      "saved": "4e8f0d9b8e29ebfca194e4a012cb04a01a4ab6acb38dfc462344d1981484765b",
+      "at": "Document Map row 1 / following",
+      "operation": "Next paragraph after navigation",
+      "expected": "Profit",
+      "actual": "Profit"
+    },
+    {
+      "fixture": "moved-duplicate-headings",
+      "input": "8da404f0b0130cc859603b0d3de335d0c665befe029839a9642544dc0fb4abba",
+      "saved": "4e8f0d9b8e29ebfca194e4a012cb04a01a4ab6acb38dfc462344d1981484765b",
+      "at": "Document Map row 2 / text",
+      "operation": "Document Map title",
+      "expected": "Profit",
+      "actual": "Profit"
+    },
+    {
+      "fixture": "moved-duplicate-headings",
+      "input": "8da404f0b0130cc859603b0d3de335d0c665befe029839a9642544dc0fb4abba",
+      "saved": "4e8f0d9b8e29ebfca194e4a012cb04a01a4ab6acb38dfc462344d1981484765b",
+      "at": "Document Map row 2 / depth",
+      "operation": "Selected heading style in Word",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "moved-duplicate-headings",
+      "input": "8da404f0b0130cc859603b0d3de335d0c665befe029839a9642544dc0fb4abba",
+      "saved": "4e8f0d9b8e29ebfca194e4a012cb04a01a4ab6acb38dfc462344d1981484765b",
+      "at": "Document Map row 2 / parent",
+      "operation": "Parent paragraph by Document Map collapse",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "moved-duplicate-headings",
+      "input": "8da404f0b0130cc859603b0d3de335d0c665befe029839a9642544dc0fb4abba",
+      "saved": "4e8f0d9b8e29ebfca194e4a012cb04a01a4ab6acb38dfc462344d1981484765b",
+      "at": "Document Map row 2 / start",
+      "operation": "Zero-based start in Word page text",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "moved-duplicate-headings",
+      "input": "8da404f0b0130cc859603b0d3de335d0c665befe029839a9642544dc0fb4abba",
+      "saved": "4e8f0d9b8e29ebfca194e4a012cb04a01a4ab6acb38dfc462344d1981484765b",
+      "at": "Document Map row 2 / paragraph",
+      "operation": "Paragraph number of selected destination",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "moved-duplicate-headings",
+      "input": "8da404f0b0130cc859603b0d3de335d0c665befe029839a9642544dc0fb4abba",
+      "saved": "4e8f0d9b8e29ebfca194e4a012cb04a01a4ab6acb38dfc462344d1981484765b",
+      "at": "Document Map row 2 / following",
+      "operation": "Next paragraph after navigation",
+      "expected": "South",
+      "actual": "South"
+    },
+    {
+      "fixture": "moved-duplicate-headings",
+      "input": "8da404f0b0130cc859603b0d3de335d0c665befe029839a9642544dc0fb4abba",
+      "saved": "4e8f0d9b8e29ebfca194e4a012cb04a01a4ab6acb38dfc462344d1981484765b",
+      "at": "Document Map row 3 / text",
+      "operation": "Document Map title",
+      "expected": "Sales",
+      "actual": "Sales"
+    },
+    {
+      "fixture": "moved-duplicate-headings",
+      "input": "8da404f0b0130cc859603b0d3de335d0c665befe029839a9642544dc0fb4abba",
+      "saved": "4e8f0d9b8e29ebfca194e4a012cb04a01a4ab6acb38dfc462344d1981484765b",
+      "at": "Document Map row 3 / depth",
+      "operation": "Selected heading style in Word",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "moved-duplicate-headings",
+      "input": "8da404f0b0130cc859603b0d3de335d0c665befe029839a9642544dc0fb4abba",
+      "saved": "4e8f0d9b8e29ebfca194e4a012cb04a01a4ab6acb38dfc462344d1981484765b",
+      "at": "Document Map row 3 / parent",
+      "operation": "Parent paragraph by Document Map collapse",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "moved-duplicate-headings",
+      "input": "8da404f0b0130cc859603b0d3de335d0c665befe029839a9642544dc0fb4abba",
+      "saved": "4e8f0d9b8e29ebfca194e4a012cb04a01a4ab6acb38dfc462344d1981484765b",
+      "at": "Document Map row 3 / start",
+      "operation": "Zero-based start in Word page text",
+      "expected": 19,
+      "actual": 19
+    },
+    {
+      "fixture": "moved-duplicate-headings",
+      "input": "8da404f0b0130cc859603b0d3de335d0c665befe029839a9642544dc0fb4abba",
+      "saved": "4e8f0d9b8e29ebfca194e4a012cb04a01a4ab6acb38dfc462344d1981484765b",
+      "at": "Document Map row 3 / paragraph",
+      "operation": "Paragraph number of selected destination",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "moved-duplicate-headings",
+      "input": "8da404f0b0130cc859603b0d3de335d0c665befe029839a9642544dc0fb4abba",
+      "saved": "4e8f0d9b8e29ebfca194e4a012cb04a01a4ab6acb38dfc462344d1981484765b",
+      "at": "Document Map row 3 / following",
+      "operation": "Next paragraph after navigation",
+      "expected": "Profit",
+      "actual": "Profit"
+    },
+    {
+      "fixture": "moved-duplicate-headings",
+      "input": "8da404f0b0130cc859603b0d3de335d0c665befe029839a9642544dc0fb4abba",
+      "saved": "4e8f0d9b8e29ebfca194e4a012cb04a01a4ab6acb38dfc462344d1981484765b",
+      "at": "Document Map row 4 / text",
+      "operation": "Document Map title",
+      "expected": "Profit",
+      "actual": "Profit"
+    },
+    {
+      "fixture": "moved-duplicate-headings",
+      "input": "8da404f0b0130cc859603b0d3de335d0c665befe029839a9642544dc0fb4abba",
+      "saved": "4e8f0d9b8e29ebfca194e4a012cb04a01a4ab6acb38dfc462344d1981484765b",
+      "at": "Document Map row 4 / depth",
+      "operation": "Selected heading style in Word",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "moved-duplicate-headings",
+      "input": "8da404f0b0130cc859603b0d3de335d0c665befe029839a9642544dc0fb4abba",
+      "saved": "4e8f0d9b8e29ebfca194e4a012cb04a01a4ab6acb38dfc462344d1981484765b",
+      "at": "Document Map row 4 / parent",
+      "operation": "Parent paragraph by Document Map collapse",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "moved-duplicate-headings",
+      "input": "8da404f0b0130cc859603b0d3de335d0c665befe029839a9642544dc0fb4abba",
+      "saved": "4e8f0d9b8e29ebfca194e4a012cb04a01a4ab6acb38dfc462344d1981484765b",
+      "at": "Document Map row 4 / start",
+      "operation": "Zero-based start in Word page text",
+      "expected": 25,
+      "actual": 25
+    },
+    {
+      "fixture": "moved-duplicate-headings",
+      "input": "8da404f0b0130cc859603b0d3de335d0c665befe029839a9642544dc0fb4abba",
+      "saved": "4e8f0d9b8e29ebfca194e4a012cb04a01a4ab6acb38dfc462344d1981484765b",
+      "at": "Document Map row 4 / paragraph",
+      "operation": "Paragraph number of selected destination",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "moved-duplicate-headings",
+      "input": "8da404f0b0130cc859603b0d3de335d0c665befe029839a9642544dc0fb4abba",
+      "saved": "4e8f0d9b8e29ebfca194e4a012cb04a01a4ab6acb38dfc462344d1981484765b",
+      "at": "Document Map row 4 / following",
+      "operation": "Next paragraph after navigation",
+      "expected": "North",
+      "actual": "North"
+    }
+  ]
+}

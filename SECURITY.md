@@ -8,7 +8,7 @@ Do not include real passwords, access tokens, one-time setup links, customer fil
 
 ## Supported versions
 
-This project is in developer preview. Security reports are accepted against the current `main` branch. There is no stable release, long-term support branch, guaranteed response time or production support commitment.
+This project is in beta. Security reports are accepted against the latest beta, `0.1.0-beta.1`, and the current `main` branch. Fixes go into the next beta. There is no stable release, long-term support branch, guaranteed response time or production support commitment.
 
 ## Maintainer process
 

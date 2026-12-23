@@ -1,0 +1,11 @@
+{
+  "id": "SH-37",
+  "kind": "red",
+  "build": "f6ec33edcb59e15dd3439a51182c0d615c34d3d1",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/name-formula-red.xml ./packages/checks/src/engines/name-formula.test.ts",
+  "fixture": "packages/checks/src/engines/name-formula.test.ts",
+  "expected": "Expected substring or pattern: /circular/i",
+  "actual": "AssertionError: expect(received).toMatch(expected)\n\nExpected substring or pattern: /circular/i\nReceived: \"There is no name or table called LastValue, so a formula with it is not written. Put words in quotes, such as \\\"LastValue\\\", or make the name first with setName\"\n\n      at packages/checks/src/engines/name-formula.test.ts:124:55",
+  "file": "packages/checks/src/engines/name-formula.test.ts",
+  "title": "N05 S10 distinguishes a value cycle from a missing name and restores an existing dependent when fixed [cap:SH-37]"
+}

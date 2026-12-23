@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-SET-LAYER",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF-only Office service with local painter and isolated PostgreSQL",
+  "fixture": "One PDF page with two independently switched layers and one locked stamp",
+  "scope": "Read the ordered list and settings, exchange screen and print choices, inspect rendered pixels and saved groups, compare access, refusals, retries, restart and undo.",
+  "build": "f7778b59464d1ffafbbcb13336e627447e23cbf8",
+  "run": "Bun 1.5.0 isolated PDF comparisons 3d2de617e7007007",
+  "expected": "81 matched",
+  "actual": "81 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-set-layer-f7778b59-observations.json",
+  "digest": "b47541fd26dc6408efaeeb7448bde8f55438b260c116f297cacc2f9b1da4aa16"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "WORK-G1",
+  "kind": "red",
+  "build": "170de066903bc9bd99e6441bfa72c58086d65bf7",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/factory/session-wording.test.ts",
+  "fixture": "packages/checks/src/factory/session-wording.test.ts",
+  "expected": "must start with",
+  "actual": "AssertionError: expect(received).not.toThrow()\n\nError name: \"ZodError\"\nError message: \"[\\n  {\\n    \\\"origin\\\": \\\"string\\\",\\n    \\\"code\\\": \\\"invalid_format\\\",\\n    \\\"format\\\": \\\"starts_with\\\",\\n    \\\"prefix\\\": \\\"CMD-\\\",\\n    \\\"path\\\": [\\n      0,\\n      \\\"id\\\"\\n    ],\\n    \\\"message\\\": \\\"Invalid string: must start with \\\\\\\"CMD-\\\\\\\"\\\"\\n  }\\n]\"\n\n      at packages/checks/src/factory/session-wording.test.ts:23:21",
+  "file": "packages/checks/src/factory/session-wording.test.ts",
+  "title": "C02 M04 binds session discovery wording to both directions of the same reviewed session revision [cap:WORK-G1]"
+}

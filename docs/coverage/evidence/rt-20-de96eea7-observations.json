@@ -1,0 +1,1683 @@
+{
+  "id": "RT-20",
+  "kind": "integration",
+  "build": "de96eea78903a81643a349da2bdce18ea7f8cbdb",
+  "run": "Bun 1.5.0 isolated record-kanban de96eea78903",
+  "fixture": "Four tasks with numeric rank and an optional single-choice stage",
+  "rows": [
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "first page",
+      "expected": [
+        [
+          "A",
+          "C"
+        ],
+        [
+          [
+            "New",
+            1,
+            [
+              "A"
+            ]
+          ],
+          [
+            "Done",
+            2,
+            [
+              "C"
+            ]
+          ],
+          [
+            "",
+            1,
+            []
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "C"
+        ],
+        [
+          [
+            "New",
+            1,
+            [
+              "A"
+            ]
+          ],
+          [
+            "Done",
+            2,
+            [
+              "C"
+            ]
+          ],
+          [
+            "",
+            1,
+            []
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "last page",
+      "expected": [
+        [
+          "B",
+          "D"
+        ],
+        [
+          [
+            "New",
+            1,
+            []
+          ],
+          [
+            "Done",
+            2,
+            [
+              "B"
+            ]
+          ],
+          [
+            "",
+            1,
+            [
+              "D"
+            ]
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "B",
+          "D"
+        ],
+        [
+          [
+            "New",
+            1,
+            []
+          ],
+          [
+            "Done",
+            2,
+            [
+              "B"
+            ]
+          ],
+          [
+            "",
+            1,
+            [
+              "D"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "view only",
+      "expected": [
+        2,
+        true,
+        true
+      ],
+      "actual": [
+        2,
+        true,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "cursor caller",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "cursor view",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "foreign tenant",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "hidden rank",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "wrong group",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "filtered",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "ordered",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "grouped",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "single card",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "viewer move",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "unknown card",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "unknown lane",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "invalid position",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "planned batch",
+      "expected": [
+        [
+          "A",
+          "f_2",
+          "o_2"
+        ],
+        [
+          "C",
+          "f_3",
+          "1"
+        ],
+        [
+          "A",
+          "f_3",
+          "2"
+        ],
+        [
+          "B",
+          "f_3",
+          "3"
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "f_2",
+          "o_2"
+        ],
+        [
+          "C",
+          "f_3",
+          "1"
+        ],
+        [
+          "A",
+          "f_3",
+          "2"
+        ],
+        [
+          "B",
+          "f_3",
+          "3"
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "private read",
+      "expected": [
+        true,
+        2,
+        true
+      ],
+      "actual": [
+        true,
+        2,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "viewer write",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "stale drop",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "stale cursor",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "updated order",
+      "expected": [
+        [
+          "C",
+          "A",
+          "B",
+          "D"
+        ],
+        [
+          [
+            "New",
+            0,
+            []
+          ],
+          [
+            "Done",
+            3,
+            [
+              "C",
+              "A",
+              "B"
+            ]
+          ],
+          [
+            "",
+            1,
+            [
+              "D"
+            ]
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "C",
+          "A",
+          "B",
+          "D"
+        ],
+        [
+          [
+            "New",
+            0,
+            []
+          ],
+          [
+            "Done",
+            3,
+            [
+              "C",
+              "A",
+              "B"
+            ]
+          ],
+          [
+            "",
+            1,
+            [
+              "D"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "renumber",
+      "expected": [
+        "1",
+        "2",
+        "3",
+        "1"
+      ],
+      "actual": [
+        "1",
+        "2",
+        "3",
+        "1"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "same position",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "unassign",
+      "expected": [
+        [
+          "f_2",
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "f_2",
+          null
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "reopened order",
+      "expected": [
+        "C",
+        "A",
+        "B"
+      ],
+      "actual": [
+        "C",
+        "A",
+        "B"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "undo",
+      "expected": [
+        "done",
+        4,
+        true
+      ],
+      "actual": [
+        "done",
+        4,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T13 plans and commits a single reversible Kanban move using the installed SDK [cap:RT-20]",
+      "surface": "sdk",
+      "operation": "redo",
+      "expected": [
+        [
+          "C",
+          "A",
+          "B",
+          "D"
+        ],
+        [
+          [
+            "New",
+            0,
+            []
+          ],
+          [
+            "Done",
+            3,
+            [
+              "C",
+              "A",
+              "B"
+            ]
+          ],
+          [
+            "",
+            1,
+            [
+              "D"
+            ]
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "C",
+          "A",
+          "B",
+          "D"
+        ],
+        [
+          [
+            "New",
+            0,
+            []
+          ],
+          [
+            "Done",
+            3,
+            [
+              "C",
+              "A",
+              "B"
+            ]
+          ],
+          [
+            "",
+            1,
+            [
+              "D"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "first page",
+      "expected": [
+        [
+          "A",
+          "C"
+        ],
+        [
+          [
+            "New",
+            1,
+            [
+              "A"
+            ]
+          ],
+          [
+            "Done",
+            2,
+            [
+              "C"
+            ]
+          ],
+          [
+            "",
+            1,
+            []
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "C"
+        ],
+        [
+          [
+            "New",
+            1,
+            [
+              "A"
+            ]
+          ],
+          [
+            "Done",
+            2,
+            [
+              "C"
+            ]
+          ],
+          [
+            "",
+            1,
+            []
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "last page",
+      "expected": [
+        [
+          "B",
+          "D"
+        ],
+        [
+          [
+            "New",
+            1,
+            []
+          ],
+          [
+            "Done",
+            2,
+            [
+              "B"
+            ]
+          ],
+          [
+            "",
+            1,
+            [
+              "D"
+            ]
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "B",
+          "D"
+        ],
+        [
+          [
+            "New",
+            1,
+            []
+          ],
+          [
+            "Done",
+            2,
+            [
+              "B"
+            ]
+          ],
+          [
+            "",
+            1,
+            [
+              "D"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "view only",
+      "expected": [
+        2,
+        true,
+        true
+      ],
+      "actual": [
+        2,
+        true,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "cursor caller",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "cursor view",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "foreign tenant",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "hidden rank",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "wrong group",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "filtered",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "ordered",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "grouped",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "single card",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "viewer move",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "unknown card",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "unknown lane",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "invalid position",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "planned batch",
+      "expected": [
+        [
+          "A",
+          "f_2",
+          "o_2"
+        ],
+        [
+          "C",
+          "f_3",
+          "1"
+        ],
+        [
+          "A",
+          "f_3",
+          "2"
+        ],
+        [
+          "B",
+          "f_3",
+          "3"
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "f_2",
+          "o_2"
+        ],
+        [
+          "C",
+          "f_3",
+          "1"
+        ],
+        [
+          "A",
+          "f_3",
+          "2"
+        ],
+        [
+          "B",
+          "f_3",
+          "3"
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "private read",
+      "expected": [
+        true,
+        2,
+        true
+      ],
+      "actual": [
+        true,
+        2,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "viewer write",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "stale drop",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "stale cursor",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "updated order",
+      "expected": [
+        [
+          "C",
+          "A",
+          "B",
+          "D"
+        ],
+        [
+          [
+            "New",
+            0,
+            []
+          ],
+          [
+            "Done",
+            3,
+            [
+              "C",
+              "A",
+              "B"
+            ]
+          ],
+          [
+            "",
+            1,
+            [
+              "D"
+            ]
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "C",
+          "A",
+          "B",
+          "D"
+        ],
+        [
+          [
+            "New",
+            0,
+            []
+          ],
+          [
+            "Done",
+            3,
+            [
+              "C",
+              "A",
+              "B"
+            ]
+          ],
+          [
+            "",
+            1,
+            [
+              "D"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "renumber",
+      "expected": [
+        "1",
+        "2",
+        "3",
+        "1"
+      ],
+      "actual": [
+        "1",
+        "2",
+        "3",
+        "1"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "same position",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "unassign",
+      "expected": [
+        [
+          "f_2",
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "f_2",
+          null
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "reopened order",
+      "expected": [
+        "C",
+        "A",
+        "B"
+      ],
+      "actual": [
+        "C",
+        "A",
+        "B"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "undo",
+      "expected": [
+        "done",
+        4,
+        true
+      ],
+      "actual": [
+        "done",
+        4,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "http",
+      "operation": "redo",
+      "expected": [
+        [
+          "C",
+          "A",
+          "B",
+          "D"
+        ],
+        [
+          [
+            "New",
+            0,
+            []
+          ],
+          [
+            "Done",
+            3,
+            [
+              "C",
+              "A",
+              "B"
+            ]
+          ],
+          [
+            "",
+            1,
+            [
+              "D"
+            ]
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "C",
+          "A",
+          "B",
+          "D"
+        ],
+        [
+          [
+            "New",
+            0,
+            []
+          ],
+          [
+            "Done",
+            3,
+            [
+              "C",
+              "A",
+              "B"
+            ]
+          ],
+          [
+            "",
+            1,
+            [
+              "D"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "first page",
+      "expected": [
+        [
+          "A",
+          "C"
+        ],
+        [
+          [
+            "New",
+            1,
+            [
+              "A"
+            ]
+          ],
+          [
+            "Done",
+            2,
+            [
+              "C"
+            ]
+          ],
+          [
+            "",
+            1,
+            []
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "C"
+        ],
+        [
+          [
+            "New",
+            1,
+            [
+              "A"
+            ]
+          ],
+          [
+            "Done",
+            2,
+            [
+              "C"
+            ]
+          ],
+          [
+            "",
+            1,
+            []
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "last page",
+      "expected": [
+        [
+          "B",
+          "D"
+        ],
+        [
+          [
+            "New",
+            1,
+            []
+          ],
+          [
+            "Done",
+            2,
+            [
+              "B"
+            ]
+          ],
+          [
+            "",
+            1,
+            [
+              "D"
+            ]
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "B",
+          "D"
+        ],
+        [
+          [
+            "New",
+            1,
+            []
+          ],
+          [
+            "Done",
+            2,
+            [
+              "B"
+            ]
+          ],
+          [
+            "",
+            1,
+            [
+              "D"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "view only",
+      "expected": [
+        2,
+        true,
+        true
+      ],
+      "actual": [
+        2,
+        true,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "cursor caller",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "cursor view",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "foreign tenant",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "hidden rank",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "wrong group",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "filtered",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "ordered",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "grouped",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "single card",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "viewer move",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "unknown card",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "unknown lane",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "invalid position",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "planned batch",
+      "expected": [
+        [
+          "A",
+          "f_2",
+          "o_2"
+        ],
+        [
+          "C",
+          "f_3",
+          "1"
+        ],
+        [
+          "A",
+          "f_3",
+          "2"
+        ],
+        [
+          "B",
+          "f_3",
+          "3"
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "f_2",
+          "o_2"
+        ],
+        [
+          "C",
+          "f_3",
+          "1"
+        ],
+        [
+          "A",
+          "f_3",
+          "2"
+        ],
+        [
+          "B",
+          "f_3",
+          "3"
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "private read",
+      "expected": [
+        true,
+        2,
+        true
+      ],
+      "actual": [
+        true,
+        2,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "viewer write",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "stale drop",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "stale cursor",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "updated order",
+      "expected": [
+        [
+          "C",
+          "A",
+          "B",
+          "D"
+        ],
+        [
+          [
+            "New",
+            0,
+            []
+          ],
+          [
+            "Done",
+            3,
+            [
+              "C",
+              "A",
+              "B"
+            ]
+          ],
+          [
+            "",
+            1,
+            [
+              "D"
+            ]
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "C",
+          "A",
+          "B",
+          "D"
+        ],
+        [
+          [
+            "New",
+            0,
+            []
+          ],
+          [
+            "Done",
+            3,
+            [
+              "C",
+              "A",
+              "B"
+            ]
+          ],
+          [
+            "",
+            1,
+            [
+              "D"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "renumber",
+      "expected": [
+        "1",
+        "2",
+        "3",
+        "1"
+      ],
+      "actual": [
+        "1",
+        "2",
+        "3",
+        "1"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "same position",
+      "expected": [],
+      "actual": []
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "unassign",
+      "expected": [
+        [
+          "f_2",
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "f_2",
+          null
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "reopened order",
+      "expected": [
+        "C",
+        "A",
+        "B"
+      ],
+      "actual": [
+        "C",
+        "A",
+        "B"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "undo",
+      "expected": [
+        "done",
+        4,
+        true
+      ],
+      "actual": [
+        "done",
+        4,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-kanban.test.ts",
+      "title": "T16 compares grouped lanes and rank updates on HTTP and MCP [cap:RT-20]",
+      "surface": "mcp",
+      "operation": "redo",
+      "expected": [
+        [
+          "C",
+          "A",
+          "B",
+          "D"
+        ],
+        [
+          [
+            "New",
+            0,
+            []
+          ],
+          [
+            "Done",
+            3,
+            [
+              "C",
+              "A",
+              "B"
+            ]
+          ],
+          [
+            "",
+            1,
+            [
+              "D"
+            ]
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "C",
+          "A",
+          "B",
+          "D"
+        ],
+        [
+          [
+            "New",
+            0,
+            []
+          ],
+          [
+            "Done",
+            3,
+            [
+              "C",
+              "A",
+              "B"
+            ]
+          ],
+          [
+            "",
+            1,
+            [
+              "D"
+            ]
+          ]
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "SL-38",
+  "kind": "red",
+  "build": "561c15c4dc99bf6f32a5c5cbf96a3d258f92681f",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl38-red.xml ./packages/checks/src/beside-chat/slide-transitions.test.ts",
+  "fixture": "D12 D06 advances on time past a hidden destination and cancels the departing slide timer after manual navigation [cap:SL-38] [cap:CMD-DECK-SET-SLIDE]",
+  "expected": "expect(received).toEqual(expected)\n\nExpected: 1\nReceived: 0",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\nExpected: 1\nReceived: 0",
+  "file": "packages/checks/src/beside-chat/slide-transitions.test.ts",
+  "title": "D12 D06 advances on time past a hidden destination and cancels the departing slide timer after manual navigation [cap:SL-38] [cap:CMD-DECK-SET-SLIDE]"
+}

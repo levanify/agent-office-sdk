@@ -1,0 +1,11 @@
+{
+  "id": "RT-10",
+  "kind": "red",
+  "build": "d5b4d74fa765878522f631da1aeb4bf84e3159bd",
+  "run": "Bun 1.5.0 isolated group provider test",
+  "fixture": "packages/checks/src/served/record-groups.test.ts",
+  "expected": "Expected path: \"edits\"\n\nUnable to find property",
+  "actual": "AssertionError: expect(received).toHaveProperty(path)\n\nExpected path: \"edits\"\n\nUnable to find property",
+  "file": "packages/checks/src/served/record-groups.test.ts",
+  "title": "F09 totals elapsed hours across private pages with a nullable group key [cap:RT-10] [cap:RT-33]"
+}

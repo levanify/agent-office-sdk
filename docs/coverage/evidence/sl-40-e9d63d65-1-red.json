@@ -1,0 +1,11 @@
+{
+  "id": "SL-40",
+  "kind": "red",
+  "build": "e9d63d65251f9c9fa8b2e12227e6c1a89670be57",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl40-pair-red.xml ./packages/checks/src/decks/morph-pairs.test.ts",
+  "fixture": "D06 D12 binds two chosen shape pairs and keeps navigation, stable IDs and original names through undo [cap:SL-40] [cap:CMD-DECK-SET-SLIDE]",
+  "expected": "expect(received).toBe(expected)\n\nExpected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true",
+  "file": "packages/checks/src/decks/morph-pairs.test.ts",
+  "title": "D06 D12 binds two chosen shape pairs and keeps navigation, stable IDs and original names through undo [cap:SL-40] [cap:CMD-DECK-SET-SLIDE]"
+}

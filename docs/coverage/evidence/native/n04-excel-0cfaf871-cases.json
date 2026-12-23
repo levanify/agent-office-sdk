@@ -1,0 +1,78 @@
+{
+  "id": "N04",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "nesting",
+      "input": "ba6675a1e4173ae5cb837576769e045060812a279ef67420a62e05f3b242297b",
+      "saved": "3f5d8568aa5e6da1271fdb736f0ea484c9ea639ec95f96a5b34e61e3127440e9",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "functions inside functions: IF($H$1=1,10,IF($H$1=2,20,IF($H$1=3,30,IF($H$1=4,40,IF($H$1=5,50,IF($H$1=6,60,IF($H$1=7,70,IF($H$1=8,80,IF($H$1=9,90,IF($H$1=10,100,IF($H$1=11,110,IF($H$1=12,120,IF($H$1=13,130,IF($H$1=14,140,IF($H$1=15,150,IF($H$1=16,160,IF($H$1=17,170,IF($H$1=18,180,IF($H$1=19,190,IF($H$1=20,200,IF($H$1=21,210,IF($H$1=22,220,IF($H$1=23,230,IF($H$1=24,240,IF($H$1=25,250,IF($H$1=26,260,IF($H$1=27,270,IF($H$1=28,280,IF($H$1=29,290,IF($H$1=30,300,IF($H$1=31,310,IF($H$1=32,320,IF($H$1=33,330,IF($H$1=34,340,IF($H$1=35,350,IF($H$1=36,360,IF($H$1=37,370,IF($H$1=38,380,IF($H$1=39,390,IF($H$1=40,400,IF($H$1=41,410,IF($H$1=42,420,IF($H$1=43,430,IF($H$1=44,440,IF($H$1=45,450,IF($H$1=46,460,IF($H$1=47,470,IF($H$1=48,480,IF($H$1=49,490,IF($H$1=50,500,IF($H$1=51,510,IF($H$1=52,520,IF($H$1=53,530,IF($H$1=54,540,IF($H$1=55,550,IF($H$1=56,560,IF($H$1=57,570,IF($H$1=58,580,IF($H$1=59,590,IF($H$1=60,600,IF($H$1=61,610,IF($H$1=62,620,IF($H$1=63,630,IF($H$1=64,640,0))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))",
+      "expected": 640,
+      "actual": 640
+    },
+    {
+      "fixture": "nesting",
+      "input": "ba6675a1e4173ae5cb837576769e045060812a279ef67420a62e05f3b242297b",
+      "saved": "3f5d8568aa5e6da1271fdb736f0ea484c9ea639ec95f96a5b34e61e3127440e9",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "functions inside functions: IF($H$1=1,10,IF($H$1=2,20,IF($H$1=3,30,IF($H$1=4,40,IF($H$1=5,50,IF($H$1=6,60,IF($H$1=7,70,IF($H$1=8,80,IF($H$1=9,90,IF($H$1=10,100,IF($H$1=11,110,IF($H$1=12,120,IF($H$1=13,130,IF($H$1=14,140,IF($H$1=15,150,IF($H$1=16,160,IF($H$1=17,170,IF($H$1=18,180,IF($H$1=19,190,IF($H$1=20,200,IF($H$1=21,210,IF($H$1=22,220,IF($H$1=23,230,IF($H$1=24,240,IF($H$1=25,250,IF($H$1=26,260,IF($H$1=27,270,IF($H$1=28,280,IF($H$1=29,290,IF($H$1=30,300,IF($H$1=31,310,IF($H$1=32,320,IF($H$1=33,330,IF($H$1=34,340,IF($H$1=35,350,IF($H$1=36,360,IF($H$1=37,370,IF($H$1=38,380,IF($H$1=39,390,IF($H$1=40,400,IF($H$1=41,410,IF($H$1=42,420,IF($H$1=43,430,IF($H$1=44,440,IF($H$1=45,450,IF($H$1=46,460,IF($H$1=47,470,IF($H$1=48,480,IF($H$1=49,490,IF($H$1=50,500,IF($H$1=51,510,IF($H$1=52,520,IF($H$1=53,530,IF($H$1=54,540,IF($H$1=55,550,IF($H$1=56,560,IF($H$1=57,570,IF($H$1=58,580,IF($H$1=59,590,IF($H$1=60,600,IF($H$1=61,610,IF($H$1=62,620,IF($H$1=63,630,IF($H$1=64,640,0))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))",
+      "expected": 640,
+      "actual": 640
+    },
+    {
+      "fixture": "nesting",
+      "input": "ba6675a1e4173ae5cb837576769e045060812a279ef67420a62e05f3b242297b",
+      "saved": "3f5d8568aa5e6da1271fdb736f0ea484c9ea639ec95f96a5b34e61e3127440e9",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "functions inside functions: ROUND(SUM(ABS(MIN(-4,MAX(1,H2))),SQRT(POWER(H2,2))),LEN(LEFT(\"abc\",1)))",
+      "expected": 7,
+      "actual": 7
+    },
+    {
+      "fixture": "nesting",
+      "input": "ba6675a1e4173ae5cb837576769e045060812a279ef67420a62e05f3b242297b",
+      "saved": "3f5d8568aa5e6da1271fdb736f0ea484c9ea639ec95f96a5b34e61e3127440e9",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "functions inside functions: ROUND(SUM(ABS(MIN(-4,MAX(1,H2))),SQRT(POWER(H2,2))),LEN(LEFT(\"abc\",1)))",
+      "expected": 7,
+      "actual": 7
+    },
+    {
+      "fixture": "nesting",
+      "input": "ba6675a1e4173ae5cb837576769e045060812a279ef67420a62e05f3b242297b",
+      "saved": "3f5d8568aa5e6da1271fdb736f0ea484c9ea639ec95f96a5b34e61e3127440e9",
+      "at": "Sheet1!A5 value · saved by Office",
+      "operation": "functions inside functions: IF(AND(OR(H2=1,H2=3),NOT(ISBLANK(H2))),UPPER(MID(\"harbour\",2,3)),\"no\")",
+      "expected": "ARB",
+      "actual": "ARB"
+    },
+    {
+      "fixture": "nesting",
+      "input": "ba6675a1e4173ae5cb837576769e045060812a279ef67420a62e05f3b242297b",
+      "saved": "3f5d8568aa5e6da1271fdb736f0ea484c9ea639ec95f96a5b34e61e3127440e9",
+      "at": "Sheet1!A5 value · reopened by us",
+      "operation": "functions inside functions: IF(AND(OR(H2=1,H2=3),NOT(ISBLANK(H2))),UPPER(MID(\"harbour\",2,3)),\"no\")",
+      "expected": "ARB",
+      "actual": "ARB"
+    },
+    {
+      "fixture": "nesting",
+      "input": "ba6675a1e4173ae5cb837576769e045060812a279ef67420a62e05f3b242297b",
+      "saved": "3f5d8568aa5e6da1271fdb736f0ea484c9ea639ec95f96a5b34e61e3127440e9",
+      "at": "Sheet1!A7 value · saved by Office",
+      "operation": "functions inside functions: SUM(IF(MOD(ROW(1:4),2)=0,ROW(1:4),0))",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "nesting",
+      "input": "ba6675a1e4173ae5cb837576769e045060812a279ef67420a62e05f3b242297b",
+      "saved": "3f5d8568aa5e6da1271fdb736f0ea484c9ea639ec95f96a5b34e61e3127440e9",
+      "at": "Sheet1!A7 value · reopened by us",
+      "operation": "functions inside functions: SUM(IF(MOD(ROW(1:4),2)=0,ROW(1:4),0))",
+      "expected": 6,
+      "actual": 6
+    }
+  ]
+}

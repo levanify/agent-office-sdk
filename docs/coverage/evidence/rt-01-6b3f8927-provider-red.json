@@ -1,0 +1,11 @@
+{
+  "id": "RT-01",
+  "kind": "red",
+  "build": "6b3f89270b57d37174c6d2db68ca49f3bc9559ff",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/server/provider-options.test.ts",
+  "fixture": "packages/checks/src/server/provider-options.test.ts",
+  "expected": "Received: \"started\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"boardFrames must be a boolean\"\nReceived: \"started\"\n\n      at packages/checks/src/server/provider-options.test.ts:31:25",
+  "file": "packages/checks/src/server/provider-options.test.ts",
+  "title": "V02 rejects non-boolean Board and Records provider switches before startup [cap:RT-01] [cap:BO-01]"
+}

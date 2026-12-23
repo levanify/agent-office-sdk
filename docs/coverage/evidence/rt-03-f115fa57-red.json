@@ -1,0 +1,11 @@
+{
+  "id": "RT-03",
+  "kind": "red",
+  "build": "f115fa57177ee0a4c474167588425da1d34077aa",
+  "run": "Bun 1.5.0 isolated scalar provider test",
+  "fixture": "packages/checks/src/served/scalar-tables.test.ts",
+  "expected": "Expected: true\nReceived: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false",
+  "file": "packages/checks/src/served/scalar-tables.test.ts",
+  "title": "A02 enables scalar records only on the selected provider and preserves choice IDs across rename [cap:RT-02] [cap:RT-03] [cap:RT-04] [cap:CMD-RECORDS-RENAME-OPTION]"
+}

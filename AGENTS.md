@@ -4,6 +4,8 @@ Agents write and maintain this code. The structure, the types and the checks sto
 
 ## Start
 
+During [continuous V1 implementation](docs/coordination/cycle.md#continuous-implementation-for-v1), follow the owner’s 22 December schedule. Apply focused behavioral and regression tests, strict affected type checks, lint, formatting, review and evidence to every change. All 406 roadmap features are active. Hold new full runs until all in-scope functionality is implemented and combined on local main. This overrides the timing of the full checks below for this phase only. Keep the complete verification requirements and repeat failed checks after repairs.
+
 Use Bun 1.5.0. Run focused suites with `bun run test packages/core` or the path to the relevant test. Use the repository runner for discovery, isolation, concurrency limits and verification of the full test inventory. Set `OFFICE_CHECK_SERIAL=1` on memory-constrained hosts.
 
 ```bash
@@ -66,9 +68,11 @@ Read [the expanded standard](docs/coverage/standard.md) before adding behavior. 
 
 | Rule | Enforced by |
 | --- | --- |
+| Keep the 241 original IDs and the historical 210 and 196 split while activating the full roadmap. | [V1 scope](docs/coverage/v1.md), `expanded/v1.ts`, `v1-scope.test.ts` |
 | A case builder needs a current registered value import. Orphaned, changed and runnable modules stay visible. | `runtime/discovery.ts`, `registered-builders.test.ts`, `fixture-collection.test.ts` |
 | Verify each first failure against an actual prior specification, an isolated test commit and subsequent implementation. | `expanded/history.ts`, `history-proof.test.ts` |
 | Preserve each accepted red receipt even when another case proves the same ID. | `expanded/proof.ts`, `first-failures.json`, `retained-failures.test.ts` |
+| Publish session tools and their input and response fields only for installed providers. | `sessionFor`, `installed-selections.test.ts`, `pdf-tools.test.ts`, `document-tools.test.ts` |
 | Reserve native drawing numbers from the entire imported slide and each newly created group member. | `shapeNumbers`, `imported-numbers.test.ts`, `timeline-authors.test.ts` |
 | Use the same command in every workstream and run the compiler printed in the embedding guide. | [Shared workstation](docs/coordination/README.md#shared-workstation), `runtime-ci.test.ts` |
 | Keep strict compiler diagnostics and lint coverage across the runtime migration. Every failed stage must fail the check. | `native-diagnostics.test.ts`, `runtime-environment.test.ts`, `resource-limits.test.ts` |

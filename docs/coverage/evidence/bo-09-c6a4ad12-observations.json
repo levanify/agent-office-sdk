@@ -1,0 +1,825 @@
+{
+  "id": "BO-09",
+  "kind": "integration",
+  "build": "c6a4ad127a993b0dde4f75a6efb1b65a5b89ba3d",
+  "run": "Bun 1.5.0 focused tests 059bd871daa5433d",
+  "fixture": "Board picture and pressure stroke through the announced file worker and local slide renderer",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "insertPicture foreign upload",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T13 A02 edits and exports a Board picture and pressure stroke across restart through the installed client [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "insertPicture discovery",
+      "expected": [
+        "board.insertPicture",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.insertPicture",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T13 A02 edits and exports a Board picture and pressure stroke across restart through the installed client [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "insertPicture tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T13 A02 edits and exports a Board picture and pressure stroke across restart through the installed client [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "insertPicture viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T13 A02 edits and exports a Board picture and pressure stroke across restart through the installed client [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "insertPicture invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T13 A02 edits and exports a Board picture and pressure stroke across restart through the installed client [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "insertPicture retry",
+      "expected": [
+        1,
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T13 A02 edits and exports a Board picture and pressure stroke across restart through the installed client [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "insertPicture competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T13 A02 edits and exports a Board picture and pressure stroke across restart through the installed client [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "insertPicture private source",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T13 A02 edits and exports a Board picture and pressure stroke across restart through the installed client [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "insertPicture original",
+      "expected": [
+        true,
+        180,
+        90,
+        {
+          "type": "image/bmp",
+          "across": 2,
+          "down": 1
+        },
+        false
+      ],
+      "actual": [
+        true,
+        180,
+        90,
+        {
+          "type": "image/bmp",
+          "across": 2,
+          "down": 1
+        },
+        false
+      ],
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T13 A02 edits and exports a Board picture and pressure stroke across restart through the installed client [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "resizePicture discovery",
+      "expected": [
+        "board.resizePicture",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.resizePicture",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T13 A02 edits and exports a Board picture and pressure stroke across restart through the installed client [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "resizePicture tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T13 A02 edits and exports a Board picture and pressure stroke across restart through the installed client [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "resizePicture viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T13 A02 edits and exports a Board picture and pressure stroke across restart through the installed client [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "resizePicture invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T13 A02 edits and exports a Board picture and pressure stroke across restart through the installed client [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "resizePicture retry",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T13 A02 edits and exports a Board picture and pressure stroke across restart through the installed client [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "resizePicture competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T13 A02 edits and exports a Board picture and pressure stroke across restart through the installed client [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "resizePicture proportions",
+      "expected": [
+        true,
+        220,
+        110,
+        {
+          "type": "image/bmp",
+          "across": 2,
+          "down": 1
+        },
+        false
+      ],
+      "actual": [
+        true,
+        220,
+        110,
+        {
+          "type": "image/bmp",
+          "across": 2,
+          "down": 1
+        },
+        false
+      ],
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T13 A02 edits and exports a Board picture and pressure stroke across restart through the installed client [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "resizePicture inherited policy",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T13 A02 edits and exports a Board picture and pressure stroke across restart through the installed client [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "resizePicture reopen",
+      "expected": [
+        true,
+        220,
+        110,
+        {
+          "type": "image/bmp",
+          "across": 2,
+          "down": 1
+        },
+        false
+      ],
+      "actual": [
+        true,
+        220,
+        110,
+        {
+          "type": "image/bmp",
+          "across": 2,
+          "down": 1
+        },
+        false
+      ],
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T13 A02 edits and exports a Board picture and pressure stroke across restart through the installed client [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "insertPicture PowerPoint",
+      "expected": [
+        "picture",
+        true,
+        true
+      ],
+      "actual": [
+        "picture",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T13 A02 edits and exports a Board picture and pressure stroke across restart through the installed client [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "resizePicture undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T13 A02 edits and exports a Board picture and pressure stroke across restart through the installed client [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "insertPicture undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T13 A02 edits and exports a Board picture and pressure stroke across restart through the installed client [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "http",
+      "operation": "insertPicture foreign upload",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "http",
+      "operation": "insertPicture discovery",
+      "expected": [
+        "board.insertPicture",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.insertPicture",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "http",
+      "operation": "insertPicture tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "http",
+      "operation": "insertPicture viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "http",
+      "operation": "insertPicture invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "http",
+      "operation": "insertPicture retry",
+      "expected": [
+        1,
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "http",
+      "operation": "insertPicture competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "http",
+      "operation": "insertPicture private source",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "http",
+      "operation": "insertPicture original",
+      "expected": [
+        true,
+        180,
+        90,
+        {
+          "type": "image/bmp",
+          "across": 2,
+          "down": 1
+        },
+        false
+      ],
+      "actual": [
+        true,
+        180,
+        90,
+        {
+          "type": "image/bmp",
+          "across": 2,
+          "down": 1
+        },
+        false
+      ],
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "http",
+      "operation": "resizePicture discovery",
+      "expected": [
+        "board.resizePicture",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.resizePicture",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "http",
+      "operation": "resizePicture tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "http",
+      "operation": "resizePicture viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "http",
+      "operation": "resizePicture invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "http",
+      "operation": "resizePicture retry",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "http",
+      "operation": "resizePicture competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "http",
+      "operation": "resizePicture proportions",
+      "expected": [
+        true,
+        220,
+        110,
+        {
+          "type": "image/bmp",
+          "across": 2,
+          "down": 1
+        },
+        false
+      ],
+      "actual": [
+        true,
+        220,
+        110,
+        {
+          "type": "image/bmp",
+          "across": 2,
+          "down": 1
+        },
+        false
+      ],
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "http",
+      "operation": "resizePicture inherited policy",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "http",
+      "operation": "resizePicture reopen",
+      "expected": [
+        true,
+        220,
+        110,
+        {
+          "type": "image/bmp",
+          "across": 2,
+          "down": 1
+        },
+        false
+      ],
+      "actual": [
+        true,
+        220,
+        110,
+        {
+          "type": "image/bmp",
+          "across": 2,
+          "down": 1
+        },
+        false
+      ],
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "http",
+      "operation": "insertPicture PowerPoint",
+      "expected": [
+        "picture",
+        true,
+        true
+      ],
+      "actual": [
+        "picture",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "http",
+      "operation": "resizePicture undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "http",
+      "operation": "insertPicture undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insertPicture foreign upload",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insertPicture discovery",
+      "expected": [
+        "board.insertPicture",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.insertPicture",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insertPicture tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insertPicture viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insertPicture invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insertPicture retry",
+      "expected": [
+        1,
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insertPicture competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insertPicture private source",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insertPicture original",
+      "expected": [
+        true,
+        180,
+        90,
+        {
+          "type": "image/bmp",
+          "across": 2,
+          "down": 1
+        },
+        false
+      ],
+      "actual": [
+        true,
+        180,
+        90,
+        {
+          "type": "image/bmp",
+          "across": 2,
+          "down": 1
+        },
+        false
+      ],
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "resizePicture discovery",
+      "expected": [
+        "board.resizePicture",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.resizePicture",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "resizePicture tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "resizePicture viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "resizePicture invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "resizePicture retry",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "resizePicture competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "resizePicture proportions",
+      "expected": [
+        true,
+        220,
+        110,
+        {
+          "type": "image/bmp",
+          "across": 2,
+          "down": 1
+        },
+        false
+      ],
+      "actual": [
+        true,
+        220,
+        110,
+        {
+          "type": "image/bmp",
+          "across": 2,
+          "down": 1
+        },
+        false
+      ],
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "resizePicture inherited policy",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "resizePicture reopen",
+      "expected": [
+        true,
+        220,
+        110,
+        {
+          "type": "image/bmp",
+          "across": 2,
+          "down": 1
+        },
+        false
+      ],
+      "actual": [
+        true,
+        220,
+        110,
+        {
+          "type": "image/bmp",
+          "across": 2,
+          "down": 1
+        },
+        false
+      ],
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insertPicture PowerPoint",
+      "expected": [
+        "picture",
+        true,
+        true
+      ],
+      "actual": [
+        "picture",
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "resizePicture undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "insertPicture undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-media.test.ts",
+      "title": "T16 A02 edits and exports a Board picture and pressure stroke across restart through HTTP and MCP [cap:BO-09] [cap:BO-10] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]"
+    }
+  ]
+}

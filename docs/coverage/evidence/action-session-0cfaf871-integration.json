@@ -1,0 +1,14 @@
+{
+  "id": "ACTION-SESSION",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of presenter-clients.test.ts, presence-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/beside-chat/presenter-clients.test.ts, packages/checks/src/server/presence-clients.test.ts",
+  "scope": "59 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "177 matched",
+  "actual": "177 matched",
+  "path": "docs/coverage/evidence/action-session-0cfaf871-integration-results.json",
+  "digest": "88ddcf8b44bcd2d56621db14a7654e7c3df4fa3c4f9f33e91e3343f2db4d96a8"
+}

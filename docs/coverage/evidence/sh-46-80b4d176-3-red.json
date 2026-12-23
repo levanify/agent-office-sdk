@@ -1,0 +1,11 @@
+{
+  "id": "SH-46",
+  "kind": "red",
+  "build": "80b4d17675965761289e37979a955d681f0ee62d",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/expression-red.xml ./packages/core/src/define/expression-steps.test.ts ./packages/sheet/src/read/expression-steps.test.ts ./packages/checks/src/engines/expression-steps.test.ts",
+  "fixture": "packages/sheet/src/read/expression-steps.test.ts",
+  "expected": "Expected path: \"evaluation\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"evaluation\"\n\nExpected value: {\n  state: \"unavailable\",\n  reason: \"unsupported\",\n}\n\nUnable to find property\n\n      at packages/sheet/src/read/expression-steps.test.ts:70:48",
+  "file": "packages/sheet/src/read/expression-steps.test.ts",
+  "title": "N05 L05 refuses unsupported syntax and long expressions without returning an incomplete prefix [cap:SH-46]"
+}

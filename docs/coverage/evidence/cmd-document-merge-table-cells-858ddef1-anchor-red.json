@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-MERGE-TABLE-CELLS",
+  "kind": "red",
+  "build": "858ddef1dd8a10c4cea5456da536ec68ddd630be",
+  "run": "Bun 1.5.0 isolated JUnit do30-red",
+  "fixture": "Split a two-by-two merge by its retained cell ID after a row insertion",
+  "expected": "Expected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/doc/src/read/span-inspection.test.ts:64:41",
+  "file": "packages/doc/src/read/span-inspection.test.ts",
+  "title": "W03 splits by retained ID after row insertion and restores the original region [cap:CMD-DOCUMENT-MERGE-TABLE-CELLS] [cap:DO-30]"
+}

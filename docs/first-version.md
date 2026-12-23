@@ -1,6 +1,8 @@
 # What the first version includes
 
-Proposed on 18 December 2026, and built by 19 December 2026. [status.md](status.md) says how far each part is proven. It was written after studying the open source code of Univer and BetterOffice and Univer's public feature lists. Sites come later.
+**Decided on 23 December 2026: version 1 is Sheets, Documents and Decks.** Boards, Contact tables and PDF editing come along as previews. Exporting a sheet, document or deck to PDF is part of version 1 and is not a preview. [release-1.md](release-1.md) says what the first beta has, and [status.md](status.md) says how far each part is proven.
+
+This page is the plan behind it. It was proposed on 18 December 2026, after studying the open source code of Univer and BetterOffice and Univer's public feature lists. The tables were brought up to date on 23 December 2026. "Edit" means that the edit is built and tested here, and not that Office has confirmed it. Sites come later.
 
 ## The rule
 
@@ -26,14 +28,14 @@ A feature earns **Edit** if a finance team needs it to finish a model, deck or r
 | | Sort, filter, find and replace, dropdown lists and other limits on input, basic conditional formatting |
 | | Charts, comments and old notes, web links, page setup for printing, sheet protection, goal seek |
 | | Links to other workbooks: keep, point elsewhere, or turn into values |
-| | Shapes and text boxes that a file brings: shown, moved, resized and deleted. New ones are not drawn, and their text and colours stay as they are |
-| **Calculate** | 235 functions, listed in [formula-coverage.md](formula-coverage.md), starting with the 35 the test files use |
+| | Shapes, text boxes and pictures: added, moved, resized and deleted |
+| | Pivot tables with slicers, sparklines, saved scenarios |
+| **Calculate** | 483 functions. The 235 that we promised first are listed in [formula-coverage.md](formula-coverage.md), starting with the 35 the test files use |
 | | Array formulas such as `FILTER` and `XLOOKUP` |
 | | Circular references, when the file turns them on |
 | | **Sensitivity tables**, which Excel calls data tables |
 | **Show** | Saved results of data add-ins such as FactSet, and values from other workbooks |
-| | Pivot tables, which are marked as out of date when their data changes, sparklines |
-| **Keep** | Macros, which never run, slicers, form controls, saved scenarios |
+| **Keep** | Macros, which never run, and form controls |
 
 **What your models changed.** The twelve unique test models are described in [research/test-files.md](research/test-files.md).
 
@@ -54,8 +56,10 @@ A feature earns **Edit** if a finance team needs it to finish a model, deck or r
 | | Numbers, tables and charts linked to a spreadsheet |
 | **Charts** | Column, bar, line, pie and scatter |
 | | Bridge, football field, combo, stacked with totals, line with growth arrow |
-| **Show** | Master slides and themes, gradients, shadows. SmartArt, from the drawing PowerPoint stores beside it |
-| **Keep** | Animations, transitions, audio, video, 3D models. Pictures in old Windows formats show a placeholder |
+| | Themes and master text, sections, slide size, backgrounds, diagrams |
+| | Transitions, builds, motion paths, audio and video |
+| **Show** | Shadows. SmartArt, from the drawing PowerPoint stores beside it |
+| **Keep** | Macros and controls, which never run. Pictures in old Windows formats show a placeholder |
 
 Agents use the deck's own layouts and theme colours, so a new slide matches the template.
 
@@ -69,20 +73,34 @@ Kept basic on purpose. BetterOffice needs about 390,000 lines for documents, aga
 | | Page breaks, headers, footers, page numbers, footnotes, captions, cross-references, table of contents |
 | | Comments |
 | | Numbers, tables and charts linked to a spreadsheet |
-| | Existing tracked changes: accept or reject |
-| **Show** | Columns, text wrapped around pictures, equations, text boxes, form fields |
-| **Keep** | Mail merge, citations, macros |
+| | Existing tracked changes: accept or reject. New ones for simple text changes |
+| | Columns, text wrapped around pictures, equations, drawings, form choices, sources, endnotes, subject index |
+| | Plain text boxes that a file brings. Mail merge for up to 500 recipients |
+| **Show** | Other text boxes that a file brings |
+| **Keep** | Macros, which never run |
 
 Two limits to accept:
 
 - **Page breaks may differ from Word.** In its own tests, BetterOffice matches Word's page count on 1,537 of 1,776 documents, about 87%.
-- **New tracked changes are not written into the file yet.** Suggestions are reviewed in our own drafts instead.
+- **Only simple text changes can be written as tracked changes.** Suggestions that touch several paragraphs or fields are reviewed in our own drafts instead.
 
 ## All three
 
 Organisations with their own people and files. Live editing together, locks, history, restore, drafts, search, permissions, tracing, and PDF export. Folders and subfolders, which people and agents can make and rearrange. The front-end SDK shows any of the three beside a chat, with full manual editing and a panel of files. All of it is available to agents through one MCP server, and to applications through the same API. [Three things](implementation-plan.md#what-only-the-live-connection-has) need the live connection, because they mean nothing without it. And a few decisions stay with a person.
 
 **Not in the first version:** sharing between organisations. [It is planned](implementation-plan.md#later-sharing-between-organisations), and needs both sides to agree. Until then, someone from another organisation can only be invited as a full member.
+
+## Preview
+
+Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet. [release-1.md](release-1.md#preview) lists the known limits of each.
+
+| Preview | Package |
+| --- | --- |
+| Boards | `@office/board` |
+| Contact tables | `@office/table` |
+| PDF editing | `@office/pdf` |
+
+One typed list says which kinds are previews: `previewKinds` in `packages/core/src/define/preview.ts`. The workspace, the server, the descriptions of the packages and the tests read it. To take a kind out of preview, take it off that list.
 
 ## How the engine is built
 

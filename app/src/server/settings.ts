@@ -8,6 +8,8 @@ export type ReadFile = (path: string) => Promise<string>
 
 const names = [
   'OFFICE_ADDRESS',
+  'OFFICE_BOARD_FRAMES',
+  'OFFICE_CONTACT_TABLES',
   'OFFICE_DATABASE',
   'OFFICE_DATABASE_PASSWORD',
   'OFFICE_DATABASE_PASSWORD_FILE',
@@ -16,6 +18,7 @@ const names = [
   'OFFICE_ISOLATED_WORKERS',
   'OFFICE_LICENCE_FILE',
   'OFFICE_OTHER_ADDRESSES',
+  'OFFICE_PDF_PAGES',
   'OFFICE_PORT',
   'OFFICE_RECORD',
   'OFFICE_SERVER_NAME',
@@ -37,6 +40,21 @@ const ProviderFile = z.array(
   }),
 )
 
+export function artifactProviders(
+  environment: Environment,
+): Pick<StartOptions, 'boardFrames' | 'contactTables' | 'pdfPages'> {
+  const enabled = (name: Name): boolean => {
+    const mode = z.enum(['true', 'false']).optional().safeParse(environment[name])
+    if (!mode.success) throw new CannotStart(`${name} must be true or false`)
+    return mode.data === 'true'
+  }
+  return {
+    ...(enabled('OFFICE_BOARD_FRAMES') ? { boardFrames: true } : {}),
+    ...(enabled('OFFICE_CONTACT_TABLES') ? { contactTables: true } : {}),
+    ...(enabled('OFFICE_PDF_PAGES') ? { pdfPages: true } : {}),
+  }
+}
+
 export async function readSettings(
   environment: Environment,
   readFile: ReadFile,
@@ -49,6 +67,7 @@ export async function readSettings(
     throw new CannotStart(`There is no setting ${unknown}. The settings are ${names.join(', ')}`)
   if (!z.literal('required').optional().safeParse(environment['OFFICE_ISOLATED_WORKERS']).success)
     throw new CannotStart('OFFICE_ISOLATED_WORKERS must be required when configured')
+  const providers = artifactProviders(environment)
   const given = (name: Name): string | undefined => {
     const text = environment[name]?.trim()
     return text === '' ? undefined : text
@@ -103,6 +122,7 @@ export async function readSettings(
       'This copy of the software is for one customer, and has no trials. Leave out OFFICE_TRIAL_FILE',
     )
   return {
+    ...providers,
     address: new URL(origin).origin,
     port,
     host: given('OFFICE_HOST') ?? '127.0.0.1',

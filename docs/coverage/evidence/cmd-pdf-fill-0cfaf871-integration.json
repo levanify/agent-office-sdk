@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-FILL",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of fill.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/fill.test.ts",
+  "scope": "22 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "66 matched",
+  "actual": "66 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-fill-0cfaf871-integration-results.json",
+  "digest": "cb9196901b0212e5cedf41e2080fd2ed116de02aa5ef8bb0b2a6d524a8dba362"
+}

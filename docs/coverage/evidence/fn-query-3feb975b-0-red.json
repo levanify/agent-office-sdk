@@ -1,0 +1,11 @@
+{
+  "id": "FN-QUERY",
+  "kind": "red",
+  "build": "3feb975b2c0d4eae3e96cf5217931d35f38a1295",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/query-totals-red.xml ./packages/sheet/src/calculator/query-totals.test.ts ./packages/checks/src/engines/query-totals.test.ts",
+  "fixture": "packages/sheet/src/calculator/query-totals.test.ts",
+  "expected": "1e+308",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    \"East\",\n-   1e+308,\n-   3.333333333333333e+307,\n+   \"#NUM!\",\n+   \"#NUM!\",\n    3,\n    -1e+308,\n    1e+308,\n  ]\n\n- Expected  - 2\n+ Received  + 2\n\n      at packages/sheet/src/calculator/query-totals.test.ts:40:63",
+  "file": "packages/sheet/src/calculator/query-totals.test.ts",
+  "title": "N05 keeps grouped sums and averages finite after large partial sums cancel [cap:SH-35] [cap:FN-QUERY]"
+}

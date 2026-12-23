@@ -1,0 +1,14 @@
+{
+  "id": "DO-34",
+  "build": "06b1d4b178a463f2744c4458ed19a21647e70a01",
+  "kind": "integration",
+  "fixture": "A French sales column with repeated values, a narrow nonbreaking grouping space, text and a blank",
+  "run": "Bun 1.5.0 isolated DO-34 190be7cbbf4596f9",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Discover number formats, sort twice with a request retry, find the moved cell by ID, reject stale and unauthorized writes, roll back a mixed value, undo and reverse the order.",
+  "expected": "33 matched",
+  "actual": "33 matched",
+  "path": "docs/coverage/evidence/do-34-06b1d4b1-observations.json",
+  "digest": "2950e7dbd68b7ab48a39ea1c321e5e8a4a6955cfe5127f50350389ff008c7559"
+}

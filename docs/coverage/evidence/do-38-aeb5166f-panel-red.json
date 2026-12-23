@@ -1,0 +1,11 @@
+{
+  "id": "DO-38",
+  "kind": "red",
+  "build": "aeb5166f3e5c005250a68632f4e29bb2cebfd039",
+  "run": "Bun 1.5.0 isolated JUnit do37-red",
+  "fixture": "Single PNG file selected from the document editor",
+  "expected": "Expected: 1\nReceived: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n\n      at packages/checks/src/beside-chat/picture-wrap.test.ts:29:32",
+  "file": "packages/checks/src/beside-chat/picture-wrap.test.ts",
+  "title": "W01 selects an inserted picture for resizing and changing text flow in the editor [cap:DO-37] [cap:DO-38]"
+}

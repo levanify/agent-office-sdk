@@ -1,0 +1,11 @@
+{
+  "id": "SL-14",
+  "kind": "red",
+  "build": "5be81f23d381e1ba2c6af76ce9b57c5b032c2b79",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/decks/sl14-red.xml ./packages/checks/src/decks/scoped-notes.test.ts",
+  "fixture": "Replace the same whole phrase in a table cell, grouped text and rich notes on two selected slides.",
+  "expected": "Received value: \"invalid\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n",
+  "file": "packages/checks/src/decks/scoped-notes.test.ts",
+  "title": "D07 replaces grouped and cell phrases plus opted-in notes in the named slides and preserves rich runs on reopen [cap:SL-14] [cap:CMD-DECK-REPLACE-TEXT]"
+}

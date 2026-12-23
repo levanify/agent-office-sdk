@@ -1,0 +1,705 @@
+{
+  "id": "SH-07",
+  "kind": "integration",
+  "build": "c1d84ca92d57d4694ba6178301192906892e99b0",
+  "run": "2026-12-22T16:06:01Z",
+  "fixture": "Source formula in B1 with two decimal places, destination number in B2 with one decimal place and changing range and sheet permissions.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "foreign workbook",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection through the installed SDK [cap:SH-07]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "discover copyCells",
+      "expected": [
+        "spreadsheet.copyCells",
+        "editor",
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "spreadsheet.copyCells",
+        "editor",
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection through the installed SDK [cap:SH-07]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer paste",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection through the installed SDK [cap:SH-07]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "second paste outside worksheet",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection through the installed SDK [cap:SH-07]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "rollback without style change",
+      "expected": [
+        9,
+        null,
+        "9.0"
+      ],
+      "actual": [
+        9,
+        null,
+        "9.0"
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection through the installed SDK [cap:SH-07]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale source",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection through the installed SDK [cap:SH-07]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "restricted target",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection through the installed SDK [cap:SH-07]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry values",
+      "expected": [
+        true,
+        [
+          12,
+          null,
+          "12.0"
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          12,
+          null,
+          "12.0"
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection through the installed SDK [cap:SH-07]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "rebased formula",
+      "expected": [
+        15,
+        "=A2*3",
+        "15.0"
+      ],
+      "actual": [
+        15,
+        "=A2*3",
+        "15.0"
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection through the installed SDK [cap:SH-07]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "formats only",
+      "expected": [
+        15,
+        "=A2*3",
+        "15.00"
+      ],
+      "actual": [
+        15,
+        "=A2*3",
+        "15.00"
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection through the installed SDK [cap:SH-07]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo format",
+      "expected": [
+        15,
+        "=A2*3",
+        "15.0"
+      ],
+      "actual": [
+        15,
+        "=A2*3",
+        "15.0"
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection through the installed SDK [cap:SH-07]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo format",
+      "expected": [
+        15,
+        "=A2*3",
+        "15.00"
+      ],
+      "actual": [
+        15,
+        "=A2*3",
+        "15.00"
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection through the installed SDK [cap:SH-07]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "saved formula",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection through the installed SDK [cap:SH-07]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unlocked result receives values",
+      "expected": "ok",
+      "actual": "ok",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection through the installed SDK [cap:SH-07]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "format permission required",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection through the installed SDK [cap:SH-07]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "protected batch rollback",
+      "expected": [
+        12,
+        null,
+        "12.0"
+      ],
+      "actual": [
+        12,
+        null,
+        "12.0"
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection through the installed SDK [cap:SH-07]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "format locked result",
+      "expected": "ok",
+      "actual": "ok",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection through the installed SDK [cap:SH-07]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "locked formula refused",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection through the installed SDK [cap:SH-07]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "protected result preserved",
+      "expected": [
+        12,
+        null,
+        "12.00"
+      ],
+      "actual": [
+        12,
+        null,
+        "12.00"
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection through the installed SDK [cap:SH-07]"
+    },
+    {
+      "surface": "http",
+      "operation": "foreign workbook",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover copyCells",
+      "expected": [
+        "spreadsheet.copyCells",
+        "editor",
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "spreadsheet.copyCells",
+        "editor",
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer paste",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "http",
+      "operation": "second paste outside worksheet",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "http",
+      "operation": "rollback without style change",
+      "expected": [
+        9,
+        null,
+        "9.0"
+      ],
+      "actual": [
+        9,
+        null,
+        "9.0"
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale source",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "http",
+      "operation": "restricted target",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry values",
+      "expected": [
+        true,
+        [
+          12,
+          null,
+          "12.0"
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          12,
+          null,
+          "12.0"
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "http",
+      "operation": "rebased formula",
+      "expected": [
+        15,
+        "=A2*3",
+        "15.0"
+      ],
+      "actual": [
+        15,
+        "=A2*3",
+        "15.0"
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "http",
+      "operation": "formats only",
+      "expected": [
+        15,
+        "=A2*3",
+        "15.00"
+      ],
+      "actual": [
+        15,
+        "=A2*3",
+        "15.00"
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo format",
+      "expected": [
+        15,
+        "=A2*3",
+        "15.0"
+      ],
+      "actual": [
+        15,
+        "=A2*3",
+        "15.0"
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo format",
+      "expected": [
+        15,
+        "=A2*3",
+        "15.00"
+      ],
+      "actual": [
+        15,
+        "=A2*3",
+        "15.00"
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "http",
+      "operation": "saved formula",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "http",
+      "operation": "unlocked result receives values",
+      "expected": "ok",
+      "actual": "ok",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "http",
+      "operation": "format permission required",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "http",
+      "operation": "protected batch rollback",
+      "expected": [
+        12,
+        null,
+        "12.0"
+      ],
+      "actual": [
+        12,
+        null,
+        "12.0"
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "http",
+      "operation": "format locked result",
+      "expected": "ok",
+      "actual": "ok",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "http",
+      "operation": "locked formula refused",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "http",
+      "operation": "protected result preserved",
+      "expected": [
+        12,
+        null,
+        "12.00"
+      ],
+      "actual": [
+        12,
+        null,
+        "12.00"
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "foreign workbook",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover copyCells",
+      "expected": [
+        "spreadsheet.copyCells",
+        "editor",
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "spreadsheet.copyCells",
+        "editor",
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer paste",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "second paste outside worksheet",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "rollback without style change",
+      "expected": [
+        9,
+        null,
+        "9.0"
+      ],
+      "actual": [
+        9,
+        null,
+        "9.0"
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale source",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "restricted target",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry values",
+      "expected": [
+        true,
+        [
+          12,
+          null,
+          "12.0"
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          12,
+          null,
+          "12.0"
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "rebased formula",
+      "expected": [
+        15,
+        "=A2*3",
+        "15.0"
+      ],
+      "actual": [
+        15,
+        "=A2*3",
+        "15.0"
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "formats only",
+      "expected": [
+        15,
+        "=A2*3",
+        "15.00"
+      ],
+      "actual": [
+        15,
+        "=A2*3",
+        "15.00"
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo format",
+      "expected": [
+        15,
+        "=A2*3",
+        "15.0"
+      ],
+      "actual": [
+        15,
+        "=A2*3",
+        "15.0"
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo format",
+      "expected": [
+        15,
+        "=A2*3",
+        "15.00"
+      ],
+      "actual": [
+        15,
+        "=A2*3",
+        "15.00"
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "saved formula",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unlocked result receives values",
+      "expected": "ok",
+      "actual": "ok",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "format permission required",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "protected batch rollback",
+      "expected": [
+        12,
+        null,
+        "12.0"
+      ],
+      "actual": [
+        12,
+        null,
+        "12.0"
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "format locked result",
+      "expected": "ok",
+      "actual": "ok",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "locked formula refused",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "protected result preserved",
+      "expected": [
+        12,
+        null,
+        "12.00"
+      ],
+      "actual": [
+        12,
+        null,
+        "12.00"
+      ],
+      "file": "packages/checks/src/server/worksheet-paste-clients.test.ts",
+      "title": "S19 M01 compares selective paste and protection over HTTP and MCP [cap:SH-07]"
+    }
+  ]
+}

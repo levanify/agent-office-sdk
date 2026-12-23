@@ -307,7 +307,7 @@ The throwaway tests in `experiments/` came before this rule and have comments, a
 
 ## Our own lint rules
 
-Twenty rules that no standard tool has, because they know how this codebase works. Each message names the fix, since an agent will follow it literally.
+Twenty-three rules that no standard tool has, because they know how this codebase works. Each message names the fix, since an agent will follow it literally.
 
 | Rule | What it stops |
 | --- | --- |
@@ -325,9 +325,12 @@ Twenty rules that no standard tool has, because they know how this codebase work
 | `use-lifetime` | Timers and listeners that keep running after a file closes, and waiting "a moment" to hide a cause |
 | `no-effects` | React effects, also when they are passed on under another name. There is no folder where they are allowed |
 | `page-in-hooks` | Components that touch the page themselves |
+| `fresh-view` | A panel that goes on showing and changing what was chosen before. The compiled page remembers a question to the view, or to its deck, book or document, for ever, because they stay the same objects after an edit. Ask inside `usePart` or `useRead`, or ask when the person clicks |
 | `one-owner-of-state` | A copy of a value, which then goes out of date |
 | `no-hand-memo` | Memory that someone must keep right by hand |
 | `plain-conditions` | A stray 0 on the screen |
+| `one-file-choice` | The grey file box of the browser inside an editor. Our own button, drop area or menu entry asks for the file |
+| `dressed-control` | Lists and text boxes in the look of the browser instead of ours |
 | `hot-code` | Creating objects in files marked `.hot`. A file gets the mark when a measurement shows that it runs for every cell or frame, and not before |
 | `no-swallowed-error` | Failures that nobody hears about |
 | `honest-tests` | Tests that are skipped, check nothing, replace our own code with a fake, or do not say which line of the spec they prove |

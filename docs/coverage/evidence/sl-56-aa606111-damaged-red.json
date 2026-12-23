@@ -1,0 +1,11 @@
+{
+  "id": "SL-56",
+  "kind": "red",
+  "build": "aa6061113d79e19ddf7ec934326871993b9c6e0c",
+  "run": "bun run test --workers=1 packages/checks/src/engines/damaged-import.test.ts",
+  "fixture": "A damaged deck, on the build before it was refused. The case was extended on 23 December 2026 with the expectation that a damaged file never ends in an exception, and was then run on this old build.",
+  "expected": "Error name: \"ZodError\"",
+  "actual": "AssertionError: expect(received).not.toThrow()\n\nError name: \"ZodError\"\nError message: \"[\\n  {\\n    \\\"expected\\\": \\\"number\\\",\\n    \\\"code\\\": \\\"invalid_type\\\",\\n    \\\"received\\\": \\\"NaN\\\",\\n    \\\"path\\\": [],\\n    \\\"message\\\": \\\"Invalid input: expected number, received NaN\\\"\\n  }\\n]\"\n\n      at <anonymous> (packages/checks/src/engines/damaged-import.test.ts:62:40)",
+  "file": "packages/checks/src/engines/damaged-import.test.ts",
+  "title": "F04 refuses a damaged deck with a value outside its format as an answer and never as an exception [cap:SL-56]"
+}

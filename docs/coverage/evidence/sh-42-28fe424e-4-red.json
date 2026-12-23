@@ -1,0 +1,11 @@
+{
+  "id": "SH-42",
+  "kind": "red",
+  "build": "28fe424e51b60af6376fb32b5cd63b1456ce2d69",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/finance-final-red.xml ./packages/sheet/src/calculator/cash-scale.test.ts ./packages/checks/src/engines/finance-lifecycle.test.ts",
+  "fixture": "packages/sheet/src/calculator/cash-scale.test.ts",
+  "expected": "+   -0.9499358381835881,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"#NUM!\",\n+   -0.9499358381835881,\n    \"#NUM!\",\n  ]\n\n- Expected  - 1\n+ Received  + 1\n\n      at packages/sheet/src/calculator/cash-scale.test.ts:77:39",
+  "file": "packages/sheet/src/calculator/cash-scale.test.ts",
+  "title": "N05 refuses a false XIRR bracket where discounted annual amounts overflow [cap:SH-42] [cap:FN-XIRR]"
+}

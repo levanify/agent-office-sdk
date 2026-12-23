@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-SET-HEADER-FOOTER",
+  "kind": "red",
+  "build": "72601bd63d7d327c3c1de62d7832c21153a7a284",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "DOCX letterhead before spelling out the default heading row and total row settings",
+  "expected": "Received value: \"invalid\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n",
+  "file": "packages/doc/src/layout/letterhead.test.ts",
+  "title": "W05 retains a letterhead table, image and page field through watermark replacement and removal [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+}

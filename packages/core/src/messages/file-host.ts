@@ -2,6 +2,7 @@ import type { z } from 'zod'
 import type { Attempt } from '../changes/open-artifact.ts'
 import type { RawEdit } from '../define/edit.ts'
 import type { Lost } from '../changes/local-copy.ts'
+import type { PersonId } from '../define/ids.ts'
 import type { Role } from '../define/role.ts'
 import type { Draft, Drafting } from './drafting.ts'
 import type { PersonHere } from './live.ts'
@@ -31,13 +32,22 @@ export interface FileHost<Reader> {
   readonly subscribe: (listener: () => void) => () => void
   readonly view: () => FileView<Reader>
   readonly edit: (edits: readonly RawEdit[], says: string, since?: number) => Attempt | undefined
+  readonly memberDirectory?: (() => Promise<readonly { readonly id: PersonId; readonly name: string }[]>) | undefined
   readonly canDo?: (edit: string) => boolean
   readonly undo: () => Promise<void>
   readonly redo: () => Promise<void>
   readonly begin: (drafting: Drafting) => Draft
   readonly here: (place: string) => void
-  readonly ask: <Reply>(action: string, input: Readonly<Record<string, unknown>>, reply: z.ZodType<Reply>) => Promise<Reply>
-  readonly sendFile: (file: { readonly name: string; readonly size: number; readonly bytes: () => Promise<Uint8Array> }) => Promise<string>
+  readonly ask: <Reply>(
+    action: string,
+    input: Readonly<Record<string, unknown>>,
+    reply: z.ZodType<Reply>,
+  ) => Promise<Reply>
+  readonly sendFile: (file: {
+    readonly name: string
+    readonly size: number
+    readonly bytes: () => Promise<Uint8Array>
+  }) => Promise<string>
   readonly openFile: (id: string, place?: string) => void
   readonly forget: (id: string) => void
 }

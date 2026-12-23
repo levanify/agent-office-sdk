@@ -1,0 +1,14 @@
+{
+  "id": "SH-63",
+  "kind": "integration",
+  "build": "674b0be342224d6c507348108bb83a2f2087dce4",
+  "run": "2026-12-22T11:51:49Z",
+  "fixture": "Two editors, another connection for the same person and a viewer share a three-cell workbook. The owner inserts and undoes a column while an agent moves the selection.",
+  "scope": "Compare temporary sessions, retry results, access refusals, stable selection after insertion and undo, and behavior after leaving.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/sh-63-674b0be3-observations.json",
+  "digest": "a4e2aa0fd0668b0fb3eb3e6bc07972832bea9dd1328eca90d6a2376191d8a5ed"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "SH-59",
+  "kind": "red",
+  "build": "360bc64e5a74f64017e9d386b1527aecb092aa36",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sh59-red.xml ./packages/checks/src/engines/shared-inline-scales.test.ts ./packages/checks/src/beside-chat/shared-inline-scales.test.ts",
+  "fixture": "S28 keeps an agent-created shared sparkline group when the author edits one source in the grid [cap:SH-59]",
+  "expected": "expect(received).toEqual(expected)\n\n  {\n-   \"groups\": 1,\n+   \"groups\": 2,\n    \"source\": true,\n  }\n\n- Expected  - 1\n+ Received  + 1",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  {\n-   \"groups\": 1,\n+   \"groups\": 2,\n    \"source\": true,\n  }\n\n- Expected  - 1\n+ Received  + 1",
+  "file": "packages/checks/src/beside-chat/shared-inline-scales.test.ts",
+  "title": "S28 keeps an agent-created shared sparkline group when the author edits one source in the grid [cap:SH-59]"
+}

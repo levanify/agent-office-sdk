@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-SET-BACKGROUND",
+  "kind": "integration",
+  "build": "5defe60d14b72515231269f8f0c7fb3452b45ced",
+  "run": "Bun 1.5.0 isolated fill comparison aabf0aeada0bca22",
+  "fixture": "Title Slide and Blank with a synthetic PNG and a two-stop 135-degree linear gradient.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Inspect master and layout fills and apply local solid, gradient and picture overrides. Test cross-organization isolation, disabled roles, rollback, retry, restart, concurrent changes, undo, redo and restoration of inheritance.",
+  "expected": "78 matched",
+  "actual": "78 matched",
+  "path": "docs/coverage/evidence/cmd-deck-set-background-5defe60d-observations.json",
+  "digest": "2f63e6677fb4f9d794d9ff4e2dfb9f48ded6e9a5b5d3e6a171fdcb8d4d3050b9"
+}

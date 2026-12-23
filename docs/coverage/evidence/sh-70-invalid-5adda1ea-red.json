@@ -1,0 +1,11 @@
+{
+  "id": "SH-70",
+  "kind": "red",
+  "build": "5adda1ea81b5093445fd651598bbae3a1990b826",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Ask for the same worksheet action twice on a protected tab",
+  "expected": "Expected value: \"invalid\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"invalid\"\n\nUnable to find property\n",
+  "file": "packages/checks/src/engines/sheet-policy.test.ts",
+  "title": "S18 refuses duplicate sheet permissions and conflicting removal instructions before changing styles [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]"
+}

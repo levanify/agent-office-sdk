@@ -1,0 +1,11 @@
+{
+  "id": "SH-70",
+  "kind": "red",
+  "build": "d556ffdac08b01ac3a7f008155d771ca246c7217",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Allow only locked cell selections after an agent has selected an unlocked cell",
+  "expected": "Expected: \"cleared\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"cleared\"\nReceived: \"Sheet1!B1\"\n",
+  "file": "packages/checks/src/server/protected-selections.test.ts",
+  "title": "S18 E01 removes a shared selection when protection changes and waits for an explicit move after undo [cap:SH-63] [cap:SH-70] [cap:ACTION-SESSION]"
+}

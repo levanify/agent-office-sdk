@@ -1,0 +1,116 @@
+# Remaining work after 0.1.0-beta.1
+
+Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [release-checklist.md](release-checklist.md) and the review notes of 23 December 2026.
+
+## First
+
+- Do a full test run on the last commit of the next release, so that `bun run ready beta` can say "beta: ready". For this beta it was on `0cfaf8717`.
+- PDF preview: after "Replace next", "Preview all" sometimes shows no list. The test failed twice in a group and passed alone. The cause is not proven. Write a failing test, then repair.
+- Repair the test D08 in `warp-text.test.ts`. It reads the place of the cursor as soon as it has moved far enough, which can be one key press too early on a busy computer. It then clicks one letter before the right place. The program was right.
+- Correct the note in a downloaded workbook for a formula that Excel cannot load. It gives the wrong reason: "it could hide the missing number".
+- Correct the answer to an agent that sends somebody else's `request` with an edit. It says to leave the request out, but an edit needs one.
+- CI: name the Compose project in the last step, so that it removes only its own containers.
+
+## Proof that is missing
+
+- Measure speed again. 16 features are released without it.
+- Compare the eleven features with Office that the owner released without it: five kinds of pivot table, three uses of passwords, macros in a workbook, macros and controls in a deck, usage rights for a deck.
+- Open a locked presentation in PowerPoint, and a Word file that our server locked in Word.
+- Try Office for Windows.
+- Try Windows, Safari, Firefox, touch, screen readers and real internet traffic.
+- Check in a PowerPoint slide show that a path starts after a click on another shape. PowerPoint's scripting on the Mac cannot read this.
+- Compare the 214 functions that have no call in the comparison with Excel.
+- Compare a movie with one that PowerPoint made.
+- Make a list of all fields that were added since the last public version.
+- Give the 14 parts that share the tests of another feature a record of their own.
+- Pass the stricter check for a release to customers.
+
+## Releasing
+
+- Build and try the amd64 image.
+- Sign the tag, and publish proof of where the files were built.
+- Publish the packages on npm.
+- Shorten the full test run. Another session works on it.
+
+## Sheets
+
+- Let pivots with a filter, slicer, date window, running total, calculated measure or chart leave as Excel pivots. The full copy refuses them today.
+- Let workbooks above about 1.5 million numbers, 240,000 simple formulas or 750,000 short texts be changed.
+- Calculate the rare formulas as Excel does: 5 of 179 that we tried from XLS and XLSB files, criteria without a matching heading in `DSUM` and its family, about 45 older functions with a whole range, and lists in `ISPMT`, `PDURATION` and `HYPGEOM.DIST`.
+- Remove duplicates from only the chosen columns. Today it removes the whole row.
+- Insert and remove rows and columns in workbooks with buttons, form controls or embedded objects.
+- Show `#REF!` in a sensitivity table whose input cells were deleted. It keeps its old numbers today, marked as out of date.
+- Keep closed groups after an XLSX download and upload when a row or column was inserted beside their button.
+- Draw sheets that run from right to left in that direction.
+- Show in the editor where a full page ends, and let people set page breaks there.
+- Say so when a sheet command has nothing to do.
+- Shorten the message of a refused paste. It lists every cell that fails.
+- Save report recipes, and run reports on a schedule.
+- Build the further chart kinds and other feature gaps. Another session works on them.
+
+## Documents
+
+- Mark typed text when Track Changes is switched on in the file.
+- Make very long tables faster. With 4,000 rows, shading all cells took 7.8 seconds on an earlier build.
+- Fill slots such as `{{Client}}` in text boxes in a mail merge, and name braces that `populate` cannot fill.
+- Compare formatting too in a comparison of two documents, and pictures, notes, headers and footers that only the first one has.
+- Leave no empty paragraph or empty named field after "reject all" in a comparison.
+- Edit text boxes with mixed formatting.
+- Break pages in the same places as Word, and list page numbers in a new contents table also when the screen shows no pages.
+- Say in a note that a DATE or TIME field prints the date that was saved last.
+- Make a clean copy of a file with a damaged chart.
+- Keep tables inside the width of a narrow column.
+- Put a contents table at the caret when it stands before the first letter of a paragraph.
+- Keep phonetic readings in ODT copies, and more formatting and objects in ODS copies.
+- Name lost words of old text boxes in the notes of an ODT copy.
+- Ignore upper and lower case of link IDs in the signature check, and say more exactly when parts were not signed.
+- Read the old name for the records of replies that a test version of Word 2013 used.
+
+## Decks
+
+- Let people and agents change a diagram again after Word or PowerPoint saved it. Until then, give the reason in the refusal, and give agents its texts.
+- Draw formulas in the text of a slide.
+- Name in the message about an old PPT file that tables became groups and that speaker notes lost their look.
+- Open PPT files with a password, and files from PowerPoint 95.
+- Name `invalid` in the published refusals of `setPosition`.
+- Play clips and paths that wait for a click in a movie, and make movies outside Chrome.
+- Offer buttons to type or copy words that could not be saved.
+
+## For all three
+
+- Keep a typed change when another change to the same paragraph was saved first and the words still fit.
+- Show unsaved text in Decks and Sheets before the person leaves the text box or the cell.
+- Bring fonts for Chinese, Japanese and Korean text.
+- Check the structure of DOC, XLS, XLSB, ODT, ODS and RTF files before a download, as for the newer formats.
+- Give a full copy the current title after a file was renamed.
+- Give the letters of a mail merge a title of their own.
+- Open the public test files that do not open yet: 33 of 496 workbooks, 23 of 718 documents and 17 of 362 decks on 20 December.
+- A dark look, and languages other than English.
+
+## Server and access
+
+- Ask about values from other files when a person joins a team.
+- Give a clear refusal when somebody tries to rename a file that was shared from another person's files, and do not offer it.
+- Let a new password be set when somebody forgot theirs, and send email.
+- Do not count the app's own script files towards the requests that are allowed in a minute.
+- Keep one organisation from holding both file workers with very large files.
+- Run more than one server for the same data.
+- Open files with new features in the version before after going back, or say clearly why they do not open. In a trial, 20 of 23 did not open until the next update. Nothing was lost.
+- Let a new name wait one release before it is announced, as the contract asks. In this beta 436 names did not wait, so they are held back from the list on the server until the next release. The next `bun run contract --release` writes them down.
+- Run the drill with the real version before in the test runs, not only in the rehearsal. No test noticed that the version before could not start.
+- Go back more than one version without a backup, and make backups that hold only what is new.
+- Give an administrator a button to say that the clock of the server is right.
+- Round the announced size in the refusal of an upload correctly.
+- Describe fields of a preview to agents only when the preview is on.
+- Correct the TypeScript types that ask for fields that the program fills in.
+- Sharing between organisations, a hosted service and payment.
+
+## Previews
+
+- Boards: a comments panel, and more formats than PowerPoint slides.
+- Contact tables: a comments panel, and more formats than `.records`.
+- PDF editing: read compressed page content. None of the ordinary PDFs that we tried can be displayed, searched or edited yet.
+- Excel and PowerPoint add-ins: install them in Office. They run only as a local development pane.
+- Let the container turn on Boards, Contact tables and PDF editing.
+- Try the editors inside other chat apps.
+- Do the drill for automatic bug fixing with real agents.

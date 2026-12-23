@@ -1,0 +1,11 @@
+{
+  "id": "RT-01",
+  "kind": "red",
+  "build": "e77843b41cee708a370cd9ea3817139b1a8bacae",
+  "run": "bun run test --workers=1 packages/checks/src/served/contact-tables.test.ts packages/server/src/deploy/contact-worker.test.ts",
+  "fixture": "packages/checks/src/served/contact-tables.test.ts",
+  "expected": "Expected: true\nReceived: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false",
+  "file": "packages/checks/src/served/contact-tables.test.ts",
+  "title": "A02 reopens typed SDK contacts with original displays and stable record pages [cap:RT-01]"
+}

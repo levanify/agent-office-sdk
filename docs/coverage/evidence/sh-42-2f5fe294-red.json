@@ -1,0 +1,11 @@
+{
+  "id": "SH-42",
+  "kind": "red",
+  "build": "2f5fe2941e76282201702d90e948fd479734d8b9",
+  "run": "bun run test packages/sheet/src/calculator/negative-return.test.ts",
+  "fixture": "packages/sheet/src/calculator/negative-return.test.ts",
+  "expected": "Received: -1.4999999990686774",
+  "actual": "AssertionError: expect(received).toBeCloseTo(expected, precision)\n\nExpected: -0.5\nReceived: -1.4999999990686774\n\nExpected precision: 7\nExpected difference: < 0.00000005\nReceived difference: 0.9999999990686774",
+  "file": "packages/sheet/src/calculator/negative-return.test.ts",
+  "title": "N05 avoids a negative growth factor for a positive XIRR guess [cap:SH-42] [cap:FN-XIRR]"
+}

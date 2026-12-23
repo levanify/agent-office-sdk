@@ -1,0 +1,14 @@
+{
+  "id": "SL-03",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of fill-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/fill-clients.test.ts",
+  "scope": "26 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "78 matched",
+  "actual": "78 matched",
+  "path": "docs/coverage/evidence/sl-03-0cfaf871-integration-results.json",
+  "digest": "0e390d7b174a259044498bd7f857173973c5f817b2a25d18f8c05d798a09e121"
+}

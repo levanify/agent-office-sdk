@@ -1,0 +1,711 @@
+{
+ "id": "SH-68",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of author-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/author-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 follows workbook cell authors and access using the installed SDK [cap:SH-68]",
+   "surface": "sdk",
+   "operation": "authors after movement",
+   "expected": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ],
+    [
+     1,
+     "boss",
+     "Sheet1!B2",
+     null,
+     20
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ],
+    [
+     1,
+     "boss",
+     "Sheet1!B2",
+     null,
+     20
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 compares workbook provenance across HTTP and MCP after moving rows and renaming the tab [cap:SH-68]",
+   "surface": "http",
+   "operation": "authors after movement",
+   "expected": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ],
+    [
+     1,
+     "boss",
+     "Sheet1!B2",
+     null,
+     20
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ],
+    [
+     1,
+     "boss",
+     "Sheet1!B2",
+     null,
+     20
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 compares workbook provenance across HTTP and MCP after moving rows and renaming the tab [cap:SH-68]",
+   "surface": "mcp",
+   "operation": "authors after movement",
+   "expected": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ],
+    [
+     1,
+     "boss",
+     "Sheet1!B2",
+     null,
+     20
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ],
+    [
+     1,
+     "boss",
+     "Sheet1!B2",
+     null,
+     20
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 follows workbook cell authors and access using the installed SDK [cap:SH-68]",
+   "surface": "sdk",
+   "operation": "stable workbook revision",
+   "expected": 5,
+   "actual": 5
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 compares workbook provenance across HTTP and MCP after moving rows and renaming the tab [cap:SH-68]",
+   "surface": "http",
+   "operation": "stable workbook revision",
+   "expected": 5,
+   "actual": 5
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 compares workbook provenance across HTTP and MCP after moving rows and renaming the tab [cap:SH-68]",
+   "surface": "mcp",
+   "operation": "stable workbook revision",
+   "expected": 5,
+   "actual": 5
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 follows workbook cell authors and access using the installed SDK [cap:SH-68]",
+   "surface": "sdk",
+   "operation": "first page",
+   "expected": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 compares workbook provenance across HTTP and MCP after moving rows and renaming the tab [cap:SH-68]",
+   "surface": "http",
+   "operation": "first page",
+   "expected": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 compares workbook provenance across HTTP and MCP after moving rows and renaming the tab [cap:SH-68]",
+   "surface": "mcp",
+   "operation": "first page",
+   "expected": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 follows workbook cell authors and access using the installed SDK [cap:SH-68]",
+   "surface": "sdk",
+   "operation": "next page",
+   "expected": [
+    [
+     1,
+     "boss",
+     "Sheet1!B2",
+     null,
+     20
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     "boss",
+     "Sheet1!B2",
+     null,
+     20
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 compares workbook provenance across HTTP and MCP after moving rows and renaming the tab [cap:SH-68]",
+   "surface": "http",
+   "operation": "next page",
+   "expected": [
+    [
+     1,
+     "boss",
+     "Sheet1!B2",
+     null,
+     20
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     "boss",
+     "Sheet1!B2",
+     null,
+     20
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 compares workbook provenance across HTTP and MCP after moving rows and renaming the tab [cap:SH-68]",
+   "surface": "mcp",
+   "operation": "next page",
+   "expected": [
+    [
+     1,
+     "boss",
+     "Sheet1!B2",
+     null,
+     20
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     "boss",
+     "Sheet1!B2",
+     null,
+     20
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 follows workbook cell authors and access using the installed SDK [cap:SH-68]",
+   "surface": "sdk",
+   "operation": "revision range",
+   "expected": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 compares workbook provenance across HTTP and MCP after moving rows and renaming the tab [cap:SH-68]",
+   "surface": "http",
+   "operation": "revision range",
+   "expected": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 compares workbook provenance across HTTP and MCP after moving rows and renaming the tab [cap:SH-68]",
+   "surface": "mcp",
+   "operation": "revision range",
+   "expected": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 follows workbook cell authors and access using the installed SDK [cap:SH-68]",
+   "surface": "sdk",
+   "operation": "pinned earlier address",
+   "expected": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ],
+    [
+     1,
+     "boss",
+     "Sheet1!B2",
+     null,
+     20
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ],
+    [
+     1,
+     "boss",
+     "Sheet1!B2",
+     null,
+     20
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 compares workbook provenance across HTTP and MCP after moving rows and renaming the tab [cap:SH-68]",
+   "surface": "http",
+   "operation": "pinned earlier address",
+   "expected": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ],
+    [
+     1,
+     "boss",
+     "Sheet1!B2",
+     null,
+     20
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ],
+    [
+     1,
+     "boss",
+     "Sheet1!B2",
+     null,
+     20
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 compares workbook provenance across HTTP and MCP after moving rows and renaming the tab [cap:SH-68]",
+   "surface": "mcp",
+   "operation": "pinned earlier address",
+   "expected": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ],
+    [
+     1,
+     "boss",
+     "Sheet1!B2",
+     null,
+     20
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ],
+    [
+     1,
+     "boss",
+     "Sheet1!B2",
+     null,
+     20
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 follows workbook cell authors and access using the installed SDK [cap:SH-68]",
+   "surface": "sdk",
+   "operation": "viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 compares workbook provenance across HTTP and MCP after moving rows and renaming the tab [cap:SH-68]",
+   "surface": "http",
+   "operation": "viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 compares workbook provenance across HTTP and MCP after moving rows and renaming the tab [cap:SH-68]",
+   "surface": "mcp",
+   "operation": "viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 follows workbook cell authors and access using the installed SDK [cap:SH-68]",
+   "surface": "sdk",
+   "operation": "other tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 compares workbook provenance across HTTP and MCP after moving rows and renaming the tab [cap:SH-68]",
+   "surface": "http",
+   "operation": "other tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 compares workbook provenance across HTTP and MCP after moving rows and renaming the tab [cap:SH-68]",
+   "surface": "mcp",
+   "operation": "other tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 follows workbook cell authors and access using the installed SDK [cap:SH-68]",
+   "surface": "sdk",
+   "operation": "range rejected",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 compares workbook provenance across HTTP and MCP after moving rows and renaming the tab [cap:SH-68]",
+   "surface": "http",
+   "operation": "range rejected",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 compares workbook provenance across HTTP and MCP after moving rows and renaming the tab [cap:SH-68]",
+   "surface": "mcp",
+   "operation": "range rejected",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 follows workbook cell authors and access using the installed SDK [cap:SH-68]",
+   "surface": "sdk",
+   "operation": "stale page",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 compares workbook provenance across HTTP and MCP after moving rows and renaming the tab [cap:SH-68]",
+   "surface": "http",
+   "operation": "stale page",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 compares workbook provenance across HTTP and MCP after moving rows and renaming the tab [cap:SH-68]",
+   "surface": "mcp",
+   "operation": "stale page",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 follows workbook cell authors and access using the installed SDK [cap:SH-68]",
+   "surface": "sdk",
+   "operation": "independent change",
+   "expected": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ],
+    [
+     1,
+     "boss",
+     "Sheet1!B2",
+     null,
+     20
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ],
+    [
+     1,
+     "boss",
+     "Sheet1!B2",
+     null,
+     20
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 compares workbook provenance across HTTP and MCP after moving rows and renaming the tab [cap:SH-68]",
+   "surface": "http",
+   "operation": "independent change",
+   "expected": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ],
+    [
+     1,
+     "boss",
+     "Sheet1!B2",
+     null,
+     20
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ],
+    [
+     1,
+     "boss",
+     "Sheet1!B2",
+     null,
+     20
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 compares workbook provenance across HTTP and MCP after moving rows and renaming the tab [cap:SH-68]",
+   "surface": "mcp",
+   "operation": "independent change",
+   "expected": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ],
+    [
+     1,
+     "boss",
+     "Sheet1!B2",
+     null,
+     20
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     "mia",
+     "Sheet1!B2",
+     20,
+     40
+    ],
+    [
+     1,
+     "boss",
+     "Sheet1!B2",
+     null,
+     20
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 follows workbook cell authors and access using the installed SDK [cap:SH-68]",
+   "surface": "sdk",
+   "operation": "removed access",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 compares workbook provenance across HTTP and MCP after moving rows and renaming the tab [cap:SH-68]",
+   "surface": "http",
+   "operation": "removed access",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/author-clients.test.ts",
+   "title": "S12 P05 compares workbook provenance across HTTP and MCP after moving rows and renaming the tab [cap:SH-68]",
+   "surface": "mcp",
+   "operation": "removed access",
+   "expected": "not_found",
+   "actual": "not_found"
+  }
+ ]
+}

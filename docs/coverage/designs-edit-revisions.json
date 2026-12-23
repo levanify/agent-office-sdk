@@ -1,0 +1,14 @@
+[
+  {
+    "id": "CMD-DOCUMENT-ADD-TABLE",
+    "field": "inputs",
+    "prior": "f1124dec70679db91af93056365c41e9a15f1276af8f76fd13f98adffa84ef0e",
+    "current": "7368bfd19fde633236d57dea07ab5fd6f3fcca72a01f3801cdc73d0a45a98336"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-TABLE-LAYOUT",
+    "field": "inputs",
+    "prior": "6c663388bc8850ebc4775031dbdbf20d09cb1a491045e603b418b93dcb7cda53",
+    "current": "6eb3d71d8de67f73efe9b81915c14f61c6fc104ae1a5b9c9a575ee0c0cf9f209"
+  }
+]

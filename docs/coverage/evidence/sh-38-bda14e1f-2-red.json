@@ -1,0 +1,11 @@
+{
+  "id": "SH-38",
+  "kind": "red",
+  "build": "bda14e1ff111d50aa3fad032c5941eb19cc23b64",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/dynamic-red.xml ./packages/checks/src/engines/dynamic-spill.test.ts",
+  "fixture": "packages/checks/src/engines/dynamic-spill.test.ts",
+  "expected": "\"spillBlocker\": \"B2\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n    \"error\": \"#SPILL!\",\n-   \"spillBlocker\": \"B2\",\n+   \"formula\": \"=SEQUENCE(1,2)\",\n+   \"state\": \"calculated\",\n  }\n\n- Expected  - 1\n+ Received  + 2\n\n      at packages/checks/src/engines/dynamic-spill.test.ts:139:31",
+  "file": "packages/checks/src/engines/dynamic-spill.test.ts",
+  "title": "N12 identifies a competing spill without naming a propagated error or a worksheet edge as a cell [cap:SH-38]"
+}

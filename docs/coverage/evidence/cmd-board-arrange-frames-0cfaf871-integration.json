@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-ARRANGE-FRAMES",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of board-align.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/board-align.test.ts",
+  "scope": "19 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "57 matched",
+  "actual": "57 matched",
+  "path": "docs/coverage/evidence/cmd-board-arrange-frames-0cfaf871-integration-results.json",
+  "digest": "8754032d0a5775d4a224665d6ee6eb6e96d17dd657fa934bd7281a4033ac4468"
+}

@@ -1,0 +1,141 @@
+{
+  "id": "DO-35",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "table-totals",
+      "input": "f87fec440c5646657fd183c56498f9682abd602dbd0dce5fe0693a06cb18c4cd",
+      "saved": "b8edd9d71b29e14d6a521b815cfab3b8a09f947a479871489c754c1bdb429aa5",
+      "at": "table 1 rows · saved by Office",
+      "operation": "a row is inserted above the totals of a table, and Word works out the same sums, average and doubled difference",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "table-totals",
+      "input": "f87fec440c5646657fd183c56498f9682abd602dbd0dce5fe0693a06cb18c4cd",
+      "saved": "b8edd9d71b29e14d6a521b815cfab3b8a09f947a479871489c754c1bdb429aa5",
+      "at": "table 1 D3 text · saved by Office",
+      "operation": "a row is inserted above the totals of a table, and Word works out the same sums, average and doubled difference",
+      "expected": "8",
+      "actual": "8"
+    },
+    {
+      "fixture": "table-totals",
+      "input": "f87fec440c5646657fd183c56498f9682abd602dbd0dce5fe0693a06cb18c4cd",
+      "saved": "b8edd9d71b29e14d6a521b815cfab3b8a09f947a479871489c754c1bdb429aa5",
+      "at": "table 1 B5 text · saved by Office",
+      "operation": "a row is inserted above the totals of a table, and Word works out the same sums, average and doubled difference",
+      "expected": "21",
+      "actual": "21"
+    },
+    {
+      "fixture": "table-totals",
+      "input": "f87fec440c5646657fd183c56498f9682abd602dbd0dce5fe0693a06cb18c4cd",
+      "saved": "b8edd9d71b29e14d6a521b815cfab3b8a09f947a479871489c754c1bdb429aa5",
+      "at": "table 1 C5 text · saved by Office",
+      "operation": "a row is inserted above the totals of a table, and Word works out the same sums, average and doubled difference",
+      "expected": "13",
+      "actual": "13"
+    },
+    {
+      "fixture": "table-totals",
+      "input": "f87fec440c5646657fd183c56498f9682abd602dbd0dce5fe0693a06cb18c4cd",
+      "saved": "b8edd9d71b29e14d6a521b815cfab3b8a09f947a479871489c754c1bdb429aa5",
+      "at": "table 1 D5 text · saved by Office",
+      "operation": "a row is inserted above the totals of a table, and Word works out the same sums, average and doubled difference",
+      "expected": "5.5",
+      "actual": "5.5"
+    },
+    {
+      "fixture": "table-totals",
+      "input": "f87fec440c5646657fd183c56498f9682abd602dbd0dce5fe0693a06cb18c4cd",
+      "saved": "b8edd9d71b29e14d6a521b815cfab3b8a09f947a479871489c754c1bdb429aa5",
+      "at": "table 1 rows · reopened by us",
+      "operation": "a row is inserted above the totals of a table, and Word works out the same sums, average and doubled difference",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "table-totals",
+      "input": "f87fec440c5646657fd183c56498f9682abd602dbd0dce5fe0693a06cb18c4cd",
+      "saved": "b8edd9d71b29e14d6a521b815cfab3b8a09f947a479871489c754c1bdb429aa5",
+      "at": "table 1 D3 text · reopened by us",
+      "operation": "a row is inserted above the totals of a table, and Word works out the same sums, average and doubled difference",
+      "expected": "8",
+      "actual": "8"
+    },
+    {
+      "fixture": "table-totals",
+      "input": "f87fec440c5646657fd183c56498f9682abd602dbd0dce5fe0693a06cb18c4cd",
+      "saved": "b8edd9d71b29e14d6a521b815cfab3b8a09f947a479871489c754c1bdb429aa5",
+      "at": "table 1 B5 text · reopened by us",
+      "operation": "a row is inserted above the totals of a table, and Word works out the same sums, average and doubled difference",
+      "expected": "21",
+      "actual": "21"
+    },
+    {
+      "fixture": "table-totals",
+      "input": "f87fec440c5646657fd183c56498f9682abd602dbd0dce5fe0693a06cb18c4cd",
+      "saved": "b8edd9d71b29e14d6a521b815cfab3b8a09f947a479871489c754c1bdb429aa5",
+      "at": "table 1 C5 text · reopened by us",
+      "operation": "a row is inserted above the totals of a table, and Word works out the same sums, average and doubled difference",
+      "expected": "13",
+      "actual": "13"
+    },
+    {
+      "fixture": "table-totals",
+      "input": "f87fec440c5646657fd183c56498f9682abd602dbd0dce5fe0693a06cb18c4cd",
+      "saved": "b8edd9d71b29e14d6a521b815cfab3b8a09f947a479871489c754c1bdb429aa5",
+      "at": "table 1 D5 text · reopened by us",
+      "operation": "a row is inserted above the totals of a table, and Word works out the same sums, average and doubled difference",
+      "expected": "5.5",
+      "actual": "5.5"
+    },
+    {
+      "fixture": "table-totals",
+      "input": "f87fec440c5646657fd183c56498f9682abd602dbd0dce5fe0693a06cb18c4cd",
+      "saved": "b8edd9d71b29e14d6a521b815cfab3b8a09f947a479871489c754c1bdb429aa5",
+      "at": "field 1 recalculated · on screen in Office",
+      "operation": "a row is inserted above the totals of a table, and Word works out the same sums, average and doubled difference",
+      "expected": 8,
+      "actual": 8
+    },
+    {
+      "fixture": "table-totals",
+      "input": "f87fec440c5646657fd183c56498f9682abd602dbd0dce5fe0693a06cb18c4cd",
+      "saved": "b8edd9d71b29e14d6a521b815cfab3b8a09f947a479871489c754c1bdb429aa5",
+      "at": "field 2 recalculated · on screen in Office",
+      "operation": "a row is inserted above the totals of a table, and Word works out the same sums, average and doubled difference",
+      "expected": 21,
+      "actual": 21
+    },
+    {
+      "fixture": "table-totals",
+      "input": "f87fec440c5646657fd183c56498f9682abd602dbd0dce5fe0693a06cb18c4cd",
+      "saved": "b8edd9d71b29e14d6a521b815cfab3b8a09f947a479871489c754c1bdb429aa5",
+      "at": "field 3 recalculated · on screen in Office",
+      "operation": "a row is inserted above the totals of a table, and Word works out the same sums, average and doubled difference",
+      "expected": 13,
+      "actual": 13
+    },
+    {
+      "fixture": "table-totals",
+      "input": "f87fec440c5646657fd183c56498f9682abd602dbd0dce5fe0693a06cb18c4cd",
+      "saved": "b8edd9d71b29e14d6a521b815cfab3b8a09f947a479871489c754c1bdb429aa5",
+      "at": "field 4 recalculated · on screen in Office",
+      "operation": "a row is inserted above the totals of a table, and Word works out the same sums, average and doubled difference",
+      "expected": 5.5,
+      "actual": 5.5
+    },
+    {
+      "fixture": "table-totals",
+      "input": "f87fec440c5646657fd183c56498f9682abd602dbd0dce5fe0693a06cb18c4cd",
+      "saved": "b8edd9d71b29e14d6a521b815cfab3b8a09f947a479871489c754c1bdb429aa5",
+      "at": "page 1 says Total 21 13 5.5 · in the PDF from Office",
+      "operation": "a row is inserted above the totals of a table, and Word works out the same sums, average and doubled difference",
+      "expected": true,
+      "actual": true
+    }
+  ]
+}

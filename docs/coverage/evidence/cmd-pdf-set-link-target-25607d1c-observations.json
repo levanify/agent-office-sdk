@@ -1,0 +1,2301 @@
+{
+  "id": "CMD-PDF-SET-LINK-TARGET",
+  "kind": "integration",
+  "build": "25607d1cde18daf4d4d3e5a2f6de2852cfed32f1",
+  "run": "Bun 1.5.0 isolated PDF comparisons 51f74f963ff22dda",
+  "fixture": "Synthetic three-page PDF with a rotated crop at two physical units, full, clipped and invisible link regions, and a bookmark",
+  "rows": [
+    {
+      "operation": "link discovery",
+      "surface": "sdk",
+      "expected": [
+        {
+          "edit": "setLinkTarget",
+          "revision": 0,
+          "id": "l_8g0R",
+          "target": 1
+        },
+        "allowed",
+        "editor",
+        1
+      ],
+      "actual": [
+        {
+          "edit": "setLinkTarget",
+          "revision": 0,
+          "id": "l_8g0R",
+          "target": 1
+        },
+        "allowed",
+        "editor",
+        1
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "viewer permission",
+      "surface": "sdk",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "visible rotated regions",
+      "surface": "sdk",
+      "expected": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          2,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          2,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "no annotations",
+      "surface": "sdk",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "first region",
+      "surface": "sdk",
+      "expected": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          2,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          2,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "last region",
+      "surface": "sdk",
+      "expected": [
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "other tenant",
+      "surface": "sdk",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "malformed source",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "absent source",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "viewer mutation",
+      "surface": "sdk",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "mismatch",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "invalid target",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "foreign link",
+      "surface": "sdk",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "web action",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "atomic refusal",
+      "surface": "sdk",
+      "expected": [
+        0,
+        [
+          [
+            "l_8g0R",
+            1,
+            100,
+            200,
+            2,
+            [
+              20,
+              20,
+              60,
+              60
+            ]
+          ],
+          [
+            "l_10g0R",
+            1,
+            100,
+            200,
+            3,
+            [
+              10,
+              0,
+              10,
+              10
+            ]
+          ]
+        ]
+      ],
+      "actual": [
+        0,
+        [
+          [
+            "l_8g0R",
+            1,
+            100,
+            200,
+            2,
+            [
+              20,
+              20,
+              60,
+              60
+            ]
+          ],
+          [
+            "l_10g0R",
+            1,
+            100,
+            200,
+            3,
+            [
+              10,
+              0,
+              10,
+              10
+            ]
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "retry",
+      "surface": "sdk",
+      "expected": [
+        1,
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "summary",
+      "surface": "sdk",
+      "expected": [
+        "page 1",
+        "l_8g0R links to page 3"
+      ],
+      "actual": [
+        "page 1",
+        "l_8g0R links to page 3"
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "updated region",
+      "surface": "sdk",
+      "expected": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "competing writer",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "saved annotation",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "reopened destination",
+      "surface": "sdk",
+      "expected": "5 0 R",
+      "actual": "5 0 R",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "preserved bookmark",
+      "surface": "sdk",
+      "expected": [
+        {
+          "title": "Appendix",
+          "depth": 0,
+          "page": 3
+        }
+      ],
+      "actual": [
+        {
+          "title": "Appendix",
+          "page": 3,
+          "depth": 0
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "unchanged original",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "prepended target",
+      "surface": "sdk",
+      "expected": [
+        [
+          "l_8g0R",
+          2,
+          100,
+          200,
+          1,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          2,
+          100,
+          200,
+          4,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_8g0R",
+          2,
+          100,
+          200,
+          1,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          2,
+          100,
+          200,
+          4,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "restart",
+      "surface": "sdk",
+      "expected": [
+        [
+          "l_8g0R",
+          2,
+          100,
+          200,
+          1,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          2,
+          100,
+          200,
+          4,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_8g0R",
+          2,
+          100,
+          200,
+          1,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          2,
+          100,
+          200,
+          4,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "mixed undo",
+      "surface": "sdk",
+      "expected": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "mixed redo",
+      "surface": "sdk",
+      "expected": [
+        [
+          "l_8g0R",
+          2,
+          100,
+          200,
+          1,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          2,
+          100,
+          200,
+          4,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_8g0R",
+          2,
+          100,
+          200,
+          1,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          2,
+          100,
+          200,
+          4,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "original target",
+      "surface": "sdk",
+      "expected": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          2,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          2,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 retargets an imported link and preserves the original PDF region through the installed client [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "link discovery",
+      "surface": "http",
+      "expected": [
+        {
+          "edit": "setLinkTarget",
+          "revision": 0,
+          "id": "l_8g0R",
+          "target": 1
+        },
+        "allowed",
+        "editor",
+        1
+      ],
+      "actual": [
+        {
+          "edit": "setLinkTarget",
+          "revision": 0,
+          "id": "l_8g0R",
+          "target": 1
+        },
+        "allowed",
+        "editor",
+        1
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "viewer permission",
+      "surface": "http",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "visible rotated regions",
+      "surface": "http",
+      "expected": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          2,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          2,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "no annotations",
+      "surface": "http",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "first region",
+      "surface": "http",
+      "expected": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          2,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          2,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "last region",
+      "surface": "http",
+      "expected": [
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "other tenant",
+      "surface": "http",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "malformed source",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "absent source",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "viewer mutation",
+      "surface": "http",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "mismatch",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "invalid target",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "foreign link",
+      "surface": "http",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "web action",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "atomic refusal",
+      "surface": "http",
+      "expected": [
+        0,
+        [
+          [
+            "l_8g0R",
+            1,
+            100,
+            200,
+            2,
+            [
+              20,
+              20,
+              60,
+              60
+            ]
+          ],
+          [
+            "l_10g0R",
+            1,
+            100,
+            200,
+            3,
+            [
+              10,
+              0,
+              10,
+              10
+            ]
+          ]
+        ]
+      ],
+      "actual": [
+        0,
+        [
+          [
+            "l_8g0R",
+            1,
+            100,
+            200,
+            2,
+            [
+              20,
+              20,
+              60,
+              60
+            ]
+          ],
+          [
+            "l_10g0R",
+            1,
+            100,
+            200,
+            3,
+            [
+              10,
+              0,
+              10,
+              10
+            ]
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "retry",
+      "surface": "http",
+      "expected": [
+        1,
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "summary",
+      "surface": "http",
+      "expected": [
+        "page 1",
+        "l_8g0R links to page 3"
+      ],
+      "actual": [
+        "page 1",
+        "l_8g0R links to page 3"
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "updated region",
+      "surface": "http",
+      "expected": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "competing writer",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "saved annotation",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "reopened destination",
+      "surface": "http",
+      "expected": "5 0 R",
+      "actual": "5 0 R",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "preserved bookmark",
+      "surface": "http",
+      "expected": [
+        {
+          "title": "Appendix",
+          "depth": 0,
+          "page": 3
+        }
+      ],
+      "actual": [
+        {
+          "title": "Appendix",
+          "page": 3,
+          "depth": 0
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "unchanged original",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "prepended target",
+      "surface": "http",
+      "expected": [
+        [
+          "l_8g0R",
+          2,
+          100,
+          200,
+          1,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          2,
+          100,
+          200,
+          4,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_8g0R",
+          2,
+          100,
+          200,
+          1,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          2,
+          100,
+          200,
+          4,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "restart",
+      "surface": "http",
+      "expected": [
+        [
+          "l_8g0R",
+          2,
+          100,
+          200,
+          1,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          2,
+          100,
+          200,
+          4,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_8g0R",
+          2,
+          100,
+          200,
+          1,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          2,
+          100,
+          200,
+          4,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "mixed undo",
+      "surface": "http",
+      "expected": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "mixed redo",
+      "surface": "http",
+      "expected": [
+        [
+          "l_8g0R",
+          2,
+          100,
+          200,
+          1,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          2,
+          100,
+          200,
+          4,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_8g0R",
+          2,
+          100,
+          200,
+          1,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          2,
+          100,
+          200,
+          4,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "original target",
+      "surface": "http",
+      "expected": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          2,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          2,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "link discovery",
+      "surface": "mcp",
+      "expected": [
+        {
+          "edit": "setLinkTarget",
+          "revision": 0,
+          "id": "l_8g0R",
+          "target": 1
+        },
+        "allowed",
+        "editor",
+        1
+      ],
+      "actual": [
+        {
+          "edit": "setLinkTarget",
+          "revision": 0,
+          "id": "l_8g0R",
+          "target": 1
+        },
+        "allowed",
+        "editor",
+        1
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "viewer permission",
+      "surface": "mcp",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "visible rotated regions",
+      "surface": "mcp",
+      "expected": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          2,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          2,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "no annotations",
+      "surface": "mcp",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "first region",
+      "surface": "mcp",
+      "expected": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          2,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          2,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "last region",
+      "surface": "mcp",
+      "expected": [
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "other tenant",
+      "surface": "mcp",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "malformed source",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "absent source",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "viewer mutation",
+      "surface": "mcp",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "mismatch",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "invalid target",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "foreign link",
+      "surface": "mcp",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "web action",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "atomic refusal",
+      "surface": "mcp",
+      "expected": [
+        0,
+        [
+          [
+            "l_8g0R",
+            1,
+            100,
+            200,
+            2,
+            [
+              20,
+              20,
+              60,
+              60
+            ]
+          ],
+          [
+            "l_10g0R",
+            1,
+            100,
+            200,
+            3,
+            [
+              10,
+              0,
+              10,
+              10
+            ]
+          ]
+        ]
+      ],
+      "actual": [
+        0,
+        [
+          [
+            "l_8g0R",
+            1,
+            100,
+            200,
+            2,
+            [
+              20,
+              20,
+              60,
+              60
+            ]
+          ],
+          [
+            "l_10g0R",
+            1,
+            100,
+            200,
+            3,
+            [
+              10,
+              0,
+              10,
+              10
+            ]
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "retry",
+      "surface": "mcp",
+      "expected": [
+        1,
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "summary",
+      "surface": "mcp",
+      "expected": [
+        "page 1",
+        "l_8g0R links to page 3"
+      ],
+      "actual": [
+        "page 1",
+        "l_8g0R links to page 3"
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "updated region",
+      "surface": "mcp",
+      "expected": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "competing writer",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "saved annotation",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "reopened destination",
+      "surface": "mcp",
+      "expected": "5 0 R",
+      "actual": "5 0 R",
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "preserved bookmark",
+      "surface": "mcp",
+      "expected": [
+        {
+          "title": "Appendix",
+          "depth": 0,
+          "page": 3
+        }
+      ],
+      "actual": [
+        {
+          "title": "Appendix",
+          "page": 3,
+          "depth": 0
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "unchanged original",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "prepended target",
+      "surface": "mcp",
+      "expected": [
+        [
+          "l_8g0R",
+          2,
+          100,
+          200,
+          1,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          2,
+          100,
+          200,
+          4,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_8g0R",
+          2,
+          100,
+          200,
+          1,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          2,
+          100,
+          200,
+          4,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "restart",
+      "surface": "mcp",
+      "expected": [
+        [
+          "l_8g0R",
+          2,
+          100,
+          200,
+          1,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          2,
+          100,
+          200,
+          4,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_8g0R",
+          2,
+          100,
+          200,
+          1,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          2,
+          100,
+          200,
+          4,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "mixed undo",
+      "surface": "mcp",
+      "expected": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "mixed redo",
+      "surface": "mcp",
+      "expected": [
+        [
+          "l_8g0R",
+          2,
+          100,
+          200,
+          1,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          2,
+          100,
+          200,
+          4,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_8g0R",
+          2,
+          100,
+          200,
+          1,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          2,
+          100,
+          200,
+          4,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    },
+    {
+      "operation": "original target",
+      "surface": "mcp",
+      "expected": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          2,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "l_8g0R",
+          1,
+          100,
+          200,
+          2,
+          [
+            20,
+            20,
+            60,
+            60
+          ]
+        ],
+        [
+          "l_10g0R",
+          1,
+          100,
+          200,
+          3,
+          [
+            10,
+            0,
+            10,
+            10
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-links.test.ts",
+      "title": "L09 compares PDF link bounds, mixed destinations, isolation, restart and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "DO-16",
+  "kind": "integration",
+  "build": "a392d0f2c9c7c6d4fe4462861878b44a8aacb083",
+  "run": "Bun 1.5.0 isolated clients a392d0f2c9c7",
+  "fixture": "Sales and Profit with duplicate names and a section move",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "scope": "Compare duplicate heading identity, hierarchy, order, revision, both Profit targets and unrelated tenant refusal.",
+  "provider": "Local isolated Office server using synthetic documents",
+  "expected": "15 matched",
+  "actual": "15 matched",
+  "path": "docs/coverage/evidence/do-16-a392d0f2-observations.json",
+  "digest": "92e2fe7ad51684241206d15ea3b0644607151158a01af80594684f70444f24aa"
+}

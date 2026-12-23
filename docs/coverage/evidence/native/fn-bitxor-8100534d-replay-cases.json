@@ -1,0 +1,177 @@
+{
+  "id": "FN-BITXOR",
+  "build": "8100534df4b54c9e21a477b38188750fe76000dd",
+  "rows": [
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C39",
+      "operation": "BITXOR(0,0)",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C40",
+      "operation": "BITXOR(3,5)",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C41",
+      "operation": "BITXOR(4294967297,3)",
+      "expected": 4294967298,
+      "actual": 4294967298
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C42",
+      "operation": "BITXOR(281474976710655,0)",
+      "expected": 281474976710655,
+      "actual": 281474976710655
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C43",
+      "operation": "BITXOR(281474976710656,1)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C44",
+      "operation": "BITXOR(-1,2)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C45",
+      "operation": "BITXOR(1.25,2)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C46",
+      "operation": "BITXOR(1,2.75)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C47",
+      "operation": "BITXOR(1,-2.75)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C48",
+      "operation": "BITXOR(1,-1)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C49",
+      "operation": "BITXOR(\"7\",2)",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C50",
+      "operation": "BITXOR(TRUE,1)",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C51",
+      "operation": "BITXOR(1/0,0)",
+      "expected": "#DIV/0!",
+      "actual": "#DIV/0!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C52",
+      "operation": "BITXOR(\"z\",0)",
+      "expected": "#VALUE!",
+      "actual": "#VALUE!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C53",
+      "operation": "BITXOR(3,281474976710656)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C54",
+      "operation": "BITXOR(281474976710655,140737488355328)",
+      "expected": 140737488355327,
+      "actual": 140737488355327
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C55",
+      "operation": "BITXOR(140737488355328,7)",
+      "expected": 140737488355335,
+      "actual": 140737488355335
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C56",
+      "operation": "BITXOR(4294967296,4294967296)",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C57",
+      "operation": "BITXOR(3,281474976710655)",
+      "expected": 281474976710652,
+      "actual": 281474976710652
+    }
+  ]
+}

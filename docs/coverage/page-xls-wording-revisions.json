@@ -1,0 +1,7 @@
+[
+  {
+    "id": "ACTION-DOWNLOAD",
+    "prior": "Get a link to the Office file, a PDF, a picture, a CSV, a TSV or an ODS workbook",
+    "current": "Get a link to the Office file, a PDF, a picture, a CSV, a TSV, an ODS workbook or an Excel 97–2003 XLS copy"
+  }
+]

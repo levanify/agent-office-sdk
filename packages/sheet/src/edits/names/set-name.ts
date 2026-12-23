@@ -21,47 +21,113 @@ import { placeOfDefined } from '../../model/place.ts'
 import type { DefinedName, WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
-interface Named { readonly name: UserText; readonly sheet?: SheetId | undefined; readonly means: StoredFormula; readonly note?: UserText | undefined }
+interface Named {
+  readonly name: UserText
+  readonly sheet?: SheetId | undefined
+  readonly means: StoredFormula
+  readonly note?: UserText | undefined
+}
 function withName(book: WorkbookReader, { name, sheet, means, note }: Named): readonly DefinedName[] {
-  const old = findName(book, name, sheet), next = { name: old?.name ?? name, means, hidden: false, ...(sheet === undefined ? {} : { sheet }), ...(note === undefined ? (old?.note === undefined ? {} : { note: old.note }) : { note }) }
+  const old = findName(book, name, sheet),
+    next = {
+      name: old?.name ?? name,
+      means,
+      hidden: false,
+      ...(sheet === undefined ? {} : { sheet }),
+      ...(note === undefined ? (old?.note === undefined ? {} : { note: old.note }) : { note }),
+    }
   return old === undefined ? [...book.names, next] : book.names.map((n) => (n === old ? next : n))
 }
 
 export const setName = defineEdit<WorkbookReader, Workbook>()({
-  name: 'setName', version: 1, role: 'editor', says: 'Give cells, a number or a formula a name, or register a typed workbook function',
-  input: z.strictObject({ onConflict: z.enum(['refuse', 'replace']).optional(), signature: signatureOf.optional(), name: z.string().min(1).max(300), means: z.string().min(1).max(8_000).describe('Cells such as Revenue!B3:B6, or a formula such as =0.05'), sheet: SheetName.optional().describe('Only for this sheet. Left out, the name works everywhere'), note: z.string().max(255).optional() }),
-  stored: record({ createOnly: z.literal(true).optional(), name: UserText, sheet: SheetId.optional(), means: StoredFormula, note: UserText.optional() }),
+  name: 'setName',
+  version: 1,
+  role: 'editor',
+  says: 'Give cells, a number or a formula a name, or register a typed workbook function',
+  input: z.strictObject({
+    onConflict: z.enum(['refuse', 'replace']).optional(),
+    signature: signatureOf.optional(),
+    name: z.string().min(1).max(300),
+    means: z.string().min(1).max(8_000).describe('Cells such as Revenue!B3:B6, or a formula such as =0.05'),
+    sheet: SheetName.optional().describe('Only for this sheet. Left out, the name works everywhere'),
+    note: z.string().max(255).optional(),
+  }),
+  stored: record({
+    createOnly: z.literal(true).optional(),
+    name: UserText,
+    sheet: SheetId.optional(),
+    means: StoredFormula,
+    note: UserText.optional(),
+  }),
   refuses: ['deleted', 'bad_name', 'name_taken', 'unsupported'],
   resolve: (book, { name, means: source, sheet, note, signature, onConflict }, { later }) => {
     if (signature !== undefined) {
       if (sheet !== undefined) return refuse('invalid', 'Register a function for the entire workbook')
-      if (book.names.some((n) => n.name.toLowerCase() === name.toLowerCase())) return refuse('name_taken', 'That function version exists. Use another version')
-    } else if (versionedFunction(name)) return refuse('bad_name', 'Supply the signature to register a versioned workbook function')
+      if (book.names.some((n) => n.name.toLowerCase() === name.toLowerCase()))
+        return refuse('name_taken', 'That function version exists. Use another version')
+    } else if (versionedFunction(name))
+      return refuse('bad_name', 'Supply the signature to register a versioned workbook function')
     const means = signature === undefined ? source : registeredFormula(name, source, signature)
     if (isRefusal(means)) return means
-    const id = sheet === undefined ? undefined : sheetSaid(book, sheet), address = !means.startsWith('='), home = isRefusal(id) ? undefined : id ?? book.sheets[0]?.id
+    const id = sheet === undefined ? undefined : sheetSaid(book, sheet),
+      address = !means.startsWith('='),
+      home = isRefusal(id) ? undefined : (id ?? book.sheets[0]?.id)
     if (isRefusal(id)) return id
     if (home === undefined) return refuse('invalid', 'This workbook has no sheet')
-    if (address && sheet === undefined && readSpot(means)?.sheet === undefined && readSpot(means) !== undefined && book.sheets.length > 1) return refuse('invalid', `Name the sheet as well, such as Revenue!${means}`)
-    const formula = formulaFrom(book, address ? `=${means}` : means, { sheet: home }), wrong = isRefusal(formula) ? formula : refusingFormulas(book, later)(formula, home)
+    if (
+      address &&
+      sheet === undefined &&
+      readSpot(means)?.sheet === undefined &&
+      readSpot(means) !== undefined &&
+      book.sheets.length > 1
+    )
+      return refuse('invalid', `Name the sheet as well, such as Revenue!${means}`)
+    const formula = formulaFrom(book, address ? `=${means}` : means, { sheet: home }),
+      wrong = isRefusal(formula)
+        ? formula
+        : refusingFormulas(book, later, signature === undefined ? name : undefined)(formula, home)
     if (isRefusal(formula)) return formula
     if (wrong !== undefined) return wrong
-    const parts = formula.parts.map((p) => (typeof p === 'string' ? p : { ...p, sheet: p.sheet ?? home, ...(address ? { fixed: { fromRow: true, toRow: true, fromColumn: true, toColumn: true } } : {}) }))
-    return { ...(onConflict === 'refuse' ? { createOnly: true as const } : {}), name: words(name), means: storeFormula({ ...formula, parts }), ...(id === undefined ? {} : { sheet: id }), ...(note === undefined ? {} : { note: words(note) }) }
+    const parts = formula.parts.map((p) =>
+      typeof p === 'string'
+        ? p
+        : {
+            ...p,
+            sheet: p.sheet ?? home,
+            ...(address ? { fixed: { fromRow: true, toRow: true, fromColumn: true, toColumn: true } } : {}),
+          },
+    )
+    return {
+      ...(onConflict === 'refuse' ? { createOnly: true as const } : {}),
+      name: words(name),
+      means: storeFormula({ ...formula, parts }),
+      ...(id === undefined ? {} : { sheet: id }),
+      ...(note === undefined ? {} : { note: words(note) }),
+    }
   },
   check: (book, { name, sheet, createOnly }) => {
-    if (createOnly === true && findName(book, name, sheet) !== undefined) return refuse('name_taken', 'Choose a different name or explicitly replace this definition')
+    if (createOnly === true && findName(book, name, sheet) !== undefined)
+      return refuse('name_taken', 'Choose a different name or explicitly replace this definition')
     if (sheet !== undefined && book.sheet(sheet) === undefined) return missing('That sheet')
     const bad = whyBadName(name)
-    return bad !== undefined ? saysNo(bad) : tableNames(book).some((t) => t.toLowerCase() === name.toLowerCase()) ? refuse('name_taken', `There is a table called ${name} already. Choose another name`) : undefined
+    return bad !== undefined
+      ? saysNo(bad)
+      : tableNames(book).some((t) => t.toLowerCase() === name.toLowerCase())
+        ? refuse('name_taken', `There is a table called ${name} already. Choose another name`)
+        : undefined
   },
   touches: (book, { name, sheet, means, note }) => {
-    const touches = new Touches(book), home = sheet ?? book.sheets[0]?.id
+    const touches = new Touches(book),
+      home = sheet ?? book.sheets[0]?.id
     touches.writes(placeOfDefined(name), 'content')
     if (home !== undefined) touches.formulas(home, [loadFormula(means)])
-    for (const [id, coming] of comingOf(spillingNow(book, name, withName(book, { name, sheet, means, note })))) touches.contents(id, coming)
+    for (const [id, coming] of comingOf(spillingNow(book, name, withName(book, { name, sheet, means, note }))))
+      touches.contents(id, coming)
     return touches.done({ writes: placeFrom('names'), what: 'content' })
   },
-  apply: (book, { name, sheet, means, note }) => undoable(book, (to) => { putNames(to, name, withName(book, { name, sheet, means, note })) }),
+  apply: (book, { name, sheet, means, note }) =>
+    undoable(book, (to) => {
+      putNames(to, name, withName(book, { name, sheet, means, note }))
+    }),
   example: { name: 'Growth', means: 'Revenue!D3:D7' },
 })

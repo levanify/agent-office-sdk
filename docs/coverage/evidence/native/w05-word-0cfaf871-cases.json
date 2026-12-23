@@ -1,0 +1,510 @@
+{
+  "id": "W05",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "sections-and-headers",
+      "input": "6e08c82b1aa839514c6cb743dfa9f4bb36d8fbc402ced3966b1b219c281069d8",
+      "saved": "e96b4c3814da3ea67a507e8e7cdaa4a5138264f09568f214a69d1931257b4ea3",
+      "at": "sections · saved by Office",
+      "operation": "two sections get a header and page numbers",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "sections-and-headers",
+      "input": "6e08c82b1aa839514c6cb743dfa9f4bb36d8fbc402ced3966b1b219c281069d8",
+      "saved": "e96b4c3814da3ea67a507e8e7cdaa4a5138264f09568f214a69d1931257b4ea3",
+      "at": "section 1 left margin · saved by Office",
+      "operation": "two sections get a header and page numbers",
+      "expected": 72,
+      "actual": 72
+    },
+    {
+      "fixture": "sections-and-headers",
+      "input": "6e08c82b1aa839514c6cb743dfa9f4bb36d8fbc402ced3966b1b219c281069d8",
+      "saved": "e96b4c3814da3ea67a507e8e7cdaa4a5138264f09568f214a69d1931257b4ea3",
+      "at": "section 1 header default · saved by Office",
+      "operation": "two sections get a header and page numbers",
+      "expected": "Harbour board",
+      "actual": "Harbour board"
+    },
+    {
+      "fixture": "sections-and-headers",
+      "input": "6e08c82b1aa839514c6cb743dfa9f4bb36d8fbc402ced3966b1b219c281069d8",
+      "saved": "e96b4c3814da3ea67a507e8e7cdaa4a5138264f09568f214a69d1931257b4ea3",
+      "at": "sections · reopened by us",
+      "operation": "two sections get a header and page numbers",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "sections-and-headers",
+      "input": "6e08c82b1aa839514c6cb743dfa9f4bb36d8fbc402ced3966b1b219c281069d8",
+      "saved": "e96b4c3814da3ea67a507e8e7cdaa4a5138264f09568f214a69d1931257b4ea3",
+      "at": "section 1 left margin · reopened by us",
+      "operation": "two sections get a header and page numbers",
+      "expected": 72,
+      "actual": 72
+    },
+    {
+      "fixture": "sections-and-headers",
+      "input": "6e08c82b1aa839514c6cb743dfa9f4bb36d8fbc402ced3966b1b219c281069d8",
+      "saved": "e96b4c3814da3ea67a507e8e7cdaa4a5138264f09568f214a69d1931257b4ea3",
+      "at": "section 1 header default · reopened by us",
+      "operation": "two sections get a header and page numbers",
+      "expected": "Harbour board",
+      "actual": "Harbour board"
+    },
+    {
+      "fixture": "sections-and-headers",
+      "input": "6e08c82b1aa839514c6cb743dfa9f4bb36d8fbc402ced3966b1b219c281069d8",
+      "saved": "e96b4c3814da3ea67a507e8e7cdaa4a5138264f09568f214a69d1931257b4ea3",
+      "at": "page 1 says Harbour board · in the PDF from Office",
+      "operation": "two sections get a header and page numbers",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "sections-and-headers",
+      "input": "6e08c82b1aa839514c6cb743dfa9f4bb36d8fbc402ced3966b1b219c281069d8",
+      "saved": "e96b4c3814da3ea67a507e8e7cdaa4a5138264f09568f214a69d1931257b4ea3",
+      "at": "page 3 says Harbour board · in the PDF from Office",
+      "operation": "two sections get a header and page numbers",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "sections-and-headers",
+      "input": "6e08c82b1aa839514c6cb743dfa9f4bb36d8fbc402ced3966b1b219c281069d8",
+      "saved": "e96b4c3814da3ea67a507e8e7cdaa4a5138264f09568f214a69d1931257b4ea3",
+      "at": "page 2 says Page 2 · in the PDF from Office",
+      "operation": "two sections get a header and page numbers",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "sections-and-headers",
+      "input": "6e08c82b1aa839514c6cb743dfa9f4bb36d8fbc402ced3966b1b219c281069d8",
+      "saved": "e96b4c3814da3ea67a507e8e7cdaa4a5138264f09568f214a69d1931257b4ea3",
+      "at": "page 3 says Page 3 · in the PDF from Office",
+      "operation": "two sections get a header and page numbers",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "text-behind-the-page",
+      "input": "434b9207d0aca7d6683072741c482e6551b2104093f8a25cd81c28a48899fcec",
+      "saved": "595d92db8107f30494f3fb41cf6d3cc8667f53514d462f1529784246fa43e279",
+      "at": "section 1 header default drawing behind · saved by Office",
+      "operation": "a half transparent word stands behind the text",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "text-behind-the-page",
+      "input": "434b9207d0aca7d6683072741c482e6551b2104093f8a25cd81c28a48899fcec",
+      "saved": "595d92db8107f30494f3fb41cf6d3cc8667f53514d462f1529784246fa43e279",
+      "at": "section 1 header default drawing text alpha · saved by Office",
+      "operation": "a half transparent word stands behind the text",
+      "expected": 50000,
+      "actual": 50000
+    },
+    {
+      "fixture": "text-behind-the-page",
+      "input": "434b9207d0aca7d6683072741c482e6551b2104093f8a25cd81c28a48899fcec",
+      "saved": "595d92db8107f30494f3fb41cf6d3cc8667f53514d462f1529784246fa43e279",
+      "at": "section 1 header default drawing behind · reopened by us",
+      "operation": "a half transparent word stands behind the text",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "text-behind-the-page",
+      "input": "434b9207d0aca7d6683072741c482e6551b2104093f8a25cd81c28a48899fcec",
+      "saved": "595d92db8107f30494f3fb41cf6d3cc8667f53514d462f1529784246fa43e279",
+      "at": "section 1 header default drawing text alpha · reopened by us",
+      "operation": "a half transparent word stands behind the text",
+      "expected": 50000,
+      "actual": 50000
+    },
+    {
+      "fixture": "text-behind-the-page",
+      "input": "434b9207d0aca7d6683072741c482e6551b2104093f8a25cd81c28a48899fcec",
+      "saved": "595d92db8107f30494f3fb41cf6d3cc8667f53514d462f1529784246fa43e279",
+      "at": "page 1 says Body text · in the PDF from Office",
+      "operation": "a half transparent word stands behind the text",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "text-behind-the-page",
+      "input": "434b9207d0aca7d6683072741c482e6551b2104093f8a25cd81c28a48899fcec",
+      "saved": "595d92db8107f30494f3fb41cf6d3cc8667f53514d462f1529784246fa43e279",
+      "at": "page 1 says DRAFT · in the PDF from Office",
+      "operation": "a half transparent word stands behind the text",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "picture-behind-the-page",
+      "input": "a45744bd1e3c89d289c525ff8b07ab6ec7883e91433ea056228065f43163aa3c",
+      "saved": "aa61c71cfe1ec4ec87a24f3ff3cb0b80e3c573739ff8a78e18a9fab723f1d602",
+      "at": "section 1 header default drawing behind · saved by Office",
+      "operation": "a pale picture stands behind the text",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "picture-behind-the-page",
+      "input": "a45744bd1e3c89d289c525ff8b07ab6ec7883e91433ea056228065f43163aa3c",
+      "saved": "aa61c71cfe1ec4ec87a24f3ff3cb0b80e3c573739ff8a78e18a9fab723f1d602",
+      "at": "section 1 header default drawing alpha · saved by Office",
+      "operation": "a pale picture stands behind the text",
+      "expected": 40000,
+      "actual": 40000
+    },
+    {
+      "fixture": "picture-behind-the-page",
+      "input": "a45744bd1e3c89d289c525ff8b07ab6ec7883e91433ea056228065f43163aa3c",
+      "saved": "aa61c71cfe1ec4ec87a24f3ff3cb0b80e3c573739ff8a78e18a9fab723f1d602",
+      "at": "section 1 header default drawing description · saved by Office",
+      "operation": "a pale picture stands behind the text",
+      "expected": "Tint",
+      "actual": "Tint"
+    },
+    {
+      "fixture": "picture-behind-the-page",
+      "input": "a45744bd1e3c89d289c525ff8b07ab6ec7883e91433ea056228065f43163aa3c",
+      "saved": "aa61c71cfe1ec4ec87a24f3ff3cb0b80e3c573739ff8a78e18a9fab723f1d602",
+      "at": "section 1 header default drawing behind · reopened by us",
+      "operation": "a pale picture stands behind the text",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "picture-behind-the-page",
+      "input": "a45744bd1e3c89d289c525ff8b07ab6ec7883e91433ea056228065f43163aa3c",
+      "saved": "aa61c71cfe1ec4ec87a24f3ff3cb0b80e3c573739ff8a78e18a9fab723f1d602",
+      "at": "section 1 header default drawing alpha · reopened by us",
+      "operation": "a pale picture stands behind the text",
+      "expected": 40000,
+      "actual": 40000
+    },
+    {
+      "fixture": "picture-behind-the-page",
+      "input": "a45744bd1e3c89d289c525ff8b07ab6ec7883e91433ea056228065f43163aa3c",
+      "saved": "aa61c71cfe1ec4ec87a24f3ff3cb0b80e3c573739ff8a78e18a9fab723f1d602",
+      "at": "section 1 header default drawing description · reopened by us",
+      "operation": "a pale picture stands behind the text",
+      "expected": "Tint",
+      "actual": "Tint"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "facing pages mirror · saved by Office",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 gutter · saved by Office",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": 15,
+      "actual": 15
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 gutter on the right · saved by Office",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 border on · saved by Office",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "notFirstPage",
+      "actual": "notFirstPage"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 border depth · saved by Office",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "back",
+      "actual": "back"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 border from · saved by Office",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "page",
+      "actual": "page"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 top border · saved by Office",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "triple 3 C00000 12",
+      "actual": "triple 3 C00000 12"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 left border · saved by Office",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "triple 3 C00000 12",
+      "actual": "triple 3 C00000 12"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 bottom border · saved by Office",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "triple 3 C00000 12",
+      "actual": "triple 3 C00000 12"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 right border · saved by Office",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "triple 3 C00000 12",
+      "actual": "triple 3 C00000 12"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "facing pages mirror · reopened by us",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 gutter · reopened by us",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": 15,
+      "actual": 15
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 gutter on the right · reopened by us",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 border on · reopened by us",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "notFirstPage",
+      "actual": "notFirstPage"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 border depth · reopened by us",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "back",
+      "actual": "back"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 border from · reopened by us",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "page",
+      "actual": "page"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 top border · reopened by us",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "triple 3 C00000 12",
+      "actual": "triple 3 C00000 12"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 left border · reopened by us",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "triple 3 C00000 12",
+      "actual": "triple 3 C00000 12"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 bottom border · reopened by us",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "triple 3 C00000 12",
+      "actual": "triple 3 C00000 12"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 right border · reopened by us",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "triple 3 C00000 12",
+      "actual": "triple 3 C00000 12"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "pages · in the PDF from Office",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "sections · saved by Office",
+      "operation": "the first pages have roman numbers and the numbers start again in the next section. Word did not rebuild the contents",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "sections · reopened by us",
+      "operation": "the first pages have roman numbers and the numbers start again in the next section. Word did not rebuild the contents",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "pages · on screen in Office",
+      "operation": "the first pages have roman numbers and the numbers start again in the next section. Word did not rebuild the contents",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "pages · in the PDF from Office",
+      "operation": "the first pages have roman numbers and the numbers start again in the next section. Word did not rebuild the contents",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "page 1 says Leaf i of 6 · in the PDF from Office",
+      "operation": "the first pages have roman numbers and the numbers start again in the next section. Word did not rebuild the contents",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "page 3 says Leaf 1 of 6 · in the PDF from Office",
+      "operation": "the first pages have roman numbers and the numbers start again in the next section. Word did not rebuild the contents",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "page 4 says Leaf 2 of 6 · in the PDF from Office",
+      "operation": "the first pages have roman numbers and the numbers start again in the next section. Word did not rebuild the contents",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "page 5 says Leaf 3 of 6 · in the PDF from Office",
+      "operation": "the first pages have roman numbers and the numbers start again in the next section. Word did not rebuild the contents",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "page 6 says Leaf 4 of 6 · in the PDF from Office",
+      "operation": "the first pages have roman numbers and the numbers start again in the next section. Word did not rebuild the contents",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "page 1 says head · in the PDF from Office",
+      "operation": "the first, even and odd pages of a section have their own header",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "page 3 says Opening head · in the PDF from Office",
+      "operation": "the first, even and odd pages of a section have their own header",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "page 4 says Even head · in the PDF from Office",
+      "operation": "the first, even and odd pages of a section have their own header",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "page 5 says Odd head · in the PDF from Office",
+      "operation": "the first, even and odd pages of a section have their own header",
+      "expected": true,
+      "actual": true
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "SL-07",
+  "kind": "integration",
+  "build": "2d61caf513ad25cb267db482f979dbacccda8c92",
+  "run": "Bun 1.5.0 isolated skip comparison 8a98270d3262975a",
+  "fixture": "Two slides with one title, two editors, authorized readers and an outsider.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Inspect a hidden slide by stable identity after restart, reorder, retry and restore it, retain independent work, deny outsiders and edits with insufficient permission, and surface conflicts.",
+  "expected": "66 matched",
+  "actual": "66 matched",
+  "path": "docs/coverage/evidence/sl-07-2d61caf5-observations.json",
+  "digest": "a8438e7b4384c41135ed0aed498be8698bb2ededac3613c7dbd2830554f48409"
+}

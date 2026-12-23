@@ -1,0 +1,11 @@
+{
+  "id": "RT-36",
+  "kind": "red",
+  "build": "9cc9aac9d1fd5fedc915498103228508e0965671",
+  "run": "Bun 1.5.0 isolated record dashboard provider test",
+  "fixture": "packages/checks/src/served/record-dashboard.test.ts",
+  "expected": "Show both the full filtered chart and metric over the paged records",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"next\": \"1\",\n-   \"recordDashboard\": {\n-     \"widgets\": [\n-       {\n-         \"items\": [\n-           {\n-             \"count\": 2,\n-             \"elapsed\": \"2d 01:11:03\",\n-             \"path\": [\n-               {\n-                 \"field\": \"f_1\",\n-                 \"key\": null,\n-               },\n-             ],\n-             \"seconds\": 177063,\n-           },\n-         ],\n-         \"kind\": \"bars\",\n-         \"offset\": 0,\n-         \"total\": 1,\n-       },\n-       {\n-         \"count\": 2,\n-         \"elapsed\": \"2d 01:11:03\",\n-         \"kind\": \"metric\",\n-         \"seconds\": 177063,\n-       },\n-     ],\n-   },\n+ Refused {\n+   \"message\": \"Choose distinct grid columns and freeze only visible columns\",\n+   \"old\": [],\n+   \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 30\n+ Received  + 5",
+  "file": "packages/checks/src/served/record-dashboard.test.ts",
+  "title": "F09 derives the chart and metric from all rows in a filtered record view [cap:RT-35] [cap:RT-36] [cap:RT-37]"
+}

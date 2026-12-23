@@ -1,0 +1,5 @@
+# V02 · Optional service providers
+
+RT-01 and BO-01 must use the same opt-in policy for public discovery and background work. Enable an optional provider only for the boolean true. Accept false or an omitted option for the default Office service. Refuse non-boolean configuration values received from JavaScript before opening the service or preparing storage. Verify text values including "false", numbers and null independently on both options. Existing enabled-provider cases cover service startup, reopening files and permissions. This validation has constant cost and never changes stored files or registered actions.
+
+The first case at 6b3f8927 detected the unexpected startup but also converted unrecognized errors into a generic message. The isolated revision 26368e9b reran the same case against the original implementation with unexpected errors rethrown. It reproduced the same startup failure. Both observations remain in the evidence directory. Use the latter run for the current test digest.

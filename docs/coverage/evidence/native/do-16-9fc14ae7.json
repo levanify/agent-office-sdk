@@ -1,0 +1,14 @@
+{
+  "id": "DO-16",
+  "build": "9fc14ae7444d4c49f8fdce281fc06e72d0d9a3e3",
+  "kind": "native",
+  "run": "word-document-map-9fc14ae7",
+  "fixture": "moved-duplicate-headings",
+  "client": "Microsoft Word 16.118 for Mac",
+  "provider": "Synthetic SDK document saved and reopened locally in Word",
+  "scope": "Four Document Map destinations, styles and parent groups after moving two identically titled sections past one another. Character starts use a single separator per paragraph. SDK values come from the Word-saved DOCX.",
+  "expected": "24 matched",
+  "actual": "24 matched",
+  "path": "docs/coverage/evidence/native/do-16-9fc14ae7-cases.json",
+  "digest": "2db98801e9c604459763ef951f79c24682df3bbd41decda1c59d201b9bf2ff5d"
+}

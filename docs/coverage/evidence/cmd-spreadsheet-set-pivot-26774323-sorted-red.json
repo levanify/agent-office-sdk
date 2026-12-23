@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-SET-PIVOT",
+  "kind": "red",
+  "build": "2677432318dd78755ab3dfe5685e83d87373128f",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sh56-red.xml ./packages/checks/src/engines/pivot-chart-members.test.ts",
+  "fixture": "S11 H14 keeps point colors and labels on their row when a bound pivot sorts, filters and reopens [cap:SH-56] [cap:CMD-SPREADSHEET-SET-PIVOT]",
+  "expected": "expect(received).toEqual(expected)\n\n  [\n    [\n-     \"West\",\n+     \"East\",\n      \"colour\",\n      \"label\",\n    ],\n  ]\n\n- Expected  - 1\n+ Received  + 1",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    [\n-     \"West\",\n+     \"East\",\n      \"colour\",\n      \"label\",\n    ],\n  ]\n\n- Expected  - 1\n+ Received  + 1",
+  "file": "packages/checks/src/engines/pivot-chart-members.test.ts",
+  "title": "S11 H14 keeps point colors and labels on their row when a bound pivot sorts, filters and reopens [cap:SH-56] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+}

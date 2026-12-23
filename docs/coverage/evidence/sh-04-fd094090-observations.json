@@ -1,0 +1,765 @@
+{
+  "id": "SH-04",
+  "kind": "integration",
+  "build": "fd094090b504891581a169dc2d7833736eca84b6",
+  "run": "2026-12-22T15:09:55Z",
+  "fixture": "A blank A1, heading at B1, heading at A2 and value at B2. A concurrent edit changes that value. A temporary restriction prevents changing B2.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "foreign workbook",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors through the installed SDK [cap:SH-04]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "discover merging",
+      "expected": [
+        "spreadsheet.mergeCells",
+        "editor",
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "spreadsheet.mergeCells",
+        "editor",
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors through the installed SDK [cap:SH-04]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer merge",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors through the installed SDK [cap:SH-04]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "inspect affected cells",
+      "expected": [
+        [
+          null,
+          "West"
+        ],
+        [
+          "East",
+          10
+        ]
+      ],
+      "actual": [
+        [
+          null,
+          "West"
+        ],
+        [
+          "East",
+          10
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors through the installed SDK [cap:SH-04]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "preview addresses",
+      "expected": [
+        "would_lose",
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        "would_lose",
+        true,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors through the installed SDK [cap:SH-04]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no partial change",
+      "expected": [
+        [
+          null,
+          "West"
+        ],
+        [
+          "East",
+          10
+        ]
+      ],
+      "actual": [
+        [
+          null,
+          "West"
+        ],
+        [
+          "East",
+          10
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors through the installed SDK [cap:SH-04]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale merge",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors through the installed SDK [cap:SH-04]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "restricted displacement",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors through the installed SDK [cap:SH-04]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reinspect after change",
+      "expected": [
+        [
+          null,
+          "West"
+        ],
+        [
+          "East",
+          20
+        ]
+      ],
+      "actual": [
+        [
+          null,
+          "West"
+        ],
+        [
+          "East",
+          20
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors through the installed SDK [cap:SH-04]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry merge",
+      "expected": [
+        true,
+        [
+          "A1:B1",
+          "A2:B2"
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          "A1:B1",
+          "A2:B2"
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors through the installed SDK [cap:SH-04]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo merge",
+      "expected": [
+        [
+          null,
+          "West"
+        ],
+        [
+          "East",
+          20
+        ]
+      ],
+      "actual": [
+        [
+          null,
+          "West"
+        ],
+        [
+          "East",
+          20
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors through the installed SDK [cap:SH-04]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo merge",
+      "expected": [
+        "A1:B1",
+        "A2:B2"
+      ],
+      "actual": [
+        "A1:B1",
+        "A2:B2"
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors through the installed SDK [cap:SH-04]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "split anchors",
+      "expected": [
+        [],
+        [
+          [
+            "West",
+            null
+          ],
+          [
+            "East",
+            null
+          ]
+        ]
+      ],
+      "actual": [
+        [],
+        [
+          [
+            "West",
+            null
+          ],
+          [
+            "East",
+            null
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors through the installed SDK [cap:SH-04]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo split",
+      "expected": [
+        "A1:B1",
+        "A2:B2"
+      ],
+      "actual": [
+        "A1:B1",
+        "A2:B2"
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors through the installed SDK [cap:SH-04]"
+    },
+    {
+      "surface": "http",
+      "operation": "foreign workbook",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover merging",
+      "expected": [
+        "spreadsheet.mergeCells",
+        "editor",
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "spreadsheet.mergeCells",
+        "editor",
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer merge",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "http",
+      "operation": "inspect affected cells",
+      "expected": [
+        [
+          null,
+          "West"
+        ],
+        [
+          "East",
+          10
+        ]
+      ],
+      "actual": [
+        [
+          null,
+          "West"
+        ],
+        [
+          "East",
+          10
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "http",
+      "operation": "preview addresses",
+      "expected": [
+        "would_lose",
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        "would_lose",
+        true,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "http",
+      "operation": "no partial change",
+      "expected": [
+        [
+          null,
+          "West"
+        ],
+        [
+          "East",
+          10
+        ]
+      ],
+      "actual": [
+        [
+          null,
+          "West"
+        ],
+        [
+          "East",
+          10
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale merge",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "http",
+      "operation": "restricted displacement",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "http",
+      "operation": "reinspect after change",
+      "expected": [
+        [
+          null,
+          "West"
+        ],
+        [
+          "East",
+          20
+        ]
+      ],
+      "actual": [
+        [
+          null,
+          "West"
+        ],
+        [
+          "East",
+          20
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry merge",
+      "expected": [
+        true,
+        [
+          "A1:B1",
+          "A2:B2"
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          "A1:B1",
+          "A2:B2"
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo merge",
+      "expected": [
+        [
+          null,
+          "West"
+        ],
+        [
+          "East",
+          20
+        ]
+      ],
+      "actual": [
+        [
+          null,
+          "West"
+        ],
+        [
+          "East",
+          20
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo merge",
+      "expected": [
+        "A1:B1",
+        "A2:B2"
+      ],
+      "actual": [
+        "A1:B1",
+        "A2:B2"
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "http",
+      "operation": "split anchors",
+      "expected": [
+        [],
+        [
+          [
+            "West",
+            null
+          ],
+          [
+            "East",
+            null
+          ]
+        ]
+      ],
+      "actual": [
+        [],
+        [
+          [
+            "West",
+            null
+          ],
+          [
+            "East",
+            null
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo split",
+      "expected": [
+        "A1:B1",
+        "A2:B2"
+      ],
+      "actual": [
+        "A1:B1",
+        "A2:B2"
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "foreign workbook",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover merging",
+      "expected": [
+        "spreadsheet.mergeCells",
+        "editor",
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "spreadsheet.mergeCells",
+        "editor",
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer merge",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "inspect affected cells",
+      "expected": [
+        [
+          null,
+          "West"
+        ],
+        [
+          "East",
+          10
+        ]
+      ],
+      "actual": [
+        [
+          null,
+          "West"
+        ],
+        [
+          "East",
+          10
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "preview addresses",
+      "expected": [
+        "would_lose",
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        "would_lose",
+        true,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no partial change",
+      "expected": [
+        [
+          null,
+          "West"
+        ],
+        [
+          "East",
+          10
+        ]
+      ],
+      "actual": [
+        [
+          null,
+          "West"
+        ],
+        [
+          "East",
+          10
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale merge",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "restricted displacement",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reinspect after change",
+      "expected": [
+        [
+          null,
+          "West"
+        ],
+        [
+          "East",
+          20
+        ]
+      ],
+      "actual": [
+        [
+          null,
+          "West"
+        ],
+        [
+          "East",
+          20
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry merge",
+      "expected": [
+        true,
+        [
+          "A1:B1",
+          "A2:B2"
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          "A1:B1",
+          "A2:B2"
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo merge",
+      "expected": [
+        [
+          null,
+          "West"
+        ],
+        [
+          "East",
+          20
+        ]
+      ],
+      "actual": [
+        [
+          null,
+          "West"
+        ],
+        [
+          "East",
+          20
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo merge",
+      "expected": [
+        "A1:B1",
+        "A2:B2"
+      ],
+      "actual": [
+        "A1:B1",
+        "A2:B2"
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "split anchors",
+      "expected": [
+        [],
+        [
+          [
+            "West",
+            null
+          ],
+          [
+            "East",
+            null
+          ]
+        ]
+      ],
+      "actual": [
+        [],
+        [
+          [
+            "West",
+            null
+          ],
+          [
+            "East",
+            null
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo split",
+      "expected": [
+        "A1:B1",
+        "A2:B2"
+      ],
+      "actual": [
+        "A1:B1",
+        "A2:B2"
+      ],
+      "file": "packages/checks/src/server/worksheet-span-clients.test.ts",
+      "title": "S29 M01 reviews displaced cells, merges by row and restores anchors over HTTP and MCP [cap:SH-04]"
+    }
+  ]
+}

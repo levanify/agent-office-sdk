@@ -1,0 +1,11 @@
+{
+  "id": "WORK-G1",
+  "kind": "red",
+  "build": "f1c89b59723696044644cbfe056e6946505a649e",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/factory/model-workers.test.ts",
+  "fixture": "packages/checks/src/factory/model-workers.test.ts",
+  "expected": "Received: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false\n\n      at packages/checks/src/factory/model-workers.test.ts:13:69",
+  "file": "packages/checks/src/factory/model-workers.test.ts",
+  "title": "N02 M04 refuses invalid model concurrency before loading customer files or starting comparisons [cap:WORK-G1]"
+}

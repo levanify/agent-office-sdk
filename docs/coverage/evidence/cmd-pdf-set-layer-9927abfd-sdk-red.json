@@ -1,0 +1,11 @@
+{
+  "id": "CMD-PDF-SET-LAYER",
+  "kind": "red",
+  "build": "9927abfdcc28c50ba92b20c9ea1183f859c65839",
+  "run": "Bun 1.5.0 isolated JUnit PDF sdk",
+  "fixture": "L09 discovers the typed PDF layer command, edits the hidden layer and reopens independently ordered groups [cap:PD-07] [cap:CMD-PDF-SET-LAYER]",
+  "expected": "Received: undefined",
+  "actual": "AssertionError: expect(received).toBeDefined()\n\nReceived: undefined\n",
+  "file": "packages/pdf/src/file/layer-command.test.ts",
+  "title": "L09 discovers the typed PDF layer command, edits the hidden layer and reopens independently ordered groups [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+}

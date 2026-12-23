@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-EDIT-TEXT",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF service with local painter and isolated PostgreSQL",
+  "fixture": "Three imported PDF pages with adjacent strings, a second matching page and a third word entirely outside its crop",
+  "scope": "Rewrite a selected imported range, review next and all, compare geometry, protect clipped content and original streams, refuse stale and altered hit lists and verify restart and undo.",
+  "build": "3607fa746dddfa56091c48e3465354faa228e3c8",
+  "run": "Bun 1.5.0 isolated PDF comparisons 97ec71969649dee7",
+  "expected": "117 matched",
+  "actual": "117 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-edit-text-3607fa74-observations.json",
+  "digest": "ea502b5616d09c1361c4c4c2ccf6376b8bbfe9341935ee5986f2eab81fe9cb0f"
+}

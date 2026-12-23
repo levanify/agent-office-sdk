@@ -1,0 +1,150 @@
+{
+  "id": "SH-62",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "grid-and-scenario",
+      "input": "89d2313033e171f2b8f5cf6ede11aaa85fdce339c6ad99f1da6913c6e23e7a10",
+      "saved": "5f4014e151d48b77b96c866cc4bee4cd999aaa0d2626938ae4138dea70271efc",
+      "at": "Sheet1!B1 value · saved by Office",
+      "operation": "a grid over two inputs is recalculated, and a saved scenario puts its inputs back",
+      "expected": 0.1,
+      "actual": 0.1
+    },
+    {
+      "fixture": "grid-and-scenario",
+      "input": "89d2313033e171f2b8f5cf6ede11aaa85fdce339c6ad99f1da6913c6e23e7a10",
+      "saved": "5f4014e151d48b77b96c866cc4bee4cd999aaa0d2626938ae4138dea70271efc",
+      "at": "Sheet1!B2 value · saved by Office",
+      "operation": "a grid over two inputs is recalculated, and a saved scenario puts its inputs back",
+      "expected": 1000,
+      "actual": 1000
+    },
+    {
+      "fixture": "grid-and-scenario",
+      "input": "89d2313033e171f2b8f5cf6ede11aaa85fdce339c6ad99f1da6913c6e23e7a10",
+      "saved": "5f4014e151d48b77b96c866cc4bee4cd999aaa0d2626938ae4138dea70271efc",
+      "at": "Sheet1!B3 value · saved by Office",
+      "operation": "a grid over two inputs is recalculated, and a saved scenario puts its inputs back",
+      "expected": 1100,
+      "actual": 1100
+    },
+    {
+      "fixture": "grid-and-scenario",
+      "input": "89d2313033e171f2b8f5cf6ede11aaa85fdce339c6ad99f1da6913c6e23e7a10",
+      "saved": "5f4014e151d48b77b96c866cc4bee4cd999aaa0d2626938ae4138dea70271efc",
+      "at": "Sheet1!E2 value · saved by Office",
+      "operation": "a grid over two inputs is recalculated, and a saved scenario puts its inputs back",
+      "expected": 1100,
+      "actual": 1100
+    },
+    {
+      "fixture": "grid-and-scenario",
+      "input": "89d2313033e171f2b8f5cf6ede11aaa85fdce339c6ad99f1da6913c6e23e7a10",
+      "saved": "5f4014e151d48b77b96c866cc4bee4cd999aaa0d2626938ae4138dea70271efc",
+      "at": "Sheet1!F2 value · saved by Office",
+      "operation": "a grid over two inputs is recalculated, and a saved scenario puts its inputs back",
+      "expected": 1200,
+      "actual": 1200
+    },
+    {
+      "fixture": "grid-and-scenario",
+      "input": "89d2313033e171f2b8f5cf6ede11aaa85fdce339c6ad99f1da6913c6e23e7a10",
+      "saved": "5f4014e151d48b77b96c866cc4bee4cd999aaa0d2626938ae4138dea70271efc",
+      "at": "Sheet1!E3 value · saved by Office",
+      "operation": "a grid over two inputs is recalculated, and a saved scenario puts its inputs back",
+      "expected": 2200,
+      "actual": 2200
+    },
+    {
+      "fixture": "grid-and-scenario",
+      "input": "89d2313033e171f2b8f5cf6ede11aaa85fdce339c6ad99f1da6913c6e23e7a10",
+      "saved": "5f4014e151d48b77b96c866cc4bee4cd999aaa0d2626938ae4138dea70271efc",
+      "at": "Sheet1!F3 value · saved by Office",
+      "operation": "a grid over two inputs is recalculated, and a saved scenario puts its inputs back",
+      "expected": 2400,
+      "actual": 2400
+    },
+    {
+      "fixture": "grid-and-scenario",
+      "input": "89d2313033e171f2b8f5cf6ede11aaa85fdce339c6ad99f1da6913c6e23e7a10",
+      "saved": "5f4014e151d48b77b96c866cc4bee4cd999aaa0d2626938ae4138dea70271efc",
+      "at": "Sheet1 scenario Base · saved by Office",
+      "operation": "a grid over two inputs is recalculated, and a saved scenario puts its inputs back",
+      "expected": "B1 0.1, B2 1000",
+      "actual": "B1 0.1, B2 1000"
+    },
+    {
+      "fixture": "grid-and-scenario",
+      "input": "89d2313033e171f2b8f5cf6ede11aaa85fdce339c6ad99f1da6913c6e23e7a10",
+      "saved": "5f4014e151d48b77b96c866cc4bee4cd999aaa0d2626938ae4138dea70271efc",
+      "at": "Sheet1!B1 value · reopened by us",
+      "operation": "a grid over two inputs is recalculated, and a saved scenario puts its inputs back",
+      "expected": 0.1,
+      "actual": 0.1
+    },
+    {
+      "fixture": "grid-and-scenario",
+      "input": "89d2313033e171f2b8f5cf6ede11aaa85fdce339c6ad99f1da6913c6e23e7a10",
+      "saved": "5f4014e151d48b77b96c866cc4bee4cd999aaa0d2626938ae4138dea70271efc",
+      "at": "Sheet1!B2 value · reopened by us",
+      "operation": "a grid over two inputs is recalculated, and a saved scenario puts its inputs back",
+      "expected": 1000,
+      "actual": 1000
+    },
+    {
+      "fixture": "grid-and-scenario",
+      "input": "89d2313033e171f2b8f5cf6ede11aaa85fdce339c6ad99f1da6913c6e23e7a10",
+      "saved": "5f4014e151d48b77b96c866cc4bee4cd999aaa0d2626938ae4138dea70271efc",
+      "at": "Sheet1!B3 value · reopened by us",
+      "operation": "a grid over two inputs is recalculated, and a saved scenario puts its inputs back",
+      "expected": 1100,
+      "actual": 1100
+    },
+    {
+      "fixture": "grid-and-scenario",
+      "input": "89d2313033e171f2b8f5cf6ede11aaa85fdce339c6ad99f1da6913c6e23e7a10",
+      "saved": "5f4014e151d48b77b96c866cc4bee4cd999aaa0d2626938ae4138dea70271efc",
+      "at": "Sheet1!E2 value · reopened by us",
+      "operation": "a grid over two inputs is recalculated, and a saved scenario puts its inputs back",
+      "expected": 1100,
+      "actual": 1100
+    },
+    {
+      "fixture": "grid-and-scenario",
+      "input": "89d2313033e171f2b8f5cf6ede11aaa85fdce339c6ad99f1da6913c6e23e7a10",
+      "saved": "5f4014e151d48b77b96c866cc4bee4cd999aaa0d2626938ae4138dea70271efc",
+      "at": "Sheet1!F2 value · reopened by us",
+      "operation": "a grid over two inputs is recalculated, and a saved scenario puts its inputs back",
+      "expected": 1200,
+      "actual": 1200
+    },
+    {
+      "fixture": "grid-and-scenario",
+      "input": "89d2313033e171f2b8f5cf6ede11aaa85fdce339c6ad99f1da6913c6e23e7a10",
+      "saved": "5f4014e151d48b77b96c866cc4bee4cd999aaa0d2626938ae4138dea70271efc",
+      "at": "Sheet1!E3 value · reopened by us",
+      "operation": "a grid over two inputs is recalculated, and a saved scenario puts its inputs back",
+      "expected": 2200,
+      "actual": 2200
+    },
+    {
+      "fixture": "grid-and-scenario",
+      "input": "89d2313033e171f2b8f5cf6ede11aaa85fdce339c6ad99f1da6913c6e23e7a10",
+      "saved": "5f4014e151d48b77b96c866cc4bee4cd999aaa0d2626938ae4138dea70271efc",
+      "at": "Sheet1!F3 value · reopened by us",
+      "operation": "a grid over two inputs is recalculated, and a saved scenario puts its inputs back",
+      "expected": 2400,
+      "actual": 2400
+    },
+    {
+      "fixture": "grid-and-scenario",
+      "input": "89d2313033e171f2b8f5cf6ede11aaa85fdce339c6ad99f1da6913c6e23e7a10",
+      "saved": "5f4014e151d48b77b96c866cc4bee4cd999aaa0d2626938ae4138dea70271efc",
+      "at": "Sheet1 scenario Base · reopened by us",
+      "operation": "a grid over two inputs is recalculated, and a saved scenario puts its inputs back",
+      "expected": "B1 0.1, B2 1000",
+      "actual": "B1 0.1, B2 1000"
+    }
+  ]
+}

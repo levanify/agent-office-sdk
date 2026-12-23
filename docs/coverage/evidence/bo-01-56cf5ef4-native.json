@@ -1,0 +1,14 @@
+{
+  "id": "BO-01",
+  "kind": "native",
+  "build": "56cf5ef4c10974ad8957459c7d0d110cdf7dde32",
+  "run": "Bun 1.5.0 isolated Board reads and rendering 2a3e4968ed8ea012",
+  "fixture": "Two Board regions exported with live labels, then independently resized from 320 by 200 to 640 by 400",
+  "client": "Chrome 159.0.8154.113",
+  "scope": "Independent SVG path positions, dimensions, labels and clip hit tests in original viewport units at both scales. SVG does not carry an editable Board tree or camera.",
+  "provider": "Chrome native SVG document renderer and XMLSerializer",
+  "expected": "38 matched",
+  "actual": "38 matched",
+  "path": "docs/coverage/evidence/bo-01-56cf5ef4-svg.json",
+  "digest": "669fb49ac8c8b3cff84da235dc72bcf47df9b5b2885f2a14165a93407e137568"
+}

@@ -1,0 +1,17 @@
+# SL-08 · Slide sections
+
+Keep native section headings, membership and ordering distinct from thumbnail folding and from the show flag of each slide. A fold suppresses thumbnails in the strip. It never removes a slide from output, navigation or playback. Editors can persist a fold or a move. A reader can inspect headings, navigate and expand locally without changing the presentation.
+
+Use the full ordered membership of a section for a move or fold and require an explicit name to create a group from a contiguous range. Reject wrong order, duplicates, missing members, cross-section selections, destinations inside the moving group and empty changes. Moving to a member of another group targets that group's boundary. Keep sibling membership, hidden slides, notes and identities intact. Distinguish groups even when their names match. Preserve fold state through save, restart, file export and reimport. A reader of the native section list alone must still get the same slide order and membership.
+
+Expose a paged Slide sections object read with member identities, heading, collapsed state and first playable member. An agent can use the existing jump control for this visible member in an explicitly authorized presentation. A completely skipped group has no such target. Cover editor and agent discovery, permission checks, retry, conflict handling, rollback, undo, redo, live peer work and all three client transports. Native PowerPoint validation remains separate.
+
+## Focused results
+
+At [3a7ec0a6](evidence/sl-08-3a7ec0a6-red.json) forming a section returned an invalid command refusal. The browser fixture required that command on startup and could only exercise the controls after registration. Revision `afa08bbf` added the edit, thumbnail controls and the paged Slide sections read. Editors save their heading state. Viewers can expand it locally. A full PPTX stores fold preferences in Agent Office metadata, independently of native section membership. Clean copies omit the private preferences.
+
+The A04 placement comparison then found that inserting a slide concurrently could leave it without a heading. At `fbd74559` the first inserted slide was unassigned after saving and reopening instead of belonging to the default group. Revision `7bd15f8d` resolves the section at the insertion point in either replay order. The test originally used a string lookup that failed strict typing. Revision `bf18a303` corrected the lookup, so this supplemental failure is documented here without a matching immutable test digest.
+
+At [9a82e3bf](evidence/sl-08-9a82e3bf-red.json), renaming one section in a returned file to match two nearby headings assigned the same ID to two groups. Revision `b5ac126f` reserves native identities before name matching. The local Office rewrite exercises both full and clean copies with the custom XML removed. It preserves the fold on the original presentation when applying the returned heading change.
+
+At `b5ac126f`, 197 focused tests across 27 files passed with 5,260 assertions. Engine, server and browser types, lint and formatting passed. The [integration record](evidence/sl-08-b5ac126f-integration.json) links 96 [observations](evidence/sl-08-b5ac126f-observations.json) via the installed SDK, HTTP and MCP. They include the first playable member, a queued jump in a consented session and refusal after closure. The run also repeated the SL-02, SL-03, SL-05, SL-06 and SL-07 client comparisons. Native PowerPoint, performance and combined qualification remain open.

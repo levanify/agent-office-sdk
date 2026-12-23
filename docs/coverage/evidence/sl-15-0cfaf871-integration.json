@@ -1,0 +1,14 @@
+{
+  "id": "SL-15",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of proofing-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/proofing-clients.test.ts",
+  "scope": "32 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "96 matched",
+  "actual": "96 matched",
+  "path": "docs/coverage/evidence/sl-15-0cfaf871-integration-results.json",
+  "digest": "d20d3d9aeb4f7728aa59fe2b06fb9d3266b1e7fdde12eb411457208d6b77a91b"
+}

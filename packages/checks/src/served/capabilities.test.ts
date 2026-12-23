@@ -18,20 +18,38 @@ it('U01 F02 D06 W01 matches customer import choices with all three deployed file
       expect(fileKindForName('A.b.' + ending.toUpperCase())).toBe(type.name)
     }
   }
-  expect(all.size).toBe(15)
-  for (const name of ['a.CONSTRUCTOR', 'a.__proto__', 'a.xlsx.zip', 'xlsx', 'file.']) expect(fileKindForName(name)).toBeUndefined()
+  expect(all.has('ods')).toBe(true)
+  expect(all.has('odt')).toBe(true)
+  expect(all.has('xls')).toBe(true)
+  expect(all.has('xlsb')).toBe(true)
+  expect(all.has('doc')).toBe(true)
+  expect(all.has('ppt')).toBe(true)
+  expect(all.size).toBe(21)
+  for (const name of ['a.CONSTRUCTOR', 'a.__proto__', 'a.xlsx.zip', 'xlsx', 'file.'])
+    expect(fileKindForName(name)).toBeUndefined()
 })
 
 it('U01 an engine without Office or page providers cannot advertise or serve those formats', () => {
   const { endings, readOffice, writeOffice, pages, seen, links, linksShown, cites, valueAt, ...basic } = notesType
   expect(endings).toEqual(['txt'])
   expect(seen).toBeUndefined()
-  for (const provider of [readOffice, writeOffice, pages, links, linksShown, cites, valueAt]) expect(provider).toBeTypeOf('function')
-  const type = serve(basic), file = type.open(type.empty('Test'))
+  for (const provider of [readOffice, writeOffice, pages, links, linksShown, cites, valueAt])
+    expect(provider).toBeTypeOf('function')
+  const type = serve(basic),
+    file = type.open(type.empty('Test'))
   expect(type.endings).toEqual([])
-  expect(type.capabilities).toMatchObject({ office: false, pages: false, links: false, citations: false, view: false, values: false })
+  expect(type.capabilities).toMatchObject({
+    office: false,
+    pages: false,
+    links: false,
+    citations: false,
+    view: false,
+    values: false,
+  })
   expect(type.readOffice(new Uint8Array(), 'Test.txt')).toMatchObject({ refused: 'unsupported' })
-  expect(file.writeOffice({ title: 'Test', copy: 'full', format: 'office', place: undefined })).toMatchObject({ refused: 'unsupported' })
+  expect(file.writeOffice({ title: 'Test', copy: 'full', format: 'office', place: undefined })).toMatchObject({
+    refused: 'unsupported',
+  })
   expect(file.pages(undefined, 'Test')).toMatchObject({ refused: 'unsupported' })
   expect(file.seen(undefined)).toMatchObject({ refused: 'unsupported' })
   expect(file.links()).toEqual([])

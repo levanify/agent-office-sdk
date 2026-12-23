@@ -39,18 +39,17 @@
 .ao-strip-slide[data-hidden="yes"] .ao-strip-number { text-decoration: line-through; }
 .ao-strip-people { position: absolute; inset: 4px 18px auto auto; display: flex; gap: 2px; }
 .ao-strip-people i { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; color: #fff; font: 600 10px/1 ui-sans-serif, system-ui, sans-serif; box-shadow: 0 0 0 1.5px #fff; }
-.ao-strip-section { position: absolute; inset-inline: 0; padding: 4px 14px 0 8px; color: var(--ink-2); font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ao-strip-section button { color: inherit; background: transparent; padding: 0 5px; font: inherit; border: 0; cursor: pointer; }
+.ao-strip-section button:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
+.ao-strip-section button:disabled { opacity: .4; cursor: default; }
+.ao-strip-section button:hover:not(:disabled) { color: var(--accent); }
+.ao-strip-section { display: flex; position: absolute; inset-inline: 0; padding: 4px 14px 0 8px; color: var(--ink-2); font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ao-strip-drop { position: absolute; inset-inline: 36px 14px; height: 2px; border-radius: 1px; background: var(--accent); pointer-events: none; }
 .ao-deck .ao-slide-count { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ao-deck .ao-fourths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
 .ao-deck .ao-tools { gap: 2px; flex-wrap: wrap; }
 .ao-deck .ao-tools > :first-child { margin-inline-end: 0; }
 .ao-deck .ao-tools .ao-press[data-look="plain"] { height: 28px; padding: 0 9px; margin: 2px 4px 2px 0; }
-.ao-deck .ao-choose-file { align-self: start; height: 28px; padding: 0 9px; overflow: hidden; }
-.ao-deck .ao-choose-file:hover { background: var(--hover); }
-.ao-deck .ao-choose-file[data-off="yes"] { opacity: .38; }
-.ao-deck .ao-choose-file input, .ao-deck .ao-drop-files input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.ao-deck .ao-choose-file:has(:focus-visible), .ao-deck .ao-drop-files:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
 .ao-present { position: fixed; z-index: 50; inset: 0; background: #000; cursor: none; outline: none !important; }
 .ao-present canvas { display: block; width: 100%; height: 100%; }
 .ao-present p { margin: 0; padding-top: 12px; text-align: center; color: #9aa1b2; }
@@ -62,3 +61,7 @@
 .ao-presenter h3 { margin: 0 0 8px; font-size: 15px; }
 .ao-presenter section { background: white; padding: 18px; flex: 1; }
 .ao-presenter p { font-size: 21px; line-height: 1.5; white-space: pre-wrap; }
+.ao-linked-table { position: absolute; z-index: 3; top: 8px; inset-inline-end: 12px; border-radius: 6px; border: 1px solid var(--line); }
+.ao-linked-table, .ao-live-sheet > .ao-row { flex-wrap: wrap; padding: 6px 12px; background: var(--paper); border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.ao-live-sheet { position: absolute; z-index: 5; inset: 0; display: flex; flex-direction: column; background: var(--paper); }
+.ao-desk:has(> .ao-live-sheet) > :not(.ao-live-sheet) { visibility: hidden; }

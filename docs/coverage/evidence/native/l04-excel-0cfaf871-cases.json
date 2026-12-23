@@ -1,0 +1,42 @@
+{
+  "id": "L04",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "link-after-a-refresh",
+      "input": "ebb26fef75fefba84a401e32a6660bed2acb207cdc5e6791e1e2d93682fc5421",
+      "saved": "d67837bd357386f0007014ea7e633383f47dd20aeca76ab83deb28893af6a8e8",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "the answers of a linked workbook after a refresh are stored in the file as plain numbers, and Excel calculates from the new number. Excel does not refresh the link itself",
+      "expected": 42,
+      "actual": 42
+    },
+    {
+      "fixture": "link-after-a-refresh",
+      "input": "ebb26fef75fefba84a401e32a6660bed2acb207cdc5e6791e1e2d93682fc5421",
+      "saved": "d67837bd357386f0007014ea7e633383f47dd20aeca76ab83deb28893af6a8e8",
+      "at": "Sheet1!A2 value · saved by Office",
+      "operation": "the answers of a linked workbook after a refresh are stored in the file as plain numbers, and Excel calculates from the new number. Excel does not refresh the link itself",
+      "expected": 43,
+      "actual": 43
+    },
+    {
+      "fixture": "link-after-a-refresh",
+      "input": "ebb26fef75fefba84a401e32a6660bed2acb207cdc5e6791e1e2d93682fc5421",
+      "saved": "d67837bd357386f0007014ea7e633383f47dd20aeca76ab83deb28893af6a8e8",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "the answers of a linked workbook after a refresh are stored in the file as plain numbers, and Excel calculates from the new number. Excel does not refresh the link itself",
+      "expected": 42,
+      "actual": 42
+    },
+    {
+      "fixture": "link-after-a-refresh",
+      "input": "ebb26fef75fefba84a401e32a6660bed2acb207cdc5e6791e1e2d93682fc5421",
+      "saved": "d67837bd357386f0007014ea7e633383f47dd20aeca76ab83deb28893af6a8e8",
+      "at": "Sheet1!A2 value · reopened by us",
+      "operation": "the answers of a linked workbook after a refresh are stored in the file as plain numbers, and Excel calculates from the new number. Excel does not refresh the link itself",
+      "expected": 43,
+      "actual": 43
+    }
+  ]
+}

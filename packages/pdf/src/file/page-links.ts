@@ -1,42 +1,134 @@
+import { readForms } from './acro-form.ts'
+import type { FormField } from '../model/form-field.ts'
 import { isRefusal, type Refusal } from '@office/core'
 import { LinkId, type PageLink } from '../model/links.ts'
-import { invalid, reference, unsupported, type Resolve } from './objects.ts'
+import { Anchor, SavedRegion, type RegionData, type PdfLink } from '../model/link-regions.ts'
+import { pageId } from '../model/outline.ts'
+import { invalid, reference, unsupported, type ObjectFile, type Value } from './objects.ts'
+import { decode } from './pdf-string.ts'
 import type { Sheet } from './page-tree.ts'
 
-export interface Annotation extends PageLink { readonly ref: string }
-
-export function pageLinks(pages: readonly Sheet[], resolve: Resolve): readonly Annotation[] | Refusal {
-  const targets = new Map(pages.map(({ id }, index) => [id, index + 1]))
-  const seen = new Set<string>(), links: Annotation[] = []
-  for (const [index, page] of pages.entries()) {
+export interface Annotation extends PageLink {
+  readonly ref: string
+}
+export function pdfReference(id: string) {
+  return id.slice(2, -1).replace('g', ' ') + ' R'
+}
+function fit(value: Value | undefined) {
+  if (typeof value !== 'object' || value.kind !== 'array' || value.items.length !== 2 || value.items[1] !== '/Fit')
+    return undefined
+  return reference(value.items[0])
+}
+export function pageLinks(
+  pages: readonly Sheet[],
+  file: ObjectFile,
+): (RegionData & { readonly fields: readonly FormField[] }) | Refusal {
+  const catalog = file.resolve(file.root)
+  if (isRefusal(catalog)) return catalog
+  const form = readForms(pages, file, catalog.fields.get('/AcroForm'))
+  if (isRefusal(form)) return form
+  const targets = new Set(pages.map(({ id }) => id))
+  const entries = new Map<LinkId, SavedRegion>(),
+    names = new Map<Anchor, SavedRegion['page']>()
+  const dests = catalog.fields.get('/Dests')
+  if (dests !== undefined) {
+    if (typeof dests !== 'object' || dests.kind !== 'dictionary' || dests.fields.size > 4096) return unsupported()
+    for (const [key, value] of dests.fields) {
+      const name = Anchor.safeParse(key.slice(1)),
+        target = fit(value)
+      if (!name.success || target === undefined || !targets.has(target)) return invalid()
+      names.set(name.data, pageId(target))
+    }
+  }
+  for (const page of pages) {
     const list = page.annotations
     if (list === undefined) continue
-    if (typeof list !== 'object' || list.kind !== 'array' || list.items.length + links.length > 4096) return unsupported()
+    if (typeof list !== 'object' || list.kind !== 'array' || list.items.length + entries.size > 4096)
+      return unsupported()
     for (const entry of list.items) {
       const ref = reference(entry)
       if (ref === undefined) return unsupported()
-      if (seen.has(ref)) return invalid()
-      seen.add(ref)
-      const object = resolve(ref)
+      const id = LinkId.parse('l_' + ref.replace(' ', 'g').replace(' ', ''))
+      if (entries.has(id)) return invalid()
+      const object = file.resolve(ref)
       if (isRefusal(object)) return object
       const { fields } = object
-      if (object.stream !== undefined || fields.size !== 5 || fields.get('/Type') !== '/Annot' || fields.get('/Subtype') !== '/Link') return unsupported()
-      const dest = fields.get('/Dest'), border = fields.get('/Border'), rect = fields.get('/Rect')
-      if (typeof dest !== 'object' || dest.kind !== 'array' || dest.items.length !== 2 || dest.items[1] !== '/Fit') return unsupported()
-      if (typeof border !== 'object' || border.kind !== 'array' || border.items.length !== 3 || border.items.some((n) => n !== 0)) return unsupported()
+      if (fields.get('/Subtype') === '/Widget') {
+        if (form.widgets.has(ref)) continue
+        return invalid()
+      }
+      if (
+        object.stream !== undefined ||
+        fields.size !== 5 ||
+        fields.get('/Type') !== '/Annot' ||
+        fields.get('/Subtype') !== '/Link'
+      )
+        return unsupported()
+      const dest = fields.get('/Dest'),
+        border = fields.get('/Border'),
+        rect = fields.get('/Rect'),
+        action = fields.get('/A')
+      if (
+        typeof border !== 'object' ||
+        border.kind !== 'array' ||
+        border.items.length !== 3 ||
+        border.items.some((n) => n !== 0)
+      )
+        return unsupported()
       if (typeof rect !== 'object' || rect.kind !== 'array' || rect.items.length !== 4) return invalid()
       const [left, bottom, right, top] = rect.items
-      if (typeof left !== 'number' || typeof bottom !== 'number' || typeof right !== 'number' || typeof top !== 'number' || left >= right || bottom >= top) return invalid()
-      if (![left, bottom, right, top].every((n) => Number.isInteger(n) && Math.abs(n) <= 1000000)) return unsupported()
-      const target = targets.get(reference(dest.items[0]) ?? '')
-      if (target === undefined) return invalid()
-      const id = LinkId.parse('l_' + ref.replace(' ', 'g').replace(' ', ''))
-      links.push({ ref, id, page: index + 1, target, rect: Object.freeze([left, bottom, right, top]) })
+      if (
+        typeof left !== 'number' ||
+        typeof bottom !== 'number' ||
+        typeof right !== 'number' ||
+        typeof top !== 'number' ||
+        left >= right ||
+        bottom >= top
+      )
+        return invalid()
+      let destination
+      if (action !== undefined) {
+        if (
+          typeof action !== 'object' ||
+          action.kind !== 'dictionary' ||
+          action.fields.size !== 2 ||
+          action.fields.get('/S') !== '/URI'
+        )
+          return unsupported()
+        const uri = action.fields.get('/URI')
+        if (typeof uri !== 'string' || !uri.startsWith('(')) return unsupported()
+        destination = { kind: 'web', url: decode(uri) }
+      } else if (typeof dest === 'string' && dest.startsWith('/')) {
+        const name = Anchor.safeParse(dest.slice(1))
+        if (!name.success || !names.has(name.data)) return invalid()
+        destination = { kind: 'named', name: name.data }
+      } else {
+        const target = fit(dest)
+        if (target === undefined) return unsupported()
+        if (!targets.has(target)) return invalid()
+        destination = { kind: 'page', target: pageId(target) }
+      }
+      const result = SavedRegion.safeParse({ page: pageId(page.id), region: { left, bottom, right, top }, destination })
+      if (!result.success) return unsupported()
+      entries.set(id, result.data)
     }
   }
-  return links
+  return { entries, names, fields: form.fields }
 }
 
+export function directLinks(links: readonly PdfLink[]): readonly Annotation[] {
+  const result: Annotation[] = []
+  for (const {
+    id,
+    page,
+    region: { left, right, bottom, top },
+    destination,
+  } of links) {
+    if (destination.kind === 'page')
+      result.push({ id, page, rect: [left, bottom, right, top], target: destination.page, ref: pdfReference(id) })
+  }
+  return result
+}
 export function visibleLinks(links: readonly Annotation[]): readonly PageLink[] {
   return links.map(({ id, page, rect, target }) => ({ id, page, rect, target }))
 }

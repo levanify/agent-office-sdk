@@ -1,0 +1,11 @@
+{
+  "id": "SH-47",
+  "kind": "red",
+  "build": "6e094e32aa74a798186e9fb799f5204591dd6bf3",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/workbook-refresh-red.xml ./packages/checks/src/beside-chat/workbook-refresh-panel.test.ts",
+  "fixture": "packages/checks/src/beside-chat/workbook-refresh-panel.test.ts",
+  "expected": "Expected: 1",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n\n      at packages/checks/src/beside-chat/workbook-refresh-panel.test.ts:69:34",
+  "file": "packages/checks/src/beside-chat/workbook-refresh-panel.test.ts",
+  "title": "S22 L04 A07 follows a mapped workbook only on request and pauses after undo [cap:SH-47]"
+}

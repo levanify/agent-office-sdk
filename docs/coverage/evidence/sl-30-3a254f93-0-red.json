@@ -1,0 +1,11 @@
+{
+  "id": "SL-30",
+  "kind": "red",
+  "build": "3a254f9357657f7680433b29afe04f6c40651290",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/table-grid-panel-red.xml ./packages/checks/src/beside-chat/table-grid-panel.test.ts",
+  "fixture": "packages/checks/src/beside-chat/table-grid-panel.test.ts",
+  "expected": "Expected: 1",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n\n      at packages/checks/src/beside-chat/table-grid-panel.test.ts:46:33",
+  "file": "packages/checks/src/beside-chat/table-grid-panel.test.ts",
+  "title": "D09 A07 selects table ranges and preserves a split across remote insertions, retries and PowerPoint copy [cap:SL-29] [cap:SL-30]"
+}

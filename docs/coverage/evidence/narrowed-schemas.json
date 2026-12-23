@@ -1,0 +1,55 @@
+{
+  "decided": "2026-12-23",
+  "before": "6fc28da9847abec3a84111da06d1ffd12ecc8c0f",
+  "after": "38b8d002cebf7d74c64ab73add8b9cf4f3575f2f",
+  "method": "Both schemas of every action and edit were written out from the code of both commits. All 257 old ones match the digests in specifications.json. The contract comparison in packages/checks/src/contracts judged each difference.",
+  "limits": "Lists only what was removed or narrowed. It sees what the schemas say, not refusals that the code adds after reading a request.",
+  "changed": {
+    "commandInputs": 89,
+    "actionInputs": 6,
+    "actionReplies": 9,
+    "onlyOtherWords": 56
+  },
+  "removedCommandsOrActions": [],
+  "removedFields": [],
+  "narrowedRequests": [],
+  "unclearRequests": [
+    {
+      "id": "ACTION-SESSION",
+      "place": "command",
+      "what": "The comparison cannot tell two of the new forms of command apart. The old forms are still accepted."
+    }
+  ],
+  "repliesThatPromiseLess": [
+    {
+      "id": "ACTION-EDIT",
+      "place": "checkbox.checked and checkbox.unchecked of a cell",
+      "what": "Was always text. Can now also be a number or true or false."
+    },
+    {
+      "id": "ACTION-FETCH",
+      "place": "checkbox.checked and checkbox.unchecked of a cell",
+      "what": "Was always text. Can now also be a number or true or false."
+    },
+    {
+      "id": "ACTION-MERGE",
+      "place": "checkbox.checked and checkbox.unchecked of a cell",
+      "what": "Was always text. Can now also be a number or true or false."
+    },
+    {
+      "id": "ACTION-RESTORE",
+      "place": "checkbox.checked and checkbox.unchecked of a cell",
+      "what": "Was always text. Can now also be a number or true or false."
+    },
+    {
+      "id": "ACTION-UNDO",
+      "place": "checkbox.checked and checkbox.unchecked of a cell",
+      "what": "Was always text. Can now also be a number or true or false."
+    },
+    {
+      "id": "ACTION-SESSION",
+      "place": "screen",
+      "what": "Was always there and always described a slide. Can now be missing, or describe a page, folded headings, a filter view or a Board session."
+    }
+  ]
+}

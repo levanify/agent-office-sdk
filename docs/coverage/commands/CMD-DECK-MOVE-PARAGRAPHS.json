@@ -1,0 +1,18 @@
+{
+  "id": "CMD-DECK-MOVE-PARAGRAPHS",
+  "operation": "deck.edit.moveParagraphs",
+  "family": "Command",
+  "purpose": "Move consecutive paragraphs in a shape or table cell with their formatting and links. Inspect Text format of Slide 1/Title 1 for paragraph numbers.",
+  "inputs": "editor v1 {\"at\":\"Slide 1/Content Placeholder 2\",\"paragraphs\":[2],\"to\":1} under schema 15d8437a54bd89861c1a21f8b81eefb8dd253e99daeef4ded117257bd820db09",
+  "outputs": "Change only resolved deck targets. Compare the stored revision and undo. Check refusals invalid, deleted, not_allowed, unsupported",
+  "route": "edit",
+  "acceptance": "Exercise moveParagraphs on an independent deck fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "SL-12"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}

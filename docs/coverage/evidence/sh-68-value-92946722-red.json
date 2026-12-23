@@ -1,0 +1,11 @@
+{
+  "id": "SH-68",
+  "kind": "red",
+  "build": "929467229e4c25bfdfd6ece5b706356e7b07d63f",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "A shared Sales workbook after two writers edit the same cell and sort its row.",
+  "expected": "Expected: 1",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n",
+  "file": "packages/checks/src/beside-chat/value-history.test.ts",
+  "title": "U10 S12 follows a sorted workbook value to two authors without disturbing the live cell [cap:SH-68]"
+}

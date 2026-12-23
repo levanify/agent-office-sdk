@@ -14,16 +14,36 @@ import { request } from '../store/request.ts'
 import { freshId, type Database, type Entered, type Holder } from '../store/together/transaction.ts'
 import type { Change } from '@office/core'
 import { Connection, type Line } from './connection.ts'
+import type { Here } from './here.ts'
+import { SharedSelections } from './shared-selections.ts'
 import { Watcher, type Told } from './watcher.ts'
 
-interface At { readonly artifact: string; readonly branch: string; readonly key: string; readonly id: string; readonly who: Entered }
-export interface NoHold { readonly refused: string; readonly message: string; readonly by?: string }
+export interface NoHold {
+  readonly refused: string
+  readonly message: string
+  readonly by?: string
+}
 type Then = (opened: Opened, who: Entered, missed: readonly Change[] | undefined) => void
-interface Ended { readonly key: FileKey; readonly hold: string }
-interface Left { readonly at: number; readonly room: string; readonly connection: string; readonly person: string }
-const ticketLasts = 60, afterLeaving = 9_000, mostMissed = 500
+interface Ended {
+  readonly key: FileKey
+  readonly hold: string
+}
+interface Left {
+  readonly at: number
+  readonly room: string
+  readonly connection: string
+  readonly person: string
+}
+const ticketLasts = 60,
+  afterLeaving = 9_000,
+  mostMissed = 500
 
 export class Rooms {
+  readonly selections = new SharedSelections(
+    () => this.now,
+    (room) => this.#people(room),
+    (room) => this.#tell(room, undefined),
+  )
   readonly tickets: SingleUse<string>
   readonly #keeper: Keeper
   readonly #database: Database
@@ -35,43 +55,107 @@ export class Rooms {
   #number = 0
   readonly pace: Pace
   readonly isDeaf: () => boolean
-  constructor(keeper: Keeper, database: Database, pace: Pace, isDeaf: () => boolean) { this.isDeaf = isDeaf; this.#keeper = keeper; this.#database = database; this.pace = pace; this.tickets = new SingleUse(database, 'live ticket', ticketLasts, z.string()) }
+  constructor(keeper: Keeper, database: Database, pace: Pace, isDeaf: () => boolean) {
+    this.isDeaf = isDeaf
+    this.#keeper = keeper
+    this.#database = database
+    this.pace = pace
+    this.tickets = new SingleUse(database, 'live ticket', ticketLasts, z.string())
+  }
 
-  get world(): World { return this.#keeper.world }
-  get now(): number { return this.#keeper.world.now().getTime() }
-  get connections(): number { return this.#every.size }
-  silentFrom(address: string): number { return [...this.#every].filter((c) => c.silentFrom === address).length }
+  get world(): World {
+    return this.#keeper.world
+  }
+  get now(): number {
+    return this.#keeper.world.now().getTime()
+  }
+  get connections(): number {
+    return this.#every.size
+  }
+  silentFrom(address: string): number {
+    return [...this.#every].filter((c) => c.silentFrom === address).length
+  }
   hasTooManyLines(key: string): boolean {
     const its = this.#database.holderOf(key)
-    return its !== undefined && [...this.#every].filter((c) => c.holder?.person === its.person && c.holder.organisation === its.organisation).length >= limits.atOnce.linesOfOnePerson
+    return (
+      its !== undefined &&
+      [...this.#every].filter((c) => c.holder?.person === its.person && c.holder.organisation === its.organisation)
+        .length >= limits.atOnce.linesOfOnePerson
+    )
   }
-  holderOf(key: string): Holder | undefined { return this.#database.holderOf(key) }
-  nextNumber(): number { return ++this.#number }
+  holderOf(key: string): Holder | undefined {
+    return this.#database.holderOf(key)
+  }
+  nextNumber(): number {
+    return ++this.#number
+  }
   connect(line: Line, from = ''): Connection {
     const connection = new Connection(this, line, from)
     this.#every.add(connection)
     return connection
   }
-  saved({ key, change, held }: Saved): void { for (const connection of this.#in(nameOfFile(key))) connection.heard(change, held.file) }
-  watcher(key: string, told: Told): Watcher { return new Watcher(this.#database, key, told) }
-  isOpen(name: string): boolean { return this.#rooms.has(name) }
+  saved({ key, change, held }: Saved): void {
+    const room = nameOfFile(key),
+      there = this.#in(room),
+      selections = this.selections.refresh(room, held.file, change),
+      carets = there.map((connection) => connection.follows(change, held.file)).includes(true)
+    for (const connection of there) connection.heard(change, held.file)
+    if (selections || carets) this.#tell(room, undefined)
+  }
+  watcher(key: string, told: Told): Watcher {
+    return new Watcher(this.#database, key, told)
+  }
+  isOpen(name: string): boolean {
+    return this.#rooms.has(name)
+  }
 
-  async work<T>(key: string, artifact: string, branch: string, how: How, run: (work: Work) => Promise<T | Refusal>): Promise<T | Refusal> {
+  async work<T>(
+    key: string,
+    artifact: string,
+    branch: string,
+    how: How,
+    run: (work: Work) => Promise<T | Refusal>,
+  ): Promise<T | Refusal> {
     const open: Opener = (go) => this.#database.as(key, (tx, who) => go(tx, { organisation: who.organisation_id, who }))
-    const ifMayOpen = async (work: Work): Promise<T | Refusal> => { const main = branch === 'main' ? undefined : work.file(artifact, branch); return (isRefusal(main) ? main : main === undefined ? undefined : mayOpenDraft(await work.tx.one(draft.one, { id: branch }), main)) ?? run(work) }
-    try { return await this.#keeper.work(open, [{ artifact, branch, how }], ifMayOpen) } catch (error) {
+    const ifMayOpen = async (work: Work): Promise<T | Refusal> => {
+      const main = branch === 'main' ? undefined : work.file(artifact, branch)
+      return (
+        (isRefusal(main)
+          ? main
+          : main === undefined
+            ? undefined
+            : mayOpenDraft(await work.tx.one(draft.one, { id: branch }), main)) ?? run(work)
+      )
+    }
+    try {
+      return await this.#keeper.work(open, [{ artifact, branch, how }], ifMayOpen)
+    } catch (error) {
       const shut = whyShut(error, new Date())
       if (shut === undefined) throw error
       return shut
     }
   }
-  look(key: string, artifact: string, branch: string, then: Then, revision: number | undefined): Promise<true | Refusal> {
+  look(
+    key: string,
+    artifact: string,
+    branch: string,
+    then: Then,
+    revision: number | undefined,
+  ): Promise<true | Refusal> {
     return this.work(key, artifact, branch, 'look', async (work) => {
-      const { who } = work.asking, opened = work.file(artifact, branch)
+      const { who } = work.asking,
+        opened = work.file(artifact, branch)
       if (isRefusal(opened)) return opened
       if (who === undefined || opened.role === undefined) return notThere()
       if (opened.row.gone) return refuse('deleted', 'This file is in the bin')
-      if (await work.tx.tell(artifacts.renew, { id: artifact, server: this.world.server, lease: this.world.leaseSeconds }) === 0) return refuse('moved', 'Another server has this file open just now')
+      if (
+        (await work.tx.tell(artifacts.renew, {
+          id: artifact,
+          server: this.world.server,
+          lease: this.world.leaseSeconds,
+        })) === 0
+      )
+        return refuse('moved', 'Another server has this file open just now')
       if (branch === 'main' && !who.only_reads) {
         await freshen(work, opened, async () => {
           const id = freshId('q')
@@ -79,14 +163,23 @@ export class Rooms {
           return { via: 'system', connection: who.session_id, request: id, changeId: '' }
         })
       }
-      const { held } = opened, known = revision !== undefined && revision >= Math.max(0, held.revision - mostMissed) && revision <= held.revision && atLeast(opened.role, 'editor')
+      const { held } = opened,
+        known =
+          revision !== undefined &&
+          revision >= Math.max(0, held.revision - mostMissed) &&
+          revision <= held.revision &&
+          atLeast(opened.role, 'editor')
       if (known) await work.reach(held, revision)
-      work.later(() => { then(opened, who, known ? held.after(revision) : undefined) })
+      work.later(() => {
+        then(opened, who, known ? held.after(revision) : undefined)
+      })
       return true
     })
   }
   joined(connection: Connection, opened: Opened): readonly PersonHere[] {
-    const { here } = connection, name = nameOfFile(opened.held.key), there = this.#rooms.get(name) ?? new Set<Connection>()
+    const { here } = connection,
+      name = nameOfFile(opened.held.key),
+      there = this.#rooms.get(name) ?? new Set<Connection>()
     if (here === undefined) return []
     this.#rooms.set(name, there)
     const isNew = !there.has(connection)
@@ -99,61 +192,117 @@ export class Rooms {
   }
   personAt(opened: Opened, connection: string): PersonHere | undefined {
     const held = [...opened.held.holds.values()].find((h) => h.connection === connection)
-    return this.#people(nameOfFile(opened.held.key)).find((p) => p.connection === connection) ?? (held === undefined ? undefined : personOf(held))
+    return (
+      this.#people(nameOfFile(opened.held.key)).find((p) => p.connection === connection) ??
+      (held === undefined ? undefined : personOf(held))
+    )
   }
-  tellPeople(here: At): void { this.#tell(roomOf(here), undefined) }
+  tellPeople(here: Here): void {
+    this.#tell(roomOf(here), undefined)
+  }
 
-  async hold(here: At, id: string, place: Place): Promise<NoHold | undefined> {
-    const answer = await this.work(here.key, here.artifact, here.branch, 'look', async (work): Promise<NoHold | true | Refusal> => {
-      const opened = work.file(here.artifact, here.branch)
-      if (isRefusal(opened)) return opened
-      const no = needs(opened.role, 'editor'), { held } = opened
-      if (no !== undefined) return no
-      const taken = await claim(work, opened)
-      if (taken !== undefined) return taken
-      const other = [...held.holds.values()].find((h) => h.connection !== here.id && held.file.clashes([{ writes: place, what: 'content' }], [{ uses: h.place, what: 'content' }]))
-      if (other !== undefined) return { refused: 'locked', message: `${other.name} is typing in ${held.file.shownAt(other.place) ?? placesIn(other.place).at(-1) ?? 'this place'}`, by: other.person }
-      const hold: Hold = { place, connection: here.id, person: here.who.person_id, name: here.who.person, colour: here.who.colour }
-      const kept = await work.tx.tell(artifacts.typing, { id: here.artifact, server: this.world.server, hold: id, typing: JSON.stringify({ ...hold, branch: here.branch }) })
-      if (kept === 0) return refuse('moved', 'Another server has this file open just now')
-      work.later(() => {
-        held.hold(id, hold)
-        this.#holding(roomOf(here), hold, personOf(hold))
-      })
-      return true
-    })
+  async hold(here: Here, id: string, place: Place): Promise<NoHold | undefined> {
+    const answer = await this.work(
+      here.key,
+      here.artifact,
+      here.branch,
+      'look',
+      async (work): Promise<NoHold | true | Refusal> => {
+        const opened = work.file(here.artifact, here.branch)
+        if (isRefusal(opened)) return opened
+        const no = needs(opened.role, 'editor'),
+          { held } = opened
+        if (no !== undefined) return no
+        const taken = await claim(work, opened)
+        if (taken !== undefined) return taken
+        const other = [...held.holds.values()].find(
+          (h) =>
+            h.connection !== here.id &&
+            held.file.clashes([{ writes: place, what: 'content' }], [{ uses: h.place, what: 'content' }]),
+        )
+        if (other !== undefined)
+          return {
+            refused: 'locked',
+            message: `${other.name} is typing in ${held.file.shownAt(other.place) ?? placesIn(other.place).at(-1) ?? 'this place'}`,
+            by: other.person,
+          }
+        const hold: Hold = {
+          place,
+          connection: here.id,
+          person: here.who.person_id,
+          name: here.who.person,
+          colour: here.who.colour,
+        }
+        const kept = await work.tx.tell(artifacts.typing, {
+          id: here.artifact,
+          server: this.world.server,
+          hold: id,
+          typing: JSON.stringify({ ...hold, branch: here.branch }),
+        })
+        if (kept === 0) return refuse('moved', 'Another server has this file open just now')
+        work.later(() => {
+          held.hold(id, hold)
+          this.#holding(roomOf(here), hold, personOf(hold))
+        })
+        return true
+      },
+    )
     if (answer === true) return undefined
     return isRefusal(answer) ? { refused: answer.refused, message: answer.message } : answer
   }
-  takesOver(connection: Connection, id: string): void { for (const before of this.#every) if (before !== connection && before.here?.id === id) before.end() }
-  letGo(here: At, id: string): void {
+  takesOver(connection: Connection, id: string): void {
+    for (const before of this.#every) if (before !== connection && before.here?.id === id) before.end()
+  }
+  letGo(here: Here, id: string): void {
     this.#letGo(roomOf(here), id)
   }
-  left(connection: Connection, here: At | undefined, at: number): void {
+  left(connection: Connection, here: Here | undefined, at: number): void {
     this.#every.delete(connection)
     if (here === undefined) return
-    const name = roomOf(here), there = this.#rooms.get(name)
+    const name = roomOf(here),
+      there = this.#rooms.get(name)
     if (there?.delete(connection) !== true) return
     if (there.size === 0) this.#rooms.delete(name)
+    this.selections.disconnected(
+      name,
+      here.id,
+      here.who.session_id,
+      [...there].some((c) => c.here?.who.session_id === here.who.session_id),
+    )
     this.#left = [...this.#left, { at, room: name, connection: here.id, person: here.who.person_id }]
     this.#tell(name, undefined)
   }
 
   accessChanged(organisation: string): void {
+    this.selections.forget(organisation)
     for (const connection of this.#every) if (connection.organisation === organisation) connection.unsure()
   }
   async savedElsewhere(file: string): Promise<void> {
-    for (const { here } of this.#in(file)) if (here !== undefined && !isRefusal(await this.work(here.key, here.artifact, here.branch, 'look', () => Promise.resolve(true)))) return
+    for (const { here } of this.#in(file))
+      if (
+        here !== undefined &&
+        !isRefusal(await this.work(here.key, here.artifact, here.branch, 'look', () => Promise.resolve(true)))
+      )
+        return
   }
-  askAll(): void { for (const connection of this.#every) connection.unsure() }
+  askAll(): void {
+    for (const connection of this.#every) connection.unsure()
+  }
   tick(): void {
+    this.selections.expire()
     const { now } = this
     for (const left of this.#left) if (now - left.at >= afterLeaving) this.#drop(left)
     for (const connection of this.#every) connection.tick()
   }
-  sayNow(): void { for (const connection of this.#every) connection.sayNow() }
-  async checkAll(): Promise<void> { await Promise.all([...this.#every].map((connection) => connection.check())) }
-  close(): void { for (const connection of this.#every) connection.close('maintenance') }
+  sayNow(): void {
+    for (const connection of this.#every) connection.sayNow()
+  }
+  async checkAll(): Promise<void> {
+    await Promise.all([...this.#every].map((connection) => connection.check()))
+  }
+  close(): void {
+    for (const connection of this.#every) connection.close({ why: 'maintenance' })
+  }
 
   #drop(left: Left): void {
     this.#left = this.#left.filter((l) => l !== left)
@@ -161,31 +310,53 @@ export class Rooms {
     for (const [id, hold] of held?.holds ?? []) if (hold.connection === left.connection) this.#letGo(left.room, id)
   }
   #letGo(room: string, id: string): void {
-    const held = this.#keeper.heldAt(room), hold = held?.letGo(id)
+    const held = this.#keeper.heldAt(room),
+      hold = held?.letGo(id)
     if (held === undefined || hold === undefined) return
     this.#holding(room, hold, undefined)
     this.#ended = [...this.#ended, { key: held.key, hold: id }]
     this.tellTyping().catch(this.world.report)
   }
-  tellTyping(): Promise<void> { return this.#telling ??= this.#tellEnded().finally(() => { this.#telling = undefined }) }
+  tellTyping(): Promise<void> {
+    return (this.#telling ??= this.#tellEnded().finally(() => {
+      this.#telling = undefined
+    }))
+  }
   async #tellEnded(): Promise<void> {
     for (;;) {
       const [first] = this.#ended
       if (first === undefined) return
-      const { key } = first, its = this.#ended.filter((e) => e.key.organisation === key.organisation && e.key.artifact === key.artifact)
-      await this.#database.stoppedTyping(key.organisation, key.artifact, its.map((e) => e.hold))
+      const { key } = first,
+        its = this.#ended.filter((e) => e.key.organisation === key.organisation && e.key.artifact === key.artifact)
+      await this.#database.stoppedTyping(
+        key.organisation,
+        key.artifact,
+        its.map((e) => e.hold),
+      )
       this.#ended = this.#ended.filter((e) => !its.includes(e))
     }
   }
   #holding(room: string, hold: Hold, by: PersonHere | undefined): void {
-    for (const connection of this.#in(room)) if (connection.here?.id !== hold.connection) connection.tell({ kind: 'holding', place: hold.place, ...(by === undefined ? {} : { by }) })
+    for (const connection of this.#in(room))
+      if (connection.here?.id !== hold.connection)
+        connection.tell({ kind: 'holding', place: hold.place, ...(by === undefined ? {} : { by }) })
   }
-  #in(room: string): readonly Connection[] { return [...this.#rooms.get(room) ?? []] }
-  #people(room: string): readonly PersonHere[] { return this.#in(room).flatMap((c) => c.person ?? []) }
+  #in(room: string): readonly Connection[] {
+    return [...(this.#rooms.get(room) ?? [])]
+  }
+  #people(room: string): readonly PersonHere[] {
+    return [...this.#in(room).flatMap((c) => c.person ?? []), ...this.selections.people(room)]
+  }
   #tell(room: string, except: Connection | undefined): void {
     const people = this.#people(room)
     for (const connection of this.#in(room)) if (connection !== except) connection.tell({ kind: 'people', people })
   }
 }
-const roomOf = (at: At): string => nameOfFile({ organisation: at.who.organisation_id, artifact: at.artifact, branch: at.branch })
-const personOf = (hold: Hold): PersonHere => ({ id: hold.person, name: hold.name, colour: hold.colour, connection: hold.connection })
+const roomOf = (at: Here): string =>
+  nameOfFile({ organisation: at.who.organisation_id, artifact: at.artifact, branch: at.branch })
+const personOf = (hold: Hold): PersonHere => ({
+  id: hold.person,
+  name: hold.name,
+  colour: hold.colour,
+  connection: hold.connection,
+})

@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H1",
+  "kind": "red",
+  "build": "050a0f110027bce1fb18cbe20354d942cc5c74b3",
+  "run": "bun run test --workers=1 packages/checks/src/server/hosting-parity.test.ts",
+  "fixture": "packages/checks/src/server/hosting-parity.test.ts",
+  "expected": "Received function did not throw",
+  "actual": "AssertionError: expect(received).toThrow(expected)\n\nExpected constructor: TypeError\n\nReceived function did not throw\nReceived value: undefined",
+  "file": "packages/checks/src/server/hosting-parity.test.ts",
+  "title": "V02 requires all six file store operations at startup [cap:WORK-H1]"
+}

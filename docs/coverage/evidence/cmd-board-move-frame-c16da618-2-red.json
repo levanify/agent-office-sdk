@@ -1,0 +1,11 @@
+{
+  "id": "CMD-BOARD-MOVE-FRAME",
+  "kind": "red",
+  "build": "c16da618f9115469b763fffd7181b2bad6b11bba",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T08:35:42.868Z",
+  "fixture": "packages/board/src/file/frame-origin.test.ts",
+  "file": "packages/board/src/file/frame-origin.test.ts",
+  "title": "A09 moves to a representable offset and refuses silent vertical drift [cap:BO-02] [cap:CMD-BOARD-MOVE-FRAME]",
+  "expected": "Expected value: \"invalid\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"invalid\"\n\nUnable to find property\n\n      at packages/board/src/file/frame-origin.test.ts:45:29\n"
+}

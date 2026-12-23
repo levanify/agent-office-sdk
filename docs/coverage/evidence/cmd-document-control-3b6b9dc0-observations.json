@@ -1,0 +1,1035 @@
+{
+  "id": "CMD-DOCUMENT-CONTROL",
+  "build": "3b6b9dc09b028fde881ac2cf36a9fc14b1e6fd6e",
+  "kind": "integration",
+  "fixture": "Three-option status control in a shared document, viewer and another organization",
+  "run": "Bun 1.5.0 isolated CMD-DOCUMENT-CONTROL 893e9d23fefd14a0",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover control",
+      "expected": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 T13 selects and inspects Word statuses through the installed client [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry insertion",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 T13 selects and inspects Word statuses through the installed client [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "created status",
+      "expected": [
+        "Review: To review",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "todo",
+          "status": true
+        }
+      ],
+      "actual": [
+        "Review: To review",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "todo",
+          "status": true
+        }
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 T13 selects and inspects Word statuses through the installed client [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "select by value",
+      "expected": [
+        "Review: Approved",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "ok",
+          "status": true
+        }
+      ],
+      "actual": [
+        "Review: Approved",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "ok",
+          "status": true
+        }
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 T13 selects and inspects Word statuses through the installed client [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale value",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 T13 selects and inspects Word statuses through the installed client [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "outside set",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 T13 selects and inspects Word statuses through the installed client [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject display label",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 T13 selects and inspects Word statuses through the installed client [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "atomic rollback",
+      "expected": [
+        "Review: Approved",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "ok",
+          "status": true
+        }
+      ],
+      "actual": [
+        "Review: Approved",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "ok",
+          "status": true
+        }
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 T13 selects and inspects Word statuses through the installed client [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo selection",
+      "expected": [
+        "Review: To review",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "todo",
+          "status": true
+        }
+      ],
+      "actual": [
+        "Review: To review",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "todo",
+          "status": true
+        }
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 T13 selects and inspects Word statuses through the installed client [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reapply selection",
+      "expected": [
+        "Review: Approved",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "ok",
+          "status": true
+        }
+      ],
+      "actual": [
+        "Review: Approved",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "ok",
+          "status": true
+        }
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 T13 selects and inspects Word statuses through the installed client [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer label only",
+      "expected": [
+        "Review: Approved",
+        null
+      ],
+      "actual": [
+        "Review: Approved",
+        null
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 T13 selects and inspects Word statuses through the installed client [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer cannot choose",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 T13 selects and inspects Word statuses through the installed client [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "keep words",
+      "expected": [
+        "Review: Approved",
+        null
+      ],
+      "actual": [
+        "Review: Approved",
+        null
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 T13 selects and inspects Word statuses through the installed client [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 T13 selects and inspects Word statuses through the installed client [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover control",
+      "expected": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry insertion",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "http",
+      "operation": "created status",
+      "expected": [
+        "Review: To review",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "todo",
+          "status": true
+        }
+      ],
+      "actual": [
+        "Review: To review",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "todo",
+          "status": true
+        }
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "http",
+      "operation": "select by value",
+      "expected": [
+        "Review: Approved",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "ok",
+          "status": true
+        }
+      ],
+      "actual": [
+        "Review: Approved",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "ok",
+          "status": true
+        }
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale value",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "http",
+      "operation": "outside set",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject display label",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "http",
+      "operation": "atomic rollback",
+      "expected": [
+        "Review: Approved",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "ok",
+          "status": true
+        }
+      ],
+      "actual": [
+        "Review: Approved",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "ok",
+          "status": true
+        }
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo selection",
+      "expected": [
+        "Review: To review",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "todo",
+          "status": true
+        }
+      ],
+      "actual": [
+        "Review: To review",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "todo",
+          "status": true
+        }
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "http",
+      "operation": "reapply selection",
+      "expected": [
+        "Review: Approved",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "ok",
+          "status": true
+        }
+      ],
+      "actual": [
+        "Review: Approved",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "ok",
+          "status": true
+        }
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer label only",
+      "expected": [
+        "Review: Approved",
+        null
+      ],
+      "actual": [
+        "Review: Approved",
+        null
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer cannot choose",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "http",
+      "operation": "keep words",
+      "expected": [
+        "Review: Approved",
+        null
+      ],
+      "actual": [
+        "Review: Approved",
+        null
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover control",
+      "expected": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry insertion",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "created status",
+      "expected": [
+        "Review: To review",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "todo",
+          "status": true
+        }
+      ],
+      "actual": [
+        "Review: To review",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "todo",
+          "status": true
+        }
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "select by value",
+      "expected": [
+        "Review: Approved",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "ok",
+          "status": true
+        }
+      ],
+      "actual": [
+        "Review: Approved",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "ok",
+          "status": true
+        }
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale value",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "outside set",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject display label",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "atomic rollback",
+      "expected": [
+        "Review: Approved",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "ok",
+          "status": true
+        }
+      ],
+      "actual": [
+        "Review: Approved",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "ok",
+          "status": true
+        }
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo selection",
+      "expected": [
+        "Review: To review",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "todo",
+          "status": true
+        }
+      ],
+      "actual": [
+        "Review: To review",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "todo",
+          "status": true
+        }
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reapply selection",
+      "expected": [
+        "Review: Approved",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "ok",
+          "status": true
+        }
+      ],
+      "actual": [
+        "Review: Approved",
+        {
+          "options": [
+            {
+              "value": "todo",
+              "label": "To review"
+            },
+            {
+              "value": "ok",
+              "label": "Approved"
+            },
+            {
+              "value": "hold",
+              "label": "Private hold"
+            }
+          ],
+          "selected": "ok",
+          "status": true
+        }
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer label only",
+      "expected": [
+        "Review: Approved",
+        null
+      ],
+      "actual": [
+        "Review: Approved",
+        null
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer cannot choose",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "keep words",
+      "expected": [
+        "Review: Approved",
+        null
+      ],
+      "actual": [
+        "Review: Approved",
+        null
+      ],
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/choice-clients.test.ts",
+      "title": "W01 compares Word dropdown labels, invalid choices and viewer visibility on HTTP and MCP [cap:CMD-DOCUMENT-CONTROL] [cap:DO-52]"
+    }
+  ]
+}

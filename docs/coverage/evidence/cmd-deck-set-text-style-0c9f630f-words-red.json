@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-TEXT-STYLE",
+  "kind": "red",
+  "build": "0c9f630ff0b5496bcc3f296a897dd839ffbac07f",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/decks/sl10-red.xml ./packages/checks/src/decks/title-typography.test.ts",
+  "fixture": "Replace Q1 East with FY25 Europe across two returned title runs, keeping kerning and alignment.",
+  "expected": "+   \"FY25 Europe\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"FY25\",\n-   \" Europe\",\n+   \"FY25 Europe\",\n  ]\n\n- Expected  - 2\n+ Received  + 1\n",
+  "file": "packages/checks/src/decks/title-typography.test.ts",
+  "title": "D07 replaces both words of a returned title without flattening the second style or paragraph [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+}

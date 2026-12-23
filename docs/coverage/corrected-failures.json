@@ -1,0 +1,21 @@
+{
+  "decided": "2026-12-23",
+  "id": "DO-18",
+  "file": "packages/doc/src/layout/facing-pages.test.ts",
+  "test": "9fefe487e03f5564aaf74bcb986b88d5c3aedb8093d2ec7477ab4f92a3216559",
+  "reason": "Both failures expect three pages. Word 16.118 leaves an empty page before a section that starts again at an odd number, so the bound report has the left margins 60, an empty page, 90 and 30",
+  "now": {
+    "path": "docs/coverage/evidence/do-18-c9b45898-facing-red.json",
+    "digest": "224e784ccbe49fa2044004563aaf222143f18cfd2a7f2092e99f2acb13663b5a"
+  },
+  "failures": [
+    {
+      "path": "docs/coverage/evidence/do-18-red.json",
+      "digest": "3f34f450ccc30175222a61d880587e27bf1bc6657e0ae476735d4a3f3691e088"
+    },
+    {
+      "path": "docs/coverage/evidence/do-18-42d606e1-red.json",
+      "digest": "03eed3619ef2a438b37eec306ee65dcd10cb64eef471353ed0d2671d1037a302"
+    }
+  ]
+}

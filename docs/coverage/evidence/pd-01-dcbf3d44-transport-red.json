@@ -1,0 +1,11 @@
+{
+  "id": "PD-01",
+  "kind": "red",
+  "build": "dcbf3d44ee8586c87de179e3c2728a6bc8f04cc6",
+  "run": ".local/pd-01-red.xml",
+  "fixture": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+  "expected": "type: Invalid option",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"revision\": 0,\n-   \"status\": \"done\",\n-   \"type\": \"pdf\",\n+ Refused {\n+   \"message\": \"type: Invalid option: expected one of \"spreadsheet\"|\"deck\"|\"document\"|\"board\"|\"records\"|\"folder\"\",\n+   \"old\": [],\n+   \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 4\n+ Received  + 5\n",
+  "file": "packages/checks/src/server/pdf-pages.test.ts",
+  "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]"
+}

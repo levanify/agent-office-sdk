@@ -8,14 +8,24 @@ import { stretchOf, TextPart } from '../../model/text-part.ts'
 import { asChanges } from '../undo/put-back.ts'
 
 export const setTextStyle = defineEdit<DeckReader, Deck>()({
-  ...asChanges, name: 'setTextStyle', role: 'editor', refuses: ['deleted'],
-  says: 'Changes the font, size, colour and so on of the text in a shape or a cell, or of a part of it',
+  ...asChanges,
+  name: 'setTextStyle',
+  role: 'editor',
+  refuses: ['deleted'],
+  says: 'Style all or part of shape or cell text.',
   input: z.strictObject({ at: At, part: TextPart.optional(), style: TextStyleInput }),
   resolve: (deck, input) => {
     const place = textAt(deck, input.at)
     if (isRefusal(place)) return place
     const stretch = stretchOf(place.body, input.part, place.found.mark)
-    return isRefusal(stretch) ? stretch : changes(deck, [bodyChange(place, changeRuns(place.body, stretch, (settings) => withTextStyle(settings, input.style)))])
+    return isRefusal(stretch)
+      ? stretch
+      : changes(deck, [
+          bodyChange(
+            place,
+            changeRuns(place.body, stretch, (settings) => withTextStyle(settings, input.style)),
+          ),
+        ])
   },
   example: { at: 'Slide 1/Title 1', style: { bold: true, colour: { theme: 'accent1' } } },
 })

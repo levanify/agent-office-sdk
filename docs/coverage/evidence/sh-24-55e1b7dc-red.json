@@ -1,0 +1,11 @@
+{
+  "id": "SH-24",
+  "kind": "red",
+  "build": "55e1b7dcc6248aae9f000d41b2088448dcb716b2",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/validation/first.xml ./packages/checks/src/engines/input-validation.test.ts",
+  "fixture": "Paste new limits and amounts together into rows whose limits were blank, with a stop formula and an earlier write in the same batch.",
+  "expected": "Expected path: \"refused\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"invalid\"\n\nUnable to find property\n",
+  "file": "packages/checks/src/engines/input-validation.test.ts",
+  "title": "S25 evaluates stop formulas against new limits in previously empty rows, restoring earlier batch writes on failure [cap:SH-24] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+}

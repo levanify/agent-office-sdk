@@ -1,7 +1,11 @@
-import type { ReactNode } from 'react'
-import { oldPage } from '../connection/failure.ts'
-import { loadPageAgain } from '../hooks/page.ts'
+import type { ComponentType } from 'react'
+import { report } from '../connection/failure.ts'
+import { DidNotArrive, type Load } from '../controls/later.tsx'
 
-export function OldPage(): ReactNode {
-  return <div className="ao-trouble" role="alert"><p>{oldPage().message}</p><button type="button" className="ao-press" data-look="main" onClick={loadPageAgain}>Load the page again</button></div>
-}
+export const later = async <Props extends object>(
+  load: Load<Props>,
+): Promise<{ readonly default: ComponentType<Props> }> => ({
+  default: await load().catch((error: unknown) =>
+    report(error, () => (given: Props) => <DidNotArrive load={load} given={given} />),
+  ),
+})

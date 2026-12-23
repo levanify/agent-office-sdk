@@ -1,0 +1,11 @@
+{
+  "id": "SH-71",
+  "kind": "red",
+  "build": "f1a92ce55b00f8660e3eb412b1d494640bb23272",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "An agent of the owner requests the human-only range command through the edit list",
+  "expected": "Expected value: \"invalid\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"invalid\"\n\nUnable to find property\n",
+  "file": "packages/checks/src/server/registered-operations.test.ts",
+  "title": "P10 T12 withholds owner range management from direct and remote agents [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY]"
+}

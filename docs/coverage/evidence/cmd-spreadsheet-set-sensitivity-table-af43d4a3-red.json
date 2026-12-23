@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-SET-SENSITIVITY-TABLE",
+  "kind": "red",
+  "build": "af43d4a3408d179337982e2cd22d3d0b47183aa4",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/s62-role.xml ./packages/checks/src/server/scenario-clients.test.ts",
+  "fixture": "A commenter tries to create a sensitivity table over an occupied grid after the editor receives would_cover.",
+  "expected": "Expected: \"not_allowed\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\nExpected: \"not_allowed\"\nReceived: \"would_cover\"\n",
+  "file": "packages/checks/src/server/scenario-clients.test.ts",
+  "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "SH-44",
+  "kind": "red",
+  "build": "01728a998ab7ae098fbfd1df00f770cf3f06299b",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/transfer-red.xml ./packages/sheet/src/read/function-transfer.test.ts ./packages/core/src/define/named-function.test.ts ./packages/checks/src/engines/function-transfer.test.ts",
+  "fixture": "packages/checks/src/engines/function-transfer.test.ts",
+  "expected": "Expected value: \"unsupported\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"unsupported\"\n\nUnable to find property\n\n      at packages/checks/src/engines/function-transfer.test.ts:46:54",
+  "file": "packages/checks/src/engines/function-transfer.test.ts",
+  "title": "S10 N05 refuses an accidental dependency capture while importing scoped functions and preserves an explicit replacement [cap:SH-44]"
+}

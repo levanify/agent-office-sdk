@@ -1,0 +1,11 @@
+{
+  "id": "SH-70",
+  "kind": "red",
+  "build": "d556ffdac08b01ac3a7f008155d771ca246c7217",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Attempt to join on locked A1 when only 300 unlocked cells in B are selectable",
+  "expected": "Expected: \"not_allowed\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"not_allowed\"\nReceived: \"selecting\"\n",
+  "file": "packages/checks/src/server/protected-selections.test.ts",
+  "title": "S18 E01 limits agent selection to allowed cell classes without consuming a move on refusal [cap:SH-63] [cap:SH-70] [cap:ACTION-SESSION]"
+}

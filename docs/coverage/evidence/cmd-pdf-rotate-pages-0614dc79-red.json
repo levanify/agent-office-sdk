@@ -1,0 +1,11 @@
+{
+  "id": "CMD-PDF-ROTATE-PAGES",
+  "kind": "red",
+  "build": "0614dc79599e84d133d481d850dffa9d2b5ef88c",
+  "run": "Bun 1.5.0 isolated first PDF image angle test",
+  "fixture": "packages/pdf/src/file/page-image-angle.test.ts",
+  "expected": "Expected: 1\nReceived: Refused {\n  refused: \"invalid\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: Refused {\n  refused: \"invalid\",\n  message: \"The PDF cross-reference table, object or stream length is invalid\",\n  tryAgainIn: undefined,\n  old: [],\n}",
+  "file": "packages/pdf/src/file/page-image-angle.test.ts",
+  "title": "L09 adds the first angle to a managed PDF image page without changing its placement [cap:PD-22] [cap:CMD-PDF-ROTATE-PAGES]"
+}

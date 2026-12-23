@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-SESSION",
+  "kind": "red",
+  "build": "432d7c25a73aa91f31235d473d484897d906b07b",
+  "run": ".local/pd-03-tools-red.xml",
+  "fixture": "T16 publishes PDF navigation independently of presentation support to writing MCP clients [cap:PD-03] [cap:ACTION-SESSION]",
+  "expected": "Received length: 0",
+  "actual": "AssertionError: expect(received).toHaveLength(expected)\n\nExpected length: 1\nReceived length: 0\n",
+  "file": "packages/checks/src/server/pdf-tools.test.ts",
+  "title": "T16 publishes PDF navigation independently of presentation support to writing MCP clients [cap:PD-03] [cap:ACTION-SESSION]"
+}

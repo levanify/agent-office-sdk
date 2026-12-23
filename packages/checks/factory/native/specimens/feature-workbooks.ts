@@ -1,0 +1,333 @@
+import { type Specimen, workbook } from '../specimen.ts'
+import { cells, white, yellow } from './cells.ts'
+
+const day = (date: string) => ({ kind: 'date', date }) as const
+const red = '#FFC7CE',
+  green = '#C6EFCE',
+  blue = '#BDD7EE'
+
+export const featureWorkbooks: readonly Specimen[] = [
+  {
+    name: 'rules-on-a-growing-table',
+    program: 'Excel',
+    make: () =>
+      workbook(
+        [
+          cells('Sheet1!A1', [
+            ['Item', 'Amount'],
+            ['Anchor', 101],
+            ['Buoy', 202],
+            ['Chain', 303],
+          ]),
+          { edit: 'setTable', range: 'Sheet1!A1:B4', name: 'Stock' },
+          {
+            edit: 'setConditionalFormats',
+            range: 'Sheet1!A2:B4',
+            rules: [
+              { when: 'formula', formula: '=$B2>400', look: { fill: blue } },
+              { when: 'text', is: 'contains', text: 'an', look: { fill: green } },
+              { when: 'value', is: 'greaterThan', value: 200, look: { fill: red } },
+            ],
+          },
+        ],
+        [
+          {
+            edit: 'insertRows',
+            before: 'Sheet1!4',
+            values: [
+              ['Crane', 404],
+              ['Drum', 99],
+            ],
+          },
+        ],
+      ),
+    claims: [
+      {
+        line: 'S15',
+        caps: ['SH-16'],
+        did: 'a formula rule, a text rule and a number rule compete after two rows were put into the table',
+        file: {
+          'table Stock range': 'Sheet1!A1:B6',
+          'Sheet1!A2:B6 condition 1 formula': '$B2>400',
+          'Sheet1!A2:B6 condition 2 kind': 'containsText',
+          'Sheet1!A2:B6 condition 3 formula': '200',
+        },
+        printed: {
+          'page 1 colour behind Anchor': green,
+          'page 1 colour behind 101': '#D9E1F2',
+          'page 1 colour behind Buoy': red,
+          'page 1 colour behind 202': red,
+          'page 1 colour behind Crane': blue,
+          'page 1 colour behind 404': blue,
+          'page 1 colour behind Drum': red,
+          'page 1 colour behind 99': white,
+          'page 1 colour behind 303': red,
+        },
+      },
+    ],
+  },
+  {
+    name: 'scales-bars-and-icons',
+    program: 'Excel',
+    make: () =>
+      workbook([
+        cells('Sheet1!A1', [
+          [-11, -21, -31],
+          [null, null, null],
+          [12, 22, 32],
+          [0, 0, 0],
+          [15, 25, 35],
+        ]),
+        {
+          edit: 'setConditionalFormats',
+          range: 'Sheet1!A1:A5',
+          rules: [
+            {
+              when: 'colourScale',
+              stops: [
+                { at: { at: 'num', value: -11 }, colour: '#F8696B' },
+                { at: { at: 'num', value: 0 }, colour: '#FFFFFF' },
+                { at: { at: 'num', value: 15 }, colour: '#63BE7B' },
+              ],
+            },
+          ],
+        },
+        {
+          edit: 'setConditionalFormats',
+          range: 'Sheet1!B1:B5',
+          rules: [{ when: 'bar', colour: '#638EC6', from: 'min', to: { at: 'num', value: 50 } }],
+        },
+        {
+          edit: 'setConditionalFormats',
+          range: 'Sheet1!C1:C5',
+          rules: [
+            { when: 'icons', icons: '3Arrows', from: [-99, 0, 33].map((value) => ({ at: 'num' as const, value })) },
+          ],
+        },
+      ]),
+    claims: [
+      {
+        line: 'S15',
+        caps: ['SH-17'],
+        did: 'colours, bars and icons keep their thresholds beside negative numbers and blanks',
+        file: {
+          'Sheet1!A1:A5 condition 3 thresholds': 'num -11, num 0, num 15',
+          'Sheet1!A1:A5 condition 3 colours': '#F8696B #FFFFFF #63BE7B',
+          'Sheet1!B1:B5 condition 2 thresholds': 'min, num 50',
+          'Sheet1!B1:B5 condition 2 colours': '#638EC6',
+          'Sheet1!C1:C5 condition 1 icons': '3Arrows',
+          'Sheet1!C1:C5 condition 1 thresholds': 'num -99, num 0, num 33',
+          'Sheet1!B1 value': -21,
+        },
+        printed: {
+          'page 1 colour behind -11': '#F8696B',
+          'page 1 colour behind 15': '#63BE7B',
+          'page 1 colour behind 0': white,
+        },
+      },
+    ],
+  },
+  {
+    name: 'rules-reordered',
+    program: 'Excel',
+    make: () =>
+      workbook(
+        [
+          cells('Sheet1!A1', [[101], [505], [909]]),
+          {
+            edit: 'setConditionalFormats',
+            range: 'Sheet1!A1:A3',
+            rules: [
+              { when: 'value', is: 'greaterThan', value: 500, look: { fill: green } },
+              { when: 'value', is: 'greaterThan', value: 900, look: { fill: red }, stop: true },
+              { when: 'value', is: 'greaterThan', value: 100, look: { fill: blue, bold: true } },
+            ],
+          },
+        ],
+        [{ edit: 'setConditionalFormats', only: { sheet: 'Sheet1', rule: 2 }, place: 1 }],
+      ),
+    claims: [
+      {
+        line: 'S15',
+        caps: ['SH-18'],
+        did: 'a rule that stops is put first, and the first rule that holds decides',
+        file: {
+          'Sheet1!A1:A3 condition 1 formula': '900',
+          'Sheet1!A1:A3 condition 1 stops': true,
+          'Sheet1!A1:A3 condition 2 formula': '500',
+          'Sheet1!A1:A3 condition 3 formula': '100',
+        },
+        printed: {
+          'page 1 colour behind 101': blue,
+          'page 1 colour behind 505': green,
+          'page 1 colour behind 909': red,
+        },
+      },
+    ],
+  },
+  {
+    name: 'ties-and-links',
+    program: 'Excel',
+    make: () =>
+      workbook(
+        [
+          cells('Sheet1!A1', [
+            ['Port', 'Length', 'Id', null, 'Third'],
+            ['North', 20, 'n20', null, '=C4'],
+            ['East', 10, 'e10'],
+            ['North', 10, 'n10'],
+            ['East', 20, 'e20'],
+          ]),
+          { edit: 'setHyperlink', at: 'Sheet1!C4', to: 'https://example.com/n10' },
+        ],
+        [{ edit: 'sort', range: 'Sheet1!A1:C5', by: [{ column: 'Port' }, { column: 'Length', descending: true }] }],
+      ),
+    claims: [
+      {
+        line: 'S13',
+        caps: ['SH-19'],
+        did: 'ties are sorted on a second key, and each row keeps its own link',
+        file: {
+          'Sheet1!C2 value': 'e20',
+          'Sheet1!C3 value': 'e10',
+          'Sheet1!C4 value': 'n20',
+          'Sheet1!C5 value': 'n10',
+          'Sheet1!C5 link': 'https://example.com/n10',
+          'Sheet1!E2 value': 'n20',
+        },
+      },
+    ],
+  },
+  {
+    name: 'list-and-date-filters',
+    program: 'Excel',
+    make: () =>
+      workbook(
+        [
+          { edit: 'addSheet', name: 'Kept' },
+          { edit: 'addSheet', name: 'Cleared' },
+          ...['Kept', 'Cleared'].map((name) =>
+            cells(name + '!A1', [
+              ['Port', 'Day'],
+              ['North', day('2026-11-10')],
+              ['East', day('2026-12-20')],
+              ['South', day('2027-01-05')],
+              ['North', day('2027-02-14')],
+            ]),
+          ),
+        ],
+        ['Kept', 'Cleared'].map((name) => ({
+          edit: 'setFilter',
+          range: name + '!A1:B5',
+          columns: [
+            { column: 'Port', values: ['North', 'South'] },
+            { column: 'Day', conditions: [{ is: 'greaterThanOrEqual', value: 46388 }] },
+          ],
+        })),
+        [{ edit: 'setFilter', range: 'Cleared!A1:B5', columns: null }],
+      ),
+    claims: [
+      {
+        line: 'S14',
+        caps: ['SH-20'],
+        did: 'a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again',
+        file: {
+          'Kept row 2 hidden': true,
+          'Kept row 3 hidden': true,
+          'Kept row 4 hidden': false,
+          'Kept row 5 hidden': false,
+          'Kept filter column 1': 'North or South',
+          'Kept filter column 2': 'greaterThanOrEqual 46388',
+          'Cleared row 2 hidden': false,
+          'Cleared row 3 hidden': false,
+        },
+      },
+    ],
+  },
+  {
+    name: 'filtered-by-colour',
+    program: 'Excel',
+    make: () =>
+      workbook(
+        [
+          { edit: 'addSheet', name: 'Text' },
+          ...['Sheet1', 'Text'].map((name) =>
+            cells(name + '!A1', [
+              ['Id', 'Share'],
+              ['one', 0.5],
+              ['two', 0.25],
+              ['three', 0.5],
+              ['four', 0.75],
+            ]),
+          ),
+          { edit: 'setStyle', range: 'Sheet1!B2:B5', numberFormat: '0%' },
+          { edit: 'setStyle', range: 'Text!B2:B5', numberFormat: '0%' },
+          { edit: 'setStyle', range: 'Sheet1!A3:A4', fill: yellow },
+          { edit: 'setStyle', range: 'Text!A3:A4', fill: yellow },
+        ],
+        [
+          { edit: 'setFilter', range: 'Sheet1!A1:B5', columns: [{ column: 'Id', fill: yellow }] },
+          { edit: 'setFilter', range: 'Text!A1:B5', columns: [{ column: 'Share', values: ['50%'] }] },
+        ],
+      ),
+    claims: [
+      {
+        line: 'S14',
+        caps: ['SH-21'],
+        did: 'rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again',
+        file: {
+          'Sheet1 filter column 1': 'colour ' + yellow,
+          'Sheet1 row 2 hidden': true,
+          'Sheet1 row 3 hidden': false,
+          'Sheet1 row 4 hidden': false,
+          'Sheet1 row 5 hidden': true,
+          'Sheet1!A3 value': 'two',
+          'Sheet1!A4 value': 'three',
+          'Text filter column 2': '50%',
+          'Text row 2 hidden': false,
+          'Text row 3 hidden': true,
+          'Text row 4 hidden': false,
+          'Text row 5 hidden': true,
+        },
+      },
+    ],
+  },
+  {
+    name: 'sorted-by-rule-colour',
+    program: 'Excel',
+    make: () =>
+      workbook(
+        [
+          cells('Sheet1!A1', [
+            ['Id', 'Value'],
+            ['a', 1],
+            ['b', 9],
+            ['c', 2],
+            ['d', 8],
+            ['e', 7],
+          ]),
+          {
+            edit: 'setConditionalFormats',
+            range: 'Sheet1!B2:B6',
+            rules: [{ when: 'value', is: 'greaterThan', value: 5, look: { fill: green } }],
+          },
+        ],
+        [{ edit: 'sort', range: 'Sheet1!A1:B6', by: [{ column: 'Value', fill: green }] }],
+      ),
+    claims: [
+      {
+        line: 'S13',
+        caps: ['SH-23'],
+        did: 'cells with the colour of a rule come first, and equal colours keep their order',
+        file: {
+          'Sheet1!A2 value': 'b',
+          'Sheet1!A3 value': 'd',
+          'Sheet1!A4 value': 'e',
+          'Sheet1!A5 value': 'a',
+          'Sheet1!A6 value': 'c',
+        },
+        printed: { 'page 1 colour behind 9': green, 'page 1 colour behind 7': green, 'page 1 colour behind 1': white },
+      },
+    ],
+  },
+]

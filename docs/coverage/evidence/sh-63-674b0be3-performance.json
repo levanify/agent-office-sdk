@@ -1,0 +1,14 @@
+{
+  "id": "SH-63",
+  "kind": "performance",
+  "build": "674b0be342224d6c507348108bb83a2f2087dce4",
+  "run": "2026-12-22T11:51:01Z",
+  "fixture": "Two local users open 50 distinct WebSocket connections on a shared two-cell workbook. One agent alternates the shared selection 100 times.",
+  "scope": "Measure from sending an agent move until acknowledgement and receipt of the expected stable cell by each of 50 clients. Check all connection IDs and keep the workbook at revision one.",
+  "client": "Bun 1.5.0 service client and 50 local WebSocket clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "1 matched",
+  "actual": "1 matched",
+  "path": "docs/coverage/evidence/sh-63-674b0be3-samples.json",
+  "digest": "359a235b9164af4ccd645d458d6502692866eccb2afa2f2da6cc19131ce9dac6"
+}

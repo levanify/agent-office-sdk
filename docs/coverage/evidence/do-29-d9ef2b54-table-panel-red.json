@@ -1,0 +1,11 @@
+{
+  "id": "DO-29",
+  "kind": "red",
+  "build": "d9ef2b54056a61f8c5bbfc7e1829d38dd16cde56",
+  "run": "Bun 1.5.0 isolated JUnit do29-address-red",
+  "fixture": "After undo, the selected paragraph is in B2",
+  "expected": "Expected: \"table 1 B2\"\nReceived: \"table 1\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\nExpected: \"table 1 B2\"\nReceived: \"table 1\"\n\n      at until (packages/checks/src/beside-chat/hands.ts:7:174)\n      at packages/checks/src/beside-chat/table-panel.test.ts:53:11\n\nError: Matcher did not succeed in time.\n      at until (packages/checks/src/beside-chat/hands.ts:7:174)\n      at packages/checks/src/beside-chat/table-panel.test.ts:53:11",
+  "file": "packages/checks/src/beside-chat/table-panel.test.ts",
+  "title": "W03 follows the selected cell as its row and column move in the table panel [cap:DO-29]"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "CMD-RECORDS-RENAME-OPTION",
+  "kind": "integration",
+  "build": "99b03884ed6f4074292516986e274fe96f096353",
+  "run": "Bun 1.5.0 isolated clients 99b03884ed6f",
+  "fixture": "Ledger with nullable currency, calendar date, decimal units, two choices, rating and toggle",
+  "path": "docs/coverage/evidence/cmd-records-rename-option-99b03884-observations.json",
+  "digest": "b2dc31e2b7f2c3f1adf136d975076f04863825e09dffeff3e9dd8f0598ec0565",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in scalar records provider",
+  "scope": "Compare typed schema, private sorted pages, role checks, invalid batches, retry, concurrent rename, undo, export, restart and re-import.",
+  "expected": "78 matched",
+  "actual": "78 matched"
+}

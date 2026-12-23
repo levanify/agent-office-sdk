@@ -1,0 +1,11 @@
+{
+  "id": "SH-06",
+  "kind": "red",
+  "build": "2878a3265dfe73f38e7914eeebf48a7d43a575fe",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Reduce the closed inner group to the parent depth. Verify only the summary row of the closed parent remains collapsed.",
+  "expected": "+   5,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n+   5,\n    7,\n  ]\n\n- Expected  - 0\n+ Received  + 1\n",
+  "file": "packages/checks/src/engines/worksheet-ungroup.test.ts",
+  "title": "S08 removes only the child marker on ungroup and restores both levels on undo [cap:SH-06]"
+}

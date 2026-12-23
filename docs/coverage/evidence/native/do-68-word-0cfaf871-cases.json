@@ -1,0 +1,96 @@
+{
+  "id": "DO-68",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "saved-by-word-as-doc",
+      "input": "74ff891c55ad94044b686ce34e0f7f23bf5c30e52032b8aef4544f4bd9fe45a9",
+      "saved": "e48967179f69b9fca03a3c5f1b2215c58db8d1f0704b847182ebf04eceb7aadf",
+      "at": "paragraph 1 text · reopened by us",
+      "operation": "Word opens a document, saves it itself as DOC, and we read what Word saved. Word names the style Heading 1 in this format",
+      "expected": "Harbour minutes",
+      "actual": "Harbour minutes"
+    },
+    {
+      "fixture": "saved-by-word-as-doc",
+      "input": "74ff891c55ad94044b686ce34e0f7f23bf5c30e52032b8aef4544f4bd9fe45a9",
+      "saved": "e48967179f69b9fca03a3c5f1b2215c58db8d1f0704b847182ebf04eceb7aadf",
+      "at": "paragraph 1 style · reopened by us",
+      "operation": "Word opens a document, saves it itself as DOC, and we read what Word saved. Word names the style Heading 1 in this format",
+      "expected": "Heading 1",
+      "actual": "Heading 1"
+    },
+    {
+      "fixture": "saved-by-word-as-doc",
+      "input": "74ff891c55ad94044b686ce34e0f7f23bf5c30e52032b8aef4544f4bd9fe45a9",
+      "saved": "e48967179f69b9fca03a3c5f1b2215c58db8d1f0704b847182ebf04eceb7aadf",
+      "at": "paragraph 2 text · reopened by us",
+      "operation": "Word opens a document, saves it itself as DOC, and we read what Word saved. Word names the style Heading 1 in this format",
+      "expected": "Traffic grew in Café 東京.",
+      "actual": "Traffic grew in Café 東京."
+    },
+    {
+      "fixture": "saved-by-word-as-doc",
+      "input": "74ff891c55ad94044b686ce34e0f7f23bf5c30e52032b8aef4544f4bd9fe45a9",
+      "saved": "e48967179f69b9fca03a3c5f1b2215c58db8d1f0704b847182ebf04eceb7aadf",
+      "at": "paragraph 3 in a list · reopened by us",
+      "operation": "Word opens a document, saves it itself as DOC, and we read what Word saved. Word names the style Heading 1 in this format",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "saved-by-word-as-doc",
+      "input": "74ff891c55ad94044b686ce34e0f7f23bf5c30e52032b8aef4544f4bd9fe45a9",
+      "saved": "e48967179f69b9fca03a3c5f1b2215c58db8d1f0704b847182ebf04eceb7aadf",
+      "at": "paragraph 4 in a list · reopened by us",
+      "operation": "Word opens a document, saves it itself as DOC, and we read what Word saved. Word names the style Heading 1 in this format",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "saved-by-word-as-doc",
+      "input": "74ff891c55ad94044b686ce34e0f7f23bf5c30e52032b8aef4544f4bd9fe45a9",
+      "saved": "e48967179f69b9fca03a3c5f1b2215c58db8d1f0704b847182ebf04eceb7aadf",
+      "at": "paragraph 4 text · reopened by us",
+      "operation": "Word opens a document, saves it itself as DOC, and we read what Word saved. Word names the style Heading 1 in this format",
+      "expected": "Second step",
+      "actual": "Second step"
+    },
+    {
+      "fixture": "saved-by-word-as-doc",
+      "input": "74ff891c55ad94044b686ce34e0f7f23bf5c30e52032b8aef4544f4bd9fe45a9",
+      "saved": "e48967179f69b9fca03a3c5f1b2215c58db8d1f0704b847182ebf04eceb7aadf",
+      "at": "table 1 rows · reopened by us",
+      "operation": "Word opens a document, saves it itself as DOC, and we read what Word saved. Word names the style Heading 1 in this format",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "saved-by-word-as-doc",
+      "input": "74ff891c55ad94044b686ce34e0f7f23bf5c30e52032b8aef4544f4bd9fe45a9",
+      "saved": "e48967179f69b9fca03a3c5f1b2215c58db8d1f0704b847182ebf04eceb7aadf",
+      "at": "table 1 columns · reopened by us",
+      "operation": "Word opens a document, saves it itself as DOC, and we read what Word saved. Word names the style Heading 1 in this format",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "saved-by-word-as-doc",
+      "input": "74ff891c55ad94044b686ce34e0f7f23bf5c30e52032b8aef4544f4bd9fe45a9",
+      "saved": "e48967179f69b9fca03a3c5f1b2215c58db8d1f0704b847182ebf04eceb7aadf",
+      "at": "table 1 A3 text · reopened by us",
+      "operation": "Word opens a document, saves it itself as DOC, and we read what Word saved. Word names the style Heading 1 in this format",
+      "expected": "South",
+      "actual": "South"
+    },
+    {
+      "fixture": "saved-by-word-as-doc",
+      "input": "74ff891c55ad94044b686ce34e0f7f23bf5c30e52032b8aef4544f4bd9fe45a9",
+      "saved": "e48967179f69b9fca03a3c5f1b2215c58db8d1f0704b847182ebf04eceb7aadf",
+      "at": "table 1 B3 text · reopened by us",
+      "operation": "Word opens a document, saves it itself as DOC, and we read what Word saved. Word names the style Heading 1 in this format",
+      "expected": "30",
+      "actual": "30"
+    }
+  ]
+}

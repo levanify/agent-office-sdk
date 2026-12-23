@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-DRAW-STROKE",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of board-media.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/board-media.test.ts",
+  "scope": "44 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "132 matched",
+  "actual": "132 matched",
+  "path": "docs/coverage/evidence/cmd-board-draw-stroke-0cfaf871-integration-results.json",
+  "digest": "17b3a5a262ba92e0cdee0d3c1767ba3ddfff557e6be5de255c59c153c1525ee0"
+}

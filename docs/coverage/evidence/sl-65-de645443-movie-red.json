@@ -1,0 +1,11 @@
+{
+  "id": "SL-65",
+  "kind": "red",
+  "build": "de64544345d97683ccf0b4ec9dad08f02b6c88cc",
+  "run": "bun run test --workers=1 packages/checks/src/beside-chat/deck-movie-offer.test.ts",
+  "fixture": "A deck opened by an editor and a viewer, on the build before the browser could write a movie. A movie is made in the browser only. An agent cannot request one.",
+  "expected": "Received: [",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"Save as a movie\"\nReceived: [\n  \"\", \"My files\", \"\", \"Shared\", \"New workspace\", \"Shared with me\", \"Bin\", \"Settings\", \"B\\nboss\", \"\", \"Launch\",\n  \"×\", \"Launch\", \"\", \"\", \"\", \"Share\", \"\", \"\", \"New slide\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"Arrange\", \"Review\",\n  \"\", \"\", \"\", \"\", \"Present\", \"\", \"Insert polygon\", \"Insert hierarchy\", \"Insert 3D model\", \"\", \"Picture as background\",\n  \"Use on every slide\", \"Begin a section here\", \"Notes\", \"\", \"50%\", \"\"\n]\n\n      at <anonymous> (packages/checks/src/beside-chat/deck-movie-offer.test.ts:25:28)",
+  "file": "packages/checks/src/beside-chat/deck-movie-offer.test.ts",
+  "title": "D12 P11 U10 offers a movie of a deck to an editor in the browser, not to a viewer, and tells an agent no [cap:SL-65]"
+}

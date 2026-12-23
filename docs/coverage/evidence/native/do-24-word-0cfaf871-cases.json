@@ -1,0 +1,213 @@
+{
+  "id": "DO-24",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "pages-we-know",
+      "input": "88c8046dea11f1c3272b4af4829828e2efadaf48df912cecc7792744320e6b95",
+      "saved": "517b6eea4edf8c8870101307590a539162ae47863a7dfd6dd1b7dba67b473f0a",
+      "at": "fields · saved by Office",
+      "operation": "page references, page counts and a table of figures leave with their numbers",
+      "expected": "PAGEREF PAGEREF SEQ TOC",
+      "actual": "PAGEREF PAGEREF SEQ TOC"
+    },
+    {
+      "fixture": "pages-we-know",
+      "input": "88c8046dea11f1c3272b4af4829828e2efadaf48df912cecc7792744320e6b95",
+      "saved": "517b6eea4edf8c8870101307590a539162ae47863a7dfd6dd1b7dba67b473f0a",
+      "at": "fields · reopened by us",
+      "operation": "page references, page counts and a table of figures leave with their numbers",
+      "expected": "PAGEREF PAGEREF SEQ TOC",
+      "actual": "PAGEREF PAGEREF SEQ TOC"
+    },
+    {
+      "fixture": "pages-we-know",
+      "input": "88c8046dea11f1c3272b4af4829828e2efadaf48df912cecc7792744320e6b95",
+      "saved": "517b6eea4edf8c8870101307590a539162ae47863a7dfd6dd1b7dba67b473f0a",
+      "at": "paragraph 1 text · on screen in Office",
+      "operation": "page references, page counts and a table of figures leave with their numbers",
+      "expected": "See 3",
+      "actual": "See 3"
+    },
+    {
+      "fixture": "pages-we-know",
+      "input": "88c8046dea11f1c3272b4af4829828e2efadaf48df912cecc7792744320e6b95",
+      "saved": "517b6eea4edf8c8870101307590a539162ae47863a7dfd6dd1b7dba67b473f0a",
+      "at": "pages · in the PDF from Office",
+      "operation": "page references, page counts and a table of figures leave with their numbers",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "pages-we-know",
+      "input": "88c8046dea11f1c3272b4af4829828e2efadaf48df912cecc7792744320e6b95",
+      "saved": "517b6eea4edf8c8870101307590a539162ae47863a7dfd6dd1b7dba67b473f0a",
+      "at": "page 1 says See 3 · in the PDF from Office",
+      "operation": "page references, page counts and a table of figures leave with their numbers",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "pages-we-know",
+      "input": "88c8046dea11f1c3272b4af4829828e2efadaf48df912cecc7792744320e6b95",
+      "saved": "517b6eea4edf8c8870101307590a539162ae47863a7dfd6dd1b7dba67b473f0a",
+      "at": "page 1 says Leaf 1 of 3 · in the PDF from Office",
+      "operation": "page references, page counts and a table of figures leave with their numbers",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "pages-we-know",
+      "input": "88c8046dea11f1c3272b4af4829828e2efadaf48df912cecc7792744320e6b95",
+      "saved": "517b6eea4edf8c8870101307590a539162ae47863a7dfd6dd1b7dba67b473f0a",
+      "at": "page 3 says Leaf 3 of 3 · in the PDF from Office",
+      "operation": "page references, page counts and a table of figures leave with their numbers",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "pages-word-counts",
+      "input": "9474d690ae2e6e8ba1811f7f32966b1164a6e48bbb0c01c4d343b169f372c2c6",
+      "saved": "b29f97bbbed7a60feae0d748332e39ef49a94f4b1bb7e99bb16ada1187e0dad7",
+      "at": "fields · saved by Office",
+      "operation": "without a layout a page reference stays a question mark on screen, and Word fills it in when it prints",
+      "expected": "PAGEREF PAGEREF SEQ TOC",
+      "actual": "PAGEREF PAGEREF SEQ TOC"
+    },
+    {
+      "fixture": "pages-word-counts",
+      "input": "9474d690ae2e6e8ba1811f7f32966b1164a6e48bbb0c01c4d343b169f372c2c6",
+      "saved": "b29f97bbbed7a60feae0d748332e39ef49a94f4b1bb7e99bb16ada1187e0dad7",
+      "at": "fields · reopened by us",
+      "operation": "without a layout a page reference stays a question mark on screen, and Word fills it in when it prints",
+      "expected": "PAGEREF PAGEREF SEQ TOC",
+      "actual": "PAGEREF PAGEREF SEQ TOC"
+    },
+    {
+      "fixture": "pages-word-counts",
+      "input": "9474d690ae2e6e8ba1811f7f32966b1164a6e48bbb0c01c4d343b169f372c2c6",
+      "saved": "b29f97bbbed7a60feae0d748332e39ef49a94f4b1bb7e99bb16ada1187e0dad7",
+      "at": "paragraph 1 text · on screen in Office",
+      "operation": "without a layout a page reference stays a question mark on screen, and Word fills it in when it prints",
+      "expected": "See ?",
+      "actual": "See ?"
+    },
+    {
+      "fixture": "pages-word-counts",
+      "input": "9474d690ae2e6e8ba1811f7f32966b1164a6e48bbb0c01c4d343b169f372c2c6",
+      "saved": "b29f97bbbed7a60feae0d748332e39ef49a94f4b1bb7e99bb16ada1187e0dad7",
+      "at": "pages · in the PDF from Office",
+      "operation": "without a layout a page reference stays a question mark on screen, and Word fills it in when it prints",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "pages-word-counts",
+      "input": "9474d690ae2e6e8ba1811f7f32966b1164a6e48bbb0c01c4d343b169f372c2c6",
+      "saved": "b29f97bbbed7a60feae0d748332e39ef49a94f4b1bb7e99bb16ada1187e0dad7",
+      "at": "page 1 says See 3 · in the PDF from Office",
+      "operation": "without a layout a page reference stays a question mark on screen, and Word fills it in when it prints",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "pages-word-counts",
+      "input": "9474d690ae2e6e8ba1811f7f32966b1164a6e48bbb0c01c4d343b169f372c2c6",
+      "saved": "b29f97bbbed7a60feae0d748332e39ef49a94f4b1bb7e99bb16ada1187e0dad7",
+      "at": "page 1 says Leaf 1 of 3 · in the PDF from Office",
+      "operation": "without a layout a page reference stays a question mark on screen, and Word fills it in when it prints",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "pages-word-counts",
+      "input": "9474d690ae2e6e8ba1811f7f32966b1164a6e48bbb0c01c4d343b169f372c2c6",
+      "saved": "b29f97bbbed7a60feae0d748332e39ef49a94f4b1bb7e99bb16ada1187e0dad7",
+      "at": "page 3 says Leaf 3 of 3 · in the PDF from Office",
+      "operation": "without a layout a page reference stays a question mark on screen, and Word fills it in when it prints",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "sections · saved by Office",
+      "operation": "the first pages have roman numbers and the numbers start again in the next section. Word did not rebuild the contents",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "sections · reopened by us",
+      "operation": "the first pages have roman numbers and the numbers start again in the next section. Word did not rebuild the contents",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "pages · on screen in Office",
+      "operation": "the first pages have roman numbers and the numbers start again in the next section. Word did not rebuild the contents",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "pages · in the PDF from Office",
+      "operation": "the first pages have roman numbers and the numbers start again in the next section. Word did not rebuild the contents",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "page 1 says Leaf i of 6 · in the PDF from Office",
+      "operation": "the first pages have roman numbers and the numbers start again in the next section. Word did not rebuild the contents",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "page 3 says Leaf 1 of 6 · in the PDF from Office",
+      "operation": "the first pages have roman numbers and the numbers start again in the next section. Word did not rebuild the contents",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "page 4 says Leaf 2 of 6 · in the PDF from Office",
+      "operation": "the first pages have roman numbers and the numbers start again in the next section. Word did not rebuild the contents",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "page 5 says Leaf 3 of 6 · in the PDF from Office",
+      "operation": "the first pages have roman numbers and the numbers start again in the next section. Word did not rebuild the contents",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "page 6 says Leaf 4 of 6 · in the PDF from Office",
+      "operation": "the first pages have roman numbers and the numbers start again in the next section. Word did not rebuild the contents",
+      "expected": true,
+      "actual": true
+    }
+  ]
+}

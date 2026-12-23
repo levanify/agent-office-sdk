@@ -1,0 +1,14 @@
+{
+  "id": "DO-36",
+  "build": "ee822604a3a70b3f2185c091d93678c10f80bc33",
+  "kind": "integration",
+  "fixture": "Two pipe-separated paragraphs with quotes, a literal pipe and blank final fields",
+  "run": "Bun 1.5.0 isolated DO-36 0b61b61c2b151d82",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Inspect command choices, retry conversion into a grid, restore text and undo. Compare viewer access and reject overlapping input, a stale request and unrelated reads.",
+  "expected": "33 matched",
+  "actual": "33 matched",
+  "path": "docs/coverage/evidence/do-36-ee822604-observations.json",
+  "digest": "a8b581cf9ac1dc048358b0e30c4f113dad35c338a62511ab0b2775ff9b851ae2"
+}

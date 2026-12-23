@@ -1,11 +1,29 @@
-import { AllowedNames, chartDecisions, diagramDecisions, drawingDecisions, newChartDecisions, textForAll, type NameDecisions } from '@office/ooxml'
+import {
+  AllowedNames,
+  chartDecisions,
+  diagramDecisions,
+  drawingDecisions,
+  newChartDecisions,
+  textForAll,
+  type NameDecisions,
+} from '@office/ooxml'
 import { mayOpen } from '@office/draw'
 import { kindOfRelation, readReference } from './relations.ts'
 
-const idLike = /^[-\w.:{}+]{1,64}$/, time = /^(?:-?\d+|indefinite|media)$/, towards = /^(?:[lrud]{1,2}|center)$/, number = /^\d{1,12}$/
-const formula = /^(?:[-+*/^%(),.\s\d]|#?ppt_[xywhcr]\b|\$|\b(?:abs|acos|asin|atan|ceil|cos|cosh|deg|exp|floor|if|ln|log|max|min|rad|rand|sin|sinh|sqrt|tan|tanh|pi|e|visible|hidden|none|solid|true|false|on|off|bold|normal|italic|inherit|auto|bg1|bg2|tx1|tx2)\b)*$/i
-const effect = /^(?:(?:barn|blinds|box|checkerboard|circle|diamond|dissolve|fade|image|pixelate|plus|randombar|slide|stretch|strips|wedge|wheel|wipe)(?:\((?:in|out|vertical|horizontal|across|center|left|right|up|down|inVertical|inHorizontal|outVertical|outHorizontal|(?:fromT|fromB|fromL|fromR|(?:down|up)(?:Left|Right))\w{0,8}|\d)\))?;?\s?)*$/i
-const relation = (said: string): string | undefined => { const r = readReference(said); return r !== undefined && (!r.external || (kindOfRelation(r.type) === 'hyperlink' && mayOpen(r.target))) ? said : undefined }
+const idLike = /^[-\w.:{}+]{1,64}$/,
+  time = /^(?:-?\d+|indefinite|media)$/,
+  towards = /^(?:[lrud]{1,2}|center)$/,
+  number = /^\d{1,12}$/
+const formula =
+  /^(?:[-+*/^%(),.\s\d]|#?ppt_[xywhcr]\b|\$|\b(?:abs|acos|asin|atan|ceil|cos|cosh|deg|exp|floor|if|ln|log|max|min|rad|rand|sin|sinh|sqrt|tan|tanh|pi|e|visible|hidden|none|solid|true|false|on|off|bold|normal|italic|inherit|auto|bg1|bg2|tx1|tx2)\b)*$/i
+const effect =
+  /^(?:(?:barn|blinds|box|checkerboard|circle|diamond|dissolve|fade|image|pixelate|plus|randombar|slide|stretch|strips|wedge|wheel|wipe)(?:\((?:in|out|vertical|horizontal|across|center|left|right|up|down|inVertical|inHorizontal|outVertical|outHorizontal|(?:fromT|fromB|fromL|fromR|(?:down|up)(?:Left|Right))\w{0,8}|\d)\))?;?\s?)*$/i
+const relation = (said: string): string | undefined => {
+  const r = readReference(said)
+  return r !== undefined && (!r.external || (kindOfRelation(r.type) === 'hyperlink' && mayOpen(r.target)))
+    ? said
+    : undefined
+}
 
 export const presentationDecisions: Readonly<NameDecisions> = {
   copied:
@@ -21,12 +39,78 @@ export const presentationDecisions: Readonly<NameDecisions> = {
     'p14:extLst p14:fade p14:laserClr p14:laserTraceLst p14:media p14:modId p14:nullEvt p14:nvContentPartPr p14:nvPr p14:pauseEvt p14:playEvt p14:resumeEvt p14:sectionPr p14:seekEvt p14:showEvtLst p14:showMediaCtrls p14:stopEvt p14:tracePt p14:tracePtLst p14:triggerEvt p14:trim p14:xfrm p15:chartTrackingRefBased p15:clr ' +
     'p15:extLst p15:guide p15:notesGuideLst p15:parentCm p15:presenceInfo p15:sldGuideLst p15:threadingInfo',
   texts: {
-    'office:id': idLike, 'office:refit': /^1$/, 'r:id': relation, 'r:embed': relation, 'r:link': 'left out', 'r:pict': relation, 'r:dm': relation, 'r:lo': relation, 'r:qs': relation, 'r:cs': relation, 'r:blip': relation,
-    'p:cSld/name': textForAll, 'p:sldLayout/matchingName': 'left out', 'p14:section/name': (said) => textForAll(said) ?? 'Section', 'p:ext/uri': idLike,
-    'p:attrName/#': /^[a-z][\w.]{0,39}$/i, 'p:anim/by': formula, 'p:anim/from': formula, 'p:anim/to': formula, 'p:strVal/val': formula, 'p:tav/fmla': formula, 'p:tav/tm': time, 'p:cBhvr/from': formula, 'p:cBhvr/to': formula, 'p:cBhvr/by': formula, 'p:cBhvr/rctx': /^(?:PPT|IE)$/,
-    'p:animEffect/filter': effect, 'p:animEffect/prLst': 'left out', 'p:animMotion/path': /^[MLCZE\d.\s,+-]*$/i, 'p:animMotion/ptsTypes': /^[AFTS\s]*$/i, dur: time, repeatCount: time, repeatDur: time, delay: time, advAuto: time, advTm: number, 'p14:dur': number,
-    'p:cTn/tmFilter': /^[\d.,;\s]*$/, 'p:cTn/evtFilter': /^cancelBubble$/, 'p:cTn/display': /^[01]$/, 'p:tmAbs/val': time, spid: number, 'p:cover/dir': towards, 'p:pull/dir': towards, 'p14:ripple/dir': towards, 'p15:prstTrans/prst': /^[a-z]{1,32}$/i,
+    'office:id': idLike,
+    'office:refit': /^1$/,
+    'office:minFont': number,
+    'r:id': relation,
+    'r:embed': relation,
+    'r:link': 'left out',
+    'r:pict': relation,
+    'r:dm': relation,
+    'r:lo': relation,
+    'r:qs': relation,
+    'r:cs': relation,
+    'r:blip': relation,
+    'p:cSld/name': textForAll,
+    'p:sldLayout/matchingName': 'left out',
+    'p14:section/name': (said) => textForAll(said) ?? 'Section',
+    'p:ext/uri': idLike,
+    'p:attrName/#': /^[a-z][\w.]{0,39}$/i,
+    'p:anim/by': formula,
+    'p:anim/from': formula,
+    'p:anim/to': formula,
+    'p:strVal/val': formula,
+    'p:tav/fmla': formula,
+    'p:tav/tm': time,
+    'p:cBhvr/from': formula,
+    'p:cBhvr/to': formula,
+    'p:cBhvr/by': formula,
+    'p:cBhvr/rctx': /^(?:PPT|IE)$/,
+    'p:animEffect/filter': effect,
+    'p:animEffect/prLst': 'left out',
+    'p:animMotion/path': /^[MLCZE\d.\s,+-]*$/i,
+    'p:animMotion/ptsTypes': /^[AFTS\s]*$/i,
+    dur: time,
+    repeatCount: time,
+    repeatDur: time,
+    delay: time,
+    advAuto: time,
+    advTm: number,
+    'p14:dur': number,
+    'p:cTn/tmFilter': /^[\d.,;\s]*$/,
+    'p:cTn/evtFilter': /^cancelBubble$/,
+    'p:cTn/display': /^[01]$/,
+    'p:tmAbs/val': time,
+    spid: number,
+    'p:cover/dir': towards,
+    'p:pull/dir': towards,
+    'p14:ripple/dir': towards,
+    'p15:prstTrans/prst': /^[a-z]{1,32}$/i,
   },
 }
-export const presentationPrefixes = ['p', 'p14', 'p15'] as const
-export const allowedInDecks = (): AllowedNames => new AllowedNames([presentationDecisions, chartDecisions, newChartDecisions, diagramDecisions, drawingDecisions])
+const oneSign = /^.{0,2}$/su
+const formulaDecisions: Readonly<NameDecisions> = {
+  copied:
+    'm:acc m:accPr m:aln m:alnScr m:argPr m:argSz m:bar m:barPr m:baseJc m:begChr m:borderBox m:borderBoxPr m:box m:boxPr m:brk m:cGp m:cGpRule m:cSp m:chr m:count m:ctrlPr m:d m:dPr m:deg m:degHide m:den m:diff m:e m:endChr m:eqArr m:eqArrPr m:f m:fName m:fPr m:func m:funcPr m:groupChr m:groupChrPr m:grow m:hideBot m:hideLeft m:hideRight m:hideTop ' +
+    'm:jc m:lim m:limLoc m:limLow m:limLowPr m:limUpp m:limUppPr m:lit m:m m:mPr m:maxDist m:mc m:mcJc m:mcPr m:mcs m:mr m:nary m:naryPr m:noBreak m:nor m:num m:oMath m:oMathPara m:oMathParaPr m:objDist m:opEmu m:phant m:phantPr m:plcHide m:pos m:r m:rPr m:rSp m:rSpRule m:rad m:radPr m:sPre m:sPrePr m:sSub m:sSubPr m:sSubSup m:sSubSupPr m:sSup m:sSupPr ' +
+    'm:scr m:sepChr m:show m:shp m:strikeBLTR m:strikeH m:strikeTLBR m:strikeV m:sty m:sub m:subHide m:sup m:supHide m:t m:transp m:type m:vertJc m:zeroAsc m:zeroDesc m:zeroWid',
+  leftOut:
+    'm:brkBin m:brkBinSub m:defJc m:dispDef m:intLim m:interSp m:intraSp m:lMargin m:mathFont m:mathPr m:naryLim m:postSp m:preSp m:rMargin m:smallFrac m:wrapIndent m:wrapRight',
+  texts: {
+    'm:t/#': 'as it stands',
+    'm:begChr/m:val': oneSign,
+    'm:chr/m:val': oneSign,
+    'm:endChr/m:val': oneSign,
+    'm:sepChr/m:val': oneSign,
+  },
+}
+export const presentationPrefixes = ['p', 'p14', 'p15', 'm'] as const
+export const allowedInDecks = (): AllowedNames =>
+  new AllowedNames([
+    presentationDecisions,
+    formulaDecisions,
+    chartDecisions,
+    newChartDecisions,
+    diagramDecisions,
+    drawingDecisions,
+  ])

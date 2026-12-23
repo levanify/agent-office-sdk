@@ -1,0 +1,78 @@
+{
+  "id": "H05",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "chart-kind",
+      "input": "43768d126b6902bd3b44bc224ed6ea02bccdbc43bfe0c9b290afb80de086510a",
+      "saved": "069c51a58a0844984d8837f85b1dafd314f903f5668a512db311bfb5b748e503",
+      "at": "Sheet1 chart 1 kinds · saved by Office",
+      "operation": "one series becomes a line",
+      "expected": "barChart lineChart",
+      "actual": "barChart lineChart"
+    },
+    {
+      "fixture": "chart-kind",
+      "input": "43768d126b6902bd3b44bc224ed6ea02bccdbc43bfe0c9b290afb80de086510a",
+      "saved": "069c51a58a0844984d8837f85b1dafd314f903f5668a512db311bfb5b748e503",
+      "at": "Sheet1 chart 1 series 1 kind · saved by Office",
+      "operation": "one series becomes a line",
+      "expected": "barChart",
+      "actual": "barChart"
+    },
+    {
+      "fixture": "chart-kind",
+      "input": "43768d126b6902bd3b44bc224ed6ea02bccdbc43bfe0c9b290afb80de086510a",
+      "saved": "069c51a58a0844984d8837f85b1dafd314f903f5668a512db311bfb5b748e503",
+      "at": "Sheet1 chart 1 series 2 kind · saved by Office",
+      "operation": "one series becomes a line",
+      "expected": "lineChart",
+      "actual": "lineChart"
+    },
+    {
+      "fixture": "chart-kind",
+      "input": "43768d126b6902bd3b44bc224ed6ea02bccdbc43bfe0c9b290afb80de086510a",
+      "saved": "069c51a58a0844984d8837f85b1dafd314f903f5668a512db311bfb5b748e503",
+      "at": "Sheet1 chart 1 series 2 name · saved by Office",
+      "operation": "one series becomes a line",
+      "expected": "Ferries",
+      "actual": "Ferries"
+    },
+    {
+      "fixture": "chart-kind",
+      "input": "43768d126b6902bd3b44bc224ed6ea02bccdbc43bfe0c9b290afb80de086510a",
+      "saved": "069c51a58a0844984d8837f85b1dafd314f903f5668a512db311bfb5b748e503",
+      "at": "Sheet1 chart 1 kinds · reopened by us",
+      "operation": "one series becomes a line",
+      "expected": "barChart lineChart",
+      "actual": "barChart lineChart"
+    },
+    {
+      "fixture": "chart-kind",
+      "input": "43768d126b6902bd3b44bc224ed6ea02bccdbc43bfe0c9b290afb80de086510a",
+      "saved": "069c51a58a0844984d8837f85b1dafd314f903f5668a512db311bfb5b748e503",
+      "at": "Sheet1 chart 1 series 1 kind · reopened by us",
+      "operation": "one series becomes a line",
+      "expected": "barChart",
+      "actual": "barChart"
+    },
+    {
+      "fixture": "chart-kind",
+      "input": "43768d126b6902bd3b44bc224ed6ea02bccdbc43bfe0c9b290afb80de086510a",
+      "saved": "069c51a58a0844984d8837f85b1dafd314f903f5668a512db311bfb5b748e503",
+      "at": "Sheet1 chart 1 series 2 kind · reopened by us",
+      "operation": "one series becomes a line",
+      "expected": "lineChart",
+      "actual": "lineChart"
+    },
+    {
+      "fixture": "chart-kind",
+      "input": "43768d126b6902bd3b44bc224ed6ea02bccdbc43bfe0c9b290afb80de086510a",
+      "saved": "069c51a58a0844984d8837f85b1dafd314f903f5668a512db311bfb5b748e503",
+      "at": "Sheet1 chart 1 series 2 name · reopened by us",
+      "operation": "one series becomes a line",
+      "expected": "Ferries",
+      "actual": "Ferries"
+    }
+  ]
+}

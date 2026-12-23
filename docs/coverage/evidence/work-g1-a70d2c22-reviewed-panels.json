@@ -1,0 +1,11 @@
+{
+  "id": "WORK-G1",
+  "kind": "red",
+  "build": "a70d2c22328fcf1e798537c05c19d3d17d92d749",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/factory/reviewed-panels.test.ts",
+  "fixture": "packages/checks/src/factory/reviewed-panels.test.ts",
+  "expected": "private-recovery.test.ts changed after the failure",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    {\n-     \"status\": \"fulfilled\",\n-     \"value\": undefined,\n+     \"reason\": [Error: packages/checks/src/beside-chat/private-recovery.test.ts changed after the failure],\n+     \"status\": \"rejected\",\n    },\n    {\n-     \"status\": \"fulfilled\",\n-     \"value\": undefined,\n+     \"reason\": [Error: packages/checks/src/beside-chat/private-recovery.test.ts changed after the failure],\n+     \"status\": \"rejected\",\n    },\n    {\n-     \"status\": \"fulfilled\",\n-     \"value\": undefined,\n+     \"reason\": [Error: packages/checks/src/beside-chat/picture-wrap.test.ts changed after the failure],\n+     \"status\": \"rejected\",\n    },\n    {\n-     \"status\": \"fulfilled\",\n-     \"value\": undefined,\n+     \"reason\": [Error: packages/checks/src/beside-chat/picture-wrap.test.ts changed after the failure],\n+     \"status\": \"rejected\",\n    },\n  ]\n\n- Expected  - 8\n+ Received  + 8\n\n      at packages/checks/src/factory/reviewed-panels.test.ts:78:19",
+  "file": "packages/checks/src/factory/reviewed-panels.test.ts",
+  "title": "M04 preserves exact original failures and only accepts reviewed picture and recovery browser observations [cap:WORK-G1]"
+}

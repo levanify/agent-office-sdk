@@ -32,7 +32,15 @@ async function contents(git: Git, objects: ReadonlyMap<string, readonly ReadBlob
     for (const name of batch) {
       const end = bytes.indexOf(10, offset)
       const [oid, type, size, extra] = bytes.toString('utf8', offset, end).split(' ')
-      if (end < 0 || oid !== name || type !== 'blob' || extra !== undefined || !Number.isSafeInteger(Number(size)) || Number(size) < 0) throw new Error('Unexpected Git object ' + name)
+      if (
+        end < 0 ||
+        oid !== name ||
+        type !== 'blob' ||
+        extra !== undefined ||
+        !Number.isSafeInteger(Number(size)) ||
+        Number(size) < 0
+      )
+        throw new Error('Unexpected Git object ' + name)
       offset = end + 1 + Number(size)
       if (bytes[offset] !== 10) throw new Error('Truncated Git object ' + name)
       const text = bytes.toString('utf8', end + 1, offset)
@@ -59,21 +67,31 @@ async function blobs(git: Git, paths: ReadonlySet<string>): Promise<ReadonlyMap<
   return result
 }
 
+const commandPath = (id: string): string => 'docs/coverage/commands/' + id + '.json'
 export class ProofHistory {
+  readonly #pins: ReadonlyMap<string, string>
+  constructor(pins: ReadonlyMap<string, string>) {
+    this.#pins = pins
+  }
   readonly #builds = new Set<string>()
   readonly #failures = new Map<string, Failure[]>()
   readonly #snapshots = new Array<Snapshot>()
-  build(id: string): void { this.#builds.add(id) }
+  build(id: string): void {
+    this.#builds.add(id)
+  }
   red(build: string, failure: Failure): void {
     const checks = this.#failures.get(build) ?? []
     checks.push(failure)
     this.#failures.set(build, checks)
   }
-  snapshot(item: Snapshot): void { this.#snapshots.push(item) }
+  snapshot(item: Snapshot): void {
+    this.#snapshots.push(item)
+  }
   async verify(repository: string, implementation: (path: string) => boolean): Promise<void> {
     if (this.#builds.size === 0) return
     const git: Git = (args, lines) => {
-      if (lines?.some((line) => /[\r\n\0]/.test(line)) === true) throw new Error('Unexpected newline in evidence request')
+      if (lines?.some((line) => /[\r\n\0]/.test(line)) === true)
+        throw new Error('Unexpected newline in evidence request')
       return must('git', args, { in: repository, says: lines === undefined ? '' : lines.join('\n') + '\n' })
     }
     const parents = new Map<string, string | undefined>()
@@ -85,13 +103,15 @@ export class ProofHistory {
     const head = parents.keys().next().value
     for (const build of this.#builds) if (!parents.has(build)) throw new Error(build + ' is not an ancestor of HEAD')
     if (head === undefined) throw new Error('Missing verification revision')
-    const paths = new Set(this.#snapshots.map(({ build, path }) => build + ':' + path)), pairs: string[] = []
+    const paths = new Set(this.#snapshots.map(({ build, path }) => build + ':' + path)),
+      pairs: string[] = []
     for (const [build, failures] of this.#failures) {
       const parent = parents.get(build)
       if (parent === undefined) throw new Error(build + ' has no prior specification revision')
       pairs.push(build + ' ' + parent)
       paths.add(parent + ':' + specs)
-      for (const { file, paths: sources } of failures) {
+      for (const { id, file, paths: sources } of failures) {
+        if (this.#pins.has(id)) paths.add(parent + ':' + commandPath(id))
         paths.add(build + ':' + file)
         paths.add(parent + ':' + file)
         for (const source of sources) {
@@ -101,16 +121,24 @@ export class ProofHistory {
       }
     }
     if (pairs.length > 0) {
-      const diff = await git(['diff-tree', '--stdin', '--always', '--format=%x00%H', '-r', '-z', '--name-only', '--no-renames'], pairs)
+      const diff = await git(
+        ['diff-tree', '--stdin', '--always', '--format=%x00%H', '-r', '-z', '--name-only', '--no-renames'],
+        pairs,
+      )
       const entries = diff.slice(1, -1).split('\0\0')
-      if (!diff.startsWith('\0') || !diff.endsWith('\0') || entries.length !== pairs.length) throw new Error('Incomplete red revision history')
+      if (!diff.startsWith('\0') || !diff.endsWith('\0') || entries.length !== pairs.length)
+        throw new Error('Incomplete red revision history')
       for (const [index, entry] of entries.entries()) {
         const [build, ...changes] = entry.split('\0')
         if (build !== pairs[index]?.slice(0, 40)) throw new Error('Unexpected red revision')
-        for (const change of changes) if (implementation(change.replace(/^\n/, ''))) throw new Error(build + ' red commit includes implementation in ' + change.trim())
+        for (const change of changes)
+          if (implementation(change.replace(/^\n/, '')))
+            throw new Error(build + ' red commit includes implementation in ' + change.trim())
       }
     }
-    const ids = await blobs(git, paths), pending = new Map<string, ReadBlob[]>(), requested = new Map<string, Set<string>>()
+    const ids = await blobs(git, paths),
+      pending = new Map<string, ReadBlob[]>(),
+      requested = new Map<string, Set<string>>()
     const expectBlob = (name: string, check: ReadBlob): void => {
       const checks = pending.get(name) ?? []
       checks.push(check)
@@ -122,34 +150,53 @@ export class ProofHistory {
       return oid
     }
     for (const [build, failures] of this.#failures) {
-      const before = parents.get(build) + ':', catalogue = requireId(before + specs)
+      const before = parents.get(build) + ':',
+        catalogue = requireId(before + specs)
       const required = requested.get(catalogue) ?? new Set<string>()
       requested.set(catalogue, required)
       for (const { id, digest, title, file, paths: sources, report } of failures) {
-        required.add(id)
+        const pin = this.#pins.get(id)
+        if (pin === undefined) required.add(id)
+        else {
+          const prior = ids.get(before + commandPath(id))
+          if (prior === undefined) throw new MissingSpecification(id)
+          expectBlob(prior, (text) => {
+            if (fingerprint(text) !== pin) throw new MissingSpecification(id)
+          })
+        }
         expectBlob(requireId(build + ':' + file), (text) => {
           if (fingerprint(text) !== digest) throw new Error(file + ' changed after the failure')
         })
         const old = ids.get(before + file)
-        if (old !== undefined) expectBlob(old, (text) => {
-          if (text.includes(title)) throw new Error(report + ' test already present before red commit')
-        })
-        if (!sources.some((path) => ids.has(head + ':' + path) && ids.get(build + ':' + path) !== ids.get(head + ':' + path))) throw new Error(report + ' missing subsequent implementation')
+        if (old !== undefined)
+          expectBlob(old, (text) => {
+            if (text.includes(title)) throw new Error(report + ' test already present before red commit')
+          })
+        if (
+          !sources.some(
+            (path) => ids.has(head + ':' + path) && ids.get(build + ':' + path) !== ids.get(head + ':' + path),
+          )
+        )
+          throw new Error(report + ' missing subsequent implementation')
       }
     }
-    for (const [oid, required] of requested) expectBlob(oid, (text) => {
-      const known = new Set(identities.parse(JSON.parse(text)).map(({ id }) => id))
-      for (const id of required) if (!known.has(id)) throw new MissingSpecification(id)
-    })
-    for (const { build, path, digest, measured } of this.#snapshots) expectBlob(requireId(build + ':' + path), (text) => {
-      if (fingerprint(text) === digest) return
-      if (measured) throw new MeasurementError('revision', path + ' changed after measured run')
-      throw new Error(path + ' changed after evidence build')
-    })
+    for (const [oid, required] of requested)
+      expectBlob(oid, (text) => {
+        const known = new Set(identities.parse(JSON.parse(text)).map(({ id }) => id))
+        for (const id of required) if (!known.has(id)) throw new MissingSpecification(id)
+      })
+    for (const { build, path, digest, measured } of this.#snapshots)
+      expectBlob(requireId(build + ':' + path), (text) => {
+        if (fingerprint(text) === digest) return
+        if (measured) throw new MeasurementError('revision', path + ' changed after measured run')
+        throw new Error(path + ' changed after evidence build')
+      })
     await contents(git, pending)
   }
 }
 class MissingSpecification extends Error {
   readonly reason = 'specification'
-  constructor(id: string) { super(id + ' specification missing before red commit') }
+  constructor(id: string) {
+    super(id + ' specification missing before red commit')
+  }
 }

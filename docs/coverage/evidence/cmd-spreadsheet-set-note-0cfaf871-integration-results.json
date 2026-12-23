@@ -1,0 +1,957 @@
+{
+ "id": "CMD-SPREADSHEET-SET-NOTE",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of cell-note-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/cell-note-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T13 discovers, edits and restores a private note after restarting the server with an installed client [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "sdk",
+   "operation": "discover note command",
+   "expected": {
+    "id": "spreadsheet.setNote",
+    "action": "edit",
+    "version": 1,
+    "role": "editor",
+    "permission": "allowed",
+    "fields": [
+     "cell",
+     "text"
+    ],
+    "example": {
+     "edit": "setNote",
+     "cell": "Revenue!C12",
+     "text": "Includes the new region"
+    }
+   },
+   "actual": {
+    "id": "spreadsheet.setNote",
+    "action": "edit",
+    "version": 1,
+    "role": "editor",
+    "permission": "allowed",
+    "fields": [
+     "cell",
+     "text"
+    ],
+    "example": {
+     "edit": "setNote",
+     "cell": "Revenue!C12",
+     "text": "Includes the new region"
+    }
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "http",
+   "operation": "discover note command",
+   "expected": {
+    "id": "spreadsheet.setNote",
+    "action": "edit",
+    "version": 1,
+    "role": "editor",
+    "permission": "allowed",
+    "fields": [
+     "cell",
+     "text"
+    ],
+    "example": {
+     "edit": "setNote",
+     "cell": "Revenue!C12",
+     "text": "Includes the new region"
+    }
+   },
+   "actual": {
+    "id": "spreadsheet.setNote",
+    "action": "edit",
+    "version": 1,
+    "role": "editor",
+    "permission": "allowed",
+    "fields": [
+     "cell",
+     "text"
+    ],
+    "example": {
+     "edit": "setNote",
+     "cell": "Revenue!C12",
+     "text": "Includes the new region"
+    }
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "mcp",
+   "operation": "discover note command",
+   "expected": {
+    "id": "spreadsheet.setNote",
+    "action": "edit",
+    "version": 1,
+    "role": "editor",
+    "permission": "allowed",
+    "fields": [
+     "cell",
+     "text"
+    ],
+    "example": {
+     "edit": "setNote",
+     "cell": "Revenue!C12",
+     "text": "Includes the new region"
+    }
+   },
+   "actual": {
+    "id": "spreadsheet.setNote",
+    "action": "edit",
+    "version": 1,
+    "role": "editor",
+    "permission": "allowed",
+    "fields": [
+     "cell",
+     "text"
+    ],
+    "example": {
+     "edit": "setNote",
+     "cell": "Revenue!C12",
+     "text": "Includes the new region"
+    }
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T13 discovers, edits and restores a private note after restarting the server with an installed client [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "sdk",
+   "operation": "inspect before adding",
+   "expected": {
+    "revision": 2,
+    "value": 37
+   },
+   "actual": {
+    "revision": 2,
+    "value": 37
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "http",
+   "operation": "inspect before adding",
+   "expected": {
+    "revision": 2,
+    "value": 37
+   },
+   "actual": {
+    "revision": 2,
+    "value": 37
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "mcp",
+   "operation": "inspect before adding",
+   "expected": {
+    "revision": 2,
+    "value": 37
+   },
+   "actual": {
+    "revision": 2,
+    "value": 37
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T13 discovers, edits and restores a private note after restarting the server with an installed client [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "sdk",
+   "operation": "acknowledge one change on retry",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "http",
+   "operation": "acknowledge one change on retry",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "mcp",
+   "operation": "acknowledge one change on retry",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T13 discovers, edits and restores a private note after restarting the server with an installed client [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "sdk",
+   "operation": "reopen after server restart",
+   "expected": {
+    "revision": 3,
+    "sameCell": true,
+    "value": 37,
+    "note": "Price before freight"
+   },
+   "actual": {
+    "revision": 3,
+    "sameCell": true,
+    "value": 37,
+    "note": "Price before freight"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "http",
+   "operation": "reopen after server restart",
+   "expected": {
+    "revision": 3,
+    "sameCell": true,
+    "value": 37,
+    "note": "Price before freight"
+   },
+   "actual": {
+    "revision": 3,
+    "sameCell": true,
+    "value": 37,
+    "note": "Price before freight"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "mcp",
+   "operation": "reopen after server restart",
+   "expected": {
+    "revision": 3,
+    "sameCell": true,
+    "value": 37,
+    "note": "Price before freight"
+   },
+   "actual": {
+    "revision": 3,
+    "sameCell": true,
+    "value": 37,
+    "note": "Price before freight"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T13 discovers, edits and restores a private note after restarting the server with an installed client [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "sdk",
+   "operation": "persist a single note change",
+   "expected": [
+    3,
+    2,
+    1
+   ],
+   "actual": [
+    3,
+    2,
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "http",
+   "operation": "persist a single note change",
+   "expected": [
+    3,
+    2,
+    1
+   ],
+   "actual": [
+    3,
+    2,
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "mcp",
+   "operation": "persist a single note change",
+   "expected": [
+    3,
+    2,
+    1
+   ],
+   "actual": [
+    3,
+    2,
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T13 discovers, edits and restores a private note after restarting the server with an installed client [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "sdk",
+   "operation": "commenter note visibility",
+   "expected": {
+    "permission": "denied",
+    "cell": {
+     "value": 37
+    }
+   },
+   "actual": {
+    "permission": "denied",
+    "cell": {
+     "value": 37
+    }
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "http",
+   "operation": "commenter note visibility",
+   "expected": {
+    "permission": "denied",
+    "cell": {
+     "value": 37
+    }
+   },
+   "actual": {
+    "permission": "denied",
+    "cell": {
+     "value": 37
+    }
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "mcp",
+   "operation": "commenter note visibility",
+   "expected": {
+    "permission": "denied",
+    "cell": {
+     "value": 37
+    }
+   },
+   "actual": {
+    "permission": "denied",
+    "cell": {
+     "value": 37
+    }
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T13 discovers, edits and restores a private note after restarting the server with an installed client [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "sdk",
+   "operation": "commenter removal",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "http",
+   "operation": "commenter removal",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "mcp",
+   "operation": "commenter removal",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T13 discovers, edits and restores a private note after restarting the server with an installed client [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "sdk",
+   "operation": "viewer note visibility",
+   "expected": {
+    "permission": "denied",
+    "cell": {
+     "value": 37
+    }
+   },
+   "actual": {
+    "permission": "denied",
+    "cell": {
+     "value": 37
+    }
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "http",
+   "operation": "viewer note visibility",
+   "expected": {
+    "permission": "denied",
+    "cell": {
+     "value": 37
+    }
+   },
+   "actual": {
+    "permission": "denied",
+    "cell": {
+     "value": 37
+    }
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "mcp",
+   "operation": "viewer note visibility",
+   "expected": {
+    "permission": "denied",
+    "cell": {
+     "value": 37
+    }
+   },
+   "actual": {
+    "permission": "denied",
+    "cell": {
+     "value": 37
+    }
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T13 discovers, edits and restores a private note after restarting the server with an installed client [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "sdk",
+   "operation": "viewer removal",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "http",
+   "operation": "viewer removal",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "mcp",
+   "operation": "viewer removal",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T13 discovers, edits and restores a private note after restarting the server with an installed client [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "sdk",
+   "operation": "other organization inspection",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "http",
+   "operation": "other organization inspection",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "mcp",
+   "operation": "other organization inspection",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T13 discovers, edits and restores a private note after restarting the server with an installed client [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "sdk",
+   "operation": "other organization discovery",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "http",
+   "operation": "other organization discovery",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "mcp",
+   "operation": "other organization discovery",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T13 discovers, edits and restores a private note after restarting the server with an installed client [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "sdk",
+   "operation": "missing note text",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "http",
+   "operation": "missing note text",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "mcp",
+   "operation": "missing note text",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T13 discovers, edits and restores a private note after restarting the server with an installed client [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "sdk",
+   "operation": "malformed note text",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "http",
+   "operation": "malformed note text",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "mcp",
+   "operation": "malformed note text",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T13 discovers, edits and restores a private note after restarting the server with an installed client [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "sdk",
+   "operation": "empty note text",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "http",
+   "operation": "empty note text",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "mcp",
+   "operation": "empty note text",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T13 discovers, edits and restores a private note after restarting the server with an installed client [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "sdk",
+   "operation": "oversized note text",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "http",
+   "operation": "oversized note text",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "mcp",
+   "operation": "oversized note text",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T13 discovers, edits and restores a private note after restarting the server with an installed client [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "sdk",
+   "operation": "discussion on noted cell",
+   "expected": "in_the_way",
+   "actual": "in_the_way"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "http",
+   "operation": "discussion on noted cell",
+   "expected": "in_the_way",
+   "actual": "in_the_way"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "mcp",
+   "operation": "discussion on noted cell",
+   "expected": "in_the_way",
+   "actual": "in_the_way"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T13 discovers, edits and restores a private note after restarting the server with an installed client [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "sdk",
+   "operation": "atomic update including a discussion cell",
+   "expected": "in_the_way",
+   "actual": "in_the_way"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "http",
+   "operation": "atomic update including a discussion cell",
+   "expected": "in_the_way",
+   "actual": "in_the_way"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "mcp",
+   "operation": "atomic update including a discussion cell",
+   "expected": "in_the_way",
+   "actual": "in_the_way"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T13 discovers, edits and restores a private note after restarting the server with an installed client [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "sdk",
+   "operation": "all refused edits leave the note intact",
+   "expected": {
+    "revision": 3,
+    "sameCell": true,
+    "value": 37,
+    "note": "Price before freight"
+   },
+   "actual": {
+    "revision": 3,
+    "sameCell": true,
+    "value": 37,
+    "note": "Price before freight"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "http",
+   "operation": "all refused edits leave the note intact",
+   "expected": {
+    "revision": 3,
+    "sameCell": true,
+    "value": 37,
+    "note": "Price before freight"
+   },
+   "actual": {
+    "revision": 3,
+    "sameCell": true,
+    "value": 37,
+    "note": "Price before freight"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "mcp",
+   "operation": "all refused edits leave the note intact",
+   "expected": {
+    "revision": 3,
+    "sameCell": true,
+    "value": 37,
+    "note": "Price before freight"
+   },
+   "actual": {
+    "revision": 3,
+    "sameCell": true,
+    "value": 37,
+    "note": "Price before freight"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T13 discovers, edits and restores a private note after restarting the server with an installed client [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "sdk",
+   "operation": "concurrent replacement",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "http",
+   "operation": "concurrent replacement",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "mcp",
+   "operation": "concurrent replacement",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T13 discovers, edits and restores a private note after restarting the server with an installed client [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "sdk",
+   "operation": "keep the concurrent replacement",
+   "expected": {
+    "revision": 4,
+    "sameCell": true,
+    "value": 37,
+    "note": "Price after freight"
+   },
+   "actual": {
+    "revision": 4,
+    "sameCell": true,
+    "value": 37,
+    "note": "Price after freight"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "http",
+   "operation": "keep the concurrent replacement",
+   "expected": {
+    "revision": 4,
+    "sameCell": true,
+    "value": 37,
+    "note": "Price after freight"
+   },
+   "actual": {
+    "revision": 4,
+    "sameCell": true,
+    "value": 37,
+    "note": "Price after freight"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "mcp",
+   "operation": "keep the concurrent replacement",
+   "expected": {
+    "revision": 4,
+    "sameCell": true,
+    "value": 37,
+    "note": "Price after freight"
+   },
+   "actual": {
+    "revision": 4,
+    "sameCell": true,
+    "value": 37,
+    "note": "Price after freight"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T13 discovers, edits and restores a private note after restarting the server with an installed client [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "sdk",
+   "operation": "remove without changing the cell",
+   "expected": {
+    "revision": 5,
+    "sameCell": true,
+    "value": 37,
+    "note": null
+   },
+   "actual": {
+    "revision": 5,
+    "sameCell": true,
+    "value": 37,
+    "note": null
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "http",
+   "operation": "remove without changing the cell",
+   "expected": {
+    "revision": 5,
+    "sameCell": true,
+    "value": 37,
+    "note": null
+   },
+   "actual": {
+    "revision": 5,
+    "sameCell": true,
+    "value": 37,
+    "note": null
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "mcp",
+   "operation": "remove without changing the cell",
+   "expected": {
+    "revision": 5,
+    "sameCell": true,
+    "value": 37,
+    "note": null
+   },
+   "actual": {
+    "revision": 5,
+    "sameCell": true,
+    "value": 37,
+    "note": null
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T13 discovers, edits and restores a private note after restarting the server with an installed client [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "sdk",
+   "operation": "undo removal",
+   "expected": {
+    "revision": 6,
+    "sameCell": true,
+    "value": 37,
+    "note": "Price after freight"
+   },
+   "actual": {
+    "revision": 6,
+    "sameCell": true,
+    "value": 37,
+    "note": "Price after freight"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "http",
+   "operation": "undo removal",
+   "expected": {
+    "revision": 6,
+    "sameCell": true,
+    "value": 37,
+    "note": "Price after freight"
+   },
+   "actual": {
+    "revision": 6,
+    "sameCell": true,
+    "value": 37,
+    "note": "Price after freight"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "mcp",
+   "operation": "undo removal",
+   "expected": {
+    "revision": 6,
+    "sameCell": true,
+    "value": 37,
+    "note": "Price after freight"
+   },
+   "actual": {
+    "revision": 6,
+    "sameCell": true,
+    "value": 37,
+    "note": "Price after freight"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T13 discovers, edits and restores a private note after restarting the server with an installed client [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "sdk",
+   "operation": "redo removal",
+   "expected": {
+    "revision": 7,
+    "sameCell": true,
+    "value": 37,
+    "note": null
+   },
+   "actual": {
+    "revision": 7,
+    "sameCell": true,
+    "value": 37,
+    "note": null
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "http",
+   "operation": "redo removal",
+   "expected": {
+    "revision": 7,
+    "sameCell": true,
+    "value": 37,
+    "note": null
+   },
+   "actual": {
+    "revision": 7,
+    "sameCell": true,
+    "value": 37,
+    "note": null
+   }
+  },
+  {
+   "file": "packages/checks/src/server/cell-note-clients.test.ts",
+   "title": "S26 T16 compares note discovery, persistence and denied changes over HTTP and MCP [cap:SH-65] [cap:CMD-SPREADSHEET-SET-NOTE]",
+   "surface": "mcp",
+   "operation": "redo removal",
+   "expected": {
+    "revision": 7,
+    "sameCell": true,
+    "value": 37,
+    "note": null
+   },
+   "actual": {
+    "revision": 7,
+    "sameCell": true,
+    "value": 37,
+    "note": null
+   }
+  }
+ ]
+}

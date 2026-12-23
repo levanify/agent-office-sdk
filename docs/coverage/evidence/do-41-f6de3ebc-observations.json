@@ -1,0 +1,747 @@
+{
+  "id": "DO-41",
+  "build": "f6de3ebc9fa160322100b6cdc99299f6ea3f9236",
+  "kind": "integration",
+  "fixture": "Document, two linked spreadsheet series, a same-organization viewer and an unrelated reader",
+  "run": "Bun 1.5.0 isolated DO-41 55a08b3ae7350e67",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover chart",
+      "expected": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 T13 refreshes and reopens a Word chart through the installed client [cap:DO-41]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry insertion",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 T13 refreshes and reopens a Word chart through the installed client [cap:DO-41]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "linked columns",
+      "expected": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 210 | 81",
+        "South | 415 | 162"
+      ],
+      "actual": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 210 | 81",
+        "South | 415 | 162"
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 T13 refreshes and reopens a Word chart through the installed client [cap:DO-41]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale document",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 T13 refreshes and reopens a Word chart through the installed client [cap:DO-41]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale source",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 T13 refreshes and reopens a Word chart through the installed client [cap:DO-41]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "preserve prior data before refresh",
+      "expected": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 210 | 81",
+        "South | 415 | 162"
+      ],
+      "actual": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 210 | 81",
+        "South | 415 | 162"
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 T13 refreshes and reopens a Word chart through the installed client [cap:DO-41]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject unreviewed refresh",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 T13 refreshes and reopens a Word chart through the installed client [cap:DO-41]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "refresh linked values",
+      "expected": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 783 | 81",
+        "South | 415 | 162"
+      ],
+      "actual": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 783 | 81",
+        "South | 415 | 162"
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 T13 refreshes and reopens a Word chart through the installed client [cap:DO-41]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reopen Word copy",
+      "expected": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 783 | 81",
+        "South | 415 | 162"
+      ],
+      "actual": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 783 | 81",
+        "South | 415 | 162"
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 T13 refreshes and reopens a Word chart through the installed client [cap:DO-41]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "persist series colour, chart and worksheet",
+      "expected": [
+        true,
+        true,
+        false,
+        true,
+        false
+      ],
+      "actual": [
+        true,
+        true,
+        false,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 T13 refreshes and reopens a Word chart through the installed client [cap:DO-41]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo refresh",
+      "expected": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 210 | 81",
+        "South | 415 | 162"
+      ],
+      "actual": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 210 | 81",
+        "South | 415 | 162"
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 T13 refreshes and reopens a Word chart through the installed client [cap:DO-41]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "invalid series after rebind",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 T13 refreshes and reopens a Word chart through the installed client [cap:DO-41]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "rollback after refused series",
+      "expected": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 210 | 81",
+        "South | 415 | 162"
+      ],
+      "actual": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 210 | 81",
+        "South | 415 | 162"
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 T13 refreshes and reopens a Word chart through the installed client [cap:DO-41]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "switch linked roles",
+      "expected": [
+        "A column chart: Plan",
+        "Label | North | South",
+        "Sales | 783 | 415",
+        "Costs | 81 | 162"
+      ],
+      "actual": [
+        "A column chart: Plan",
+        "Label | North | South",
+        "Sales | 783 | 415",
+        "Costs | 81 | 162"
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 T13 refreshes and reopens a Word chart through the installed client [cap:DO-41]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer chart",
+      "expected": [
+        "A column chart: Plan",
+        "Label | North | South",
+        "Sales | 783 | 415",
+        "Costs | 81 | 162"
+      ],
+      "actual": [
+        "A column chart: Plan",
+        "Label | North | South",
+        "Sales | 783 | 415",
+        "Costs | 81 | 162"
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 T13 refreshes and reopens a Word chart through the installed client [cap:DO-41]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 T13 refreshes and reopens a Word chart through the installed client [cap:DO-41]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 T13 refreshes and reopens a Word chart through the installed client [cap:DO-41]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover chart",
+      "expected": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry insertion",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "http",
+      "operation": "linked columns",
+      "expected": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 210 | 81",
+        "South | 415 | 162"
+      ],
+      "actual": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 210 | 81",
+        "South | 415 | 162"
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale document",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale source",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "http",
+      "operation": "preserve prior data before refresh",
+      "expected": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 210 | 81",
+        "South | 415 | 162"
+      ],
+      "actual": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 210 | 81",
+        "South | 415 | 162"
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject unreviewed refresh",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "http",
+      "operation": "refresh linked values",
+      "expected": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 783 | 81",
+        "South | 415 | 162"
+      ],
+      "actual": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 783 | 81",
+        "South | 415 | 162"
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "http",
+      "operation": "reopen Word copy",
+      "expected": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 783 | 81",
+        "South | 415 | 162"
+      ],
+      "actual": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 783 | 81",
+        "South | 415 | 162"
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "http",
+      "operation": "persist series colour, chart and worksheet",
+      "expected": [
+        true,
+        true,
+        false,
+        true,
+        false
+      ],
+      "actual": [
+        true,
+        true,
+        false,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo refresh",
+      "expected": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 210 | 81",
+        "South | 415 | 162"
+      ],
+      "actual": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 210 | 81",
+        "South | 415 | 162"
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "http",
+      "operation": "invalid series after rebind",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "http",
+      "operation": "rollback after refused series",
+      "expected": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 210 | 81",
+        "South | 415 | 162"
+      ],
+      "actual": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 210 | 81",
+        "South | 415 | 162"
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "http",
+      "operation": "switch linked roles",
+      "expected": [
+        "A column chart: Plan",
+        "Label | North | South",
+        "Sales | 783 | 415",
+        "Costs | 81 | 162"
+      ],
+      "actual": [
+        "A column chart: Plan",
+        "Label | North | South",
+        "Sales | 783 | 415",
+        "Costs | 81 | 162"
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer chart",
+      "expected": [
+        "A column chart: Plan",
+        "Label | North | South",
+        "Sales | 783 | 415",
+        "Costs | 81 | 162"
+      ],
+      "actual": [
+        "A column chart: Plan",
+        "Label | North | South",
+        "Sales | 783 | 415",
+        "Costs | 81 | 162"
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover chart",
+      "expected": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry insertion",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "linked columns",
+      "expected": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 210 | 81",
+        "South | 415 | 162"
+      ],
+      "actual": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 210 | 81",
+        "South | 415 | 162"
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale document",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale source",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "preserve prior data before refresh",
+      "expected": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 210 | 81",
+        "South | 415 | 162"
+      ],
+      "actual": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 210 | 81",
+        "South | 415 | 162"
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject unreviewed refresh",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "refresh linked values",
+      "expected": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 783 | 81",
+        "South | 415 | 162"
+      ],
+      "actual": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 783 | 81",
+        "South | 415 | 162"
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reopen Word copy",
+      "expected": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 783 | 81",
+        "South | 415 | 162"
+      ],
+      "actual": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 783 | 81",
+        "South | 415 | 162"
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "persist series colour, chart and worksheet",
+      "expected": [
+        true,
+        true,
+        false,
+        true,
+        false
+      ],
+      "actual": [
+        true,
+        true,
+        false,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo refresh",
+      "expected": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 210 | 81",
+        "South | 415 | 162"
+      ],
+      "actual": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 210 | 81",
+        "South | 415 | 162"
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "invalid series after rebind",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "rollback after refused series",
+      "expected": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 210 | 81",
+        "South | 415 | 162"
+      ],
+      "actual": [
+        "A column chart: Plan",
+        "Label | Sales | Costs",
+        "North | 210 | 81",
+        "South | 415 | 162"
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "switch linked roles",
+      "expected": [
+        "A column chart: Plan",
+        "Label | North | South",
+        "Sales | 783 | 415",
+        "Costs | 81 | 162"
+      ],
+      "actual": [
+        "A column chart: Plan",
+        "Label | North | South",
+        "Sales | 783 | 415",
+        "Costs | 81 | 162"
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer chart",
+      "expected": [
+        "A column chart: Plan",
+        "Label | North | South",
+        "Sales | 783 | 415",
+        "Costs | 81 | 162"
+      ],
+      "actual": [
+        "A column chart: Plan",
+        "Label | North | South",
+        "Sales | 783 | 415",
+        "Costs | 81 | 162"
+      ],
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/word-chart-clients.test.ts",
+      "title": "H03 H09 compares linked Word chart roles and permissions on HTTP and MCP [cap:DO-41]"
+    }
+  ]
+}

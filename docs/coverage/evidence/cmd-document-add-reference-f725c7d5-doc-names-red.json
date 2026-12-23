@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-ADD-REFERENCE",
+  "kind": "red",
+  "build": "f725c7d59baf25859e8761030c58333c7e006ed3",
+  "run": "bun run test --workers=1 packages/doc/src/edits/fields/named-destinations.test.ts",
+  "fixture": "References and links to named places, on the version before they were kept.",
+  "expected": "+   \"See:\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    \"Read more\",\n-   \"See: Net sales\",\n+   \"See:\",\n    \"Net sales\",\n  ]\n\n- Expected  - 1\n+ Received  + 1\n\n      at <anonymous> (packages/doc/src/edits/fields/named-destinations.test.ts:46:26)",
+  "file": "packages/doc/src/edits/fields/named-destinations.test.ts",
+  "title": "W09 shows the words of a named place of a Word file and follows them when they change [cap:CMD-DOCUMENT-ADD-REFERENCE]"
+}

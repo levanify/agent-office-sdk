@@ -1,0 +1,11 @@
+{
+  "id": "PD-16",
+  "kind": "red",
+  "build": "8f0bf2b23ba9685cda2b37629f1054d9e45580bd",
+  "run": "Bun 1.5.0 isolated JUnit pdf rotation target",
+  "fixture": "L09 validates PDF angle, target, crop and corner hits without mutating refused placements [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]",
+  "expected": "Unable to find property",
+  "actual": "AssertionError: expect(received).toHaveProperty(path)\n\nExpected path: \"imageRotation\"\n\nUnable to find property\n",
+  "file": "packages/pdf/src/file/image-rotation.test.ts",
+  "title": "L09 validates PDF angle, target, crop and corner hits without mutating refused placements [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+}

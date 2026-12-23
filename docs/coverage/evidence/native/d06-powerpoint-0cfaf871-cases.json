@@ -1,0 +1,1167 @@
+{
+  "id": "D06",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "slides",
+      "input": "2078a6e13ed851e13745d1126186c9a77937f7f31d0f2cb5300ffac911b5e17f",
+      "saved": "e1c4544db9264d198d417892daf53fb052cab9e2ce1f239785a3820161caa82b",
+      "at": "slides · saved by Office",
+      "operation": "slides are added, one is moved to the front, one is deleted, and a background is set",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "slides",
+      "input": "2078a6e13ed851e13745d1126186c9a77937f7f31d0f2cb5300ffac911b5e17f",
+      "saved": "e1c4544db9264d198d417892daf53fb052cab9e2ce1f239785a3820161caa82b",
+      "at": "Slide 1/Title 1 words · saved by Office",
+      "operation": "slides are added, one is moved to the front, one is deleted, and a background is set",
+      "expected": "Third",
+      "actual": "Third"
+    },
+    {
+      "fixture": "slides",
+      "input": "2078a6e13ed851e13745d1126186c9a77937f7f31d0f2cb5300ffac911b5e17f",
+      "saved": "e1c4544db9264d198d417892daf53fb052cab9e2ce1f239785a3820161caa82b",
+      "at": "Slide 2/Title 1 words · saved by Office",
+      "operation": "slides are added, one is moved to the front, one is deleted, and a background is set",
+      "expected": "First",
+      "actual": "First"
+    },
+    {
+      "fixture": "slides",
+      "input": "2078a6e13ed851e13745d1126186c9a77937f7f31d0f2cb5300ffac911b5e17f",
+      "saved": "e1c4544db9264d198d417892daf53fb052cab9e2ce1f239785a3820161caa82b",
+      "at": "Slide 3/Title 1 words · saved by Office",
+      "operation": "slides are added, one is moved to the front, one is deleted, and a background is set",
+      "expected": "Second",
+      "actual": "Second"
+    },
+    {
+      "fixture": "slides",
+      "input": "2078a6e13ed851e13745d1126186c9a77937f7f31d0f2cb5300ffac911b5e17f",
+      "saved": "e1c4544db9264d198d417892daf53fb052cab9e2ce1f239785a3820161caa82b",
+      "at": "Slide 3 background · saved by Office",
+      "operation": "slides are added, one is moved to the front, one is deleted, and a background is set",
+      "expected": "174664",
+      "actual": "174664"
+    },
+    {
+      "fixture": "slides",
+      "input": "2078a6e13ed851e13745d1126186c9a77937f7f31d0f2cb5300ffac911b5e17f",
+      "saved": "e1c4544db9264d198d417892daf53fb052cab9e2ce1f239785a3820161caa82b",
+      "at": "slides · reopened by us",
+      "operation": "slides are added, one is moved to the front, one is deleted, and a background is set",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "slides",
+      "input": "2078a6e13ed851e13745d1126186c9a77937f7f31d0f2cb5300ffac911b5e17f",
+      "saved": "e1c4544db9264d198d417892daf53fb052cab9e2ce1f239785a3820161caa82b",
+      "at": "Slide 1/Title 1 words · reopened by us",
+      "operation": "slides are added, one is moved to the front, one is deleted, and a background is set",
+      "expected": "Third",
+      "actual": "Third"
+    },
+    {
+      "fixture": "slides",
+      "input": "2078a6e13ed851e13745d1126186c9a77937f7f31d0f2cb5300ffac911b5e17f",
+      "saved": "e1c4544db9264d198d417892daf53fb052cab9e2ce1f239785a3820161caa82b",
+      "at": "Slide 2/Title 1 words · reopened by us",
+      "operation": "slides are added, one is moved to the front, one is deleted, and a background is set",
+      "expected": "First",
+      "actual": "First"
+    },
+    {
+      "fixture": "slides",
+      "input": "2078a6e13ed851e13745d1126186c9a77937f7f31d0f2cb5300ffac911b5e17f",
+      "saved": "e1c4544db9264d198d417892daf53fb052cab9e2ce1f239785a3820161caa82b",
+      "at": "Slide 3/Title 1 words · reopened by us",
+      "operation": "slides are added, one is moved to the front, one is deleted, and a background is set",
+      "expected": "Second",
+      "actual": "Second"
+    },
+    {
+      "fixture": "slides",
+      "input": "2078a6e13ed851e13745d1126186c9a77937f7f31d0f2cb5300ffac911b5e17f",
+      "saved": "e1c4544db9264d198d417892daf53fb052cab9e2ce1f239785a3820161caa82b",
+      "at": "Slide 3 background · reopened by us",
+      "operation": "slides are added, one is moved to the front, one is deleted, and a background is set",
+      "expected": "174664",
+      "actual": "174664"
+    },
+    {
+      "fixture": "slides",
+      "input": "2078a6e13ed851e13745d1126186c9a77937f7f31d0f2cb5300ffac911b5e17f",
+      "saved": "e1c4544db9264d198d417892daf53fb052cab9e2ce1f239785a3820161caa82b",
+      "at": "slides · on screen in Office",
+      "operation": "slides are added, one is moved to the front, one is deleted, and a background is set",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "slides",
+      "input": "2078a6e13ed851e13745d1126186c9a77937f7f31d0f2cb5300ffac911b5e17f",
+      "saved": "e1c4544db9264d198d417892daf53fb052cab9e2ce1f239785a3820161caa82b",
+      "at": "pages · in the PDF from Office",
+      "operation": "slides are added, one is moved to the front, one is deleted, and a background is set",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "slides",
+      "input": "2078a6e13ed851e13745d1126186c9a77937f7f31d0f2cb5300ffac911b5e17f",
+      "saved": "e1c4544db9264d198d417892daf53fb052cab9e2ce1f239785a3820161caa82b",
+      "at": "page 1 says Third · in the PDF from Office",
+      "operation": "slides are added, one is moved to the front, one is deleted, and a background is set",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "slides",
+      "input": "2078a6e13ed851e13745d1126186c9a77937f7f31d0f2cb5300ffac911b5e17f",
+      "saved": "e1c4544db9264d198d417892daf53fb052cab9e2ce1f239785a3820161caa82b",
+      "at": "page 2 says First · in the PDF from Office",
+      "operation": "slides are added, one is moved to the front, one is deleted, and a background is set",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "slides",
+      "input": "2078a6e13ed851e13745d1126186c9a77937f7f31d0f2cb5300ffac911b5e17f",
+      "saved": "e1c4544db9264d198d417892daf53fb052cab9e2ce1f239785a3820161caa82b",
+      "at": "page 3 says Second · in the PDF from Office",
+      "operation": "slides are added, one is moved to the front, one is deleted, and a background is set",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "slides",
+      "input": "2078a6e13ed851e13745d1126186c9a77937f7f31d0f2cb5300ffac911b5e17f",
+      "saved": "e1c4544db9264d198d417892daf53fb052cab9e2ce1f239785a3820161caa82b",
+      "at": "Slide 2 notes · saved by Office",
+      "operation": "notes of one line stay with their slide when another slide is moved in front. Notes of several lines are not compared",
+      "expected": "Say hello",
+      "actual": "Say hello"
+    },
+    {
+      "fixture": "slides",
+      "input": "2078a6e13ed851e13745d1126186c9a77937f7f31d0f2cb5300ffac911b5e17f",
+      "saved": "e1c4544db9264d198d417892daf53fb052cab9e2ce1f239785a3820161caa82b",
+      "at": "Slide 2 notes · reopened by us",
+      "operation": "notes of one line stay with their slide when another slide is moved in front. Notes of several lines are not compared",
+      "expected": "Say hello",
+      "actual": "Say hello"
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "slides · saved by Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "first slide number · saved by Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "Slide 1/Title 1 words · saved by Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": "Third",
+      "actual": "Third"
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "slides · reopened by us",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "first slide number · reopened by us",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "Slide 1/Title 1 words · reopened by us",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": "Third",
+      "actual": "Third"
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "pages · in the PDF from Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "page 1 says Third · in the PDF from Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "page 1 says Page 5 · in the PDF from Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "page 1 says Harbour board · in the PDF from Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "page 2 says First · in the PDF from Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "page 2 says Page 6 · in the PDF from Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "page 2 says Harbour board · in the PDF from Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "page 3 says Second · in the PDF from Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "page 3 says Page 7 · in the PDF from Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "page 3 says Harbour board · in the PDF from Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "slides · saved by Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 1/Team diagram 1 · saved by Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "Captain > Bridge | Captain > Engine room | Engine room > Radio",
+      "actual": "Captain > Bridge | Captain > Engine room | Engine room > Radio"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 1 notes · saved by Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "Name the crew",
+      "actual": "Name the crew"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 2 notes · saved by Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "Name the tons",
+      "actual": "Name the tons"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 2 chart 1 kinds · saved by Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "barChart",
+      "actual": "barChart"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 2 chart 1 series 1 name · saved by Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "Tons",
+      "actual": "Tons"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 2 chart 1 series 1 values · saved by Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "0=120; 1=80",
+      "actual": "0=120; 1=80"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 2 chart 1 series 1 labels · saved by Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "0=North; 1=South",
+      "actual": "0=North; 1=South"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "slides · reopened by us",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 1/Team diagram 1 · reopened by us",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "Captain > Bridge | Captain > Engine room | Engine room > Radio",
+      "actual": "Captain > Bridge | Captain > Engine room | Engine room > Radio"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 1 notes · reopened by us",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "Name the crew",
+      "actual": "Name the crew"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 2 notes · reopened by us",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "Name the tons",
+      "actual": "Name the tons"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 2 chart 1 kinds · reopened by us",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "barChart",
+      "actual": "barChart"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 2 chart 1 series 1 name · reopened by us",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "Tons",
+      "actual": "Tons"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 2 chart 1 series 1 values · reopened by us",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "0=120; 1=80",
+      "actual": "0=120; 1=80"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "Slide 2 chart 1 series 1 labels · reopened by us",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": "0=North; 1=South",
+      "actual": "0=North; 1=South"
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "pages · in the PDF from Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "page 1 says Captain · in the PDF from Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "page 1 says Radio · in the PDF from Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "page 1 says Engine room · in the PDF from Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "page 1 says Bridge · in the PDF from Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "diagram-notes-and-chart",
+      "input": "c86b3bd6dd54987dc634c7ab118b96d1778a8a64ab484790a8f658e5af1c88b2",
+      "saved": "9a2dfd8ae68a49d32b44959f1a20e96afc2d391df011465c524c3083587ae47d",
+      "at": "page 2 says South · in the PDF from Office",
+      "operation": "an item of a diagram moves up one level and then below another, one gets a new text and the diagram turns to the right. It keeps its items and who stands under whom, beside a chart with its figures, and notes. The look of the diagram and of the chart is not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 1/Title 1 words · saved by Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "Opening",
+      "actual": "Opening"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 1 transition · saved by Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "fade",
+      "actual": "fade"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 1 transition speed · saved by Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "med",
+      "actual": "med"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 1 goes on after · saved by Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": 3000,
+      "actual": 3000
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 2/Title 1 words · saved by Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "Middle",
+      "actual": "Middle"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 2 transition · saved by Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "push",
+      "actual": "push"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 2 transition speed · saved by Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "slow",
+      "actual": "slow"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 3 transition · saved by Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "morph",
+      "actual": "morph"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 3 transition speed · saved by Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "slow",
+      "actual": "slow"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 3 goes on after · saved by Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": 4500,
+      "actual": 4500
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 4 transition · saved by Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "none",
+      "actual": "none"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 1/Title 1 words · reopened by us",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "Opening",
+      "actual": "Opening"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 1 transition · reopened by us",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "fade",
+      "actual": "fade"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 1 transition speed · reopened by us",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "med",
+      "actual": "med"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 1 goes on after · reopened by us",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": 3000,
+      "actual": 3000
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 2/Title 1 words · reopened by us",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "Middle",
+      "actual": "Middle"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 2 transition · reopened by us",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "push",
+      "actual": "push"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 2 transition speed · reopened by us",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "slow",
+      "actual": "slow"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 3 transition · reopened by us",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "morph",
+      "actual": "morph"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 3 transition speed · reopened by us",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "slow",
+      "actual": "slow"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 3 goes on after · reopened by us",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": 4500,
+      "actual": 4500
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 4 transition · reopened by us",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "none",
+      "actual": "none"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 1 transition · on screen in Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "entry effect fade",
+      "actual": "entry effect fade"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 1 goes on after · on screen in Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 2 transition · on screen in Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "entry effect push left",
+      "actual": "entry effect push left"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 3 transition · on screen in Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "entry effect morph by object",
+      "actual": "entry effect morph by object"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 3 goes on after · on screen in Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": 4.5,
+      "actual": 4.5
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 4 transition · on screen in Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "entry effect none",
+      "actual": "entry effect none"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 4 effects · on screen in Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 builds · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 1 shape · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "Boat",
+      "actual": "Boat"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 1 phase · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "entrance",
+      "actual": "entrance"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 1 starts · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "afterEffect",
+      "actual": "afterEffect"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 1 waits · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 1 lasts · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 500,
+      "actual": 500
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 2 shape · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "Truck",
+      "actual": "Truck"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 2 phase · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "emphasis",
+      "actual": "emphasis"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 2 starts · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "afterEffect",
+      "actual": "afterEffect"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 2 waits · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 250,
+      "actual": 250
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 2 lasts · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 800,
+      "actual": 800
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 3 shape · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "Group 7",
+      "actual": "Group 7"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 3 phase · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "exit",
+      "actual": "exit"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 3 starts · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "afterEffect",
+      "actual": "afterEffect"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 3 waits · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 3 lasts · saved by Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 900,
+      "actual": 900
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 builds · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 1 shape · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "Boat",
+      "actual": "Boat"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 1 phase · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "entrance",
+      "actual": "entrance"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 1 starts · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "afterEffect",
+      "actual": "afterEffect"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 1 waits · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 1 lasts · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 500,
+      "actual": 500
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 2 shape · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "Truck",
+      "actual": "Truck"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 2 phase · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "emphasis",
+      "actual": "emphasis"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 2 starts · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "afterEffect",
+      "actual": "afterEffect"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 2 waits · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 250,
+      "actual": 250
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 2 lasts · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 800,
+      "actual": 800
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 3 shape · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "Group 7",
+      "actual": "Group 7"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 3 phase · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "exit",
+      "actual": "exit"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 3 starts · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "afterEffect",
+      "actual": "afterEffect"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 3 waits · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 build 3 lasts · reopened by us",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 900,
+      "actual": 900
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effects · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effect 1 shape · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "Boat",
+      "actual": "Boat"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effect 1 kind · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "animation type fade",
+      "actual": "animation type fade"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effect 1 leaves · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effect 1 lasts · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 500,
+      "actual": 500
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effect 2 shape · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "Truck",
+      "actual": "Truck"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effect 2 kind · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "animation type grow shrink",
+      "actual": "animation type grow shrink"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effect 2 leaves · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effect 2 lasts · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 800,
+      "actual": 800
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effect 3 shape · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "Group 7",
+      "actual": "Group 7"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effect 3 kind · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": "animation type fade",
+      "actual": "animation type fade"
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effect 3 leaves · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "animations",
+      "input": "d3e2eea0cff835230338b0b97be29d8c1a7b215f77eb4a279702a6a151042405",
+      "saved": "c6e595cc374bfb8b70ac5062d80a33986b76c82fb607476053d3081134149637",
+      "at": "Slide 1 effect 3 lasts · on screen in Office",
+      "operation": "one of four animated shapes is deleted. The other two and a group keep their order, effect, start, delay and length, and PowerPoint names each effect, its shape and its length itself. How they play is not compared",
+      "expected": 900,
+      "actual": 900
+    }
+  ]
+}

@@ -1,0 +1,1773 @@
+{
+ "id": "CMD-RECORDS-FREEZE-BASELINE",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of record-planning.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/record-planning.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "freezeBaseline discovery",
+   "expected": [
+    "records.freezeBaseline",
+    "allowed",
+    true
+   ],
+   "actual": [
+    "records.freezeBaseline",
+    "allowed",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "freezeBaseline discovery",
+   "expected": [
+    "records.freezeBaseline",
+    "allowed",
+    true
+   ],
+   "actual": [
+    "records.freezeBaseline",
+    "allowed",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "freezeBaseline discovery",
+   "expected": [
+    "records.freezeBaseline",
+    "allowed",
+    true
+   ],
+   "actual": [
+    "records.freezeBaseline",
+    "allowed",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "freezeBaseline viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "freezeBaseline viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "freezeBaseline viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "freezeBaseline missing",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "freezeBaseline missing",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "freezeBaseline missing",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "freezeBaseline malformed",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "freezeBaseline malformed",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "freezeBaseline malformed",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "setDependencies discovery",
+   "expected": [
+    "records.setDependencies",
+    "allowed",
+    true
+   ],
+   "actual": [
+    "records.setDependencies",
+    "allowed",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "setDependencies discovery",
+   "expected": [
+    "records.setDependencies",
+    "allowed",
+    true
+   ],
+   "actual": [
+    "records.setDependencies",
+    "allowed",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "setDependencies discovery",
+   "expected": [
+    "records.setDependencies",
+    "allowed",
+    true
+   ],
+   "actual": [
+    "records.setDependencies",
+    "allowed",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "setDependencies viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "setDependencies viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "setDependencies viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "setDependencies missing",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "setDependencies missing",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "setDependencies missing",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "setDependencies malformed",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "setDependencies malformed",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "setDependencies malformed",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "cycle",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "cycle",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "cycle",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "self",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "self",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "self",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "duplicate",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "duplicate",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "duplicate",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "unknown",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "unknown",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "unknown",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "unscheduled",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "unscheduled",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "unscheduled",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "freezeBaseline retry",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "freezeBaseline retry",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "freezeBaseline retry",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "stale link",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "stale link",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "stale link",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "frozen date",
+   "expected": {
+    "start": "2024-02-29",
+    "end": "2024-03-01",
+    "startDays": 0,
+    "endDays": 0
+   },
+   "actual": {
+    "start": "2024-02-29",
+    "end": "2024-03-01",
+    "startDays": 0,
+    "endDays": 0
+   }
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "frozen date",
+   "expected": {
+    "start": "2024-02-29",
+    "end": "2024-03-01",
+    "startDays": 0,
+    "endDays": 0
+   },
+   "actual": {
+    "start": "2024-02-29",
+    "end": "2024-03-01",
+    "startDays": 0,
+    "endDays": 0
+   }
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "frozen date",
+   "expected": {
+    "start": "2024-02-29",
+    "end": "2024-03-01",
+    "startDays": 0,
+    "endDays": 0
+   },
+   "actual": {
+    "start": "2024-02-29",
+    "end": "2024-03-01",
+    "startDays": 0,
+    "endDays": 0
+   }
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "undo baseline",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "undo baseline",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "undo baseline",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "redo baseline",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "redo baseline",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "redo baseline",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "stale capture",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "stale capture",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "stale capture",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "immutable",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "immutable",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "immutable",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "remove captured",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "remove captured",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "remove captured",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "setDependencies retry",
+   "expected": [
+    6,
+    6,
+    true
+   ],
+   "actual": [
+    6,
+    6,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "setDependencies retry",
+   "expected": [
+    6,
+    6,
+    true
+   ],
+   "actual": [
+    6,
+    6,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "setDependencies retry",
+   "expected": [
+    6,
+    6,
+    true
+   ],
+   "actual": [
+    6,
+    6,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "link order",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "link order",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "link order",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "pending dates",
+   "expected": [
+    null,
+    {
+     "start": "2024-03-03",
+     "end": "2024-03-04"
+    },
+    {
+     "start": "2024-03-05",
+     "end": "2024-03-05"
+    }
+   ],
+   "actual": [
+    null,
+    {
+     "start": "2024-03-03",
+     "end": "2024-03-04"
+    },
+    {
+     "start": "2024-03-05",
+     "end": "2024-03-05"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "pending dates",
+   "expected": [
+    null,
+    {
+     "start": "2024-03-03",
+     "end": "2024-03-04"
+    },
+    {
+     "start": "2024-03-05",
+     "end": "2024-03-05"
+    }
+   ],
+   "actual": [
+    null,
+    {
+     "start": "2024-03-03",
+     "end": "2024-03-04"
+    },
+    {
+     "start": "2024-03-05",
+     "end": "2024-03-05"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "pending dates",
+   "expected": [
+    null,
+    {
+     "start": "2024-03-03",
+     "end": "2024-03-04"
+    },
+    {
+     "start": "2024-03-05",
+     "end": "2024-03-05"
+    }
+   ],
+   "actual": [
+    null,
+    {
+     "start": "2024-03-03",
+     "end": "2024-03-04"
+    },
+    {
+     "start": "2024-03-05",
+     "end": "2024-03-05"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "undo links",
+   "expected": [
+    true,
+    0
+   ],
+   "actual": [
+    true,
+    0
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "undo links",
+   "expected": [
+    true,
+    0
+   ],
+   "actual": [
+    true,
+    0
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "undo links",
+   "expected": [
+    true,
+    0
+   ],
+   "actual": [
+    true,
+    0
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "viewer preview",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "viewer preview",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "viewer preview",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "hidden successor",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "hidden successor",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "hidden successor",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "mixed resize",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "mixed resize",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "mixed resize",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "redo links",
+   "expected": [
+    null,
+    {
+     "start": "2024-03-03",
+     "end": "2024-03-04"
+    },
+    {
+     "start": "2024-03-05",
+     "end": "2024-03-05"
+    }
+   ],
+   "actual": [
+    null,
+    {
+     "start": "2024-03-03",
+     "end": "2024-03-04"
+    },
+    {
+     "start": "2024-03-05",
+     "end": "2024-03-05"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "redo links",
+   "expected": [
+    null,
+    {
+     "start": "2024-03-03",
+     "end": "2024-03-04"
+    },
+    {
+     "start": "2024-03-05",
+     "end": "2024-03-05"
+    }
+   ],
+   "actual": [
+    null,
+    {
+     "start": "2024-03-03",
+     "end": "2024-03-04"
+    },
+    {
+     "start": "2024-03-05",
+     "end": "2024-03-05"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "redo links",
+   "expected": [
+    null,
+    {
+     "start": "2024-03-03",
+     "end": "2024-03-04"
+    },
+    {
+     "start": "2024-03-05",
+     "end": "2024-03-05"
+    }
+   ],
+   "actual": [
+    null,
+    {
+     "start": "2024-03-03",
+     "end": "2024-03-04"
+    },
+    {
+     "start": "2024-03-05",
+     "end": "2024-03-05"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "moves",
+   "expected": [
+    [
+     true,
+     "f_2",
+     "2024-03-03"
+    ],
+    [
+     true,
+     "f_3",
+     "2024-03-04"
+    ],
+    [
+     true,
+     "f_2",
+     "2024-03-05"
+    ],
+    [
+     true,
+     "f_3",
+     "2024-03-05"
+    ]
+   ],
+   "actual": [
+    [
+     true,
+     "f_2",
+     "2024-03-03"
+    ],
+    [
+     true,
+     "f_3",
+     "2024-03-04"
+    ],
+    [
+     true,
+     "f_2",
+     "2024-03-05"
+    ],
+    [
+     true,
+     "f_3",
+     "2024-03-05"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "moves",
+   "expected": [
+    [
+     true,
+     "f_2",
+     "2024-03-03"
+    ],
+    [
+     true,
+     "f_3",
+     "2024-03-04"
+    ],
+    [
+     true,
+     "f_2",
+     "2024-03-05"
+    ],
+    [
+     true,
+     "f_3",
+     "2024-03-05"
+    ]
+   ],
+   "actual": [
+    [
+     true,
+     "f_2",
+     "2024-03-03"
+    ],
+    [
+     true,
+     "f_3",
+     "2024-03-04"
+    ],
+    [
+     true,
+     "f_2",
+     "2024-03-05"
+    ],
+    [
+     true,
+     "f_3",
+     "2024-03-05"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "moves",
+   "expected": [
+    [
+     true,
+     "f_2",
+     "2024-03-03"
+    ],
+    [
+     true,
+     "f_3",
+     "2024-03-04"
+    ],
+    [
+     true,
+     "f_2",
+     "2024-03-05"
+    ],
+    [
+     true,
+     "f_3",
+     "2024-03-05"
+    ]
+   ],
+   "actual": [
+    [
+     true,
+     "f_2",
+     "2024-03-03"
+    ],
+    [
+     true,
+     "f_3",
+     "2024-03-04"
+    ],
+    [
+     true,
+     "f_2",
+     "2024-03-05"
+    ],
+    [
+     true,
+     "f_3",
+     "2024-03-05"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "read only",
+   "expected": [
+    8,
+    true
+   ],
+   "actual": [
+    8,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "read only",
+   "expected": [
+    8,
+    true
+   ],
+   "actual": [
+    8,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "read only",
+   "expected": [
+    8,
+    true
+   ],
+   "actual": [
+    8,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "apply retry",
+   "expected": [
+    9,
+    9
+   ],
+   "actual": [
+    9,
+    9
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "apply retry",
+   "expected": [
+    9,
+    9
+   ],
+   "actual": [
+    9,
+    9
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "apply retry",
+   "expected": [
+    9,
+    9
+   ],
+   "actual": [
+    9,
+    9
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "stale apply",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "stale apply",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "stale apply",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "no pending changes",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "no pending changes",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "no pending changes",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "drift",
+   "expected": [
+    [
+     "2024-02-28",
+     "2024-03-01",
+     0,
+     0
+    ],
+    [
+     "2024-03-03",
+     "2024-03-04",
+     3,
+     3
+    ],
+    [
+     "2024-03-05",
+     "2024-03-05",
+     3,
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "2024-02-28",
+     "2024-03-01",
+     0,
+     0
+    ],
+    [
+     "2024-03-03",
+     "2024-03-04",
+     3,
+     3
+    ],
+    [
+     "2024-03-05",
+     "2024-03-05",
+     3,
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "drift",
+   "expected": [
+    [
+     "2024-02-28",
+     "2024-03-01",
+     0,
+     0
+    ],
+    [
+     "2024-03-03",
+     "2024-03-04",
+     3,
+     3
+    ],
+    [
+     "2024-03-05",
+     "2024-03-05",
+     3,
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "2024-02-28",
+     "2024-03-01",
+     0,
+     0
+    ],
+    [
+     "2024-03-03",
+     "2024-03-04",
+     3,
+     3
+    ],
+    [
+     "2024-03-05",
+     "2024-03-05",
+     3,
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "drift",
+   "expected": [
+    [
+     "2024-02-28",
+     "2024-03-01",
+     0,
+     0
+    ],
+    [
+     "2024-03-03",
+     "2024-03-04",
+     3,
+     3
+    ],
+    [
+     "2024-03-05",
+     "2024-03-05",
+     3,
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "2024-02-28",
+     "2024-03-01",
+     0,
+     0
+    ],
+    [
+     "2024-03-03",
+     "2024-03-04",
+     3,
+     3
+    ],
+    [
+     "2024-03-05",
+     "2024-03-05",
+     3,
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "preserved baseline",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "preserved baseline",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "preserved baseline",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "reopened dates",
+   "expected": [
+    [
+     "2024-02-28",
+     "2024-03-01",
+     0,
+     0
+    ],
+    [
+     "2024-03-03",
+     "2024-03-04",
+     3,
+     3
+    ],
+    [
+     "2024-03-05",
+     "2024-03-05",
+     3,
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "2024-02-28",
+     "2024-03-01",
+     0,
+     0
+    ],
+    [
+     "2024-03-03",
+     "2024-03-04",
+     3,
+     3
+    ],
+    [
+     "2024-03-05",
+     "2024-03-05",
+     3,
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "reopened dates",
+   "expected": [
+    [
+     "2024-02-28",
+     "2024-03-01",
+     0,
+     0
+    ],
+    [
+     "2024-03-03",
+     "2024-03-04",
+     3,
+     3
+    ],
+    [
+     "2024-03-05",
+     "2024-03-05",
+     3,
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "2024-02-28",
+     "2024-03-01",
+     0,
+     0
+    ],
+    [
+     "2024-03-03",
+     "2024-03-04",
+     3,
+     3
+    ],
+    [
+     "2024-03-05",
+     "2024-03-05",
+     3,
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "reopened dates",
+   "expected": [
+    [
+     "2024-02-28",
+     "2024-03-01",
+     0,
+     0
+    ],
+    [
+     "2024-03-03",
+     "2024-03-04",
+     3,
+     3
+    ],
+    [
+     "2024-03-05",
+     "2024-03-05",
+     3,
+     3
+    ]
+   ],
+   "actual": [
+    [
+     "2024-02-28",
+     "2024-03-01",
+     0,
+     0
+    ],
+    [
+     "2024-03-03",
+     "2024-03-04",
+     3,
+     3
+    ],
+    [
+     "2024-03-05",
+     "2024-03-05",
+     3,
+     3
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "retained schedule",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "retained schedule",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "retained schedule",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "scalar import",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "scalar import",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "scalar import",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "disabled import",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "disabled import",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "disabled import",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "undo movement",
+   "expected": [
+    null,
+    {
+     "start": "2024-03-03",
+     "end": "2024-03-04"
+    },
+    {
+     "start": "2024-03-05",
+     "end": "2024-03-05"
+    }
+   ],
+   "actual": [
+    null,
+    {
+     "start": "2024-03-03",
+     "end": "2024-03-04"
+    },
+    {
+     "start": "2024-03-05",
+     "end": "2024-03-05"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "undo movement",
+   "expected": [
+    null,
+    {
+     "start": "2024-03-03",
+     "end": "2024-03-04"
+    },
+    {
+     "start": "2024-03-05",
+     "end": "2024-03-05"
+    }
+   ],
+   "actual": [
+    null,
+    {
+     "start": "2024-03-03",
+     "end": "2024-03-04"
+    },
+    {
+     "start": "2024-03-05",
+     "end": "2024-03-05"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "undo movement",
+   "expected": [
+    null,
+    {
+     "start": "2024-03-03",
+     "end": "2024-03-04"
+    },
+    {
+     "start": "2024-03-05",
+     "end": "2024-03-05"
+    }
+   ],
+   "actual": [
+    null,
+    {
+     "start": "2024-03-03",
+     "end": "2024-03-04"
+    },
+    {
+     "start": "2024-03-05",
+     "end": "2024-03-05"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T13 links task dates and inspects frozen baselines using the installed SDK [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "sdk",
+   "operation": "redo movement",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "http",
+   "operation": "redo movement",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-planning.test.ts",
+   "title": "T16 compares task links, successor previews and frozen date drift on HTTP and MCP [cap:RT-25] [cap:RT-26] [cap:CMD-RECORDS-SET-DEPENDENCIES] [cap:CMD-RECORDS-FREEZE-BASELINE]",
+   "surface": "mcp",
+   "operation": "redo movement",
+   "expected": true,
+   "actual": true
+  }
+ ]
+}

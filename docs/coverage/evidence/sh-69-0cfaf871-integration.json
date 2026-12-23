@@ -1,0 +1,14 @@
+{
+  "id": "SH-69",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of tab-policy.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/tab-policy.test.ts",
+  "scope": "4 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "12 matched",
+  "actual": "12 matched",
+  "path": "docs/coverage/evidence/sh-69-0cfaf871-integration-results.json",
+  "digest": "09135294b0b11b55e7ec4b065b10aaa768b1e6ad8f077a711322ddbe95538b0b"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "DO-64",
+  "kind": "integration",
+  "build": "0cb362b916f45c62146b07fd4ae1bf742db029f0",
+  "run": "Bun 1.5.0 one worker against a local database",
+  "fixture": "One document with a commenter, an editor, a viewer and an unrelated organization",
+  "scope": "Read, comment, draft and refuse by role, follow the anchored paragraph, then refuse reads, prepared writes, retries, undo and merge after removal and reopen the DOCX for owner and viewer.",
+  "client": "Installed offline SDK, HTTP and MCP",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "66 matched",
+  "actual": "66 matched",
+  "path": "docs/coverage/evidence/do-64-0cb362b9-observations.json",
+  "digest": "e6ff8b2d62e69d0cf1e5e4549b815600a3a1a67244aafdf94b6cdab12e08216a"
+}

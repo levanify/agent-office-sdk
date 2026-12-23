@@ -1,0 +1,11 @@
+{
+  "id": "DO-06",
+  "kind": "red",
+  "build": "f7a9367db1eb7b0130952e12cb9640c7192e7848",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/doc/src/read/replacement-scope.test.ts",
+  "fixture": "packages/doc/src/read/replacement-scope.test.ts",
+  "expected": "Received value: \"invalid\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n\n      at packages/doc/src/read/replacement-scope.test.ts:41:25",
+  "file": "packages/doc/src/read/replacement-scope.test.ts",
+  "title": "W01 A11 replaces once in the union of literal filters and refuses different aliases before editing [cap:DO-06] [cap:CMD-DOCUMENT-REPLACE-TEXT]"
+}

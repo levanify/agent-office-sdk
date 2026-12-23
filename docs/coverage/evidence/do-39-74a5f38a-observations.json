@@ -1,0 +1,717 @@
+{
+  "id": "DO-39",
+  "build": "74a5f38a6d401d4b683a17b849b98875ec899551",
+  "kind": "integration",
+  "fixture": "Two linked shapes at a paragraph and a viewer from the same organization",
+  "run": "Bun 1.5.0 isolated DO-39 49ad679f058a8c62",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover drawing",
+      "expected": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 T13 revises a connector diagram through the installed client [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry drawing",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 T13 revises a connector diagram through the installed client [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "created diagram",
+      "expected": [
+        2,
+        true,
+        2,
+        1,
+        "Orders",
+        5,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "actual": [
+        2,
+        true,
+        2,
+        1,
+        "Orders",
+        5,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 T13 revises a connector diagram through the installed client [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "moved shape",
+      "expected": [
+        3,
+        true,
+        2,
+        1,
+        "Sales",
+        15,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "actual": [
+        3,
+        true,
+        2,
+        1,
+        "Sales",
+        15,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 T13 revises a connector diagram through the installed client [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 T13 revises a connector diagram through the installed client [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject detached port",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 T13 revises a connector diagram through the installed client [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "rollback canvas",
+      "expected": [
+        3,
+        true,
+        2,
+        1,
+        "Sales",
+        15,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "actual": [
+        3,
+        true,
+        2,
+        1,
+        "Sales",
+        15,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 T13 revises a connector diagram through the installed client [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer drawing",
+      "expected": [
+        3,
+        true,
+        2,
+        1,
+        "Sales",
+        15,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "actual": [
+        3,
+        true,
+        2,
+        1,
+        "Sales",
+        15,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 T13 revises a connector diagram through the installed client [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny viewer write",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 T13 revises a connector diagram through the installed client [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo drawing",
+      "expected": [
+        4,
+        true,
+        2,
+        1,
+        "Orders",
+        5,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "actual": [
+        4,
+        true,
+        2,
+        1,
+        "Orders",
+        5,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 T13 revises a connector diagram through the installed client [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 T13 revises a connector diagram through the installed client [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover drawing",
+      "expected": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 compares document canvas references and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry drawing",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 compares document canvas references and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "http",
+      "operation": "created diagram",
+      "expected": [
+        2,
+        true,
+        2,
+        1,
+        "Orders",
+        5,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "actual": [
+        2,
+        true,
+        2,
+        1,
+        "Orders",
+        5,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 compares document canvas references and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "http",
+      "operation": "moved shape",
+      "expected": [
+        3,
+        true,
+        2,
+        1,
+        "Sales",
+        15,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "actual": [
+        3,
+        true,
+        2,
+        1,
+        "Sales",
+        15,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 compares document canvas references and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 compares document canvas references and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject detached port",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 compares document canvas references and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "http",
+      "operation": "rollback canvas",
+      "expected": [
+        3,
+        true,
+        2,
+        1,
+        "Sales",
+        15,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "actual": [
+        3,
+        true,
+        2,
+        1,
+        "Sales",
+        15,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 compares document canvas references and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer drawing",
+      "expected": [
+        3,
+        true,
+        2,
+        1,
+        "Sales",
+        15,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "actual": [
+        3,
+        true,
+        2,
+        1,
+        "Sales",
+        15,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 compares document canvas references and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny viewer write",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 compares document canvas references and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo drawing",
+      "expected": [
+        4,
+        true,
+        2,
+        1,
+        "Orders",
+        5,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "actual": [
+        4,
+        true,
+        2,
+        1,
+        "Orders",
+        5,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 compares document canvas references and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 compares document canvas references and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover drawing",
+      "expected": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 compares document canvas references and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry drawing",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 compares document canvas references and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "created diagram",
+      "expected": [
+        2,
+        true,
+        2,
+        1,
+        "Orders",
+        5,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "actual": [
+        2,
+        true,
+        2,
+        1,
+        "Orders",
+        5,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 compares document canvas references and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "moved shape",
+      "expected": [
+        3,
+        true,
+        2,
+        1,
+        "Sales",
+        15,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "actual": [
+        3,
+        true,
+        2,
+        1,
+        "Sales",
+        15,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 compares document canvas references and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 compares document canvas references and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject detached port",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 compares document canvas references and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "rollback canvas",
+      "expected": [
+        3,
+        true,
+        2,
+        1,
+        "Sales",
+        15,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "actual": [
+        3,
+        true,
+        2,
+        1,
+        "Sales",
+        15,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 compares document canvas references and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer drawing",
+      "expected": [
+        3,
+        true,
+        2,
+        1,
+        "Sales",
+        15,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "actual": [
+        3,
+        true,
+        2,
+        1,
+        "Sales",
+        15,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 compares document canvas references and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny viewer write",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 compares document canvas references and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo drawing",
+      "expected": [
+        4,
+        true,
+        2,
+        1,
+        "Orders",
+        5,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "actual": [
+        4,
+        true,
+        2,
+        1,
+        "Orders",
+        5,
+        "Ship",
+        1,
+        1,
+        "right",
+        5,
+        "left"
+      ],
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 compares document canvas references and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/drawing-clients.test.ts",
+      "title": "W01 compares document canvas references and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+    }
+  ]
+}

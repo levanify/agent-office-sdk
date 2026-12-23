@@ -1,0 +1,14 @@
+{
+  "id": "RT-27",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of record-schedule.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/record-schedule.test.ts",
+  "scope": "35 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "105 matched",
+  "actual": "105 matched",
+  "path": "docs/coverage/evidence/rt-27-0cfaf871-integration-results.json",
+  "digest": "36ae08a337a389f1c7a62ff2f7eea37ae9cd9f6a8a258e06d7bd013957b34f52"
+}

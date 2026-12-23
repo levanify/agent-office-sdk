@@ -1,0 +1,18 @@
+{
+  "id": "CMD-DECK-SET-SHAPE-PATH",
+  "operation": "deck.edit.setShapePath",
+  "family": "Command",
+  "purpose": "Create a closed polygon using slide points. Merge straight-edged shapes by union, subtraction from the first, intersection, odd coverage or individual fragments. Move, insert after or remove a zero-based vertex on a contour.",
+  "inputs": "editor v1 {\"operation\":\"create\",\"slide\":\"Slide 1\",\"name\":\"Flag\",\"vertices\":[{\"x\":20,\"y\":20},{\"x\":130,\"y\":60},{\"x\":20,\"y\":100}]} under schema d09875c9e9723caa9f59c24192623d9e1bfb3c90c1afd4163f8035020ec456be",
+  "outputs": "Change only resolved deck targets. Compare the stored revision and undo. Check refusals deleted, invalid, unsupported, not_allowed",
+  "route": "edit",
+  "acceptance": "Exercise setShapePath on an independent deck fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "SL-27"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-SET-FOOTER",
+  "kind": "integration",
+  "build": "111a0c028b6fe7a84176dc7bf08e406c54c5ee3a",
+  "run": "Bun 1.5.0 isolated number comparison 231a7f09fac3165c",
+  "fixture": "A three-slide presentation with two editors, a viewer, a commenter and a client from an outside organization.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Read and write counters on a skipped slide through a peer move. Inspect retry, invalid inputs, rollback, authorization, restart, removal, restoration and conflicting starting values.",
+  "expected": "102 matched",
+  "actual": "102 matched",
+  "path": "docs/coverage/evidence/cmd-deck-set-footer-111a0c02-observations.json",
+  "digest": "30a762c3dd8f55edc1b992fc1d334a5cc4a37cb6dde65c63fe3e52e1f993ed2e"
+}

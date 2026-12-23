@@ -1,0 +1,1311 @@
+{
+ "id": "SL-04",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of group-history.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/group-history.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 checks grouped movement, undo and redo via the installed client [cap:SL-04]",
+   "surface": "sdk",
+   "operation": "discover setPosition",
+   "expected": [
+    "deck.setPosition",
+    "editor",
+    "allowed",
+    [
+     "moveX",
+     "shapes"
+    ]
+   ],
+   "actual": [
+    "deck.setPosition",
+    "editor",
+    "allowed",
+    [
+     "moveX",
+     "shapes"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "http",
+   "operation": "discover setPosition",
+   "expected": [
+    "deck.setPosition",
+    "editor",
+    "allowed",
+    [
+     "moveX",
+     "shapes"
+    ]
+   ],
+   "actual": [
+    "deck.setPosition",
+    "editor",
+    "allowed",
+    [
+     "moveX",
+     "shapes"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "mcp",
+   "operation": "discover setPosition",
+   "expected": [
+    "deck.setPosition",
+    "editor",
+    "allowed",
+    [
+     "moveX",
+     "shapes"
+    ]
+   ],
+   "actual": [
+    "deck.setPosition",
+    "editor",
+    "allowed",
+    [
+     "moveX",
+     "shapes"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 checks grouped movement, undo and redo via the installed client [cap:SL-04]",
+   "surface": "sdk",
+   "operation": "group and member identities",
+   "expected": [
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "http",
+   "operation": "group and member identities",
+   "expected": [
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "mcp",
+   "operation": "group and member identities",
+   "expected": [
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 checks grouped movement, undo and redo via the installed client [cap:SL-04]",
+   "surface": "sdk",
+   "operation": "inspect baseline",
+   "expected": [
+    [
+     [
+      0,
+      90
+     ],
+     [
+      1,
+      90
+     ],
+     [
+      2,
+      210
+     ]
+    ],
+    [
+     "Original"
+    ]
+   ],
+   "actual": [
+    [
+     [
+      0,
+      90
+     ],
+     [
+      1,
+      90
+     ],
+     [
+      2,
+      210
+     ]
+    ],
+    [
+     "Original"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "http",
+   "operation": "inspect baseline",
+   "expected": [
+    [
+     [
+      0,
+      90
+     ],
+     [
+      1,
+      90
+     ],
+     [
+      2,
+      210
+     ]
+    ],
+    [
+     "Original"
+    ]
+   ],
+   "actual": [
+    [
+     [
+      0,
+      90
+     ],
+     [
+      1,
+      90
+     ],
+     [
+      2,
+      210
+     ]
+    ],
+    [
+     "Original"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "mcp",
+   "operation": "inspect baseline",
+   "expected": [
+    [
+     [
+      0,
+      90
+     ],
+     [
+      1,
+      90
+     ],
+     [
+      2,
+      210
+     ]
+    ],
+    [
+     "Original"
+    ]
+   ],
+   "actual": [
+    [
+     [
+      0,
+      90
+     ],
+     [
+      1,
+      90
+     ],
+     [
+      2,
+      210
+     ]
+    ],
+    [
+     "Original"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 checks grouped movement, undo and redo via the installed client [cap:SL-04]",
+   "surface": "sdk",
+   "operation": "move once",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "http",
+   "operation": "move once",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "mcp",
+   "operation": "move once",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 checks grouped movement, undo and redo via the installed client [cap:SL-04]",
+   "surface": "sdk",
+   "operation": "move group and both children",
+   "expected": [
+    [
+     [
+      0,
+      100
+     ],
+     [
+      1,
+      100
+     ],
+     [
+      2,
+      220
+     ]
+    ],
+    [
+     "Original"
+    ]
+   ],
+   "actual": [
+    [
+     [
+      0,
+      100
+     ],
+     [
+      1,
+      100
+     ],
+     [
+      2,
+      220
+     ]
+    ],
+    [
+     "Original"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "http",
+   "operation": "move group and both children",
+   "expected": [
+    [
+     [
+      0,
+      100
+     ],
+     [
+      1,
+      100
+     ],
+     [
+      2,
+      220
+     ]
+    ],
+    [
+     "Original"
+    ]
+   ],
+   "actual": [
+    [
+     [
+      0,
+      100
+     ],
+     [
+      1,
+      100
+     ],
+     [
+      2,
+      220
+     ]
+    ],
+    [
+     "Original"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "mcp",
+   "operation": "move group and both children",
+   "expected": [
+    [
+     [
+      0,
+      100
+     ],
+     [
+      1,
+      100
+     ],
+     [
+      2,
+      220
+     ]
+    ],
+    [
+     "Original"
+    ]
+   ],
+   "actual": [
+    [
+     [
+      0,
+      100
+     ],
+     [
+      1,
+      100
+     ],
+     [
+      2,
+      220
+     ]
+    ],
+    [
+     "Original"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 checks grouped movement, undo and redo via the installed client [cap:SL-04]",
+   "surface": "sdk",
+   "operation": "viewer cannot undo the move",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "http",
+   "operation": "viewer cannot undo the move",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "mcp",
+   "operation": "viewer cannot undo the move",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 checks grouped movement, undo and redo via the installed client [cap:SL-04]",
+   "surface": "sdk",
+   "operation": "commenter cannot undo the move",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "http",
+   "operation": "commenter cannot undo the move",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "mcp",
+   "operation": "commenter cannot undo the move",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 checks grouped movement, undo and redo via the installed client [cap:SL-04]",
+   "surface": "sdk",
+   "operation": "another organization cannot undo the move",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "http",
+   "operation": "another organization cannot undo the move",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "mcp",
+   "operation": "another organization cannot undo the move",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 checks grouped movement, undo and redo via the installed client [cap:SL-04]",
+   "surface": "sdk",
+   "operation": "undo once despite a peer note",
+   "expected": [
+    "done",
+    "done",
+    true
+   ],
+   "actual": [
+    "done",
+    "done",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "http",
+   "operation": "undo once despite a peer note",
+   "expected": [
+    "done",
+    "done",
+    true
+   ],
+   "actual": [
+    "done",
+    "done",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "mcp",
+   "operation": "undo once despite a peer note",
+   "expected": [
+    "done",
+    "done",
+    true
+   ],
+   "actual": [
+    "done",
+    "done",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 checks grouped movement, undo and redo via the installed client [cap:SL-04]",
+   "surface": "sdk",
+   "operation": "undo only the group",
+   "expected": [
+    [
+     [
+      0,
+      90
+     ],
+     [
+      1,
+      90
+     ],
+     [
+      2,
+      210
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ],
+   "actual": [
+    [
+     [
+      0,
+      90
+     ],
+     [
+      1,
+      90
+     ],
+     [
+      2,
+      210
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "http",
+   "operation": "undo only the group",
+   "expected": [
+    [
+     [
+      0,
+      90
+     ],
+     [
+      1,
+      90
+     ],
+     [
+      2,
+      210
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ],
+   "actual": [
+    [
+     [
+      0,
+      90
+     ],
+     [
+      1,
+      90
+     ],
+     [
+      2,
+      210
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "mcp",
+   "operation": "undo only the group",
+   "expected": [
+    [
+     [
+      0,
+      90
+     ],
+     [
+      1,
+      90
+     ],
+     [
+      2,
+      210
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ],
+   "actual": [
+    [
+     [
+      0,
+      90
+     ],
+     [
+      1,
+      90
+     ],
+     [
+      2,
+      210
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 checks grouped movement, undo and redo via the installed client [cap:SL-04]",
+   "surface": "sdk",
+   "operation": "duplicate reversal under another request",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "http",
+   "operation": "duplicate reversal under another request",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "mcp",
+   "operation": "duplicate reversal under another request",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 checks grouped movement, undo and redo via the installed client [cap:SL-04]",
+   "surface": "sdk",
+   "operation": "restart between undo and redo",
+   "expected": [
+    [
+     [
+      0,
+      90
+     ],
+     [
+      1,
+      90
+     ],
+     [
+      2,
+      210
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ],
+   "actual": [
+    [
+     [
+      0,
+      90
+     ],
+     [
+      1,
+      90
+     ],
+     [
+      2,
+      210
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "http",
+   "operation": "restart between undo and redo",
+   "expected": [
+    [
+     [
+      0,
+      90
+     ],
+     [
+      1,
+      90
+     ],
+     [
+      2,
+      210
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ],
+   "actual": [
+    [
+     [
+      0,
+      90
+     ],
+     [
+      1,
+      90
+     ],
+     [
+      2,
+      210
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "mcp",
+   "operation": "restart between undo and redo",
+   "expected": [
+    [
+     [
+      0,
+      90
+     ],
+     [
+      1,
+      90
+     ],
+     [
+      2,
+      210
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ],
+   "actual": [
+    [
+     [
+      0,
+      90
+     ],
+     [
+      1,
+      90
+     ],
+     [
+      2,
+      210
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 checks grouped movement, undo and redo via the installed client [cap:SL-04]",
+   "surface": "sdk",
+   "operation": "redo once",
+   "expected": [
+    "done",
+    "done",
+    true
+   ],
+   "actual": [
+    "done",
+    "done",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "http",
+   "operation": "redo once",
+   "expected": [
+    "done",
+    "done",
+    true
+   ],
+   "actual": [
+    "done",
+    "done",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "mcp",
+   "operation": "redo once",
+   "expected": [
+    "done",
+    "done",
+    true
+   ],
+   "actual": [
+    "done",
+    "done",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 checks grouped movement, undo and redo via the installed client [cap:SL-04]",
+   "surface": "sdk",
+   "operation": "redo preserves peer notes and group membership",
+   "expected": [
+    [
+     [
+      0,
+      100
+     ],
+     [
+      1,
+      100
+     ],
+     [
+      2,
+      220
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ],
+   "actual": [
+    [
+     [
+      0,
+      100
+     ],
+     [
+      1,
+      100
+     ],
+     [
+      2,
+      220
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "http",
+   "operation": "redo preserves peer notes and group membership",
+   "expected": [
+    [
+     [
+      0,
+      100
+     ],
+     [
+      1,
+      100
+     ],
+     [
+      2,
+      220
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ],
+   "actual": [
+    [
+     [
+      0,
+      100
+     ],
+     [
+      1,
+      100
+     ],
+     [
+      2,
+      220
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "mcp",
+   "operation": "redo preserves peer notes and group membership",
+   "expected": [
+    [
+     [
+      0,
+      100
+     ],
+     [
+      1,
+      100
+     ],
+     [
+      2,
+      220
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ],
+   "actual": [
+    [
+     [
+      0,
+      100
+     ],
+     [
+      1,
+      100
+     ],
+     [
+      2,
+      220
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 checks grouped movement, undo and redo via the installed client [cap:SL-04]",
+   "surface": "sdk",
+   "operation": "peer moves the same group",
+   "expected": [
+    [
+     [
+      0,
+      125
+     ],
+     [
+      1,
+      125
+     ],
+     [
+      2,
+      245
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ],
+   "actual": [
+    [
+     [
+      0,
+      125
+     ],
+     [
+      1,
+      125
+     ],
+     [
+      2,
+      245
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "http",
+   "operation": "peer moves the same group",
+   "expected": [
+    [
+     [
+      0,
+      125
+     ],
+     [
+      1,
+      125
+     ],
+     [
+      2,
+      245
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ],
+   "actual": [
+    [
+     [
+      0,
+      125
+     ],
+     [
+      1,
+      125
+     ],
+     [
+      2,
+      245
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "mcp",
+   "operation": "peer moves the same group",
+   "expected": [
+    [
+     [
+      0,
+      125
+     ],
+     [
+      1,
+      125
+     ],
+     [
+      2,
+      245
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ],
+   "actual": [
+    [
+     [
+      0,
+      125
+     ],
+     [
+      1,
+      125
+     ],
+     [
+      2,
+      245
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 checks grouped movement, undo and redo via the installed client [cap:SL-04]",
+   "surface": "sdk",
+   "operation": "conflicting undo goes to review",
+   "expected": "needs_review",
+   "actual": "needs_review"
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "http",
+   "operation": "conflicting undo goes to review",
+   "expected": "needs_review",
+   "actual": "needs_review"
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "mcp",
+   "operation": "conflicting undo goes to review",
+   "expected": "needs_review",
+   "actual": "needs_review"
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 checks grouped movement, undo and redo via the installed client [cap:SL-04]",
+   "surface": "sdk",
+   "operation": "main retains peer geometry",
+   "expected": [
+    [
+     [
+      0,
+      125
+     ],
+     [
+      1,
+      125
+     ],
+     [
+      2,
+      245
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ],
+   "actual": [
+    [
+     [
+      0,
+      125
+     ],
+     [
+      1,
+      125
+     ],
+     [
+      2,
+      245
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "http",
+   "operation": "main retains peer geometry",
+   "expected": [
+    [
+     [
+      0,
+      125
+     ],
+     [
+      1,
+      125
+     ],
+     [
+      2,
+      245
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ],
+   "actual": [
+    [
+     [
+      0,
+      125
+     ],
+     [
+      1,
+      125
+     ],
+     [
+      2,
+      245
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/group-history.test.ts",
+   "title": "E08 compares group conflicts, permissions and history after restart over HTTP and MCP [cap:SL-04]",
+   "surface": "mcp",
+   "operation": "main retains peer geometry",
+   "expected": [
+    [
+     [
+      0,
+      125
+     ],
+     [
+      1,
+      125
+     ],
+     [
+      2,
+      245
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ],
+   "actual": [
+    [
+     [
+      0,
+      125
+     ],
+     [
+      1,
+      125
+     ],
+     [
+      2,
+      245
+     ]
+    ],
+    [
+     "Keep"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2325 @@
+{
+  "id": "PD-20",
+  "kind": "integration",
+  "build": "9d9e2923b3622efd87a953bb87e21ead80720605",
+  "run": "Bun 1.5.0 isolated pdf-arrangement 9d9e2923b362",
+  "fixture": "Two cropped PDF pages with rotated image placements",
+  "rows": [
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "index",
+      "surface": "sdk",
+      "expected": [
+        [
+          "3 0 R",
+          90,
+          100,
+          200
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          90,
+          100,
+          200
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "continued page",
+      "surface": "sdk",
+      "expected": "4 0 R",
+      "actual": "4 0 R"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "tenant",
+      "surface": "sdk",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages discovery",
+      "surface": "sdk",
+      "expected": [
+        "pdf.rotatePages",
+        "allowed",
+        "editor",
+        1
+      ],
+      "actual": [
+        "pdf.rotatePages",
+        "allowed",
+        "editor",
+        1
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages viewer discovery",
+      "surface": "sdk",
+      "expected": "denied",
+      "actual": "denied"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages viewer",
+      "surface": "sdk",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages missing",
+      "surface": "sdk",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages duplicate",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages discovery",
+      "surface": "sdk",
+      "expected": [
+        "pdf.movePages",
+        "allowed",
+        "editor",
+        1
+      ],
+      "actual": [
+        "pdf.movePages",
+        "allowed",
+        "editor",
+        1
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages viewer discovery",
+      "surface": "sdk",
+      "expected": "denied",
+      "actual": "denied"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages viewer",
+      "surface": "sdk",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages missing",
+      "surface": "sdk",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages duplicate",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages discovery",
+      "surface": "sdk",
+      "expected": [
+        "pdf.deletePages",
+        "allowed",
+        "editor",
+        1
+      ],
+      "actual": [
+        "pdf.deletePages",
+        "allowed",
+        "editor",
+        1
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages viewer discovery",
+      "surface": "sdk",
+      "expected": "denied",
+      "actual": "denied"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages viewer",
+      "surface": "sdk",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages missing",
+      "surface": "sdk",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages duplicate",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "all pages",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "invalid anchor",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "atomic",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "refusal retained pages",
+      "surface": "sdk",
+      "expected": [
+        [
+          "3 0 R",
+          90,
+          100,
+          200
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          90,
+          100,
+          200
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages summary",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages comparison",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages retry",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages concurrency",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages visible",
+      "surface": "sdk",
+      "expected": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages reopen",
+      "surface": "sdk",
+      "expected": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages undo",
+      "surface": "sdk",
+      "expected": [
+        [
+          "3 0 R",
+          90,
+          100,
+          200
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          90,
+          100,
+          200
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages redo",
+      "surface": "sdk",
+      "expected": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages summary",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages comparison",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages retry",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages concurrency",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages visible",
+      "surface": "sdk",
+      "expected": [
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages reopen",
+      "surface": "sdk",
+      "expected": [
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages undo",
+      "surface": "sdk",
+      "expected": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages redo",
+      "surface": "sdk",
+      "expected": [
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages summary",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages comparison",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages retry",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages concurrency",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages visible",
+      "surface": "sdk",
+      "expected": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages reopen",
+      "surface": "sdk",
+      "expected": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages undo",
+      "surface": "sdk",
+      "expected": [
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages redo",
+      "surface": "sdk",
+      "expected": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "stale cursor",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "removed placement",
+      "surface": "sdk",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "original preserved",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 uses the installed SDK to index, turn, move and remove PDF pages across restart [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "restart",
+      "surface": "sdk",
+      "expected": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "index",
+      "surface": "http",
+      "expected": [
+        [
+          "3 0 R",
+          90,
+          100,
+          200
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          90,
+          100,
+          200
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "continued page",
+      "surface": "http",
+      "expected": "4 0 R",
+      "actual": "4 0 R"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "tenant",
+      "surface": "http",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages discovery",
+      "surface": "http",
+      "expected": [
+        "pdf.rotatePages",
+        "allowed",
+        "editor",
+        1
+      ],
+      "actual": [
+        "pdf.rotatePages",
+        "allowed",
+        "editor",
+        1
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages viewer discovery",
+      "surface": "http",
+      "expected": "denied",
+      "actual": "denied"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages viewer",
+      "surface": "http",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages missing",
+      "surface": "http",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages duplicate",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages discovery",
+      "surface": "http",
+      "expected": [
+        "pdf.movePages",
+        "allowed",
+        "editor",
+        1
+      ],
+      "actual": [
+        "pdf.movePages",
+        "allowed",
+        "editor",
+        1
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages viewer discovery",
+      "surface": "http",
+      "expected": "denied",
+      "actual": "denied"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages viewer",
+      "surface": "http",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages missing",
+      "surface": "http",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages duplicate",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages discovery",
+      "surface": "http",
+      "expected": [
+        "pdf.deletePages",
+        "allowed",
+        "editor",
+        1
+      ],
+      "actual": [
+        "pdf.deletePages",
+        "allowed",
+        "editor",
+        1
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages viewer discovery",
+      "surface": "http",
+      "expected": "denied",
+      "actual": "denied"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages viewer",
+      "surface": "http",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages missing",
+      "surface": "http",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages duplicate",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "all pages",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "invalid anchor",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "atomic",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "refusal retained pages",
+      "surface": "http",
+      "expected": [
+        [
+          "3 0 R",
+          90,
+          100,
+          200
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          90,
+          100,
+          200
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages summary",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages comparison",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages retry",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages concurrency",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages visible",
+      "surface": "http",
+      "expected": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages reopen",
+      "surface": "http",
+      "expected": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages undo",
+      "surface": "http",
+      "expected": [
+        [
+          "3 0 R",
+          90,
+          100,
+          200
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          90,
+          100,
+          200
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages redo",
+      "surface": "http",
+      "expected": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages summary",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages comparison",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages retry",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages concurrency",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages visible",
+      "surface": "http",
+      "expected": [
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages reopen",
+      "surface": "http",
+      "expected": [
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages undo",
+      "surface": "http",
+      "expected": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages redo",
+      "surface": "http",
+      "expected": [
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages summary",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages comparison",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages retry",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages concurrency",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages visible",
+      "surface": "http",
+      "expected": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages reopen",
+      "surface": "http",
+      "expected": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages undo",
+      "surface": "http",
+      "expected": [
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages redo",
+      "surface": "http",
+      "expected": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "stale cursor",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "removed placement",
+      "surface": "http",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "original preserved",
+      "surface": "http",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "restart",
+      "surface": "http",
+      "expected": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "index",
+      "surface": "mcp",
+      "expected": [
+        [
+          "3 0 R",
+          90,
+          100,
+          200
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          90,
+          100,
+          200
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "continued page",
+      "surface": "mcp",
+      "expected": "4 0 R",
+      "actual": "4 0 R"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "tenant",
+      "surface": "mcp",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages discovery",
+      "surface": "mcp",
+      "expected": [
+        "pdf.rotatePages",
+        "allowed",
+        "editor",
+        1
+      ],
+      "actual": [
+        "pdf.rotatePages",
+        "allowed",
+        "editor",
+        1
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages viewer discovery",
+      "surface": "mcp",
+      "expected": "denied",
+      "actual": "denied"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages viewer",
+      "surface": "mcp",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages missing",
+      "surface": "mcp",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages duplicate",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages discovery",
+      "surface": "mcp",
+      "expected": [
+        "pdf.movePages",
+        "allowed",
+        "editor",
+        1
+      ],
+      "actual": [
+        "pdf.movePages",
+        "allowed",
+        "editor",
+        1
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages viewer discovery",
+      "surface": "mcp",
+      "expected": "denied",
+      "actual": "denied"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages viewer",
+      "surface": "mcp",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages missing",
+      "surface": "mcp",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages duplicate",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages discovery",
+      "surface": "mcp",
+      "expected": [
+        "pdf.deletePages",
+        "allowed",
+        "editor",
+        1
+      ],
+      "actual": [
+        "pdf.deletePages",
+        "allowed",
+        "editor",
+        1
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages viewer discovery",
+      "surface": "mcp",
+      "expected": "denied",
+      "actual": "denied"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages viewer",
+      "surface": "mcp",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages missing",
+      "surface": "mcp",
+      "expected": "deleted",
+      "actual": "deleted"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages duplicate",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "all pages",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "invalid anchor",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "atomic",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "refusal retained pages",
+      "surface": "mcp",
+      "expected": [
+        [
+          "3 0 R",
+          90,
+          100,
+          200
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          90,
+          100,
+          200
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages summary",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages comparison",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages retry",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages concurrency",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages visible",
+      "surface": "mcp",
+      "expected": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages reopen",
+      "surface": "mcp",
+      "expected": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages undo",
+      "surface": "mcp",
+      "expected": [
+        [
+          "3 0 R",
+          90,
+          100,
+          200
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          90,
+          100,
+          200
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "rotatePages redo",
+      "surface": "mcp",
+      "expected": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages summary",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages comparison",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages retry",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages concurrency",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages visible",
+      "surface": "mcp",
+      "expected": [
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages reopen",
+      "surface": "mcp",
+      "expected": [
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages undo",
+      "surface": "mcp",
+      "expected": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "movePages redo",
+      "surface": "mcp",
+      "expected": [
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages summary",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages comparison",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages retry",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages concurrency",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages visible",
+      "surface": "mcp",
+      "expected": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages reopen",
+      "surface": "mcp",
+      "expected": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages undo",
+      "surface": "mcp",
+      "expected": [
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "4 0 R",
+          0,
+          200,
+          100
+        ],
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "deletePages redo",
+      "surface": "mcp",
+      "expected": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "stale cursor",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "removed placement",
+      "surface": "mcp",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "original preserved",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/pdf-arrangement.test.ts",
+      "title": "L09 compares PDF page edits, roles, recovery and reopening on HTTP and MCP [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]",
+      "operation": "restart",
+      "surface": "mcp",
+      "expected": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          0,
+          200,
+          100
+        ]
+      ]
+    }
+  ]
+}

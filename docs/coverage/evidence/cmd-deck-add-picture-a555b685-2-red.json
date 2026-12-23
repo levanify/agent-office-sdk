@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-ADD-PICTURE",
+  "kind": "red",
+  "build": "a555b6850904f8768719e55c67491bf0261be919",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/vector-red.xml ./packages/checks/src/engines/vector-pictures.test.ts",
+  "fixture": "packages/checks/src/engines/vector-pictures.test.ts",
+  "expected": "-       \"rendition\": \"bitmap\",",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  [\n    {\n+     \"id\": \"p_local1/s_local2\",\n+     \"kind\": \"picture\",\n      \"picture\": {\n-       \"rendition\": \"bitmap\",\n+       \"crop\": {\n+         \"bottom\": 0,\n+         \"left\": 0,\n+         \"right\": 0,\n+         \"top\": 0,\n+       },\n+       \"frame\": {\n+         \"flipH\": false,\n+         \"flipV\": false,\n+         \"height\": 60,\n+         \"rotation\": 0,\n+         \"width\": 120,\n+         \"x\": 10,\n+         \"y\": 20,\n+       },\n      },\n+     \"place\": \"Slide 1/Mark\",\n+     \"text\": \"Red banner\",\n    },\n  ]\n\n- Expected  - 1\n+ Received  + 19\n\n      at packages/checks/src/engines/vector-pictures.test.ts:187:24",
+  "file": "packages/checks/src/engines/vector-pictures.test.ts",
+  "title": "D10 refuses unsupported vector markup and mismatched alternate images without leaving partial edits [cap:SL-20] [cap:CMD-DECK-ADD-PICTURE] [cap:CMD-DECK-REPLACE-PICTURE]"
+}

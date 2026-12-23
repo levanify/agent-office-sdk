@@ -1,0 +1,11 @@
+{
+  "id": "SH-40",
+  "kind": "red",
+  "build": "abfbfefcf7e2120adeeca5485a28729aaa8fab08",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/matrices-red.xml ./packages/sheet/src/calculator/seed-wrap.test.ts ./packages/checks/src/engines/matrix-edits.test.ts",
+  "fixture": "packages/sheet/src/calculator/seed-wrap.test.ts",
+  "expected": "Expected: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 0\nReceived: 4294967296\n\n      at packages/sheet/src/calculator/seed-wrap.test.ts:20:40",
+  "file": "packages/sheet/src/calculator/seed-wrap.test.ts",
+  "title": "N05 wraps fresh random settlement to the first reproducible seed without touching stable sequences [cap:SH-40]"
+}

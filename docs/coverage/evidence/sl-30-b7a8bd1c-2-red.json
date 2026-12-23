@@ -1,0 +1,11 @@
+{
+  "id": "SL-30",
+  "kind": "red",
+  "build": "b7a8bd1c114243340c50dc14ab089342f9677539",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/deck-table-grid-red.xml ./packages/checks/src/engines/deck-table-grid.test.ts",
+  "fixture": "packages/checks/src/engines/deck-table-grid.test.ts",
+  "expected": "-     \"12\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    [\n-     \"\",\n      \n  \"One\n- Two\"\n+ Two\n+ 12\n+ 15\"\n  ,\n+     \"\",\n      \"Total\",\n    ],\n    [\n-     \"12\",\n-     \"15\",\n+     \"\",\n+     \"\",\n      \"27\",\n    ],\n    [\n      \"6\",\n      \"4\",\n      \"10\",\n    ],\n  ]\n\n- Expected  - 4\n+ Received  + 6\n\n      at packages/checks/src/engines/deck-table-grid.test.ts:158:30",
+  "file": "packages/checks/src/engines/deck-table-grid.test.ts",
+  "title": "D09 splits an untouched area back into its original styled paragraphs through a snapshot and a PowerPoint package [cap:SL-30] [cap:CMD-DECK-MERGE-TABLE-CELLS]"
+}

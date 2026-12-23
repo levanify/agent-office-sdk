@@ -1,0 +1,17 @@
+[
+  {
+    "id": "ACTION-SESSION",
+    "prior": "Control a shared deck presentation, navigate a PDF with pdf.navigate or fold headings in a private document.collapse session, share a live spreadsheet or document selection or save private views with spreadsheet.filterView, prepare notes with board.brainstorm or join rooms with board.breakout",
+    "current": "Control a shared deck presentation, navigate a PDF with pdf.navigate or fold headings in a private document.collapse session, share a live spreadsheet, document or slide selection or save private views with spreadsheet.filterView, prepare notes with board.brainstorm or join rooms with board.breakout"
+  },
+  {
+    "id": "CMD-SPREADSHEET-SET-INPUT-RULE",
+    "prior": "Say what may be typed into cells: one of a list, numbers, dates or times within limits, or what a formula allows. It takes the place of the rule in that range, or of the one rule you name",
+    "current": "Say what may be typed into cells: one of a list, numbers, dates or times within limits, or what a formula allows. It takes the place of the rule in that range, or of the one rule you name. Read objects Sheet1!@rules for the numbered rules or Sheet1!@rules:B2 for the bounds and choices of one cell"
+  },
+  {
+    "id": "CMD-SPREADSHEET-ADD-PICTURE",
+    "prior": "Add an uploaded PNG, JPEG, GIF or BMP over a cell or replace an existing picture at the same size and position",
+    "current": "Add an uploaded PNG, JPEG, GIF or BMP over or inside a cell, or replace an existing picture at the same size and position"
+  }
+]

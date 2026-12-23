@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-SET-SHEET-VIEW",
+  "kind": "red",
+  "build": "cc66b36ac20efa78d7e255e28958da6034b3749a",
+  "run": "bun run test --workers=1 packages/sheet/src/layout/formulas-shown.test.ts",
+  "fixture": "packages/sheet/src/layout/formulas-shown.test.ts",
+  "expected": "+   \"6\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"=2*3\",\n-   \"=2*4\",\n+   \"6\",\n+   \"8\",\n  ]\n\n- Expected  - 2\n+ Received  + 2\n\n      at <anonymous> (packages/sheet/src/layout/formulas-shown.test.ts:58:21)",
+  "file": "packages/sheet/src/layout/formulas-shown.test.ts",
+  "title": "S17 keeps a hidden formula hidden on a protected sheet that shows formulas [cap:CMD-SPREADSHEET-SET-SHEET-VIEW]"
+}

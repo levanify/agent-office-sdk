@@ -1,0 +1,1032 @@
+{
+  "decided": "2026-12-23",
+  "basic": [
+    {
+      "ids": [
+        "SH-46-EXT"
+      ],
+      "works": [
+        {
+          "file": "packages/checks/src/engines/cell-watch.test.ts",
+          "title": "L05 S02 stores a watch in the native view and follows its target through edits, undo and reload [cap:SH-46] [cap:CMD-SPREADSHEET-SET-CELL-WATCH]"
+        },
+        {
+          "file": "packages/checks/src/beside-chat/expression-panel.test.ts",
+          "title": "N05 L05 A07 steps through a calculation and restarts at the first input after an agent edit [cap:SH-46]"
+        }
+      ],
+      "keepsData": [
+        {
+          "file": "packages/checks/src/engines/cell-watch.test.ts",
+          "title": "L05 S02 stores a watch in the native view and follows its target through edits, undo and reload [cap:SH-46] [cap:CMD-SPREADSHEET-SET-CELL-WATCH]"
+        },
+        {
+          "file": "packages/checks/src/beside-chat/expression-panel.test.ts",
+          "title": "N05 L05 A07 steps through a calculation and restarts at the first input after an agent edit [cap:SH-46]"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "SH-47-EXT"
+      ],
+      "works": [
+        {
+          "file": "packages/checks/src/beside-chat/workbook-refresh-panel.test.ts",
+          "title": "S22 L04 A07 follows a mapped workbook only on request and pauses after undo [cap:SH-47]"
+        },
+        {
+          "file": "packages/checks/src/engines/workbook-refresh.test.ts",
+          "title": "S22 L04 refreshes selected workbook links atomically and leaves unconfirmed or unavailable results unchanged [cap:SH-47]"
+        }
+      ],
+      "keepsData": [
+        {
+          "file": "packages/checks/src/beside-chat/workbook-refresh-panel.test.ts",
+          "title": "S22 L04 A07 follows a mapped workbook only on request and pauses after undo [cap:SH-47]"
+        },
+        {
+          "file": "packages/checks/src/engines/workbook-refresh.test.ts",
+          "title": "S22 L04 refreshes selected workbook links atomically and leaves unconfirmed or unavailable results unchanged [cap:SH-47]"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "SH-60-EXT"
+      ],
+      "works": [
+        {
+          "file": "packages/checks/src/engines/chart-error-ranges.test.ts",
+          "title": "H14 binds both error ranges to a fitted secondary line through undo, source edits, rename and XLSX reopen [cap:SH-60] [cap:CMD-SPREADSHEET-SET-SERIES]"
+        }
+      ],
+      "keepsData": [
+        {
+          "file": "packages/checks/src/engines/chart-error-ranges.test.ts",
+          "title": "H14 binds both error ranges to a fitted secondary line through undo, source edits, rename and XLSX reopen [cap:SH-60] [cap:CMD-SPREADSHEET-SET-SERIES]"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "DO-09-EXT"
+      ],
+      "works": [
+        {
+          "file": "packages/doc/src/layout/paragraph-tabs.test.ts",
+          "title": "W04 paints an imported bar relative to the paragraph column without moving the following text [cap:DO-09]"
+        },
+        {
+          "file": "packages/doc/src/layout/paragraph-tabs.test.ts",
+          "title": "W01 keeps decimal digits aligned after an edit with a leader and a vertical rule through DOCX reopen [cap:DO-09]"
+        }
+      ],
+      "keepsData": [
+        {
+          "file": "packages/doc/src/layout/paragraph-tabs.test.ts",
+          "title": "W04 paints an imported bar relative to the paragraph column without moving the following text [cap:DO-09]"
+        },
+        {
+          "file": "packages/doc/src/layout/paragraph-tabs.test.ts",
+          "title": "W01 keeps decimal digits aligned after an edit with a leader and a vertical rule through DOCX reopen [cap:DO-09]"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "DO-33-EXT"
+      ],
+      "works": [
+        {
+          "file": "packages/doc/src/read/nested-grids.test.ts",
+          "title": "W03 follows the duplicate inner label through both axis insertions and DOCX reopen [cap:DO-33]"
+        },
+        {
+          "file": "packages/doc/src/read/nested-grids.test.ts",
+          "title": "W03 appends a second table and a grandchild to an imported cell without changing adjacent content [cap:CMD-DOCUMENT-ADD-TABLE] [cap:DO-33]"
+        }
+      ],
+      "keepsData": [
+        {
+          "file": "packages/doc/src/read/nested-grids.test.ts",
+          "title": "W03 follows the duplicate inner label through both axis insertions and DOCX reopen [cap:DO-33]"
+        },
+        {
+          "file": "packages/doc/src/read/nested-grids.test.ts",
+          "title": "W03 appends a second table and a grandchild to an imported cell without changing adjacent content [cap:CMD-DOCUMENT-ADD-TABLE] [cap:DO-33]"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "DO-40-EXT"
+      ],
+      "works": [
+        {
+          "file": "packages/doc/src/layout/word-hierarchy.test.ts",
+          "title": "W01 reflows an entire Word hierarchy after moving a branch and keeps the native graph editable [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+        }
+      ],
+      "keepsData": [
+        {
+          "file": "packages/doc/src/layout/word-hierarchy.test.ts",
+          "title": "W01 reflows an entire Word hierarchy after moving a branch and keeps the native graph editable [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "DO-51-EXT"
+      ],
+      "works": [
+        {
+          "file": "packages/checks/src/documents/word-fields.test.ts",
+          "title": "W09 reports stale references and sequences and resolves nested and literal IF operands [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]"
+        }
+      ],
+      "keepsData": [
+        {
+          "file": "packages/checks/src/documents/word-fields.test.ts",
+          "title": "W09 reports stale references and sequences and resolves nested and literal IF operands [cap:DO-51] [cap:CMD-DOCUMENT-UPDATE-WORD-FIELDS]"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "DO-53-EXT"
+      ],
+      "works": [
+        {
+          "file": "packages/checks/src/documents/document-fragments.test.ts",
+          "title": "W01 inserts a saved fragment twice with parameters and gives each copy its own bookmarks, references and controls [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+        },
+        {
+          "file": "packages/checks/src/documents/document-fragments.test.ts",
+          "title": "W01 lists the saved library to editors only and keeps earlier copies when it changes [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+        }
+      ],
+      "keepsData": [
+        {
+          "file": "packages/checks/src/documents/document-fragments.test.ts",
+          "title": "W01 inserts a saved fragment twice with parameters and gives each copy its own bookmarks, references and controls [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+        },
+        {
+          "file": "packages/checks/src/documents/document-fragments.test.ts",
+          "title": "W01 lists the saved library to editors only and keeps earlier copies when it changes [cap:DO-53] [cap:CMD-DOCUMENT-BUILDING-BLOCK]"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "SL-05-EXT"
+      ],
+      "works": [
+        {
+          "file": "packages/checks/src/decks/theme-design.test.ts",
+          "title": "D03 edits an imported theme while preserving shared color references, explicit overrides and supplemental fonts [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+        }
+      ],
+      "keepsData": [
+        {
+          "file": "packages/checks/src/decks/theme-design.test.ts",
+          "title": "D03 edits an imported theme while preserving shared color references, explicit overrides and supplemental fonts [cap:SL-05] [cap:CMD-DECK-SET-THEME]"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "SL-06-EXT"
+      ],
+      "works": [
+        {
+          "file": "packages/checks/src/decks/design-layout.test.ts",
+          "title": "D03 creates a master and a sibling layout from two imported designs while keeping their other placeholders [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+        },
+        {
+          "file": "packages/checks/src/decks/placeholder-tree.test.ts",
+          "title": "D03 binds two slide placeholders by ID with an override, a renamed layout and an inherited master position [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+        }
+      ],
+      "keepsData": [
+        {
+          "file": "packages/checks/src/decks/design-layout.test.ts",
+          "title": "D03 creates a master and a sibling layout from two imported designs while keeping their other placeholders [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+        },
+        {
+          "file": "packages/checks/src/decks/placeholder-tree.test.ts",
+          "title": "D03 binds two slide placeholders by ID with an override, a renamed layout and an inherited master position [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "SL-36-EXT"
+      ],
+      "works": [
+        {
+          "file": "packages/checks/src/beside-chat/slide-links.test.ts",
+          "title": "D07 follows a linked word over its whole shape during playback and tracks a changed destination [cap:SL-36] [cap:CMD-DECK-SET-HYPERLINK]"
+        },
+        {
+          "file": "packages/checks/src/engines/hyperlink-destinations.test.ts",
+          "title": "D07 inspects word destinations across two text styles after a whole-shape link, undo and PowerPoint reopening [cap:SL-36] [cap:CMD-DECK-SET-HYPERLINK]"
+        }
+      ],
+      "keepsData": [
+        {
+          "file": "packages/checks/src/engines/hyperlink-destinations.test.ts",
+          "title": "D07 inspects word destinations across two text styles after a whole-shape link, undo and PowerPoint reopening [cap:SL-36] [cap:CMD-DECK-SET-HYPERLINK]"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "SL-48-EXT"
+      ],
+      "works": [
+        {
+          "file": "packages/checks/src/beside-chat/private-presenter.test.ts",
+          "title": "D12 keeps only visible slides in the jump menu and synchronizes the private preview, elapsed timer and keyboard [cap:SL-46] [cap:SL-48]"
+        },
+        {
+          "file": "packages/checks/src/beside-chat/private-presenter.test.ts",
+          "title": "D11 D12 separates the public title from private coedited notes across presenter, audience and viewer [cap:SL-47] [cap:SL-48]"
+        }
+      ],
+      "keepsData": [
+        {
+          "file": "packages/checks/src/beside-chat/private-presenter.test.ts",
+          "title": "D11 D12 separates the public title from private coedited notes across presenter, audience and viewer [cap:SL-47] [cap:SL-48]"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "SL-64-EXT"
+      ],
+      "works": [
+        {
+          "file": "packages/checks/src/decks/still-images.test.ts",
+          "title": "R01 shows each chosen slide of a changed file in its own picture, with the width and background asked for [cap:SL-64]"
+        }
+      ],
+      "keepsData": [
+        {
+          "file": "packages/checks/src/decks/still-images.test.ts",
+          "title": "R01 shows each chosen slide of a changed file in its own picture, with the width and background asked for [cap:SL-64]"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "SL-66-EXT"
+      ],
+      "works": [
+        {
+          "file": "packages/checks/src/decks/reading-order.test.ts",
+          "title": "D08 reads objects in their own order, whatever is painted in front, also after saving [cap:SL-66]"
+        }
+      ],
+      "keepsData": [
+        {
+          "file": "packages/checks/src/decks/reading-order.test.ts",
+          "title": "D08 reads objects in their own order, whatever is painted in front, also after saving [cap:SL-66]"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "SL-50"
+      ],
+      "works": [
+        {
+          "file": "packages/checks/src/decks/show-settings.test.ts",
+          "title": "D12 D06 saves the native show loop and slide range, says them after reopening and restores the file on undo [cap:SL-50] [cap:CMD-DECK-SET-SHOW]"
+        }
+      ],
+      "keepsData": [
+        {
+          "file": "packages/checks/src/decks/show-settings.test.ts",
+          "title": "D12 D06 keeps imported kiosk mode, pen colour and other presentation settings when the loop or range changes [cap:SL-50] [cap:CMD-DECK-SET-SHOW]"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "SL-51"
+      ],
+      "works": [
+        {
+          "file": "packages/checks/src/server/decks.test.ts",
+          "title": "E03 joins changes to two shapes from one base, and refuses two texts for one shape"
+        }
+      ],
+      "keepsData": [
+        {
+          "file": "packages/checks/src/server/decks.test.ts",
+          "title": "E08 undoes a deleted slide, and keeps what others did after it"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "SL-52"
+      ],
+      "works": [
+        {
+          "file": "packages/checks/src/decks/every-edit.test.ts",
+          "title": "D07 addComment is done, undone to the same file, done again, saved, replayed and opened again (1)"
+        }
+      ],
+      "keepsData": [
+        {
+          "file": "packages/checks/src/decks/every-edit.test.ts",
+          "title": "D07 addComment is done, undone to the same file, done again, saved, replayed and opened again (1)"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "SL-56"
+      ],
+      "works": [
+        {
+          "file": "packages/checks/src/decks/exchange-fidelity.test.ts",
+          "title": "F01 D11 writes diagrams, notes and charts that stay native and editable after they open again [cap:SL-56]"
+        }
+      ],
+      "keepsData": [
+        {
+          "file": "packages/checks/src/decks/exchange-fidelity.test.ts",
+          "title": "F01 D11 writes diagrams, notes and charts that stay native and editable after they open again [cap:SL-56]"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "SL-57"
+      ],
+      "works": [
+        {
+          "file": "packages/checks/src/decks/exchange-fidelity.test.ts",
+          "title": "D11 keeps multiline notes and their master when the slide changes and the file opens again [cap:SL-57]"
+        }
+      ],
+      "keepsData": [
+        {
+          "file": "packages/checks/src/decks/exchange-fidelity.test.ts",
+          "title": "D11 keeps multiline notes and their master when the slide changes and the file opens again [cap:SL-57]"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "SL-58"
+      ],
+      "works": [
+        {
+          "file": "packages/checks/src/decks/exchange-fidelity.test.ts",
+          "title": "D06 D11 moves and copies a slide together with its transition [cap:SL-58]"
+        }
+      ],
+      "keepsData": [
+        {
+          "file": "packages/checks/src/decks/exchange-fidelity.test.ts",
+          "title": "D11 F05 keeps every transition and its timing when the title of its slide changes [cap:SL-58]"
+        }
+      ]
+    },
+    {
+      "ids": [
+        "DO-57"
+      ],
+      "keepsData": [
+        {
+          "file": "packages/checks/src/server/documents.test.ts",
+          "title": "E08 undoes deleted paragraphs, and keeps what others did after it"
+        }
+      ]
+    }
+  ],
+  "office": [
+    {
+      "why": "Formula results must be the same numbers as in Excel.",
+      "ids": [
+        "SH-30",
+        "SH-31",
+        "SH-32",
+        "SH-33",
+        "SH-34",
+        "SH-36",
+        "SH-37",
+        "SH-38",
+        "SH-39",
+        "SH-40",
+        "SH-41",
+        "SH-42",
+        "SH-43",
+        "SH-44",
+        "SH-45",
+        "SH-47",
+        "SH-47-EXT"
+      ]
+    },
+    {
+      "why": "Pivot tables must show the same members and numbers as in Excel.",
+      "ids": [
+        "SH-49",
+        "SH-50",
+        "SH-51",
+        "SH-52",
+        "SH-53",
+        "SH-54",
+        "SH-56"
+      ]
+    },
+    {
+      "why": "Charts must open in Excel with the same data and look.",
+      "ids": [
+        "SH-55",
+        "SH-57",
+        "SH-58",
+        "SH-59",
+        "SH-60",
+        "SH-60-EXT"
+      ]
+    },
+    {
+      "why": "Excel must open and save these files without repair or loss.",
+      "ids": [
+        "SH-73",
+        "SH-74",
+        "SH-75",
+        "SH-76",
+        "SH-77",
+        "SH-78",
+        "SH-79"
+      ]
+    },
+    {
+      "why": "Excel must accept the password or the protection.",
+      "ids": [
+        "SH-69",
+        "SH-70",
+        "SH-72"
+      ]
+    },
+    {
+      "why": "Page numbers, numbering and calculated fields must match Word.",
+      "ids": [
+        "DO-12",
+        "DO-15",
+        "DO-24",
+        "DO-25",
+        "DO-35",
+        "DO-44",
+        "DO-45",
+        "DO-47",
+        "DO-48",
+        "DO-50",
+        "DO-51",
+        "DO-51-EXT"
+      ]
+    },
+    {
+      "why": "Charts must open in Word with the same data and look.",
+      "ids": [
+        "DO-41"
+      ]
+    },
+    {
+      "why": "Word must open and save these files without repair or loss.",
+      "ids": [
+        "DO-67",
+        "DO-68",
+        "DO-69",
+        "DO-70",
+        "DO-71"
+      ]
+    },
+    {
+      "why": "Word must accept the password.",
+      "ids": [
+        "DO-65"
+      ]
+    },
+    {
+      "why": "Slide numbers and list numbers must match PowerPoint.",
+      "ids": [
+        "SL-09",
+        "SL-12"
+      ]
+    },
+    {
+      "why": "Charts must open in PowerPoint with the same data and look.",
+      "ids": [
+        "SL-32"
+      ]
+    },
+    {
+      "why": "PowerPoint must open and save these files without repair or loss.",
+      "ids": [
+        "SL-55",
+        "SL-56",
+        "SL-57",
+        "SL-58",
+        "SL-59",
+        "SL-60"
+      ]
+    },
+    {
+      "why": "PowerPoint must accept the password or usage policy.",
+      "ids": [
+        "SL-54"
+      ]
+    }
+  ],
+  "speed": [],
+  "exempt": [
+    {
+      "proof": "office",
+      "why": "It is a Google Sheets function. Excel has nothing to compare it with.",
+      "ids": [
+        "SH-35"
+      ]
+    },
+    {
+      "proof": "office",
+      "why": "Only our own host can calculate functions that a developer registers.",
+      "ids": [
+        "SH-48"
+      ]
+    },
+    {
+      "proof": "office",
+      "why": "It explains, records or searches for numbers. The numbers themselves are compared under the formula features.",
+      "ids": [
+        "SH-46",
+        "SH-46-EXT",
+        "SH-61",
+        "SH-62",
+        "SH-68",
+        "SH-82",
+        "SH-83"
+      ]
+    },
+    {
+      "proof": "office",
+      "why": "It is about working together or saved versions on our server, not about an Office result.",
+      "ids": [
+        "SH-22",
+        "SH-63",
+        "SH-64",
+        "SH-66",
+        "SH-67",
+        "DO-57",
+        "DO-58",
+        "DO-59",
+        "DO-60",
+        "DO-61",
+        "DO-62",
+        "DO-63",
+        "DO-64",
+        "SL-04",
+        "SL-51",
+        "SL-52",
+        "SL-53"
+      ]
+    },
+    {
+      "proof": "office",
+      "why": "It is about presenting or playing in our own app.",
+      "ids": [
+        "SL-45",
+        "SL-46",
+        "SL-48",
+        "SL-48-EXT",
+        "SL-49",
+        "SL-50",
+        "SL-65"
+      ]
+    },
+    {
+      "proof": "office",
+      "why": "The result is a PDF, a print or a picture, not an Office file.",
+      "ids": [
+        "SH-80",
+        "DO-72",
+        "DO-73",
+        "SL-61",
+        "SL-62",
+        "SL-63",
+        "SL-64",
+        "SL-64-EXT"
+      ]
+    },
+    {
+      "proof": "office",
+      "why": "It is not a formula, file format, page number, numbering, chart, pivot or password. Its basic test covers the change, and files are compared with Office under the file features.",
+      "ids": [
+        "SH-01",
+        "SH-02",
+        "SH-03",
+        "SH-04",
+        "SH-05",
+        "SH-06",
+        "SH-07",
+        "SH-08",
+        "SH-09",
+        "SH-10",
+        "SH-11",
+        "SH-12",
+        "SH-13",
+        "SH-14",
+        "SH-15",
+        "SH-16",
+        "SH-17",
+        "SH-18",
+        "SH-19",
+        "SH-20",
+        "SH-21",
+        "SH-23",
+        "SH-24",
+        "SH-25",
+        "SH-26",
+        "SH-27",
+        "SH-28",
+        "SH-29",
+        "SH-65",
+        "SH-71",
+        "DO-01",
+        "DO-02",
+        "DO-03",
+        "DO-04",
+        "DO-05",
+        "DO-06",
+        "DO-07",
+        "DO-08",
+        "DO-09",
+        "DO-09-EXT",
+        "DO-10",
+        "DO-11",
+        "DO-13",
+        "DO-14",
+        "DO-16",
+        "DO-17",
+        "DO-18",
+        "DO-19",
+        "DO-20",
+        "DO-21",
+        "DO-22",
+        "DO-23",
+        "DO-26",
+        "DO-27",
+        "DO-28",
+        "DO-28-EXT",
+        "DO-29",
+        "DO-30",
+        "DO-31",
+        "DO-32",
+        "DO-33",
+        "DO-33-EXT",
+        "DO-34",
+        "DO-36",
+        "DO-37",
+        "DO-38",
+        "DO-39",
+        "DO-40",
+        "DO-40-EXT",
+        "DO-42",
+        "DO-43",
+        "DO-46",
+        "DO-49",
+        "DO-52",
+        "DO-53",
+        "DO-53-EXT",
+        "DO-54",
+        "DO-55",
+        "DO-56",
+        "DO-66",
+        "SL-01",
+        "SL-02",
+        "SL-03",
+        "SL-05",
+        "SL-05-EXT",
+        "SL-06",
+        "SL-06-EXT",
+        "SL-07",
+        "SL-08",
+        "SL-10",
+        "SL-11",
+        "SL-13",
+        "SL-14",
+        "SL-15",
+        "SL-16",
+        "SL-17",
+        "SL-18",
+        "SL-19",
+        "SL-20",
+        "SL-21",
+        "SL-21-EXT",
+        "SL-22",
+        "SL-23",
+        "SL-24",
+        "SL-25",
+        "SL-26",
+        "SL-27",
+        "SL-27-EXT",
+        "SL-28",
+        "SL-29",
+        "SL-30",
+        "SL-31",
+        "SL-33",
+        "SL-34",
+        "SL-35",
+        "SL-36",
+        "SL-36-EXT",
+        "SL-37",
+        "SL-38",
+        "SL-39",
+        "SL-40",
+        "SL-41",
+        "SL-42",
+        "SL-43",
+        "SL-44",
+        "SL-47",
+        "SL-66",
+        "SL-66-EXT"
+      ]
+    },
+    {
+      "proof": "speed",
+      "why": "Not measured on this version. Our speed tests time the current Excel, Word and PowerPoint formats only, not this one.",
+      "ids": [
+        "SH-74",
+        "SH-75",
+        "SH-76",
+        "SH-77",
+        "SH-78",
+        "SH-79",
+        "DO-68",
+        "DO-69",
+        "DO-70",
+        "DO-71",
+        "SL-55"
+      ]
+    },
+    {
+      "proof": "speed",
+      "why": "Not measured on this version. It works on the part that is chosen. Our speed tests time large files, recalculation, typing, scrolling and shared editing under other features.",
+      "ids": [
+        "SH-01",
+        "SH-02",
+        "SH-03",
+        "SH-04",
+        "SH-05",
+        "SH-06",
+        "SH-07",
+        "SH-08",
+        "SH-09",
+        "SH-10",
+        "SH-11",
+        "SH-12",
+        "SH-13",
+        "SH-14",
+        "SH-15",
+        "SH-17",
+        "SH-18",
+        "SH-19",
+        "SH-20",
+        "SH-21",
+        "SH-22",
+        "SH-23",
+        "SH-24",
+        "SH-25",
+        "SH-26",
+        "SH-27",
+        "SH-28",
+        "SH-29",
+        "SH-30",
+        "SH-34",
+        "SH-35",
+        "SH-36",
+        "SH-37",
+        "SH-38",
+        "SH-39",
+        "SH-40",
+        "SH-41",
+        "SH-42",
+        "SH-43",
+        "SH-44",
+        "SH-45",
+        "SH-46",
+        "SH-46-EXT",
+        "SH-47",
+        "SH-47-EXT",
+        "SH-48",
+        "SH-49",
+        "SH-50",
+        "SH-51",
+        "SH-52",
+        "SH-53",
+        "SH-54",
+        "SH-56",
+        "SH-57",
+        "SH-58",
+        "SH-59",
+        "SH-60",
+        "SH-60-EXT",
+        "SH-61",
+        "SH-62",
+        "SH-64",
+        "SH-65",
+        "SH-66",
+        "SH-67",
+        "SH-68",
+        "SH-69",
+        "SH-70",
+        "SH-71",
+        "SH-72",
+        "SH-80",
+        "SH-82",
+        "SH-83",
+        "DO-01",
+        "DO-02",
+        "DO-03",
+        "DO-04",
+        "DO-05",
+        "DO-07",
+        "DO-08",
+        "DO-09",
+        "DO-09-EXT",
+        "DO-10",
+        "DO-11",
+        "DO-12",
+        "DO-13",
+        "DO-14",
+        "DO-15",
+        "DO-17",
+        "DO-18",
+        "DO-19",
+        "DO-20",
+        "DO-21",
+        "DO-22",
+        "DO-23",
+        "DO-24",
+        "DO-25",
+        "DO-26",
+        "DO-27",
+        "DO-28",
+        "DO-28-EXT",
+        "DO-29",
+        "DO-30",
+        "DO-31",
+        "DO-33",
+        "DO-33-EXT",
+        "DO-34",
+        "DO-35",
+        "DO-36",
+        "DO-37",
+        "DO-38",
+        "DO-39",
+        "DO-40",
+        "DO-40-EXT",
+        "DO-41",
+        "DO-42",
+        "DO-43",
+        "DO-44",
+        "DO-45",
+        "DO-46",
+        "DO-47",
+        "DO-48",
+        "DO-49",
+        "DO-50",
+        "DO-51",
+        "DO-51-EXT",
+        "DO-52",
+        "DO-53",
+        "DO-53-EXT",
+        "DO-54",
+        "DO-55",
+        "DO-56",
+        "DO-58",
+        "DO-59",
+        "DO-60",
+        "DO-61",
+        "DO-62",
+        "DO-63",
+        "DO-64",
+        "DO-65",
+        "DO-66",
+        "DO-72",
+        "DO-73",
+        "SL-02",
+        "SL-03",
+        "SL-04",
+        "SL-05",
+        "SL-05-EXT",
+        "SL-06",
+        "SL-06-EXT",
+        "SL-07",
+        "SL-08",
+        "SL-09",
+        "SL-11",
+        "SL-12",
+        "SL-13",
+        "SL-14",
+        "SL-15",
+        "SL-16",
+        "SL-17",
+        "SL-18",
+        "SL-19",
+        "SL-20",
+        "SL-21",
+        "SL-21-EXT",
+        "SL-22",
+        "SL-23",
+        "SL-24",
+        "SL-25",
+        "SL-26",
+        "SL-27",
+        "SL-27-EXT",
+        "SL-28",
+        "SL-29",
+        "SL-30",
+        "SL-31",
+        "SL-32",
+        "SL-33",
+        "SL-34",
+        "SL-35",
+        "SL-36",
+        "SL-36-EXT",
+        "SL-37",
+        "SL-38",
+        "SL-39",
+        "SL-40",
+        "SL-41",
+        "SL-42",
+        "SL-43",
+        "SL-44",
+        "SL-45",
+        "SL-46",
+        "SL-47",
+        "SL-48",
+        "SL-48-EXT",
+        "SL-49",
+        "SL-50",
+        "SL-52",
+        "SL-53",
+        "SL-54",
+        "SL-57",
+        "SL-58",
+        "SL-59",
+        "SL-60",
+        "SL-61",
+        "SL-62",
+        "SL-63",
+        "SL-64",
+        "SL-64-EXT",
+        "SL-65",
+        "SL-66",
+        "SL-66-EXT"
+      ]
+    },
+    {
+      "proof": "speed",
+      "why": "Not measured on this version. The owner decided on 23 December 2026 to run no speed tests for this release.",
+      "ids": [
+        "SH-16",
+        "SH-31",
+        "SH-32",
+        "SH-33",
+        "SH-55",
+        "SH-63",
+        "SH-73",
+        "DO-06",
+        "DO-16",
+        "DO-32",
+        "DO-57",
+        "DO-67",
+        "SL-01",
+        "SL-10",
+        "SL-51",
+        "SL-56"
+      ]
+    }
+  ],
+  "notAsked": [
+    {
+      "proof": "A first failure for each feature",
+      "why": "The owner chose tests that pass now over a record of each test failing first."
+    },
+    {
+      "proof": "A receipt for each feature from the installed SDK, HTTP and MCP",
+      "why": "The shared client tests run in the full suite. The beta keeps no receipt for each feature."
+    },
+    {
+      "proof": "Every command, function and chart row by itself",
+      "why": "They are tested through the feature they belong to. The customers release still asks for each row."
+    }
+  ]
+}

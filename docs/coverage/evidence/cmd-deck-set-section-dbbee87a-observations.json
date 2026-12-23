@@ -1,0 +1,2343 @@
+{
+  "id": "CMD-DECK-SET-SECTION",
+  "kind": "integration",
+  "build": "dbbee87a389d4de433d8acf9834f78374238cd7d",
+  "run": "Bun 1.5.0 isolated section comparison 8369f88689ba44c4",
+  "fixture": "Four slides, a shared section, two skipped members, an editor with a local agent, two read roles and an outsider.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover setSection collapsed, name, slides",
+      "expected": [
+        "deck.setSection",
+        "editor",
+        "allowed",
+        [
+          "collapsed",
+          "name",
+          "slides"
+        ]
+      ],
+      "actual": [
+        "deck.setSection",
+        "editor",
+        "allowed",
+        [
+          "collapsed",
+          "name",
+          "slides"
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "discover setSection slides, where",
+      "expected": [
+        "deck.setSection",
+        "editor",
+        "allowed",
+        [
+          "slides",
+          "where"
+        ]
+      ],
+      "actual": [
+        "deck.setSection",
+        "editor",
+        "allowed",
+        [
+          "slides",
+          "where"
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "new presentation",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "change applied once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "native membership",
+      "expected": [
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "jump after presenter consent",
+      "expected": [
+        "waiting",
+        2
+      ],
+      "actual": [
+        "waiting",
+        2
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "only the playable member",
+      "expected": [
+        "jump",
+        true
+      ],
+      "actual": [
+        "jump",
+        true
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "closed show",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retained after restart",
+      "expected": [
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no change",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "repeated slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "out of order",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "different headings",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "partial group",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "invalid destination",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "rollback missing member",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "preserve headings on refusal",
+      "expected": [
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "move all members",
+      "expected": [
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stable section identity",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale request",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo reorder without unfolding",
+      "expected": [
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo reorder without unfolding",
+      "expected": [
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retain peer notes",
+      "expected": "Peer",
+      "actual": "Peer",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer may inspect headings",
+      "expected": [
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer discovery setSection",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer refusal setSection",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter may inspect headings",
+      "expected": [
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter discovery setSection",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter refusal setSection",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "review concurrent rename",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "keep renamed heading",
+      "expected": [
+        [
+          "Team",
+          false,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Team",
+          false,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 folds and moves a slide section using the installed client [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover setSection collapsed, name, slides",
+      "expected": [
+        "deck.setSection",
+        "editor",
+        "allowed",
+        [
+          "collapsed",
+          "name",
+          "slides"
+        ]
+      ],
+      "actual": [
+        "deck.setSection",
+        "editor",
+        "allowed",
+        [
+          "collapsed",
+          "name",
+          "slides"
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover setSection slides, where",
+      "expected": [
+        "deck.setSection",
+        "editor",
+        "allowed",
+        [
+          "slides",
+          "where"
+        ]
+      ],
+      "actual": [
+        "deck.setSection",
+        "editor",
+        "allowed",
+        [
+          "slides",
+          "where"
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "new presentation",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "change applied once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "native membership",
+      "expected": [
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "jump after presenter consent",
+      "expected": [
+        "waiting",
+        2
+      ],
+      "actual": [
+        "waiting",
+        2
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "only the playable member",
+      "expected": [
+        "jump",
+        true
+      ],
+      "actual": [
+        "jump",
+        true
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "closed show",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "retained after restart",
+      "expected": [
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "no change",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "repeated slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "out of order",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "different headings",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "partial group",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "invalid destination",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "rollback missing member",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "preserve headings on refusal",
+      "expected": [
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "move all members",
+      "expected": [
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "stable section identity",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale request",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo reorder without unfolding",
+      "expected": [
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo reorder without unfolding",
+      "expected": [
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "retain peer notes",
+      "expected": "Peer",
+      "actual": "Peer",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer may inspect headings",
+      "expected": [
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer discovery setSection",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer refusal setSection",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter may inspect headings",
+      "expected": [
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter discovery setSection",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter refusal setSection",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "review concurrent rename",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "keep renamed heading",
+      "expected": [
+        [
+          "Team",
+          false,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Team",
+          false,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover setSection collapsed, name, slides",
+      "expected": [
+        "deck.setSection",
+        "editor",
+        "allowed",
+        [
+          "collapsed",
+          "name",
+          "slides"
+        ]
+      ],
+      "actual": [
+        "deck.setSection",
+        "editor",
+        "allowed",
+        [
+          "collapsed",
+          "name",
+          "slides"
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover setSection slides, where",
+      "expected": [
+        "deck.setSection",
+        "editor",
+        "allowed",
+        [
+          "slides",
+          "where"
+        ]
+      ],
+      "actual": [
+        "deck.setSection",
+        "editor",
+        "allowed",
+        [
+          "slides",
+          "where"
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "new presentation",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "change applied once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "native membership",
+      "expected": [
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "jump after presenter consent",
+      "expected": [
+        "waiting",
+        2
+      ],
+      "actual": [
+        "waiting",
+        2
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "only the playable member",
+      "expected": [
+        "jump",
+        true
+      ],
+      "actual": [
+        "jump",
+        true
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "closed show",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retained after restart",
+      "expected": [
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no change",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "repeated slide",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "out of order",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "different headings",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "partial group",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "invalid destination",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "rollback missing member",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "preserve headings on refusal",
+      "expected": [
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "move all members",
+      "expected": [
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stable section identity",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale request",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo reorder without unfolding",
+      "expected": [
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo reorder without unfolding",
+      "expected": [
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retain peer notes",
+      "expected": "Peer",
+      "actual": "Peer",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer may inspect headings",
+      "expected": [
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer discovery setSection",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer refusal setSection",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter may inspect headings",
+      "expected": [
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Analysis",
+          true,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter discovery setSection",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter refusal setSection",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "review concurrent rename",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "keep renamed heading",
+      "expected": [
+        [
+          "Team",
+          false,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "actual": [
+        [
+          "Team",
+          false,
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            0
+          ],
+          0
+        ],
+        [
+          "Default Section",
+          false,
+          [
+            3
+          ],
+          -1
+        ]
+      ],
+      "file": "packages/checks/src/server/section-clients.test.ts",
+      "title": "D06 compares section inspection, presenter approval and conflict review over HTTP and MCP [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+    }
+  ]
+}

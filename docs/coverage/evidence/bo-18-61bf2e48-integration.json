@@ -1,0 +1,14 @@
+{
+  "id": "BO-18",
+  "kind": "integration",
+  "build": "61bf2e48e95dd28bb1e95bb7bb96bc13b4cf59a4",
+  "run": "Bun 1.5.0 focused tests a38386899b998ccc",
+  "fixture": "A nested Board record card view with nullable projected fields, grouped and filtered reads and a move into a different lane",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Check discovery, binding, both revisions, permissions, projected data, current locks and visibility, and independent child undo after reopen.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "84 matched",
+  "actual": "84 matched",
+  "path": "docs/coverage/evidence/bo-18-61bf2e48-observations.json",
+  "digest": "2bd2b33c7df6c79dc20f5c79f770f6309db44d1651b27d659e3d1f657caaf724"
+}

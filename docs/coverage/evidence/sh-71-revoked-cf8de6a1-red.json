@@ -1,0 +1,11 @@
+{
+  "id": "SH-71",
+  "kind": "red",
+  "build": "cf8de6a19a7a6005b13d509f8d6a3d2ac8624611",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "A writer loses permission for the first of two proposed edits before merging",
+  "expected": "Expected: \"not_allowed\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"not_allowed\"\nReceived: \"needs_review\"\n",
+  "file": "packages/checks/src/server/range-policy-draft.test.ts",
+  "title": "P10 E09 refuses the entire merge when an earlier edit of the same draft is unauthorized [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY]"
+}

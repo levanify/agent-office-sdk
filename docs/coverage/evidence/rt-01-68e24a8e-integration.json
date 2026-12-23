@@ -1,0 +1,14 @@
+{
+  "id": "RT-01",
+  "kind": "integration",
+  "build": "68e24a8e84f1f2ccccee1a35a21841ed036df925",
+  "run": "Bun 1.5.0 isolated clients 68e24a8e84f1",
+  "fixture": "Friends contact table with email, phone, optional URL and Unicode notes",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in records provider",
+  "scope": "Compare discovery, schema limits, access, exact revision conflicts, replay, restart, export and re-import of definitions and undo. Compare original and normalized fields, row identity, historical and viewer copies, malformed upload, and undo isolation.",
+  "expected": "78 matched",
+  "actual": "78 matched",
+  "path": "docs/coverage/evidence/rt-01-68e24a8e-observations.json",
+  "digest": "081b6f32cc642b6d106a9efba4a10e9c015184648b83032c71cb161d118e66db"
+}

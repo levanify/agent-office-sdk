@@ -1,0 +1,11 @@
+{
+  "id": "SL-33",
+  "kind": "red",
+  "build": "194e71b445e511e48c4bca6bfb6074401d983758",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl33-panel-red.xml ./packages/checks/src/beside-chat/linked-table-range.test.ts",
+  "fixture": "D12 L01 links the whole selected slide table from the spreadsheet dialog without adding a chart [cap:SL-33]",
+  "expected": "expect(received).toContain(expected)\n\nExpected to contain: \"Whole table\"\nReceived: [ \"Number or column chart\", \"Scatter chart\", \"Bubble chart\" ]",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"Whole table\"\nReceived: [ \"Number or column chart\", \"Scatter chart\", \"Bubble chart\" ]",
+  "file": "packages/checks/src/beside-chat/linked-table-range.test.ts",
+  "title": "D12 L01 links the whole selected slide table from the spreadsheet dialog without adding a chart [cap:SL-33]"
+}

@@ -1,10 +1,14 @@
 import { addAll } from '../model/extremes.ts'
 import type { ErrorValue, Scalar } from '../model/cell.ts'
+import { ScaledSum } from './totals.ts'
 import { sortedPlaces } from './sorting.ts'
 import { Block, failures, isFailure } from './value.ts'
 
 type Operation = 'SUM' | 'AVG' | 'MIN' | 'MAX' | 'COUNT'
-interface Field { readonly column: number; readonly operation?: Operation }
+interface Field {
+  readonly column: number
+  readonly operation?: Operation
+}
 interface Query {
   readonly fields: readonly Field[]
   readonly tests: readonly ((row: number) => boolean)[]
@@ -18,24 +22,37 @@ const fieldName = (token: string): number => {
   return Array.from(token).reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0) - 1
 }
 function predicate(op: string, token: string): ((cell: Scalar) => boolean) | undefined {
-  const value = token.startsWith("'") ? token.slice(1, -1).replaceAll("''", "'") : token === 'TRUE' || token === 'FALSE' ? token === 'TRUE' : Number(token)
-  if (token === '' || typeof value === 'number' && !Number.isFinite(value)) return undefined
+  const value = token.startsWith("'")
+    ? token.slice(1, -1).replaceAll("''", "'")
+    : token === 'TRUE' || token === 'FALSE'
+      ? token === 'TRUE'
+      : Number(token)
+  if (token === '' || (typeof value === 'number' && !Number.isFinite(value))) return undefined
   if (!['=', '!=', '<>', '>', '<', '>=', '<='].includes(op)) return undefined
   return (cell) => {
     if (cell === null || isFailure(cell) || typeof cell !== typeof value) return false
     switch (op) {
-      case '=': return cell === value
-      case '>': return cell > value
-      case '>=': return cell >= value
-      case '<': return cell < value
-      case '<=': return cell <= value
-      default: return cell !== value
+      case '=':
+        return cell === value
+      case '>':
+        return cell > value
+      case '>=':
+        return cell >= value
+      case '<':
+        return cell < value
+      case '<=':
+        return cell <= value
+      default:
+        return cell !== value
     }
   }
 }
 function parse(source: Block, text: string): Query | ErrorValue {
   if (text.length > 4096) return failures.value
-  const tokens: readonly string[] = text.match(/'(?:''|[^'])*'|[a-zA-Z][a-zA-Z0-9]*|[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?|<>|!=|<=|>=|\S/g) ?? []
+  const tokens: readonly string[] =
+    text.match(
+      /'(?:''|[^'])*'|[a-zA-Z][a-zA-Z0-9]*|[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?|<>|!=|<=|>=|\S/g,
+    ) ?? []
   if (tokens.length > 512 || tokens.includes("'")) return failures.value
   let cursor = 0
   const read = (): string => {
@@ -59,7 +76,10 @@ function parse(source: Block, text: string): Query | ErrorValue {
     return column < 0 || column >= source.columns ? failures.reference : { column }
   }
   if (!take('SELECT')) return failures.value
-  const fields: Field[] = [], tests: ((row: number) => boolean)[] = [], groups: number[] = [], order: { readonly index: number; readonly direction: number }[] = []
+  const fields: Field[] = [],
+    tests: ((row: number) => boolean)[] = [],
+    groups: number[] = [],
+    order: { readonly index: number; readonly direction: number }[] = []
   if (take('*')) {
     for (let column = 0; column < source.columns; column++) fields.push({ column })
   } else {
@@ -113,21 +133,26 @@ function parse(source: Block, text: string): Query | ErrorValue {
 }
 function aggregate(source: Block, rows: readonly number[], { column, operation }: Field): Scalar {
   if (operation === undefined) return source.at(rows[0] ?? 0, column)
-  let count = 0, total = 0
+  const sum = operation === 'AVG' || operation === 'SUM' ? new ScaledSum() : undefined
+  let count = 0,
+    extreme = 0
   for (const row of rows) {
     const n = source.at(row, column)
     if (isFailure(n)) return n
-    if (operation === 'COUNT') { if (n !== null) count++; continue }
+    if (operation === 'COUNT') {
+      if (n !== null) count++
+      continue
+    }
     if (typeof n !== 'number') continue
-    if (operation === 'MIN') total = count === 0 ? n : Math.min(total, n)
-    else if (operation === 'MAX') total = count === 0 ? n : Math.max(total, n)
-    else total += n
+    if (operation === 'MIN') extreme = count === 0 ? n : Math.min(extreme, n)
+    else if (operation === 'MAX') extreme = count === 0 ? n : Math.max(extreme, n)
+    else sum?.add(n)
     count++
   }
   if (operation === 'COUNT') return count
   if (count === 0) return null
-  if (!Number.isFinite(total)) return failures.number
-  return operation === 'AVG' ? total / count : total
+  const result = sum?.result(operation === 'AVG' ? count : 1) ?? extreme
+  return Number.isFinite(result) ? result : failures.number
 }
 export function tableQuery(source: Block, expression: string, headers: number): Block | ErrorValue {
   if (headers !== 0 && headers !== 1) return failures.value
@@ -136,7 +161,8 @@ export function tableQuery(source: Block, expression: string, headers: number): 
   const { fields, tests, groups, order, limit } = plan
   if (source.rows * (fields.length + tests.length + groups.length + order.length) > 4_000_000) return failures.number
   const grouped = groups.length > 0 || fields.some((f) => f.operation !== undefined)
-  const buckets = new Map<string, number[]>(), selected: Scalar[][] = []
+  const buckets = new Map<string, number[]>(),
+    selected: Scalar[][] = []
   for (let row = headers; row < source.rows; row++) {
     if (tests.some((matches) => !matches(row))) continue
     if (grouped) {
@@ -152,11 +178,22 @@ export function tableQuery(source: Block, expression: string, headers: number): 
   for (const rows of buckets.values()) selected.push(fields.map((field) => aggregate(source, rows, field)))
   if (selected.length === 0) return failures.missing
   const values: Scalar[] = []
-  if (headers === 1) for (const { column, operation } of fields) {
-    const label = source.at(0, column)
-    values.push(operation === undefined || isFailure(label) ? label : (operation.toLowerCase() + ' ' + String(label ?? '')).trim())
-  }
-  const indices = order.length === 0 ? undefined : sortedPlaces(selected.length, order.map(({ index, direction }) => ({ order: direction, at: (i) => selected[i]?.[index] ?? null })))
+  if (headers === 1)
+    for (const { column, operation } of fields) {
+      const label = source.at(0, column)
+      values.push(
+        operation === undefined || isFailure(label)
+          ? label
+          : (operation.toLowerCase() + ' ' + String(label ?? '')).trim(),
+      )
+    }
+  const indices =
+    order.length === 0
+      ? undefined
+      : sortedPlaces(
+          selected.length,
+          order.map(({ index, direction }) => ({ order: direction, at: (i) => selected[i]?.[index] ?? null })),
+        )
   const length = Math.min(selected.length, limit)
   for (let i = 0; i < length; i++) addAll(values, selected[indices?.[i] ?? i] ?? [])
   return new Block(length + headers, fields.length, values)

@@ -1,0 +1,42 @@
+[
+  {
+    "build": "9927abfdcc28c50ba92b20c9ea1183f859c65839",
+    "file": "packages/checks/src/server/pdf-layers.test.ts",
+    "sha256": "1b108523bf81414f33ab40bab66e2d86ea84ae77670f15465563d99af1da45dd",
+    "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]",
+    "error": "AssertionError",
+    "actual": "expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n"
+  },
+  {
+    "build": "9927abfdcc28c50ba92b20c9ea1183f859c65839",
+    "file": "packages/checks/src/server/pdf-layers.test.ts",
+    "sha256": "1b108523bf81414f33ab40bab66e2d86ea84ae77670f15465563d99af1da45dd",
+    "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]",
+    "error": "AssertionError",
+    "actual": "expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n"
+  },
+  {
+    "build": "9927abfdcc28c50ba92b20c9ea1183f859c65839",
+    "file": "packages/checks/src/beside-chat/pdf-layers.test.ts",
+    "sha256": "70cf9a439117f81bcab55134d1ff2c240baa47f5cf989f8bdb1213c711d38808",
+    "title": "L09 changes the PDF screen and print layers while a viewer sees live order, locks and undo [cap:PD-07] [cap:CMD-PDF-SET-LAYER]",
+    "error": "Error",
+    "actual": "This version lacks what was announced to customers already: edit pdf setLayer. Start a version that has it. Nothing in the files was changed"
+  },
+  {
+    "build": "bbd7102cb5c93f7a52f4fc85c06b6a6a4c902946",
+    "file": "packages/checks/src/server/pdf-layers.test.ts",
+    "sha256": "8293f9696c082f55a4e62b95a5b714a5bc3214d00c49bbf94c964123fb479d46",
+    "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]",
+    "error": "AssertionError",
+    "actual": "expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n"
+  },
+  {
+    "build": "bbd7102cb5c93f7a52f4fc85c06b6a6a4c902946",
+    "file": "packages/checks/src/server/pdf-layers.test.ts",
+    "sha256": "8293f9696c082f55a4e62b95a5b714a5bc3214d00c49bbf94c964123fb479d46",
+    "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]",
+    "error": "AssertionError",
+    "actual": "expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n"
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "id": "BO-04",
+  "kind": "integration",
+  "build": "cca133976927a6814510f60193c47ad0994d22d4",
+  "run": "Bun 1.5.0 focused tests 3d85f62fee9306aa",
+  "fixture": "A group with a turned member, an independent frame and a server worker restart under explicit host announcements",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Check discovery, rights, rotation, visual bounds, local position, stale arrangement, retries, restart and reversal of both edits.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "57 matched",
+  "actual": "57 matched",
+  "path": "docs/coverage/evidence/bo-04-cca13397-observations.json",
+  "digest": "eda5654469c68128631ca0d922e1368b8313c02005f8aacd0d9363e27bbb2105"
+}

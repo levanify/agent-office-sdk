@@ -1,0 +1,14 @@
+{
+  "id": "SH-69",
+  "kind": "integration",
+  "build": "3a04d7d67ff8e2e7e89f3685874e02f0001de12b",
+  "run": "2026-12-22T15:41:21Z",
+  "fixture": "A synthetic shared budget with editor, viewer and separate organization agents. The owner changes workbook structure policy between copy, undo and redo.",
+  "scope": "Compare tab action discovery, viewer permission, idempotent policy updates and refusal to redo after losing the copy exception.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "12 matched",
+  "actual": "12 matched",
+  "path": "docs/coverage/evidence/sh-69-3a04d7d6-observations.json",
+  "digest": "45412d6083b298e6e3fc0a5bbc2a518753ed8f1a9c563a75b46d3cb36fc14b99"
+}

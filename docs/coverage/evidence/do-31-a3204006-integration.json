@@ -1,0 +1,14 @@
+{
+  "id": "DO-31",
+  "build": "a320400653210160dfaa2690ca59c3e86e024938",
+  "kind": "integration",
+  "fixture": "A three-row table with a repeated header on two short pages and a single width change",
+  "run": "Bun 1.5.0 isolated DO-31 be1f22a759e89ecb",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Check width, fill, alignment, shared edge, undo, duplicate request, stale and denied operations.",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/do-31-a3204006-observations.json",
+  "digest": "c45b96a34bab9a3434307a7ada8a63c0505c141bc46d8796778afca141f3f355"
+}

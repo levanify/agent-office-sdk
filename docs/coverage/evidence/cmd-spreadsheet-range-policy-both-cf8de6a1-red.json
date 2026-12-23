@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-RANGE-POLICY",
+  "kind": "red",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "A two-workbook draft merge after revoking one grant",
+  "expected": "Expected value: \"merged\"",
+  "file": "packages/checks/src/server/range-policy-draft.test.ts",
+  "title": "P10 E09 refuses a merge and leaves both workbooks untouched when one grant is revoked [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY]",
+  "build": "cf8de6a19a7a6005b13d509f8d6a3d2ac8624611",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"status\"\n\nExpected value: \"merged\"\n\nUnable to find property\n"
+}

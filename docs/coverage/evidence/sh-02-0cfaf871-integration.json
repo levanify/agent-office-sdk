@@ -1,0 +1,14 @@
+{
+  "id": "SH-02",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of worksheet-axis-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/worksheet-axis-clients.test.ts",
+  "scope": "19 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "57 matched",
+  "actual": "57 matched",
+  "path": "docs/coverage/evidence/sh-02-0cfaf871-integration-results.json",
+  "digest": "8ebc4481c58e85f3fc7dc48aa685f453990bcfce4368e2c8e432eb2175279e7d"
+}

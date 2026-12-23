@@ -1,0 +1,11 @@
+{
+  "id": "EDITOR-FORMULAS",
+  "kind": "red",
+  "build": "95eebd7b7500c01757bb631215f5c4a8f9e867bc",
+  "run": "bun run test --workers=1 packages/sheet/src/editor/help-as-excel-loads.test.ts",
+  "fixture": "The help texts of all functions beside the number of values that Excel asks for",
+  "expected": "+   \"ACCRINTM\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- []\n+ [\n+   \"ACCRINTM\",\n+   \"PROB\",\n+ ]\n\n- Expected  - 1\n+ Received  + 4\n\n      at <anonymous> (packages/sheet/src/editor/help-as-excel-loads.test.ts:13:17)",
+  "file": "packages/sheet/src/editor/help-as-excel-loads.test.ts",
+  "title": "N05 calls no value of a function optional that Excel asks for [cap:EDITOR-FORMULAS]"
+}

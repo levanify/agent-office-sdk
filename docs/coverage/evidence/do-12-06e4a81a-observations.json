@@ -1,0 +1,753 @@
+{
+  "id": "DO-12",
+  "build": "06e4a81a38ca883021487c6e4ef1183828dff9e7",
+  "kind": "integration",
+  "fixture": "Two numbered items, an aside and a pair of paragraphs on the next page",
+  "run": "Bun 1.5.0 isolated DO-12 ed95c2689d7c8178",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover numbering",
+      "expected": {
+        "permission": "allowed",
+        "level": [
+          1,
+          9
+        ],
+        "restart": [
+          0,
+          32767
+        ]
+      },
+      "actual": {
+        "permission": "allowed",
+        "level": [
+          1,
+          9
+        ],
+        "restart": [
+          0,
+          32767
+        ]
+      },
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 T13 continues numbering and restarts a suffix through the installed client [cap:DO-12]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "nest second",
+      "expected": {
+        "revision": 2,
+        "kinds": [
+          "list item 1.",
+          "list item 1.1",
+          "paragraph",
+          "paragraph",
+          "paragraph"
+        ],
+        "words": [
+          "Start",
+          "Nested",
+          "Aside",
+          "Return",
+          "End"
+        ],
+        "stable": true
+      },
+      "actual": {
+        "revision": 2,
+        "kinds": [
+          "list item 1.",
+          "list item 1.1",
+          "paragraph",
+          "paragraph",
+          "paragraph"
+        ],
+        "words": [
+          "Start",
+          "Nested",
+          "Aside",
+          "Return",
+          "End"
+        ],
+        "stable": true
+      },
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 T13 continues numbering and restarts a suffix through the installed client [cap:DO-12]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry continuation",
+      "expected": {
+        "revision": 3,
+        "retry": 3,
+        "same": true
+      },
+      "actual": {
+        "revision": 3,
+        "retry": 3,
+        "same": true
+      },
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 T13 continues numbering and restarts a suffix through the installed client [cap:DO-12]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "resume after break",
+      "expected": {
+        "revision": 3,
+        "kinds": [
+          "list item 1.",
+          "list item 1.1",
+          "paragraph",
+          "list item 2.",
+          "list item 3."
+        ],
+        "words": [
+          "Start",
+          "Nested",
+          "Aside",
+          "Return",
+          "End"
+        ],
+        "stable": true
+      },
+      "actual": {
+        "revision": 3,
+        "kinds": [
+          "list item 1.",
+          "list item 1.1",
+          "paragraph",
+          "list item 2.",
+          "list item 3."
+        ],
+        "words": [
+          "Start",
+          "Nested",
+          "Aside",
+          "Return",
+          "End"
+        ],
+        "stable": true
+      },
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 T13 continues numbering and restarts a suffix through the installed client [cap:DO-12]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject conflict",
+      "expected": {
+        "refused": "invalid",
+        "revision": 3
+      },
+      "actual": {
+        "refused": "invalid",
+        "revision": 3
+      },
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 T13 continues numbering and restarts a suffix through the installed client [cap:DO-12]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "restart suffix",
+      "expected": {
+        "revision": 4,
+        "kinds": [
+          "list item 1.",
+          "list item 1.1",
+          "paragraph",
+          "list item 7.",
+          "list item 8."
+        ],
+        "words": [
+          "Start",
+          "Nested",
+          "Aside",
+          "Return",
+          "End"
+        ],
+        "stable": true
+      },
+      "actual": {
+        "revision": 4,
+        "kinds": [
+          "list item 1.",
+          "list item 1.1",
+          "paragraph",
+          "list item 7.",
+          "list item 8."
+        ],
+        "words": [
+          "Start",
+          "Nested",
+          "Aside",
+          "Return",
+          "End"
+        ],
+        "stable": true
+      },
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 T13 continues numbering and restarts a suffix through the installed client [cap:DO-12]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo restart",
+      "expected": {
+        "revision": 5,
+        "kinds": [
+          "list item 1.",
+          "list item 1.1",
+          "paragraph",
+          "list item 2.",
+          "list item 3."
+        ],
+        "words": [
+          "Start",
+          "Nested",
+          "Aside",
+          "Return",
+          "End"
+        ],
+        "stable": true
+      },
+      "actual": {
+        "revision": 5,
+        "kinds": [
+          "list item 1.",
+          "list item 1.1",
+          "paragraph",
+          "list item 2.",
+          "list item 3."
+        ],
+        "words": [
+          "Start",
+          "Nested",
+          "Aside",
+          "Return",
+          "End"
+        ],
+        "stable": true
+      },
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 T13 continues numbering and restarts a suffix through the installed client [cap:DO-12]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny viewer restart",
+      "expected": {
+        "refused": "not_allowed",
+        "revision": 5
+      },
+      "actual": {
+        "refused": "not_allowed",
+        "revision": 5
+      },
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 T13 continues numbering and restarts a suffix through the installed client [cap:DO-12]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 T13 continues numbering and restarts a suffix through the installed client [cap:DO-12]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover numbering",
+      "expected": {
+        "permission": "allowed",
+        "level": [
+          1,
+          9
+        ],
+        "restart": [
+          0,
+          32767
+        ]
+      },
+      "actual": {
+        "permission": "allowed",
+        "level": [
+          1,
+          9
+        ],
+        "restart": [
+          0,
+          32767
+        ]
+      },
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 continues numbered paragraphs and undoes the same restart on HTTP and MCP [cap:DO-12]"
+    },
+    {
+      "surface": "http",
+      "operation": "nest second",
+      "expected": {
+        "revision": 2,
+        "kinds": [
+          "list item 1.",
+          "list item 1.1",
+          "paragraph",
+          "paragraph",
+          "paragraph"
+        ],
+        "words": [
+          "Start",
+          "Nested",
+          "Aside",
+          "Return",
+          "End"
+        ],
+        "stable": true
+      },
+      "actual": {
+        "revision": 2,
+        "kinds": [
+          "list item 1.",
+          "list item 1.1",
+          "paragraph",
+          "paragraph",
+          "paragraph"
+        ],
+        "words": [
+          "Start",
+          "Nested",
+          "Aside",
+          "Return",
+          "End"
+        ],
+        "stable": true
+      },
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 continues numbered paragraphs and undoes the same restart on HTTP and MCP [cap:DO-12]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry continuation",
+      "expected": {
+        "revision": 3,
+        "retry": 3,
+        "same": true
+      },
+      "actual": {
+        "revision": 3,
+        "retry": 3,
+        "same": true
+      },
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 continues numbered paragraphs and undoes the same restart on HTTP and MCP [cap:DO-12]"
+    },
+    {
+      "surface": "http",
+      "operation": "resume after break",
+      "expected": {
+        "revision": 3,
+        "kinds": [
+          "list item 1.",
+          "list item 1.1",
+          "paragraph",
+          "list item 2.",
+          "list item 3."
+        ],
+        "words": [
+          "Start",
+          "Nested",
+          "Aside",
+          "Return",
+          "End"
+        ],
+        "stable": true
+      },
+      "actual": {
+        "revision": 3,
+        "kinds": [
+          "list item 1.",
+          "list item 1.1",
+          "paragraph",
+          "list item 2.",
+          "list item 3."
+        ],
+        "words": [
+          "Start",
+          "Nested",
+          "Aside",
+          "Return",
+          "End"
+        ],
+        "stable": true
+      },
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 continues numbered paragraphs and undoes the same restart on HTTP and MCP [cap:DO-12]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject conflict",
+      "expected": {
+        "refused": "invalid",
+        "revision": 3
+      },
+      "actual": {
+        "refused": "invalid",
+        "revision": 3
+      },
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 continues numbered paragraphs and undoes the same restart on HTTP and MCP [cap:DO-12]"
+    },
+    {
+      "surface": "http",
+      "operation": "restart suffix",
+      "expected": {
+        "revision": 4,
+        "kinds": [
+          "list item 1.",
+          "list item 1.1",
+          "paragraph",
+          "list item 7.",
+          "list item 8."
+        ],
+        "words": [
+          "Start",
+          "Nested",
+          "Aside",
+          "Return",
+          "End"
+        ],
+        "stable": true
+      },
+      "actual": {
+        "revision": 4,
+        "kinds": [
+          "list item 1.",
+          "list item 1.1",
+          "paragraph",
+          "list item 7.",
+          "list item 8."
+        ],
+        "words": [
+          "Start",
+          "Nested",
+          "Aside",
+          "Return",
+          "End"
+        ],
+        "stable": true
+      },
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 continues numbered paragraphs and undoes the same restart on HTTP and MCP [cap:DO-12]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo restart",
+      "expected": {
+        "revision": 5,
+        "kinds": [
+          "list item 1.",
+          "list item 1.1",
+          "paragraph",
+          "list item 2.",
+          "list item 3."
+        ],
+        "words": [
+          "Start",
+          "Nested",
+          "Aside",
+          "Return",
+          "End"
+        ],
+        "stable": true
+      },
+      "actual": {
+        "revision": 5,
+        "kinds": [
+          "list item 1.",
+          "list item 1.1",
+          "paragraph",
+          "list item 2.",
+          "list item 3."
+        ],
+        "words": [
+          "Start",
+          "Nested",
+          "Aside",
+          "Return",
+          "End"
+        ],
+        "stable": true
+      },
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 continues numbered paragraphs and undoes the same restart on HTTP and MCP [cap:DO-12]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny viewer restart",
+      "expected": {
+        "refused": "not_allowed",
+        "revision": 5
+      },
+      "actual": {
+        "refused": "not_allowed",
+        "revision": 5
+      },
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 continues numbered paragraphs and undoes the same restart on HTTP and MCP [cap:DO-12]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 continues numbered paragraphs and undoes the same restart on HTTP and MCP [cap:DO-12]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover numbering",
+      "expected": {
+        "permission": "allowed",
+        "level": [
+          1,
+          9
+        ],
+        "restart": [
+          0,
+          32767
+        ]
+      },
+      "actual": {
+        "permission": "allowed",
+        "level": [
+          1,
+          9
+        ],
+        "restart": [
+          0,
+          32767
+        ]
+      },
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 continues numbered paragraphs and undoes the same restart on HTTP and MCP [cap:DO-12]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "nest second",
+      "expected": {
+        "revision": 2,
+        "kinds": [
+          "list item 1.",
+          "list item 1.1",
+          "paragraph",
+          "paragraph",
+          "paragraph"
+        ],
+        "words": [
+          "Start",
+          "Nested",
+          "Aside",
+          "Return",
+          "End"
+        ],
+        "stable": true
+      },
+      "actual": {
+        "revision": 2,
+        "kinds": [
+          "list item 1.",
+          "list item 1.1",
+          "paragraph",
+          "paragraph",
+          "paragraph"
+        ],
+        "words": [
+          "Start",
+          "Nested",
+          "Aside",
+          "Return",
+          "End"
+        ],
+        "stable": true
+      },
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 continues numbered paragraphs and undoes the same restart on HTTP and MCP [cap:DO-12]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry continuation",
+      "expected": {
+        "revision": 3,
+        "retry": 3,
+        "same": true
+      },
+      "actual": {
+        "revision": 3,
+        "retry": 3,
+        "same": true
+      },
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 continues numbered paragraphs and undoes the same restart on HTTP and MCP [cap:DO-12]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "resume after break",
+      "expected": {
+        "revision": 3,
+        "kinds": [
+          "list item 1.",
+          "list item 1.1",
+          "paragraph",
+          "list item 2.",
+          "list item 3."
+        ],
+        "words": [
+          "Start",
+          "Nested",
+          "Aside",
+          "Return",
+          "End"
+        ],
+        "stable": true
+      },
+      "actual": {
+        "revision": 3,
+        "kinds": [
+          "list item 1.",
+          "list item 1.1",
+          "paragraph",
+          "list item 2.",
+          "list item 3."
+        ],
+        "words": [
+          "Start",
+          "Nested",
+          "Aside",
+          "Return",
+          "End"
+        ],
+        "stable": true
+      },
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 continues numbered paragraphs and undoes the same restart on HTTP and MCP [cap:DO-12]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject conflict",
+      "expected": {
+        "refused": "invalid",
+        "revision": 3
+      },
+      "actual": {
+        "refused": "invalid",
+        "revision": 3
+      },
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 continues numbered paragraphs and undoes the same restart on HTTP and MCP [cap:DO-12]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "restart suffix",
+      "expected": {
+        "revision": 4,
+        "kinds": [
+          "list item 1.",
+          "list item 1.1",
+          "paragraph",
+          "list item 7.",
+          "list item 8."
+        ],
+        "words": [
+          "Start",
+          "Nested",
+          "Aside",
+          "Return",
+          "End"
+        ],
+        "stable": true
+      },
+      "actual": {
+        "revision": 4,
+        "kinds": [
+          "list item 1.",
+          "list item 1.1",
+          "paragraph",
+          "list item 7.",
+          "list item 8."
+        ],
+        "words": [
+          "Start",
+          "Nested",
+          "Aside",
+          "Return",
+          "End"
+        ],
+        "stable": true
+      },
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 continues numbered paragraphs and undoes the same restart on HTTP and MCP [cap:DO-12]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo restart",
+      "expected": {
+        "revision": 5,
+        "kinds": [
+          "list item 1.",
+          "list item 1.1",
+          "paragraph",
+          "list item 2.",
+          "list item 3."
+        ],
+        "words": [
+          "Start",
+          "Nested",
+          "Aside",
+          "Return",
+          "End"
+        ],
+        "stable": true
+      },
+      "actual": {
+        "revision": 5,
+        "kinds": [
+          "list item 1.",
+          "list item 1.1",
+          "paragraph",
+          "list item 2.",
+          "list item 3."
+        ],
+        "words": [
+          "Start",
+          "Nested",
+          "Aside",
+          "Return",
+          "End"
+        ],
+        "stable": true
+      },
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 continues numbered paragraphs and undoes the same restart on HTTP and MCP [cap:DO-12]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny viewer restart",
+      "expected": {
+        "refused": "not_allowed",
+        "revision": 5
+      },
+      "actual": {
+        "refused": "not_allowed",
+        "revision": 5
+      },
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 continues numbered paragraphs and undoes the same restart on HTTP and MCP [cap:DO-12]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/list-clients.test.ts",
+      "title": "W02 continues numbered paragraphs and undoes the same restart on HTTP and MCP [cap:DO-12]"
+    }
+  ]
+}

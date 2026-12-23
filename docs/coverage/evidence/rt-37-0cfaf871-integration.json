@@ -1,0 +1,14 @@
+{
+  "id": "RT-37",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of record-dashboard.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/record-dashboard.test.ts",
+  "scope": "29 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "87 matched",
+  "actual": "87 matched",
+  "path": "docs/coverage/evidence/rt-37-0cfaf871-integration-results.json",
+  "digest": "1c5272e4244d7e84ab95db512d3fd4c191c42abf26891929dd6ec15a1c7f319b"
+}

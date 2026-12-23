@@ -1,0 +1,11 @@
+{
+  "id": "SL-19",
+  "kind": "red",
+  "build": "6da7598f41c81201bdb11949a3638a794ee5cea6",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/picture-agent-red.xml ./packages/checks/src/server/cropped-pictures.test.ts ./packages/core/src/define/picture-placement.test.ts",
+  "fixture": "packages/core/src/define/picture-placement.test.ts",
+  "expected": "Unable to find property",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"invalid\"\n\nUnable to find property\n\n      at packages/core/src/define/picture-placement.test.ts:44:36",
+  "file": "packages/core/src/define/picture-placement.test.ts",
+  "title": "D10 T13 validates picture placement in object and content replies without requiring a picture on ordinary text [cap:SL-19]"
+}

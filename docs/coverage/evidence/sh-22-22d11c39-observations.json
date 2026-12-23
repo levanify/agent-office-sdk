@@ -1,0 +1,1305 @@
+{
+  "id": "SH-22",
+  "kind": "integration",
+  "build": "22d11c3910d79b6bc3995b3b3dbac24f3b4b6924",
+  "run": "Bun 1.5.0 isolated private_views comparison a516c924600e6996",
+  "fixture": "Orders with East, West and Both rows and two accounts each saving a Mine view under its own name.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover private sheet filters",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no personal criteria until saved",
+      "expected": [
+        1,
+        2,
+        [],
+        false,
+        false
+      ],
+      "actual": [
+        1,
+        2,
+        [],
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "save private predicates",
+      "expected": [
+        {
+          "place": "Sheet1!A1:C5",
+          "view": {
+            "name": "Mine",
+            "columns": [
+              {
+                "column": "Team",
+                "values": [
+                  "East",
+                  "Both"
+                ]
+              },
+              {
+                "column": "Amount",
+                "conditions": [
+                  {
+                    "is": "greaterThan",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "actual": [
+        {
+          "place": "Sheet1!A1:C5",
+          "view": {
+            "name": "Mine",
+            "columns": [
+              {
+                "column": "Team",
+                "values": [
+                  "East",
+                  "Both"
+                ]
+              },
+              {
+                "column": "Amount",
+                "conditions": [
+                  {
+                    "is": "greaterThan",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry without double write",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "another editor has no private criteria",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "another actor cannot use my session",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "save the same name independently",
+      "expected": [
+        {
+          "place": "Sheet1!A1:C5",
+          "view": {
+            "name": "Mine",
+            "columns": [
+              {
+                "column": "Team",
+                "values": [
+                  "West",
+                  "Both"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "actual": [
+        {
+          "place": "Sheet1!A1:C5",
+          "view": {
+            "name": "Mine",
+            "columns": [
+              {
+                "column": "Team",
+                "values": [
+                  "West",
+                  "Both"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "simultaneous projections on the same table",
+      "expected": [
+        [
+          "Sheet1!2:2",
+          "Sheet1!3:3"
+        ],
+        [
+          "Sheet1!3:3",
+          "Sheet1!4:4"
+        ]
+      ],
+      "actual": [
+        [
+          "Sheet1!2:2",
+          "Sheet1!3:3"
+        ],
+        [
+          "Sheet1!3:3",
+          "Sheet1!4:4"
+        ]
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "race one private sequence",
+      "expected": [
+        "changed_since",
+        "ok"
+      ],
+      "actual": [
+        "changed_since",
+        "ok"
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry after a later change is stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "removed only here",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "other account intact",
+      "expected": [
+        {
+          "place": "Sheet1!A1:C5",
+          "view": {
+            "name": "Mine",
+            "columns": [
+              {
+                "column": "Team",
+                "values": [
+                  "West",
+                  "Both"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "actual": [
+        {
+          "place": "Sheet1!A1:C5",
+          "view": {
+            "name": "Mine",
+            "columns": [
+              {
+                "column": "Team",
+                "values": [
+                  "West",
+                  "Both"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo private deletion",
+      "expected": [
+        true,
+        [
+          {
+            "place": "Sheet1!A1:C5",
+            "view": {
+              "name": "Mine",
+              "columns": [
+                {
+                  "column": "Team",
+                  "values": [
+                    "East",
+                    "Both"
+                  ]
+                },
+                {
+                  "column": "Amount",
+                  "conditions": [
+                    {
+                      "is": "greaterThan",
+                      "value": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          {
+            "place": "Sheet1!A1:C5",
+            "view": {
+              "name": "Mine",
+              "columns": [
+                {
+                  "column": "Team",
+                  "values": [
+                    "East",
+                    "Both"
+                  ]
+                },
+                {
+                  "column": "Amount",
+                  "conditions": [
+                    {
+                      "is": "greaterThan",
+                      "value": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo private deletion",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no more redo",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "invalid column",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "bounded settings",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "failure leaves sequence and views intact",
+      "expected": 6,
+      "actual": 6,
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter cannot load account filters",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer cannot load account filters",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "read-only connection cannot open a private session",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "other organisation",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale workbook",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "current predicates recompute after an edit",
+      "expected": [
+        "Sheet1!2:2"
+      ],
+      "actual": [
+        "Sheet1!2:2"
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "protected target unavailable",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "refuse protected target",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "can forget unavailable target",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 saves, reads, retries and removes account filters with the installed SDK [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover private sheet filters",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "no personal criteria until saved",
+      "expected": [
+        1,
+        2,
+        [],
+        false,
+        false
+      ],
+      "actual": [
+        1,
+        2,
+        [],
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "save private predicates",
+      "expected": [
+        {
+          "place": "Sheet1!A1:C5",
+          "view": {
+            "name": "Mine",
+            "columns": [
+              {
+                "column": "Team",
+                "values": [
+                  "East",
+                  "Both"
+                ]
+              },
+              {
+                "column": "Amount",
+                "conditions": [
+                  {
+                    "is": "greaterThan",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "actual": [
+        {
+          "place": "Sheet1!A1:C5",
+          "view": {
+            "name": "Mine",
+            "columns": [
+              {
+                "column": "Team",
+                "values": [
+                  "East",
+                  "Both"
+                ]
+              },
+              {
+                "column": "Amount",
+                "conditions": [
+                  {
+                    "is": "greaterThan",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry without double write",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "another editor has no private criteria",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "another actor cannot use my session",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "save the same name independently",
+      "expected": [
+        {
+          "place": "Sheet1!A1:C5",
+          "view": {
+            "name": "Mine",
+            "columns": [
+              {
+                "column": "Team",
+                "values": [
+                  "West",
+                  "Both"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "actual": [
+        {
+          "place": "Sheet1!A1:C5",
+          "view": {
+            "name": "Mine",
+            "columns": [
+              {
+                "column": "Team",
+                "values": [
+                  "West",
+                  "Both"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "simultaneous projections on the same table",
+      "expected": [
+        [
+          "Sheet1!2:2",
+          "Sheet1!3:3"
+        ],
+        [
+          "Sheet1!3:3",
+          "Sheet1!4:4"
+        ]
+      ],
+      "actual": [
+        [
+          "Sheet1!2:2",
+          "Sheet1!3:3"
+        ],
+        [
+          "Sheet1!3:3",
+          "Sheet1!4:4"
+        ]
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "race one private sequence",
+      "expected": [
+        "changed_since",
+        "ok"
+      ],
+      "actual": [
+        "changed_since",
+        "ok"
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry after a later change is stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "removed only here",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "other account intact",
+      "expected": [
+        {
+          "place": "Sheet1!A1:C5",
+          "view": {
+            "name": "Mine",
+            "columns": [
+              {
+                "column": "Team",
+                "values": [
+                  "West",
+                  "Both"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "actual": [
+        {
+          "place": "Sheet1!A1:C5",
+          "view": {
+            "name": "Mine",
+            "columns": [
+              {
+                "column": "Team",
+                "values": [
+                  "West",
+                  "Both"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo private deletion",
+      "expected": [
+        true,
+        [
+          {
+            "place": "Sheet1!A1:C5",
+            "view": {
+              "name": "Mine",
+              "columns": [
+                {
+                  "column": "Team",
+                  "values": [
+                    "East",
+                    "Both"
+                  ]
+                },
+                {
+                  "column": "Amount",
+                  "conditions": [
+                    {
+                      "is": "greaterThan",
+                      "value": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          {
+            "place": "Sheet1!A1:C5",
+            "view": {
+              "name": "Mine",
+              "columns": [
+                {
+                  "column": "Team",
+                  "values": [
+                    "East",
+                    "Both"
+                  ]
+                },
+                {
+                  "column": "Amount",
+                  "conditions": [
+                    {
+                      "is": "greaterThan",
+                      "value": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo private deletion",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "no more redo",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "invalid column",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "bounded settings",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "failure leaves sequence and views intact",
+      "expected": 6,
+      "actual": 6,
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter cannot load account filters",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer cannot load account filters",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "read-only connection cannot open a private session",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "other organisation",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale workbook",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "current predicates recompute after an edit",
+      "expected": [
+        "Sheet1!2:2"
+      ],
+      "actual": [
+        "Sheet1!2:2"
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "protected target unavailable",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "refuse protected target",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "http",
+      "operation": "can forget unavailable target",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover private sheet filters",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no personal criteria until saved",
+      "expected": [
+        1,
+        2,
+        [],
+        false,
+        false
+      ],
+      "actual": [
+        1,
+        2,
+        [],
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "save private predicates",
+      "expected": [
+        {
+          "place": "Sheet1!A1:C5",
+          "view": {
+            "name": "Mine",
+            "columns": [
+              {
+                "column": "Team",
+                "values": [
+                  "East",
+                  "Both"
+                ]
+              },
+              {
+                "column": "Amount",
+                "conditions": [
+                  {
+                    "is": "greaterThan",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "actual": [
+        {
+          "place": "Sheet1!A1:C5",
+          "view": {
+            "name": "Mine",
+            "columns": [
+              {
+                "column": "Team",
+                "values": [
+                  "East",
+                  "Both"
+                ]
+              },
+              {
+                "column": "Amount",
+                "conditions": [
+                  {
+                    "is": "greaterThan",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry without double write",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "another editor has no private criteria",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "another actor cannot use my session",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "save the same name independently",
+      "expected": [
+        {
+          "place": "Sheet1!A1:C5",
+          "view": {
+            "name": "Mine",
+            "columns": [
+              {
+                "column": "Team",
+                "values": [
+                  "West",
+                  "Both"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "actual": [
+        {
+          "place": "Sheet1!A1:C5",
+          "view": {
+            "name": "Mine",
+            "columns": [
+              {
+                "column": "Team",
+                "values": [
+                  "West",
+                  "Both"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "simultaneous projections on the same table",
+      "expected": [
+        [
+          "Sheet1!2:2",
+          "Sheet1!3:3"
+        ],
+        [
+          "Sheet1!3:3",
+          "Sheet1!4:4"
+        ]
+      ],
+      "actual": [
+        [
+          "Sheet1!2:2",
+          "Sheet1!3:3"
+        ],
+        [
+          "Sheet1!3:3",
+          "Sheet1!4:4"
+        ]
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "race one private sequence",
+      "expected": [
+        "changed_since",
+        "ok"
+      ],
+      "actual": [
+        "changed_since",
+        "ok"
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry after a later change is stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "removed only here",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "other account intact",
+      "expected": [
+        {
+          "place": "Sheet1!A1:C5",
+          "view": {
+            "name": "Mine",
+            "columns": [
+              {
+                "column": "Team",
+                "values": [
+                  "West",
+                  "Both"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "actual": [
+        {
+          "place": "Sheet1!A1:C5",
+          "view": {
+            "name": "Mine",
+            "columns": [
+              {
+                "column": "Team",
+                "values": [
+                  "West",
+                  "Both"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo private deletion",
+      "expected": [
+        true,
+        [
+          {
+            "place": "Sheet1!A1:C5",
+            "view": {
+              "name": "Mine",
+              "columns": [
+                {
+                  "column": "Team",
+                  "values": [
+                    "East",
+                    "Both"
+                  ]
+                },
+                {
+                  "column": "Amount",
+                  "conditions": [
+                    {
+                      "is": "greaterThan",
+                      "value": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "actual": [
+        true,
+        [
+          {
+            "place": "Sheet1!A1:C5",
+            "view": {
+              "name": "Mine",
+              "columns": [
+                {
+                  "column": "Team",
+                  "values": [
+                    "East",
+                    "Both"
+                  ]
+                },
+                {
+                  "column": "Amount",
+                  "conditions": [
+                    {
+                      "is": "greaterThan",
+                      "value": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo private deletion",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no more redo",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "invalid column",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "bounded settings",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "failure leaves sequence and views intact",
+      "expected": 6,
+      "actual": 6,
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter cannot load account filters",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer cannot load account filters",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "read-only connection cannot open a private session",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "other organisation",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale workbook",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "current predicates recompute after an edit",
+      "expected": [
+        "Sheet1!2:2"
+      ],
+      "actual": [
+        "Sheet1!2:2"
+      ],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "protected target unavailable",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "refuse protected target",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "can forget unavailable target",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/sheet-view-clients.test.ts",
+      "title": "S13 checks actor isolation, exact revision, mask restoration and permissions over HTTP and MCP [cap:SH-22]"
+    }
+  ]
+}

@@ -1,0 +1,366 @@
+{
+  "id": "N03",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "each way to write a formula: -2^2",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "each way to write a formula: -2^2",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "each way to write a formula: 2^3^2",
+      "expected": 64,
+      "actual": 64
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "each way to write a formula: 2^3^2",
+      "expected": 64,
+      "actual": 64
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A5 value · saved by Office",
+      "operation": "each way to write a formula: -(2^2)",
+      "expected": -4,
+      "actual": -4
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A5 value · reopened by us",
+      "operation": "each way to write a formula: -(2^2)",
+      "expected": -4,
+      "actual": -4
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A7 value · saved by Office",
+      "operation": "each way to write a formula: \"a\"=\"A\"",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A7 value · reopened by us",
+      "operation": "each way to write a formula: \"a\"=\"A\"",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A9 value · saved by Office",
+      "operation": "each way to write a formula: SUM(H1:I2 H2:I3)",
+      "expected": 22,
+      "actual": 22
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A9 value · reopened by us",
+      "operation": "each way to write a formula: SUM(H1:I2 H2:I3)",
+      "expected": 22,
+      "actual": 22
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A11 value · saved by Office",
+      "operation": "each way to write a formula: SUM((H1:H2,I3))",
+      "expected": 33,
+      "actual": 33
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A11 value · reopened by us",
+      "operation": "each way to write a formula: SUM((H1:H2,I3))",
+      "expected": 33,
+      "actual": 33
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A13 value · saved by Office",
+      "operation": "each way to write a formula: SUM({1,2;3,4})",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A13 value · reopened by us",
+      "operation": "each way to write a formula: SUM({1,2;3,4})",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A15 value · saved by Office",
+      "operation": "each way to write a formula: 50%*200",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A15 value · reopened by us",
+      "operation": "each way to write a formula: 50%*200",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A17 value · saved by Office",
+      "operation": "each way to write a formula: SUM('Second:Third part'!A1)",
+      "expected": 320,
+      "actual": 320
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A17 value · reopened by us",
+      "operation": "each way to write a formula: SUM('Second:Third part'!A1)",
+      "expected": 320,
+      "actual": 320
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A19 value · saved by Office",
+      "operation": "each way to write a formula: SUM(Z:Z)",
+      "expected": 15,
+      "actual": 15
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A19 value · reopened by us",
+      "operation": "each way to write a formula: SUM(Z:Z)",
+      "expected": 15,
+      "actual": 15
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A21 value · saved by Office",
+      "operation": "each way to write a formula: 'Third part'!A1+Second!A1",
+      "expected": 320,
+      "actual": 320
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A21 value · reopened by us",
+      "operation": "each way to write a formula: 'Third part'!A1+Second!A1",
+      "expected": 320,
+      "actual": 320
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A23 value · saved by Office",
+      "operation": "each way to write a formula: --\"5\"",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A23 value · reopened by us",
+      "operation": "each way to write a formula: --\"5\"",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A25 value · saved by Office",
+      "operation": "each way to write a formula: \"1\"+1",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A25 value · reopened by us",
+      "operation": "each way to write a formula: \"1\"+1",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A27 value · saved by Office",
+      "operation": "each way to write a formula: TRUE+TRUE",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A27 value · reopened by us",
+      "operation": "each way to write a formula: TRUE+TRUE",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A29 value · saved by Office",
+      "operation": "each way to write a formula: 1&2",
+      "expected": "12",
+      "actual": "12"
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A29 value · reopened by us",
+      "operation": "each way to write a formula: 1&2",
+      "expected": "12",
+      "actual": "12"
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A31 value · saved by Office",
+      "operation": "each way to write a formula: 5>\"a\"",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A31 value · reopened by us",
+      "operation": "each way to write a formula: 5>\"a\"",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A33 value · saved by Office",
+      "operation": "each way to write a formula: TRUE>\"z\"",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A33 value · reopened by us",
+      "operation": "each way to write a formula: TRUE>\"z\"",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A35 value · saved by Office",
+      "operation": "each way to write a formula: SUM(2:2)",
+      "expected": 30,
+      "actual": 30
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A35 value · reopened by us",
+      "operation": "each way to write a formula: SUM(2:2)",
+      "expected": 30,
+      "actual": 30
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A37 value · saved by Office",
+      "operation": "each way to write a formula: 2*3%",
+      "expected": 0.06,
+      "actual": 0.06
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A37 value · reopened by us",
+      "operation": "each way to write a formula: 2*3%",
+      "expected": 0.06,
+      "actual": 0.06
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A39 value · saved by Office",
+      "operation": "each way to write a formula: SUM(+H1,-H2)",
+      "expected": -1,
+      "actual": -1
+    },
+    {
+      "fixture": "formula-forms",
+      "input": "53737e1ae6c4b11796d4d005a7051957d5d276e4c58fb881320faa1871e02143",
+      "saved": "2de56620b747064c3bb7dc73b46565f4532b37658e818bddbc448484140b8c9a",
+      "at": "Sheet1!A39 value · reopened by us",
+      "operation": "each way to write a formula: SUM(+H1,-H2)",
+      "expected": -1,
+      "actual": -1
+    }
+  ]
+}

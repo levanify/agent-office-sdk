@@ -1,0 +1,7 @@
+[
+  {
+    "id": "CMD-DECK-REPLACE-TEXT",
+    "prior": "Replace styled text on selected or all slides. Use setNotes for notes.",
+    "current": "Replace text in shapes and cells, preserving styles. Speaker notes require includeNotes."
+  }
+]

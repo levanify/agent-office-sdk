@@ -1,0 +1,11 @@
+{
+  "id": "SH-73",
+  "kind": "red",
+  "build": "995dbb064a2bbc8c6d1d7ba325bbfe76ec3da53d",
+  "run": "bun run test --workers=1 packages/sheet/src/file/not-loaded-after-edits.test.ts",
+  "fixture": "Workbooks made in the test with a formula that Excel cannot load and the number that the file saved for it. The copies are XLSX, XLSB, XLS and ODS.",
+  "expected": "+     \"kept\": {",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    {\n      \"format\": \"XLSX\",\n      \"formula\": undefined,\n-     \"kept\": 0.2,\n-     \"readsIt\": 2,\n+     \"kept\": {\n+       \"error\": \"#VALUE!\",\n+     },\n+     \"readsIt\": {\n+       \"error\": \"#VALUE!\",\n+     },\n      \"told\": true,\n    },\n    {\n      \"format\": \"XLSB\",\n      \"formula\": undefined,\n-     \"kept\": 0.2,\n-     \"readsIt\": 2,\n+     \"kept\": {\n+       \"error\": \"#VALUE!\",\n+     },\n+     \"readsIt\": {\n+       \"error\": \"#VALUE!\",\n+     },\n      \"told\": true,\n    },\n    {\n      \"format\": \"XLS\",\n      \"formula\": undefined,\n-     \"kept\": 0.2,\n-     \"readsIt\": 2,\n+     \"kept\": {\n+       \"error\": \"#VALUE!\",\n+     },\n+     \"readsIt\": {\n+       \"error\": \"#VALUE!\",\n+     },\n      \"told\": true,\n    },\n    {\n      \"format\": \"ODS\",\n      \"formula\": undefined,\n-     \"kept\": 0.2,\n-     \"readsIt\": 2,\n+     \"kept\": {\n+       \"error\": \"#VALUE!\",\n+     },\n+     \"readsIt\": {\n+       \"error\": \"#VALUE!\",\n+     },\n      \"told\": true,\n    },\n  ]\n\n- Expected  - 8\n+ Received  + 24\n\n      at <anonymous> (packages/sheet/src/file/not-loaded-after-edits.test.ts:107:26)",
+  "file": "packages/sheet/src/file/not-loaded-after-edits.test.ts",
+  "title": "F05 keeps such a number in a copy that nobody edited when another cell has a different saved number [cap:SH-73]"
+}

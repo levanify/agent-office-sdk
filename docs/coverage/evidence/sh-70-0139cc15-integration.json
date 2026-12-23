@@ -1,0 +1,14 @@
+{
+  "id": "SH-70",
+  "kind": "integration",
+  "build": "0139cc1599d1cdbc9d3861736ed3a8e722180e8e",
+  "run": "2026-12-22T08:57:38Z",
+  "fixture": "A protected worksheet and two adjacent cells. Check the writer, viewer, another organization and an intervening owner change.",
+  "scope": "Compare action discovery and allowed values, viewer and tenant checks, invalid requests, retry, undo, redo, mixed writes and a stale update.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/sh-70-0139cc15-observations.json",
+  "digest": "221fbb61ba51fa155a52849f5b73cfd08a8c25694b46868c600072cfc3679144"
+}

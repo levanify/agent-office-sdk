@@ -1,18 +1,138 @@
-import { isRefusal, refuse } from '@office/core'
+import { inflateRawSync } from 'node:zlib'
+import { sizesIn } from '@office/ooxml'
+import { type DelimitedOutput, isRefusal, refuse } from '@office/core'
 import type { FontBook } from '@office/draw'
 import {
-  workbooks, arrive, cameBack, cellsWritten, changedPlaces, changeFor, contentIn, copyOf, differencesOf, guardedParts, halvesOf, leaveAsCsv, leaveAsOffice, linksIn, marks, officeEndings, pagesAt, placeAt, readSheet, searchEntries, seenSheet, sheet, sheetAt, shownAt, signedBy, snapshotFor, trailOf, valueAt, wentIn, whatIsLeft, whyNotTyped, withoutNumbers, type Workbook, type WorkbookReader,
+  workbooks,
+  arrive,
+  cameBack,
+  cellsWritten,
+  changedPlaces,
+  changeFor,
+  contentIn,
+  copyOf,
+  differencesOf,
+  guardedParts,
+  halvesOf,
+  leaveAsCsv,
+  leaveAsOds,
+  leaveAsXls,
+  leaveAsXlsb,
+  leaveAsOffice,
+  linksIn,
+  marks,
+  officeEndings,
+  pagesAt,
+  placeAt,
+  readSheet,
+  searchEntries,
+  seenSheet,
+  sheet,
+  sheetAt,
+  shownAt,
+  signedBy,
+  snapshotFor,
+  tallyCells,
+  trailOf,
+  valueAt,
+  wentIn,
+  whatIsLeft,
+  whyNotTyped,
+  withoutNumbers,
+  type Workbook,
+  type WorkbookReader,
 } from '@office/sheet'
 import { serve, type Served } from '../artifacts/open-file.ts'
+import { weightOf } from '../artifacts/file-weight.ts'
 import { citedFiles } from './cited-files.ts'
 
-export const spreadsheets = (fonts: FontBook): Served => serve<WorkbookReader, Workbook>({
-  name: 'spreadsheet', core: sheet, formulas: workbooks.formulas(), common: ['setCells', 'insertRows', 'setStyle', 'fillCells', 'linkTo', 'addChart'], endings: officeEndings,
-  readOffice: arrive,
-  writeOffice: (book, { copy, format, place, cut, title }) => {
-    if (format === 'office') return place === undefined ? leaveAsOffice(book, copy, new Date().toISOString(), cut, title) : refuse('invalid', 'An Office file always holds the whole workbook. Leave out "place", or ask for csv, pdf or png')
+function textSheet(book: WorkbookReader, format: 'csv' | 'tsv', place: string | undefined, settings?: DelimitedOutput) {
+  const on = sheetAt(book, place)
+  return isRefusal(on) ? on : leaveAsCsv(book, on, format, settings)
+}
+
+function binaryWriter(write: typeof leaveAsXls, format: 'XLS' | 'XLSB'): typeof leaveAsXls {
+  return (book, copy, place) => {
+    if (place === undefined) return write(book, copy)
     const on = sheetAt(book, place)
-    return isRefusal(on) ? on : leaveAsCsv(book, on)
-  },
-  read: (book, ask) => readSheet(book, { ...ask, includeNotes: true }), searchEntries, pages: (book, place, title) => pagesAt(book, place, fonts, title), seen: (book, place) => seenSheet(book, place, fonts, whyNotTyped(book)), placeOf: placeAt, shownAt, valueAt, contentIn, marks, links: linksIn, linksShown: linksIn, cites: citedFiles, withoutNumbers, changed: changedPlaces, differences: differencesOf, guarded: guardedParts, cameBack, cellsWritten, halvesOf, whatIsLeft, wentIn, trail: trailOf, copy: copyOf, snapshotFor, signedBy, changeFor,
-})
+    if (isRefusal(on)) return refuse('invalid', `Choose a worksheet name for an ${format} copy or leave out place`)
+    const selected = book.sheet(on)
+    return selected === undefined
+      ? refuse('invalid', 'The selected worksheet is missing')
+      : write(book, copy, selected.name)
+  }
+}
+function weighs(snapshot: Uint8Array): number {
+  const packed = sizesIn(snapshot)?.find(({ name }) => name === 'cells.bin')
+  if (packed === undefined) return weightOf(snapshot)
+  const { cells, texts, formulas, parts } = tallyCells(packed.isSqueezed ? inflateRawSync(packed.data) : packed.data)
+  return (
+    weightOf(snapshot, { 'cells.bin': 0, 'texts.json': 4 }) + cells * 560 + texts * 450 + formulas * 1_200 + parts * 500
+  )
+}
+export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
+  serve<WorkbookReader, Workbook, 'spreadsheet'>({
+    name: 'spreadsheet',
+    core: sheet,
+    formulas: workbooks.formulas(),
+    common: ['setCells', 'insertRows', 'setStyle', 'fillCells', 'linkTo', 'addChart'],
+    endings: officeEndings,
+    readOffice: arrive,
+    delimited: { read: arrive, write: textSheet },
+    writeOds: leaveAsOds,
+    writeXls: binaryWriter(leaveAsXls, 'XLS'),
+    writeXlsb: binaryWriter(leaveAsXlsb, 'XLSB'),
+    writeOffice: (book, { copy, format, place, cut, title }) => {
+      if (format === 'office')
+        return place === undefined
+          ? leaveAsOffice(book, copy, new Date().toISOString(), cut, title)
+          : refuse(
+              'invalid',
+              'An Office file always holds the whole workbook. Leave out "place", or ask for csv, tsv, pdf or png',
+            )
+      return textSheet(book, format, place)
+    },
+    read: (book, ask) => {
+      const result = readSheet(book, { ...ask, includeNotes: true })
+      if (
+        isRefusal(result) ||
+        ask.what !== 'outline' ||
+        ask.place !== undefined ||
+        ask.after !== undefined ||
+        (ask.role !== 'owner' && ask.role !== 'editor')
+      )
+        return result
+      return {
+        ...result,
+        notes: [
+          'Use session with spreadsheet.filterView to inspect, save or remove personal filters. Fetch object with place and filterView to read matching rows.',
+        ],
+      }
+    },
+    searchEntries,
+    pages: (book, place, title, _slides, now) => pagesAt(book, place, fonts, title, now),
+    seen: (book, place) => seenSheet(book, place, fonts, whyNotTyped(book)),
+    placeOf: placeAt,
+    shownAt,
+    valueAt,
+    contentIn,
+    marks,
+    links: linksIn,
+    linksShown: linksIn,
+    cites: citedFiles,
+    withoutNumbers,
+    changed: changedPlaces,
+    differences: differencesOf,
+    guarded: guardedParts,
+    cameBack,
+    cellsWritten,
+    halvesOf,
+    whatIsLeft,
+    wentIn,
+    trail: trailOf,
+    copy: copyOf,
+    snapshotFor,
+    weighs,
+    signedBy,
+    changeFor,
+  })

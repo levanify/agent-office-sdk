@@ -1,0 +1,186 @@
+{
+  "id": "SH-31",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "blank, zero and empty text: SUM(H1:H4)",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "blank, zero and empty text: SUM(H1:H4)",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "blank, zero and empty text: AVERAGE(H1:H4)",
+      "expected": 2.5,
+      "actual": 2.5
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "blank, zero and empty text: AVERAGE(H1:H4)",
+      "expected": 2.5,
+      "actual": 2.5
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A5 value · saved by Office",
+      "operation": "blank, zero and empty text: COUNT(H1:H4)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A5 value · reopened by us",
+      "operation": "blank, zero and empty text: COUNT(H1:H4)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A7 value · saved by Office",
+      "operation": "blank, zero and empty text: COUNTA(H1:H4)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A7 value · reopened by us",
+      "operation": "blank, zero and empty text: COUNTA(H1:H4)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A9 value · saved by Office",
+      "operation": "blank, zero and empty text: COUNTBLANK(H1:H4)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A9 value · reopened by us",
+      "operation": "blank, zero and empty text: COUNTBLANK(H1:H4)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: SUBTOTAL(9,H1:H4)",
+      "expected": 30,
+      "actual": 30
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: SUBTOTAL(9,H1:H4)",
+      "expected": 30,
+      "actual": 30
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: SUBTOTAL(109,H1:H4)",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: SUBTOTAL(109,H1:H4)",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A5 value · saved by Office",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: SUBTOTAL(101,H1:H4)",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A5 value · reopened by us",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: SUBTOTAL(101,H1:H4)",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A7 value · saved by Office",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: SUBTOTAL(102,H1:H4)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A7 value · reopened by us",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: SUBTOTAL(102,H1:H4)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A9 value · saved by Office",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: AGGREGATE(9,5,H1:H4)",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "hidden-rows-and-chosen-words",
+      "input": "327486622388156d48707ac17934da58b1096205f8239a8774932fe7f8e98b8e",
+      "saved": "1f9a336e16da265a4e61819121e4421a67c3b6f2b2a63c2bd231047108ca1dce",
+      "at": "Sheet1!A9 value · reopened by us",
+      "operation": "totals leave out hidden rows and text, conditions choose at a date limit, and repeated keys are looked up: AGGREGATE(9,5,H1:H4)",
+      "expected": 10,
+      "actual": 10
+    }
+  ]
+}

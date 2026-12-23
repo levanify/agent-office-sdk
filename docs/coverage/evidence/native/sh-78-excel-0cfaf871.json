@@ -1,0 +1,14 @@
+{
+  "id": "SH-78",
+  "kind": "native",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Microsoft Excel opens and saves each file, and our reader opens what it saved",
+  "fixture": "saved-by-excel-as-xlsb, harbour-as-xlsb",
+  "expected": "29 matched",
+  "actual": "29 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/sh-78-excel-0cfaf871-cases.json",
+  "digest": "003efd2c8b0fa45db1a7a446ba38e30cdffe4a64565988ea06b94c4ad817f0cf"
+}

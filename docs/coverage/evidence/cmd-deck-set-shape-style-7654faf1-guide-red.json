@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-SHAPE-STYLE",
+  "kind": "red",
+  "build": "7654faf10a3ee10dbd62e1789f365b4b9deab8af",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/decks/sl18-path-red.xml ./packages/checks/src/decks/path-transfer.test.ts ./packages/checks/src/decks/text-warp.test.ts",
+  "fixture": "Read a native downward slant with a 7500 adjustment before and after an unrelated wrapping change.",
+  "expected": "\"bend\": 7.5",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n    \"display\": {\n-     \"warp\": {\n-       \"bend\": 7.5,\n-       \"preset\": \"slantDown\",\n-     },\n+     \"hanging\": 0,\n+     \"indent\": 0,\n+     \"level\": 1,\n+     \"marker\": null,\n+     \"rightToLeft\": false,\n+     \"writingMode\": \"horizontal\",\n    },\n+   \"from\": 0,\n+   \"kind\": \"run\",\n+   \"paragraph\": 1,\n+   \"paragraphStyle\": {},\n+   \"style\": {},\n+   \"text\": \"The outlook\",\n+   \"to\": 11,\n  }\n\n- Expected  - 4\n+ Received  + 13\n",
+  "file": "packages/checks/src/decks/path-transfer.test.ts",
+  "title": "D07 reads an imported downward slant with a native guide before changing the wrap setting [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE]"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "PD-12-EXT",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of pdf-imported.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/pdf-imported.test.ts",
+  "scope": "39 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "117 matched",
+  "actual": "117 matched",
+  "path": "docs/coverage/evidence/pd-12-ext-0cfaf871-integration-results.json",
+  "digest": "34f821f708f68e84a1c92a2ec1f5933fc1b41425689124658f2a24451d8a94c3"
+}

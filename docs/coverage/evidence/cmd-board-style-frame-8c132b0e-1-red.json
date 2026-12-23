@@ -1,0 +1,11 @@
+{
+  "id": "CMD-BOARD-STYLE-FRAME",
+  "kind": "red",
+  "build": "8c132b0e276a43c9c9eab69faa3064a66898883a",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T14:08:23.064Z",
+  "fixture": "packages/checks/src/served/board-notes.test.ts",
+  "file": "packages/checks/src/served/board-notes.test.ts",
+  "title": "A02 F09 resizes and attributes a Board note, reflows the SVG and removes attribution from a new template [cap:BO-13] [cap:CMD-BOARD-STYLE-FRAME]",
+  "expected": "Expected path: not \"refusal\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refusal\"\n\nReceived value: Refused {\n  refused: \"invalid\",\n  message: \"\\\"note\\\" is not known\",\n  tryAgainIn: undefined,\n  old: [],\n}\n\n      at packages/checks/src/served/board-notes.test.ts:54:56\n"
+}

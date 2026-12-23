@@ -1,0 +1,1281 @@
+{
+  "id": "CMD-BOARD-HIDE-FRAME",
+  "kind": "integration",
+  "build": "5120a3576958646fade31641742dbec480b1e962",
+  "run": "Bun 1.5.0 focused tests 58be6b6ba18bea33",
+  "fixture": "A layered Board with a nested child and a production worker restart under explicitly permitted commands",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "before",
+      "expected": [
+        2,
+        [
+          [
+            "base",
+            false,
+            false
+          ],
+          [
+            "group",
+            false,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ]
+        ]
+      ],
+      "actual": [
+        2,
+        [
+          [
+            "base",
+            false,
+            false
+          ],
+          [
+            "group",
+            false,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T13 A02 reorders and hides Board groups through the installed client across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stackFrame discovery",
+      "expected": [
+        "board.stackFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.stackFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T13 A02 reorders and hides Board groups through the installed client across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stackFrame tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T13 A02 reorders and hides Board groups through the installed client across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stackFrame viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T13 A02 reorders and hides Board groups through the installed client across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stackFrame invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T13 A02 reorders and hides Board groups through the installed client across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stackFrame retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T13 A02 reorders and hides Board groups through the installed client across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stackFrame competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T13 A02 reorders and hides Board groups through the installed client across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "group below",
+      "expected": [
+        3,
+        [
+          [
+            "group",
+            false,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ],
+          [
+            "base",
+            false,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          [
+            "group",
+            false,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ],
+          [
+            "base",
+            false,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T13 A02 reorders and hides Board groups through the installed client across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "hideFrame discovery",
+      "expected": [
+        "board.hideFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.hideFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T13 A02 reorders and hides Board groups through the installed client across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "hideFrame tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T13 A02 reorders and hides Board groups through the installed client across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "hideFrame viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T13 A02 reorders and hides Board groups through the installed client across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "hideFrame invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T13 A02 reorders and hides Board groups through the installed client across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "hideFrame retry",
+      "expected": [
+        4,
+        4,
+        true
+      ],
+      "actual": [
+        4,
+        4,
+        true
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T13 A02 reorders and hides Board groups through the installed client across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "hideFrame competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T13 A02 reorders and hides Board groups through the installed client across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "presentation visibility",
+      "expected": [
+        4,
+        [
+          [
+            "group",
+            true,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ],
+          [
+            "base",
+            false,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        4,
+        [
+          [
+            "group",
+            true,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ],
+          [
+            "base",
+            false,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T13 A02 reorders and hides Board groups through the installed client across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "restart",
+      "expected": [
+        4,
+        [
+          [
+            "group",
+            true,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ],
+          [
+            "base",
+            false,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        4,
+        [
+          [
+            "group",
+            true,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ],
+          [
+            "base",
+            false,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T13 A02 reorders and hides Board groups through the installed client across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "hideFrame undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T13 A02 reorders and hides Board groups through the installed client across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "visible again",
+      "expected": [
+        5,
+        [
+          [
+            "group",
+            false,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ],
+          [
+            "base",
+            false,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        5,
+        [
+          [
+            "group",
+            false,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ],
+          [
+            "base",
+            false,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T13 A02 reorders and hides Board groups through the installed client across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stackFrame undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T13 A02 reorders and hides Board groups through the installed client across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "order restored",
+      "expected": [
+        6,
+        [
+          [
+            "base",
+            false,
+            false
+          ],
+          [
+            "group",
+            false,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ]
+        ]
+      ],
+      "actual": [
+        6,
+        [
+          [
+            "base",
+            false,
+            false
+          ],
+          [
+            "group",
+            false,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T13 A02 reorders and hides Board groups through the installed client across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "before",
+      "expected": [
+        2,
+        [
+          [
+            "base",
+            false,
+            false
+          ],
+          [
+            "group",
+            false,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ]
+        ]
+      ],
+      "actual": [
+        2,
+        [
+          [
+            "base",
+            false,
+            false
+          ],
+          [
+            "group",
+            false,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "stackFrame discovery",
+      "expected": [
+        "board.stackFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.stackFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "stackFrame tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "stackFrame viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "stackFrame invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "stackFrame retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "stackFrame competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "group below",
+      "expected": [
+        3,
+        [
+          [
+            "group",
+            false,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ],
+          [
+            "base",
+            false,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          [
+            "group",
+            false,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ],
+          [
+            "base",
+            false,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "hideFrame discovery",
+      "expected": [
+        "board.hideFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.hideFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "hideFrame tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "hideFrame viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "hideFrame invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "hideFrame retry",
+      "expected": [
+        4,
+        4,
+        true
+      ],
+      "actual": [
+        4,
+        4,
+        true
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "hideFrame competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "presentation visibility",
+      "expected": [
+        4,
+        [
+          [
+            "group",
+            true,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ],
+          [
+            "base",
+            false,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        4,
+        [
+          [
+            "group",
+            true,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ],
+          [
+            "base",
+            false,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "restart",
+      "expected": [
+        4,
+        [
+          [
+            "group",
+            true,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ],
+          [
+            "base",
+            false,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        4,
+        [
+          [
+            "group",
+            true,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ],
+          [
+            "base",
+            false,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "hideFrame undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "visible again",
+      "expected": [
+        5,
+        [
+          [
+            "group",
+            false,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ],
+          [
+            "base",
+            false,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        5,
+        [
+          [
+            "group",
+            false,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ],
+          [
+            "base",
+            false,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "stackFrame undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "order restored",
+      "expected": [
+        6,
+        [
+          [
+            "base",
+            false,
+            false
+          ],
+          [
+            "group",
+            false,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ]
+        ]
+      ],
+      "actual": [
+        6,
+        [
+          [
+            "base",
+            false,
+            false
+          ],
+          [
+            "group",
+            false,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "before",
+      "expected": [
+        2,
+        [
+          [
+            "base",
+            false,
+            false
+          ],
+          [
+            "group",
+            false,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ]
+        ]
+      ],
+      "actual": [
+        2,
+        [
+          [
+            "base",
+            false,
+            false
+          ],
+          [
+            "group",
+            false,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stackFrame discovery",
+      "expected": [
+        "board.stackFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.stackFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stackFrame tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stackFrame viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stackFrame invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stackFrame retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stackFrame competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "group below",
+      "expected": [
+        3,
+        [
+          [
+            "group",
+            false,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ],
+          [
+            "base",
+            false,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          [
+            "group",
+            false,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ],
+          [
+            "base",
+            false,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "hideFrame discovery",
+      "expected": [
+        "board.hideFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.hideFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "hideFrame tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "hideFrame viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "hideFrame invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "hideFrame retry",
+      "expected": [
+        4,
+        4,
+        true
+      ],
+      "actual": [
+        4,
+        4,
+        true
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "hideFrame competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "presentation visibility",
+      "expected": [
+        4,
+        [
+          [
+            "group",
+            true,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ],
+          [
+            "base",
+            false,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        4,
+        [
+          [
+            "group",
+            true,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ],
+          [
+            "base",
+            false,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "restart",
+      "expected": [
+        4,
+        [
+          [
+            "group",
+            true,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ],
+          [
+            "base",
+            false,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        4,
+        [
+          [
+            "group",
+            true,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ],
+          [
+            "base",
+            false,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "hideFrame undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "visible again",
+      "expected": [
+        5,
+        [
+          [
+            "group",
+            false,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ],
+          [
+            "base",
+            false,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        5,
+        [
+          [
+            "group",
+            false,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ],
+          [
+            "base",
+            false,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stackFrame undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "order restored",
+      "expected": [
+        6,
+        [
+          [
+            "base",
+            false,
+            false
+          ],
+          [
+            "group",
+            false,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ]
+        ]
+      ],
+      "actual": [
+        6,
+        [
+          [
+            "base",
+            false,
+            false
+          ],
+          [
+            "group",
+            false,
+            false
+          ],
+          [
+            "member",
+            false,
+            true
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-layers.test.ts",
+      "title": "T16 A02 reorders and hides Board groups through HTTP and MCP across restart [cap:BO-05] [cap:CMD-BOARD-STACK-FRAME] [cap:CMD-BOARD-HIDE-FRAME]"
+    }
+  ]
+}

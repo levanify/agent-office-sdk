@@ -1,0 +1,11 @@
+{
+  "id": "SH-60",
+  "kind": "red",
+  "build": "39b4bff77369e8057a3afbbd7c74f500ed19ac76",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sh60-red.xml ./packages/checks/src/engines/chart-error-ranges.test.ts ./packages/checks/src/beside-chat/chart-error-ranges.test.ts",
+  "fixture": "H14 edits both chart error ranges in the grid and reloads the binding after agent source changes [cap:SH-60] [cap:CMD-SPREADSHEET-SET-SERIES]",
+  "expected": "expect(received).toContain(expected)\n\nExpected to contain: \"Cell ranges\"\nReceived: [ \"None\", \"Fixed amount\", \"Percentage\", \"Individual amounts\" ]",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"Cell ranges\"\nReceived: [ \"None\", \"Fixed amount\", \"Percentage\", \"Individual amounts\" ]",
+  "file": "packages/checks/src/beside-chat/chart-error-ranges.test.ts",
+  "title": "H14 edits both chart error ranges in the grid and reloads the binding after agent source changes [cap:SH-60] [cap:CMD-SPREADSHEET-SET-SERIES]"
+}

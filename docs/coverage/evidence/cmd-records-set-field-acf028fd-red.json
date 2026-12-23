@@ -1,0 +1,11 @@
+{
+  "id": "CMD-RECORDS-SET-FIELD",
+  "kind": "red",
+  "build": "acf028fd7cc44dd42df7ddd5706816f164c1192b",
+  "run": "Bun 1.5.0 isolated live record browser test",
+  "fixture": "packages/checks/src/beside-chat/record-coedit.test.ts",
+  "expected": "Save contact remains enabled after a concurrent change to an untouched field",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false",
+  "file": "packages/checks/src/beside-chat/record-coedit.test.ts",
+  "title": "U02 E08 keeps independent contact edits and requires fresh consent to remove changed rows [cap:RT-41] [cap:CMD-RECORDS-ADD-RECORD] [cap:CMD-RECORDS-SET-FIELD] [cap:CMD-RECORDS-DELETE-RECORD]"
+}

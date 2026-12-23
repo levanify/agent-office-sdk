@@ -1,74 +1,159 @@
 import { namedIn, versionedFunction } from './named-in.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { Formula, Scalar } from '../model/cell.ts'
-import type { WorkbookReader } from '../model/workbook.ts'
+import type { DefinedName, WorkbookReader } from '../model/workbook.ts'
 import { loadFormula } from './formula-text.ts'
 import { Unreadable } from './formula-tokens.ts'
 import { tokensOf, treeFrom, type Tree } from './formula-tree.ts'
 import { functionNamed } from './function-list.ts'
 
 const deepestNames = 20
-export interface AboutCalls { readonly unsupported: readonly string[]; readonly unknownNames: readonly string[] }
-export interface NotKnown { readonly kind: 'unknown function' | 'unknown name' | 'other workbook' | 'only Excel knows'; readonly name: string }
+export interface AboutCalls {
+  readonly unsupported: readonly string[]
+  readonly unknownNames: readonly string[]
+}
+export interface NotKnown {
+  readonly kind: 'unknown function' | 'unknown name' | 'circular name' | 'other workbook' | 'only Excel knows'
+  readonly name: string
+}
 export type Called = NotKnown | { readonly kind: 'function'; readonly name: string }
-interface Home { readonly book: WorkbookReader; readonly sheet: SheetId; readonly deep: number; readonly take: (called: Called) => void }
+interface Home {
+  readonly book: WorkbookReader
+  readonly sheet: SheetId
+  readonly path: readonly DefinedName[]
+  readonly recursiveName?: string | undefined
+  readonly take: (called: Called) => void
+}
 const literalOf = (tree: Tree): Scalar | undefined => (tree.kind === 'value' ? tree.value : undefined)
-const said = (value: Scalar | undefined): string => (typeof value === 'string' ? `"${value}"` : typeof value === 'number' ? String(value) : '…')
+const said = (value: Scalar | undefined): string =>
+  typeof value === 'string' ? `"${value}"` : typeof value === 'number' ? String(value) : '…'
 
 function inName(home: Home, { name, sheet }: Extract<Tree, { readonly kind: 'name' }>, called: boolean): void {
+  if (called && sheet === undefined && home.recursiveName === name.toLowerCase()) return
   const found = namedIn(home.book, { name, sheet }, home.sheet)
-  if (sheet?.book !== undefined) { home.take({ kind: 'other workbook', name: `[${sheet.book}]` }); return }
-  if (found === undefined || found === 'no such sheet' || home.deep > deepestNames) {
-    if (called || !tableCalled(home.book, name)) home.take({ kind: called && !versionedFunction(name) ? 'unknown function' : 'unknown name', name })
-  } else callsIn(loadFormula(found.means), { ...home, sheet: found.sheet ?? home.sheet, deep: home.deep + 1 })
+  if (sheet?.book !== undefined) {
+    home.take({ kind: 'other workbook', name: `[${sheet.book}]` })
+    return
+  }
+  if (found === undefined || found === 'no such sheet' || home.path.length > deepestNames) {
+    if (called || !tableCalled(home.book, name))
+      home.take({ kind: called && !versionedFunction(name) ? 'unknown function' : 'unknown name', name })
+  } else if (home.path.includes(found)) home.take({ kind: 'circular name', name })
+  else
+    callsIn(
+      loadFormula(found.means),
+      { ...home, sheet: found.sheet ?? home.sheet, path: [...home.path, found] },
+      found.name,
+    )
 }
-const tableCalled = (book: WorkbookReader, name: string): boolean => book.sheets.some((s) => s.parts.tables.some((t) => t.name.toLowerCase() === name.toLowerCase()))
+const tableCalled = (book: WorkbookReader, name: string): boolean =>
+  book.sheets.some((s) => s.parts.tables.some((t) => t.name.toLowerCase() === name.toLowerCase()))
 function inCall(home: Home, name: string, inputs: readonly Tree[], words: readonly string[]): void {
   if (name === 'LET' || name === 'LAMBDA') {
     let known = words
     for (const [i, input] of inputs.entries()) {
-      if (input.kind === 'name' && i < inputs.length - 1 && (name === 'LAMBDA' || i % 2 === 0)) known = [...known, input.name.toLowerCase()]
+      if (input.kind === 'name' && i < inputs.length - 1 && (name === 'LAMBDA' || i % 2 === 0))
+        known = [...known, input.name.toLowerCase()]
       else inTree(home, input, known)
     }
     home.take({ kind: 'function', name })
     return
   }
-  const known = functionNamed(name), literals = inputs.map(literalOf)
-  if (known === undefined) { if (!words.includes(name.toLowerCase())) inName(home, { kind: 'name', sheet: undefined, name }, true) }
-  else home.take(known.needsExcel(literals) ? { kind: 'only Excel knows', name: `${name}(${literals.map(said).join(',')})` } : { kind: 'function', name })
+  const known = functionNamed(name),
+    literals = inputs.map(literalOf)
+  if (known === undefined) {
+    if (!words.includes(name.toLowerCase())) inName(home, { kind: 'name', sheet: undefined, name }, true)
+  } else
+    home.take(
+      known.needsExcel(literals)
+        ? { kind: 'only Excel knows', name: `${name}(${literals.map(said).join(',')})` }
+        : { kind: 'function', name },
+    )
   for (const input of inputs) inTree(home, input, words)
 }
 function inTree(home: Home, tree: Tree, words: readonly string[]): void {
   switch (tree.kind) {
-    case 'value': case 'omitted': case 'array': case 'reference': return
-    case 'group': case 'spilled': case 'single': case 'minus': case 'plus': case 'percent': inTree(home, tree.of, words); return
-    case 'spot': if (tree.sheet?.book !== undefined) home.take({ kind: 'other workbook', name: `[${tree.sheet.book}]` }); return
-    case 'name': if (tree.sheet !== undefined || !words.includes(tree.name.toLowerCase())) inName(home, tree, false); return
-    case 'table': if (tree.table !== '' && !tableCalled(home.book, tree.table)) home.take({ kind: 'unknown name', name: tree.table }); return
-    case 'range': case 'intersection': case 'union': for (const one of tree.of) inTree(home, one, words); return
-    case 'operation': inTree(home, tree.first, words); for (const { right } of tree.rest) inTree(home, right, words); return
-    case 'call': inCall(home, tree.name, tree.inputs, words); return
-    case 'apply': inTree(home, tree.what, words); for (const input of tree.inputs) inTree(home, input, words)
+    case 'value':
+    case 'omitted':
+    case 'array':
+    case 'reference':
+      return
+    case 'group':
+    case 'spilled':
+    case 'single':
+    case 'minus':
+    case 'plus':
+    case 'percent':
+      inTree(home, tree.of, words)
+      return
+    case 'spot':
+      if (tree.sheet?.book !== undefined) home.take({ kind: 'other workbook', name: `[${tree.sheet.book}]` })
+      return
+    case 'name':
+      if (tree.sheet !== undefined || !words.includes(tree.name.toLowerCase())) inName(home, tree, false)
+      return
+    case 'table':
+      if (tree.table !== '' && !tableCalled(home.book, tree.table))
+        home.take({ kind: 'unknown name', name: tree.table })
+      return
+    case 'range':
+    case 'intersection':
+    case 'union':
+      for (const one of tree.of) inTree(home, one, words)
+      return
+    case 'operation':
+      inTree(home, tree.first, words)
+      for (const { right } of tree.rest) inTree(home, right, words)
+      return
+    case 'call':
+      inCall(home, tree.name, tree.inputs, words)
+      return
+    case 'apply':
+      inTree(home, tree.what, words)
+      for (const input of tree.inputs) inTree(home, input, words)
   }
 }
-function callsIn(formula: Formula, home: Home): void {
+function callsIn(formula: Formula, home: Home, defining?: string): void {
   if (formula.kind === 'data_table') return
   let tree: Tree
-  try { tree = treeFrom(tokensOf(formula)) } catch (problem) {
+  try {
+    tree = treeFrom(tokensOf(formula))
+  } catch (problem) {
     if (!(problem instanceof Unreadable)) throw problem
     home.take({ kind: 'only Excel knows', name: 'this formula' })
     return
   }
-  inTree(home, tree, [])
+  const recursiveName = tree.kind === 'call' && tree.name === 'LAMBDA' ? defining?.toLowerCase() : undefined
+  inTree({ ...home, recursiveName }, tree, [])
 }
-export function calledIn(formula: Formula, book: WorkbookReader, sheet: SheetId): readonly Called[] {
+export function calledIn(formula: Formula, book: WorkbookReader, sheet: SheetId, defining?: string): readonly Called[] {
   const found = new Map<string, Called>()
-  callsIn(formula, { book, sheet, deep: 0, take: (called) => { found.set(`${called.kind} ${called.name}`, called) } })
+  callsIn(
+    formula,
+    {
+      book,
+      sheet,
+      path: [],
+      take: (called) => {
+        found.set(`${called.kind} ${called.name}`, called)
+      },
+    },
+    defining,
+  )
   return [...found.values()]
 }
 export const passesErrorsOn = (formula: Formula, book: WorkbookReader, home: SheetId): boolean =>
-  formula.kind !== 'data_table' && calledIn(formula, book, home).every(({ kind, name }) => kind === 'unknown name' || (kind === 'function' || kind === 'only Excel knows') && (name === 'LET' || name === 'LAMBDA' || functionNamed(name)?.errors === 'passed'))
+  formula.kind !== 'data_table' &&
+  calledIn(formula, book, home).every(
+    ({ kind, name }) =>
+      kind === 'unknown name' ||
+      ((kind === 'function' || kind === 'only Excel knows') &&
+        (name === 'LET' || name === 'LAMBDA' || functionNamed(name)?.errors === 'passed')),
+  )
 export function notCalculated(formula: Formula, book: WorkbookReader, home: SheetId): AboutCalls {
   const called = calledIn(formula, book, home)
-  return { unsupported: called.filter((c) => c.kind !== 'function' && c.kind !== 'unknown name').map((c) => c.name), unknownNames: called.filter((c) => c.kind === 'unknown name').map((c) => c.name) }
+  return {
+    unsupported: called.filter((c) => c.kind !== 'function' && c.kind !== 'unknown name').map((c) => c.name),
+    unknownNames: called.filter((c) => c.kind === 'unknown name').map((c) => c.name),
+  }
 }

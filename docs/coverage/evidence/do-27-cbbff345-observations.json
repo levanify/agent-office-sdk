@@ -1,0 +1,513 @@
+{
+  "id": "DO-27",
+  "kind": "integration",
+  "build": "cbbff34561440a488c0050b4ff040f5fb60680c7",
+  "run": "Bun 1.5.0 watermark clients, one worker",
+  "fixture": "Two Word sections and a synthetic uploaded stamp",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover watermark inputs",
+      "expected": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 T13 watermarks one section through the installed client [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry watermark",
+      "expected": {
+        "revision": 2,
+        "retry": 2,
+        "same": true
+      },
+      "actual": {
+        "revision": 2,
+        "retry": 2,
+        "same": true
+      },
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 T13 watermarks one section through the installed client [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "apply to annex only",
+      "expected": [
+        2,
+        false,
+        true
+      ],
+      "actual": [
+        2,
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 T13 watermarks one section through the installed client [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "refuse concurrent overwrite",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 T13 watermarks one section through the installed client [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject invalid opacity",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 T13 watermarks one section through the installed client [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "refusals preserve annex",
+      "expected": [
+        2,
+        false,
+        true
+      ],
+      "actual": [
+        2,
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 T13 watermarks one section through the installed client [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo text watermark",
+      "expected": [
+        3,
+        false,
+        false
+      ],
+      "actual": [
+        3,
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 T13 watermarks one section through the installed client [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "restore text watermark",
+      "expected": [
+        4,
+        false,
+        true
+      ],
+      "actual": [
+        4,
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 T13 watermarks one section through the installed client [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny viewer removal",
+      "expected": {
+        "refused": "not_allowed",
+        "revision": 4
+      },
+      "actual": {
+        "refused": "not_allowed",
+        "revision": 4
+      },
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 T13 watermarks one section through the installed client [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 T13 watermarks one section through the installed client [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "authorized image upload",
+      "expected": 200,
+      "actual": 200,
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 T13 watermarks one section through the installed client [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "replace text with uploaded image",
+      "expected": 5,
+      "actual": 5,
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 T13 watermarks one section through the installed client [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "inspect image without revealing asset id",
+      "expected": [
+        true,
+        false,
+        false
+      ],
+      "actual": [
+        true,
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 T13 watermarks one section through the installed client [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover watermark inputs",
+      "expected": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry watermark",
+      "expected": {
+        "revision": 2,
+        "retry": 2,
+        "same": true
+      },
+      "actual": {
+        "revision": 2,
+        "retry": 2,
+        "same": true
+      },
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "apply to annex only",
+      "expected": [
+        2,
+        false,
+        true
+      ],
+      "actual": [
+        2,
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "refuse concurrent overwrite",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject invalid opacity",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "refusals preserve annex",
+      "expected": [
+        2,
+        false,
+        true
+      ],
+      "actual": [
+        2,
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo text watermark",
+      "expected": [
+        3,
+        false,
+        false
+      ],
+      "actual": [
+        3,
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "restore text watermark",
+      "expected": [
+        4,
+        false,
+        true
+      ],
+      "actual": [
+        4,
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny viewer removal",
+      "expected": {
+        "refused": "not_allowed",
+        "revision": 4
+      },
+      "actual": {
+        "refused": "not_allowed",
+        "revision": 4
+      },
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "authorized image upload",
+      "expected": 200,
+      "actual": 200,
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "replace text with uploaded image",
+      "expected": 5,
+      "actual": 5,
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "http",
+      "operation": "inspect image without revealing asset id",
+      "expected": [
+        true,
+        false,
+        false
+      ],
+      "actual": [
+        true,
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover watermark inputs",
+      "expected": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry watermark",
+      "expected": {
+        "revision": 2,
+        "retry": 2,
+        "same": true
+      },
+      "actual": {
+        "revision": 2,
+        "retry": 2,
+        "same": true
+      },
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "apply to annex only",
+      "expected": [
+        2,
+        false,
+        true
+      ],
+      "actual": [
+        2,
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "refuse concurrent overwrite",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject invalid opacity",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "refusals preserve annex",
+      "expected": [
+        2,
+        false,
+        true
+      ],
+      "actual": [
+        2,
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo text watermark",
+      "expected": [
+        3,
+        false,
+        false
+      ],
+      "actual": [
+        3,
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "restore text watermark",
+      "expected": [
+        4,
+        false,
+        true
+      ],
+      "actual": [
+        4,
+        false,
+        true
+      ],
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny viewer removal",
+      "expected": {
+        "refused": "not_allowed",
+        "revision": 4
+      },
+      "actual": {
+        "refused": "not_allowed",
+        "revision": 4
+      },
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "authorized image upload",
+      "expected": 200,
+      "actual": 200,
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "replace text with uploaded image",
+      "expected": 5,
+      "actual": 5,
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "inspect image without revealing asset id",
+      "expected": [
+        true,
+        false,
+        false
+      ],
+      "actual": [
+        true,
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/watermark-clients.test.ts",
+      "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+    }
+  ]
+}

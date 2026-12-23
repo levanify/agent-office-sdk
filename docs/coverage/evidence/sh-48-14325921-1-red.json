@@ -1,0 +1,11 @@
+{
+  "id": "SH-48",
+  "kind": "red",
+  "build": "143259212aadf9d402200c444a7c4daea01ecfb7",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/registered-red.xml ./packages/core/src/define/registered-function.test.ts ./packages/sheet/src/read/registered-function.test.ts ./packages/checks/src/engines/registered-function.test.ts",
+  "fixture": "packages/sheet/src/read/registered-function.test.ts",
+  "expected": "-   \"AO_Text_Blank_v1\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- [\n-   \"AO_Text_Blank_v1\",\n- ]\n+ []\n\n- Expected  - 3\n+ Received  + 1\n\n      at packages/sheet/src/read/registered-function.test.ts:41:87",
+  "file": "packages/sheet/src/read/registered-function.test.ts",
+  "title": "N05 S10 verifies imported guards against the body and excludes hidden and forged registrations [cap:SH-48]"
+}

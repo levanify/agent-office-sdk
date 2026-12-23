@@ -1,0 +1,11 @@
+{
+  "id": "SH-43",
+  "kind": "red",
+  "build": "39d65c3ccf80ceac83a945d16101c5a750f538d7",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/engineering-red.xml ./packages/sheet/src/calculator/engineering-scale.test.ts ./packages/checks/src/engines/engineering-workbook.test.ts",
+  "fixture": "packages/sheet/src/calculator/engineering-scale.test.ts",
+  "expected": "+   \"#NUM!\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"1.29998057434e+154\",\n-   \"5.38469584713e+153\",\n+   \"#NUM!\",\n+   \"#NUM!\",\n  ]\n\n- Expected  - 2\n+ Received  + 2\n\n      at components (packages/sheet/src/calculator/engineering-scale.test.ts:92:50)\n      at packages/sheet/src/calculator/engineering-scale.test.ts:109:3",
+  "file": "packages/sheet/src/calculator/engineering-scale.test.ts",
+  "title": "N05 takes principal fractional powers above the representable modulus [cap:SH-43] [cap:FN-IMPOWER]"
+}

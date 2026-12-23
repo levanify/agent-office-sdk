@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-REPLACE-PICTURE",
+  "kind": "red",
+  "build": "4e854f7fcab0f2af9cb87c018b20890cf309d548",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/picture-red.xml ./packages/checks/src/engines/picture-replacement.test.ts",
+  "fixture": "packages/checks/src/engines/picture-replacement.test.ts",
+  "expected": "Unable to find property",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"invalid\"\n\nUnable to find property\n\n      at packages/checks/src/engines/picture-replacement.test.ts:199:86",
+  "file": "packages/checks/src/engines/picture-replacement.test.ts",
+  "title": "D10 refuses missing assets, nonpictures and empty imported crops without changing the deck [cap:SL-19] [cap:CMD-DECK-REPLACE-PICTURE]"
+}

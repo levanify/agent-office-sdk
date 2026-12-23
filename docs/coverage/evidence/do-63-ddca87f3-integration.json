@@ -1,0 +1,14 @@
+{
+  "id": "DO-63",
+  "kind": "integration",
+  "build": "ddca87f362679a8f06620286971f1c95cc0d5f5b",
+  "run": "2026-12-22T14:12:21Z",
+  "fixture": "A two-paragraph memo with one pending operation, one unrelated remote write and a later conflict in a two-edit batch.",
+  "scope": "Reopen a serialized synthetic request under the same and a different session. Check discovery, permission, revision, generation, original replay, duplicate delivery, changed payload refusal, atomic conflict, undo, redo and reread.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "48 matched",
+  "actual": "48 matched",
+  "path": "docs/coverage/evidence/do-63-ddca87f3-observations.json",
+  "digest": "cfacbeffbc368b542972d00530ebad68795f11278cf8fcb5b218d754e692a144"
+}

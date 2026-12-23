@@ -1,0 +1,11 @@
+{
+  "id": "SH-76",
+  "kind": "red",
+  "build": "949318b0a7ff5d2787080bbfaaf7dc6a2821a32e",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "A single sheet with embedded delimiters, literal values and non-Latin names, and a column of cities.",
+  "expected": "\"London, UK\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"London, UK\",\n-   \"Paris, France\",\n+   \"London\",\n+   \"Paris\",\n    \"Oslo; Norway\",\n-   null,\n+   \" UK\",\n  ]\n\n- Expected  - 3\n+ Received  + 3\n",
+  "file": "packages/sheet/src/file/tsv.test.ts",
+  "title": "T14 preserves commas and semicolons in a single-column TSV [cap:SH-76]"
+}

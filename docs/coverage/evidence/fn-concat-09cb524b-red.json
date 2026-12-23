@@ -1,0 +1,11 @@
+{
+  "id": "FN-CONCAT",
+  "kind": "red",
+  "build": "09cb524bb2d8e55319d5eec334419e623632a5fd",
+  "run": "bun run test packages/sheet/src/calculator/sparse-joins.test.ts",
+  "fixture": "packages/sheet/src/calculator/sparse-joins.test.ts",
+  "expected": "Received: \"23\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"200300\"\nReceived: \"23\"",
+  "file": "packages/sheet/src/calculator/sparse-joins.test.ts",
+  "title": "N05 joins all transposed values regardless of the used rows [cap:FN-CONCAT]"
+}

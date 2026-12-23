@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-DELETE-PAGES",
+  "kind": "integration",
+  "build": "586ece20c07935f43584175d0b70ea6bdce81465",
+  "run": "Bun 1.5.0 focused PDF service comparisons 586ece20c079",
+  "fixture": "Two cropped PDF pages with rotated image placements",
+  "path": "docs/coverage/evidence/cmd-pdf-delete-pages-586ece20-observations.json",
+  "digest": "ff294b9ff6c6f4028d779c47fbab0599a28c8db260e12aeeaf3f8983d0939010",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in PDF provider",
+  "scope": "Compare command discovery, permissions, tenant isolation, page index, rotation, reorder, deletion, revision comparison, stale writes, retry, undo, redo and independent reopen.",
+  "expected": "150 matched",
+  "actual": "150 matched"
+}

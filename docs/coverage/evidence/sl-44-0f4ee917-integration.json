@@ -1,0 +1,14 @@
+{
+  "id": "SL-44",
+  "kind": "integration",
+  "build": "0f4ee91749b264cbb57b33183cbeba108ec91f73",
+  "run": "Bun 1.5.0 isolated media-clients 7bf78e9238f587ab",
+  "fixture": "A two-second mono synthetic WAV in a blank presentation, one named cue and two fades. A writer, a peer, a viewer and another workspace.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Local Office servers with synthetic presentations on isolated disposable PostgreSQL databases",
+  "scope": "Discover the command, verify the original uploader and expiry, reject invalid batches and stale writes, compare retry, inspect saved audio settings before and after restart, check viewer and organization isolation, undo and redo.",
+  "expected": "87 matched",
+  "actual": "87 matched",
+  "path": "docs/coverage/evidence/sl-44-0f4ee917-observations.json",
+  "digest": "a610861722695f2c7d37e29cc615478c14e5656944906af1d4af3edcdbb0b382"
+}

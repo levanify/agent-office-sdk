@@ -1,0 +1,11 @@
+{
+  "id": "FN-IRR",
+  "kind": "red",
+  "build": "28fe424e51b60af6376fb32b5cd63b1456ce2d69",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/finance-final-red.xml ./packages/sheet/src/calculator/cash-scale.test.ts ./packages/checks/src/engines/finance-lifecycle.test.ts",
+  "fixture": "packages/sheet/src/calculator/cash-scale.test.ts",
+  "expected": "Expected: not \"#NUM!\"",
+  "actual": "AssertionError: expect(received).not.toBe(expected)\n\nExpected: not \"#NUM!\"\n\n      at packages/sheet/src/calculator/cash-scale.test.ts:90:26",
+  "file": "packages/sheet/src/calculator/cash-scale.test.ts",
+  "title": "N05 keeps the two-payment return when the final period pays nothing [cap:SH-42] [cap:FN-IRR]"
+}

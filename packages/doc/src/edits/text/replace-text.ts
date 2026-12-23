@@ -13,17 +13,45 @@ import { asSteps } from '../undo/put-back.ts'
 import { Making } from '../../model/making.ts'
 
 export const replaceText = defineEdit<DocReader, Doc>()({
-  ...asSteps, name: 'replaceText',
+  ...asSteps,
+  name: 'replaceText',
   says: 'Finds words in the text, tables, headers, footers and footnotes, or in some places only, and replaces them. Their look stays',
-  input: z.strictObject({ find: z.string().min(1).max(10_000), replacement: z.string().max(100_000), in: z.array(At).min(1).max(500).optional().describe('Paragraphs, tables or cells. Left out means the whole document'), matchCase: z.boolean().default(true), wholeWords: z.boolean().default(false), linksMayGo: z.boolean().optional() }),
+  input: z.strictObject({
+    find: z.string().min(1).max(10_000),
+    replacement: z.string().max(100_000),
+    in: z
+      .array(At)
+      .min(1)
+      .max(500)
+      .optional()
+      .describe('Paragraphs, tables or cells. Left out means the whole document'),
+    matchCase: z.boolean().default(true),
+    wholeWords: z.boolean().default(false),
+    linksMayGo: z.boolean().optional(),
+  }),
   resolve: (doc, input, context) => {
-    if (!input.replacement.isWellFormed()) return refuse('invalid', 'Use complete Unicode characters for the replacement')
+    if (!input.replacement.isWellFormed())
+      return refuse('invalid', 'Use complete Unicode characters for the replacement')
     const text = cleanText(input.replacement)
-    if (text.includes('\n')) return refuse('invalid', 'The replacement stays in one paragraph, so it cannot hold a new line')
-    const places: Element[] = []
-    for (const address of input.in ?? []) { const at = found(doc, address); if (isRefusal(at)) return at; places.push(...(at.element.name === 'w:p' || at.element.name === 'w:tbl' ? [at.element] : elementsOf(at.element))) }
-    if (input.in === undefined) for (const story of doc.stories) places.push(...story.blocks.flatMap((b) => (b.name === 'w:footnote' || b.name === 'w:endnote' ? elementsOf(b) : [b])))
-    const next: Element[] = [], before: Element[] = [], contents = linesOfContents(doc)
+    if (text.includes('\n'))
+      return refuse('invalid', 'The replacement stays in one paragraph, so it cannot hold a new line')
+    const places: Element[] = [],
+      seen = new Set<Element>()
+    for (const address of new Set(input.in)) {
+      const at = found(doc, address)
+      if (isRefusal(at)) return at
+      if (seen.has(at.element)) return refuse('invalid', `${address} is named twice`)
+      seen.add(at.element)
+      places.push(...(at.element.name === 'w:p' || at.element.name === 'w:tbl' ? [at.element] : elementsOf(at.element)))
+    }
+    if (input.in === undefined)
+      for (const story of doc.stories)
+        places.push(
+          ...story.blocks.flatMap((b) => (b.name === 'w:footnote' || b.name === 'w:endnote' ? elementsOf(b) : [b])),
+        )
+    const next: Element[] = [],
+      before: Element[] = [],
+      contents = linesOfContents(doc)
     let count = 0
     for (const p of new Set(paragraphsIn(places))) {
       const id = idOf(p)
@@ -34,7 +62,11 @@ export const replaceText = defineEdit<DocReader, Doc>()({
       before.push(p)
       next.push(words.reduceRight((now, { from, to }) => replacedText(now, from, to, text), p))
     }
-    if (count === 0) return refuse('invalid', `"${input.find}" is nowhere in ${input.in === undefined ? 'this document' : 'those places'}`)
+    if (count === 0)
+      return refuse(
+        'invalid',
+        `"${input.find}" is nowhere in ${input.in === undefined ? 'this document' : 'those places'}`,
+      )
     const lost = linksReplaced(doc, { before, after: next, linksMayGo: input.linksMayGo, later: context.later })
     return isRefusal(lost) ? lost : new Making(doc, context).steps([...insteadOf(doc, next), ...lost], count)
   },

@@ -1,0 +1,11 @@
+{
+  "id": "DO-35",
+  "kind": "red",
+  "build": "46fc122720fb72e0965673a89aaae6cc12e84b8f",
+  "run": "Bun 1.5.0 isolated JUnit do35-red",
+  "fixture": "A selected blank total in a table with two data rows",
+  "expected": "Expected: 1\nReceived: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n\n      at packages/checks/src/beside-chat/table-fields.test.ts:49:34",
+  "file": "packages/checks/src/beside-chat/table-fields.test.ts",
+  "title": "W03 enters a live total, follows a newly inserted data row and keeps the result as text [cap:DO-35]"
+}

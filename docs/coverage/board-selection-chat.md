@@ -1,0 +1,9 @@
+# CHAT-INSPECT and CHAT-EDIT · Selected Board labels
+
+U03, BO-02 and CMD-BOARD-RENAME-FRAME share a single target. With explicit selection access, a person can ask about the label of one selected Board frame or ask to rename it. Use the current authorized object read and a stable frame ID. Share only the label, its item index, kind and effective editability. Omit the file name, ID, geometry, neighboring frames, links, private history and editor identities. Reject mismatched or ambiguous objects, invalid IDs, unavailable or hidden selections, continuations and stale revisions before inference.
+
+A read has no writes. An edit can replace only the label at index zero with a nonblank string up to 4,000 characters. Reject repeated indexes, non-text, locked frame edits and unknown targets. Retain the 24,000 character input limit. One bounded read identifies the selected object, then the existing revision and authorization safeguards apply to every write. Recheck read access after inference. Use the existing rename operation and change request, keep geometry and other labels intact, offer a working file card and undo, and retain changes when reopening. No new file format, edit or external service is needed. Tests use local responses and synthetic files.
+
+## CHAT-EDIT · Opening the example chat
+
+The bundled chat obtains the Office token through its configured sign-in callback before opening the workspace. No unauthenticated identity lookup should precede it. Reuse the same sign-in callback on renewal. Keep the token in memory, never in navigation, storage, model data or logs. If initial sign-in fails, show a retry action without opening the workspace. Opening a Board, sharing one label, following its file card, and undoing the rename must complete without console errors. This affects the bundled example, leaving the general provider's cookie sign-in policy unchanged.

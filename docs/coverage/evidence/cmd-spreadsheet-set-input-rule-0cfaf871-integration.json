@@ -1,0 +1,14 @@
+{
+  "id": "CMD-SPREADSHEET-SET-INPUT-RULE",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of input-rule-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/input-rule-clients.test.ts",
+  "scope": "25 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "75 matched",
+  "actual": "75 matched",
+  "path": "docs/coverage/evidence/cmd-spreadsheet-set-input-rule-0cfaf871-integration-results.json",
+  "digest": "e7568bcf580b878f8f0f48a6f2db6501787a2410a1bcc03ab33b9a7705f5c544"
+}

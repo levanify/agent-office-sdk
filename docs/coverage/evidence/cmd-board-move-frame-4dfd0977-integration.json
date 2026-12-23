@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-MOVE-FRAME",
+  "kind": "integration",
+  "build": "4dfd09776012bb78af5b55fe0670abd1e4798cf6",
+  "run": "Bun 1.5.0 focused tests 9c85164d2ddfa7c0",
+  "fixture": "Independent synthetic Boards with a root and clipped detail, authorized editor, second writer, viewer and outside tenant",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Discovery, refusals, identity-preserving retry, competing writes, world and local geometry, restart and undo for moveFrame.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "30 matched",
+  "actual": "30 matched",
+  "path": "docs/coverage/evidence/cmd-board-move-frame-4dfd0977-observations.json",
+  "digest": "7ead0a3db6d9d7af3625d4c337b710b87950fb29a729c97677255c9a688f647d"
+}

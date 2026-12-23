@@ -1,0 +1,621 @@
+{
+  "id": "CMD-BOARD-RECONNECT-FRAMES",
+  "kind": "integration",
+  "build": "84429dd34b67e187d628e262fb6d3603726d4064",
+  "run": "Bun 1.5.0 focused tests 19dbdadd9d3ed72b",
+  "fixture": "Attached arrow between nested frames, moving one port to another frame through an announced Board worker",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "reconnectFrames original locked",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T13 A01 connects and reconnects Board ports across restart through the installed client [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reconnectFrames discovery",
+      "expected": [
+        "board.reconnectFrames",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.reconnectFrames",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T13 A01 connects and reconnects Board ports across restart through the installed client [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reconnectFrames tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T13 A01 connects and reconnects Board ports across restart through the installed client [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reconnectFrames viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T13 A01 connects and reconnects Board ports across restart through the installed client [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reconnectFrames invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T13 A01 connects and reconnects Board ports across restart through the installed client [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reconnectFrames retry",
+      "expected": [
+        4,
+        4,
+        true
+      ],
+      "actual": [
+        4,
+        4,
+        true
+      ],
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T13 A01 connects and reconnects Board ports across restart through the installed client [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reconnectFrames competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T13 A01 connects and reconnects Board ports across restart through the installed client [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reconnectFrames route",
+      "expected": [
+        true,
+        "Review",
+        true,
+        false,
+        true,
+        {
+          "x": 100,
+          "y": 60
+        },
+        {
+          "x": 235,
+          "y": 205
+        }
+      ],
+      "actual": [
+        true,
+        "Review",
+        true,
+        false,
+        true,
+        {
+          "x": 100,
+          "y": 60
+        },
+        {
+          "x": 235,
+          "y": 205
+        }
+      ],
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T13 A01 connects and reconnects Board ports across restart through the installed client [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reconnectFrames after restart",
+      "expected": [
+        true,
+        "Review",
+        true,
+        false,
+        true,
+        {
+          "x": 100,
+          "y": 60
+        },
+        {
+          "x": 235,
+          "y": 205
+        }
+      ],
+      "actual": [
+        true,
+        "Review",
+        true,
+        false,
+        true,
+        {
+          "x": 100,
+          "y": 60
+        },
+        {
+          "x": 235,
+          "y": 205
+        }
+      ],
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T13 A01 connects and reconnects Board ports across restart through the installed client [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reconnectFrames PowerPoint notice",
+      "expected": [
+        0,
+        true
+      ],
+      "actual": [
+        0,
+        true
+      ],
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T13 A01 connects and reconnects Board ports across restart through the installed client [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reconnectFrames undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T13 A01 connects and reconnects Board ports across restart through the installed client [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reconnectFrames original endpoints",
+      "expected": [
+        true,
+        "Review",
+        true,
+        true,
+        false,
+        {
+          "x": 100,
+          "y": 60
+        },
+        {
+          "x": 320,
+          "y": 60
+        }
+      ],
+      "actual": [
+        true,
+        "Review",
+        true,
+        true,
+        false,
+        {
+          "x": 100,
+          "y": 60
+        },
+        {
+          "x": 320,
+          "y": 60
+        }
+      ],
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T13 A01 connects and reconnects Board ports across restart through the installed client [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "http",
+      "operation": "reconnectFrames original locked",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T16 A01 connects and reconnects Board ports across restart through HTTP and MCP [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "http",
+      "operation": "reconnectFrames discovery",
+      "expected": [
+        "board.reconnectFrames",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.reconnectFrames",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T16 A01 connects and reconnects Board ports across restart through HTTP and MCP [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "http",
+      "operation": "reconnectFrames tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T16 A01 connects and reconnects Board ports across restart through HTTP and MCP [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "http",
+      "operation": "reconnectFrames viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T16 A01 connects and reconnects Board ports across restart through HTTP and MCP [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "http",
+      "operation": "reconnectFrames invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T16 A01 connects and reconnects Board ports across restart through HTTP and MCP [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "http",
+      "operation": "reconnectFrames retry",
+      "expected": [
+        4,
+        4,
+        true
+      ],
+      "actual": [
+        4,
+        4,
+        true
+      ],
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T16 A01 connects and reconnects Board ports across restart through HTTP and MCP [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "http",
+      "operation": "reconnectFrames competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T16 A01 connects and reconnects Board ports across restart through HTTP and MCP [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "http",
+      "operation": "reconnectFrames route",
+      "expected": [
+        true,
+        "Review",
+        true,
+        false,
+        true,
+        {
+          "x": 100,
+          "y": 60
+        },
+        {
+          "x": 235,
+          "y": 205
+        }
+      ],
+      "actual": [
+        true,
+        "Review",
+        true,
+        false,
+        true,
+        {
+          "x": 100,
+          "y": 60
+        },
+        {
+          "x": 235,
+          "y": 205
+        }
+      ],
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T16 A01 connects and reconnects Board ports across restart through HTTP and MCP [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "http",
+      "operation": "reconnectFrames after restart",
+      "expected": [
+        true,
+        "Review",
+        true,
+        false,
+        true,
+        {
+          "x": 100,
+          "y": 60
+        },
+        {
+          "x": 235,
+          "y": 205
+        }
+      ],
+      "actual": [
+        true,
+        "Review",
+        true,
+        false,
+        true,
+        {
+          "x": 100,
+          "y": 60
+        },
+        {
+          "x": 235,
+          "y": 205
+        }
+      ],
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T16 A01 connects and reconnects Board ports across restart through HTTP and MCP [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "http",
+      "operation": "reconnectFrames PowerPoint notice",
+      "expected": [
+        0,
+        true
+      ],
+      "actual": [
+        0,
+        true
+      ],
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T16 A01 connects and reconnects Board ports across restart through HTTP and MCP [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "http",
+      "operation": "reconnectFrames undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T16 A01 connects and reconnects Board ports across restart through HTTP and MCP [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "http",
+      "operation": "reconnectFrames original endpoints",
+      "expected": [
+        true,
+        "Review",
+        true,
+        true,
+        false,
+        {
+          "x": 100,
+          "y": 60
+        },
+        {
+          "x": 320,
+          "y": 60
+        }
+      ],
+      "actual": [
+        true,
+        "Review",
+        true,
+        true,
+        false,
+        {
+          "x": 100,
+          "y": 60
+        },
+        {
+          "x": 320,
+          "y": 60
+        }
+      ],
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T16 A01 connects and reconnects Board ports across restart through HTTP and MCP [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reconnectFrames original locked",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T16 A01 connects and reconnects Board ports across restart through HTTP and MCP [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reconnectFrames discovery",
+      "expected": [
+        "board.reconnectFrames",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.reconnectFrames",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T16 A01 connects and reconnects Board ports across restart through HTTP and MCP [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reconnectFrames tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T16 A01 connects and reconnects Board ports across restart through HTTP and MCP [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reconnectFrames viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T16 A01 connects and reconnects Board ports across restart through HTTP and MCP [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reconnectFrames invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T16 A01 connects and reconnects Board ports across restart through HTTP and MCP [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reconnectFrames retry",
+      "expected": [
+        4,
+        4,
+        true
+      ],
+      "actual": [
+        4,
+        4,
+        true
+      ],
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T16 A01 connects and reconnects Board ports across restart through HTTP and MCP [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reconnectFrames competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T16 A01 connects and reconnects Board ports across restart through HTTP and MCP [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reconnectFrames route",
+      "expected": [
+        true,
+        "Review",
+        true,
+        false,
+        true,
+        {
+          "x": 100,
+          "y": 60
+        },
+        {
+          "x": 235,
+          "y": 205
+        }
+      ],
+      "actual": [
+        true,
+        "Review",
+        true,
+        false,
+        true,
+        {
+          "x": 100,
+          "y": 60
+        },
+        {
+          "x": 235,
+          "y": 205
+        }
+      ],
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T16 A01 connects and reconnects Board ports across restart through HTTP and MCP [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reconnectFrames after restart",
+      "expected": [
+        true,
+        "Review",
+        true,
+        false,
+        true,
+        {
+          "x": 100,
+          "y": 60
+        },
+        {
+          "x": 235,
+          "y": 205
+        }
+      ],
+      "actual": [
+        true,
+        "Review",
+        true,
+        false,
+        true,
+        {
+          "x": 100,
+          "y": 60
+        },
+        {
+          "x": 235,
+          "y": 205
+        }
+      ],
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T16 A01 connects and reconnects Board ports across restart through HTTP and MCP [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reconnectFrames PowerPoint notice",
+      "expected": [
+        0,
+        true
+      ],
+      "actual": [
+        0,
+        true
+      ],
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T16 A01 connects and reconnects Board ports across restart through HTTP and MCP [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reconnectFrames undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T16 A01 connects and reconnects Board ports across restart through HTTP and MCP [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reconnectFrames original endpoints",
+      "expected": [
+        true,
+        "Review",
+        true,
+        true,
+        false,
+        {
+          "x": 100,
+          "y": 60
+        },
+        {
+          "x": 320,
+          "y": 60
+        }
+      ],
+      "actual": [
+        true,
+        "Review",
+        true,
+        true,
+        false,
+        {
+          "x": 100,
+          "y": 60
+        },
+        {
+          "x": 320,
+          "y": 60
+        }
+      ],
+      "file": "packages/checks/src/server/board-connectors.test.ts",
+      "title": "T16 A01 connects and reconnects Board ports across restart through HTTP and MCP [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]"
+    }
+  ]
+}

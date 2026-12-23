@@ -1,0 +1,11 @@
+{
+  "id": "SH-70",
+  "kind": "red",
+  "build": "5adda1ea81b5093445fd651598bbae3a1990b826",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Open an already protected sheet with sorting allowed. Find its sort choice in the dialog.",
+  "expected": "Expected: 1",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n",
+  "file": "packages/checks/src/beside-chat/revise-sheet-policy.test.ts",
+  "title": "S18 inspects and revises protected worksheet actions without removing the protection [cap:SH-70]"
+}

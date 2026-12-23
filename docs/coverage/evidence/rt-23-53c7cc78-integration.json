@@ -1,0 +1,14 @@
+{
+  "id": "RT-23",
+  "kind": "integration",
+  "build": "53c7cc78718333a3e515d49bb39cf01ee3e18414",
+  "run": "Bun 1.5.0 isolated record-outline 53c7cc787183",
+  "fixture": "A scalar table with four records and a collapsed subtree moved between branches",
+  "path": "docs/coverage/evidence/rt-23-53c7cc78-observations.json",
+  "digest": "720f1512f72e8f4513cf2c6750a77d8d198d624f3e8c68429c38feb389be5040",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in records provider",
+  "scope": "Compare outline discovery, nested and flat projections, parent moves, sibling positions, expansion, rejected cycles, cursor binding, permissions, tenant isolation, stale writes, retry, undo, redo and independent reopen.",
+  "expected": "105 matched",
+  "actual": "105 matched"
+}
