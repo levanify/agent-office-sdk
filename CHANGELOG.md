@@ -6,6 +6,8 @@
 
 - On Linux, a server that had once used much memory itself refused every file, also a small one. Each file worker now looks only at its own memory. 0.1.0-beta.1 has this fault.
 - PDF editing (preview): the words that you typed to find and replace stay when a colleague changes the file. A preview from before the change goes away, so that you ask for a new one. 0.1.0-beta.1 emptied the fields.
+- Documents: fill in form, template data, merge recipients and publications can be saved after a colleague changed another part of the document. Before, you had to start again. If the part that you are using changed, the dialog still asks you to reopen it, and your words stay to copy. 0.1.0-beta.1 has this fault.
+- Decks: when a browser cannot write sound into a movie or record a camera, the app says so and names what to use instead. 0.1.0-beta.1 only said that it cannot write movies, or that recording is unavailable.
 
 ## 0.1.0-beta.1 (24 December 2026)
 
