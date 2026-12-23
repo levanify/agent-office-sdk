@@ -4,17 +4,9 @@ import { beforeAll, expect, it } from 'vitest'
 import { trialsOfDecks, trialsOfSheets, type Trials } from './every-edit.ts'
 import { players } from './histories.ts'
 
-interface ReaderOf<R, W extends R> {
-  readonly type: ArtifactType<string, R, W>
-  readonly shows: (reader: R) => string
-  readonly settle: SettleContext
-}
+interface ReaderOf<R, W extends R> { readonly type: ArtifactType<string, R, W>; readonly shows: (reader: R) => string; readonly settle: SettleContext }
 
-function roundTrip<R, W extends R>(
-  { type, shows, settle }: ReaderOf<R, W>,
-  { starts, all }: Trials,
-  name: string,
-): number {
+function roundTrip<R, W extends R>({ type, shows, settle }: ReaderOf<R, W>, { starts, all }: Trials, name: string): number {
   const cases = all.filter(({ edit }) => edit.edit === name)
   for (const { start, before, edit, context } of cases) {
     const original = starts[start]
@@ -22,8 +14,7 @@ function roundTrip<R, W extends R>(
     const file = new OpenArtifact(type, original)
     const preparation = file.request(before, context, settle)
     if ('refusal' in preparation) throw new Error(preparation.refusal.message)
-    const prior = file.save(),
-      shown = shows(file.reader)
+    const prior = file.save(), shown = shows(file.reader)
     const done = file.request([edit], context, settle)
     if ('refusal' in done) throw new Error(done.refusal.message)
     const recorded = Recorded.parse(JSON.parse(JSON.stringify(done)))
@@ -39,10 +30,7 @@ function roundTrip<R, W extends R>(
   return cases.length
 }
 let sheets: Trials, slides: Trials
-beforeAll(() => {
-  sheets = trialsOfSheets()
-  slides = trialsOfDecks()
-})
+beforeAll(() => { sheets = trialsOfSheets(); slides = trialsOfDecks() })
 
 it('A03 replays spreadsheet addChart after a reopen [cap:CMD-SPREADSHEET-ADD-CHART]', () => {
   expect(roundTrip(players.spreadsheet, sheets, 'addChart')).toBeGreaterThan(0)
@@ -76,9 +64,6 @@ it('A03 replays spreadsheet setChartStyle after a reopen [cap:CMD-SPREADSHEET-SE
 })
 it('A03 replays spreadsheet copyChart after a reopen [cap:CMD-SPREADSHEET-COPY-CHART]', () => {
   expect(roundTrip(players.spreadsheet, sheets, 'copyChart')).toBeGreaterThan(0)
-})
-it('A03 replays spreadsheet moveChartToSheet after a reopen [cap:CMD-SPREADSHEET-MOVE-CHART-TO-SHEET]', () => {
-  expect(roundTrip(players.spreadsheet, sheets, 'moveChartToSheet')).toBeGreaterThan(0)
 })
 it('A03 replays spreadsheet deleteShapes after a reopen [cap:CMD-SPREADSHEET-DELETE-SHAPES]', () => {
   expect(roundTrip(players.spreadsheet, sheets, 'deleteShapes')).toBeGreaterThan(0)

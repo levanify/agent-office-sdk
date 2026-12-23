@@ -15,7 +15,7 @@ it.each([
   ['packages/board/README.md', 'Boards are in preview.'],
   ['packages/table/README.md', 'Contact tables are in preview.'],
   ['packages/pdf/README.md', 'PDF editing is in preview.'],
-])('T20 says in %s that the package is a preview and what that means [cap:WORK-H4]', async (path, says) => {
+])('T20 says in %s that the package is a preview and what that means', async (path, says) => {
   const text = await read(path)
   expect(text).toContain(says)
   expect(text).toContain(meaning)
@@ -28,7 +28,7 @@ it.each([
   'docs/release-1.md',
   'docs/guide/agents.md',
   'docs/guide/put-it-in-your-app.md',
-])('T20 names the three previews in %s and keeps the PDF export out of them [cap:WORK-H4]', async (path) => {
+])('T20 names the three previews in %s and keeps the PDF export out of them', async (path) => {
   const text = await read(path)
   for (const says of ['Boards', 'Contact tables', 'PDF editing']) expect(text).toContain(says)
   expect(text).toContain(meaning)

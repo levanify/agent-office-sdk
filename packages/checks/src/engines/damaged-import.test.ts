@@ -46,15 +46,18 @@ const cases = [
     bad: '<p:sldId id="first"',
   },
 ] as const
-it.each(cases)(
-  'F04 refuses a damaged $ending with a value outside its format as an answer and never as an exception [cap:SH-73] [cap:SL-56]',
-  ({ made, open, path, good, bad }) => {
-    const pack = OfficePackage.open(made()),
-      text = pack.text(path) ?? ''
-    expect(text).toMatch(good)
-    pack.setBytes(path, new TextEncoder().encode(text.replace(good, bad)))
-    const answer = open(pack.save())
-    expect(answer).toHaveProperty('refused', 'invalid')
-    expect(answer).toHaveProperty('message', expect.stringMatching(/could not read this file/))
-  },
-)
+function refused({ made, open, path, good, bad }: (typeof cases)[number]): void {
+  const pack = OfficePackage.open(made()),
+    text = pack.text(path) ?? ''
+  expect(text).toMatch(good)
+  pack.setBytes(path, new TextEncoder().encode(text.replace(good, bad)))
+  const answer = open(pack.save())
+  expect(answer).toHaveProperty('refused', 'invalid')
+  expect(answer).toHaveProperty('message', expect.stringMatching(/could not read this file/))
+}
+it('F04 refuses a damaged workbook with a value outside its format as an answer and never as an exception [cap:SH-73]', () => {
+  refused(cases[0])
+})
+it('F04 refuses a damaged deck with a value outside its format as an answer and never as an exception [cap:SL-56]', () => {
+  refused(cases[1])
+})

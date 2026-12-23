@@ -113,10 +113,10 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     await files.close()
   }
 }
-it('P05 D13 discusses a shape and quoted words through regrouping, edits and deletion with the installed SDK [cap:SL-52]', async () => {
+it('P05 discusses a shape and quoted words through regrouping, edits and deletion with the installed SDK [cap:SL-52]', async () => {
   expect(await withInstalledClient(async (connect) => compare('sdk', connect))).toHaveLength(14)
 }, 120000)
-it('P05 D13 discusses the same shape and quoted words over HTTP and MCP [cap:SL-52]', async () => {
+it('P05 discusses the same shape and quoted words over HTTP and MCP [cap:SL-52]', async () => {
   const http = await compare('http', (who, origin) =>
     actionClient((name, body) => overHttp(who, origin).caller.send(name, body)),
   )
