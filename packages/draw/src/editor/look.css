@@ -138,6 +138,6 @@ textarea.ao-input { height: auto; padding: 8px 10px; resize: vertical; }
 .ao-pair > .ao-sides { flex-wrap: nowrap; }
 .ao-pair > .ao-sides .ao-press { height: 34px; padding: 0 8px; white-space: nowrap; }
 .ao-stack { display: flex; flex-direction: column; gap: 12px; }
-.ao-status { flex: none; height: 32px; border-top: 1px solid var(--line); background: #f7f8fa; display: flex; align-items: center; justify-content: flex-end; gap: 14px; min-width: 0; padding: 0 8px 0 14px; color: var(--ink-2); font-size: 12px; }
+.ao-status { flex: none; height: 32px; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--desk) 60%, var(--paper)); display: flex; align-items: center; justify-content: flex-end; gap: 14px; min-width: 0; padding: 0 8px 0 14px; color: var(--ink-2); font-size: 12px; }
 .ao-list { display: flex; flex-direction: column; margin: 0; list-style: none; }
 .ao-list:not(.ao-panel-part) { padding: 0; }
