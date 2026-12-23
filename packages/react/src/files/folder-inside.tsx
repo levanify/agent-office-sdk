@@ -3,6 +3,7 @@ import { useState, type DragEvent, type KeyboardEvent, type ReactNode } from 're
 import { Press, type MenuItem } from '@office/draw/editor'
 import { isFile, kindOfName, type Entry, type Outcome } from '../connection/library.ts'
 import { AskName } from '../controls/ask-name.tsx'
+import { AskPassword } from '../controls/ask-password.tsx'
 import { Loads, Nothing, Wrong } from '../controls/loads.tsx'
 import { Rows } from '../controls/rows.tsx'
 import { carriesItems, carryItems, itemsCarried } from '../hooks/carrying.ts'
@@ -42,7 +43,8 @@ export function FolderInside({ path }: { readonly path: readonly Entry[] }): Rea
       if (draft === undefined) office.open(id)
       else office.show({ at: 'review', file: id, draft })
     })
-  const creation = useStore(library.creation)
+  const creation = useStore(library.creation),
+    [locked] = uploads.locked
   if (space === undefined || here === undefined) return null
   const take = (files: readonly File[], settings?: DelimitedInput): void => {
     const good = files.filter(
@@ -219,6 +221,21 @@ export function FolderInside({ path }: { readonly path: readonly Entry[] }): Rea
         </span>
       </header>
       <Wrong failure={work.failure} />
+      {locked === undefined ? null : (
+        <AskPassword
+          key={locked.name}
+          title="This file is locked with a password"
+          go="Open"
+          onPassword={locked.open}
+          onLeave={locked.leave}
+        >
+          <p>{locked.name}</p>
+          <p className="ao-hint">
+            We use the password once to open the file and do not keep it. Copies that you download later are not locked
+            unless you ask for that.
+          </p>
+        </AskPassword>
+      )}
       {uploads.sending.length + uploads.back.length === 0 ? null : (
         <ul className="ao-sending" aria-label="Files being sent">
           {uploads.sending.map((file) => (

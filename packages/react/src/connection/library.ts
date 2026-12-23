@@ -11,7 +11,7 @@ import { Calls } from './calls.ts'
 import { Failure } from './failure.ts'
 import type { Resource, Scope, Shelf } from './resource.ts'
 import { Store } from './store.ts'
-import type { Chosen, Wire } from './wire.ts'
+import type { AskToOpen, Chosen, Wire } from './wire.ts'
 
 export const editorKinds = artifactKinds
 export type EditorKind = (typeof editorKinds)[number]
@@ -105,6 +105,7 @@ export class Library<E extends Extension = never> {
       workspaceOf: this.workspaceOf,
       refresh: this.refresh,
       upload: this.upload,
+      compared: this.compared,
       bringBack: this.bringBack,
       creation: this.#creation,
       create: async (type: EditorKind | 'folder', title: string, into: string | undefined) => {
@@ -218,7 +219,12 @@ export class Library<E extends Extension = never> {
     await this.refresh()
     return made.id
   }
-  readonly upload = async (file: Chosen, into: string | undefined, delimited?: DelimitedInput): Promise<Uploaded> => {
+  readonly upload = async (
+    file: Chosen,
+    into: string | undefined,
+    delimited?: DelimitedInput,
+    askToOpen?: AskToOpen,
+  ): Promise<Uploaded | undefined> => {
     if (delimited !== undefined && !/\.(csv|tsv)$/i.test(file.name))
       throw new Failure('invalid', 'Choose a CSV or TSV file')
     const available = this.#creation.view()
@@ -230,13 +236,15 @@ export class Library<E extends Extension = never> {
     const from = await this.#wire.sendFile(file, into),
       title = file.name.replace(/\.[^.]+$/, '')
     check()
-    const made = await this.#wire.calls.act('create', {
-      type: kind,
-      title,
-      from,
-      ...(delimited === undefined ? {} : { delimited }),
-      ...(into === undefined ? {} : { in: into }),
-    })
+    const content = {
+        type: kind,
+        title,
+        from,
+        ...(delimited === undefined ? {} : { delimited }),
+        ...(into === undefined ? {} : { in: into }),
+      },
+      made = await this.#wire.orAsksPassword(from, () => this.#wire.calls.act('create', content), askToOpen)
+    if (made === undefined) return undefined
     check()
     if (made.id !== undefined && !made.existed) this.#note([{ id: made.id, kind, title, parent: made.in }])
     await this.refresh()
@@ -254,6 +262,12 @@ export class Library<E extends Extension = never> {
     })
     await this.refresh()
     return outcomeOf(made.approvalUrl)
+  }
+  readonly compared = async (left: string, right: Entry, title: string): Promise<string | undefined> => {
+    const content = { type: 'document', title: title.slice(0, 255), from: left, comparedWith: right.id } as const,
+      { id } = await this.#wire.calls.act('create', content)
+    await this.refresh()
+    return id
   }
   readonly rename = async (entry: Entry<E>, title: string, workspace: string): Promise<Outcome> => {
     const outcome = await (isFile(entry.kind)

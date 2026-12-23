@@ -14,7 +14,7 @@ import {
   type Shown,
   type SidesNow,
 } from './review-places.ts'
-import type { Wire } from './wire.ts'
+import type { LockedCopy, Wire } from './wire.ts'
 
 type Fetched = ReplyOf<'fetch'>
 export type PastChange = NonNullable<Fetched['changes']>[number]
@@ -192,6 +192,7 @@ export class Papers {
       notes: reply.notes ?? [],
     }
   }
+  readonly lockedCopy = (url: string, password: string): Promise<LockedCopy> => this.#wire.lockedCopy(url, password)
   readonly stillHold = async (id: string, baseRevision: number, inputs: readonly Outdated[] = []): Promise<Outcome> => {
     const reviewed = inputs
       .filter((n) => n.confirmable === true)
