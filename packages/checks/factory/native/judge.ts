@@ -1,6 +1,7 @@
 import type { Outcome } from './drive.ts'
 import { factsIn } from './facts.ts'
 import type { Facts, Scalar } from './parts.ts'
+import type { Page } from './pdf-words.ts'
 import { type Claim, reopened, type Specimen } from './specimen.ts'
 
 export const missing = '(not there)'
@@ -36,7 +37,7 @@ const readAs = (expected: Scalar, said: string | undefined): Scalar =>
 function fromFile(specimen: Specimen, claim: Claim, facts: Facts, who: string): readonly Compared[] {
   return Object.entries(claim.file ?? {}).map(([key, expected]) => ({
     line: claim.line,
-      caps: claim.caps ?? [],
+    caps: claim.caps ?? [],
     fixture: specimen.name,
     at: key + ' · ' + who,
     operation: claim.did,
@@ -51,13 +52,14 @@ export function beforeOffice(specimen: Specimen, made: Uint8Array): readonly Com
 export interface Seen {
   readonly saved: Uint8Array
   readonly live: Readonly<Record<string, string>>
-  readonly pages: readonly string[]
+  readonly pages: readonly Page[]
 }
-function onPaper(key: string, pages: readonly string[]): Scalar {
+function onPaper(key: string, pages: readonly Page[]): Scalar {
   if (key === 'pages') return pages.length
-  const { page, words } = /^page (?<page>\d+) says (?<words>.+)$/.exec(key)?.groups ?? {}
+  const { page, asked, words } = /^page (?<page>\d+) (?<asked>says|colour behind) (?<words>.+)$/.exec(key)?.groups ?? {}
   if (page === undefined || words === undefined) throw new Error('Nothing on paper is called ' + key)
-  return (pages[Number(page) - 1] ?? '').replace(/\s+/g, ' ').includes(words)
+  const one = pages[Number(page) - 1]
+  return asked === 'says' ? (one?.text ?? '').replace(/\s+/g, ' ').includes(words) : (one?.behind(words) ?? missing)
 }
 export function byOffice(specimen: Specimen, { saved, live, pages }: Seen): readonly Compared[] {
   const read = factsIn[specimen.program],

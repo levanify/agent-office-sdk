@@ -139,7 +139,26 @@ function rules(noted: Noted, { sheet, name }: Place, styles: Styles): void {
       noted.say(its + ' formula', textOr(children(one, 'formula').map(words).join(' and '), undefined))
       noted.say(its + ' stops', flag(attribute(one, 'stopIfTrue')))
       noted.say(its + ' look', textOr(styles.difference(attribute(one, 'dxfId')), undefined))
+      const [scale] = ['colorScale', 'dataBar', 'iconSet'].flatMap((kind) => children(one, kind))
+      noted.say(its + ' icons', attribute(scale, 'iconSet'))
+      noted.say(its + ' colours', textOr(children(scale, 'color').map(cellColour).join(' '), undefined))
+      noted.say(
+        its + ' thresholds',
+        textOr(
+          children(scale, 'cfvo')
+            .map((at) => [attribute(at, 'type'), attribute(at, 'val')].filter((part) => part !== undefined).join(' '))
+            .join(', '),
+          undefined,
+        ),
+      )
     }
+  for (const one of every(sheet, 'scenario'))
+    noted.say(
+      name + ' scenario ' + attribute(one, 'name'),
+      children(one, 'inputCells')
+        .map((cell) => attribute(cell, 'r') + ' ' + attribute(cell, 'val'))
+        .join(', '),
+    )
   const guard = child(sheet, 'sheetProtection')
   noted.say(name + ' protected', flag(attribute(guard, 'sheet')))
   noted.say(
@@ -148,19 +167,25 @@ function rules(noted: Noted, { sheet, name }: Place, styles: Styles): void {
   )
   noted.say(name + ' may format cells', guard !== undefined && attribute(guard, 'formatCells') === '0')
   noted.say(name + ' may insert rows', guard !== undefined && attribute(guard, 'insertRows') === '0')
-  filter(noted, name, child(sheet, 'autoFilter'))
+  filter(noted, styles, name, child(sheet, 'autoFilter'))
 }
-function filter(noted: Noted, place: string, one: PlainElement | undefined): void {
+function filter(noted: Noted, styles: Styles, place: string, one: PlainElement | undefined): void {
   noted.say(place + ' filter', attribute(one, 'ref'))
   for (const column of children(one, 'filterColumn')) {
     const values = every(column, 'filter').map((its) => attribute(its, 'val') ?? ''),
       tests = every(column, 'customFilter').map(
         (its) => (attribute(its, 'operator') ?? 'equal') + ' ' + attribute(its, 'val'),
       )
-    noted.say(place + ' filter column ' + (Number(attribute(column, 'colId')) + 1), [...values, ...tests].join(' or '))
+    const colour = child(column, 'colorFilter')
+    noted.say(
+      place + ' filter column ' + (Number(attribute(column, 'colId')) + 1),
+      colour === undefined
+        ? [...values, ...tests].join(' or ')
+        : 'colour ' + styles.difference(attribute(colour, 'dxfId')),
+    )
   }
 }
-function attached(noted: Noted, { file, path, sheet, name }: Place): void {
+function attached(noted: Noted, { file, path, sheet, name }: Place, styles: Styles): void {
   for (const one of children(child(sheet, 'hyperlinks'), 'hyperlink'))
     noted.say(
       name + '!' + attribute(one, 'ref') + ' link',
@@ -189,7 +214,7 @@ function attached(noted: Noted, { file, path, sheet, name }: Place): void {
       )
       noted.say(its + '[' + attribute(one, 'name') + '] total', attribute(one, 'totalsRowFunction'))
     }
-    filter(noted, its, child(table, 'autoFilter'))
+    filter(noted, styles, its, child(table, 'autoFilter'))
   }
   for (const group of every(sheet, 'sparklineGroup'))
     for (const one of every(group, 'sparkline'))
@@ -250,7 +275,7 @@ export function workbookFacts(bytes: Uint8Array): Facts {
     view(noted, place)
     print(noted, place)
     rules(noted, place, styles)
-    attached(noted, place)
+    attached(noted, place, styles)
     drawn(noted, place)
   }
   return noted.facts

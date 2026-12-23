@@ -39,8 +39,7 @@ export function cellColour(element: PlainElement | undefined): string | undefine
   const own = rgb !== undefined ? '#' + rgb.slice(-6).toUpperCase() : theme !== undefined ? 'theme ' + theme : undefined
   return own === undefined || tint === undefined || tint === 0 ? own : own + ' tint ' + Math.round(tint * 1000) / 1000
 }
-const plainHyphens = (format: string): string =>
-  format.replace(/"[^"]*"|\\./g, (part) => (part === '\\-' ? '-' : part))
+const plainHyphens = (format: string): string => format.replace(/"[^"]*"|\\./g, (part) => (part === '\\-' ? '-' : part))
 
 export class Styles {
   readonly #sheet: PlainElement | undefined

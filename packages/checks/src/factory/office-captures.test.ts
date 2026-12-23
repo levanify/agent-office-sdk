@@ -170,6 +170,20 @@ it('M04 recognises a repair question, a refusal and a program that never answers
     })
 })
 
+it('M04 opens a damaged file only once, and after the files of every program', async () => {
+  await inFolder(async (store) => {
+    const all = [specimen('broken', 'damaged file'), specimen('second')],
+      office = new PretendOffice(({ source }) =>
+        sha(readFileSync(source)) === sha(totals(120)) ? { window: '', hangs: true } : {},
+      )
+    await captureAll(office.desk, store, all, limits, quiet)
+    expect(office.started).toEqual([sha(totals(121)), sha(totals(120))])
+    const later = new PretendOffice()
+    expect((await captureAll(later.desk, store, all, limits, quiet)).stopped).toEqual([])
+    expect(later.started).toEqual([])
+  })
+})
+
 it('M04 leaves every document that it did not open alone', async () => {
   await inFolder(async (store) => {
     const office = new PretendOffice()

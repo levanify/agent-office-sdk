@@ -89,7 +89,9 @@ export class Store {
     return one !== undefined &&
       one.input === input &&
       one.script === fingerprint(captureFile[specimen.program]) &&
-      (one.outcome.kind === 'saved' || one.outcome.kind === 'refused')
+      (one.outcome.kind === 'saved' ||
+        one.outcome.kind === 'refused' ||
+        (specimen.trap === 'damaged file' && one.outcome.kind === 'dialog'))
       ? one
       : undefined
   }

@@ -27,9 +27,7 @@ export function receiptsFor(build: string, all: readonly Proven[]): ReadonlyMap<
     ids = new Set(all.flatMap(({ rows }) => rows.flatMap(({ line, caps }) => [line, ...caps])))
   for (const id of [...ids].sort())
     for (const program of ['Excel', 'PowerPoint', 'Word'] as const) {
-      const own = all.filter(
-        ({ capture, rows }) => capture.program === program && rows.some(shows(id)),
-      )
+      const own = all.filter(({ capture, rows }) => capture.program === program && rows.some(shows(id)))
       if (own.length === 0) continue
       const receipt = receiptOf(build, id, program, own)
       if (receipt !== undefined) for (const [path, text] of receipt) files.set(path, text)
@@ -43,17 +41,15 @@ function receiptOf(
   own: readonly Proven[],
 ): readonly (readonly [string, string])[] | undefined {
   const rows = own.flatMap(({ capture, rows }) =>
-    rows
-      .filter(shows(id))
-      .map(({ fixture, at, operation, expected, actual }) => ({
-        fixture,
-        input: capture.input,
-        saved: capture.saved ?? '',
-        at,
-        operation,
-        expected,
-        actual,
-      })),
+    rows.filter(shows(id)).map(({ fixture, at, operation, expected, actual }) => ({
+      fixture,
+      input: capture.input,
+      saved: capture.saved ?? '',
+      at,
+      operation,
+      expected,
+      actual,
+    })),
   )
   if (
     own.some(({ capture }) => capture.outcome.kind !== 'saved') ||

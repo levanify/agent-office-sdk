@@ -82,7 +82,8 @@ export async function capture(desk: Desk, { program, papers, asked, limit, patie
       running.stop()
       return { kind: 'dialog', title: waiting.title }
     }
-    if (ended !== undefined && showing.every(({ title, layer }) => title === '' && layer === 0 && ended.code === 0)) return after(desk, program, papers, ended)
+    if (ended !== undefined && showing.every(({ title, layer }) => title === '' && layer === 0 && ended.code === 0))
+      return after(desk, program, papers, ended)
     if (now - began >= limit) {
       running.stop()
       return { kind: 'too slow', seconds: Math.round(limit / 1000) }

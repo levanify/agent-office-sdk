@@ -79,6 +79,7 @@ on run argv
       set myBook to workbook (my nameOf(sourcePath))
       set end of allFacts to my said("program version", version)
       set end of allFacts to my said("opened as", name of myBook)
+      refresh all myBook
       repeat with eachN from 1 to count of worksheets of myBook
         calculate worksheet eachN of myBook
       end repeat

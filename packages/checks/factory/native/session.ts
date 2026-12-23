@@ -14,7 +14,8 @@ export interface Told {
 }
 const waiting = (program: Program, windows: readonly Window[]): Window | undefined =>
   windows.find(
-    ({ title, layer }) => (title === '' && layer > 0) || title === 'Grant File Access' || (program === 'Excel' && title === 'Open'),
+    ({ title, layer }) =>
+      (title === '' && layer > 0) || title === 'Grant File Access' || (program === 'Excel' && title === 'Open'),
   )
 export function blockedBy(desk: Desk, program: Program): Stopped | undefined {
   const one = waiting(program, desk.windows(program))
