@@ -18,7 +18,7 @@ export function ScenarioPanel({ view }: Open): ReactNode {
     const found = reader.sheet(on)
     return { sheet: found?.name ?? '', cases: found === undefined ? [] : scenariosOn(found) }
   })
-  const inputs = cells.split(',').map((at) => at.trim()).filter(Boolean).map((at) => withSheet(view, at))
+  const inputs = cells.split(',').map((at) => at.trim()).filter(Boolean)
   if (!allowed && cases.length === 0) return null
   return <Part title="Scenarios">
     {cases.map(({ name, inputs }) => <details key={name}>
@@ -33,7 +33,7 @@ export function ScenarioPanel({ view }: Open): ReactNode {
       <Entry says="Scenario name" value={title} onChange={setTitle} />
       <Entry says="Input cells" hint="A1, B3" value={cells} onChange={setCells} />
       <Press says="Save scenario" off={title.trim() === '' || inputs.length < 1 || inputs.length > 32} onPress={() => {
-        if (edit([setScenario({ action: 'capture', sheet, name: title.trim(), inputs })], 'Save scenario')) setTitle('')
+        if (edit([setScenario({ action: 'capture', sheet, name: title.trim(), inputs: inputs.map((at) => withSheet(view, at)) })], 'Save scenario')) setTitle('')
       }} />
     </> : null}
   </Part>

@@ -118,6 +118,7 @@ export const sheetActions = {
   checks: ['fetch.outline', 'fetch.content', 'fetch.picture'],
   page: ['setPageSetup'],
   goalSeek: ['goalSeek'],
+  report: ['setCells', 'recalculate'],
   recalculate: ['recalculate'],
   fixReferences: ['setReferences'],
   freeReferences: ['setReferences'],

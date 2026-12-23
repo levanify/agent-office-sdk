@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { Failure } from '../connection/failure.ts'
 import { report } from '../connection/failure.ts'
 import type { Entry, Outcome } from '../connection/library.ts'
+import type { AskToOpen } from '../connection/wire.ts'
 import { useConnection } from '../hooks/use-office.ts'
 
 export interface Sending {
@@ -14,9 +15,15 @@ export interface CameBack {
   readonly file: string
   readonly draft: string
 }
+export interface Locked {
+  readonly name: string
+  readonly open: (password: string) => Promise<void>
+  readonly leave: () => void
+}
 export interface Uploads {
   readonly sending: readonly Sending[]
   readonly back: readonly CameBack[]
+  readonly locked: readonly Locked[]
   readonly send: (files: readonly File[], into: string | undefined, settings?: DelimitedInput) => void
   readonly clear: () => void
 }
@@ -30,14 +37,36 @@ interface Sent {
 export function useUploads(onOne: (id: string, draft: string | undefined) => void): Uploads {
   const { library, say } = useConnection(),
     [sending, setSending] = useState<readonly Sending[]>([]),
-    [back, setBack] = useState<readonly CameBack[]>([])
+    [back, setBack] = useState<readonly CameBack[]>([]),
+    [locked, setLocked] = useState<readonly Locked[]>([])
+  const askToOpen =
+    (name: string): AskToOpen =>
+    async (open) => {
+      const { promise, resolve } = Promise.withResolvers<boolean>()
+      const its: Locked = {
+        name,
+        open: async (password) => {
+          await open(password)
+          resolve(true)
+        },
+        leave: () => {
+          resolve(false)
+        },
+      }
+      setLocked((now) => [...now, its])
+      const isOpen = await promise
+      setLocked((now) => now.filter((one) => one !== its))
+      return isOpen
+    }
   const one = async (file: File, into: string | undefined, settings?: DelimitedInput): Promise<Sent | undefined> => {
     const made = await library.upload(
       { name: file.name, size: file.size, bytes: async () => new Uint8Array(await file.arrayBuffer()) },
       into,
       settings,
+      askToOpen(file.name),
     )
     setSending((now) => now.filter((s) => s.name !== file.name))
+    if (made === undefined) return undefined
     for (const note of made.notes) say(`${file.name}: ${note}`)
     return made.id === undefined ? undefined : { name: file.name, id: made.id, draft: made.draft }
   }
@@ -77,6 +106,7 @@ export function useUploads(onOne: (id: string, draft: string | undefined) => voi
   return {
     sending,
     back,
+    locked,
     send,
     clear: () => {
       setBack([])

@@ -25,9 +25,46 @@ places whose pictures, charts, drawings or equations were not compared,
 instead of saying that nothing changed. Comments and document properties
 are outside the comparison.
 
-An agent or person cannot reach this through fetch yet. That needs a
-second file and a category in the shared fetch contract, with access
-checked on both files, and a two-page view in the app.
+## Show the differences as tracked changes
+
+documents.trackComparison makes a third document from the same two. It
+starts from the right one, so accepting every change gives the words and
+the look of the right document, and rejecting every change gives the
+words of the left one. Word and our own review can settle each change
+alone. The person who compares is the author.
+
+- Words that changed inside a paragraph are a deletion and an insertion
+  of those words only. A paragraph whose fields changed is replaced as a
+  whole, because half a field cannot be rejected.
+- Paragraphs, tables and table rows on one side only are tracked as
+  removed or added. A moved paragraph is a deletion and an insertion. A
+  table with other columns is replaced as a whole.
+- Headers, footers and notes that both documents have are compared too.
+  A header or footer that only the right one has is tracked as added.
+- The last paragraph mark of the body, a header, a footer, a note or a
+  cell is never tracked, because Word cannot remove it. The paragraph
+  before it carries the change instead.
+- Changes that were still tracked in either document are accepted first,
+  as Word does.
+
+A tracked change cannot hold everything, and notes say what is missing:
+differences of formatting and layout follow the right document, and
+pictures, charts, equations, notes and headers that only the left one
+has are left out.
+
+## For every client
+
+fetch with what "comparison" takes the second file in comparedWith, and
+categories to choose from. The first file is the left one. It needs the
+editor role on both files, like the comparison of versions, and reads
+the current state of each. The reply names the version of both.
+
+create with comparedWith makes the tracked document as a new file: from
+is the left document and comparedWith the right one. It also needs the
+editor role on both. Only the person who makes it can open it at first,
+as with any copy. In the app, a document menu entry opens a choice of
+the second document and goes to the result, where the usual review of
+tracked changes accepts or rejects them.
 
 ## Checked on a371a8d1318a660f71250c9a5c6eee16ee07df5a
 

@@ -8,6 +8,8 @@ export const limits = {
     organisation: 20_000,
     addressWithoutKey: 3_000,
     oneLink: 30,
+    passwordsForOneFile: 10,
+    passwordsFromOneAddress: 60,
     linksFromOneAddress: 600,
     signInsToOneAccountFromOneAddress: 10,
     signInsToOneAccount: 100,

@@ -34,6 +34,15 @@ function spaceParts(): ReadonlyMap<string, Uint8Array> {
   ])
 }
 
+export function needsPassword(bytes: Uint8Array): boolean {
+  if (!isCompound(bytes)) return false
+  try {
+    return readCompound(bytes).has('EncryptedPackage')
+  } catch (problem) {
+    if (!(problem instanceof NotAnOfficeFile)) throw problem
+    return false
+  }
+}
 export async function openLocked(cipher: FileCipher, bytes: Uint8Array, password: string): Promise<Uint8Array> {
   if (!isCompound(bytes))
     throw new NotAnOfficeFile('This file is not locked with a password. Open it as an ordinary file')

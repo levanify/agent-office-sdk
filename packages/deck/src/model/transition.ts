@@ -12,6 +12,8 @@ import {
 import { readSlidePiece } from './pieces.ts'
 
 export type Transition = 'morph' | 'fade' | 'push' | 'wipe' | 'none'
+const lengths = { slow: 1000, med: 650, fast: 350 } as const
+export const transitionLength = (speed: keyof typeof lengths = 'fast'): number => lengths[speed]
 export interface SlideTiming {
   readonly advanceMs?: number | null
   readonly transition?: Transition

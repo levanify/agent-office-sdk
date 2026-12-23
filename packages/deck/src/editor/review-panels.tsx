@@ -142,8 +142,11 @@ export function CommentsPanel({ view }: Open): ReactNode {
     [only] = shapes,
     words = usePart(view.followers, 'state', () => wordsChosen(view)),
     shown = comments.filter((c) => c.open || closed),
-    { says: on, at } = commentTarget(view, words)
-  const say = (text: string): boolean => view.edit([addComment(at, text)], `Comment on ${on}`)
+    on = usePart(view.followers, 'state', () => commentTarget(view, wordsChosen(view)).says)
+  const say = (text: string): boolean => {
+    const { says, at } = commentTarget(view, wordsChosen(view))
+    return view.edit([addComment(at, text)], `Comment on ${says}`)
+  }
   return (
     <>
       {may && slide !== '' ? (

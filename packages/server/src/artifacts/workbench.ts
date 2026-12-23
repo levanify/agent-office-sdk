@@ -12,6 +12,7 @@ import { isPdf, pagesOfPdf } from './pdf-pages.ts'
 import { signaturesInWords } from '../signatures/signatures.ts'
 import { pastCell } from './past-cell.ts'
 import { whoWrote } from './who-wrote.ts'
+import { passwordNeeded, withPassword } from './office-password.ts'
 import { slideImages } from './slide-images.ts'
 import type { SearchEntry } from './served-type.ts'
 import type { Beginning, Begun, Painter, Paper, PrintedEntry, TaskName, Tasks, Workshop } from './file-tasks.ts'
@@ -54,6 +55,7 @@ function placesSeen(file: OpenFile, seen: SeenPart): readonly Place[] {
         ]
   return names.flatMap((name) => file.placeOf(name) ?? [])
 }
+const notComparable = (): Refusal => refuse('unsupported', 'Two files of this kind cannot be compared')
 const noPictures = (): Refusal =>
   refuse('unsupported', 'This server cannot make pictures or PDFs. Read the content instead')
 
@@ -121,6 +123,9 @@ export class Workbench {
         bytes = save()
       return this.#opened(before).differences(bytes)
     },
+    compareFiles: ({ left, right, categories }) =>
+      this.#comparing(left.type)?.between(this.#opened(left).save(), this.#opened(right).save(), categories) ??
+      notComparable(),
     entries: ({ of }) => printed(this.#shown(of).searchEntries()),
     marks: ({ of, places }) => placedIn(this.#opened(of), places),
     write: async ({ of, how }) => {
@@ -204,6 +209,7 @@ export class Workbench {
       }
     },
     comeBack: ({ of, ...how }) =>
+      passwordNeeded(how.came) ??
       this.#readable(
         () =>
           this.#type(of.type).cameBack?.({
@@ -217,6 +223,7 @@ export class Workbench {
       for (const { picture, cut } of pictures) made.push(await this.#painter?.cut?.(picture, cut))
       return made
     },
+    password: withPassword,
     signatures: ({ bytes }) => signaturesInWords(bytes),
     countPages: ({ bytes, name }) => {
       const pages = isPdf(bytes)
@@ -299,7 +306,8 @@ export class Workbench {
     return this.#drawnFor.file
   }
   async #begin(name: string, from: Beginning, now: string): Promise<Begun | Refusal> {
-    if (from.kind === 'copy' && this.#opened(from.of).restrictions() !== undefined)
+    const copied = from.kind === 'copy' ? [from.of] : from.kind === 'compared' ? [from.left, from.right] : []
+    if (copied.some((of) => this.#opened(of).restrictions() !== undefined))
       return refuse('not_allowed', 'Remove active editing restrictions before making a copy')
     const type = this.#type(name),
       content =
@@ -318,9 +326,11 @@ export class Workbench {
                 ),
                 notes: [],
               }
-            : from.kind === 'boardPages'
-              ? await this.#pages(name, from)
-              : this.#read(name, from)
+            : from.kind === 'compared'
+              ? this.#compared(name, from, now)
+              : from.kind === 'boardPages'
+                ? await this.#pages(name, from)
+                : this.#read(name, from)
     if (isRefusal(content)) return content
     if (isRefusal(content.snapshot)) return content.snapshot
     const file = type.open(content.snapshot),
@@ -336,6 +346,22 @@ export class Workbench {
       signed,
     }
   }
+  #comparing(name: string) {
+    return this.#type(name).comparing
+  }
+  #compared(name: string, from: Extract<Beginning, { readonly kind: 'compared' }>, now: string) {
+    const left = this.#opened(from.left).save(),
+      right = this.#opened(from.right).copy({ role: 'editor', from: from.from, title: from.title })
+    if (isRefusal(right)) return right
+    return (
+      this.#comparing(name)?.tracked(left, right, {
+        ids: { next: () => freshId('x').slice(2) },
+        author: from.author.id,
+        authorName: from.author.name,
+        now,
+      }) ?? notComparable()
+    )
+  }
   async #pages(name: string, from: Extract<Beginning, { readonly kind: 'boardPages' }>) {
     const read = this.#type(name).importPages,
       painter = this.#painter
@@ -346,7 +372,7 @@ export class Workbench {
     type: string,
     { bytes, name, delimited }: Extract<Beginning, { readonly kind: 'office' }>,
   ): { readonly snapshot: Uint8Array; readonly notes: readonly string[] } | Refusal {
-    return this.#readable(() => this.#type(type).readOffice(bytes, name, delimited))
+    return passwordNeeded(bytes) ?? this.#readable(() => this.#type(type).readOffice(bytes, name, delimited))
   }
   #readable<T>(read: () => T): T | Refusal {
     try {

@@ -9,6 +9,7 @@ import { useMoments } from '../hooks/moment.ts'
 import { useConnection } from '../hooks/use-office.ts'
 import { useWork } from '../hooks/use-work.ts'
 import { Compare } from './compare.tsx'
+import { CompareDocuments } from './compare-documents.tsx'
 import { canTakeBack, decisionsIn, grouped, isByAgent, wordsOf, type HistoryGroup } from './history-groups.ts'
 
 import { ValueHistory } from './value-history.tsx'
@@ -39,7 +40,8 @@ export function HistoryPanel({ kind, id, revision, mayChange, onGoTo, onClose }:
     [open, setOpen] = useState<string | undefined>(undefined),
     [back, setBack] = useState<Restore | undefined>(undefined)
   const [preview, setPreview] = useState<Restore | undefined>(undefined)
-  const [values, setValues] = useState(false)
+  const [values, setValues] = useState(false),
+    [choosing, setChoosing] = useState(false)
   const workbook = kind === 'spreadsheet' && mayChange
   const mayPreview = workbook || (mayChange && (kind === 'document' || kind === 'deck'))
   const show = (to: number): void => {
@@ -156,6 +158,12 @@ export function HistoryPanel({ kind, id, revision, mayChange, onGoTo, onClose }:
   return (
     <Panel title="History" onClose={onClose}>
       <Wrong failure={work.failure} />
+      {kind === 'document' && mayChange ? (
+        <div className="ao-panel-part">
+          <Press says="Compare with another document" look="plain" onPress={() => setChoosing(true)} />
+        </div>
+      ) : null}
+      {choosing ? <CompareDocuments id={id} onLeave={() => setChoosing(false)} /> : null}
       {workbook ? (
         <div className="ao-panel-part">
           <Press

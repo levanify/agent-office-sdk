@@ -34,11 +34,6 @@ const ods = (): OpenDocumentKind => ({
   checks: ({ attributes }) => {
     const on = (name: string): boolean => ['true', '1'].includes(attributes[name] ?? '')
     if (on('table:protected') || on('table:structure-protected')) badOds('A protected table cannot be converted')
-    if (
-      ['collapse', 'filter'].includes(attributes['table:visibility'] ?? '') ||
-      ['false', '0'].includes(attributes['table:display'] ?? '')
-    )
-      badOds('Hidden data cannot be converted')
   },
 })
 interface OdsDocument {

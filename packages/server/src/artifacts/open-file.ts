@@ -35,6 +35,7 @@ import type {
   FormulaListing,
   OfficeSelection,
   ImportPages,
+  Comparing,
   CitedFile,
   CopyOf,
   Difference,
@@ -145,6 +146,7 @@ export interface Served<Name extends ArtifactKind = ArtifactKind> {
   readonly wentIn: (recorded: Recorded) => string | undefined
   readonly trail: TrailOf
   readonly importPages?: ImportPages
+  readonly comparing?: Comparing
   readonly readOffice: (
     bytes: Uint8Array,
     name: string,
@@ -348,6 +350,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
     capabilities,
     endings: type.endings ?? [],
     ...(type.importPages ? { importPages: type.importPages } : {}),
+    ...(type.comparing ? { comparing: type.comparing } : {}),
     readOffice: (bytes: Uint8Array, name: string, settings?: DelimitedInput) =>
       settings === undefined
         ? (type.readOffice?.(bytes, name) ?? noOffice())
