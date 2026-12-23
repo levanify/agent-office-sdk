@@ -4,7 +4,6 @@ import { pdfExport, validJob } from './pdf-exports.ts'
 import type { PdfInputs, PdfFiles } from '../artifacts/pdf-files.ts'
 import type { z } from 'zod'
 import { actions, isRefusal, refuse, type Refusal } from '@office/core'
-import { takesPassword } from '@office/draw'
 import { needs, notThere, rankOf } from '../access/roles.ts'
 import type { About, Work } from '../artifacts/keeper.ts'
 import { Shelf } from '../access/shelf.ts'
@@ -20,7 +19,7 @@ import { asOfToday, tellHistory } from '../artifacts/save.ts'
 import { artifact } from '../store/artifact.ts'
 import { export_ } from '../store/export.ts'
 import { freshId, freshKey, printOf } from '../store/together/transaction.ts'
-import { pageForCopy } from './locked-files.ts'
+import { addressesOf } from './locked-files.ts'
 import { authorOf } from './edit.ts'
 import { carry, type Call, type Carried } from './handler.ts'
 import { branchOf, nameOfCopy } from './which-draft.ts'
@@ -338,11 +337,7 @@ export const download = (inspections = new Shelf<Inspection>({ entries: 100, wei
           sources: made.sources === undefined ? null : JSON.stringify(made.sources),
         })
         if (!ends) return undefined
-        return {
-          url: `${call.desk.origin}/v1/downloads/${id}?key=${key}`,
-          expires: ends.ends_at.toISOString(),
-          ...(takesPassword(name) ? { protectUrl: pageForCopy(call.desk.origin, id, key) } : {}),
-        }
+        return { ...addressesOf(call.desk.origin, { id, key, name }), expires: ends.ends_at.toISOString() }
       }
       const from = Number(input.after ?? 0),
         needsList =

@@ -1,5 +1,5 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
-import { isLocked } from '@office/draw'
+import { isLocked, takesPassword } from '@office/draw'
 import { notThere } from '../access/roles.ts'
 import type { Work } from '../artifacts/keeper.ts'
 import { upload, type UploadRow } from '../store/upload.ts'
@@ -8,8 +8,13 @@ import { exportAt, type FileSent } from './moving-files.ts'
 import { openerFor, unlessShut } from './perform.ts'
 
 export const pageForUpload = (origin: string, id: string): string => `${origin}/uploads/${id}/password`
-export const pageForCopy = (origin: string, id: string, key: string): string =>
-  `${origin}/downloads/${id}/password?key=${key}`
+export const addressesOf = (
+  origin: string,
+  { id, key, name }: { readonly id: string; readonly key: string; readonly name: string },
+): { readonly url: string; readonly protectUrl?: string } => ({
+  url: `${origin}/v1/downloads/${id}?key=${key}`,
+  ...(takesPassword(name) ? { protectUrl: `${origin}/downloads/${id}/password?key=${key}` } : {}),
+})
 export function orAsksPassword<T>(answer: T | Refusal, origin: string, id: string | undefined): T | Refusal {
   return isRefusal(answer) && answer.refused === 'password_needed' && id !== undefined
     ? refuse(
