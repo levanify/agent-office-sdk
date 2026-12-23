@@ -19,7 +19,15 @@ export const windowsOf = (program: Program): readonly Window[] =>
   windows.parse(JSON.parse(told(windowList, [programs[program].owner], 'JavaScript')))
 
 function start(program: Program, papers: Papers, { key, shown }: Asking): Running {
-  const child = spawn(osascript, ['-e', captureFile[program], papers.source, papers.saved, papers.printed, key, ...shown])
+  const child = spawn(osascript, [
+    '-e',
+    captureFile[program],
+    papers.source,
+    papers.saved,
+    papers.printed,
+    key,
+    ...shown,
+  ])
   const out: Buffer[] = [],
     wrong: Buffer[] = []
   let ended: Ended | undefined

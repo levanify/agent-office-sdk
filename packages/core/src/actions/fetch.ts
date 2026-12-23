@@ -1,4 +1,5 @@
 import { boardAt } from '../define/board-at.ts'
+import { differences } from '../define/differences.ts'
 import { traceSources } from '../define/trace-sources.ts'
 import { cellFind, filterView, duplicateKeys, splitFields } from '../define/sheet-requests.ts'
 import { registeredFunction } from '../define/registered-function.ts'
@@ -127,6 +128,15 @@ export const fetch = reads({
     draft: id.optional(),
     revision: version.optional(),
     since: version.optional().describe('Everything after this revision'),
+    comparedWith: id
+      .optional()
+      .describe('For comparison, another document to set beside this one. It needs the editor role on both'),
+    categories: z
+      .array(z.enum(['words', 'formatting', 'layout']))
+      .min(1)
+      .max(3)
+      .optional()
+      .describe('With comparedWith, only these kinds of difference'),
     ...page,
     ...basis,
   }),
@@ -211,20 +221,8 @@ export const fetch = reads({
       .optional(),
     dependents,
     differenceCount: z.int().optional().describe('Count for the full revision pair'),
-    differences: z
-      .array(
-        giving({
-          category: z.string().optional(),
-          detail: z.string().optional(),
-          location: z.string().optional(),
-          place: z.string(),
-          before: cell.optional(),
-          after: cell.optional(),
-          textBefore: z.string().optional(),
-          textAfter: z.string().optional(),
-        }),
-      )
-      .optional(),
+    comparedRevision: z.int().optional().describe('The version of the second document'),
+    differences,
     complete: z
       .boolean()
       .optional()
@@ -361,7 +359,7 @@ export const fetch = reads({
         view: ['mayEdit', 'view?', 'notCurrent?', 'notCheckable?', 'notes?'],
         comments: ['comments'],
         history: ['changes'],
-        comparison: ['differences', 'differenceCount?'],
+        comparison: ['differences', 'differenceCount?', 'comparedRevision?', 'notes?'],
         trace: ['sources', 'complete?', 'stopped?'],
         dependents: ['dependents?'],
         edits: ['edits', 'shared?', 'capabilities?'],
