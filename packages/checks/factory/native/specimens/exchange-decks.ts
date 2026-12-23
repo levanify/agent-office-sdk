@@ -1,5 +1,6 @@
-import type { DeckEdit } from '@office/deck'
-import { deck, type Specimen } from '../specimen.ts'
+import { decks, type DeckEdit } from '@office/deck'
+import { boldRed, oldFile } from '../../../src/decks/ppt-file.ts'
+import { deck, good, host, type Specimen } from '../specimen.ts'
 
 const place = (x: number, y: number, width: number, height: number) => ({
   x,
@@ -20,6 +21,34 @@ const shape = (name: string, x: number, text = name): DeckEdit => ({
   text,
 })
 const numbers = 'Slide 1/Steps'
+function fromPowerPoint97(): Uint8Array {
+  const old = oldFile({
+      slides: [
+        {
+          notes: 'Say it slowly',
+          boxes: [
+            { kind: 1, place: [288, 173, 5_472, 893], placeholder: 0x0d, text: { type: 0, words: 'Old title' } },
+            { kind: 1, place: [288, 1_008, 5_472, 2_000], placeholder: 0x0e, text: { type: 1, words: 'One\rTwo' } },
+            {
+              kind: 202,
+              place: [576, 2_304, 1_728, 2_592],
+              text: { type: 4, words: 'Red page', styles: boldRed(3, 5) },
+            },
+            { kind: 3, place: [2_880, 2_304, 3_456, 2_592], looks: [[0x181, 0x000000ff]] },
+          ],
+        },
+        {
+          boxes: [{ kind: 1, place: [288, 173, 5_472, 893], placeholder: 0x0d, text: { type: 0, words: 'Second' } }],
+        },
+      ],
+    }),
+    session = good(decks.importOffice(old, 'Old.ppt', host()))
+  try {
+    return good(session.exportOffice()).bytes
+  } finally {
+    session.dispose()
+  }
+}
 
 export const exchangeDecks: readonly Specimen[] = [
   {
@@ -236,6 +265,41 @@ export const exchangeDecks: readonly Specimen[] = [
           'Slide 1 build 3 waits': 100,
           'Slide 1 build 3 lasts': 900,
         },
+      },
+    ],
+  },
+  {
+    name: 'powerpoint-97-deck-as-pptx',
+    program: 'PowerPoint',
+    make: fromPowerPoint97,
+    claims: [
+      {
+        line: 'F01',
+        caps: ['SL-55'],
+        did: 'an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared',
+        file: {
+          slides: 2,
+          width: 720,
+          height: 540,
+          'Slide 1 order': 'Shape 1 | Shape 2 | Text 3 | Shape 4',
+          'Slide 1/Shape 1 words': 'Old title',
+          'Slide 1/Shape 2 words': 'One\nTwo',
+          'Slide 1/Text 3 words': 'Red page',
+          'Slide 1/Text 3 paragraph 1 bold': true,
+          'Slide 1/Text 3 paragraph 1 size': 28,
+          'Slide 1/Text 3 paragraph 1 colour': 'FF0000',
+          'Slide 1/Text 3 x': 72,
+          'Slide 1/Text 3 y': 288,
+          'Slide 1/Text 3 wide': 144,
+          'Slide 1/Text 3 tall': 36,
+          'Slide 1/Shape 4 shape': 'ellipse',
+          'Slide 1/Shape 4 fill': 'FF0000',
+          'Slide 1 notes': 'Say it slowly',
+          'Slide 2 order': 'Shape 1',
+          'Slide 2/Shape 1 words': 'Second',
+        },
+        live: { slides: 2, 'Slide 1/Shape 4 left': 360, 'Slide 1/Text 3 size': 28 },
+        printed: { pages: 2, 'page 1 says Red page': true, 'page 2 says Second': true },
       },
     ],
   },
