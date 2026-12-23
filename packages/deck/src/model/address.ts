@@ -126,12 +126,16 @@ export interface Anchored {
   readonly mark: string | undefined
   readonly notes: boolean
 }
-export function placeAt(deck: Within, anchor: string): Anchored | undefined {
+export function placeAt(
+  deck: Within,
+  anchor: string,
+  shapeIn = (slide: SlideEntry, id: ShapeId): ShapeView | undefined => shapeOn(deck.tree(slide.path), id),
+): Anchored | undefined {
   const parts = anchor.split('/'),
     slide = deck.slides.find((s) => s.id === parts[0])
   if (slide === undefined) return undefined
   const id = ShapeId.safeParse(parts[1]),
-    shape = id.success ? shapeOn(deck.tree(slide.path), id.data) : undefined
+    shape = id.success ? shapeIn(slide, id.data) : undefined
   if (id.success && shape === undefined) return undefined
   const row = TableRowId.safeParse(parts[2]),
     column = TableColumnId.safeParse(parts[3]),
