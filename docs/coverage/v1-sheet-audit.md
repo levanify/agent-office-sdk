@@ -69,10 +69,19 @@ The evidence rule wants a test that failed by comparison before the product chan
 
 SH-15 is the weakest of them. Tabs that a chart fills did not exist then, so a shape was refused there too, only with another reason. SH-28 was also seen to fail before the work, on the unknown option.
 
-## Not offered yet to people or agents
+## Not listed for agents until the release
 
-`packages/server/src/contract/announced.json` holds back edits that no release has announced. `addPicture`, `addShape`, `setTextStyle` and `splitText` are among them, so a default installation carries them out and neither lists them for agents nor shows every control for them. SH-10, SH-14, SH-15 and SH-27 need the release owner to announce them. The tests here switch them on.
+`packages/server/src/contract/announced.json` decides which edits a server mentions. An edit that no release has announced is carried out, but agents do not find it. On 23 December that held for 42 edits: 13 of Sheets, 11 of Documents and 18 of Decks. They include `addPicture`, `addShape`, `setTextStyle` and `splitText`, which SH-10, SH-14, SH-15 and SH-27 need.
+
+A name is announced by the second of two releases with different days. `finished-edits.test.ts` therefore asks which edits the next release would still leave out. An edit may stay out only when `held-back.data.ts` names it and says why.
+
+## Known limits
+
+- SH-30: a formula that names a column its table lacks shows `#REF!`.
+- SH-14: a formula that reads a cell with a picture shows `#VALUE!`.
+- A formula of an Excel add-in keeps its last result. When an input changes, also through `TODAY()`, the result is marked as out of date. A downloaded full copy then holds `#N/A` there and in the cells that depend on it, and leaves out formulas that could hide the error. The [plan](../implementation-plan.md) says why.
+- Such a formula can be kept and moved with its sheet, but a range that holds one cannot be copied or filled.
 
 ## Outside this audit
 
-No native Excel, performance or long-run checks were made, so every claim stays partial. The private workbooks in `test-files/` were not used for the audit.
+No native Excel, performance or long-run checks were made, so every claim stays partial. The private workbooks in `test-files/` were only counted, and nothing from them is kept here.
