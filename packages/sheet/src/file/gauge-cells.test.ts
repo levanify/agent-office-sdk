@@ -45,12 +45,12 @@ function chartIn(book: WorkbookReader): Chart | undefined {
 }
 function facts(book: WorkbookReader) {
   const chart = chartIn(book),
-    { plot } = chart?.spec ?? {},
+    plot = chart?.spec.plot,
     rings = plot?.kind === 'rings' ? plot.series : []
   return {
     kind: chart?.spec.finance?.kind,
     value: rings.at(-1)?.values.values.map((v) => v ?? 0),
-    text: rings[0]?.labels?.cells?.texts[0],
+    text: rings.at(0)?.labels?.cells?.texts[0],
   }
 }
 const at = (value: number) => ({
@@ -88,6 +88,19 @@ describe('gauges on cells', () => {
     expect(facts(book).value?.every((v) => v === 0)).toBe(true)
     change(book, 'setCells', { at: 'Sheet1!B6', values: [[100]] })
     expect(facts(book)).toEqual(at(72))
+  })
+  it('H09 stays a gauge in the file while its limits are wrong or its rows are gone, and draws again after [cap:SH-55]', () => {
+    const crossed = gaugeBook()
+    change(crossed, 'setCells', { at: 'Sheet1!B6', values: [[10]] })
+    const back = opened(written(crossed).bytes)
+    startCalculating(back)
+    expect(facts(back)).toEqual({ kind: 'gauge', value: [0, 0, 0, 0, 0], text: 'Limits not in order' })
+    change(back, 'setCells', { at: 'Sheet1!B6', values: [[100]] })
+    expect(facts(back)).toEqual(at(72))
+    const short = gaugeBook()
+    change(short, 'deleteRows', { rows: ['Sheet1!4:6'] })
+    expect(facts(short)).toEqual({ kind: 'gauge', value: [0, 0], text: 'Limits not in order' })
+    expect(facts(opened(written(short).bytes))).toEqual(facts(short))
   })
   it('H09 comes back from an Excel file as the same gauge [cap:SH-55]', () => {
     const book = gaugeBook(),
