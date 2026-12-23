@@ -64,6 +64,7 @@ export const commandPins: ReadonlyMap<string, string> = new Map<string, string>(
   ['CMD-DECK-SET-NAVIGATION', '71dd9600591a74e3b81c3c1c7d6b0a3082e017d367c8b5f53e448a17c478d810'],
   ['CMD-DECK-SET-SECTION', '0d9b8d4d4de081a2a523cade03f401c2a78c9b9ab4b23003e433a41d821ad100'],
   ['CMD-DECK-SET-SHAPE-PATH', 'ac04044f258a205fe894a0e397659ef6eaa21209462d01c803dffb7d7b5b7fed'],
+  ['CMD-DECK-SET-SHOW', '8269a9c93d861b3da8e1b4dda67c1294e4e2a0eaf2616fdee6634a72f8f67e68'],
   ['CMD-DECK-SET-SLIDE-NUMBERS', '8241582a4b46d0865ca401f90dcc0f477926e9baf9a7bbb25eacd1957175ce9d'],
   ['CMD-DECK-SET-SLIDE-SIZE', '23c856e9bc6d4526c0762e2a7128183db8df927ecc49eb028d58d59d0d30456b'],
   ['CMD-DECK-SET-THEME', 'f05ef735d707422419c5d020ff344dc9bdc94afff4441c580b56c47248c43823'],
@@ -225,6 +226,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'binary-book-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'saved-forms-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'document-presence-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'first-release-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
@@ -253,6 +255,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'annotation-controls-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'rooms-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'saved-forms-edit-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'first-release-edit-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'joint-inspection-wording-revisions.json'))),
@@ -278,6 +281,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'binary-book-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'saved-forms-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'document-presence-wording-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'first-release-wording-revisions.json'))),
     ],
   )
   const errors = drift(

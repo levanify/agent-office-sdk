@@ -83,7 +83,7 @@ function onTheDeck(dice: Dice, slide: string, other: string): readonly [Asked, .
       slides: [slide, other],
       background: dice.one<unknown>([{ upload: 'u_logo' }, { theme: 'dark1' }, '#123456', null]),
     },
-    { edit: 'setSlideSize', ...dice.one(sizes) },
+    { edit: 'setSlideSize', ...dice.one<(typeof sizes)[number]>(sizes) },
     { edit: 'addSlide', layout, where: 'end' },
     { edit: 'duplicateSlide', slide },
     { edit: 'moveSlides', slides: [slide], where: 'start' },
