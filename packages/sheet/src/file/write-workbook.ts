@@ -22,7 +22,7 @@ import { keptParts, originalFile, readPackage, type Opened } from './read-workbo
 import { SharedTexts } from './shared-texts.ts'
 import { headingNames, tableMeaning } from './tables.ts'
 import { threadsOn } from './threaded-comments.ts'
-import { whatLeaves, type Copy, type Leaving, type NotCurrent } from './what-leaves.ts'
+import { lostLinksNote, whatLeaves, type Copy, type Leaving, type NotCurrent } from './what-leaves.ts'
 import { writeCells } from './write-cells.ts'
 import { writeEverybody, writeSheetComments } from './write-comments.ts'
 import { touchProperties, withSpilling, writeTitle } from './write-properties.ts'
@@ -69,7 +69,7 @@ export function writeWorkbook(book: WorkbookReader, how: HowToWrite): Written {
   )
   const changed = writer.write(clean)
   const bytes = changed === undefined && original !== undefined ? original : (changed ?? source.save(1))
-  const notes = packageReview(book, base.file, bytes, clean)
+  const notes = [...lostLinksNote(leaving.lostLinks), ...packageReview(book, base.file, bytes, clean)]
   return {
     bytes,
     ...(notes.length === 0 ? {} : { notes }),

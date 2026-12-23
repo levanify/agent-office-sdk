@@ -6,6 +6,8 @@ import { hasOtherProperties } from './core-properties.ts'
 import { toOldWord } from '../word97/writing/to-old-word.ts'
 import { odtType } from './odt-package.ts'
 import { notCurrent, type NotCurrent } from './office-file.ts'
+import { pagesNote } from './refresh-marks.ts'
+import { numbersIn } from './page-numbers.ts'
 import { shownDoc } from './shown-doc.ts'
 import type { WrittenStory } from './story-parts.ts'
 import { writeDocument, type WriteChoice } from './write-document.ts'
@@ -60,13 +62,18 @@ function isRestricted(doc: DocReader): boolean {
 const tooLarge = (format: ConvertedFormat): Refusal =>
   refuse('too_large', `This document is too large for ${format === 'doc' ? 'a' : 'an'} ${format.toUpperCase()} copy`)
 function word97Copy(doc: DocReader, choice: WriteChoice): Converted | Refusal {
-  const { bytes, notes } = toOldWord(OfficePackage.open(writeDocument(doc, choice).bytes))
+  const written = writeDocument(doc, choice),
+    { bytes, notes } = toOldWord(OfficePackage.open(written.bytes))
   if (bytes.length > largest) return tooLarge('doc')
   return {
     bytes,
     type: 'application/msword',
     ending: 'doc',
-    notes: ['DOC copies keep text, styles, lists, tables, notes and pictures. Layout is approximate.', ...notes],
+    notes: [
+      'DOC copies keep text, styles, lists, tables, notes and pictures. Layout is approximate.',
+      ...(written.unknownPages ? [pagesNote] : []),
+      ...notes,
+    ],
     notCurrent: notCurrent(choice.copy === 'full' ? doc : shownDoc(doc, { comments: false }).doc),
   }
 }
@@ -84,7 +91,7 @@ export function convertDocument(
     },
     { type, says, write } = writerOf(format),
     { doc: shown } = shownDoc(doc, { comments: false }),
-    bytes = write(shown, new StoryReader(shown, note).read(), note)
+    bytes = write(shown, new StoryReader(shown, note, numbersIn(shown, choice)).read(), note)
   if (bytes === undefined) return tooLarge(format)
   if (hasOtherProperties(doc)) note('Only the title was kept from the document properties.')
   if (choice.copy === 'full' && doc.margin.comments.length > 0) note('Comments are left out')

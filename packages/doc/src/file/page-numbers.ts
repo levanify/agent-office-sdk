@@ -8,11 +8,18 @@ import { fieldLocked, livePages, type PageOf, type CountersAt } from '../model/p
 import { idOf, isOn, sameTree, withoutIds } from '../model/tree.ts'
 
 export type { PageOf }
-export const pagesToFill =
+export interface Counted {
+  readonly pageOf?: PageOf
+  readonly countersAt?: CountersAt
+  readonly pageCount?: () => number
+}
+const pagesToFill =
   (doc: DocReader) =>
   (p: Element): Element =>
     doc.holds(p).fields ? indexToFill(p) : p
-export function pageNumbers(
+export const numbersIn = (doc: DocReader, { pageOf, countersAt, pageCount }: Counted): ((p: Element) => Element) =>
+  pageOf === undefined ? pagesToFill(doc) : pageNumbers(doc, pageOf, countersAt, pageCount)
+function pageNumbers(
   doc: DocReader,
   pageOf: PageOf,
   countersAt?: CountersAt,

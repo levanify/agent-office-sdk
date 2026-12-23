@@ -1,7 +1,7 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { scheduler } from 'node:timers/promises'
 import { z } from 'zod'
-import type { Desk, Ended, Papers, Running, Window } from './drive.ts'
+import type { Asking, Desk, Ended, Papers, Running, Window } from './drive.ts'
 import { programs, type Program } from './programs.data.ts'
 import { captureFile, closeNamed, openNames, windowList } from './scripts.ts'
 
@@ -18,8 +18,8 @@ function told(script: string, given: readonly string[], language = 'AppleScript'
 export const windowsOf = (program: Program): readonly Window[] =>
   windows.parse(JSON.parse(told(windowList, [programs[program].owner], 'JavaScript')))
 
-function start(program: Program, papers: Papers, asked: readonly string[]): Running {
-  const child = spawn(osascript, ['-e', captureFile[program], papers.source, papers.saved, papers.printed, ...asked])
+function start(program: Program, papers: Papers, { key, shown }: Asking): Running {
+  const child = spawn(osascript, ['-e', captureFile[program], papers.source, papers.saved, papers.printed, key, ...shown])
   const out: Buffer[] = [],
     wrong: Buffer[] = []
   let ended: Ended | undefined

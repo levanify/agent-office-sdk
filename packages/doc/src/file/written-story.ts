@@ -8,6 +8,7 @@ import type { RunFormat } from '../model/run-format.ts'
 import { edgePath, evenPages, type EdgeKind, type EdgePages } from '../model/section-changes.ts'
 import type { StyleLayers } from '../model/style-sheet.ts'
 import { emuPerPoint, idOf, lengthOf, switchOf, valueOf, wholeOf } from '../model/tree.ts'
+import { pagesInTextNote, refersToUnknownPage } from './refresh-marks.ts'
 import type {
   StoryBlock,
   StoryEdge,
@@ -28,9 +29,11 @@ const firstNamed = (e: Element, name: string): Element | undefined => {
 export class StoryReader {
   readonly #doc: DocReader
   readonly #note: (text: string) => void
+  readonly #numbered: (p: Element) => Element
   readonly #notes = new Map<string, ReadonlyMap<string, Element>>()
-  constructor(doc: DocReader, note: (text: string) => void) {
+  constructor(doc: DocReader, note: (text: string) => void, numbered: (p: Element) => Element) {
     this.#doc = doc
+    this.#numbered = numbered
     this.#note = note
   }
   read(): WrittenStory {
@@ -115,7 +118,7 @@ export class StoryReader {
       marks = this.#doc.holds(p).bookmarks
         ? [...everyElement(p)].flatMap((e) => (e.name === 'w:bookmarkStart' ? [e.attributes['w:name'] ?? ''] : []))
         : []
-    const [first = [], ...later] = this.#pieces(p, path, inside, inNote)
+    const [first = [], ...later] = this.#pieces(this.#counted(p), path, inside, inNote)
     const whole: StoryParagraph = {
       kind: 'paragraph',
       format,
@@ -127,6 +130,11 @@ export class StoryReader {
       pieces: first,
     }
     return [whole, ...later.map((pieces) => ({ ...whole, label: undefined, marks: [], startsPage: true, pieces }))]
+  }
+  #counted(p: Element): Element {
+    const counted = this.#numbered(p)
+    if (refersToUnknownPage(counted)) this.#note(pagesInTextNote)
+    return counted
   }
   #pieces(p: Element, path: string, inside: StyleLayers, inNote: boolean): readonly (readonly StoryPiece[])[] {
     const pages: StoryPiece[][] = [],

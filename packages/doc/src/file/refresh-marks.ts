@@ -1,21 +1,40 @@
-import { elementsOf, withAttributes, withChildren, type Element } from '@office/ooxml'
+import { elementsOf, everyElement, textOf, withAttributes, withChildren, type Element } from '@office/ooxml'
+import { fieldSeats, saidBy } from '../model/field-results.ts'
 import { fieldName } from '../model/inline.ts'
 import { isOn } from '../model/tree.ts'
 
-interface Field {
+export const pagesNote =
+    'Page numbers show ? until Word updates the fields, because this copy was made without a page layout',
+  pagesInTextNote = 'Page numbers show ? because this copy was made without a page layout'
+class Field {
   readonly start: Element
   readonly inList: boolean
-  code: string
+  #code: string
+  constructor(start: Element, inList: boolean, code: string) {
+    this.start = start
+    this.inList = inList
+    this.#code = code
+  }
+  extend(code: string): void {
+    this.#code += code
+  }
+  get name(): string {
+    return fieldName(this.#code.trim())
+  }
 }
 const pages: ReadonlySet<string> = new Set(['PAGE', 'PAGEREF', 'NUMPAGES', 'SECTIONPAGES']),
   lists: ReadonlySet<string> = new Set(['TOC', 'TOA', 'INDEX'])
-const nameOf = (one: Field): string => fieldName(one.code.trim())
+const asks = (one: Field): boolean => isOn(one.start.attributes['w:dirty'] ?? '0')
 
 function fieldsIn(tree: Element): readonly Field[] {
   const all: Field[] = [],
     open: Field[] = []
   const begin = (start: Element, code: string): Field => {
-    const one = { start, code, inList: open.some((outer) => lists.has(nameOf(outer))) }
+    const one = new Field(
+      start,
+      open.some((outer) => lists.has(outer.name)),
+      code,
+    )
     all.push(one)
     return one
   }
@@ -30,8 +49,7 @@ function fieldsIn(tree: Element): readonly Field[] {
         if (kind === 'begin') open.push(begin(one, ''))
         if (kind === 'end') open.pop()
       } else if (one.name === 'w:instrText') {
-        const last = open.at(-1)
-        if (last !== undefined) last.code += one.children.filter((part) => typeof part === 'string').join('')
+        open.at(-1)?.extend(textOf(one))
       } else walk(one)
     }
   }
@@ -40,13 +58,9 @@ function fieldsIn(tree: Element): readonly Field[] {
 }
 export function withoutEarlyRefresh(tree: Element): Element {
   const fields = fieldsIn(tree)
-  if (!fields.some((one) => pages.has(nameOf(one)) && !one.inList)) return tree
+  if (!fields.some((one) => pages.has(one.name) && !one.inList)) return tree
   const calm = new Set(
-    fields
-      .filter(
-        (one) => (pages.has(nameOf(one)) || lists.has(nameOf(one))) && isOn(one.start.attributes['w:dirty'] ?? '0'),
-      )
-      .map((one) => one.start),
+    fields.filter((one) => (pages.has(one.name) || lists.has(one.name)) && asks(one)).map((one) => one.start),
   )
   const walk = (parent: Element): Element => {
     const now = calm.has(parent) ? withAttributes(parent, { 'w:dirty': undefined }) : parent,
@@ -55,3 +69,7 @@ export function withoutEarlyRefresh(tree: Element): Element {
   }
   return calm.size === 0 ? tree : walk(tree)
 }
+export const refersToUnknownPage = (p: Element): boolean =>
+  fieldSeats(p).some((field) => fieldName(field.code) === 'PAGEREF' && saidBy(field).trim() === '?')
+export const hasUnknownPages = (tree: Element): boolean =>
+  !fieldsIn(tree).some(asks) && [...everyElement(tree)].some((p) => p.name === 'w:p' && refersToUnknownPage(p))

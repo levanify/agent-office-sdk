@@ -1,6 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
+import { packFiles, unpackFiles } from '@office/ooxml'
 import { expect, it } from 'vitest'
 import { fingerprint } from '../../factory/expanded/catalog.ts'
 import { references } from '../../factory/expanded/native.ts'
@@ -50,11 +51,17 @@ class PretendOffice {
   #next = 10
   #windows: readonly Window[] = [{ id: 1, title: 'Private plans', layer: 0 }]
   #open: readonly string[] = ['Private plans.xlsx']
-  started: readonly string[] = []
-  closed: readonly string[] = []
+  #started: readonly string[] = []
+  #closed: readonly string[] = []
   readonly #does: (papers: Papers) => Behaviour
   constructor(does: (papers: Papers) => Behaviour = () => ({})) {
     this.#does = does
+  }
+  get started(): readonly string[] {
+    return this.#started
+  }
+  get closed(): readonly string[] {
+    return this.#closed
   }
   answerDialog(): void {
     this.#windows = this.#windows.filter(({ id }) => id === 1)
@@ -64,7 +71,7 @@ class PretendOffice {
     openNames: () => this.#open,
     start: (_program, papers) => {
       const { window, hangs, answer, saves, savesNothing = false } = this.#does(papers)
-      this.started = [...this.started, sha(readFileSync(papers.source))]
+      this.#started = [...this.#started, sha(readFileSync(papers.source))]
       this.#open = [...this.#open, basename(papers.source)]
       if (window !== undefined) this.#windows = [...this.#windows, { id: ++this.#next, title: window, layer: 0 }]
       if (!savesNothing) writeFileSync(papers.saved, saves ?? readFileSync(papers.source))
@@ -76,7 +83,7 @@ class PretendOffice {
       return { ended: () => (hangs === true ? undefined : (answer ?? good)), stop: () => undefined }
     },
     close: (_program, name) => {
-      this.closed = [...this.closed, name]
+      this.#closed = [...this.#closed, name]
       this.#open = this.#open.filter((one) => one !== name)
     },
     now: () => this.#now,
@@ -184,6 +191,54 @@ it('M04 opens a damaged file only once, and after the files of every program', a
   })
 })
 
+it('M04 never gives Office a file with a structure fault, names the part and goes on', async () => {
+  await inFolder(async (store) => {
+    const files = new Map(unpackFiles(totals(120))),
+      sheet = 'xl/worksheets/sheet1.xml',
+      text = new TextDecoder().decode(files.get(sheet))
+    const empty = '<scenarios><scenario name="Rates" count="2"/></scenarios><pageMargins '
+    expect(text).toContain('<pageMargins ')
+    files.set(sheet, new TextEncoder().encode(text.replace('<pageMargins ', empty)))
+    const faulty = {
+        ...specimen('faulty'),
+        make: () => packFiles([...files].map(([path, bytes]) => ({ path, bytes, squeeze: true }))),
+      },
+      office = new PretendOffice()
+    const { captures, stopped } = await captureAll(office.desk, store, [faulty, specimen('second')], limits, quiet)
+    expect(stopped).toEqual([
+      { program: 'Excel', why: 'Excel/faulty was not opened: 1 x "missing element" in ' + sheet },
+    ])
+    expect([...captures.keys()]).toEqual(['Excel/second'])
+    expect(office.started).toEqual([sha(totals(121))])
+  })
+})
+
+it('M04 does not open a file again by itself after Office has asked about it', async () => {
+  await inFolder(async (store) => {
+    const asking = new PretendOffice(() => ({ window: '', hangs: true }))
+    expect((await captureAll(asking.desk, store, [specimen('first')], limits, quiet)).stopped).toHaveLength(1)
+    const later = new PretendOffice(),
+      { captures } = await captureAll(later.desk, store, [specimen('first'), specimen('second')], limits, quiet)
+    expect(captures.get('Excel/first')?.outcome.kind).toBe('dialog')
+    expect(later.started).toEqual([sha(totals(121))])
+  })
+})
+
+it('M04 refuses a second run in the same folder and works again when the first has ended', async () => {
+  await inFolder(async (store) => {
+    const office = new PretendOffice(),
+      run = () => captureAll(office.desk, store, [specimen('first'), specimen('second')], limits, quiet)
+    const [first, second] = await Promise.allSettled([run(), run()])
+    expect(first.status).toBe('fulfilled')
+    expect(second).toMatchObject({
+      status: 'rejected',
+      reason: { message: 'Another run is using the Excel files of this folder' },
+    })
+    expect(office.started).toEqual([sha(totals(120)), sha(totals(121))])
+    expect((await run()).stopped).toEqual([])
+  })
+})
+
 it('M04 leaves every document that it did not open alone', async () => {
   await inFolder(async (store) => {
     const office = new PretendOffice()
@@ -206,7 +261,7 @@ it('M04 does not take the copy of an earlier file for a new one', async () => {
 it('M04 is ready only when a second file needs no person any more', async () => {
   await inFolder(async (store) => {
     const asked = { ...limits, person: 10_000 },
-      ask = (office: PretendOffice) => askForAccess(office.desk, store, 'Excel', totals(120), asked, quiet)
+      ask = (office: PretendOffice) => askForAccess(office.desk, store, specimen('first'), asked, quiet)
     expect(await ask(new PretendOffice())).toBe('ready')
     let times = 0
     expect(await ask(new PretendOffice(() => (++times === 2 ? { window: 'Open', hangs: true } : {})))).toEqual({
