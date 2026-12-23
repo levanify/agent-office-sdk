@@ -20,11 +20,11 @@ async function orderOf(asking: readonly (readonly string[])[], perOrganisation: 
 const times = (path: readonly string[], count: number): readonly (readonly string[])[] =>
   Array.from({ length: count }, () => path)
 
-it('V11 lets a colleague go before the many waiting files of two others', async () => {
+it('V11 lets a colleague go before the many waiting files of two others [cap:WORK-H1]', async () => {
   const many = [...times(['acme', 'ann'], 10), ...times(['acme', 'ben'], 10)]
   expect((await orderOf([...many, ['acme', 'cleo']], 1)).indexOf('acme cleo')).toBeLessThan(4)
 })
-it('V11 goes round between organisations and between people', async () => {
+it('V11 goes round between organisations and between people [cap:WORK-H1]', async () => {
   const went = await orderOf(
     [...times(['acme', 'ann'], 6), ...times(['bolt', 'bob'], 6), ...times(['core', 'cy'], 6)],
     1 / 2,
