@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { WorkerPool } from '@office/server'
 import { workerEntry } from './bounded-worker.ts'
 
-const poolFor = (atStartup: boolean): WorkerPool => new WorkerPool({ entry: workerEntry(), gives: { atStartup }, report: (error) => { throw error }, workers: 1, megabytes: 64, secondsToStart: 5, seconds: 5 })
+const poolFor = (atStartup: boolean, megabytes = 64): WorkerPool => new WorkerPool({ entry: workerEntry(), gives: { atStartup }, report: (error) => { throw error }, workers: 1, megabytes, secondsToStart: 5, seconds: 5 })
 const ask = (pool: WorkerPool, name: string, tenant: string) => pool.run('countPages', { name, bytes: Uint8Array.of(42) }, [tenant])
 
 it('V11 reuses an isolated process without passing the server environment to the file worker [cap:WORK-H1]', async () => {
@@ -26,6 +26,19 @@ it('T14 refuses a transient external allocation before accepting its reply and s
   try {
     expect(await ask(pool, 'large', 'a')).toEqual(expect.objectContaining({ refused: 'too_large' }))
     expect(await ask(pool, 'small', 'b')).toBeGreaterThan(0)
+  } finally {
+    await pool.close()
+  }
+})
+
+it('T14 does not refuse a file because of the memory that the file before it used [cap:WORK-H1]', async () => {
+  const pool = poolFor(false, 170)
+  try {
+    const first = await ask(pool, 'keeps', 'a')
+    expect(first).toBeGreaterThan(0)
+    const second = await ask(pool, 'keeps', 'b')
+    expect(second).toBeGreaterThan(0)
+    expect(second).not.toBe(first)
   } finally {
     await pool.close()
   }
