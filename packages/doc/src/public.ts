@@ -207,6 +207,8 @@ export { chartsRead, chartsWritten } from './model/charts.ts'
 export { Doc, type DocReader } from './model/doc.ts'
 export { halvesOf, overWhatIsThere } from './returned/parts-of-edits.ts'
 export { cameBack } from './returned/came-back.ts'
+import { compareDocuments, type ComparedCategory } from './returned/compare-documents.ts'
+export type { ComparedCategory, DocumentComparison, DocumentDifference } from './returned/compare-documents.ts'
 export type { Block, Section } from './model/flow.ts'
 export { BlockId } from './model/ids.ts'
 
@@ -221,6 +223,8 @@ const factory = () =>
   })
 
 export const documents = {
+  compare: (left: Uint8Array, right: Uint8Array, categories?: readonly ComparedCategory[]) =>
+    compareDocuments(openSnapshot(left), openSnapshot(right), categories),
   create: (title: string, host: SessionHost) => factory().create(title, host),
   open: (snapshot: Uint8Array, host: SessionHost) => factory().open(snapshot, host),
   importOffice: (bytes: Uint8Array, name: string, host: SessionHost) => factory().importOffice(bytes, name, host),
