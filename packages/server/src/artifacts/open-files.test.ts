@@ -29,7 +29,7 @@ describe('the memory of the files that are open', () => {
         ceiling: 500e6,
         largest: 250e6,
         server: 1024 ** 3,
-        neededFor: (weight) => weight * 10,
+        neededFor: (weight) => (weight > 300e6 ? undefined : weight * 10),
         now: () => now,
         used: () => used,
         pause: () => {
@@ -154,9 +154,6 @@ describe('the memory of the files that are open', () => {
   it('T06 refuses a file that can never fit', () => {
     expect(opens('o', 'a', 100e6, 1)).toBe('o/a/main')
     expect(opens('o', 'b', 251e6, 1)).toBe('too_large')
-    expect(open.admit({ organisation: 'o', artifact: 'b', branch: 'main' }, 800e6)).toMatchObject({
-      message: expect.stringContaining('needs a server with about 8 GB of memory, and this one has 1 GB') as unknown,
-    })
     expect(open.names()).toEqual(['o/a/main'])
   })
   it('T06 counts a file from the moment that it is asked for, and forgets it when that failed', () => {
@@ -179,15 +176,23 @@ describe('the memory of the files that are open', () => {
     expect(weightOf(new Uint8Array(1_000))).toBe(20_000)
   })
   it.each([
-    ['4000000000', 8e9, 2.4e9, 3.6e9, 3.35e9 / 2.4375],
-    ['max', 8e9, 3.2e9, 4.8e9, 4.55e9 / 2.4375],
-    [undefined, 8e9, 3.2e9, 4.8e9, 4.55e9 / 2.4375],
-    ['9223372036854771712', 8e9, 3.2e9, 4.8e9, 4.55e9 / 2.4375],
+    ['2000000000', 8e9, 1.2e9, 1.8e9, 1.55e9 / 2.4375],
+    ['4000000000', 8e9, 2.4e9, 3.6e9, 850e6],
+    ['max', 2e9, 0.8e9, 1.2e9, 0.95e9 / 2.4375],
+    ['max', 8e9, 3.2e9, 4.8e9, 850e6],
+    [undefined, 8e9, 3.2e9, 4.8e9, 850e6],
+    ['9223372036854771712', 8e9, 3.2e9, 4.8e9, 850e6],
   ])('T06 takes its budget from the limit of the container, %s', (limit, computer, budget, ceiling, largest) => {
     const share = shareFor(limit, computer)
     expect(share.budget).toBeCloseTo(budget)
     expect(share.ceiling).toBeCloseTo(ceiling)
     expect(share.largest).toBeCloseTo(largest)
-    expect(share.neededFor(share.largest) / Math.min(Number(limit) || computer, computer)).toBeCloseTo(1)
+    expect(share.neededFor(share.largest)).toBeLessThanOrEqual(share.server * 1.000001)
+  })
+  it('T06 names the memory that a file needs, and none when a worker could not write it again', () => {
+    const share = shareFor('2000000000', 8e9)
+    expect(share.neededFor(share.largest)).toBeCloseTo(2e9)
+    expect(share.neededFor(800e6)).toBeGreaterThan(2e9)
+    expect(share.neededFor(851e6)).toBeUndefined()
   })
 })

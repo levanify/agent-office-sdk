@@ -5,7 +5,8 @@ import { shareOfOneOrganisation, whileOpening, type Memory } from '../artifacts/
 
 const ofLimit = { budget: 0.6, ceiling: 0.9 } as const,
   ofComputer = { budget: 0.4, ceiling: 0.6 } as const,
-  atRest = 250e6
+  atRest = 250e6,
+  writtenByWorker = 850e6
 type Share = Pick<Memory, 'budget' | 'ceiling' | 'largest' | 'server' | 'neededFor'>
 export function shareFor(limit: string | undefined, computer: number): Share {
   const bytes = Number(limit),
@@ -15,10 +16,12 @@ export function shareFor(limit: string | undefined, computer: number): Share {
   return {
     budget: all * part.budget,
     ceiling,
-    largest: (ceiling - atRest) / whileOpening,
+    largest: Math.min((ceiling - atRest) / whileOpening, writtenByWorker),
     server: all,
     neededFor: (weight) =>
-      Math.max(weight / shareOfOneOrganisation / part.budget, (weight * whileOpening + atRest) / part.ceiling),
+      weight > writtenByWorker
+        ? undefined
+        : Math.max(weight / shareOfOneOrganisation / part.budget, (weight * whileOpening + atRest) / part.ceiling),
   }
 }
 const isMissing = (error: unknown): boolean =>

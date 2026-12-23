@@ -14,7 +14,7 @@ export interface Memory {
   readonly ceiling: number
   readonly largest: number
   readonly server: number
-  readonly neededFor: (weight: number) => number
+  readonly neededFor: (weight: number) => number | undefined
   readonly now: () => number
   readonly used: () => number
   readonly pause: () => Promise<void>
@@ -36,10 +36,14 @@ const pauses = 100,
   patience = 60_000,
   forgotten = 5 * patience,
   gigabytes = (bytes: number): number => Math.ceil(bytes / 1024 ** 3 - 0.05)
-const tooLarge = (needed: number, there: number): Refusal =>
+const tooLarge = (needed: number | undefined, there: number): Refusal =>
   refuse(
     'too_large',
-    `This file is too large to be changed on this server. That needs a server with about ${gigabytes(needed)} GB of memory, and this one has ${gigabytes(there)} GB. You can still read and download it. To change it here, split it into smaller files`,
+    `This file is too large to be changed on this server. ${
+      needed === undefined
+        ? 'More memory would not help'
+        : `That needs a server with about ${gigabytes(needed)} GB of memory, and this one has ${gigabytes(there)} GB`
+    }. You can still read it and download it as it was uploaded. To change, share or move it, split it into smaller files`,
   )
 export const tooMany = (): Refusal =>
   refuse(
