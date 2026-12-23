@@ -28,7 +28,7 @@ PDF export of a sheet, document or deck is part of version 1 and is not a previe
 | Look | Fonts, fills, borders, number formats, conditional formats, groups, frozen panes, page setup |
 | Formulas | 483 functions, array formulas, named functions, circular references when the file turns them on, goal seek, scenarios and sensitivity tables |
 | Data | Tables, pivot tables with slicers and drill-down, links to other workbooks |
-| Drawings | Charts, sparklines, shapes and pictures |
+| Drawings | Charts, sparklines, shapes, and pictures over the cells or inside one |
 | Protection | Protected sheets and workbooks, and rules for ranges |
 | Files | Opens XLSX, XLSM, XLTX, XLSB, XLS, ODS, CSV and TSV. Saves as an Excel file, XLSB, XLS, ODS, CSV, TSV and PDF. A copy in another format can lose things, and the download says what |
 
@@ -39,11 +39,12 @@ An app that uses the spreadsheet SDK directly can open and save workbooks with a
 | Part | Works here |
 | --- | --- |
 | Text | Headings and named styles, lists and tasks, links, equations, code samples, spelling suggestions, finding and replacing |
-| Pages | Sections, columns, headers, footers, page and line numbers, page breaks, watermarks |
+| Pages | Sections, columns of the same or different widths, headers, footers, page and line numbers, page breaks, watermarks |
 | Tables and pictures | Tables with merged and nested cells, pictures, drawings, diagrams, charts, and a table that stays linked to a spreadsheet |
 | References | Table of contents, bookmarks, captions, cross-references, footnotes, endnotes, sources and a subject index |
 | Review | Comments. Tracked changes in a file can be accepted or rejected, and simple text changes can be suggested as tracked changes |
-| Files | Opens DOCX, DOCM, DOTX and DOTM. Saves as a Word file and PDF |
+| Reuse | Templates with named slots, one letter for each recipient, reusable parts, Word fields, and forms in which only some fields can be filled |
+| Files | Opens DOCX, DOCM, DOTX, DOTM and DOC. Saves as a Word file, DOC, ODT, RTF, HTML and PDF. A PDF can hold only chosen pages. A copy in another format can lose things, and the download says what |
 
 ## Decks
 
@@ -54,7 +55,8 @@ An app that uses the spreadsheet SDK directly can open and save workbooks with a
 | Movement | Transitions, builds, motion paths and morph |
 | Sound and video | Adding and trimming clips, and recording narration after the person agrees |
 | Presenting | Presenter and audience windows, speaker notes, pointer and ink |
-| Files | Opens PPTX, POTX, PPSX, PPTM, POTM and PPSM. Saves as a PowerPoint file, PDF and pictures. Handouts and speaker pages can be printed to PDF |
+| Accessibility | Descriptions of objects, and an order in which a screen reader reads them |
+| Files | Opens PPTX, POTX, PPSX, PPTM, POTM, PPSM and PPT. Saves as a PowerPoint file, PDF and pictures. A PDF can jump between slides. Handouts and speaker pages can be printed to PDF |
 
 ## Preview
 
@@ -71,13 +73,11 @@ The previews are marked in the workspace, in what agents read, in `GET /v1/descr
 
 ## Still being built
 
-These belong to Sheets, Documents or Decks. Work on them was going on when this draft was written, or had no recorded evidence in the ledger. Move a line up only when its tests pass on the release candidate.
+These belong to Sheets, Documents or Decks. This draft was checked against revision `01f629a41`, where we found no test that shows them. Move a line up only when its tests pass on the release candidate.
 
-- **Sheets:** pictures that live inside a cell, and the last cases of removing duplicates and reading cell alignment.
-- **Documents:** printing chosen pages, links and headings inside a PDF, columns of different widths, tab stops that a person places, and mail merge, form protection, Word fields, reusable parts and the comparison of two documents.
-- **Documents in other formats:** DOC, ODT, RTF and HTML files. The workspace does not take them today.
-- **Decks:** notes pages with their own look, jumps between slides in a PDF, descriptions and reading order for screen readers, embedded Office objects and export as a film.
-- **Contracts:** 12 contract checks fail on the revision this draft was written on. Another branch repairs them.
+- **Sheets:** the last cases of removing duplicates and reading cell alignment.
+- **Documents:** a screen that compares two documents. An app can already compare them through the SDK.
+- **Decks:** a look of its own for the notes pages, embedded Office objects and export as a film.
 
 ## Left out of version 1
 
