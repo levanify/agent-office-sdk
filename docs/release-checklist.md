@@ -26,7 +26,7 @@ The version is `0.1.0-beta.1`, the tag is `v0.1.0-beta.1` and the date is 24 Dec
 
 `TESTS` and `SPEED` in step 6 are the full paths of two folders with the test reports of the full run and of the speed run. Each report is JUnit XML with the name `FULL_COMMIT-PART.xml`. `--run` in place of both folders runs all tests again. The reasons for what the beta does without are in [beta-proof.json](coverage/beta-proof.json), and [v1.md](coverage/v1.md) explains them. "beta: ready" says nothing about types, lint, packaging, a fresh install, backup or restore: steps 4 and 5 prove those.
 
-Write everything, this page included, before the full run. After it, `ready beta` accepts changes only in `docs/coverage/claims.json` and `docs/coverage/evidence/`. If one of these changes, do step 5 on the new commit.
+Write everything, this page included, before the full run. After it, `ready beta` accepts changes only in `docs/coverage/claims.json` and `docs/coverage/evidence/`. The proofs are renewed from the logs of the full run, and that is one more commit. `expanded.ts` stops with an error until then. So the order is: freeze, full run and speed run, the commit with the proofs, step 6, and step 5 on that last commit.
 
 The run in one go took a little over 12 minutes. All its parts were good, but it does not count as a pass: files were changed during it, and the script refused it at the end for that reason. Leave the folder alone while it runs.
 
