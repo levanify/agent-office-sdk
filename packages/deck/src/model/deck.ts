@@ -1,8 +1,9 @@
 import { UserText } from '@office/core'
 import { at, numberAt, type Element } from '@office/ooxml'
 import { Margin, type ChartWriter, type HasCharts, type Media, type WritesCharts } from '@office/draw'
-import { addressOf, anchorFor } from './address.ts'
+import { anchorFor } from './address.ts'
 import { DeckCharts } from './charts.ts'
+import { commentAddress, commentAnchor } from './comment-anchor.ts'
 import { SlideId, seedOf, toPoints } from './ids.ts'
 import { settledPart, treeOf, withTree, type Part } from './parts.ts'
 import { withNoteIds } from './note-paragraphs.ts'
@@ -110,7 +111,8 @@ export class Deck implements DeckReader, WritesCharts<string> {
     return part?.content.kind === 'bytes' ? { bytes: part.content.bytes, type: part.type } : undefined
   }
   readonly anchorFor = (address: string): UserText | undefined => anchorFor(this, address)
-  readonly addressOf = (anchor: UserText): string | undefined => addressOf(this, anchor)
+  readonly commentAnchorFor = (address: string): UserText | undefined => commentAnchor(this, address)
+  readonly addressOf = (anchor: UserText): string | undefined => commentAddress(this, anchor)
 
   readonly copied = (): Deck => {
     const copy = new Deck({
