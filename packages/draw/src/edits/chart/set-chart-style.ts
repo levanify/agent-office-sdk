@@ -19,38 +19,31 @@ export const setChartStyle = defineEdit<HasCharts, WritesCharts>()({
   says: 'Style chart colours, bar gaps, grid, background and text size.',
   input: z.strictObject({
     chart: ChartAt,
-    colours: z
-      .array(ChartColour)
-      .min(1)
-      .max(255)
-      .optional()
-      .describe('One for each series in order, or for each slice of a pie'),
-    gap: z.int().min(0).max(500).optional().describe('Between groups of bars, in percent of the width of a bar'),
+    colours: z.array(ChartColour).min(1).max(255).optional().describe('In series or pie slice order'),
+    gap: z.int().min(0).max(500).optional().describe('Group gap as % of bar width'),
     overlap: z.int().min(-100).max(100).optional(),
     alignClusterLabels: z
       .boolean()
       .optional()
-      .describe('Line up outside labels in each cluster. Office positions them individually'),
-    bubbleSize: z.enum(bubbleSizes).optional().describe('Encode size by bubble area or diameter'),
-    bubbleScale: z.int().min(0).max(300).optional().describe('Scale all bubble diameters by this percentage'),
+      .describe('Align outside labels by cluster. Office places each separately'),
+    bubbleSize: z.enum(bubbleSizes).optional().describe('Size by area or diameter'),
+    bubbleScale: z.int().min(0).max(300).optional().describe('Bubble diameter scale (%)'),
     gridlines: GridLook.optional(),
     background: z.union([z.literal('none'), ChartColour]).optional(),
-    size: z.number().min(1).max(400).optional().describe('The size of the text in points'),
+    size: z.number().min(1).max(400).optional().describe('Text size in points'),
     font: z.string().min(1).max(200).optional(),
     areaBlanks: z
       .enum(['office', 'gap', 'interpolate'])
       .optional()
-      .describe(
-        'Stacked areas only. Gap the stack or interpolate inner blanks before normalizing. Office may show zero.',
-      ),
+      .describe('For stacked areas, gap or interpolate inner blanks before normalizing. Office may show zero.'),
     slicePin: z
       .strictObject({ series: SeriesRef, point: PointRef, endAt: z.literal(quadrants) })
       .nullable()
       .optional()
-      .describe('Lock clockwise slice end at 0, 90, 180 or 270 degrees from top. null releases.'),
-    hole: z.int().min(0).max(90).optional().describe('Hole as % of radius. Zero closes it. Office shows a 1% hole.'),
-    turned: z.int().min(0).max(360).optional().describe('Where the first slice of a pie begins, in degrees'),
-    blanks: z.enum(['gap', 'zero', 'joined']).optional().describe('What an empty cell becomes'),
+      .describe('Lock slice end clockwise from top at 0/90/180/270°. null releases.'),
+    hole: z.int().min(0).max(90).optional().describe('Hole as % of radius. 0 closes it. Office shows 1% at zero.'),
+    turned: z.int().min(0).max(360).optional().describe('First pie slice start in degrees'),
+    blanks: z.enum(['gap', 'zero', 'joined']).optional().describe('Empty cell treatment'),
   }),
   resolve: (file, { chart: address, slicePin, ...change }) => {
     const found = chartAt(file, address)
