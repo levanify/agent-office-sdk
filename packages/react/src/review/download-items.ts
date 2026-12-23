@@ -93,7 +93,7 @@ export function downloadItems({
               get({ format: 'pdf', slides: { layout: 'handouts' } })
             },
           },
-          ...(['handouts2', 'handouts4', 'handouts6'] as const).map((layout) => ({
+          ...(['handouts2', 'handouts3', 'handouts4', 'handouts6', 'handouts9'] as const).map((layout) => ({
             says: 'Handouts · ' + layout.slice(-1) + ' per page',
             onPress: () => {
               get({ format: 'pdf', slides: { layout } })

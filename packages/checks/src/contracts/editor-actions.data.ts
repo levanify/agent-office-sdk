@@ -318,6 +318,7 @@ export const deckControls = {
   show: ['setShow'],
   presenterInk: ['addInk'],
   narration: ['setMedia'],
+  embeddedFile: ['setObject'],
   charts: chartPanel,
 } as const satisfies Decisions<DeckEdit['edit']>
 export const docControls = {

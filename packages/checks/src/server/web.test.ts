@@ -31,6 +31,10 @@ describe('the server over HTTP', () => {
     expect((await new Browser(origin).post('/sign-in/new', { key, email: 'other@acme.test', name: 'Other', password })).status).toBe(403)
     expect(await office.signIn.firstKey()).toBeUndefined()
   })
+  it('P08 tells the browser that every answer depends on the asking page, so a copy kept from our own page never blocks an application on another address', async () => {
+    const said = await Promise.all(['/health', '/v1/me', '/nothing-here'].flatMap((path) => [{}, { origin }, { origin: 'https://app.acme.test' }].map(async (asking) => (await web.get(path, asking)).headers.get('vary'))))
+    expect(said).toEqual(said.map(() => 'Origin'))
+  })
   it('P08 keeps the key out of reach of scripts, and refuses a wrong password and a guessed key', async () => {
     const other = new Browser(origin), arrived = await other.post('/sign-in', { email, password })
     const [only] = z.object({ organisations: z.array(z.object({ id: z.string() })) }).parse(arrived.json).organisations, chosen = await other.post('/sign-in/organisation', { arrival: field(arrived, 'arrival'), organisation: only?.id })

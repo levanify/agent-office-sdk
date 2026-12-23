@@ -1,0 +1,18 @@
+{
+  "id": "CMD-DECK-SET-OBJECT",
+  "operation": "deck.edit.setObject",
+  "family": "Command",
+  "purpose": "Embed an uploaded DOCX, XLSX or PPTX on a slide, or replace the file or preview picture of an embedded object",
+  "inputs": "editor v1 {\"at\":\"Slide 1\",\"upload\":\"u_workbook\",\"name\":\"Budget\"} under schema c1ccb9eb6538ff205fecc65ebf552c3d1f2d95fbb24d250a67406f35a058d363",
+  "outputs": "Change only resolved deck targets. Compare the stored revision and undo. Check refusals deleted, unsupported",
+  "route": "edit",
+  "acceptance": "Embed XLSX, DOCX and PPTX byte for byte behind a picture or an icon, and replace the file or the preview. Compare the reopened package, undo, retry and refusals of macros, passwords, archives and damaged files without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "SL-35"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}
