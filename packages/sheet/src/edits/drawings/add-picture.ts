@@ -18,19 +18,6 @@ import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
 const size = z.number().min(4).max(20_000).optional()
-const addingReasons = [
-  'deleted',
-  'not_allowed',
-  'exists',
-  'part_of_array',
-  'part_of_sensitivity',
-  'covered',
-  'pivot',
-  'linked',
-  'unsupported',
-  'unconfirmed',
-  'missing_number',
-] as const
 const OverCells = record({
   sheet: SheetId,
   path: UserText,
@@ -56,7 +43,7 @@ export const addPicture = defineEdit<WorkbookReader, Workbook>()({
     inCell: z.boolean().optional().describe('Put it inside the cell, so that it moves and sorts with it'),
   }),
   stored: z.union([OverCells, InCell]),
-  refuses: addingReasons,
+  refuses: ['deleted', 'not_allowed', 'exists'],
   resolve: (book, input, context) => {
     const { upload, at, replace } = input
     if ((at === undefined) === (replace === undefined))
@@ -123,10 +110,13 @@ export const addPicture = defineEdit<WorkbookReader, Workbook>()({
     return over
   },
   check: (book, recorded) => {
-    if ('writes' in recorded)
-      return book.keptPart(recorded.path) === undefined
-        ? saysNo(whyNotWrite(book, recorded.sheet, recorded.writes, {}))
-        : refuse('exists', 'Upload this picture again')
+    if ('writes' in recorded) {
+      if (book.keptPart(recorded.path) !== undefined) return refuse('exists', 'Upload this picture again')
+      const why = whyNotWrite(book, recorded.sheet, recorded.writes, {})
+      if (why === undefined) return undefined
+      const { reason, message, old } = why
+      return refuse(reason === 'deleted' || reason === 'not_allowed' ? reason : 'exists', message, undefined, old)
+    }
     const { sheet: id, path, drawing, replacing, automatic } = recorded,
       sheet = book.sheet(id),
       { from } = drawing.anchor
