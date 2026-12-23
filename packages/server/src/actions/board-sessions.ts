@@ -1,6 +1,7 @@
 import { boardRooms } from './board-rooms.ts'
 import { privateNotes, isRefusal, refuse, type actions, type Refusal } from '@office/core'
 import type { z } from 'zod'
+import { Leases } from '../access/leases.ts'
 import { restOf } from '../access/still-stands.ts'
 import { needs, notThere } from '../access/roles.ts'
 import type { Opened, Work } from '../artifacts/keeper.ts'
@@ -60,11 +61,7 @@ function key(call: Call, id: string) {
   return JSON.stringify([organisation_id, person_id, id, call.approved === undefined ? session_id : call.connection])
 }
 export function boardSessions() {
-  const states = new Map<string, State>()
-  function current(identity: string, now: number) {
-    for (const [key, state] of states) if (state.until <= now) states.delete(key)
-    return states.get(identity)
-  }
+  const states = new Leases<State>()
   function control(work: Work, call: Call, id: string, command: Command, did?: Did): Answer | Refusal {
     const file = work.file(id, 'main', 'save')
     if (isRefusal(file)) return file
@@ -74,7 +71,7 @@ export function boardSessions() {
     if (no !== undefined) return no
     const identity = key(call, id),
       now = Date.now(),
-      prior = current(identity, now)
+      prior = states.at(identity, now)
     const revision = file.held.revision
     if (did !== undefined) {
       if (!prior || did['session'] !== prior.session) return denied()
@@ -85,7 +82,8 @@ export function boardSessions() {
     if (command.step === 'start') {
       if (prior && (command.revealAt === undefined || command.revealAt === prior.revealAt))
         return reply(id, revision, prior, false)
-      if (prior || states.size >= 128) return refuse('again', 'Close a private brainstorm or wait for it to expire')
+      if (prior || !states.hasRoomFor(call.who))
+        return refuse('again', 'Close a private brainstorm or wait for it to expire')
       if (command.revealAt !== undefined && Date.parse(command.revealAt) >= now + lifetime)
         return refuse('invalid', 'Choose a reveal time within 20 minutes')
       const next = {
@@ -95,7 +93,7 @@ export function boardSessions() {
         edits: [],
         revealAt: command.revealAt,
       }
-      work.later(() => states.set(identity, next))
+      work.later(() => states.set(identity, call.who, next))
       return reply(id, revision, next, false)
     }
     if (!prior || prior.session !== command.session) return denied()
@@ -103,8 +101,8 @@ export function boardSessions() {
     if (isRefusal(next)) return next
     const closed = command.step === 'close'
     work.later(() => {
-      if (closed) states.delete(identity)
-      else states.set(identity, next)
+      if (closed) states.end(identity)
+      else states.set(identity, call.who, next)
     })
     return reply(id, revision, next, closed)
   }
@@ -117,7 +115,7 @@ export function boardSessions() {
   ): Promise<Refusal | undefined> {
     const identity = key(call, file.row.id),
       now = Date.now(),
-      state = current(identity, now)
+      state = states.at(identity, now)
     if (file.type.name !== 'board' || !state || state.session !== request.session) return denied()
     if (state.sequence !== request.sequence) return stale()
     if (state.revealAt !== undefined && Date.parse(state.revealAt) > now)
@@ -143,7 +141,7 @@ export function boardSessions() {
         rests: [restOf(file)],
       })
     }
-    work.later(() => states.delete(identity))
+    work.later(() => states.end(identity))
     return undefined
   }
   return { control, reveal, rooms: boardRooms() }

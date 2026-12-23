@@ -16,7 +16,7 @@ import type { ListLabel } from './numbering.ts'
 import { contentsAfter, contentsIn, type ContentsField, type ContentsThere } from './contents-lines.ts'
 import { contentsNow, settledContents, type Contents } from './contents-now.ts'
 import { referenceNumbers, settledNumbers, type Numbers, type SettledBlocks, type SettledNumbers, type SettledStretch } from './reference-numbers.ts'
-import { relationTypes, treeIn, type Part } from './parts.ts'
+import { RelationIndex, relationTypes, treeIn, type Part } from './parts.ts'
 import { neighboursAt } from './neighbours.ts'
 import { holderOf, placeOfBlock } from './places.ts'
 import { KeptBytes, keptBlocks, keptXml, keyOf, markOfTree, readBlocks, readKept, type CarryStep, type Neighbours, type Step } from './steps.ts'
@@ -99,6 +99,7 @@ export class Doc implements DocReader, WritesMargin {
   readonly #inline = new WeakMap<Element, Inline>()
   readonly #holds = new WeakMap<Element, Holds>()
   readonly #charts = new WeakMap<Part, Element>()
+  readonly #relations = new RelationIndex()
   readonly #users = new Users()
   #recording: Step[] | undefined
   readonly #kept = new Map<string, Element>()
@@ -206,7 +207,7 @@ export class Doc implements DocReader, WritesMargin {
   readonly part = (path: string): Part | undefined => this.#parts.get(path)
   readonly tree = (path: string): Element | undefined => this.#stories.get(path)?.tree ?? treeIn(this.#parts.get(path))
   readonly related = (kind: keyof typeof relationTypes): string | undefined => this.#parts.get(this.main)?.relations.find((r) => !r.external && r.type === relationTypes[kind])?.target
-  readonly relation = (path: string, id: string | undefined): Relation | undefined => (id === undefined ? undefined : this.#parts.get(path)?.relations.find((r) => r.id === id))
+  readonly relation = (path: string, id: string | undefined): Relation | undefined => this.#relations.find(this.#parts.get(path), id)
   readonly original = (path: string): Uint8Array | undefined => this.#originals.get(path)
   readonly media = (path: string): Media | undefined => { const part = this.#parts.get(path); return part?.content.kind === 'bytes' ? { bytes: part.content.bytes, type: part.type } : undefined }
   readonly chart = (path: string): Element | undefined => {

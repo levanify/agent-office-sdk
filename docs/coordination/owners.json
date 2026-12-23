@@ -1591,6 +1591,7 @@
     {"id": "CMD-DOCUMENT-CROP-PICTURE", "primary": "documents", "contributors": ["main", "charts", "platform"]},
     {"id": "CMD-DOCUMENT-SET-POSITION", "primary": "documents", "contributors": ["main", "charts", "platform"]},
     {"id": "CMD-DOCUMENT-SET-SUBJECT-INDEX", "primary": "documents", "contributors": ["main", "charts", "platform"]},
+    {"id": "CMD-DOCUMENT-POPULATE", "primary": "documents", "contributors": ["main", "charts", "platform"]},
     {"id": "CMD-DOCUMENT-UPDATE-WORD-FIELDS", "primary": "documents", "contributors": ["main", "charts", "platform"]},
     {"id": "CMD-DOCUMENT-FORM", "primary": "documents", "contributors": ["main", "charts", "platform"]},
     {"id": "CMD-DOCUMENT-CONTROL", "primary": "documents", "contributors": ["main", "charts", "platform"]},

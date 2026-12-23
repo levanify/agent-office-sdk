@@ -36,6 +36,12 @@
     "current": "c4b0f47fe54b52327b763975ec77e4d22cfc6896d3636435bd872566f01708b4"
   },
   {
+    "id": "CMD-SPREADSHEET-PROTECT-SHEET",
+    "field": "inputs",
+    "prior": "145548e62223b4f59e138d48513a2eaa6dadb301b61eda79d7b6f5d552d695f8",
+    "current": "150c8e559dd394010073d926d3511029f0d5d66b2d7d1315066ad6acec9ee575"
+  },
+  {
     "id": "CMD-SPREADSHEET-ADD-CHART",
     "field": "inputs",
     "prior": "5719ebf9a1bcad9d43b96ee1cd655d91d3dd271328aa367e54989b30bf8f292a",
@@ -84,10 +90,22 @@
     "current": "3f75f8ae59355469ec8b71640734d00073009666acf0176f14bf69fced60b965"
   },
   {
+    "id": "CMD-DOCUMENT-ADD-TABLE",
+    "field": "inputs",
+    "prior": "2afca16eb52ad8085903c0f1f0175fa069818fd744d0e1dc91fc66b6719a3a70",
+    "current": "b13e846ada5a09265390777cc7f7dc5af813f842a3a9b9b87dd222b9ac059a2d"
+  },
+  {
     "id": "CMD-DOCUMENT-UPDATE-LINKS",
     "field": "inputs",
     "prior": "eba396e525754fd69d6817fe7a5819a05eceb00d7970cbe5c3a5590bbfbe5b51",
     "current": "c4cdd4d290a15f3414b93db27358fa21da405639cd026f8f4b6f3dfa61150c31"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE",
+    "field": "inputs",
+    "prior": "03e84f173210ed2022a774f02d4e305fcd0d4060710d8dda796ecb4099da8703",
+    "current": "79300ad83ee9185cd03d90ef02ac24f0a4d186326c61d4cfb90bd2186314fbde"
   },
   {
     "id": "CMD-DOCUMENT-ADD-CHART",

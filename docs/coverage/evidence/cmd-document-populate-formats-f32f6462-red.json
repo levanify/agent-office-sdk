@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-POPULATE",
+  "kind": "red",
+  "build": "f32f6462768671c1c2ad623186b1123cd5571a52",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Fill a number slot with five common formats and five that show no number, such as yyyy.",
+  "expected": "unknown number format",
+  "actual": "AssertionError: expect(received).toMatch(expected)\n\nExpected substring or pattern: /total.*unknown number format/\nReceived: \"Pay 1903\"\n",
+  "file": "packages/doc/src/read/slot-formats.test.ts",
+  "title": "W01 refuses a number format that would hide the number and keeps common formats [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+}

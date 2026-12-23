@@ -1,0 +1,603 @@
+{
+  "id": "DO-55",
+  "kind": "integration",
+  "build": "e4d141ecec1137083e4ffd797ca2a36f50d953b7",
+  "run": "2026-12-23T05:03:11Z",
+  "fixture": "A shared Word template, two recipients with different optional fields, a third without a required value, a viewer and an unrelated tenant.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "two copies filled",
+      "expected": [
+        false,
+        false
+      ],
+      "actual": [
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 fills one separate copy for each recipient through an installed client and finds no data of the other [cap:DO-55]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "different optional fields",
+      "expected": [
+        [
+          "Dear Ada Alpha,",
+          "Account ACC-1001",
+          "Note: Signed in May",
+          "Phone: "
+        ],
+        [
+          "Dear Ben Beta,",
+          "Account ACC-2002",
+          "Note: ",
+          "Phone: 555 0199"
+        ]
+      ],
+      "actual": [
+        [
+          "Dear Ada Alpha,",
+          "Account ACC-1001",
+          "Note: Signed in May",
+          "Phone: "
+        ],
+        [
+          "Dear Ben Beta,",
+          "Account ACC-2002",
+          "Note: ",
+          "Phone: 555 0199"
+        ]
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 fills one separate copy for each recipient through an installed client and finds no data of the other [cap:DO-55]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "private until shared",
+      "expected": [
+        "not_found",
+        "not_found"
+      ],
+      "actual": [
+        "not_found",
+        "not_found"
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 fills one separate copy for each recipient through an installed client and finds no data of the other [cap:DO-55]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "every package part, full copy",
+      "expected": [
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "actual": [
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 fills one separate copy for each recipient through an installed client and finds no data of the other [cap:DO-55]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "every package part, clean copy",
+      "expected": [
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "actual": [
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 fills one separate copy for each recipient through an installed client and finds no data of the other [cap:DO-55]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "template history names nobody",
+      "expected": 0,
+      "actual": 0,
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 fills one separate copy for each recipient through an installed client and finds no data of the other [cap:DO-55]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "template keeps its slots",
+      "expected": [
+        "Dear {{client}},",
+        "Account {{account}}",
+        "Note: {{note?}}",
+        "Phone: {{phone?}}"
+      ],
+      "actual": [
+        "Dear {{client}},",
+        "Account {{account}}",
+        "Note: {{note?}}",
+        "Phone: {{phone?}}"
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 fills one separate copy for each recipient through an installed client and finds no data of the other [cap:DO-55]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "missing required value",
+      "expected": [
+        "invalid",
+        true
+      ],
+      "actual": [
+        "invalid",
+        true
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 fills one separate copy for each recipient through an installed client and finds no data of the other [cap:DO-55]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "refused copy is unfilled",
+      "expected": [
+        "Dear {{client}},",
+        "Account {{account}}",
+        "Note: {{note?}}",
+        "Phone: {{phone?}}"
+      ],
+      "actual": [
+        "Dear {{client}},",
+        "Account {{account}}",
+        "Note: {{note?}}",
+        "Phone: {{phone?}}"
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 fills one separate copy for each recipient through an installed client and finds no data of the other [cap:DO-55]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "explicit blank",
+      "expected": [
+        "Dear Cleo,",
+        "Account ACC-3",
+        "Note: ",
+        "Phone: "
+      ],
+      "actual": [
+        "Dear Cleo,",
+        "Account ACC-3",
+        "Note: ",
+        "Phone: "
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 fills one separate copy for each recipient through an installed client and finds no data of the other [cap:DO-55]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "different tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 fills one separate copy for each recipient through an installed client and finds no data of the other [cap:DO-55]"
+    },
+    {
+      "surface": "http",
+      "operation": "two copies filled",
+      "expected": [
+        false,
+        false
+      ],
+      "actual": [
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 compares separate recipient copies, blanks and refusals over HTTP and MCP [cap:DO-55]"
+    },
+    {
+      "surface": "http",
+      "operation": "different optional fields",
+      "expected": [
+        [
+          "Dear Ada Alpha,",
+          "Account ACC-1001",
+          "Note: Signed in May",
+          "Phone: "
+        ],
+        [
+          "Dear Ben Beta,",
+          "Account ACC-2002",
+          "Note: ",
+          "Phone: 555 0199"
+        ]
+      ],
+      "actual": [
+        [
+          "Dear Ada Alpha,",
+          "Account ACC-1001",
+          "Note: Signed in May",
+          "Phone: "
+        ],
+        [
+          "Dear Ben Beta,",
+          "Account ACC-2002",
+          "Note: ",
+          "Phone: 555 0199"
+        ]
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 compares separate recipient copies, blanks and refusals over HTTP and MCP [cap:DO-55]"
+    },
+    {
+      "surface": "http",
+      "operation": "private until shared",
+      "expected": [
+        "not_found",
+        "not_found"
+      ],
+      "actual": [
+        "not_found",
+        "not_found"
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 compares separate recipient copies, blanks and refusals over HTTP and MCP [cap:DO-55]"
+    },
+    {
+      "surface": "http",
+      "operation": "every package part, full copy",
+      "expected": [
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "actual": [
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 compares separate recipient copies, blanks and refusals over HTTP and MCP [cap:DO-55]"
+    },
+    {
+      "surface": "http",
+      "operation": "every package part, clean copy",
+      "expected": [
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "actual": [
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 compares separate recipient copies, blanks and refusals over HTTP and MCP [cap:DO-55]"
+    },
+    {
+      "surface": "http",
+      "operation": "template history names nobody",
+      "expected": 0,
+      "actual": 0,
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 compares separate recipient copies, blanks and refusals over HTTP and MCP [cap:DO-55]"
+    },
+    {
+      "surface": "http",
+      "operation": "template keeps its slots",
+      "expected": [
+        "Dear {{client}},",
+        "Account {{account}}",
+        "Note: {{note?}}",
+        "Phone: {{phone?}}"
+      ],
+      "actual": [
+        "Dear {{client}},",
+        "Account {{account}}",
+        "Note: {{note?}}",
+        "Phone: {{phone?}}"
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 compares separate recipient copies, blanks and refusals over HTTP and MCP [cap:DO-55]"
+    },
+    {
+      "surface": "http",
+      "operation": "missing required value",
+      "expected": [
+        "invalid",
+        true
+      ],
+      "actual": [
+        "invalid",
+        true
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 compares separate recipient copies, blanks and refusals over HTTP and MCP [cap:DO-55]"
+    },
+    {
+      "surface": "http",
+      "operation": "refused copy is unfilled",
+      "expected": [
+        "Dear {{client}},",
+        "Account {{account}}",
+        "Note: {{note?}}",
+        "Phone: {{phone?}}"
+      ],
+      "actual": [
+        "Dear {{client}},",
+        "Account {{account}}",
+        "Note: {{note?}}",
+        "Phone: {{phone?}}"
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 compares separate recipient copies, blanks and refusals over HTTP and MCP [cap:DO-55]"
+    },
+    {
+      "surface": "http",
+      "operation": "explicit blank",
+      "expected": [
+        "Dear Cleo,",
+        "Account ACC-3",
+        "Note: ",
+        "Phone: "
+      ],
+      "actual": [
+        "Dear Cleo,",
+        "Account ACC-3",
+        "Note: ",
+        "Phone: "
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 compares separate recipient copies, blanks and refusals over HTTP and MCP [cap:DO-55]"
+    },
+    {
+      "surface": "http",
+      "operation": "different tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 compares separate recipient copies, blanks and refusals over HTTP and MCP [cap:DO-55]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "two copies filled",
+      "expected": [
+        false,
+        false
+      ],
+      "actual": [
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 compares separate recipient copies, blanks and refusals over HTTP and MCP [cap:DO-55]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "different optional fields",
+      "expected": [
+        [
+          "Dear Ada Alpha,",
+          "Account ACC-1001",
+          "Note: Signed in May",
+          "Phone: "
+        ],
+        [
+          "Dear Ben Beta,",
+          "Account ACC-2002",
+          "Note: ",
+          "Phone: 555 0199"
+        ]
+      ],
+      "actual": [
+        [
+          "Dear Ada Alpha,",
+          "Account ACC-1001",
+          "Note: Signed in May",
+          "Phone: "
+        ],
+        [
+          "Dear Ben Beta,",
+          "Account ACC-2002",
+          "Note: ",
+          "Phone: 555 0199"
+        ]
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 compares separate recipient copies, blanks and refusals over HTTP and MCP [cap:DO-55]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "private until shared",
+      "expected": [
+        "not_found",
+        "not_found"
+      ],
+      "actual": [
+        "not_found",
+        "not_found"
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 compares separate recipient copies, blanks and refusals over HTTP and MCP [cap:DO-55]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "every package part, full copy",
+      "expected": [
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "actual": [
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 compares separate recipient copies, blanks and refusals over HTTP and MCP [cap:DO-55]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "every package part, clean copy",
+      "expected": [
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "actual": [
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 compares separate recipient copies, blanks and refusals over HTTP and MCP [cap:DO-55]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "template history names nobody",
+      "expected": 0,
+      "actual": 0,
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 compares separate recipient copies, blanks and refusals over HTTP and MCP [cap:DO-55]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "template keeps its slots",
+      "expected": [
+        "Dear {{client}},",
+        "Account {{account}}",
+        "Note: {{note?}}",
+        "Phone: {{phone?}}"
+      ],
+      "actual": [
+        "Dear {{client}},",
+        "Account {{account}}",
+        "Note: {{note?}}",
+        "Phone: {{phone?}}"
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 compares separate recipient copies, blanks and refusals over HTTP and MCP [cap:DO-55]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "missing required value",
+      "expected": [
+        "invalid",
+        true
+      ],
+      "actual": [
+        "invalid",
+        true
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 compares separate recipient copies, blanks and refusals over HTTP and MCP [cap:DO-55]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "refused copy is unfilled",
+      "expected": [
+        "Dear {{client}},",
+        "Account {{account}}",
+        "Note: {{note?}}",
+        "Phone: {{phone?}}"
+      ],
+      "actual": [
+        "Dear {{client}},",
+        "Account {{account}}",
+        "Note: {{note?}}",
+        "Phone: {{phone?}}"
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 compares separate recipient copies, blanks and refusals over HTTP and MCP [cap:DO-55]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "explicit blank",
+      "expected": [
+        "Dear Cleo,",
+        "Account ACC-3",
+        "Note: ",
+        "Phone: "
+      ],
+      "actual": [
+        "Dear Cleo,",
+        "Account ACC-3",
+        "Note: ",
+        "Phone: "
+      ],
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 compares separate recipient copies, blanks and refusals over HTTP and MCP [cap:DO-55]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "different tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "title": "W01 T12 compares separate recipient copies, blanks and refusals over HTTP and MCP [cap:DO-55]"
+    }
+  ]
+}

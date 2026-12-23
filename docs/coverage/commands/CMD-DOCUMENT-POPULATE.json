@@ -1,0 +1,19 @@
+{
+  "id": "CMD-DOCUMENT-POPULATE",
+  "operation": "document.edit.populate",
+  "family": "Command",
+  "purpose": "Fill {{name}}, {{total:number}}, {{due:date}} and optional {{note?}} slots, and repeat {{#items}} to {{/items}}, from values. Run again to update. Inspect @slots.",
+  "inputs": "editor v1 {\"values\":{\"client\":\"Ada\"}} under schema 962cbc420dff42b98964ddad2230de544e3c3968f1fc4ad755be2468b229c2ca",
+  "outputs": "Change only resolved document targets. Compare the stored revision and undo. Check refusals deleted, changed_since",
+  "route": "edit",
+  "acceptance": "Exercise populate on an independent document fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "DO-56"
+  ],
+  "lines": [
+    1546,
+    2135,
+    2189
+  ]
+}

@@ -1,0 +1,123 @@
+import { bytesOf, Cursor, kinds, narrowText, ofKind, recordsIn, wideText, type OldRecord } from './ppt-records.ts'
+import { letterLook, paragraphLook, type OldLetterLook, type OldParagraphLook } from './ppt-styles.ts'
+
+export type OldField = 'slidenum' | 'datetime1' | 'footer'
+export interface OldRun {
+  readonly text: string
+  readonly look: OldLetterLook
+  readonly link?: number | undefined
+  readonly field?: OldField | undefined
+}
+export interface OldParagraph {
+  readonly level: number
+  readonly look: OldParagraphLook
+  readonly runs: readonly OldRun[]
+  readonly end: OldLetterLook
+}
+export interface OldText {
+  readonly type: number
+  readonly paragraphs: readonly OldParagraph[]
+}
+interface Stretch<T> {
+  readonly to: number
+  readonly look: T
+}
+const paragraphEnd = '\r'
+const fieldKinds: ReadonlyMap<number, OldField> = new Map([
+  [kinds.slideNumberField, 'slidenum'],
+  [kinds.dateField, 'datetime1'],
+  [kinds.genericDateField, 'datetime1'],
+  [kinds.footerField, 'footer'],
+])
+
+export function textBlocks(records: readonly OldRecord[]): readonly (readonly OldRecord[])[] {
+  const blocks: OldRecord[][] = []
+  for (const record of records)
+    if (record.type === kinds.textHeader) blocks.push([record])
+    else blocks.at(-1)?.push(record)
+  return blocks
+}
+interface Links {
+  readonly from: number
+  readonly to: number
+  readonly link: number
+}
+export function linkNumber(action: OldRecord | undefined): number | undefined {
+  const atom = action === undefined ? undefined : ofKind(recordsIn(action), kinds.actionAtom)
+  if (atom === undefined || atom.data.byteLength < 9 || atom.data.getUint8(8) !== 4) return undefined
+  return atom.data.getUint32(4, true)
+}
+function linksIn(block: readonly OldRecord[]): readonly Links[] {
+  return block.flatMap((record, i) => {
+    const range = block[i + 1],
+      link = record.type === kinds.action && record.instance === 0 ? linkNumber(record) : undefined
+    return link === undefined || range?.type !== kinds.textLink || range.data.byteLength < 8
+      ? []
+      : [{ from: range.data.getInt32(0, true), to: range.data.getInt32(4, true), link }]
+  })
+}
+function stretches(record: OldRecord | undefined, length: number) {
+  const paragraphs: (Stretch<OldParagraphLook> & { readonly level: number })[] = [],
+    letters: Stretch<OldLetterLook>[] = []
+  if (record === undefined) return { paragraphs, letters }
+  const cursor = new Cursor(record.data)
+  for (let to = 0; to <= length && cursor.left > 6;) {
+    to += Math.max(1, cursor.long())
+    const level = Math.min(4, cursor.short())
+    paragraphs.push({ to, level, look: paragraphLook(cursor) })
+  }
+  for (let to = 0; to <= length && cursor.left > 4;) {
+    to += Math.max(1, cursor.long())
+    letters.push({ to, look: letterLook(cursor) })
+  }
+  return { paragraphs, letters }
+}
+export function textOf(block: readonly OldRecord[]): OldText | undefined {
+  const [header] = block,
+    wide = ofKind(block, kinds.textWide),
+    narrow = ofKind(block, kinds.textNarrow)
+  if (header === undefined) return undefined
+  const text = wide !== undefined ? wideText(wide.data) : narrow === undefined ? '' : narrowText(narrow.data),
+    type = bytesOf(header)[0] ?? 4
+  const { paragraphs, letters } = stretches(ofKind(block, kinds.textStyle), text.length),
+    links = linksIn(block),
+    fields = new Map(
+      block.flatMap((r) => {
+        const field = fieldKinds.get(r.type)
+        return field === undefined || r.data.byteLength < 4 ? [] : [[r.data.getInt32(0, true), field] as const]
+      }),
+    )
+  const cuts = new Set([...letters.map((l) => l.to), ...links.flatMap((l) => [l.from, l.to])])
+  for (const at of fields.keys()) cuts.add(at).add(at + 1)
+  const sorted = [...cuts].filter((at) => at > 0 && at < text.length).sort((a, b) => a - b),
+    found: OldParagraph[] = []
+  let from = 0,
+    cut = 0,
+    letter = 0,
+    paragraph = 0
+  const lookAt = (at: number): OldLetterLook => {
+    while (letter < letters.length - 1 && (letters[letter]?.to ?? 0) <= at) letter++
+    return letters[letter]?.look ?? {}
+  }
+  for (const line of text.split(paragraphEnd)) {
+    const end = from + line.length,
+      runs: OldRun[] = []
+    while (paragraph < paragraphs.length - 1 && (paragraphs[paragraph]?.to ?? 0) <= from) paragraph++
+    while (cut < sorted.length && (sorted[cut] ?? 0) <= from) cut++
+    for (let at = from; at < end;) {
+      const to = Math.min(end, sorted[cut] ?? end)
+      runs.push({
+        text: text.slice(at, to),
+        look: lookAt(at),
+        link: links.find((l) => l.from <= at && at < l.to)?.link,
+        field: fields.get(at),
+      })
+      at = to
+      if (cut < sorted.length && (sorted[cut] ?? 0) <= at) cut++
+    }
+    const { level = 0, look = {} } = paragraphs[paragraph] ?? {}
+    found.push({ level, look, runs, end: lookAt(end) })
+    from = end + 1
+  }
+  return { type, paragraphs: found }
+}

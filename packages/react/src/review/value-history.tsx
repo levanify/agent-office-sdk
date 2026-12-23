@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { IconPress, Panel, Press } from '@office/draw/editor'
+import { Papers } from '../connection/papers.ts'
 import { Loads } from '../controls/loads.tsx'
 import { useConnection } from '../hooks/use-office.ts'
 import { useMoments } from '../hooks/moment.ts'
@@ -46,7 +47,7 @@ export function ValueHistory({ id, revision, onClose, onBack }: Shown): ReactNod
         />
       </div>
       {place === '' ? null : (
-        <Loads from={papers.values.of(key)} says="Reading cell changes">
+        <Loads from={Papers.savedOf(papers).values.of(key)} says="Reading cell changes">
           {({ changes, next }) => (
             <div className="ao-panel-part">
               <h3>{place}</h3>

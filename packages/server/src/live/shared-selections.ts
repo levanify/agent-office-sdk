@@ -1,8 +1,10 @@
 import { isRefusal, refuse, type actions, type Change, type PersonHere, type Refusal } from '@office/core'
 import type { z } from 'zod'
+import { hasRoom } from '../access/leases.ts'
 import { nameOfFile } from '../artifacts/held.ts'
 import type { Opened, Work } from '../artifacts/keeper.ts'
 import type { OpenFile } from '../artifacts/open-file.ts'
+import { listedPeople } from './listed-people.ts'
 import { freshKey, freshId, type Entered } from '../store/together/transaction.ts'
 
 type Command = z.output<typeof actions.session.input>['command']
@@ -80,7 +82,10 @@ export class SharedSelections {
       if (isRefusal(place)) return place
       if (place === undefined) return noSelection(row.type)
       if (
-        this.#sessions.size >= limit ||
+        !hasRoom(
+          [...this.#sessions.values()].map((s) => ({ organisation_id: s.organization, person_id: s.person.id })),
+          who,
+        ) ||
         [...this.#sessions.values()].some((s) => s.room === room && s.host === who.session_id)
       )
         return refuse('again', 'Leave your previous selection or wait for it to expire')
@@ -140,13 +145,11 @@ export class SharedSelections {
       revision: held.revision,
       ...(leaving
         ? { status: 'left' }
-        : { status: 'selecting', people, ...(selection === undefined ? {} : { selection }) }),
+        : { status: 'selecting', ...listedPeople(people), ...(selection === undefined ? {} : { selection }) }),
     }
     work.later(() => {
-      if (this.#receipts.size >= limit) {
-        const first = this.#receipts.keys().next()
-        if (!first.done) this.#receipts.delete(first.value)
-      }
+      const own = [...this.#receipts].filter(([, item]) => item.organization === who.organisation_id)
+      if (own.length >= limit && own[0] !== undefined) this.#receipts.delete(own[0][0])
       this.#receipts.set(receipt(room, call), {
         room,
         organization: who.organisation_id,

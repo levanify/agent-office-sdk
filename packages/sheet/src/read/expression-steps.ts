@@ -12,9 +12,10 @@ import { cellAt, withRangeAccess, type Spot } from './cell-reply.ts'
 import { cellName } from './places.ts'
 
 type Evaluation = NonNullable<CellReply['evaluation']>
-type Reason = Extract<Evaluation, { readonly state: 'unavailable' }>['reason']
+type Reason = 'limit' | 'restricted' | 'not_current' | 'unsupported' | 'cycle'
 type Step = Extract<Evaluation, { readonly state: 'complete' }>['steps'][number]
-type Result = Exclude<Scalar, string> | Reason
+type Operand = Exclude<Scalar, string>
+type Result = Operand | Reason
 
 function blocked(book: WorkbookReader, at: Spot): Reason | undefined {
   const { sheet } = at,
@@ -50,7 +51,7 @@ export function expressionSteps(book: WorkbookReader, at: Spot): Evaluation | un
   const refs = referencesIn(formula),
     steps: Step[] = []
   const habits = { date1904: book.calculation.date1904, textIsZero: at.sheet.parts.oldFormulaRules === true }
-  const emit = (step: Step): Result => {
+  const emit = (step: Step & { readonly result: Operand }): Result => {
     if (steps.length === 64) return 'limit'
     steps.push(step)
     return step.result

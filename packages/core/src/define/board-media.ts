@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { giving } from './action.ts'
+import { giving, word } from './action.ts'
 export const picture = giving({
   type: z.enum(['image/png', 'image/jpeg', 'image/bmp', 'image/gif']),
   across: z.int().positive(),
@@ -109,9 +109,9 @@ export const frameAppearance = giving({
     .optional()
     .describe('Visible world bounds after ancestor clipping, or null when fully clipped'),
 })
-const port = giving({ id: z.string(), side: z.enum(['left', 'right', 'top', 'bottom']) })
+const port = giving({ id: z.string(), side: word(['left', 'right', 'top', 'bottom']) })
 const point = giving({ x: z.number(), y: z.number() })
-const cardinality = z.enum(['one', 'zeroOrOne', 'oneOrMany', 'zeroOrMany'])
+const cardinality = word(['one', 'zeroOrOne', 'oneOrMany', 'zeroOrMany'])
 export const edge = giving({
   semantic: z
     .discriminatedUnion('kind', [
