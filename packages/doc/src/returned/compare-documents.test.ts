@@ -142,6 +142,8 @@ it('W01 compares two tables of 2,000 rows without reading the whole table again 
             blocks: [
               {
                 table: {
+                  headingRows: 0,
+                  totalRow: false,
                   content: Array.from({ length: 2_000 }, (_, i) => [`Order ${i}`, i === changed ? 'Late' : 'Paid']),
                 },
               },
