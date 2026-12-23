@@ -42,13 +42,24 @@ async function structureFaults(specimen: Specimen, bytes: Uint8Array): Promise<s
   return faultsInWords(faultsOfFile(await unlocked(specimen, bytes)))
 }
 
-export async function captureAll(
+interface Captured {
+  readonly captures: ReadonlyMap<string, Capture>
+  readonly stopped: readonly Stopped[]
+}
+export const captureAll = (
+  desk: Desk,
+  store: Store,
+  all: readonly Specimen[],
+  limits: Limits,
+  told: Told,
+): Promise<Captured> => store.alone(() => captureEach(desk, store, all, limits, told))
+async function captureEach(
   desk: Desk,
   store: Store,
   all: readonly Specimen[],
   { each, patience }: Limits,
   { say }: Told,
-): Promise<{ readonly captures: ReadonlyMap<string, Capture>; readonly stopped: readonly Stopped[] }> {
+): Promise<Captured> {
   const captures = new Map<string, Capture>(),
     stopped: Stopped[] = []
   for (const [program, own] of inOrder(all)) {

@@ -31,11 +31,34 @@ const untouched = new TextEncoder().encode('Office has not written this file yet
 const writtenByOffice = (path: string): boolean => existsSync(path) && sha(readFileSync(path)) !== sha(untouched)
 
 export class Altered extends Error {}
+export class Busy extends Error {
+  constructor() {
+    super('Another run is using this folder')
+  }
+}
+function isRunning(id: number): boolean {
+  try {
+    return process.kill(id, 0)
+  } catch {
+    return false
+  }
+}
 export class Store {
   readonly #folder: string
   constructor(folder: string) {
     this.#folder = folder
     for (const one of ['files', 'kept']) mkdirSync(join(folder, one), { recursive: true })
+  }
+  async alone<T>(work: () => Promise<T>): Promise<T> {
+    const mark = join(this.#folder, 'running')
+    if (existsSync(mark) && isRunning(Number(readFileSync(mark, 'utf8')))) throw new Busy()
+    rmSync(mark, { force: true })
+    writeFileSync(mark, String(process.pid), { flag: 'wx' })
+    try {
+      return await work()
+    } finally {
+      rmSync(mark, { force: true })
+    }
   }
   #stem(program: Program, name: string, input: string): string {
     return program.toLowerCase() + '-' + name + '-' + input.slice(0, 8)
@@ -43,7 +66,11 @@ export class Store {
   papers(program: Program, other?: OtherEnding): Papers {
     const stem = join(this.#folder, 'files', 'folder-check-1'),
       { ending } = programs[program]
-    return { source: stem + '.' + (other ?? ending), saved: stem + '-saved.' + ending, printed: stem + '-' + ending + '.pdf' }
+    return {
+      source: stem + '.' + (other ?? ending),
+      saved: stem + '-saved.' + ending,
+      printed: stem + '-' + ending + '.pdf',
+    }
   }
   lay(program: Program, papers: Papers, bytes: Uint8Array): void {
     for (const next of [papers.saved, papers.printed])
