@@ -314,6 +314,9 @@ export const deckControls = {
   model: ['setModelView'],
   notes: ['setNotes'],
   mekko: ['addMekko'],
+  show: ['setShow'],
+  presenterInk: ['addInk'],
+  narration: ['setMedia'],
   charts: chartPanel,
 } as const satisfies Decisions<DeckEdit['edit']>
 export const docControls = { charts: chartPanel, subject: ['setSubjectIndex'] } as const satisfies Decisions<

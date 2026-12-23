@@ -130,6 +130,7 @@ export const selections: Readonly<Record<Kind, Fields>> = {
     ...shared,
     at: [
       'addPicture',
+      'setMedia',
       'setHyperlink',
       'setParagraphStyle',
       'moveParagraphs',
@@ -151,6 +152,7 @@ export const selections: Readonly<Record<Kind, Fields>> = {
       'addShape',
       'duplicateSlide',
       'addMekko',
+      'addInk',
       'setNotes',
       'setSlide',
       'setBuilds',
@@ -172,6 +174,6 @@ export const selections: Readonly<Record<Kind, Fields>> = {
       'setTableLayout',
     ],
     where: ['addSlide'],
-    whole: ['rename', 'setPrintMaster', 'setSlideSize'],
+    whole: ['rename', 'setPrintMaster', 'setShow', 'setSlideSize'],
   },
 }
