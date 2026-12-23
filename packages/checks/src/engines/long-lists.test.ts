@@ -9,6 +9,7 @@ const author = {
     author: 'local',
     ids: { next: () => 'local' + ++next },
     linked: () => undefined,
+    upload: () => undefined,
   }),
 }
 function done<T>(value: T | Refusal): T {

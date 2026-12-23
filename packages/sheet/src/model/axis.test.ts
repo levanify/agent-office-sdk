@@ -21,7 +21,7 @@ it('S02 S03 keeps every row number right while scattered rows go and come back i
       fresh = length + 1
     const removed: {
       readonly was: readonly number[]
-      readonly runs: ReturnType<typeof run>[]
+      readonly runs: readonly ReturnType<typeof run>[]
       readonly before: number
     }[] = []
     for (let turn = 0; turn < 12; turn++) {
