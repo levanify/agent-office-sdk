@@ -6,7 +6,7 @@ An imported object already survives an edit and shows the picture that Office sa
 
 setObject at a slide takes an uploaded file and puts it on the slide as a native embedded object. Accept XLSX, DOCX and PPTX packages. Refuse macro-enabled files, templates, encrypted files, older binary files, other archives and damaged files, and change nothing. Keep the bytes exactly as they were uploaded.
 
-An object needs a picture, because a computer without the application shows only that. Take an uploaded PNG, JPEG, GIF or BMP as the preview. Without one, show a plain document icon and mark the object as shown by its icon. Never draw a preview from guessed content.
+An object needs a picture, because a computer without the application shows only that. Take an uploaded PNG, JPEG or GIF as the preview. Without one, show a plain document icon and mark the object as shown by its icon. Never draw a preview from guessed content.
 
 setObject at an existing object replaces its file, its preview or both. The object keeps its ID, name, description, frame, group, order, animations, links and comments. The old preview does not describe a new file, so a new file without a new preview takes the icon. An older binary object can be replaced by a modern file. Refuse a shape that is not an object, and refuse an object that is a link to an outside file. Undo and redo restore the exact file and preview.
 
