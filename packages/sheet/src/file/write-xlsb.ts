@@ -39,7 +39,7 @@ export function leaveAsXlsb(book: WorkbookReader, copy: Copy, place?: string): L
   const labels: Uint8Array[] = []
   const styles = new Map([[0, 0]])
   const notes = new Set([
-    'XLSB conversion keeps values, number formats and supported formulas. Other formatting, objects and scripts are omitted.',
+    'XLSB conversion keeps values, number formats, row heights, column widths, groups and supported formulas. Other formatting, objects and scripts are omitted.',
   ])
   const { entries, fields } = writeBinaryNames(copy === 'full' ? book.names : [], sheets, place === undefined, book)
   if (copy !== 'numbers' && entries.length < book.names.length)
@@ -55,10 +55,9 @@ export function leaveAsXlsb(book: WorkbookReader, copy: Copy, place?: string): L
       width = 0
     const measured = dimensions({ sheet, book })
     if (isRefusal(measured)) return measured
-    const { layout, rows, standard } = measured
-    budget -= layout.length
+    budget -= measured.layout.length
     if (budget < 0) return refuse('too_large', 'XLSB dimensions exceed the conversion limit')
-    for (const position of rowRecords(cells, rows, standard)) {
+    for (const position of rowRecords(cells, measured.lines)) {
       if ('header' in position) {
         budget -= position.header.length
         if (budget < 0) return refuse('too_large', 'XLSB dimensions exceed the conversion limit')
@@ -105,7 +104,7 @@ export function leaveAsXlsb(book: WorkbookReader, copy: Copy, place?: string): L
       data.push(bytes)
     }
     const bytes = joinXls([
-      binaryView(index === 0, Math.max(0, height - 1), Math.max(0, width - 1), layout),
+      binaryView(index === 0, Math.max(0, height - 1), Math.max(0, width - 1), measured),
       ...data,
       binaryRecord(0x92),
       binaryRecord(0x82),
