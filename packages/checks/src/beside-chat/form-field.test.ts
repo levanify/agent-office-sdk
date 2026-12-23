@@ -1,3 +1,4 @@
+import type { Locator } from 'playwright-core'
 import { ownList } from '@office/server'
 import { expect, it } from 'vitest'
 import { company, idIn, joins } from '../server/test-office.ts'
@@ -37,10 +38,15 @@ it('L09 authors two PDF controls and tabs through them in the chosen order [cap:
     const first = other.page.getByRole('img', { name: 'PDF page 1 of 2' })
     const src = await first.getAttribute('src')
 
-    const button = (name: string) => page.getByRole('button', { name, exact: true })
+    const isOn = (control: Locator) => until(() => control.isEnabled(), true)
+    const press = async (name: string, on = page) => {
+      const button = on.getByRole('button', { name, exact: true })
+      await isOn(button)
+      await button.press('Enter')
+    }
     const read = async () => (await team.boss.read(id, { what: 'outline' }))['revision']
     async function start(name: string, kind: string, coordinates: readonly number[]) {
-      await button('Add field').press('Enter')
+      await press('Add field')
       await page.getByLabel('Field name', { exact: true }).fill(name)
       await page.getByRole('combobox', { name: 'Field kind', exact: true }).selectOption(kind)
       for (const [i, side] of ['Left', 'Bottom', 'Right', 'Top'].entries())
@@ -48,29 +54,31 @@ it('L09 authors two PDF controls and tabs through them in the chosen order [cap:
     }
     expect(await other.page.getByRole('button', { name: 'Add field', exact: true }).count()).toBe(0)
     await start('Name', 'text', [20, 94, 170, 114])
-    await button('Create field').press('Enter')
+    await press('Create field')
     await until(read, 1)
     await until(async () => (await first.getAttribute('src')) !== src, true)
     await start('Consent', 'checkbox', [20, 24, 40, 44])
     await page.getByRole('combobox', { name: 'Insert before', exact: true }).selectOption({ label: 'Name' })
-    await button('Create field').press('Enter')
+    await press('Create field')
     await until(read, 2)
-    await button('Form fields').press('Enter')
+    await press('Form fields')
     const check = page.getByRole('checkbox', { name: 'Consent', exact: true })
     const answer = page.getByRole('textbox', { name: 'Name', exact: true })
+    await isOn(check)
     await check.focus()
     await page.keyboard.press('Tab')
     await until(() => answer.and(page.locator(':focus')).count(), 1)
     await page.keyboard.type('Taylor')
-    await button('Apply answers').press('Enter')
+    await press('Apply answers')
     await until(read, 3)
-    await other.page.getByRole('button', { name: 'Form fields', exact: true }).press('Enter')
+    await press('Form fields', other.page)
     const live = other.page.getByRole('textbox', { name: 'Name', exact: true })
     await until(() => live.inputValue(), 'Taylor')
     expect(await live.isDisabled()).toBe(true)
     await page.reload()
-    await button('Form fields').press('Enter')
+    await press('Form fields')
     await until(() => answer.inputValue(), 'Taylor')
+    await isOn(check)
     await check.focus()
     await page.keyboard.press('Tab')
     await until(() => answer.and(page.locator(':focus')).count(), 1)
