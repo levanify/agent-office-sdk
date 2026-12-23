@@ -11,6 +11,7 @@ import { binaryRecord } from './xlsb-output.ts'
 import { invalidBinary } from './xlsb-records.ts'
 
 const defaultWidth = 0xffffffff
+const usualTwips = 300
 const maxTwips = 8190
 const maxWidth = 65535
 function width(value: number) {
@@ -73,7 +74,11 @@ export function dimensions(view: View) {
     rows.set(row, amount)
   }
   const layout = joinXls([
-    binaryRecord(0x1e5, long(standardWidth === 8.43 ? defaultWidth : w), words(8, h, 0, 0)),
+    binaryRecord(
+      0x1e5,
+      long(Math.abs(standardWidth - 8.43) < 0.005 ? defaultWidth : w),
+      words(8, h, h === usualTwips ? 0 : 1, 0),
+    ),
     ...(columns.length === 0 ? [] : [binaryRecord(0x186), ...columns, binaryRecord(0x187)]),
   ])
   return { layout, rows, standard: h }

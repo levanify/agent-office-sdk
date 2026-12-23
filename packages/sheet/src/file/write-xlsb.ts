@@ -53,19 +53,20 @@ export function leaveAsXlsb(book: WorkbookReader, copy: Copy, place?: string): L
     const data: Uint8Array[] = []
     let height = 0,
       width = 0
-    const dimensionsForSheet = dimensions({ sheet, book })
-    if (isRefusal(dimensionsForSheet)) return dimensionsForSheet
-    const { layout, rows, standard } = dimensionsForSheet
+    const measured = dimensions({ sheet, book })
+    if (isRefusal(measured)) return measured
+    const { layout, rows, standard } = measured
     budget -= layout.length
+    if (budget < 0) return refuse('too_large', 'XLSB dimensions exceed the conversion limit')
     for (const position of rowRecords(cells, rows, standard)) {
       if ('header' in position) {
         budget -= position.header.length
         if (budget < 0) return refuse('too_large', 'XLSB dimensions exceed the conversion limit')
         data.push(position.header)
-        height = position.row
         continue
       }
       const { row, column, cell: source } = position
+      height = row
       width = Math.max(width, column)
       const cell = leaving.cell(sheet.id, row, column, source)
       let value = shownValue(cell)
