@@ -103,7 +103,7 @@ export const setHeaderFooter = (
   section: string,
   kind: 'header' | 'footer',
   pages: 'all' | 'first' | 'even' | 'others',
-  content: readonly Change[] | { readonly watermark: Mark } | null,
+  content: readonly Change[] | { readonly watermark: Mark } | 'previous' | null,
 ): RawEdit => said('setHeaderFooter', { section, kind, pages, content })
 export const setPageNumbers = (
   section: string | undefined,

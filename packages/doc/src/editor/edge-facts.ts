@@ -2,10 +2,18 @@ import { elementsOf, type Element } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
 import type { Section } from '../model/flow.ts'
 import { idOf, switchOf } from '../model/tree.ts'
-import { edgePath, evenPages, pageNumbering, type EdgePages, type PageNumbering } from '../model/section-changes.ts'
+import {
+  edgePath,
+  evenPages,
+  hasEdge,
+  pageNumbering,
+  type EdgePages,
+  type PageNumbering,
+} from '../model/section-changes.ts'
 
 export interface EdgeSaid {
   readonly own: boolean
+  readonly follows: boolean
   readonly text: string
   readonly first: string | undefined
   readonly kept: readonly { readonly paragraph: string }[]
@@ -22,7 +30,7 @@ interface Sided {
   readonly first: EdgeSaid
   readonly even: EdgeSaid
 }
-const none: Readonly<EdgeSaid> = { own: false, text: '', first: undefined, kept: [] }
+const none: Readonly<EdgeSaid> = { own: false, follows: false, text: '', first: undefined, kept: [] }
 function edgeAt(doc: DocReader, section: Section, kind: 'header' | 'footer', pages: EdgePages): EdgeSaid {
   if (
     (pages === 'first' && switchOf(section.properties, 'w:titlePg') !== true) ||
@@ -43,6 +51,7 @@ function edgeAt(doc: DocReader, section: Section, kind: 'header' | 'footer', pag
     ? none
     : {
         own: true,
+        follows: section.number > 1 && !hasEdge(section.properties, kind, pages),
         text: paragraphs
           .map((p) => doc.inline(p).text.replaceAll('\uFFFC', ''))
           .join(' ')
