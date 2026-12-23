@@ -39,8 +39,7 @@ export function corrections({ id, file, test, reason, now, failures }: Correctio
   for (const { path, digest: hash } of failures) {
     if (!kept.some((one) => one.id === id && one.path === path && one.digest === hash))
       errors.push(path + ' is not a failure that main recorded')
-    if (red.some(({ report }) => report.path === path))
-      errors.push(path + ' was replaced and cannot count as proof')
+    if (red.some(({ report }) => report.path === path)) errors.push(path + ' was replaced and cannot count as proof')
   }
   return {
     errors,

@@ -28,7 +28,9 @@ for (const error of result.errors) process.stderr.write(error + '\n')
 for (const [id, why] of result.exempt.firstFailure)
   process.stdout.write('exempt from a first failure, not proven: ' + id + '. ' + why + '\n')
 for (const { id, path, reason, now } of result.replaced)
-  process.stdout.write('replaced by a correction, not proven: ' + id + ' ' + path + '. ' + reason + '. Now ' + now + '\n')
+  process.stdout.write(
+    'replaced by a correction, not proven: ' + id + ' ' + path + '. ' + reason + '. Now ' + now + '\n',
+  )
 for (const path of result.exempt.paths) process.stdout.write('exempt from naming a feature, not proven: ' + path + '\n')
 process.stdout.write(
   'Expanded scope ' +

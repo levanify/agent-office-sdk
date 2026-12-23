@@ -66,5 +66,7 @@ it('M04 refuses a correction whose test changed again, whose new failure is gone
   expect(errorsOf({ claims: changed((all) => [...all, { kind: 'red', report: { ...old } }]) })).toContain(
     'replaced and cannot count as proof',
   )
-  expect(errorsOf({ kept: kept.filter(({ path }) => path !== old.path) })).toContain('is not a failure that main recorded')
+  expect(errorsOf({ kept: kept.filter(({ path }) => path !== old.path) })).toContain(
+    'is not a failure that main recorded',
+  )
 })
