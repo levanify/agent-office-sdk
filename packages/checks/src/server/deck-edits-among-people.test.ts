@@ -15,6 +15,7 @@ const beside: Beside = {
   fitsBesideTyping: new Set([
     'copyShapes',
     'setShow',
+    'setDiagram',
     'addSlide',
     'duplicateSlide',
     'setPrintMaster',
@@ -45,7 +46,16 @@ const beside: Beside = {
     'setChartStyle',
     'resolveComment',
   ]),
-  hasNoTarget: new Set(['rename', 'addSlide', 'setFooter', 'setPrintMaster', 'setShow', 'replaceText', 'updateLinks']),
+  hasNoTarget: new Set([
+    'rename',
+    'addSlide',
+    'setFooter',
+    'setPrintMaster',
+    'setShow',
+    'setSlideSize',
+    'replaceText',
+    'updateLinks',
+  ]),
 }
 describe('every edit of a deck, with other people in the file', () => {
   let people: People, every: EveryEdit
