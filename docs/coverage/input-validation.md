@@ -16,7 +16,7 @@ Input rules can name lists on other sheets and hidden business limits. Return th
 
 A checkbox pair can hold text, a finite number or true and false, with a different type on each side. Toggling stores the exact typed value, so SUM and logical formulas recalculate. Text compares without regard to case, as before. Every other value matches by type and value. Report the state of each cell as checked, unchecked, blank or invalid beside the existing on flag. Content that only looks like a choice, such as the text 7 for the number 7 or the number 7 for the text 007, is invalid and a stop rule refuses it in a checked paste. Refuse pairs whose displayed forms are the same, because a list in Excel cannot tell them apart. The editor must not show blank and invalid content as unchecked, and must not replace a formula.
 
-Write the pair as a list that Excel can offer. Keep the types in the ignorable metadata and read files without it as text. If the metadata disagrees with the list, read a regular list. Undo, redo, reopening and copies keep the types. In the rule form, a pair follows the same typing rules as a cell, so 1 is a number, TRUE is a logical value and '1 is text. Verify with SDK, HTTP, MCP and the grid.
+Write the pair as a list that Excel can offer. Keep the types in the ignorable metadata and read files without it as text. If the metadata disagrees with the list, read a regular list. Undo, redo, reopening and copies keep the types. In the rule form, a pair follows the same typing rules as a cell, so 1 is a number, TRUE is a logical value and '1 is text. Dates, percentages and other formatted entries stay text in the form. Use the typed values of the edit for those numbers. Verify with SDK, HTTP, MCP and the grid.
 
 ## Rejected batches
 
