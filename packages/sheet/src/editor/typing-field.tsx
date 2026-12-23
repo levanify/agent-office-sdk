@@ -1,6 +1,7 @@
 import type { ClipboardEvent, ReactNode } from 'react'
 import { leavesMenu, usePart, wayRound } from '@office/draw/editor'
 import { writeBox } from '../model/address.ts'
+import { spaceTurnsCheckbox } from './checkbox-here.ts'
 import { pasteClip, takeCopy } from './copying.ts'
 import { Words } from './field-paint.tsx'
 import { callAt, inputNow, wordsIn } from './formula-words.ts'
@@ -79,7 +80,7 @@ export function Field({ view, id }: Open): ReactNode {
       autoCapitalize="off"
       rows={1}
       onKeyDown={(event) => {
-        if (!leavesMenu(event)) pressed(view, event)
+        if (!leavesMenu(event) && !spaceTurnsCheckbox(view, event)) pressed(view, event)
       }}
       onContextMenu={(event) => {
         if (typing === undefined) {
