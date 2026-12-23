@@ -43,5 +43,5 @@ export const recordDashboard = giving({
     .min(1)
     .max(2)
     .readonly(),
-})
+}).describe('Preview, may change. Totals and bars of a Contact table.')
 export type RecordDashboard = Readonly<z.infer<typeof recordDashboard>>

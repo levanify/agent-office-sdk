@@ -230,6 +230,7 @@ What stays open:
 - When a row or column is inserted between a closed group and its button, and the workbook is then downloaded as XLSX and uploaded again, the closed rows or columns count as hidden by hand. "Unhide" shows them, the button of the group does not. Nothing in them is lost. Files on the server keep the group.
 - When more bytes arrive in an upload than were announced, the refusal rounds the announced size up to whole megabytes. For a tiny file it says "This is larger than 1 MB", although the file is far smaller. The app announces the right size, so this concerns programs that upload.
 - Somebody who may edit a file that was shared with them from another person's "My files" cannot rename it. The title looks as if they could, and the refusal says "There is nothing with this ID, or you may not open it", although they have the file open. The owner can rename it.
+- An agent can see the fields for joining and splitting PDFs and for the views of Contact tables even when the server has those previews turned off. Their descriptions say "Preview, may change". Such a request is refused with a message.
 
 ## Typing that meets another change
 
