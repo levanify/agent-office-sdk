@@ -1,6 +1,16 @@
 import { each, isRefusal, refuse, some, type Refusal } from '@office/core'
-import { ruleOf, seriesOf, type Chart, type Wrong } from './chart.ts'
-import type { ChartSpec, Dots, Group, GroupKind, Line, Plot, Source, Stack } from './chart-spec.ts'
+import { drawnAs, ruleOf, seriesOf, standAlone, type Chart, type Wrong } from './chart.ts'
+import {
+  groupKinds,
+  type ChartSpec,
+  type Dots,
+  type Group,
+  type GroupKind,
+  type Line,
+  type Plot,
+  type Source,
+  type Stack,
+} from './chart-spec.ts'
 import { noMarker, plainLabels, quiet, secondAxes, withFormat, drawnLine, type House } from './defaults.ts'
 import { axesAfter, countOf, derivedNumbers, readsPosition, regrouped, settled } from './derived.ts'
 import { fromZero, withPlot } from './from-zero.ts'
@@ -15,7 +25,7 @@ export interface SeriesPlace {
   readonly on?: 'first' | 'second' | undefined
 }
 type AxesPlot = Extract<Plot, { readonly kind: 'axes' }>
-const painted: readonly GroupKind[] = ['area', 'column', 'bar', 'line']
+const painted: readonly GroupKind[] = groupKinds
 const inOrder = (groups: readonly Group[]): readonly Group[] =>
   groups
     .map((g, i) => ({ g, i }))
@@ -27,10 +37,12 @@ export function seated(
   line: Line,
   like: { readonly kind: GroupKind; readonly stack: Stack; readonly on: 'first' | 'second' },
 ): AxesPlot | Refusal<Wrong> {
-  if (like.kind === 'bar' ? plot.groups.some((g) => g.kind !== 'bar') : plot.groups.some((g) => g.kind === 'bar'))
+  const other = plot.groups.find((g) => g.kind !== like.kind),
+    alone = standAlone(like.kind) ?? (other === undefined ? undefined : standAlone(other.kind))
+  if (other !== undefined && alone !== undefined)
     return refuse(
       'kinds_cannot_mix',
-      'Horizontal bars cannot share a chart with another kind. Change the kind of all series instead',
+      `${alone} cannot share a chart with another kind. Change the kind of all series instead`,
     )
   const same = plot.groups.find(
       (g) => g.kind === like.kind && g.on === like.on && (g.stack === like.stack || g.series.length === 0),
@@ -98,11 +110,7 @@ export function withSeries(chart: Chart, added: NewSeries, place: SeriesPlace, s
       ?.series.find((s) => !derived.has(s.number))?.labels,
     drawn = { kind, stack }
   const line: Line = {
-    ...newLine(
-      { name: added.name, values },
-      number,
-      kind === 'line' ? 'line' : kind === 'area' ? 'area' : stack === 'none' ? kind : `stacked ${kind}`,
-    ),
+    ...newLine({ name: added.name, values }, number, drawnAs(drawn)),
     labels:
       like === undefined || (like.points.length > 0 && like.shows.length === 0)
         ? undefined
@@ -170,7 +178,7 @@ export function withStraight(
     { plot } = spec,
     held = movesNumbers(spec, source)
   if (held !== undefined) return held
-  if (plot.kind !== 'axes' || plot.groups.some((g) => g.kind === 'bar'))
+  if (plot.kind !== 'axes' || plot.groups.some((g) => standAlone(g.kind) !== undefined))
     return refuse('kinds_cannot_mix', 'A straight line needs a chart with columns, lines or areas')
   const of =
       'averageOf' in at ? plot.groups.flatMap((g) => g.series).find((s) => s.number === at.averageOf) : undefined,

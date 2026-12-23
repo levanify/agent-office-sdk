@@ -1,6 +1,6 @@
 import { element, withChildren, type Element } from '@office/ooxml'
 import { assembled, value } from './assembled.ts'
-import { linesOf, ruleOf, seriesOf, type Chart } from './chart.ts'
+import { isRound, linesOf, ruleOf, seriesOf, type Chart } from './chart.ts'
 import { kindRules, uris, type KindRule } from './chart-rules.data.ts'
 import type { ChartSpec, Dots, Group, Legend, Line, Rows } from './chart-spec.ts'
 import { declared, putExtension } from './extensions.ts'
@@ -82,7 +82,7 @@ function groupElement(g: Group, rows: Rows, writing: Writing): Element {
   return joinedGroup(
     assembled(rule.element, rule.element, [
       bars ? value('c:barDir', g.kind === 'bar' ? 'bar' : 'col') : undefined,
-      value('c:grouping', bars && g.stack === 'none' ? 'clustered' : stacks[g.stack]),
+      isRound(g) ? undefined : value('c:grouping', bars && g.stack === 'none' ? 'clustered' : stacks[g.stack]),
       value('c:varyColors', g.varied),
       ...g.series.map((s) => lineElement(s, rule, rows, writing)),
       g.gap === undefined ? undefined : value('c:gapWidth', g.gap),

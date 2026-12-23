@@ -1,7 +1,18 @@
 import type { LabelContent, LabelPlace } from './chart-spec.ts'
 
 export type Drawn =
-  'area' | 'column' | 'bar' | 'stacked column' | 'stacked bar' | 'line' | 'dots' | 'bubble' | 'pie' | 'rings'
+  | 'area'
+  | 'column'
+  | 'bar'
+  | 'stacked column'
+  | 'stacked bar'
+  | 'line'
+  | 'dots'
+  | 'bubble'
+  | 'pie'
+  | 'rings'
+  | 'radar'
+  | 'filled_radar'
 export interface KindRule {
   readonly element: string
   readonly series: string
@@ -10,6 +21,7 @@ export interface KindRule {
   readonly shows: readonly LabelContent[]
   readonly marker: boolean
   readonly smooth: boolean
+  readonly stroked: boolean
 }
 const plain: readonly LabelContent[] = ['value', 'category', 'series', 'key'],
   round: readonly LabelContent[] = ['value', 'category', 'series', 'key', 'percent'],
@@ -29,6 +41,7 @@ export const kindRules: Readonly<Record<Drawn, KindRule>> = {
     shows: plain,
     marker: false,
     smooth: false,
+    stroked: false,
   },
   column: {
     element: 'c:barChart',
@@ -38,6 +51,7 @@ export const kindRules: Readonly<Record<Drawn, KindRule>> = {
     shows: plain,
     marker: false,
     smooth: false,
+    stroked: false,
   },
   bar: {
     element: 'c:barChart',
@@ -47,6 +61,7 @@ export const kindRules: Readonly<Record<Drawn, KindRule>> = {
     shows: plain,
     marker: false,
     smooth: false,
+    stroked: false,
   },
   'stacked column': {
     element: 'c:barChart',
@@ -56,6 +71,7 @@ export const kindRules: Readonly<Record<Drawn, KindRule>> = {
     shows: plain,
     marker: false,
     smooth: false,
+    stroked: false,
   },
   'stacked bar': {
     element: 'c:barChart',
@@ -65,6 +81,7 @@ export const kindRules: Readonly<Record<Drawn, KindRule>> = {
     shows: plain,
     marker: false,
     smooth: false,
+    stroked: false,
   },
   line: {
     element: 'c:lineChart',
@@ -74,6 +91,7 @@ export const kindRules: Readonly<Record<Drawn, KindRule>> = {
     shows: plain,
     marker: true,
     smooth: true,
+    stroked: true,
   },
   dots: {
     element: 'c:scatterChart',
@@ -83,6 +101,7 @@ export const kindRules: Readonly<Record<Drawn, KindRule>> = {
     shows: plain,
     marker: true,
     smooth: true,
+    stroked: false,
   },
   bubble: {
     element: 'c:bubbleChart',
@@ -92,6 +111,7 @@ export const kindRules: Readonly<Record<Drawn, KindRule>> = {
     shows: sized,
     marker: false,
     smooth: false,
+    stroked: false,
   },
   pie: {
     element: 'c:pieChart',
@@ -101,6 +121,27 @@ export const kindRules: Readonly<Record<Drawn, KindRule>> = {
     shows: round,
     marker: false,
     smooth: false,
+    stroked: false,
+  },
+  radar: {
+    element: 'c:radarChart',
+    series: 'radar series',
+    places: ['outside_end'],
+    usual: 'outside_end',
+    shows: plain,
+    marker: true,
+    smooth: false,
+    stroked: true,
+  },
+  filled_radar: {
+    element: 'c:radarChart',
+    series: 'filled radar series',
+    places: ['outside_end'],
+    usual: 'outside_end',
+    shows: plain,
+    marker: false,
+    smooth: false,
+    stroked: false,
   },
   rings: {
     element: 'c:doughnutChart',
@@ -110,6 +151,7 @@ export const kindRules: Readonly<Record<Drawn, KindRule>> = {
     shows: round,
     marker: false,
     smooth: false,
+    stroked: false,
   },
 }
 export const placeWords: ReadonlyMap<LabelPlace, string> = new Map([

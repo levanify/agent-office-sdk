@@ -2,7 +2,18 @@ import { refuse, type Refusal } from '@office/core'
 import { wrongNumber, type Element } from '@office/ooxml'
 import { faultIn, value } from './assembled.ts'
 import { kindRules, limits, type Drawn, type KindRule } from './chart-rules.data.ts'
-import type { Axes, Axis, ChartSpec, Dots, Group, Labels, Line, PointStyle, Rows } from './chart-spec.ts'
+import {
+  roundKinds,
+  type Axes,
+  type Axis,
+  type ChartSpec,
+  type Dots,
+  type Group,
+  type Labels,
+  type Line,
+  type PointStyle,
+  type Rows,
+} from './chart-spec.ts'
 
 export const chartReasons = [
   'no_numbers',
@@ -53,6 +64,15 @@ export const clustered = (g: Group): boolean =>
   (g.kind === 'column' || g.kind === 'bar') && g.stack === 'none' && g.series.length > 1
 export const drawnAs = (group: Pick<Group, 'kind' | 'stack'>): Drawn =>
   group.stack !== 'none' && (group.kind === 'column' || group.kind === 'bar') ? `stacked ${group.kind}` : group.kind
+export const isRound = (group: Pick<Group, 'kind'>): boolean => roundKinds.some((kind) => kind === group.kind)
+export const standAlone = (kind: Group['kind']): string | undefined =>
+  kind === 'bar' ? 'Horizontal bars' : roundKinds.some((round) => round === kind) ? 'A radar chart' : undefined
+const radarStyle = (group: Group): string | undefined =>
+  group.kept.find((e) => e.name === 'c:radarStyle')?.attributes['val']
+export const marksPoints = (group: Group): boolean =>
+  group.kind === 'radar'
+    ? radarStyle(group) === 'marker'
+    : group.kept.find((e) => e.name === 'c:marker')?.attributes['val'] === '1'
 export const ruleOf = (group: Pick<Group, 'kind' | 'stack'>): KindRule => kindRules[drawnAs(group)]
 
 const fits = (name: string, n: number | undefined): boolean =>
@@ -197,8 +217,17 @@ function plotFault(spec: ChartSpec): Refusal<Wrong> | undefined {
     return refuse('no_first_axis', 'Something has to stay on the first axis')
   if (plot.groups.some((g) => g.on === 'second') !== (plot.second !== undefined))
     return bad('A second axis is there only when a series uses it')
-  if (plot.groups.some((g) => g.kind === 'bar') && plot.groups.some((g) => g.kind !== 'bar'))
-    return refuse('kinds_cannot_mix', 'Horizontal bars cannot share a chart with another kind')
+  for (const g of plot.groups) {
+    const alone = standAlone(g.kind)
+    if (alone !== undefined && plot.groups.some((other) => other.kind !== g.kind))
+      return refuse('kinds_cannot_mix', `${alone} cannot share a chart with another kind`)
+    if (!isRound(g)) continue
+    if (plot.groups.length > 1) return refuse('kinds_cannot_mix', 'A radar chart has only one axis of numbers')
+    if (g.stack !== 'none' || plot.first.x.kind !== 'labels' || spec.table !== undefined)
+      return bad('A radar chart has labels around it, and neither stacks nor a table of its data')
+    if (radarStyle(g) === undefined || (radarStyle(g) === 'filled') !== (g.kind === 'filled_radar'))
+      return bad('The style of a radar chart does not fit its kind')
+  }
   for (const g of plot.groups) {
     const rule = ruleOf(g)
     if (!fits('c:gapWidth', g.gap) || !fits('c:overlap', g.overlap))

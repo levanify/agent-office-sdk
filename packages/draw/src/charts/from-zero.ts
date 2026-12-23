@@ -1,4 +1,5 @@
 import { isRefusal, type Refusal } from '@office/core'
+import { kindRules } from './chart-rules.data.ts'
 import { makeChart, type Chart, type Wrong } from './chart.ts'
 import type { Axis, Plot } from './chart-spec.ts'
 import { valueExtent, type Blanks } from './chart-scales.ts'
@@ -8,7 +9,7 @@ type AxesPlot = Extract<Plot, { readonly kind: 'axes' }>
 type On = 'first' | 'second'
 const asGaps: Readonly<Blanks> = { shown: 'gap', errorsToo: false }
 const isFilled = (plot: AxesPlot, on: On): boolean =>
-  plot.groups.some((g) => g.on === on && g.kind !== 'line' && g.stack !== 'percent')
+  plot.groups.some((g) => g.on === on && !kindRules[g.kind].stroked && g.stack !== 'percent')
 function onFilled(plot: Plot, change: (axis: Axis, seen: () => Extent | undefined, on: On) => Axis): Plot {
   if (plot.kind !== 'axes') return plot
   const next = (on: On): Axis | undefined => {

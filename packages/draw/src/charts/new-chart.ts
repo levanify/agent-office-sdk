@@ -1,7 +1,7 @@
 import { each, isRefusal, refuse, some, type NonEmpty, type Refusal } from '@office/core'
 import { element, type Element } from '@office/ooxml'
 import { drawnAs, seriesOf, type Chart, type Wrong } from './chart.ts'
-import type { Drawn } from './chart-rules.data.ts'
+import { kindRules, type Drawn } from './chart-rules.data.ts'
 import type {
   Axes,
   ChartSpec,
@@ -25,6 +25,7 @@ import {
   legendAt,
   noMarker,
   plainLabels,
+  radarAxes,
   secondAxes,
   seriesColour,
   seriesKept,
@@ -57,6 +58,8 @@ export const chartKinds = [
   'doughnut',
   'scatter',
   'bubble',
+  'radar',
+  'filled_radar',
   'combo',
   'bridge',
   'football_field',
@@ -86,6 +89,8 @@ export const plainKinds: Readonly<Partial<Record<ChartKind, readonly [GroupKind,
   percent_area: ['area', 'percent'],
   stacked_with_totals: ['column', 'stacked'],
   growth_line: ['line', 'none'],
+  radar: ['radar', 'none'],
+  filled_radar: ['filled_radar', 'none'],
   combo: ['column', 'none'],
 }
 export const newGroup = (kind: GroupKind, stack: Stack, on: 'first' | 'second', series: NonEmpty<Line>): Group => ({
@@ -94,7 +99,12 @@ export const newGroup = (kind: GroupKind, stack: Stack, on: 'first' | 'second', 
   on,
   varied: false,
   series,
-  kept: kind === 'line' ? [element('c:marker', { val: 1 })] : [],
+  kept:
+    kind === 'line'
+      ? [element('c:marker', { val: 1 })]
+      : kind === 'radar' || kind === 'filled_radar'
+        ? [element('c:radarStyle', { val: kind === 'radar' ? 'marker' : 'filled' })]
+        : [],
   ...(kind === 'column' || kind === 'bar'
     ? stack === 'none' && series.length > 1
       ? clusterSpacing
@@ -107,7 +117,7 @@ export function newLine(s: NewSeries, number: number, drawn: Drawn, labels?: Lab
     name: s.name,
     values: withFormat(s.values),
     look: seriesLook(drawn, number),
-    marker: drawn === 'line' ? noMarker() : undefined,
+    marker: kindRules[drawn].stroked ? noMarker() : undefined,
     smooth: false,
     points: [],
     labels,
@@ -238,8 +248,7 @@ function tablePlot(
   }
   const labelled =
     kind !== 'combo' &&
-    group !== 'line' &&
-    group !== 'area' &&
+    (group === 'column' || group === 'bar') &&
     (stack === 'none' ? direct(data.series.length, count) : data.series.length * count <= 40)
   const labels = labelled
     ? plainLabels(stack === 'none' ? 'outside_end' : 'centre', {
@@ -248,6 +257,16 @@ function tablePlot(
     : undefined
   const lines = some(data.series.map((s) => newLine(s, counter.take(), drawn, labels)))
   if (lines === undefined) return refuse('no_numbers', 'A chart needs at least one series')
+  if (group === 'radar' || group === 'filled_radar')
+    return {
+      legend: lines.length > 1 ? 'bottom' : 'none',
+      plot: {
+        kind: 'axes',
+        rows,
+        groups: [newGroup(group, 'none', 'first', lines)],
+        first: radarAxes(data.labels, lines[0].values.format),
+      },
+    }
   const usual = usualAxes(data.labels, lines[0].values.format, flat, true),
     percent = stack === 'percent' ? { ...usual, y: { ...usual.y, format: { code: '0%', linked: false } } } : usual
   const axes: Axes = flat ? { x: { ...percent.x, backwards: true }, y: { ...percent.y, crosses: 'most' } } : percent,

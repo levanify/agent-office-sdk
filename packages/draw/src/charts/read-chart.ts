@@ -26,10 +26,9 @@ const notEdited: ReadonlyMap<string, string> = new Map([
   ['c:surfaceChart', 'a surface'],
   ['c:surface3DChart', 'a 3-D surface'],
   ['c:stockChart', 'a stock chart'],
-  ['c:radarChart', 'a radar chart'],
   ['c:ofPieChart', 'a pie with a second pie'],
 ])
-const plain = ['c:areaChart', 'c:barChart', 'c:lineChart'] as const
+const plain = ['c:areaChart', 'c:barChart', 'c:lineChart', 'c:radarChart'] as const
 const taken = [
   'c:ser',
   'c:axId',
@@ -102,7 +101,17 @@ function axesPlot(groups: readonly Element[], plotArea: Element, memory: Memory,
       const { kept, shared } = keptPieces(g),
         direction = valueOf(g, 'c:barDir'),
         kind: GroupKind =
-          g.name === 'c:areaChart' ? 'area' : g.name === 'c:lineChart' ? 'line' : direction === 'bar' ? 'bar' : 'column'
+          g.name === 'c:areaChart'
+            ? 'area'
+            : g.name === 'c:lineChart'
+              ? 'line'
+              : g.name === 'c:radarChart'
+                ? valueOf(g, 'c:radarStyle') === 'filled'
+                  ? 'filled_radar'
+                  : 'radar'
+                : direction === 'bar'
+                  ? 'bar'
+                  : 'column'
       const word = valueOf(g, 'c:grouping'),
         series = some(
           rawSeries(g, doubts).map((s) => {

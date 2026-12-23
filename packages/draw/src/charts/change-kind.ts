@@ -1,10 +1,22 @@
 import { each, isRefusal, refuse, some, type Refusal } from '@office/core'
 import { element } from '@office/ooxml'
-import { drawnAs, linesOf, type Chart, type Wrong } from './chart.ts'
+import { drawnAs, isRound, linesOf, standAlone, type Chart, type Wrong } from './chart.ts'
 import type { Drawn } from './chart-rules.data.ts'
-import type { Axes, Axis, ChartSpec, Data, Group, GroupKind, Line, Plot, Rows, Source } from './chart-spec.ts'
+import type {
+  Axes,
+  Axis,
+  ChartSpec,
+  Data,
+  Group,
+  GroupKind,
+  Line,
+  Plot,
+  RowLabels,
+  Rows,
+  Source,
+} from './chart-spec.ts'
 import { lostPieces, styledFor } from './convert-series.ts'
-import { legendAt, plainLabels, usualAxes, type House } from './defaults.ts'
+import { legendAt, plainLabels, radarAxes, usualAxes, type House } from './defaults.ts'
 import { derivedNumbers, movedData, readsPosition, settled } from './derived.ts'
 import { seated, stackFor } from './change-series.ts'
 import { fromZero, withPlot } from './from-zero.ts'
@@ -145,11 +157,26 @@ export function withKind(chart: Chart, change: KindChange, house: House, source:
     percentBefore = plot.kind === 'axes' && plot.groups.every((g) => g.stack === 'percent'),
     straight = new Set(spec.straights.map((s) => s.series)),
     own = some(next.filter((l) => !straight.has(l.number))) ?? next
-  if (kind === 'bar' && straight.size > 0)
-    return refuse('kinds_cannot_mix', 'The straight line cannot share a chart with horizontal bars. Remove it first')
-  const axes = plot.kind === 'axes' ? plot.first : usualAxes(plot.rows.labels, own[0].values.format, false, true),
+  const alone = standAlone(kind)
+  if (alone !== undefined && straight.size > 0)
+    return refuse('kinds_cannot_mix', `${alone} cannot share a chart with a straight line. Remove it first`)
+  const axes =
+      plot.kind === 'axes'
+        ? plot.first
+        : isRound({ kind })
+          ? radarAxes(plot.rows.labels, own[0].values.format)
+          : usualAxes(plot.rows.labels, own[0].values.format, false, true),
     wasFlat = axes.x.side === 'left' || axes.x.side === 'right'
-  const turned = (kind === 'bar') === wasFlat ? axes : kind === 'bar' ? flat(axes) : upright(axes)
+  const round = isRound({ kind }),
+    rounds = plot.kind === 'axes' && round !== isRound(plot.groups[0]),
+    fresh = round ? radarAxes : (labels: RowLabels, format?: string) => usualAxes(labels, format, kind === 'bar', true)
+  const turned = rounds
+    ? sameScale(fresh(plot.rows.labels, own[0].values.format), axes)
+    : (kind === 'bar') === wasFlat
+      ? axes
+      : kind === 'bar'
+        ? flat(axes)
+        : upright(axes)
   const previous = plot.kind === 'axes' && plot.groups.length === 1 ? plot.groups[0] : undefined
   const rotating =
     spec.finance === undefined &&
@@ -182,6 +209,7 @@ export function withKind(chart: Chart, change: KindChange, house: House, source:
     settled({
       ...common,
       legend,
+      table: round ? undefined : common.table,
       plot: {
         kind: 'axes',
         rows: plot.rows,
@@ -191,6 +219,10 @@ export function withKind(chart: Chart, change: KindChange, house: House, source:
     }),
     (made) => fromZero(made, plot),
   )
+}
+function sameScale(fresh: Axes, { y }: Axes): Axes {
+  const { least, most, every, log, format, unit, backwards, words } = y
+  return { x: fresh.x, y: { ...fresh.y, least, most, every, log, format, unit, backwards, words } }
 }
 function plainLines(spec: ChartSpec, derived: ReadonlySet<number>): readonly Line[] {
   const { finance } = spec,
@@ -321,6 +353,11 @@ export function withSeriesKind(
     on = to.on ?? home.on,
     stack = kind === home.kind ? home.stack : stackFor(plot, kind)
   if (kind === home.kind && on === home.on) return chart
+  if (isRound({ kind }) || isRound(home))
+    return refuse(
+      'kinds_cannot_mix',
+      'All series of a radar chart share one kind and one axis. Change the kind of all series',
+    )
   const lost = wouldLose(lostPieces(line, drawnAs({ kind, stack })), mayLose)
   if (lost !== undefined) return lost
   const moving = new Set([number])

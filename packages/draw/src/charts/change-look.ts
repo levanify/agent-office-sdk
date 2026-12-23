@@ -4,7 +4,7 @@ import { withAreaBlanks, type AreaBlanks } from './area-blanks.ts'
 import { each, isRefusal, refuse, type Refusal } from '@office/core'
 import { child, element, type Element } from '@office/ooxml'
 import { put, value } from './assembled.ts'
-import { clustered, drawnAs, linesOf, ruleOf, type Chart, type Wrong } from './chart.ts'
+import { clustered, drawnAs, isRound, linesOf, ruleOf, type Chart, type Wrong } from './chart.ts'
 import { contentWords, kindRules, limits, placeWords, type Drawn } from './chart-rules.data.ts'
 import type {
   CellTexts,
@@ -22,7 +22,17 @@ import type {
   SlicePin,
 } from './chart-spec.ts'
 import { asColourElement, markerPainted, paintedWith } from './convert-series.ts'
-import { chartTitle, faint, legendAt, markerOf, noMarker, plainLabels, seriesColour, type House } from './defaults.ts'
+import {
+  chartTitle,
+  faint,
+  legendAt,
+  markerOf,
+  noMarker,
+  plainLabels,
+  seriesColour,
+  seriesKept,
+  type House,
+} from './defaults.ts'
 import { settled } from './derived.ts'
 import { titleWith } from './change-axis.ts'
 import { richText, withFill, withLine, withWords, words, type Colour, type DashName, type WordChange } from './looks.ts'
@@ -193,7 +203,7 @@ function pointStyle(
     return kept.length === 0 ? rest : [...rest, { key: change.key, parts: kept }]
   }
   const colour = asColourElement(change.colour),
-    byMarker = drawn === 'line' || drawn === 'dots'
+    byMarker = kindRules[drawn].stroked || drawn === 'dots'
   if (byMarker) {
     const shown =
         s.marker !== undefined && child(s.marker, 'c:symbol')?.attributes['val'] !== 'none'
@@ -206,10 +216,7 @@ function pointStyle(
         ) ?? shown
     return [...rest, { key: change.key, parts: [marker, ...others] }]
   }
-  const bars =
-    drawn !== 'pie' && drawn !== 'rings' && drawn !== 'area' && !others.some((e) => e.name === 'c:invertIfNegative')
-      ? [value('c:invertIfNegative', false)]
-      : []
+  const bars = others.some((e) => e.name === 'c:invertIfNegative') ? [] : seriesKept(drawn)
   return [
     ...rest,
     {
@@ -302,7 +309,9 @@ export function withSeriesLook(chart: Chart, number: number, change: SeriesLook,
       (spec.plot.kind === 'dots'
         ? !spec.plot.sized
         : spec.plot.kind === 'axes' &&
-          spec.plot.groups.some((g) => g.stack === 'none' && g.series.some((item) => item.number === number)))
+          spec.plot.groups.some(
+            (g) => g.stack === 'none' && !isRound(g) && g.series.some((item) => item.number === number),
+          ))
     const kept = withAnalysis(
       s.kept,
       change,
@@ -371,8 +380,8 @@ export function withText(chart: Chart, change: TextChange, house: House): Chart 
               name: 'c:rich',
             },
           }
-  if (change.table === true && plot.kind !== 'axes')
-    return refuse('not_that_kind', 'Only a chart with axes can have a table of its data')
+  if (change.table === true && (plot.kind !== 'axes' || plot.groups.some(isRound)))
+    return refuse('not_that_kind', 'Only a chart with straight axes can have a table of its data')
   if (change.labels !== undefined && (finance?.kind === 'bridge' || finance?.kind === 'football_field'))
     return refuse(
       'not_that_kind',

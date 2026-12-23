@@ -109,7 +109,9 @@ export interface Dots extends AnySeries {
   readonly size?: Data | undefined
 }
 
-export const groupKinds = ['area', 'column', 'bar', 'line'] as const
+export const flatKinds = ['area', 'column', 'bar', 'line'] as const
+export const roundKinds = ['radar', 'filled_radar'] as const
+export const groupKinds = [...flatKinds, ...roundKinds] as const
 export type GroupKind = (typeof groupKinds)[number]
 export type Stack = 'none' | 'stacked' | 'percent'
 export interface Group {

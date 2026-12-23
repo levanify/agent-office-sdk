@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { defineEdit, isRefusal, refuse, type Refusal } from '@office/core'
 import { withDots, withSeries, withStraight } from '../../charts/change-series.ts'
 import { chartReasons, type Chart, type Wrong } from '../../charts/chart.ts'
-import { groupKinds } from '../../charts/chart-spec.ts'
+import { flatKinds } from '../../charts/chart-spec.ts'
 import { nameOf, seriesNamed, shownSeries } from '../../charts/find-in-chart.ts'
 import type { HasCharts, WritesCharts } from '../../charts/has-charts.ts'
 import { ChartSource, gather } from '../../changing/chart-source.ts'
@@ -32,7 +32,7 @@ export const addSeries = defineEdit<HasCharts, WritesCharts>()({
   input: z.strictObject({
     chart: ChartAt,
     data: ChartSource.optional(),
-    kind: z.enum(groupKinds).optional(),
+    kind: z.enum(flatKinds).optional(),
     axis: z.enum(['first', 'second']).optional(),
     straight: z
       .strictObject({

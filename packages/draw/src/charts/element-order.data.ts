@@ -7,6 +7,7 @@ export const orders: Readonly<Record<string, string>> = {
   'c:lineChart':
     'c:grouping c:varyColors c:ser* c:dLbls c:dropLines c:hiLowLines c:upDownBars c:marker c:smooth c:axId* c:extLst',
   'c:barChart': 'c:barDir c:grouping c:varyColors c:ser* c:dLbls c:gapWidth c:overlap c:serLines* c:axId* c:extLst',
+  'c:radarChart': 'c:radarStyle c:varyColors c:ser* c:dLbls c:axId* c:extLst',
   'c:scatterChart': 'c:scatterStyle c:varyColors c:ser* c:dLbls c:axId* c:extLst',
   'c:bubbleChart':
     'c:varyColors c:ser* c:dLbls c:bubble3D c:bubbleScale c:showNegBubbles c:sizeRepresents c:axId* c:extLst',
@@ -14,6 +15,8 @@ export const orders: Readonly<Record<string, string>> = {
   'c:doughnutChart': 'c:varyColors c:ser* c:dLbls c:firstSliceAng c:holeSize c:extLst',
   'area series':
     'c:idx c:order c:tx c:spPr c:pictureOptions c:dPt* c:dLbls c:trendline* c:errBars* c:cat c:val c:extLst',
+  'radar series': 'c:idx c:order c:tx c:spPr c:marker c:dPt* c:dLbls c:cat c:val c:extLst',
+  'filled radar series': 'c:idx c:order c:tx c:spPr c:dPt* c:dLbls c:cat c:val c:extLst',
   'line series':
     'c:idx c:order c:tx c:spPr c:marker c:dPt* c:dLbls c:trendline* c:errBars c:cat c:val c:smooth c:extLst',
   'bar series':

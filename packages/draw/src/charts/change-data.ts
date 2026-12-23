@@ -1,6 +1,6 @@
 import { movedErrors } from './series-analysis.ts'
 import { each, isRefusal, refuse, some, type NonEmpty, type Refusal } from '@office/core'
-import { drawnAs, linesOf, seriesOf, type Chart, type Wrong } from './chart.ts'
+import { drawnAs, isRound, linesOf, seriesOf, type Chart, type Wrong } from './chart.ts'
 import type {
   Axes,
   Axis,
@@ -15,7 +15,7 @@ import type {
   Rows,
   Source,
 } from './chart-spec.ts'
-import { datesIn, usualAxes, type House } from './defaults.ts'
+import { datesIn, radarAxes, usualAxes, type House } from './defaults.ts'
 import { countFrom } from './finance-chart.ts'
 import { axesAfter, derivedNumbers, givenLines, movedData, readsPosition, regrouped, settled } from './derived.ts'
 import { fromZero, withPlot } from './from-zero.ts'
@@ -217,12 +217,14 @@ export function withData(chart: Chart, raw: NewData, house: House, source: Sourc
   if (groups === undefined) return refuse('no_numbers', 'A chart needs at least one series')
   const axes = axesAfter(plot, groups),
     usual = (): Axes =>
-      usualAxes(
-        all.rows.labels,
-        undefined,
-        groups.some((g) => g.kind === 'bar'),
-        true,
-      )
+      groups.some(isRound)
+        ? radarAxes(all.rows.labels, undefined)
+        : usualAxes(
+            all.rows.labels,
+            undefined,
+            groups.some((g) => g.kind === 'bar'),
+            true,
+          )
   const growth: Finance | undefined = finance?.kind === 'growth' ? ends(finance, plot.rows, all.rows) : finance
   return withPlot(
     settled(

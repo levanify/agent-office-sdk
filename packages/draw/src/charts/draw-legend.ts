@@ -1,7 +1,7 @@
 import type { Frame, Instruction } from '../model/drawing.ts'
 import { rectangle } from '../text/draw-line.ts'
 import { valueOf } from './assembled.ts'
-import { ruleOf } from './chart.ts'
+import { marksPoints, ruleOf } from './chart.ts'
 import type { ChartSpec, Dots, Line, Plot } from './chart-spec.ts'
 import type { ChartWords, Written } from './chart-words.ts'
 import { nameOf, shownSeries } from './find-in-chart.ts'
@@ -34,8 +34,9 @@ export function keyFor(
 ): Pick<Entry, 'key' | 'lined'> {
   const { plot } = spec,
     group = groupOf(plot, s),
+    stroked = group !== undefined && ruleOf(group).stroked,
     lined =
-      group?.kind === 'line' ||
+      stroked ||
       (plot.kind === 'dots' && !plot.sized && hasLine(s.look, plot.style !== 'lineMarker' || s.look !== undefined)),
     painted = looksOf(s, plot.kind === 'pie' || plot.kind === 'rings' ? plot.varied : false, looks.theme),
     keys = 'keys' in s ? s.keys : plot.kind === 'dots' ? [] : plot.rows.keys
@@ -43,8 +44,8 @@ export function keyFor(
       row === undefined
         ? { look: s.look, usual: painted.usual, marker: s.marker }
         : painted.point(keys[row] ?? row, row),
-    dotted = group?.kind === 'line' || (plot.kind === 'dots' && !plot.sized),
-    marked = group === undefined ? true : group.kept.find((e) => e.name === 'c:marker')?.attributes['val'] === '1'
+    dotted = stroked || (plot.kind === 'dots' && !plot.sized),
+    marked = group === undefined ? true : marksPoints(group)
   return {
     lined,
     key: (frame) => {

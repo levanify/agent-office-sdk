@@ -1,7 +1,7 @@
 import type { NonEmpty } from '@office/core'
 import { element, type Element } from '@office/ooxml'
 import { value } from './assembled.ts'
-import type { Drawn } from './chart-rules.data.ts'
+import { kindRules, type Drawn } from './chart-rules.data.ts'
 import type { Axes, Axis, Data, Labels, Legend, NumberLook, RowLabels, Title, Value } from './chart-spec.ts'
 import type { ChartTheme } from './theme-colours.ts'
 import {
@@ -63,7 +63,7 @@ export const markerOf = (symbol: string, size: number, colour: Colour): Element 
 export const noMarker = (): Element => element('c:marker', {}, [value('c:symbol', 'none')])
 const sliceLook = (): Element => withLine(undefined, { colour: { theme: 'light1' }, width: 1 })
 export const seriesLook = (drawn: Drawn, number: number, colour: Colour = seriesColour(number)): Element =>
-  drawn === 'line'
+  kindRules[drawn].stroked
     ? drawnLine(colour)
     : drawn === 'dots'
       ? withLine(undefined, { colour: 'none' })
@@ -132,6 +132,15 @@ export function usualAxes(labels: RowLabels, format: string | undefined, flat: b
     format: linkedFormat(format),
   }
   return { x, y }
+}
+export function radarAxes(labels: RowLabels, format: string | undefined): Axes {
+  const { x, y } = usualAxes(
+    { kind: labels.kind === 'none' ? 'none' : 'text', levels: labels.levels, formats: labels.formats ?? [] },
+    format,
+    false,
+    true,
+  )
+  return { x: { ...x, grid: y.grid, format: { code: labels.format ?? 'General', linked: true } }, y }
 }
 export const dotAxes = (x: string | undefined, y: string | undefined): Axes => {
   const line = withLine(withFill(undefined, 'none'), { colour: axisGrey, width: 0.75 }),

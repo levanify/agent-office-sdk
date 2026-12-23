@@ -52,6 +52,7 @@ export function missingIn(
 ): Missing {
   if (kind === 'column' || kind === 'bar') return shown === 'zero' && (stacked || !failed) ? 'zero' : 'gap'
   if (stacked) return 'zero'
+  if (kind === 'filled_radar') return 'zero'
   if (kind === 'area') return shown === 'gap' ? 'gap' : 'zero'
   return failed ? 'joined' : (line ?? shown)
 }

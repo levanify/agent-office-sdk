@@ -4,7 +4,7 @@ import type { Frame, Instruction } from '../model/drawing.ts'
 import { rectangle } from '../text/draw-line.ts'
 import { valueOf } from './assembled.ts'
 import type { Chart } from './chart.ts'
-import { clustered, seriesOf } from './chart.ts'
+import { clustered, isRound, seriesOf } from './chart.ts'
 import type { ChartSpec, Group, Plot, Title } from './chart-spec.ts'
 import { chartTargets, type ChartTarget } from './chart-targets.ts'
 import { drawAxis, drawGrid, drawTrends, type Trended } from './draw-axes.ts'
@@ -13,6 +13,7 @@ import { alignedLabels, LabelPainter, type ReadyLabel } from './draw-data-labels
 import { legendFor } from './draw-legend.ts'
 import { drawAreas, drawDots, drawLines } from './draw-lines.ts'
 import { drawRound } from './draw-pies.ts'
+import { drawRadar } from './draw-radar.ts'
 import { tableFor } from './draw-table.ts'
 import { ChartWords } from './chart-words.ts'
 import { nameOf, shownSeries } from './find-in-chart.ts'
@@ -73,7 +74,14 @@ function drawTitle(
     below: title.overlay ? 0 : top - whole.y + written.height + 6,
   }
 }
-const depths: Readonly<Record<Group['kind'], number>> = { area: 0, column: 1, bar: 1, line: 2 }
+const depths: Readonly<Record<Group['kind'], number>> = {
+  area: 0,
+  column: 1,
+  bar: 1,
+  line: 2,
+  radar: 2,
+  filled_radar: 0,
+}
 const sideOf = (group: Group, { first, second }: PlotSpace): Side => (group.on === 'second' ? (second ?? first) : first)
 function drawGroups(
   plot: Extract<Plot, { readonly kind: 'axes' }>,
@@ -167,6 +175,15 @@ function drawPlot(chart: Chart, whole: Frame, area: Frame, pens: Pens): Pick<Dra
         labels,
       )
     return { instructions: [...drawn.instructions, ...drawn.labels], targets: chartTargets(spec, [drawn], area) }
+  }
+  if (plot.kind === 'axes' && isRound(plot.groups[0])) {
+    const given = manualFrame(spec.layout, whole),
+      inner = given !== undefined && valueOf(child(spec.layout, 'c:manualLayout'), 'c:layoutTarget') === 'inner',
+      round = drawRadar(spec, plot, given ?? area, inner, words, looks, blanksOf(spec))
+    return {
+      instructions: [...round.instructions, ...labelsFor(spec, [round.drawn], pens)],
+      targets: chartTargets(spec, [round.drawn], area),
+    }
   }
   const below = table === undefined ? undefined : tableFor(spec, table, words, looks, whole.width),
     space = new SpacePlanner(spec, words, whole).plan(area, below?.height ?? 0, below?.aside ?? 0),

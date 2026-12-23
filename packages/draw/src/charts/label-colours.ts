@@ -38,6 +38,8 @@ function isInside({ place }: Labels, drawn: Drawn): boolean {
       return true
     case 'line':
     case 'dots':
+    case 'radar':
+    case 'filled_radar':
       return false
     case 'stacked column':
     case 'stacked bar':

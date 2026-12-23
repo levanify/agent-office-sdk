@@ -13,6 +13,8 @@ export const chartKindNames: Readonly<Record<ChartKind, string>> = {
   percent_area: 'Area, each 100%',
   pie: 'Pie',
   doughnut: 'Ring',
+  radar: 'Radar',
+  filled_radar: 'Filled radar',
   scatter: 'Points',
   bubble: 'Bubbles',
   combo: 'Columns with a line',

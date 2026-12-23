@@ -14,7 +14,7 @@ const colourIn = (fill: Element | undefined): Element | undefined => {
 export const fillColour = (look: Element | undefined): Element | undefined => colourIn(child(look, 'a:solidFill'))
 export const lineColour = (look: Element | undefined): Element | undefined =>
   colourIn(child(child(look, 'a:ln'), 'a:solidFill'))
-const byLine = (drawn: Drawn): boolean => drawn === 'line'
+const byLine = (drawn: Drawn): boolean => kindRules[drawn].stroked
 export function mainColour(look: Element | undefined, marker: Element | undefined, drawn: Drawn): Element | undefined {
   return byLine(drawn)
     ? (lineColour(look) ?? fillColour(child(marker, 'c:spPr')))
@@ -77,9 +77,9 @@ function pointsFor(points: readonly PointStyle[], from: Drawn, to: Drawn): reado
       marker = p.parts.find((e) => e.name === 'c:marker'),
       colour = mainColour(look, marker, from) ?? fillColour(look) ?? lineColour(look)
     if (colour === undefined) return []
-    const spPr = to === 'line' || to === 'dots' ? undefined : element('c:spPr', {}, [filledWith(colour)])
+    const spPr = byLine(to) || to === 'dots' ? undefined : element('c:spPr', {}, [filledWith(colour)])
     const dot =
-      to === 'line' || to === 'dots'
+      byLine(to) || to === 'dots'
         ? element('c:marker', {}, [
             element('c:symbol', { val: 'circle' }),
             element('c:size', { val: 7 }),
@@ -125,7 +125,7 @@ function dressedFor<S extends Styled>(s: S, from: Drawn, to: Drawn): S {
   const colour = mainColour(s.look, s.marker, from),
     plain = seriesLook(to, s.number)
   const look = colour === undefined || isRound(to) || to === 'dots' ? plain : paintedWith(plain, colour, to)
-  const marker = !rule.marker ? undefined : (s.marker ?? (to === 'line' ? noMarker() : withColour(colour, s.number)))
+  const marker = !rule.marker ? undefined : (s.marker ?? (byLine(to) ? noMarker() : withColour(colour, s.number)))
   const kept = keptFor(s.kept, to).filter((k) => k.name !== 'c:invertIfNegative')
   return {
     ...s,
