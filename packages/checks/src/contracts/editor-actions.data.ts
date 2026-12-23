@@ -321,4 +321,5 @@ export const docControls = {
   subject: ['setSubjectIndex'],
   fields: ['updateWordFields'],
   fragments: ['buildingBlock'],
+  slots: ['populate'],
 } as const satisfies Decisions<DocumentEdit['edit']>

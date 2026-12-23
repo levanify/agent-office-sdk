@@ -1,4 +1,5 @@
 import { everyElement, mapElements, textOf, withChildren, type Element, type Node } from '@office/ooxml'
+import { tagOf } from './inline.ts'
 import { cleanText, textNodes } from './text-changes.ts'
 
 const leaves: ReadonlySet<string> = new Set(['w:tab', 'w:br', 'w:cr', 'w:drawing', 'w:pict', 'w:object', 'w:sym'])
@@ -7,13 +8,24 @@ interface Words {
   readonly from: number
   readonly text: string
 }
-const found = (text: string) => [...text.matchAll(/\{\{([A-Za-z][A-Za-z0-9_]{0,39})\}\}/g)]
+interface Control {
+  readonly node: Element
+  readonly from: number
+}
 interface Written {
   readonly text: string
   readonly words: readonly Words[]
+  readonly controls: readonly Control[]
 }
-function writtenIn(paragraph: Element): Written {
-  const words: Words[] = []
+export interface Seat {
+  readonly from: number
+  readonly to: number
+  readonly value: string
+}
+export const isSlotControl = (e: Element): boolean => e.name === 'w:sdt' && tagOf(e)?.startsWith('ao-slot:') === true
+export function writtenIn(paragraph: Element): Written {
+  const words: Words[] = [],
+    controls: Control[] = []
   let text = ''
   const walk = (e: Element): void => {
     for (const c of e.children) {
@@ -22,6 +34,9 @@ function writtenIn(paragraph: Element): Written {
         const said = textOf(c)
         words.push({ node: c, from: text.length, text: said })
         text += said
+      } else if (isSlotControl(c)) {
+        controls.push({ node: c, from: text.length })
+        text += '\uFFFC'
       } else {
         if (leaves.has(c.name)) text += '\uFFFC'
         walk(c)
@@ -29,8 +44,9 @@ function writtenIn(paragraph: Element): Written {
     }
   }
   walk(paragraph)
-  return { text, words }
+  return { text, words, controls }
 }
+const found = (text: string) => [...text.matchAll(/\{\{([A-Za-z][A-Za-z0-9_]{0,39})\}\}/g)]
 export const keysIn = (blocks: readonly Element[]): readonly string[] => [
   ...new Set(
     blocks
@@ -39,12 +55,7 @@ export const keysIn = (blocks: readonly Element[]): readonly string[] => [
       .flatMap((p) => found(writtenIn(p).text).flatMap(([, key]) => key ?? [])),
   ),
 ]
-function filled(paragraph: Element, values: ReadonlyMap<string, string>): Element {
-  const { text, words } = writtenIn(paragraph),
-    seats = found(text).flatMap(({ 0: said, 1: key = '', index }) => {
-      const value = values.get(key)
-      return value === undefined ? [] : [{ from: index, to: index + said.length, value }]
-    })
+export function replacedWords(paragraph: Element, { text, words }: Written, seats: readonly Seat[]): Element {
   if (seats.length === 0) return paragraph
   const next = new Map<Element, readonly Element[]>()
   for (const { node, from, text: said } of words) {
@@ -68,9 +79,19 @@ function filled(paragraph: Element, values: ReadonlyMap<string, string>): Elemen
     )
   return put(paragraph)
 }
-export function withValues(blocks: readonly Element[], given: Readonly<Record<string, string>>): readonly Element[] {
-  const values = new Map(
-    Object.entries(given).map(([key, value]) => [key, cleanText(value).replaceAll('\n', '\v')] as const),
+function filled(paragraph: Element, values: ReadonlyMap<string, string>): Element {
+  const written = writtenIn(paragraph)
+  return replacedWords(
+    paragraph,
+    written,
+    found(written.text).flatMap(({ 0: said, 1: key = '', index }) => {
+      const value = values.get(key)
+      return value === undefined ? [] : [{ from: index, to: index + said.length, value }]
+    }),
   )
+}
+export const asWritten = (value: string): string => cleanText(value).replaceAll('\n', '\v')
+export function withValues(blocks: readonly Element[], given: Readonly<Record<string, string>>): readonly Element[] {
+  const values = new Map(Object.entries(given).map(([key, value]) => [key, asWritten(value)] as const))
   return blocks.map((b) => mapElements(b, (e) => (e.name === 'w:p' ? filled(e, values) : e)))
 }

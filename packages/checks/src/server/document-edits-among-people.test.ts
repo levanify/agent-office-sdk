@@ -37,6 +37,7 @@ const beside: Beside = {
   hasNoTarget: new Set([
     'rename',
     'replaceText',
+    'populate',
     'setNamedStyle',
     'addTable',
     'addPicture',

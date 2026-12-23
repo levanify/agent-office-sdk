@@ -237,7 +237,7 @@ const moved = [
 export function Toolbar({
   view,
   onInsert,
-}: Open & { readonly onInsert: (name: 'code' | 'subject' | 'fields' | 'fragments') => void }): ReactNode {
+}: Open & { readonly onInsert: (name: 'code' | 'subject' | 'fields' | 'fragments' | 'slots') => void }): ReactNode {
   const look = usePart(view.followers, 'state', () => view.lookShown),
     keep = (event: MouseEvent): void => {
       if (!(event.target instanceof HTMLSelectElement) && !(event.target instanceof HTMLInputElement))
@@ -312,6 +312,7 @@ export function Toolbar({
                 off: look.where !== 'body' || look.picture !== undefined,
                 onPress: () => onInsert('fragments'),
               },
+              { says: 'Template data', off: false, onPress: () => onInsert('slots') },
             ]}
           />
         ) : null}
