@@ -6,6 +6,18 @@
     "current": "4ee3f7657933eb1289c6ffac844c05819f772dabb2421aa8c59ebaae054e2310"
   },
   {
+    "id": "ACTION-DOWNLOAD",
+    "field": "inputs",
+    "prior": "bf1a5ec6d3aae8bf7993ea164876b36d4bf1307ab0bcbb698c7dc60772744fd0",
+    "current": "4c3f2ab61f552b82b5044e283c957884bffe78b4bcb2a3d572b65cb2afb6d41e"
+  },
+  {
+    "id": "ACTION-DOWNLOAD",
+    "field": "outputs",
+    "prior": "bc4948fccd2af416254e82cdac03ee57837356c71ac3228a6e8a70a047d30d70",
+    "current": "72cc3be5af79bda3806c707b58c4a5d19c09377c3b75b69ddd7bf49b802afe8a"
+  },
+  {
     "id": "ACTION-CREATE",
     "field": "inputs",
     "prior": "b48d48bf6db8416e3a7d94e0988344bab9a426656e3c80117e7f9ea69b452178",
