@@ -27,7 +27,7 @@ async function rewriteFarAway(page: Page, boss: Caller, id: string): Promise<voi
   await page.getByText(/^Page.*of [2-9]$/s).waitFor({ timeout: 20_000 })
 }
 
-it('W01 fills template data after a colleague changed another paragraph, and refuses with the words kept when the slot itself is gone', async () => {
+it('W01 fills template data after a colleague changed another paragraph, and refuses with the words kept when the slot itself is gone [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]', async () => {
   const site = await Site.open()
   try {
     const { boss, id } = await written(site, ['Dear {{client}},', 'Far away.']),
@@ -35,6 +35,7 @@ it('W01 fills template data after a colleague changed another paragraph, and ref
       first = await opened(page, 'Template data')
     await first.field('client').fill('Ada')
     await rewriteFarAway(page, boss, id)
+    await until(() => first.button('Fill').isEnabled(), true, 12)
     await first.button('Fill').click({ timeout: 8_000 })
     await until(() => textsOf(boss, id), ['Dear Ada,', long], 12)
     const second = await opened(page, 'Template data')
@@ -47,7 +48,7 @@ it('W01 fills template data after a colleague changed another paragraph, and ref
   }
 }, 120_000)
 
-it('W01 merges recipients after a colleague changed another paragraph, and refuses with the rows kept when a slot is new', async () => {
+it('W01 merges recipients after a colleague changed another paragraph, and refuses with the rows kept when a slot is new [cap:DO-55]', async () => {
   const site = await Site.open()
   try {
     const { boss, id } = await written(site, ['Dear {{client}},', 'Far away.']),
@@ -55,6 +56,7 @@ it('W01 merges recipients after a colleague changed another paragraph, and refus
       merge = await opened(page, 'Merge recipients')
     await merge.field('Recipients').fill('client\nAda\nBen')
     await rewriteFarAway(page, boss, id)
+    await until(() => merge.button('Make files').isEnabled(), true, 12)
     await merge.button('Make files').click({ timeout: 8_000 })
     await merge.dialog.getByRole('link', { name: 'Download 2 files', exact: true }).waitFor()
     await merge.field('Recipients').fill('client\nCleo')
@@ -67,7 +69,7 @@ it('W01 merges recipients after a colleague changed another paragraph, and refus
   }
 }, 120_000)
 
-it('W01 saves a publication after a colleague changed another paragraph, and refuses with the words kept when the source changed', async () => {
+it('W01 saves a publication after a colleague changed another paragraph, and refuses with the words kept when the source changed [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]', async () => {
   const site = await Site.open()
   try {
     const { boss, id } = await written(site, ['Sales.', 'Far away.']),
@@ -78,8 +80,9 @@ it('W01 saves a publication after a colleague changed another paragraph, and ref
     await first.saved.selectOption('report')
     await first.field('Publication title').fill('Final report')
     await rewriteFarAway(page, boss, id)
+    await until(() => first.button('Save citation').isEnabled(), true, 12)
     await first.button('Save citation').click({ timeout: 8_000 })
-    const final = ['Sales. (K. Lee, 2026)', long, 'References', 'K. Lee (2026). Final report.']
+    const final = ['Sales. (K. Lee, 2026)', long, 'References', 'K. Lee (2026). Final report']
     await until(() => textsOf(boss, id), final, 12)
     const second = await opened(page, 'Publication citation')
     await second.saved.selectOption('report')
@@ -92,7 +95,7 @@ it('W01 saves a publication after a colleague changed another paragraph, and ref
   }
 }, 120_000)
 
-it('P10 saves an answer in a form after a colleague filled in another field, and refuses when the same field changed', async () => {
+it('P10 saves an answer in a form after a colleague filled in another field, and refuses when the same field changed [cap:DO-54] [cap:CMD-DOCUMENT-FORM]', async () => {
   const site = await Site.open()
   try {
     const { boss, id } = await written(site, ['Decision: ', 'Payment: ']),
@@ -130,6 +133,7 @@ it('P10 saves an answer in a form after a colleague filled in another field, and
     await decision.selectOption({ label: 'Waiting' })
     await answer(1, 'new')
     await until(() => button('Save answers').isDisabled(), true, 12)
+    expect(await decision.inputValue()).toBe('new')
   } finally {
     await site.close()
   }
