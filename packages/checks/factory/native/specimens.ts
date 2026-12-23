@@ -1,0 +1,24 @@
+import { basicDecks } from './specimens/basic-decks.ts'
+import { basicDocuments } from './specimens/basic-documents.ts'
+import { cellWorkbooks } from './specimens/cell-workbooks.ts'
+import { chartWorkbooks } from './specimens/chart-workbooks.ts'
+import { dataWorkbooks } from './specimens/data-workbooks.ts'
+import { formulaWorkbooks } from './specimens/formula-workbooks.ts'
+import { moreDecks } from './specimens/more-decks.ts'
+import { moreDocuments } from './specimens/more-documents.ts'
+import { structureWorkbooks } from './specimens/structure-workbooks.ts'
+import { traps } from './specimens/traps.ts'
+import type { Specimen } from './specimen.ts'
+
+export const specimens: readonly Specimen[] = [
+  ...basicDocuments,
+  ...moreDocuments,
+  ...basicDecks,
+  ...moreDecks,
+  ...cellWorkbooks,
+  ...formulaWorkbooks,
+  ...structureWorkbooks,
+  ...dataWorkbooks,
+  ...chartWorkbooks,
+  ...traps,
+]
