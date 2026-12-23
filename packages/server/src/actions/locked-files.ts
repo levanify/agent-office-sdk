@@ -37,8 +37,18 @@ export const nameOfUpload = (desk: Desk, key: string, id: string): Promise<strin
       return isRefusal(its) ? its : its.name
     }),
   )
-export const openUpload = (desk: Desk, key: string, id: string, password: string): Promise<true | Refusal> =>
-  unlessShut(() =>
+type MayTry = () => Refusal | undefined
+export async function openUpload(
+  desk: Desk,
+  key: string,
+  id: string,
+  password: string,
+  mayTry: MayTry,
+): Promise<true | Refusal> {
+  const name = await nameOfUpload(desk, key, id),
+    no = isRefusal(name) ? name : mayTry()
+  if (no !== undefined) return no
+  return unlessShut(() =>
     desk.keeper.work(openerFor(desk, key), [], async (work): Promise<true | Refusal> => {
       const its = await ownUpload(work, id)
       if (isRefusal(its)) return its
@@ -56,9 +66,18 @@ export const openUpload = (desk: Desk, key: string, id: string, password: string
       return true
     }),
   )
-export async function giveLocked(desk: Desk, id: string, key: string, password: string): Promise<FileSent | Refusal> {
+}
+export async function giveLocked(
+  desk: Desk,
+  id: string,
+  key: string,
+  password: string,
+  mayTry: MayTry,
+): Promise<FileSent | Refusal> {
   const ready = await exportAt(desk, id, key, 'look')
   if (isRefusal(ready)) return ready
+  const no = mayTry()
+  if (no !== undefined) return no
   const { bytes, name, organisation } = ready,
     locked = await desk.keeper.world.workshop.run('password', { purpose: 'save', bytes, name, password }, [
       organisation,

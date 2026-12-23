@@ -52,7 +52,9 @@ can take the copy until then, as with the ordinary address.
 wrong_password, a missing or empty password, more than 255 characters, a
 file that has no password form, damaged or shortened protection, unknown
 encryption and too much key derivation work are refused as answers.
-Tries are limited for one file and for one network address. The words of
+Tries are limited for one file and for one network address. They count
+only for somebody who may use the file, so nobody else can use them up.
+The words of
 a refusal never repeat what was sent.
 
 ## In the app

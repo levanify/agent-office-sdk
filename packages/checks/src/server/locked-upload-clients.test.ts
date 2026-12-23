@@ -112,6 +112,9 @@ it('F04 lets only the person who sent a locked file open it and limits the tries
     expect((await opens(origin, boss, 'up_nothing', { password })).status).toBe(404)
     for (const body of [{}, { password: '' }, { password: 7 }, { password: 'x'.repeat(256) }, [password]])
       expect((await opens(origin, boss, from, body)).status).toBe(400)
+    const outside = (await company(office, 'guessing')).boss,
+      guesses = Array.from({ length: 80 }, () => opens(origin, outside, from, { password: 'guess' }))
+    expect(new Set((await Promise.all(guesses)).map(({ status }) => status))).toEqual(new Set([404]))
     const answers: string[] = []
     for (let i = 0; i < 25 && answers.at(-1) !== 'too_many'; i++)
       answers.push(refusedIn((await opens(origin, boss, from, { password: `guess ${i}` })).json).refused)

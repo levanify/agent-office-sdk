@@ -23,7 +23,7 @@ const statusOfPage = (no: Refusal | undefined): 200 | 400 | 403 | 404 | 429 => {
 export function passwordRoutes(doors: Doors): Hono {
   const app = new Hono(),
     { desk } = doors
-  const tooOften = (c: Context, id: string): Refusal | undefined =>
+  const mayTry = (c: Context, id: string) => (): Refusal | undefined =>
     doors.pace.isWithin('passwordsForOneFile', id) &&
     doors.pace.isWithin('passwordsFromOneAddress', addressOf(c, doors))
       ? undefined
@@ -34,9 +34,9 @@ export function passwordRoutes(doors: Doors): Hono {
     return Body.safeParse(body).data?.password ?? unusable()
   }
   const opens = async (c: Context, key: string, id: string, password: string | Refusal): Promise<true | Refusal> =>
-    isRefusal(password) ? password : (tooOften(c, id) ?? openUpload(desk, key, id, password))
+    isRefusal(password) ? password : openUpload(desk, key, id, password, mayTry(c, id))
   const gives = async (c: Context, id: string, key: string, password: string | Refusal) =>
-    isRefusal(password) ? password : (tooOften(c, id) ?? giveLocked(desk, id, key, password))
+    isRefusal(password) ? password : giveLocked(desk, id, key, password, mayTry(c, id))
 
   app.post('/v1/uploads/:id/password', async (c) => {
     const key = keyOf(c, doors)
