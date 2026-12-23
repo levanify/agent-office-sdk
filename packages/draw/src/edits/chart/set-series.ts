@@ -57,7 +57,7 @@ export const SeriesInput = z.strictObject({
     .enum(lineBlanks)
     .nullable()
     .optional()
-    .describe('One unstacked line. Gap or bridge blanks. null and Office use chart setting.'),
+    .describe('One unstacked line. null and Office use chart setting.'),
   fit: z.literal('linear').nullable().optional(),
   errors: SeriesErrors.nullable().optional(),
   labels: LabelLook.nullable().optional(),

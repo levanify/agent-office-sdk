@@ -32,10 +32,10 @@ export const ChartMade = z.strictObject({
   kind: z
     .enum(chartKinds)
     .describe(
-      'Gauge data is one series: value, minimum, starts of further bands, maximum. Candlestick series: open, high, low, close. High_low_close: the same without open',
+      'Funnel, treemap, sunburst: one series. Gauge: one series of value, minimum, further band starts, maximum. Candlestick: series open, high, low, close. High_low_close: no open',
     ),
   data: WholeChartSource,
-  title: z.string().max(2_000).optional().describe('What the chart shows'),
+  title: z.string().max(2_000).optional(),
   name: ChartName.optional(),
   totals: z.array(PointRef).max(1_000).optional().describe('Bridge totals, default first and last'),
 })
