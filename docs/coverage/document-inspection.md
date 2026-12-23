@@ -22,6 +22,14 @@ An object read of `Proofing en-US of` or `Proofing en-GB of` the document, a hea
 
 The editor offers the same suggestions in the Find panel. The person picks a language and the whole document or this paragraph, ignores or picks suggestions, and applies them as one change that can be undone. When the document changes, the list is withdrawn until it is asked for again.
 
+## Columns of different widths and tab stops
+
+DO-20 needs a narrow column beside a wide one. The columns of a section take a count, or a list of two to eight columns with the width of each and the space after it, in points. The space after the last column is not kept. Refuse a list that does not fit between the margins, and a list given together with one space for all of them. A later count or space makes the columns equal again. Undo, redo and DOCX keep every width.
+
+The page panel says whether the columns have the same width. When they do not, it gives each width and the space after it. A change of one column takes the room from its neighbour, so that the section stays as wide as it was.
+
+DO-09 needs tab stops that a person can place. The paragraph panel lists the stops of the paragraph with their position, alignment and leader. The person adds, changes or removes a stop, and removing a stop that comes from a style clears it for this paragraph only. Two stops may not stand at the same place.
+
 ## Shared rules
 
 Permissions, tenants, revisions, retry and conflicts follow the read and edit actions. Reading changes nothing and needs no new command. Follow the page limit of a read and continue with `after`.
