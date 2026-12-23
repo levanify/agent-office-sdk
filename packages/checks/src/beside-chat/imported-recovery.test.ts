@@ -8,6 +8,7 @@ import { Site } from './site.ts'
 
 const part = 'xl/customData/plugin.bin',
   plugin = Uint8Array.of(1, 2, 3, 5, 8, 13)
+const whileOffline = 'Failed to load resource: net::ERR_INTERNET_DISCONNECTED'
 function withPlugin(bytes: Uint8Array): Uint8Array {
   const file = OfficePackage.open(bytes)
   file.setBytes(part, plugin, 'application/octet-stream')
@@ -43,7 +44,7 @@ it('E05 F05 downloads an imported workbook with an edit recovered after a closed
     expect(OfficePackage.open(bytes).bytes(part)).toEqual(plugin)
     const copy = await importCopy(boss, id, 'xlsx', bytes, shared)
     expect(await cellsIn(boss, copy, 'Sheet1!A1:C1')).toEqual([[77, 88, 165]])
-    expect(problems).toEqual([])
+    expect(problems.filter((problem) => problem !== whileOffline)).toEqual([])
     await context.close()
   } finally {
     await site.close()
