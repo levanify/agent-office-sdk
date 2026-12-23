@@ -1,10 +1,12 @@
 import { calculatorOf } from '../calculator/calculate.ts'
 import { columnLetters, quotedSheet } from '../model/address.ts'
-import { doubtWords, shownValue, type Cell, type Doubt, type Result, type Scalar } from '../model/cell.ts'
+import { loadFormula } from '../calculator/formula-text.ts'
+import { doubtWords, shownValue, type Cell, type Doubt, type Formula, type Result, type Scalar } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { affectedCells, cellAt, notCurrent, type Affected, type FormulaCell } from './affected-cells.ts'
 import { FormulaReads } from './formula-reads.ts'
+import { originalFile } from './read-workbook.ts'
 
 export const picturesLeftOut = 'Pictures inside cells were left out. Each such cell holds #VALUE! instead.'
 export type Copy = 'full' | 'clean' | 'numbers' | 'refresh'
@@ -27,8 +29,19 @@ export interface Leaving {
   readonly notes: ReadonlyMap<SheetId, readonly CellNote[]>
   readonly notCurrent: readonly NotCurrent[]
   readonly recalculate: boolean
+  readonly lostLinks: readonly string[]
 }
 export const mostNotes = 2_000
+const mostNamed = 20
+export function lostLinksNote(cells: readonly string[]): readonly string[] {
+  if (cells.length === 0) return []
+  const more = cells.length - mostNamed,
+    named =
+      cells.slice(0, mostNamed).join(', ') + (more > 0 ? ` and ${more} more ${more === 1 ? 'cell' : 'cells'}` : '')
+  return [
+    `This file has no link to the other workbook that ${named} used. This copy holds the last values instead of the formulas.`,
+  ]
+}
 
 const missing = { error: '#N/A' } as const
 const doubtOf = (result: Result | undefined): Doubt =>
@@ -65,9 +78,11 @@ const place = (book: WorkbookReader, sheet: SheetId, row: number, column: number
   `${quotedSheet(book.sheet(sheet)?.name ?? '')}!${columnLetters(column)}${row}`
 
 export function whatLeaves(book: WorkbookReader, copy: Copy): Leaving {
-  if (copy === 'numbers') return onlyNumbers(book)
+  const lost = readersOfOthers(book, linkedBooks(book)),
+    lostLinks = [...lost.values()]
+  if (copy === 'numbers') return { ...onlyNumbers(book), lostLinks }
   const found = affectedCells(book),
-    outside = copy === 'clean' ? readersOfOthers(book) : new Set<string>()
+    outside = copy === 'clean' ? readersOfOthers(book, new Set()) : lost
   if (found === undefined)
     return {
       cell: (sheet, row, column, cell) =>
@@ -75,13 +90,15 @@ export function whatLeaves(book: WorkbookReader, copy: Copy): Leaving {
       notes: new Map(),
       notCurrent: [],
       recalculate: false,
+      lostLinks,
     }
   const alone = !found.addIns && !found.outside,
     fixed = alone || copy === 'refresh' ? new Set<string>() : fixedCells(found)
-  for (const key of outside) if (found.affected.has(key)) fixed.add(key)
+  for (const key of outside.keys()) if (found.affected.has(key)) fixed.add(key)
   const list = listOf(book, found, fixed)
   return {
     ...list,
+    lostLinks,
     recalculate: alone,
     cell: (sheet, row, column, cell) => {
       const key = cellAt(sheet, row, column)
@@ -98,9 +115,19 @@ function fixedCells({ formulas, affected }: Affected): Set<string> {
   }
   return fixed
 }
-function readersOfOthers(book: WorkbookReader): Set<string> {
-  const found = new Set<string>(),
-    reads = new FormulaReads(book)
+const mayLeave = (formula: Formula): boolean =>
+  formula.parts.some((part) => typeof part === 'string' && part.includes('['))
+const linkedBooks = (book: WorkbookReader): ReadonlySet<string> =>
+  new Set([
+    '0',
+    ...(book.keptPart(originalFile) === undefined ? [] : book.outside)
+      .filter((one) => one.part !== undefined)
+      .map((one) => String(one.number)),
+  ])
+function readersOfOthers(book: WorkbookReader, linked: ReadonlySet<string>): ReadonlyMap<string, string> {
+  const found = new Map<string, string>(),
+    reads = new FormulaReads(book, linked),
+    byName = book.names.some((one) => mayLeave(loadFormula(one.means)))
   for (const sheet of book.sheets)
     for (const [rowKey, cells] of sheet.filledRows)
       for (const [columnKey, cell] of cells) {
@@ -110,9 +137,10 @@ function readersOfOthers(book: WorkbookReader): Set<string> {
           cell.formula !== undefined &&
           row !== undefined &&
           column !== undefined &&
+          (byName || mayLeave(cell.formula)) &&
           reads.of(cell.formula, sheet).outside
         )
-          found.add(cellAt(sheet.id, row, column))
+          found.set(cellAt(sheet.id, row, column), place(book, sheet.id, row, column))
       }
   return found
 }
@@ -174,7 +202,7 @@ function noteText(state: Doubt, lastKnown: Scalar | undefined, removed: boolean,
     ? `${said} Its formula was left out of this copy, because ${at?.reads.outside === true ? 'it reads another workbook' : 'it could hide the missing number'}.`
     : `${said} It shows #N/A until it is calculated again.`
 }
-function onlyNumbers(book: WorkbookReader): Leaving {
+function onlyNumbers(book: WorkbookReader): Omit<Leaving, 'lostLinks'> {
   const list: NotCurrent[] = []
   for (const sheet of book.sheets)
     for (const [rowKey, cells] of sheet.filledRows)

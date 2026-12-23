@@ -8,6 +8,8 @@ import { hasOtherProperties } from './core-properties.ts'
 import { toOldWord } from '../word97/writing/to-old-word.ts'
 import { odtType } from './odt-package.ts'
 import { notCurrent, type NotCurrent } from './office-file.ts'
+import { pagesNote } from './refresh-marks.ts'
+import { numbersIn } from './page-numbers.ts'
 import { shownDoc } from './shown-doc.ts'
 import type { WrittenStory } from './story-parts.ts'
 import { uncutPicture } from './story-pictures.ts'
@@ -63,7 +65,8 @@ function isRestricted(doc: DocReader): boolean {
 const tooLarge = (format: ConvertedFormat): Refusal =>
   refuse('too_large', `This document is too large for ${format === 'doc' ? 'a' : 'an'} ${format.toUpperCase()} copy`)
 function word97Copy(doc: DocReader, choice: WriteChoice): Converted | Refusal {
-  const pack = OfficePackage.open(writeDocument(doc, choice).bytes),
+  const written = writeDocument(doc, choice),
+    pack = OfficePackage.open(written.bytes),
     { bytes, notes } = toOldWord(pack),
     isEmpty = (path: string): boolean => path.endsWith('.png') && isEmptyPicture(pack.bytes(path) ?? new Uint8Array())
   if (bytes.length > largest) return tooLarge('doc')
@@ -74,6 +77,7 @@ function word97Copy(doc: DocReader, choice: WriteChoice): Converted | Refusal {
     notes: [
       'DOC copies keep text, styles, lists, tables, notes and pictures. Layout is approximate.',
       ...(pack.paths.some(isEmpty) ? [uncutPicture] : []),
+      ...(written.unknownPages ? [pagesNote] : []),
       ...notes,
     ],
     notCurrent: notCurrent(choice.copy === 'full' ? doc : shownDoc(doc, { comments: false }).doc),
@@ -93,7 +97,7 @@ export function convertDocument(
     },
     { type, says, write } = writerOf(format),
     { doc: shown } = shownDoc(doc, { comments: false, cut: choice.cut }),
-    bytes = write(shown, new StoryReader(shown, note).read(), note)
+    bytes = write(shown, new StoryReader(shown, note, numbersIn(shown, choice)).read(), note)
   if (bytes === undefined) return tooLarge(format)
   for (const loss of lossesIn(doc, shown, choice.copy === 'full')) note(loss)
   if (hasOtherProperties(doc)) note('Only the title was kept from the document properties.')

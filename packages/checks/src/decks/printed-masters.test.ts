@@ -112,3 +112,60 @@ it('R01 changes the header that a master already has and keeps its look, also af
   other.shared.takeBack(undone)
   expect(lines(printed(other.deck, 'notes')[0])).toContain('Board copy')
 })
+const partOf = (deck: DeckReader, words: RegExp): string => {
+  const file = OfficePackage.open(asFile(deck)),
+    path = file.paths.find((p) => words.test(p)) ?? ''
+  return textOfBytes(file.bytes(path) ?? new Uint8Array())
+}
+const placeholders = (deck: DeckReader): readonly string[] =>
+  [...partOf(deck, /handoutMasters\/[^/]+\.xml$/).matchAll(/<p:ph type="(\w+)"/g)].map(([, type = '']) => type)
+const perPage = (deck: DeckReader): unknown => /prnWhat="(\w+)"/.exec(partOf(deck, /presProps[^/]*\.xml$/))?.[1]
+
+it('R01 keeps slide pictures out of the handout master, because PowerPoint then discards all of it [cap:SL-62] [cap:CMD-DECK-SET-PRINT-MASTER]', () => {
+  const file = filled(),
+    change = file.does({ edit: 'setPrintMaster', kind: 'handout', header: 'For the board', footer: 'Draft', slots: 2 })
+  expect(placeholders(file.deck)).toEqual(['hdr', 'ftr'])
+  expect(perPage(file.deck)).toBe('handouts2')
+  expect(checkPackage(OfficePackage.open(asFile(file.deck)))).toEqual([])
+  const again = reopened(file.deck)
+  expect(printed(again, 'handouts')).toHaveLength(Math.ceil(again.slides.length / 2))
+  expect(lines(printed(again, 'handouts')[0])).toContain('For the board')
+  file.does({ edit: 'setPrintMaster', kind: 'handout', header: 'For everyone' })
+  expect(perPage(file.deck)).toBe('handouts2')
+  file.does({ edit: 'setShow', loop: true })
+  expect(perPage(file.deck)).toBe('handouts2')
+  const shown = filled()
+  shown.does({ edit: 'setShow', loop: true })
+  const looped = shown.save(),
+    handout = shown.does({ edit: 'setPrintMaster', kind: 'handout', slots: 6 })
+  for (const { deck } of [file, shown])
+    expect(partOf(deck, /presProps[^/]*\.xml$/)).toMatch(/<p:prnPr prnWhat="handouts[26]"\/><p:showPr loop="1"/)
+  shown.shared.takeBack(handout)
+  expect(Buffer.compare(shown.save(), looped)).toBe(0)
+  const other = filled(),
+    before = other.save()
+  other.shared.takeBack(
+    other.does({ edit: 'setPrintMaster', kind: 'handout', header: 'For the board', footer: 'Draft', slots: 2 }),
+  )
+  expect(Buffer.compare(other.save(), before)).toBe(0)
+  expect(change.edits.length).toBeGreaterThan(0)
+})
+it('R01 repairs the handout master of a deck that an earlier version saved and keeps its header [cap:SL-62]', () => {
+  const file = filled()
+  file.does({ edit: 'setPrintMaster', kind: 'handout', header: 'For the board' })
+  const slot = (id: number): string =>
+      `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Office handout slide ${id - 30}"/><p:cNvSpPr><a:spLocks noGrp="1" noRot="1" noChangeAspect="1"/></p:cNvSpPr><p:nvPr><p:ph type="sldImg" idx="${id}"/></p:nvPr></p:nvSpPr><p:spPr/></p:sp>`,
+    clean = changedFile(asFile(file.deck), (path, text) =>
+      /handoutMasters\/[^/]+\.xml$/.test(path)
+        ? text.replace(/<p:sp>(?:(?!<\/p:sp>)[^])*type="sldImg"[^]*?<\/p:sp>/g, '')
+        : text,
+    ),
+    old = changedFile(clean, (path, text) =>
+      /handoutMasters\/[^/]+\.xml$/.test(path)
+        ? text.replace('</p:spTree>', slot(31) + slot(32) + '</p:spTree>')
+        : text,
+    ),
+    { deck } = readDeck(old)
+  expect(printed(deck, 'handouts')).toHaveLength(Math.ceil(deck.slides.length / 2))
+  expect(placeholders(deck)).toEqual(['hdr'])
+})
