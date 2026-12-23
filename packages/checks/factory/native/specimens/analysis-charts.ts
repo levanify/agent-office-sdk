@@ -11,24 +11,24 @@ const costs: WorkbookEdit = {
     ['Wed', 200, 9, 11, 5],
   ],
 }
-const quarters = {
+const quarters = (lastRevenue: number) => ({
   labels: ['Q1', 'Q2', 'Q3'],
   series: [
-    { name: 'Revenue', values: [112, 131, 148] },
-    { name: 'Margin', values: [18, 22.5, 27] },
+    { name: 'Revenue', values: [112, 131, lastRevenue] },
+    { name: 'Costs', values: [94, 101, 108] },
+    { name: 'Margin', values: [18, 30, 52] },
   ],
-}
-const quartersIn = (chart: string): NonNullable<Claim['file']> => ({
+})
+const columnsAndLine = (chart: string): NonNullable<Claim['file']> => ({
   [chart + ' kinds']: 'barChart lineChart',
   [chart + ' title']: 'Revenue and margin',
-  [chart + ' series']: 2,
-  [chart + ' series 1 name']: 'Revenue',
+  [chart + ' series']: 3,
   [chart + ' series 1 labels']: '0=Q1; 1=Q2; 2=Q3',
-  [chart + ' series 1 values']: '0=112; 1=131; 2=148',
   [chart + ' series 1 kind']: 'barChart',
-  [chart + ' series 2 name']: 'Margin',
-  [chart + ' series 2 values']: '0=18; 1=22.5; 2=27',
-  [chart + ' series 2 kind']: 'lineChart',
+  [chart + ' series 2 kind']: 'barChart',
+  [chart + ' series 3 name']: 'Margin',
+  [chart + ' series 3 kind']: 'lineChart',
+  [chart + ' series 3 values']: '0=18; 1=30; 2=52',
 })
 export const analysisCharts: readonly Specimen[] = [
   {
@@ -52,7 +52,7 @@ export const analysisCharts: readonly Specimen[] = [
     claims: [
       {
         line: 'S22',
-        caps: ['SH-60', 'SH-60-EXT'],
+        caps: ['SH-60'],
         did: 'one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells',
         file: {
           'Sheet1 chart 1 axes': 4,
@@ -188,14 +188,21 @@ export const analysisCharts: readonly Specimen[] = [
     make: () =>
       document(
         [{ edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Revenue grew each quarter.' }] }],
-        [{ edit: 'addChart', where: 'end', kind: 'combo', title: 'Revenue and margin', data: quarters }],
+        [{ edit: 'addChart', where: 'end', kind: 'combo', title: 'Revenue and margin', data: quarters(148) }],
+        [{ edit: 'setChartData', chart: 'chart 1', data: quarters(160) }],
       ),
     claims: [
       {
         line: 'W09',
         caps: ['DO-41'],
-        did: 'a chart of columns and a line stands in a document with its own numbers',
-        file: quartersIn('chart 1'),
+        did: 'a chart of columns and a line stands in a document, and one of its values is changed',
+        file: {
+          ...columnsAndLine('chart 1'),
+          'chart 1 series 1 name': 'Revenue',
+          'chart 1 series 1 values': '0=112; 1=131; 2=160',
+          'chart 1 series 2 name': 'Costs',
+          'chart 1 series 2 values': '0=94; 1=101; 2=108',
+        },
       },
     ],
   },
@@ -212,16 +219,24 @@ export const analysisCharts: readonly Specimen[] = [
             position: { x: 60, y: 130, width: 520, height: 300 },
             kind: 'combo',
             title: 'Revenue and margin',
-            data: quarters,
+            data: quarters(148),
           },
         ],
+        [{ edit: 'setChartData', chart: 'Slide 1/Chart 2', data: quarters(160) }],
+        [{ edit: 'moveSeries', chart: 'Slide 1/Chart 2', series: 'Costs', to: 'earlier' }],
       ),
     claims: [
       {
         line: 'D12',
         caps: ['SL-32'],
-        did: 'a chart of columns and a line stands on a slide with its own numbers',
-        file: quartersIn('Slide 1 chart 1'),
+        did: 'a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front',
+        file: {
+          ...columnsAndLine('Slide 1 chart 1'),
+          'Slide 1 chart 1 series 1 name': 'Costs',
+          'Slide 1 chart 1 series 1 values': '0=94; 1=101; 2=108',
+          'Slide 1 chart 1 series 2 name': 'Revenue',
+          'Slide 1 chart 1 series 2 values': '0=112; 1=131; 2=160',
+        },
       },
     ],
   },
