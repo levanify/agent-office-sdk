@@ -1,26 +1,16 @@
 import { UserText } from '@office/core'
 import { child, type Element } from '@office/ooxml'
 import { anchorOf, placeAt, type CellPlace } from './address.ts'
+import { cellAt, ownerOf } from './cell-owner.ts'
 import { cellPlace } from './cells.ts'
 import type { DeckChange } from './changes.ts'
 import { holderOf } from './comment-anchor.ts'
 import type { DeckReader } from './deck.ts'
 import { marksIn } from './link-fields.ts'
 import { cellsOf, rowsOf } from './table-cells.ts'
-import { columnIds, rowIds } from './table-ids.ts'
 import { ownersOf } from './table-shape.ts'
 import type { FoundShape } from './targets.ts'
 
-function cellAt(table: Element, row: number, column: number): CellPlace | undefined {
-  const r = rowIds(table)[row],
-    c = columnIds(table)[column]
-  return r === undefined || c === undefined ? undefined : { row: r, column: c }
-}
-export function ownerOf(table: Element, cell: CellPlace): CellPlace | undefined {
-  const at = cellPlace(table, cell)?.at,
-    owner = at === undefined ? undefined : ownersOf(table)[at.row]?.[at.column]
-  return owner === undefined ? undefined : cellAt(table, owner.row, owner.column)
-}
 function movedTo(before: Element, after: Element, cell: CellPlace): CellPlace | undefined {
   const stays = ownerOf(after, cell)
   if (stays !== undefined) return stays
@@ -51,7 +41,9 @@ export function movedAnchors(
   })
   const nextHome = (at: UserText): UserText | undefined => {
     const holder = holderOf(at),
-      home = next(UserText.parse(holder))
+      { cell } = placeAt(deck, holder) ?? {},
+      stays = cell !== undefined && cellPlace(after, cell) !== undefined,
+      home = stays ? undefined : next(UserText.parse(holder))
     return home === undefined ? undefined : UserText.parse(`${home}${at.slice(holder.length)}`)
   }
   const next = (at: UserText): UserText | undefined => {

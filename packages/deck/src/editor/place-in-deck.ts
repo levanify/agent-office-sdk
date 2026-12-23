@@ -2,14 +2,15 @@ import type { UserText } from '@office/core'
 import { besideNumber, type PlaceInFile } from '@office/draw/editor'
 import { columnLetters, placeAt } from '../model/address.ts'
 import type { DeckReader } from '../model/deck.ts'
-import { quoteAt } from '../model/comment-anchor.ts'
+import { commentHome, quoteAt } from '../model/comment-anchor.ts'
 import { orderInDeck, seatIn } from '../model/file-order.ts'
 import { markStretch } from '../model/link-fields.ts'
 import { bodyIn } from '../model/shape-body.ts'
 import { bodyText } from '../model/text-body.ts'
 
-export function placeInDeck(deck: DeckReader, at: UserText): PlaceInFile | undefined {
-  const place = placeAt(deck, at),
+export function placeInDeck(deck: DeckReader, asked: UserText): PlaceInFile | undefined {
+  const at = commentHome(deck, asked),
+    place = placeAt(deck, at),
     order = orderInDeck(deck, at)
   if (place === undefined || order === undefined) return undefined
   const quote = quoteAt(deck, at),

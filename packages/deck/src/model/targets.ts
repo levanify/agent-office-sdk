@@ -1,5 +1,15 @@
 import { z } from 'zod'
-import { Amount, UserText, isRefusal, refuse, some, type Context, type NonEmpty, type RawEdit, type Refusal } from '@office/core'
+import {
+  Amount,
+  UserText,
+  isRefusal,
+  refuse,
+  some,
+  type Context,
+  type NonEmpty,
+  type RawEdit,
+  type Refusal,
+} from '@office/core'
 import { citedLater, eachCitedAgain, linksAgain } from '@office/draw'
 import { element, type Element } from '@office/ooxml'
 import { anchorOf, findPlace, shapeAddress, slideAddress, type Anchor, type Found } from './address.ts'
@@ -10,7 +20,7 @@ import type { DeckReader } from './deck.ts'
 import { SlideId, ShapeId } from './ids.ts'
 import { marksIn } from './link-fields.ts'
 import { withNeighbours } from './neighbours.ts'
-import { ownerOf } from './table-anchors.ts'
+import { ownerOf } from './cell-owner.ts'
 import { isCovered } from './table-cells.ts'
 import { order } from './order.data.ts'
 import { keptXml } from './parts.ts'
@@ -21,12 +31,17 @@ import { withChangedText } from './read-body.ts'
 import { tableIn } from './table-ids.ts'
 
 export const At = z.string().min(1).max(2_000)
-export const Where = z.union([z.literal('start'), z.literal('end'), z.strictObject({ after: At }), z.strictObject({ before: At })]).describe('"start", "end", { "after": "Slide 3" } or { "before": "Slide 3" }')
+export const Where = z
+  .union([z.literal('start'), z.literal('end'), z.strictObject({ after: At }), z.strictObject({ before: At })])
+  .describe('"start", "end", { "after": "Slide 3" } or { "before": "Slide 3" }')
 export type Where = z.infer<typeof Where>
 type Invalid = Refusal<'invalid'>
 
 export function slideAt(deck: DeckReader, address: string): SlideEntry | Invalid {
-  return findPlace(deck, address)?.slide ?? refuse('invalid', `There is no "${address}". This deck has ${deck.slides.length} slides`)
+  return (
+    findPlace(deck, address)?.slide ??
+    refuse('invalid', `There is no "${address}". This deck has ${deck.slides.length} slides`)
+  )
 }
 export function slidesAt(deck: DeckReader, addresses: readonly string[]): NonEmpty<SlideEntry> | Invalid {
   const found: SlideEntry[] = []
@@ -38,7 +53,11 @@ export function slidesAt(deck: DeckReader, addresses: readonly string[]): NonEmp
   }
   return some(found) ?? refuse('invalid', 'Name at least one slide')
 }
-export function afterWhat(deck: DeckReader, where: Where, moving: ReadonlySet<string> = new Set()): SlideId | 'start' | 'end' | Invalid {
+export function afterWhat(
+  deck: DeckReader,
+  where: Where,
+  moving: ReadonlySet<string> = new Set(),
+): SlideId | 'start' | 'end' | Invalid {
   const rest = deck.slides.filter((s) => !moving.has(s.id))
   if (where === 'start') return 'start'
   if (where === 'end') return rest.at(-1)?.id ?? 'start'
@@ -49,13 +68,20 @@ export function afterWhat(deck: DeckReader, where: Where, moving: ReadonlySet<st
   return deck.slides[index]?.id ?? 'start'
 }
 
-export interface FoundShape { readonly slide: SlideEntry; readonly shape: ShapeView; readonly found: Found }
+export interface FoundShape {
+  readonly slide: SlideEntry
+  readonly shape: ShapeView
+  readonly found: Found
+}
 export function shapeAtAddress(deck: DeckReader, address: string): FoundShape | Invalid {
   const found = findPlace(deck, address)
   if (found?.shape !== undefined) return { slide: found.slide, shape: found.shape, found }
   const slide = found?.slide ?? findPlace(deck, address.split('/')[0] ?? '')?.slide
-  if (slide === undefined) return refuse('invalid', `There is no "${address}". This deck has ${deck.slides.length} slides`)
-  const names = shapesOn(deck.tree(slide.path)).map((s) => shapeAddress(deck, slide, s)).slice(0, 30)
+  if (slide === undefined)
+    return refuse('invalid', `There is no "${address}". This deck has ${deck.slides.length} slides`)
+  const names = shapesOn(deck.tree(slide.path))
+    .map((s) => shapeAddress(deck, slide, s))
+    .slice(0, 30)
   return refuse('invalid', `There is no shape "${address}". ${slideAddress(deck, slide)} has: ${names.join(', ')}`)
 }
 export function shapesAt(deck: DeckReader, addresses: readonly string[]): NonEmpty<FoundShape> | Invalid {
@@ -69,32 +95,84 @@ export function shapesAt(deck: DeckReader, addresses: readonly string[]): NonEmp
   return some(found) ?? refuse('invalid', 'Name at least one shape')
 }
 
-export interface TextPlace extends FoundShape { readonly body: Element }
+export interface TextPlace extends FoundShape {
+  readonly body: Element
+}
 export function textAt(deck: DeckReader, address: string): TextPlace | Invalid {
   const place = shapeAtAddress(deck, address)
   if (isRefusal(place)) return place
-  const { cell } = place.found, table = tableIn(place.shape.shown), owner = cell === undefined || table === undefined || !isCovered(cellPlace(table, cell)?.element) ? undefined : ownerOf(table, cell)
-  if (owner !== undefined) return refuse('invalid', `${address} is covered by a merged cell. Write to ${deck.addressOf(anchorOf({ slide: place.slide, shape: place.shape, cell: owner })) ?? 'its first cell'}`)
+  const { cell } = place.found,
+    table = tableIn(place.shape.shown),
+    owner =
+      cell === undefined || table === undefined || !isCovered(cellPlace(table, cell)?.element)
+        ? undefined
+        : ownerOf(table, cell)
+  if (owner !== undefined)
+    return refuse(
+      'invalid',
+      `${address} is covered by a merged cell. Write to ${deck.addressOf(anchorOf({ slide: place.slide, shape: place.shape, cell: owner })) ?? 'its first cell'}`,
+    )
   const body = bodyIn(place.shape, cell)
-  return body !== undefined ? { ...place, body } : refuse('invalid', place.shape.kind === 'table' ? `${address} is a table. Name a cell, such as ${address}/B2` : `${address} is a ${place.shape.kind} and holds no text of its own`)
+  return body !== undefined
+    ? { ...place, body }
+    : refuse(
+        'invalid',
+        place.shape.kind === 'table'
+          ? `${address} is a table. Name a cell, such as ${address}/B2`
+          : `${address} is a ${place.shape.kind} and holds no text of its own`,
+      )
 }
 export function bodyChange(place: Pick<TextPlace, 'slide' | 'shape' | 'found'>, body: Element): DeckChange {
-  const common = { kind: 'shapePiece', slide: place.slide.id, shape: place.shape.id } as const, { cell } = place.found
-  if (cell === undefined) return { ...common, piece: 'text', xml: keptXml(element('piece', {}, [withChangedText(body)])) }
-  const table = tableIn(place.shape.shown), here = table === undefined ? undefined : cellPlace(table, cell)
-  return { ...common, piece: 'cell', cell, xml: keptXml(element('piece', {}, [replaced(here?.element ?? element('a:tc'), ['a:txBody'], [body], order.cell)])) }
+  const common = { kind: 'shapePiece', slide: place.slide.id, shape: place.shape.id } as const,
+    { cell } = place.found
+  if (cell === undefined)
+    return { ...common, piece: 'text', xml: keptXml(element('piece', {}, [withChangedText(body)])) }
+  const table = tableIn(place.shape.shown),
+    here = table === undefined ? undefined : cellPlace(table, cell)
+  return {
+    ...common,
+    piece: 'cell',
+    cell,
+    xml: keptXml(element('piece', {}, [replaced(here?.element ?? element('a:tc'), ['a:txBody'], [body], order.cell)])),
+  }
 }
 
-export function lostLinks(deck: DeckReader, place: Anchor, before: Element | undefined, after: Element | undefined): readonly DeckChange[] {
-  const here = anchorOf({ slide: place.slide, ...(place.shape === undefined ? {} : { shape: place.shape }), ...(place.cell === undefined ? {} : { cell: place.cell }) }), gone = marksIn(before).filter((m) => !marksIn(after).includes(m))
-  return deck.margin.links.filter((l) => l.kind === 'derived_from' && (l.at === here || gone.some((m) => l.at === `${here}/${m}`))).map((l) => ({ kind: 'link', id: l.id }))
+export function lostLinks(
+  deck: DeckReader,
+  place: Anchor,
+  before: Element | undefined,
+  after: Element | undefined,
+): readonly DeckChange[] {
+  const here = anchorOf({
+      slide: place.slide,
+      ...(place.shape === undefined ? {} : { shape: place.shape }),
+      ...(place.cell === undefined ? {} : { cell: place.cell }),
+    }),
+    gone = marksIn(before).filter((m) => !marksIn(after).includes(m))
+  return deck.margin.links
+    .filter((l) => l.kind === 'derived_from' && (l.at === here || gone.some((m) => l.at === `${here}/${m}`)))
+    .map((l) => ({ kind: 'link', id: l.id }))
 }
-const holderOf = (anchor: string): string => anchor.split('/').filter((part) => !part.startsWith('t_')).join('/')
-export function keepsLinks(deck: DeckReader, lost: readonly DeckChange[], may: boolean | undefined, { linked = [], later }: { readonly linked?: readonly DeckChange[]; readonly later?: readonly RawEdit[] | undefined }): Invalid | undefined {
+const holderOf = (anchor: string): string =>
+  anchor
+    .split('/')
+    .filter((part) => !part.startsWith('t_'))
+    .join('/')
+export function keepsLinks(
+  deck: DeckReader,
+  lost: readonly DeckChange[],
+  may: boolean | undefined,
+  { linked = [], later }: { readonly linked?: readonly DeckChange[]; readonly later?: readonly RawEdit[] | undefined },
+): Invalid | undefined {
   if (lost.length === 0 || may === true) return undefined
-  const ids = new Set(lost.flatMap((c) => (c.kind === 'link' ? [c.id] : []))), gone = deck.margin.links.filter((l) => ids.has(l.id)).map((l) => holderOf(l.at)), stay = deck.margin.links.filter((l) => !ids.has(l.id) && gone.includes(holderOf(l.at)))
+  const ids = new Set(lost.flatMap((c) => (c.kind === 'link' ? [c.id] : []))),
+    gone = deck.margin.links.filter((l) => ids.has(l.id)).map((l) => holderOf(l.at)),
+    stay = deck.margin.links.filter((l) => !ids.has(l.id) && gone.includes(holderOf(l.at)))
   const cited = citedLater(later, stay).flatMap((at) => deck.anchorFor(at) ?? [])
-  const again = [...linked.flatMap((c) => (c.kind === 'link' && c.link !== undefined ? [c.link.at] : [])), ...cited].map(holderOf)
+  const again = [
+    ...linked.flatMap((c) => (c.kind === 'link' && c.link !== undefined ? [c.link.at] : [])),
+    ...cited,
+  ].map(holderOf)
   return eachCitedAgain(gone, again, (lostAt, at) => lostAt === at) ? undefined : refuse('invalid', linksAgain)
 }
 
@@ -102,6 +180,10 @@ const clean = (text: string): string => text.replace(/[^0-9A-Za-z]/g, '')
 export const newShapeId = (context: Pick<Context, 'ids'>): ShapeId => ShapeId.parse(`s_${clean(context.ids.next())}`)
 export const newSlideId = (context: Pick<Context, 'ids'>): SlideId => SlideId.parse(`p_${clean(context.ids.next())}`)
 export const newName = (context: Pick<Context, 'ids'>): string => clean(context.ids.next())
-export const changes = (deck: DeckReader, list: readonly DeckChange[], count?: number): DeckChanges => ({ changes: withNeighbours(deck, list), ...(count === undefined ? {} : { count: Amount.parse(count) }) })
-export const withStayed = (made: DeckChanges, stayed: readonly Stayed[]): DeckChanges => (stayed.length === 0 ? made : { ...made, stayed })
+export const changes = (deck: DeckReader, list: readonly DeckChange[], count?: number): DeckChanges => ({
+  changes: withNeighbours(deck, list),
+  ...(count === undefined ? {} : { count: Amount.parse(count) }),
+})
+export const withStayed = (made: DeckChanges, stayed: readonly Stayed[]): DeckChanges =>
+  stayed.length === 0 ? made : { ...made, stayed }
 export const path = (text: string): UserText => UserText.parse(text)
