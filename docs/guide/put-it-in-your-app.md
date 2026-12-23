@@ -352,6 +352,8 @@ The files above name `localhost`. Before you build, change these:
 
 Serve `dist` with your own server, which also has to answer `/office-token` for the person who is signed in. Both addresses need `https`. [run-it.md](run-it.md) says how to put a web server with a certificate in front of ours.
 
+The scripts of the page come from your server, so they do not count towards the limits of the Office server. Tokens do: one address can ask for 1,200 in a minute, and all your people share the address of your server. Above that, `/v1/sign-in` answers 429, and works again in the next minute.
+
 To begin again from nothing, stop the three programs and remove the database with `docker rm --force customer-database` and `docker volume rm customer-database`. **This deletes every file in it.** Delete the folders `files` and `files-record` and the file `office-key.json` too.
 
 ### Boards, Contact tables and PDF editing
