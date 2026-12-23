@@ -1,6 +1,6 @@
 import type { Workbook } from '../model/open-workbook.ts'
 import type { Scalar } from '../model/cell.ts'
-import { cellAt, opened, valueAt, type written } from '../file/made-file.ts'
+import { cellAt, opened, put, valueAt, type written } from '../file/made-file.ts'
 import { whatLeaves } from '../file/what-leaves.ts'
 
 interface Held {
@@ -22,6 +22,20 @@ export function heldAsValues(before: Workbook, gave: Workbook, after: Workbook):
     const value = given.get(cellKey(after, place))
     return value === undefined ? [] : [{ place, value }]
   })
+}
+export function formulasLeftAt(before: Workbook, places: readonly string[], after: Workbook): number {
+  return places.filter((place) => {
+    const found = before.find(place)
+    return (
+      found !== undefined &&
+      after.sheet(found.sheet.id)?.cell(found.area.fromRow, found.area.fromColumn)?.formula !== undefined
+    )
+  }).length
+}
+export function withValuesAt(book: Workbook, held: readonly Held[]): Workbook {
+  for (const { place, value } of held)
+    put(book, place, { typed: value, rich: undefined, formula: undefined, result: undefined })
+  return book
 }
 export function wrongAt({ place, value }: Held, theirs: Workbook, next: ReturnType<typeof written>): readonly string[] {
   const came = cellAt(theirs, place),
