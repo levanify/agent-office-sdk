@@ -1,9 +1,7 @@
-import { put, asked, truth, within, kinds, compares, type Verdict } from './validation-formulas.ts'
-import type { Cells } from './cells.ts'
-import { BoxIndex } from '../model/box-index.ts'
 import { isRefusal, namesInShort } from '@office/core'
 import { NumberFormats } from '@office/draw'
 import { quotedSheet, writeBox, type Box } from '../model/address.ts'
+import { BoxIndex } from '../model/box-index.ts'
 import { boxIn, contains, meet } from '../model/boxes.ts'
 import { shownValue, type Formula, type Scalar, type StoredFormula } from '../model/cell.ts'
 import type { ColumnKey, RowKey } from '../model/ids.ts'
@@ -11,9 +9,19 @@ import type { InputRule } from '../model/sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { numberIn } from '../values/typed-number.ts'
 import { calculatorOf } from './calculate.ts'
+import type { Cells } from './cells.ts'
 import { FormulaAnswers } from './formula-answers.ts'
 import { boxOfReference } from './formula-reference.ts'
 import { loadFormula, moveFormula, readFormula, referencesIn, writeFormula } from './formula-text.ts'
+import {
+  combined,
+  comparisonWords,
+  fitsLimits,
+  membership,
+  ruleKindWords,
+  truthOf,
+  type Verdict,
+} from './validation-formulas.ts'
 
 export interface RuleSpot {
   readonly row: number
@@ -110,9 +118,9 @@ export class InputRules {
           ).text
         : text
     }
-    if (rule.kind === 'list' || rule.kind === 'none') return kinds[rule.kind]
+    if (rule.kind === 'list' || rule.kind === 'none') return ruleKindWords[rule.kind]
     if (rule.kind === 'custom') return `a value for which ${shown(rule.first)} is true`
-    return `${kinds[rule.kind]} ${compares[rule.compare]} ${shown(rule.first)}${rule.compare === 'between' || rule.compare === 'notBetween' ? ` and ${shown(rule.second)}` : ''}`
+    return `${ruleKindWords[rule.kind]} ${comparisonWords[rule.compare]} ${shown(rule.first)}${rule.compare === 'between' || rule.compare === 'notBetween' ? ` and ${shown(rule.second)}` : ''}`
   }
   judge(rule: InputRule, spot: RuleSpot, value: Scalar): Verdict {
     if (rule.kind === 'none' || (value === null && rule.blankAllowed)) return 'fits'
@@ -122,7 +130,7 @@ export class InputRules {
       this.#formulaAt(rule, stored, spot),
     )
     if (rule.blankAllowed && formulas.some((formula) => this.#readsBlank(formula, spot))) return 'fits'
-    if (rule.kind === 'custom') return truth(this.#ask(formulas[0], spot))
+    if (rule.kind === 'custom') return truthOf(this.#ask(formulas[0], spot))
     if (rule.kind === 'list') return value === null ? 'breaks' : this.#isChoice(rule, formulas[0], spot, value)
     const measured =
       rule.kind === 'textLength' ? shownScalar(value).length : typeof value === 'number' ? value : undefined
@@ -132,7 +140,7 @@ export class InputRules {
       return limit === null ? 0 : limit
     })
     if (typeof from !== 'number' || (formulas.length > 1 && typeof to !== 'number')) return 'unknown'
-    return within(rule, measured, from, typeof to === 'number' ? to : undefined) ? 'fits' : 'breaks'
+    return fitsLimits(rule, measured, from, typeof to === 'number' ? to : undefined) ? 'fits' : 'breaks'
   }
   resultOf(text: string, spot: RuleSpot): Scalar | undefined {
     const formula = readFormula(text, { book: this.#book, sheet: this.#sheet, ...spot })
@@ -181,7 +189,7 @@ export class InputRules {
       return 'fits'
     if (list === undefined || (rule.first !== undefined && plainText(rule.first) !== undefined)) return 'breaks'
     const within = this.#ask(
-      asked(
+      membership(
         list,
         typeof value === 'string' ? quoted(value) : text,
         typeof value === 'string' ? quoted(value.replace(/[~*?]/g, '~$&')) : text,
@@ -223,11 +231,11 @@ export class InputRules {
     list: Formula,
     spot: RuleSpot,
   ): readonly { readonly value: Scalar; readonly format: string }[] | undefined {
-    const size = this.#ask(put(list, ['ROWS(', list, ')*COLUMNS(', list, ')']), spot),
+    const size = this.#ask(combined(list, ['ROWS(', list, ')*COLUMNS(', list, ')']), spot),
       found: { readonly value: Scalar; readonly format: string }[] = []
     if (typeof size !== 'number') return undefined
     for (let n = 1; n <= Math.min(size, mostChoices); n++) {
-      const value = this.#ask(put(list, ['T(""&INDEX(', list, `,${n}))`]), spot)
+      const value = this.#ask(combined(list, ['T(""&INDEX(', list, `,${n}))`]), spot)
       if (value !== undefined && value !== null && value !== '') found.push({ value, format: 'General' })
     }
     return found
@@ -291,6 +299,9 @@ export function blockedPaste(
   if (checks.length === 0) return undefined
   if (writes.some((w) => w.content.formula !== undefined))
     return 'This paste includes formulas and cells with stop rules. Paste values so their rules can be checked together'
+  const dynamic = checks.some(({ rule }) => [rule.first, rule.second].some((f) => f !== undefined && !isPlain(f)))
+  const calc = calculatorOf(book)
+  if (dynamic) calc?.readAhead()
   const judge = (): string[] => {
     const rules = new InputRules(book, sheet, dynamic ? calc?.workings.cells : undefined),
       failed: string[] = []
@@ -298,9 +309,6 @@ export function blockedPaste(
       if (rules.judge(rule, spot, value) !== 'fits') failed.push(quotedSheet(sheet.name) + '!' + writeBox(boxOf(spot)))
     return failed
   }
-  const dynamic = checks.some(({ rule }) => [rule.first, rule.second].some((f) => f !== undefined && !isPlain(f)))
-  const calc = calculatorOf(book)
-  if (dynamic) calc?.readAhead()
   const failed = dynamic
     ? calc?.suppose(
         writes.map(({ row, column, content }) => ({ sheet: sheet.id, row, column, value: content.typed ?? null })),

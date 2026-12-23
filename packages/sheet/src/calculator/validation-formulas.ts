@@ -1,16 +1,18 @@
 import type { Formula, FormulaPart, Scalar } from '../model/cell.ts'
 import type { InputRule } from '../model/sheet-parts.ts'
 import { joinedText } from './formula-text.ts'
+
 export type Verdict = 'fits' | 'breaks' | 'unknown'
-export const put = (like: Formula, pieces: readonly (string | Formula)[]): Formula => ({
+
+export const combined = (like: Formula, pieces: readonly (string | Formula)[]): Formula => ({
   ...like,
   kind: 'plain',
   parts: joinedText(
     pieces.flatMap((piece): readonly FormulaPart[] => (typeof piece === 'string' ? [piece] : piece.parts)),
   ),
 })
-export const asked = (list: Formula, value: string, matched: string): Formula =>
-  put(list, [
+export const membership = (list: Formula, value: string, matched: string): Formula =>
+  combined(list, [
     'IF(AND(ROWS(',
     list,
     ')>1,COLUMNS(',
@@ -21,9 +23,9 @@ export const asked = (list: Formula, value: string, matched: string): Formula =>
     list,
     ',0)))',
   ])
-export const truth = (value: Scalar | undefined): Verdict =>
+export const truthOf = (value: Scalar | undefined): Verdict =>
   value === undefined ? 'unknown' : value === true || (typeof value === 'number' && value !== 0) ? 'fits' : 'breaks'
-export function within(rule: InputRule, value: number, first: number, second: number | undefined): boolean {
+export function fitsLimits(rule: InputRule, value: number, first: number, second: number | undefined): boolean {
   switch (rule.compare) {
     case 'between':
       return second === undefined || (value >= Math.min(first, second) && value <= Math.max(first, second))
@@ -43,7 +45,7 @@ export function within(rule: InputRule, value: number, first: number, second: nu
       return value >= first
   }
 }
-export const kinds = {
+export const ruleKindWords = {
   none: 'a value',
   whole: 'a whole number',
   decimal: 'a number',
@@ -52,7 +54,7 @@ export const kinds = {
   time: 'a time',
   textLength: 'a text of the right length',
 } as const
-export const compares = {
+export const comparisonWords = {
   between: 'between',
   notBetween: 'not between',
   equal: 'equal to',
