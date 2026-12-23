@@ -109,7 +109,7 @@ describe('what is kept of typed words that may be refused', () => {
     ['a character whose second half is shared', `a${smile}b`, `a${knight}b`, knight],
     ['an accent that is shared', `e${acute}`, `a${acute}`, `a${acute}`],
     ['a letter that only gets an accent', 'e', `e${acute}`, `e${acute}`],
-  ])('W08 L05 changes only whole letters that differ, and passes on every letter typed: %s [cap:DO-01]', (_, old, typed, changed) => {
+  ])('W08 L05 changes only whole letters that differ, and passes on every letter typed: %s', (_, old, typed, changed) => {
     const page = new Page(), { writer } = page
     page.set('a', old)
     writer.choose(at('a', 0), at('a', old.length))
