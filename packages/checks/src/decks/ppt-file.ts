@@ -1,22 +1,23 @@
 import { flatCompound } from '../engines/compound-bytes.ts'
 
-type Piece = Uint8Array
-const long = (...all: readonly number[]): Piece => {
+export type Piece = Uint8Array
+export const long = (...all: readonly number[]): Piece => {
   const out = Buffer.alloc(all.length * 4)
   all.forEach((n, i) => out.writeUInt32LE(n >>> 0, i * 4))
   return out
 }
-const short = (...all: readonly number[]): Piece => {
+export const short = (...all: readonly number[]): Piece => {
   const out = Buffer.alloc(all.length * 2)
   all.forEach((n, i) => out.writeUInt16LE(n & 0xffff, i * 2))
   return out
 }
-const wide = (text: string): Piece => Buffer.from(text, 'utf16le')
-const record = (type: number, body: readonly Piece[], instance = 0, version = 0): Piece => {
+export const wide = (text: string): Piece => Buffer.from(text, 'utf16le')
+export const record = (type: number, body: readonly Piece[], instance = 0, version = 0): Piece => {
   const inside = Buffer.concat(body)
   return Buffer.concat([short((instance << 4) | version, type), long(inside.length), inside])
 }
-const holding = (type: number, inside: readonly Piece[], instance = 0): Piece => record(type, inside, instance, 0xf)
+export const holding = (type: number, inside: readonly Piece[], instance = 0): Piece =>
+  record(type, inside, instance, 0xf)
 
 export interface OldBox {
   readonly kind: number
@@ -47,7 +48,7 @@ export const boldRed = (bold: number, rest: number): Piece =>
     Buffer.from([255, 0, 0, 0xfe]),
     long(rest + 1, 0),
   ])
-function shape({ kind, place, looks = [], placeholder, text }: OldBox, number: number): Piece {
+export function shape({ kind, place, looks = [], placeholder, text }: OldBox, number: number): Piece {
   const [left, top, right, bottom] = place
   return holding(0xf004, [
     record(0xf00a, [long(number, 0xa00)], kind, 2),
@@ -78,25 +79,61 @@ function shape({ kind, place, looks = [], placeholder, text }: OldBox, number: n
         ]),
   ])
 }
-const drawing = (boxes: readonly OldBox[], seed: number): Piece =>
+export const drawing = (boxes: readonly OldBox[], seed: number, more: readonly Piece[] = []): Piece =>
   holding(1_036, [
     holding(0xf002, [
       holding(0xf003, [
         holding(0xf004, [record(0xf009, [long(0, 0, 0, 0)], 0, 1), record(0xf00a, [long(seed, 5)], 0, 2)]),
         ...boxes.map((box, i) => shape(box, seed + 1 + i)),
+        ...more,
       ]),
     ]),
   ])
 const scheme = record(2_032, [long(0xffffff, 0x000000, 0x808080, 0x000000, 0xcc9900, 0x993333, 0xff0000, 0x800080)], 1)
-const listed = (instance: number, all: readonly (readonly [part: number, number: number])[]): Piece =>
+export const listed = (instance: number, all: readonly (readonly [part: number, number: number])[]): Piece =>
   holding(
     4_080,
     all.map(([part, number]) => record(1_011, [long(part, 0, 0, number, 0)])),
     instance,
   )
-const slideSettings = (master: number, notes: number): Piece =>
+export const slideSettings = (master: number, notes: number): Piece =>
   record(1_007, [long(0, 0, 0, master, notes), short(7, 0)], 0, 2)
 
+const size = record(1_001, [long(5_760, 4_320, 4_320, 5_760, 1, 1, 0, 0), short(1, 0), long(0)], 0, 1)
+interface Packing {
+  readonly password?: boolean
+  readonly pictures?: Piece
+  readonly before?: (at: number) => number
+  readonly places?: (places: readonly number[]) => readonly number[]
+}
+export function streamsOf(
+  all: readonly Piece[],
+  { password = false, pictures, before = () => 0, places: moved = (same) => same }: Packing = {},
+): ReadonlyMap<string, Uint8Array> {
+  const places: number[] = []
+  let at = 0
+  for (const part of all) {
+    places.push(at)
+    at += part.length
+  }
+  const directory = record(
+      6_002,
+      Array.from({ length: Math.ceil(places.length / 4_000) }, (_, i) => {
+        const some = moved(places).slice(i * 4_000, (i + 1) * 4_000)
+        return long((some.length << 20) | (1 + i * 4_000), ...some)
+      }),
+    ),
+    end = at + directory.length,
+    edit = record(4_085, [long(0, 0, before(end), at, 1, all.length, 1, ...(password ? [1] : []))])
+  return new Map([
+    ['Current User', record(4_086, [long(0x14, password ? 0xf3d1c4df : 0xe391c05f, end), short(0, 0x3f4, 0x103)])],
+    ['PowerPoint Document', Buffer.concat([...all, directory, edit])],
+    ...(pictures === undefined ? [] : [['Pictures', pictures] as const]),
+  ])
+}
+export const packed = (all: readonly Piece[], packing: Packing = {}): Uint8Array =>
+  new Uint8Array(flatCompound(streamsOf(all, packing)))
+export const documentOf = (more: readonly Piece[]): Piece => holding(1_000, [size, ...more])
 export function oldFile({ slides, master = [], link, password = false }: OldFile): Uint8Array {
   const top = 0x80000001,
     parts: Piece[] = [
@@ -117,7 +154,7 @@ export function oldFile({ slides, master = [], link, password = false }: OldFile
     ],
     first = 2
   const document = holding(1_000, [
-    record(1_001, [long(5_760, 4_320, 4_320, 5_760, 1, 1, 0, 0), short(1, 0), long(0)], 0, 1),
+    size,
     ...(link === undefined
       ? []
       : [
@@ -137,28 +174,6 @@ export function oldFile({ slides, master = [], link, password = false }: OldFile
       slides.map((_, i) => [first + 1 + slides.length + i, 1 + i]),
     ),
   ])
-  const all = [document, ...parts],
-    places: number[] = []
-  let at = 0
-  for (const part of all) {
-    places.push(at)
-    at += part.length
-  }
-  const directory = record(6_002, [long((all.length << 20) | 1, ...places)]),
-    edit = record(4_085, [long(0, 0, 0, at, 1, all.length, 1, ...(password ? [1] : []))])
-  return new Uint8Array(
-    flatCompound(
-      new Map([
-        [
-          'Current User',
-          record(4_086, [
-            long(0x14, password ? 0xf3d1c4df : 0xe391c05f, at + directory.length),
-            short(0, 0x3f4, 0x103),
-          ]),
-        ],
-        ['PowerPoint Document', Buffer.concat([...all, directory, edit])],
-      ]),
-    ),
-  )
+  return packed([document, ...parts], { password })
 }
 export const olderFile = (): Uint8Array => flatCompound(new Map([['PP40', Buffer.alloc(64)]]))

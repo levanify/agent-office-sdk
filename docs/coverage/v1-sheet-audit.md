@@ -49,9 +49,25 @@ The other eight needed no change to the product.
 - SH-30: a formula that names a column its table lacks is written and shows `#REF!`. Excel refuses it. A formula that names a missing table is refused.
 - SH-43: `CONVERT(100,"C","F")` holds 211.99999999999997 and shows 212.
 
-## How the first failure of SH-28 was recorded
+## Comparisons written after the product
 
-The first test of SH-28 was run before the work and failed, because the option was unknown. It stopped on that refusal and not on a comparison, and the evidence rule does not accept that. `trimmed-in-place.test.ts` says the same thing as a comparison. It was written after the product. It was then run against the code of `664033a9e`, the commit just before the product change, where it failed on the comparison. Its commit stands on that one and was merged later.
+The evidence rule wants a test that failed by comparison before the product changed. For the rows below the first test either did not exist or stopped on a refusal. Each comparison here was written after the product, and it was then run on the files of the commit just before the change, where it failed. Its commit holds only the test, stands on that earlier commit and was merged later. The same case passes on the current code.
+
+| Rows | Case | Ran on |
+| --- | --- | --- |
+| SH-12, `setStyle`, `copyCells` | `pasted-attributes.test.ts` | `ab396c627` |
+| SH-15, `placeOnSheet` | `chart-leaves-drawings.test.ts` | `e54d4bcfb` |
+| SH-27 | `split-access.test.ts` | `16df9f456` |
+| SH-28 | `trimmed-in-place.test.ts` | `664033a9e` |
+| SH-29 | `table-colour-rules.test.ts` | `3b660f3a4` |
+| `setCells` | `checkbox-values.test.ts` | `d0118da95` |
+| `deleteRows` | `repeated-rows.test.ts` | `1c1662f50` |
+| `clearCells` | `spare-spaces.test.ts` | `664033a9e` |
+| `addPicture` | `picture-in-cell.test.ts` | `db16bffeb` |
+| `setGroup`, `setSize` | `kept-hiding.test.ts` | `9efdac53c` |
+| `setHyperlink` | `link-taken-back.test.ts` | `91f000fca` |
+
+SH-15 is the weakest of them. Tabs that a chart fills did not exist then, so a shape was refused there too, only with another reason. SH-28 was also seen to fail before the work, on the unknown option.
 
 ## Not offered yet to people or agents
 

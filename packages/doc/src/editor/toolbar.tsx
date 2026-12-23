@@ -236,7 +236,8 @@ const moved = [
   { until: 2, names: ['left', 'centre', 'right', 'justify', 'line', 'bullets', 'numbers', 'line'] },
   { until: 1, names: ['outdent', 'indent', 'paragraph'] },
 ] as const
-export type InsertDialog = 'code' | 'equation' | 'bookmark' | 'subject' | 'control' | 'form' | 'fields' | 'fragments' | 'slots'
+export type InsertDialog =
+  'code' | 'equation' | 'bookmark' | 'subject' | 'control' | 'form' | 'fields' | 'fragments' | 'slots' | 'merge'
 export function Toolbar({ view, onInsert }: Open & { readonly onInsert: (name: InsertDialog) => void }): ReactNode {
   const look = usePart(view.followers, 'state', () => view.lookShown),
     outsideParagraph =
@@ -349,6 +350,7 @@ export function Toolbar({ view, onInsert }: Open & { readonly onInsert: (name: I
                 onPress: () => onInsert('fragments'),
               },
               { says: 'Template data', off: false, onPress: () => onInsert('slots') },
+              { says: 'Merge recipients', off: false, onPress: () => onInsert('merge') },
             ]}
           />
         ) : null}

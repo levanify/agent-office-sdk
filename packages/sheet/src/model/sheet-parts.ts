@@ -240,6 +240,7 @@ export const Sparkline = record({
 export type Sparkline = z.infer<typeof Sparkline>
 export const LineSize = record({
   size: Amount.optional(),
+  measured: z.literal(true).optional(),
   hidden: z.boolean(),
   filtered: z.boolean().optional(),
   manuallyHidden: z.literal(true).optional(),

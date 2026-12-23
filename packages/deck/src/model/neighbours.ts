@@ -77,6 +77,7 @@ export function withNeighbours(deck: DeckReader, list: readonly DeckChange[]): r
       case 'dropPart':
       case 'link':
       case 'source':
+      case 'commentPlace':
       case 'firstSlideNumber':
       case 'presentationPiece':
       case 'partXml':

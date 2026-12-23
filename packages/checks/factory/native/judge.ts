@@ -56,6 +56,8 @@ export interface Seen {
 }
 function onPaper(key: string, pages: readonly Page[]): Scalar {
   if (key === 'pages') return pages.length
+  const broken = /^page (\d+) breaks a word$/.exec(key)?.[1]
+  if (broken !== undefined) return /\p{Ll}[-\u00AD\u2010]\s*\n\s*\p{Ll}/u.test(pages[Number(broken) - 1]?.text ?? '')
   const { page, asked, words } = /^page (?<page>\d+) (?<asked>says|colour behind) (?<words>.+)$/.exec(key)?.groups ?? {}
   if (page === undefined || words === undefined) throw new Error('Nothing on paper is called ' + key)
   const one = pages[Number(page) - 1]

@@ -27,3 +27,15 @@ The notes of the import name what this file lost: animations, transitions, sound
 
 - Public files exist in both formats. The PPT and the PPTX must give the same slides, size, words, notes and number of pictures.
 - Every public PPT file must open into a sound deck that saves, opens again and takes an edit, or be refused with a reason.
+
+## Files made to break the reader
+
+A PPT file comes from anyone, so its size alone decides what it may cost. A file that breaks a rule is refused within seconds and says which one. It never holds a worker until the time or the memory runs out.
+
+- A file that ends early at any stream or record, a record longer than the one around it, a history in a circle and folders or groups that are nested too deeply are damage.
+- Parts cannot overlap. What the slides, masters and notes take from the document is never more than the document holds, and the streams never hold more than the file.
+- One picture may take 64 MB and all pictures together 256 MB once they are unpacked. A size that a picture only claims is never reserved. Entries that point to the same picture share it.
+- Shapes, paragraphs, runs and letters together have one limit for a file, both when they are read and when they are written, because many shapes may repeat one text.
+- Masters that follow each other in a circle end the search for a look, and the slide still opens. A footer keeps its first 255 letters, the most that PowerPoint writes.
+
+The limits stay above every public PPT file, which open as before.

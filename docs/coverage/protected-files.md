@@ -34,3 +34,24 @@ pass now. Types, lint, formatting, the consumer archive case and the
 Word and drawing suites passed, except for the older case that finds no
 editor control for the drawing command. The encryption provider in the
 cases is synthetic. No real encrypted Word file was opened or written.
+
+## One provider for the three Office files
+
+Workbooks, documents and decks share one encryption provider and one
+pair of methods, openProtected and exportProtected. A provider has
+unlock and lock. Each gets the file and a request with the file name,
+the opaque key and the purpose, open or save, and answers with bytes or
+a refusal. The words of a refusal are the provider's own and reach the
+caller. The text of an error that it throws never does.
+
+passwordEncryption is the ready-made provider. The host supplies Web
+Crypto and a function that turns a request into a password. It reads and
+writes the real password format of Office for XLSX, DOCX, PPTX and their
+macro and template forms, as SH-72 describes. It asks the host once for
+each open and each save, also when the saved bytes are opened again for
+the check.
+
+A session opened with protection keeps the provider, name and key. Every
+ordinary Office, text or other copy of it is refused, for workbooks too,
+so that nothing leaves unprotected by accident. The separate workbook
+methods importEncrypted and exportEncrypted are removed.

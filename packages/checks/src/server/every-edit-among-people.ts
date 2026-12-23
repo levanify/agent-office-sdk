@@ -1,3 +1,4 @@
+import { fileToEmbed } from '../decks/files-to-embed.ts'
 import { isRefusal, OpenArtifact, type RawEdit, type Refusal } from '@office/core'
 import { writeDeck, openSnapshot as openDeck } from '@office/deck'
 import { openSnapshot as openDocument, writeDocument } from '@office/doc'
@@ -156,6 +157,8 @@ export async function everyEditOf(files: Files, kind: Kind, commenter: Caller): 
         ['u_logo', await sent(who, 'logo.png', png)],
         ['u_other', await sent(who, 'other.png', png)],
         ['u_audio', await sent(who, 'voice.wav', syntheticWave())],
+        ['u_workbook', await sent(who, 'budget.xlsx', fileToEmbed('xlsx', 'Budget'))],
+        ['u_letter', await sent(who, 'letter.docx', fileToEmbed('docx', 'Dear reader'))],
         ['u_video', await sent(who, 'clip.mp4', syntheticMovie())],
         ['u_poster', await sent(who, 'poster.png', moviePoster)],
       ]),

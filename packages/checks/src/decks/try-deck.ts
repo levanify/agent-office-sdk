@@ -20,6 +20,7 @@ import {
   type DeckReader,
   type ShapeView,
 } from '@office/deck'
+import { filesToEmbed } from './files-to-embed.ts'
 
 export const picture = new Uint8Array(
   Buffer.from(
@@ -82,7 +83,8 @@ export class TryDeck {
     authorName: 'Ann',
     now: '2026-12-19T09:00:00.000Z',
     upload: (id) =>
-      id === 'u_gone'
+      filesToEmbed.get(id) ??
+      (id === 'u_gone'
         ? undefined
         : id === 'u_audio'
           ? syntheticWave()
@@ -94,7 +96,7 @@ export class TryDeck {
                 ? externalMovie()
                 : id === 'u_poster'
                   ? moviePoster
-                  : picture,
+                  : picture),
     linked: (id, address) =>
       this.#linked === undefined
         ? undefined

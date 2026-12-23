@@ -24,8 +24,9 @@ import { withNamespaces } from './namespaces.ts'
 import { withOwnNumbers } from './own-numbers.ts'
 import { writeOwnPart } from './own-part.ts'
 import type { CountersAt } from '../model/page-fields.ts'
-import { pageNumbers, type PageOf } from './page-numbers.ts'
+import { pageNumbers, pagesToFill, type PageOf } from './page-numbers.ts'
 import { pruned, reached } from './pruned-parts.ts'
+import { withoutEarlyRefresh } from './refresh-marks.ts'
 import { withWholeNumbers } from './whole-numbers.ts'
 import { withoutLooseNotes } from './loose-notes.ts'
 import { WrittenParts } from './written-parts.ts'
@@ -88,6 +89,8 @@ export function writeDocument(
         changed.add('word/comments.xml')
         written.attach(doc.main, 'word/comments.xml', relationTypes.comments, comments.comments)
         written.attach(doc.main, 'word/commentsExtended.xml', relationTypes.commentsExtended, comments.extended)
+        for (const { kind, path, part } of comments.details ?? [])
+          written.attach(doc.main, path, relationTypes[kind], part)
       }
     }
     if (own !== undefined) {
@@ -102,7 +105,7 @@ export function writeDocument(
     if (doc.title !== doc.savedTitle) titled(written, doc.title)
   }
   const parts = written.all,
-    numbers = pageOf === undefined ? undefined : pageNumbers(doc, pageOf, countersAt, pageCount)
+    numbers = pageOf === undefined ? pagesToFill(doc) : pageNumbers(doc, pageOf, countersAt, pageCount)
   const trees = new Map(
     [...parts].flatMap(([path]) => {
       const tree = doc.tree(path)
@@ -146,7 +149,10 @@ export function writeDocument(
       continue
     }
     changed.add(path)
-    done.set(path, { ...part, content: { kind: 'tree', tree: withNamespaces(withOwnNumbers(tree)) } })
+    done.set(path, {
+      ...part,
+      content: { kind: 'tree', tree: withNamespaces(withOwnNumbers(withoutEarlyRefresh(tree))) },
+    })
   }
   const kept = changed.size === 0 && copy === 'full' ? done : withoutSignature(pruned(done, changed, before))
   return { bytes: packed(kept, doc.main), macros: [...kept.keys()].some((p) => p.endsWith('vbaProject.bin')) }

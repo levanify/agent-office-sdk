@@ -1,4 +1,4 @@
-import { bytesOf, Cursor, kinds, ofKind, recordsIn, type OldRecord, damaged } from './ppt-records.ts'
+import { bytesOf, Cursor, kinds, ofKind, recordsIn, type OldRecord, type Room, damaged } from './ppt-records.ts'
 import { ids, numberIn, propertiesOf, type OldProperties } from './ppt-properties.ts'
 import { linkNumber, textBlocks, textOf, type OldText } from './ppt-text.ts'
 
@@ -53,7 +53,12 @@ interface Seen {
   readonly shape: OldShape
   readonly flags: number
 }
-function shapeOf(record: OldRecord, outline: readonly OldText[], members: readonly OldShape[] = []): Seen {
+interface Around {
+  readonly outline: readonly OldText[]
+  readonly room: Room
+}
+function shapeOf(record: OldRecord, { outline, room }: Around, members: readonly OldShape[] = []): Seen {
+  room.take(1)
   const all = recordsIn(record),
     atom = ofKind(all, kinds.shapeAtom)
   if (atom === undefined || atom.data.byteLength < 8) throw damaged('A shape has no number')
@@ -86,7 +91,7 @@ function shapeOf(record: OldRecord, outline: readonly OldText[], members: readon
           ? outline[reference.data.getInt32(0, true)]
           : block === undefined
             ? undefined
-            : textOf(block),
+            : textOf(block, room),
       link: linkNumber(data.find((r) => r.type === kinds.action && r.instance === 0)),
       embedded: (of & flags.embedded) !== 0,
       moves: data.some((r) => r.type === kinds.animation),
@@ -94,18 +99,18 @@ function shapeOf(record: OldRecord, outline: readonly OldText[], members: readon
     },
   }
 }
-function within(group: OldRecord, outline: readonly OldText[], depth: number): readonly Seen[] {
+function within(group: OldRecord, around: Around, depth: number): readonly Seen[] {
   if (depth > mostDeep) throw damaged('Its groups are nested too deeply')
   return recordsIn(group).flatMap((record): readonly Seen[] => {
-    if (record.type === kinds.shape) return [shapeOf(record, outline)]
+    if (record.type === kinds.shape) return [shapeOf(record, around)]
     if (record.type !== kinds.shapeGroup) return []
     const [frame] = recordsIn(record)
     if (frame?.type !== kinds.shape) return []
-    const [, ...members] = within(record, outline, depth + 1)
+    const [, ...members] = within(record, around, depth + 1)
     return [
       shapeOf(
         frame,
-        outline,
+        around,
         members.filter(isThere).map((m) => m.shape),
       ),
     ]
@@ -113,7 +118,7 @@ function within(group: OldRecord, outline: readonly OldText[], depth: number): r
 }
 const isThere = (seen: Seen): boolean => (seen.flags & (flags.deleted | flags.background | flags.patriarch)) === 0
 
-export function drawingOf(slide: readonly OldRecord[], outline: readonly OldText[]): OldDrawing {
+export function drawingOf(slide: readonly OldRecord[], around: Around): OldDrawing {
   const drawing = ofKind(slide, kinds.drawing),
     inside = drawing === undefined ? undefined : ofKind(recordsIn(drawing), kinds.slideDrawing),
     all = inside === undefined ? [] : recordsIn(inside),
@@ -123,7 +128,7 @@ export function drawingOf(slide: readonly OldRecord[], outline: readonly OldText
     shapes:
       group === undefined
         ? []
-        : within(group, outline, 0)
+        : within(group, around, 0)
             .filter(isThere)
             .map((s) => s.shape),
     background: loose === undefined ? undefined : propertiesOf(recordsIn(loose)),
