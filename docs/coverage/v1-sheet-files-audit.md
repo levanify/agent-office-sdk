@@ -59,7 +59,7 @@ XLSB (SH-78) belongs to another stream and is outside this audit.
 
 ## State on 23 December 2026
 
-The tables above describe the start. Every defect in the first table is repaired except the last one: the editor still has no report form, and reports run through the commands. The rows stay partial.
+The tables above describe the start. Every defect in the first table is repaired, and the editor has a report form. The rows stay partial.
 
 A comparison with LibreOffice covered the OpenDocument part. It worked out 13,357 formulas that we exported, without our stored results. 11,496 answers were the same. The other 1,861 were sorted by cause:
 
@@ -77,4 +77,6 @@ Where such a formula depends on no cell, sheet name or clock and the calculator 
 
 LibreOffice shows 141 of 148 public number formats the same from our ODS file as from our XLSX file. The other seven differ in the width of the hour, in the rounding of a second, in one amount that only the ODS copy shows as an amount, and in two formats that ask for Chinese or Arabic numerals. Those numerals are lost in ODS, and our own display does not have them either. A format without an equal in ODS is dropped with a notice.
 
-Not checked in this stream: Excel itself, and speed.
+Excel for Mac 16.118 corrected us in several places. It answered 3,864 formulas with different argument counts, and 443 of 481 functions agreed with us at once. Its answers now decide which formulas a copy may hold, and the answers for February 1900, mixed units, complex powers, large angles and LET. The kinds of numbers where we differ on purpose are in the known gaps.
+
+Not checked in this stream: speed, and in Excel frozen panes and the accounting format.

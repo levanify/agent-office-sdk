@@ -325,6 +325,7 @@ Twenty-three rules that no standard tool has, because they know how this codebas
 | `use-lifetime` | Timers and listeners that keep running after a file closes, and waiting "a moment" to hide a cause |
 | `no-effects` | React effects, also when they are passed on under another name. There is no folder where they are allowed |
 | `page-in-hooks` | Components that touch the page themselves |
+| `fresh-view` | A panel that goes on showing and changing what was chosen before. The compiled page remembers a question to the view, or to its deck, book or document, for ever, because they stay the same objects after an edit. Ask inside `usePart` or `useRead`, or ask when the person clicks |
 | `one-owner-of-state` | A copy of a value, which then goes out of date |
 | `no-hand-memo` | Memory that someone must keep right by hand |
 | `plain-conditions` | A stray 0 on the screen |

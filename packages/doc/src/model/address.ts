@@ -162,7 +162,8 @@ export const readFootnotes = (doc: DocReader): readonly BlockId[] => orderedNote
 export const endnotesIn = (doc: DocReader): readonly BlockId[] => orderedNotes(doc, 'endnote')
 function orderedNotes(doc: DocReader, kind: 'footnote' | 'endnote'): readonly BlockId[] {
   const path = doc.related(kind === 'footnote' ? 'footnotes' : 'endnotes'),
-    notes = path === undefined ? [] : (doc.story(path)?.blocks ?? [])
+    notes = path === undefined ? [] : (doc.story(path)?.blocks ?? []),
+    byNumber = new Map(notes.toReversed().map((x) => [x.attributes['w:id'], x]))
   return [...doc.paragraphs]
     .flatMap((p) => doc.inline(p).pieces)
     .flatMap((piece) => {
@@ -170,7 +171,7 @@ function orderedNotes(doc: DocReader, kind: 'footnote' | 'endnote'): readonly Bl
           piece.kind === 'note' && piece.node.name === 'w:' + kind + 'Reference'
             ? piece.node.attributes['w:id']
             : undefined,
-        note = number === undefined ? undefined : notes.find((x) => x.attributes['w:id'] === number)
+        note = number === undefined ? undefined : byNumber.get(number)
       const id = note === undefined ? undefined : idOf(note)
       return id === undefined ? [] : [id]
     })

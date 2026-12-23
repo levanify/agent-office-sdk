@@ -125,6 +125,76 @@ export const reviewWorkbooks: readonly Specimen[] = [
     ],
   },
   {
+    name: 'pivot-groups',
+    program: 'Excel',
+    make: () =>
+      workbook(
+        [
+          cells('Sheet1!A1', [
+            ['Date', 'Region', 'Amount'],
+            [45292, 'West', 5],
+            [45383, 'East', 7],
+            [45412, 'East', 9],
+            [45658, 'West', 8],
+            [null, 'East', 2],
+          ]),
+          { edit: 'setStyle', range: 'Sheet1!A2:A6', numberFormat: 'yyyy-mm-dd' },
+          { edit: 'setTable', range: 'Sheet1!A1:C6', name: 'Sales' },
+          { edit: 'addSheet', name: 'Summary' },
+          { edit: 'addSheet', name: 'Across' },
+        ],
+        [
+          {
+            edit: 'setPivot',
+            at: 'Summary!A3',
+            source: 'Sales',
+            rows: 'Date',
+            columns: 'Region',
+            values: 'Amount',
+            aggregate: 'sum',
+            rowDates: 'quarter',
+            rowOrder: 'largest',
+          },
+          {
+            edit: 'setPivot',
+            at: 'Across!A3',
+            source: 'Sales',
+            rows: 'Region',
+            columns: 'Date',
+            values: 'Amount',
+            aggregate: 'sum',
+            columnDates: 'year',
+          },
+        ],
+      ),
+    claims: [
+      {
+        line: 'S27',
+        did: 'Excel calculates a pivot with quarters, the largest first, from its table',
+        file: {
+          pivots: 2,
+          'Summary!A5 value': '2024 Q2',
+          'Summary!B5 value': 16,
+          'Summary!D5 value': 16,
+          'Summary!A6 value': '2025 Q1',
+          'Summary!C6 value': 8,
+          'Summary!A7 value': '2024 Q1',
+          'Summary!C7 value': 5,
+          'Summary!A8 value': '(blank)',
+          'Summary!B8 value': 2,
+          'Summary!B9 value': 18,
+          'Summary!C9 value': 13,
+          'Summary!D9 value': 31,
+        },
+      },
+      {
+        line: 'S27',
+        did: 'Excel calculates a pivot with a column for each year from its table',
+        file: { 'Across!A5 value': 'East', 'Across!A6 value': 'West', 'Across!A7 value': 'Grand Total' },
+      },
+    ],
+  },
+  {
     name: 'pivot-refreshed',
     program: 'Excel',
     make: () =>

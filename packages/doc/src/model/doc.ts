@@ -11,7 +11,7 @@ import {
   type WordsThere,
   type WritesMargin,
 } from '@office/draw'
-import { canonicalXml, elementsOf, readXml, textOfBytes, type Element, type Relation } from '@office/ooxml'
+import { canonicalXml, elementsOf, readIfWhole, textOfBytes, type Element, type Relation } from '@office/ooxml'
 import { addressOf, anchorFor, readFootnotes } from './address.ts'
 import { whyNoComment } from './blocks-fit.ts'
 import { anchorNow, wordsAt } from './words-there.ts'
@@ -193,8 +193,8 @@ export class Doc implements DocReader, WritesMargin {
     const part = this.#parts.get(path),
       known = part === undefined ? undefined : this.#charts.get(part)
     if (part?.content.kind !== 'bytes' || known !== undefined || !part.type.endsWith('.chart+xml')) return known
-    const made = readXml(canonicalXml(textOfBytes(part.content.bytes)))
-    this.#charts.set(part, made)
+    const made = readIfWhole(canonicalXml(textOfBytes(part.content.bytes)))
+    if (made !== undefined) this.#charts.set(part, made)
     return made
   }
   readonly anchorFor = (address: string): UserText | undefined => anchorFor(this, address)

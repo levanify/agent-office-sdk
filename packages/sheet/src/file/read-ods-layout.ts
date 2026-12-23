@@ -10,44 +10,82 @@ import { areaOf } from './places.ts'
 
 const usualWidth = 8.43,
   wholeSheet = 1_000,
-  mostMerges = 200_000
-const lineOf = (size: number): LineSize =>
-  LineSize.parse({ size: Amount.parse(size), hidden: false, level: Amount.parse(0), folded: false })
-interface Run {
+  mostLines = 100_000,
+  mostMerges = 200_000,
+  mostSizes = 2_000_000,
+  mostMergedColumns = 4_000_000
+const lineOf = (size: number | undefined, hidden: boolean): LineSize =>
+  LineSize.parse({
+    ...(size === undefined ? {} : { size: Amount.parse(size) }),
+    hidden,
+    level: Amount.parse(0),
+    folded: false,
+  })
+export class OdsRoom {
+  #sizes = mostSizes
+  #merged = mostMergedColumns
+  sizes(count: number): void {
+    this.#sizes -= count
+    if (this.#sizes < 0) badOds('Too many row heights and column widths')
+  }
+  merged(columns: number): void {
+    this.#merged -= columns
+    if (this.#merged < 0) badOds('The merged cells cover too many columns')
+  }
+}
+export interface SizedRun {
   readonly from: number
   readonly to: number
   readonly line: string | undefined
+  readonly hidden: boolean
 }
 export class OdsLayout {
   readonly #sheet: Sheet
   readonly #lines: ReadLines
+  readonly #room: OdsRoom
   readonly #merges: Box[] = []
+  #hides = false
   readonly #takenTo = new Map<number, number>()
-  constructor(sheet: Sheet, lines: ReadLines) {
+  constructor(sheet: Sheet, lines: ReadLines, room: OdsRoom) {
     this.#sheet = sheet
     this.#lines = lines
+    this.#room = room
   }
-  columns(runs: readonly Run[]): void {
-    const sized = runs.flatMap(({ from, to, line }) => {
-        const size = this.#lines.sizeOf('column', line)
-        return size === undefined ? [] : [{ from, to: Math.min(to, mostColumns), size }]
-      }),
-      rest = sized.find((run) => run.to - run.from >= wholeSheet),
-      standard = rest?.size ?? usualWidth
+  get hides(): boolean {
+    return this.#hides
+  }
+  columns(runs: readonly SizedRun[]): void {
+    const sized = runs.map(({ from, to, line, hidden }) => ({
+        from,
+        to: Math.min(to, mostColumns),
+        size: this.#lines.sizeOf('column', line),
+        hidden,
+      })),
+      rest = sized.find((run) => run.to - run.from >= wholeSheet)?.size,
+      standard = rest ?? usualWidth
     if (rest !== undefined) this.#sheet.putPart('standardWidth', Amount.parse(standard))
-    for (const { from, to, size } of sized)
-      if (size !== standard) for (let at = from; at <= to; at++) this.#sheet.putColumnSize(columnKey(at), lineOf(size))
+    this.#hides ||= sized.some((run) => run.hidden)
+    for (const { from, to, size, hidden } of sized)
+      if (hidden || (size !== undefined && size !== standard)) {
+        this.#room.sizes(to - from + 1)
+        for (let at = from; at <= to; at++) this.#sheet.putColumnSize(columnKey(at), lineOf(size, hidden))
+      }
   }
-  row(from: number, count: number, line: string | undefined): void {
+  row({ from, to, line, hidden }: SizedRun): 'kept' | 'shown' {
     const size = this.#lines.sizeOf('row', line)
-    if (size === undefined || count > wholeSheet) return
-    for (let at = from; at < from + count; at++) this.#sheet.putRowSize(rowKey(at), lineOf(size))
+    this.#hides ||= hidden
+    if (size === undefined && !hidden) return 'kept'
+    if (to - from >= mostLines) return hidden ? 'shown' : 'kept'
+    this.#room.sizes(to - from + 1)
+    for (let at = from; at <= to; at++) this.#sheet.putRowSize(rowKey(at), lineOf(size, hidden))
+    return 'kept'
   }
   merge({ name, attributes }: Element, row: number, column: number): void {
     const across = spanned(attributes['table:number-columns-spanned'], mostColumns - column + 1),
       down = spanned(attributes['table:number-rows-spanned'], mostRows - row + 1)
     if (name !== 'table:table-cell' || across * down === 1) return
     if (this.#merges.length === mostMerges) badOds('Too many merged cells')
+    this.#room.merged(across)
     for (let at = column; at < column + across; at++) {
       if ((this.#takenTo.get(at) ?? 0) >= row) badOds('Merged cells overlap')
       this.#takenTo.set(at, row + down - 1)
