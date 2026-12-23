@@ -22,12 +22,15 @@ const named = [
 const own = { file: 'packages/a.test.ts', title: 'N02 adds a column' }
 const row = (id: string, implementation = 'unassessed') => ({ id, family: 'Additional', implementation })
 const without = named.map((id) => row(id))
-const see = async (rows: readonly ReturnType<typeof row>[], shared?: Shared) =>
-  missingRows(await firstReleaseAt(ourRepository), (await v1At(ourRepository)).active, {
+type Release = Awaited<ReturnType<typeof firstReleaseAt>>
+const see = async (rows: readonly ReturnType<typeof row>[], shared?: Shared, leftOut?: Release['leftOut']) => {
+  const release = await firstReleaseAt(ourRepository)
+  return missingRows({ ...release, leftOut: leftOut ?? release.leftOut }, (await v1At(ourRepository)).active, {
     rows,
     shared: shared ?? new Map(named.map((id) => [id, [own]])),
     titles: [own],
   })
+}
 
 it('M04 names every newly active feature without a row, apart for version 1 and preview [cap:WORK-G1]', async () => {
   const { errors, missing } = await see([
@@ -39,11 +42,11 @@ it('M04 names every newly active feature without a row, apart for version 1 and 
   ])
   expect(errors).toEqual([])
   expect(missing.filter(({ place }) => place === 'preview')).toEqual([
-    { id: 'PD-70', place: 'preview', tests: [] },
-    { id: 'BO-30', place: 'preview', tests: [] },
+    { id: 'PD-70', place: 'preview', why: undefined, tests: [] },
+    { id: 'BO-30', place: 'preview', why: undefined, tests: [] },
   ])
   expect(missing.filter(({ place }) => place === 'version 1')).toEqual(
-    named.map((id) => ({ id, place: 'version 1', tests: [own] })),
+    named.map((id) => ({ id, place: 'version 1', why: undefined, tests: [own] })),
   )
 })
 
@@ -67,6 +70,18 @@ it('M04 refuses one of the 14 names without its tests, and when it has a row of 
   expect((await see([row('SH-46-EXT', 'partial'), ...without.slice(1)])).errors).toEqual([
     'SH-46-EXT has a row now and needs no exception',
   ])
+})
+
+it('M04 names the running of macros as left out with its reason, and refuses any other left out feature [cap:WORK-G1]', async () => {
+  const why = 'Macros stay in the file and never run.',
+    { errors, missing } = await see([...without, row('SH-81')])
+  expect(errors).toEqual([])
+  expect(missing.at(-1)).toEqual({ id: 'SH-81', place: 'left out', why, tests: [] })
+  for (const id of ['SH-80', 'DO-70', 'SL-60'])
+    expect((await see([...without, row(id)], undefined, [{ why, ids: ['SH-81', id] }])).errors).toEqual([
+      id + ' has no row and is not one of the 14 features that share the row of another',
+    ])
+  expect((await see([...without, row('SH-81')], undefined, [])).errors).toHaveLength(1)
 })
 
 it('M04 finds a test in the beta decision for each of the 14 features [cap:WORK-G1]', async () => {
