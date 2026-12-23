@@ -3,11 +3,10 @@ import { emu, inlinePicture } from '../model/picture-drawing.ts'
 import { namespaces } from '../model/parts.ts'
 import { withCropped } from '../model/picture-tree.ts'
 import { drawnKinds, drawnSettings, drawnText, recordAt, recordsIn, type DrawnSettings } from './drawn-records.ts'
-import { OldDrawings, type DrawnShape, type Frame } from './drawn-shapes.ts'
+import type { DrawnShape, Floating, OldDrawings } from './drawn-shapes.ts'
 import type { OldFile } from './file-head.ts'
 import type { Losses } from './losses.ts'
-import { firstPicture, type StoredPicture } from './stored-picture.ts'
-import { plexIn } from './stream.ts'
+import type { StoredPicture } from './stored-picture.ts'
 
 const codes = {
   turned: 0x0004,
@@ -56,12 +55,8 @@ const outlines: ReadonlyMap<number, string> = new Map([
   [202, 'rect'],
 ])
 const twip = 635,
-  fixed = 65_536
-export interface Boxed {
-  readonly at: number
-  readonly shapes: readonly DrawnShape[]
-  readonly flags: number
-}
+  fixed = 65_536,
+  pictureSteps = 200
 export type Words = (index: number) => readonly Element[] | undefined
 export type Kept = (picture: StoredPicture) => string
 const shapeSpace = 'http://schemas.microsoft.com/office/word/2010/wordprocessingShape'
@@ -88,31 +83,16 @@ export class PicturesAndBoxes {
   readonly #keep: Kept
   readonly #drawings: OldDrawings
   readonly #next: () => string
-  constructor(file: OldFile, losses: Losses, keep: Kept, next: () => string) {
+  constructor(file: OldFile, drawings: OldDrawings, losses: Losses, keep: Kept, next: () => string) {
     this.#next = next
     this.#file = file
     this.#losses = losses
     this.#keep = keep
-    this.#drawings = new OldDrawings(file)
-  }
-  floating(part: 'floating' | 'floatingInHeaders', start: number): ReadonlyMap<number, Boxed> {
-    const plex = plexIn(this.#file.table(part), 26),
-      out = new Map<number, Boxed>()
-    for (let i = 0; i < plex.count; i++) {
-      const about = plex.data(i),
-        frame: Frame = {
-          left: about.integer(4),
-          top: about.integer(8),
-          right: about.integer(12),
-          bottom: about.integer(16),
-        },
-        at = start + (plex.at[i] ?? 0)
-      out.set(at, { at, shapes: this.#drawings.shapesOf(about.long(0), frame), flags: about.word(20) })
-    }
-    return out
+    this.#drawings = drawings
   }
   inline(at: number): Element | undefined {
-    const { data } = this.#file
+    const { data, room } = this.#file
+    room.steps(pictureSteps)
     if (!data.holds(at, 44) || data.long(at) < 44 || !data.holds(at, data.long(at)))
       return this.#lost('a damaged picture')
     const part = data.part(at, data.long(at)),
@@ -122,7 +102,7 @@ export class PicturesAndBoxes {
     if (folder?.kind !== drawnKinds.shapeFolder) return this.#lost('a picture of a kind we cannot read')
     const settings = drawnSettings(recordsIn(folder.body)),
       stored =
-        firstPicture(recordsIn(part.part(folder.end, part.length - folder.end)), this.#file) ??
+        this.#drawings.pictures.inline(at, part.part(folder.end, part.length - folder.end)) ??
         this.#drawings.pictures.at(settings.get(codes.picture)?.value ?? 0)
     if (stored === undefined) return this.#lost('a picture of a kind we cannot read')
     const wide = (part.word(28) * part.word(32)) / 20_000,
@@ -130,9 +110,10 @@ export class PicturesAndBoxes {
     if (wide <= 0 || tall <= 0) return this.#lost('a picture without a size')
     return this.#picture(stored, settings, wide, tall, this.#next())
   }
-  anchored({ shapes, flags }: Boxed, words: Words): readonly Element[] {
+  anchored(floating: Floating, words: Words): readonly Element[] {
+    const shapes = this.#drawings.shapesOf(floating)
     if (shapes.length === 0) this.#losses.add('a drawing of a kind we cannot read')
-    return shapes.flatMap((shape) => this.#anchor(shape, flags, words) ?? [])
+    return shapes.flatMap((shape) => this.#anchor(shape, floating.flags, words) ?? [])
   }
   #lost(what: string): undefined {
     this.#losses.add(what)

@@ -2,6 +2,7 @@ import { element, NotAnOfficeFile, OfficePackage, readCompound, type Element, ty
 import { contentTypes, declared, relationTypes } from '../model/parts.ts'
 import { put, setting } from '../model/tree.ts'
 import { coreOf, detailsIn } from './file-details.ts'
+import { floatingIn, OldDrawings } from './drawn-shapes.ts'
 import { openHead, type OldFile } from './file-head.ts'
 import { paragraphsIn, runsIn } from './formatted.ts'
 import { Losses } from './losses.ts'
@@ -81,35 +82,41 @@ export function fromOldWord(bytes: Uint8Array): FromOldWord {
     lists = listsIn(file, names, losses),
     building = new Building()
   let ids = 100_000,
-    drawings = 0
+    drawn = 0
   const nextId = (): number => ++ids,
-    nextDrawing = (): string => String(++drawings)
+    nextDrawing = (): string => String(++drawn)
+  const drawings = new OldDrawings(file),
+    inBody = {
+      told: new Set<number>(),
+      boxes: pagesOf(file, 'textBoxes', 'textBoxes', 22),
+      floating: floatingIn(file, 'floating', 0),
+    },
+    inEveryHeader = {
+      told: new Set<number>(),
+      boxes: pagesOf(file, 'headerTextBoxes', 'headerTextBoxes', 22),
+      floating: floatingIn(file, 'floatingInHeaders', storyStart(file, 'headers')),
+    }
   const sourceFor = (path: string, inHeaders: boolean, depth = 0): StorySource => {
-    const pictures = new PicturesAndBoxes(file, losses, (picture) => building.picture(path, picture), nextDrawing),
-      boxes = pagesOf(
-        file,
-        inHeaders ? 'headerTextBoxes' : 'textBoxes',
-        inHeaders ? 'headerTextBoxes' : 'textBoxes',
-        22,
-      )
+    const { boxes, floating, told } = inHeaders ? inEveryHeader : inBody,
+      keep = (picture: StoredPicture): string => building.picture(path, picture),
+      pictures = new PicturesAndBoxes(file, drawings, losses, keep, nextDrawing)
     return {
       text: text.text,
       runs,
       paragraphs,
+      room: file.room,
       styles: sheet.styles,
       names,
       lists: lists.known,
       marks,
-      floating: pictures.floating(
-        inHeaders ? 'floatingInHeaders' : 'floating',
-        inHeaders ? storyStart(file, 'headers') : 0,
-      ),
+      floating,
       pictures,
       losses,
       nextId,
       words: (index) => {
         const reach = boxes[index - 1]
-        if (reach === undefined || reach.to <= reach.from) return undefined
+        if (reach === undefined || reach.to <= reach.from || told.has(index)) return undefined
+        told.add(index)
         if (depth >= deepestBox) {
           losses.add('a text box inside many others')
           return undefined
