@@ -67,7 +67,7 @@ export function toolList(doors: Doors, who: Entered): readonly Tool[] {
     const title =
       fold || navigate || select || board
         ? [
-            ...(present ? ['Control a presentation'] : []),
+            ...(present ? ['Control a presentation', 'share a slide selection'] : []),
             ...(navigate ? [present ? 'navigate a PDF' : 'Navigate a PDF'] : []),
             ...(fold ? [navigate || present ? 'fold headings' : 'Fold headings'] : []),
             ...(select
@@ -92,7 +92,11 @@ export function toolList(doors: Doors, who: Entered): readonly Tool[] {
       ...(select
         ? [
             'For spreadsheet.filterView inspect personal filters, then save a table or range and view, remove by name, undo or redo using session, sequence and revision. Read with fetch object, place and filterView.',
-            'Join with a named selection and baseRevision. Observe the latest participants, then select or leave using the current session and sequence.',
+          ]
+        : []),
+      ...(select || fold || present
+        ? [
+            'To show where you work, join with a named selection and baseRevision. Observe the latest participants, then select or leave using the current session and sequence.',
           ]
         : []),
       ...(navigate

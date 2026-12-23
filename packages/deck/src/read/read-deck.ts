@@ -18,13 +18,14 @@ import { ParagraphCache, type FontBook, type SessionRead, type SourceKind, type 
 import { hidesNothing, shownDeck } from '../model/shown-deck.ts'
 import type { DeckReader } from '../model/deck.ts'
 import { contentOf, seesNotes, type Content, type TextEntry } from './content.ts'
-import { markOf } from './marks.ts'
+import { marker } from './marks.ts'
 import { outlineOf, type OutlineEntry } from './outline.ts'
 import { found, partOf, placeOf } from './places.ts'
 import { traceOf } from './trace.ts'
 import { slideBackground } from '../model/slide-background.ts'
 import { surroundings } from '../model/inherit.ts'
 import { anchorOf, slideAddress } from '../model/address.ts'
+import { commentAnchor } from '../model/comment-anchor.ts'
 
 export interface ReadAsk extends Pick<SessionRead, 'historyDisplay'> {
   readonly what: 'outline' | 'content' | 'object' | 'comments' | 'trace'
@@ -61,10 +62,11 @@ function cut<T>(all: readonly T[], { after, limit }: ReadAsk): Cut<T> {
   return { items: all.slice(from, end), next: end < all.length ? { next: String(end) } : {} }
 }
 function marksOf(deck: DeckReader, anchors: readonly (string | undefined)[]): ReadonlyMap<Place, string> {
+  const markOf = marker(deck)
   return new Map(
     anchors.flatMap((anchor) => {
       const place = anchor === undefined ? undefined : placeFrom(anchor),
-        mark = place === undefined ? undefined : markOf(deck, place)
+        mark = place === undefined ? undefined : markOf(place)
       return place === undefined || mark === undefined ? [] : [[place, mark] as const]
     }),
   )
@@ -309,10 +311,11 @@ export function read(full: DeckReader, asked: ReadAsk, fonts?: FontBook): DeckPa
   }
 }
 function commentsOf(deck: DeckReader, { role, place }: ReadAsk): readonly ReadComment[] | Refusal {
-  const only = place === undefined ? undefined : found(deck, place)
+  const quoted = place === undefined ? undefined : commentAnchor(deck, place),
+    only = place === undefined || quoted !== undefined ? undefined : found(deck, place)
   if (isRefusal(only)) return only
   if (role === 'viewer') return []
-  const home = only === undefined ? undefined : anchorOf(only)
+  const home = quoted ?? (only === undefined ? undefined : anchorOf(only))
   return deck.margin.comments
     .filter((c) => home === undefined || c.at === home || c.at.startsWith(`${home}/`))
     .flatMap((c) => {

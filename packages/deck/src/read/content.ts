@@ -11,7 +11,7 @@ import { refuse, isRefusal, type CellReply, type Refusal, type Role } from '@off
 import { connectionSites, endpoints } from '../model/connector-ports.ts'
 import { buildInfo, type BuildTiming, type Motion } from '../model/builds.ts'
 import { bodyIn } from '../model/shape-body.ts'
-import { anchorOf, shapeAddress, slideAddress } from '../model/address.ts'
+import { anchorOf, shapeAddresses, slideAddress } from '../model/address.ts'
 import type { DeckReader } from '../model/deck.ts'
 import { child } from '@office/ooxml'
 import { placeholderType, surroundings } from '../model/inherit.ts'
@@ -128,8 +128,14 @@ function shapeEntry(
     },
   }
 }
-function ofShape(deck: DeckReader, slide: SlideEntry, shape: ShapeView, original: boolean): readonly TextEntry[] {
-  const entry = shapeEntry(deck, slide, shape, original, shapeAddress(deck, slide, shape))
+function ofShape(
+  deck: DeckReader,
+  slide: SlideEntry,
+  shape: ShapeView,
+  original: boolean,
+  address: string,
+): readonly TextEntry[] {
+  const entry = shapeEntry(deck, slide, shape, original, address)
   return entry.text === '' &&
     placeholderOf(shape.shown) === undefined &&
     shape.kind !== 'picture' &&
@@ -149,10 +155,11 @@ const isFooter = (shape: ShapeView): boolean => {
   return holder !== undefined && automatic.has(placeholderType(holder))
 }
 export function slideText(deck: DeckReader, slide: SlideEntry, role: Role, original = false): readonly TextEntry[] {
+  const addressFor = shapeAddresses(deck, slide)
   return [
     ...(original ? shapesOn : shapesRead)(deck.tree(slide.path))
       .filter((s) => !isFooter(s))
-      .flatMap((shape) => ofShape(deck, slide, shape, original)),
+      .flatMap((shape) => ofShape(deck, slide, shape, original, addressFor(shape))),
     ...ofNotes(deck, slide, role),
   ]
 }
@@ -192,12 +199,13 @@ export function contentOf(
       range: address,
     }
   }
-  const inside =
-    shape.kind === 'group'
-      ? shapesOn(deck.tree(slide.path))
-          .filter((s) => s.groups.includes(shape.element))
-          .flatMap((s) => ofShape(deck, slide, s, original))
-      : []
+  const addressFor = shapeAddresses(deck, slide),
+    inside =
+      shape.kind === 'group'
+        ? shapesOn(deck.tree(slide.path))
+            .filter((s) => s.groups.includes(shape.element))
+            .flatMap((s) => ofShape(deck, slide, s, original, addressFor(s)))
+        : []
   const ink = inkOf(deck, shape)
   const text = [
     {

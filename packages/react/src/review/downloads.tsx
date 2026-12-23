@@ -5,7 +5,7 @@ import { warningTitle, staleValue } from './download-warnings.ts'
 import { useState, type ReactNode } from 'react'
 import type { FileKind } from '@office/core'
 import { Menu, Press, Question } from '@office/draw/editor'
-import type { DownloadReady } from '../connection/papers.ts'
+import { Papers, type DownloadReady } from '../connection/papers.ts'
 import { WorksheetText } from '../controls/worksheet-text.tsx'
 import { Wrong } from '../controls/loads.tsx'
 import { saveFile, startDownload } from '../hooks/page.ts'
@@ -49,7 +49,7 @@ export function Downloads({
   const take = async (wanted: Wanted, isAgreed = false): Promise<void> => {
     await finished(id)
     const { format, locked: _, ...more } = wanted,
-      ready = await papers.download(id, format, more)
+      ready = await Papers.exportOf(papers)(id, format, more)
     follow(ready, () => {
       if (ready.url === undefined) get(wanted, true)
       else if (
@@ -84,7 +84,7 @@ export function Downloads({
     const after = ready.next
     if (after === undefined) return
     work.run(async () => {
-      const page = await papers.download(id, wanted.format, { ...wanted, after })
+      const page = await Papers.exportOf(papers)(id, wanted.format, { ...wanted, after })
       setAsked({ wanted, ready: page, skipped: [], start: start + ready.notCurrent.length })
     })
   }

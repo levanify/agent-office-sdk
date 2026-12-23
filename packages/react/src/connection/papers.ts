@@ -80,6 +80,19 @@ export interface DownloadReady {
 export type DocumentCopy = 'doc' | 'odt' | 'rtf' | 'html'
 export type DownloadFormat =
   'office' | 'pdf' | 'png' | 'csv' | 'tsv' | 'ods' | 'xls' | 'xlsb' | DocumentCopy | 'original'
+interface DownloadOptions {
+  readonly numbersOnly?: boolean
+  readonly toRefresh?: boolean
+  readonly revision?: number
+  readonly place?: string
+}
+interface ExportOptions extends DownloadOptions {
+  readonly delimited?: DelimitedOutput
+  readonly slides?: SlideOutput
+  readonly encoding?: 'jpeg' | 'png'
+  readonly width?: number
+  readonly after?: string
+}
 export interface Merged extends Outcome {
   readonly status: string
   readonly notes: readonly string[]
@@ -154,21 +167,7 @@ export class Papers {
     const reply = await this.#wire.calls.act('undo', { of: [...of] })
     return { ...outcomeOf(reply.approvalUrl), review: reply.reviewUrl }
   }
-  readonly download = async (
-    id: string,
-    format: DownloadFormat,
-    more: {
-      readonly delimited?: DelimitedOutput
-      readonly slides?: SlideOutput
-      readonly encoding?: 'jpeg' | 'png'
-      readonly width?: number
-      readonly numbersOnly?: boolean
-      readonly toRefresh?: boolean
-      readonly after?: string
-      readonly revision?: number
-      readonly place?: string
-    },
-  ): Promise<DownloadReady> => {
+  readonly #export = async (id: string, format: DownloadFormat, more: ExportOptions): Promise<DownloadReady> => {
     const { encoding, ...options } = more
     const reply = await this.#wire.calls.act('download', {
       id,
@@ -193,6 +192,14 @@ export class Papers {
     }
   }
   readonly lockedCopy = (url: string, password: string): Promise<LockedCopy> => this.#wire.lockedCopy(url, password)
+  readonly download: (
+    id: string,
+    format: 'office' | 'pdf' | 'png' | 'csv' | 'original',
+    more: DownloadOptions,
+  ) => Promise<DownloadReady> = this.#export
+  static exportOf(papers: Papers) {
+    return papers.#export
+  }
   readonly stillHold = async (id: string, baseRevision: number, inputs: readonly Outdated[] = []): Promise<Outcome> => {
     const reviewed = inputs
       .filter((n) => n.confirmable === true)

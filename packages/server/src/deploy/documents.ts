@@ -43,7 +43,17 @@ import { serve, type Served } from '../artifacts/open-file.ts'
 import { citedFiles } from './cited-files.ts'
 
 const mostToNumber = 4_000
+const collapsing =
+  'Editors can start document.collapse with the current revision. Set expanded on a headingId from this outline using the session and sequence. The fold is private to that session.'
+const inspecting =
+  'An object read of "Page setup of section 1" gives the paper, margins, columns and running heads. "Word count of Document" counts a document, heading or paragraph.'
+const proofing =
+  'Editors can read the object "Proofing en-US of Document", or en-GB, for corrections. Pass the id of one to setText as "at" with its replacement.'
 export function documents(fonts: FontBook): Served<'document'> {
+  const boundaries = {
+    characters: new Intl.Segmenter('en', { granularity: 'grapheme' }),
+    words: new Intl.Segmenter('en', { granularity: 'word' }),
+  }
   const laid = new WeakMap<DocReader, { readonly version: number; readonly pages: DocumentPages }>()
   const pagesOf = (file: DocReader): DocumentPages => {
     const known = laid.get(file)
@@ -75,7 +85,7 @@ export function documents(fonts: FontBook): Served<'document'> {
     read: (file, ask) => {
       const result = read(
         file,
-        ask,
+        { ...ask, boundaries },
         ask.what === 'outline'
           ? numbersFor(file, 'outline')
           : ask.what === 'content' || ask.what === 'object'
@@ -83,20 +93,10 @@ export function documents(fonts: FontBook): Served<'document'> {
             : undefined,
         (reader) => (reader.blocks.length <= mostToNumber ? pagesOf(reader) : undefined),
       )
-      if (
-        isRefusal(result) ||
-        ask.what !== 'outline' ||
-        ask.place !== undefined ||
-        ask.after !== undefined ||
-        (ask.role !== 'owner' && ask.role !== 'editor')
-      )
+      if (isRefusal(result) || ask.what !== 'outline' || ask.place !== undefined || ask.after !== undefined)
         return result
-      return {
-        ...result,
-        notes: [
-          'Editors can start document.collapse with the current revision. Set expanded on a headingId from this outline using the session and sequence. The fold is private to that session.',
-        ],
-      }
+      const edits = ask.role === 'owner' || ask.role === 'editor'
+      return { ...result, notes: [inspecting, ...(edits ? [collapsing, proofing] : [])] }
     },
     searchEntries: (file) => searchEntries(file, numbersFor(file, 'content')),
     pages: (file, place) => pages(file, place, pagesOf(file)),

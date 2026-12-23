@@ -1,6 +1,6 @@
-import { LineSize } from '../model/sheet-parts.ts'
 import type { Sheet } from '../model/workbook.ts'
 import { badXls } from './xls-container.ts'
+import { LegacyLines } from './xls-dimensions.ts'
 import { records, type Biff } from './xls-records.ts'
 
 interface Group {
@@ -13,11 +13,16 @@ interface Group {
 function inside(group: Group, row: number, column: number): boolean {
   return row >= group.firstRow && row <= group.lastRow && column >= group.firstColumn && column <= group.lastColumn
 }
-export function worksheetLayout(data: Biff, start: number, limit: number | undefined, sheet: Sheet) {
+export function worksheetLayout(
+  data: Biff,
+  start: number,
+  limit: number | undefined,
+  sheet: Sheet,
+  note: (text: string) => void,
+) {
   const groups = new Map<number, Group>(),
-    hidden = LineSize.parse({ hidden: true, level: 0, folded: false })
-  let anchor: Biff | undefined,
-    axes = 0
+    lines = new LegacyLines(sheet, note)
+  let anchor: Biff | undefined
   for (const { type, body } of records(data, start, 16, limit)) {
     if (type === 0x4bc) {
       if (anchor === undefined || anchor.word(20) !== 5 || anchor.byte(22) !== 1)
@@ -43,22 +48,10 @@ export function worksheetLayout(data: Biff, start: number, limit: number | undef
       )
         badXls('Invalid shared formula definition.')
       groups.set(key, group)
-    } else if (type === 0x208 && (body.word(12) & 32) !== 0) {
-      const key = sheet.rows.keyAt(body.word(0) + 1) ?? badXls('Invalid hidden row.')
-      sheet.putRowSize(key, hidden)
-    } else if (type === 0x7d && (body.word(8) & 1) !== 0) {
-      const first = body.word(0),
-        last = body.word(2)
-      if (first > last || last >= 256) badXls('Invalid column range.')
-      axes += last - first + 1
-      if (axes > 65536) badXls('Too many column definitions.')
-      for (let i = first; i <= last; i++) {
-        const key = sheet.columns.keyAt(i + 1) ?? badXls('Invalid hidden column.')
-        sheet.putColumnSize(key, hidden)
-      }
-    } else if (type === 0x225 && (body.word(0) & 2) !== 0) badXls('The default row height hides all rows.')
+    } else lines.take(type, body)
     anchor = type === 6 ? body : undefined
   }
+  lines.finish()
   return (body: Biff, row: number, column: number): Uint8Array | undefined => {
     if (body.byte(22) !== 1 || body.word(20) !== 5) return undefined
     const anchorColumn = body.word(25)
