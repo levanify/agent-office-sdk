@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-REPLACE-TEXT",
+  "kind": "integration",
+  "build": "db5d4e080f62732026ef105e1d041be50c3690cb",
+  "run": "Bun test run of pdf-imported.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/pdf-imported.test.ts",
+  "scope": "39 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "117 matched",
+  "actual": "117 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-replace-text-db5d4e08-integration-results.json",
+  "digest": "1364842579d9ef7b8bebbb776d19a83debb0a83a08410d5d78c70cfaa655d25e"
+}
