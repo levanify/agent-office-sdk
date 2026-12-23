@@ -37,15 +37,15 @@ function slideIn(copy: 'clean' | 'full'): string {
     .join('')
 }
 
-function keepsFormula(copy: 'full' | 'clean'): void {
-  const xml = slideIn(copy)
-  expect(xml).toContain('Growth')
-  expect([...xml.matchAll(/<m:t>([^<]*)<\/m:t>/g)].map(([, words]) => words)).toEqual(['x+1'])
-  expect(xml).not.toMatch(/<a14:m\/>/)
-}
+const formulaIn = (xml: string) => ({
+  words: xml.includes('Growth'),
+  formulas: [...xml.matchAll(/<m:t>([^<]*)<\/m:t>/g)].map(([, words]) => words),
+  isEmpty: /<a14:m\/>/.test(xml),
+})
+const kept = { words: true, formulas: ['x+1'], isEmpty: false }
 it('F01 keeps a formula in the text of a slide in the full copy [cap:SL-56]', () => {
-  keepsFormula('full')
+  expect(formulaIn(slideIn('full'))).toEqual(kept)
 })
 it('F01 keeps a formula in the text of a slide in the clean copy [cap:SL-56]', () => {
-  keepsFormula('clean')
+  expect(formulaIn(slideIn('clean'))).toEqual(kept)
 })
