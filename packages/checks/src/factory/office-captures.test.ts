@@ -193,7 +193,10 @@ it('M04 never gives Office a file with a structure fault, names the part and goe
     const empty = '<scenarios><scenario name="Rates" count="2"/></scenarios><pageMargins '
     expect(text).toContain('<pageMargins ')
     files.set(sheet, new TextEncoder().encode(text.replace('<pageMargins ', empty)))
-    const faulty = { ...specimen('faulty'), make: () => packFiles(files) },
+    const faulty = {
+        ...specimen('faulty'),
+        make: () => packFiles([...files].map(([path, bytes]) => ({ path, bytes, squeeze: true }))),
+      },
       office = new PretendOffice()
     const { captures, stopped } = await captureAll(office.desk, store, [faulty, specimen('second')], limits, quiet)
     expect(stopped).toEqual([
@@ -201,6 +204,18 @@ it('M04 never gives Office a file with a structure fault, names the part and goe
     ])
     expect([...captures.keys()]).toEqual(['Excel/second'])
     expect(office.started).toEqual([sha(totals(121))])
+  })
+})
+
+it('M04 refuses a second run in the same folder and works again when the first has ended', async () => {
+  await inFolder(async (store) => {
+    const office = new PretendOffice(),
+      run = () => captureAll(office.desk, store, [specimen('first'), specimen('second')], limits, quiet)
+    const [first, second] = await Promise.allSettled([run(), run()])
+    expect(first.status).toBe('fulfilled')
+    expect(second).toMatchObject({ status: 'rejected', reason: { message: 'Another run is using this folder' } })
+    expect(office.started).toEqual([sha(totals(120)), sha(totals(121))])
+    expect((await run()).stopped).toEqual([])
   })
 })
 
