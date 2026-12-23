@@ -6,7 +6,7 @@ import { cellReply } from '../read/cell-reply.ts'
 import { checkboxText } from '../model/checkbox-state.ts'
 import { setCells } from './raw-edits.ts'
 import { oneCell } from './states/choosing.ts'
-import { PictureFile, Shapes } from './drawing-panel.tsx'
+import { pictureEntries, Shapes } from './drawing-panel.tsx'
 import { Do, Looks } from './look-tools.tsx'
 import { itemsOf } from './menu-choices.ts'
 import type { SheetView } from './sheet-view.ts'
@@ -109,8 +109,6 @@ export function Toolbar({ view }: Open): ReactNode {
       <Looks view={view} />
       <BarGap />
       <Shapes view={view} off={!look.canEdit} />
-      <PictureFile view={view} off={!look.canEdit} />
-      <PictureFile view={view} off={!look.canEdit} inCell />
       <Menu
         says="Insert and delete"
         shown="Insert"
@@ -136,6 +134,7 @@ export function Toolbar({ view }: Open): ReactNode {
             'table',
           ]),
           ...analysis('setPivot', 'Pivot table'),
+          ...pictureEntries(view, !look.canEdit),
           ...itemsOf(view, look, ['link', 'comment', 'fileLink', 'source']),
         ]}
       />

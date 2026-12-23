@@ -35,6 +35,7 @@ export interface OldFile {
   readonly slides: readonly { readonly boxes: readonly OldBox[]; readonly notes?: string; readonly hidden?: boolean }[]
   readonly master?: readonly OldBox[]
   readonly link?: string
+  readonly film?: boolean
   readonly password?: boolean
 }
 export const boldRed = (bold: number, rest: number): Piece =>
@@ -134,7 +135,7 @@ export function streamsOf(
 export const packed = (all: readonly Piece[], packing: Packing = {}): Uint8Array =>
   new Uint8Array(flatCompound(streamsOf(all, packing)))
 export const documentOf = (more: readonly Piece[]): Piece => holding(1_000, [size, ...more])
-export function oldFile({ slides, master = [], link, password = false }: OldFile): Uint8Array {
+export function oldFile({ slides, master = [], link, film = false, password = false }: OldFile): Uint8Array {
   const top = 0x80000001,
     parts: Piece[] = [
       holding(1_016, [slideSettings(0, 0), drawing(master, 1_024), scheme]),
@@ -155,12 +156,13 @@ export function oldFile({ slides, master = [], link, password = false }: OldFile
     first = 2
   const document = holding(1_000, [
     size,
-    ...(link === undefined
+    ...(link === undefined && !film
       ? []
       : [
           holding(1_033, [
             record(1_034, [long(1)]),
-            holding(4_055, [record(4_051, [long(1)]), record(4_026, [wide(link)], 1)]),
+            ...(link === undefined ? [] : [holding(4_055, [record(4_051, [long(1)]), record(4_026, [wide(link)], 1)])]),
+            ...(film ? [holding(4_102, [])] : []),
           ]),
         ]),
     holding(1_010, [holding(2_005, [record(4_023, [wide('Arial'.padEnd(32, '\0')), Buffer.alloc(4)])])]),

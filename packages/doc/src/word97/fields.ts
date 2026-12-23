@@ -5,6 +5,7 @@ interface Open {
   readonly at: number
   readonly separate: number | undefined
 }
+const deepest = 100
 const letters: ReadonlyMap<number, FieldPart> = new Map([
   [0x13, 'begin'],
   [0x14, 'separate'],
@@ -21,6 +22,7 @@ export function wholeFields(text: string, from: number, to: number): ReadonlyMap
       open[open.length - 1] = { at: last.at, separate: last.separate ?? at }
     else if (part === 'end' && last !== undefined) {
       open.pop()
+      if (open.length >= deepest) continue
       out.set(last.at, 'begin')
       if (last.separate !== undefined) out.set(last.separate, 'separate')
       out.set(at, 'end')

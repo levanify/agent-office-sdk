@@ -52,10 +52,14 @@ interface Links {
   readonly to: number
   readonly link: number
 }
+const toAddress = 4,
+  elsewhere: readonly number[] = [2, 3, 7],
+  noAddress = -1
 export function linkNumber(action: OldRecord | undefined): number | undefined {
   const atom = action === undefined ? undefined : ofKind(recordsIn(action), kinds.actionAtom)
-  if (atom === undefined || atom.data.byteLength < 9 || atom.data.getUint8(8) !== 4) return undefined
-  return atom.data.getUint32(4, true)
+  if (atom === undefined || atom.data.byteLength < 9) return undefined
+  const does = atom.data.getUint8(8)
+  return does === toAddress ? atom.data.getUint32(4, true) : elsewhere.includes(does) ? noAddress : undefined
 }
 function linksIn(block: readonly OldRecord[]): readonly Links[] {
   return block.flatMap((record, i) => {

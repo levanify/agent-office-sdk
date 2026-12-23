@@ -101,6 +101,7 @@ export function RecorderPanel({ view, recorder }: Open & { readonly recorder: Fo
           <label className="ao-stack">
             Formatting steps
             <textarea
+              className="ao-input"
               rows={state.text === '' ? 2 : 5}
               spellCheck={false}
               value={state.text}

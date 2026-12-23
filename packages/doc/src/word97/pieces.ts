@@ -1,6 +1,6 @@
 import type { OldFile } from './file-head.ts'
-import { settingsIn, type Settings } from './changes.ts'
-import { damaged, oneByteText, plexIn, type Stream } from './stream.ts'
+import type { Settings } from './changes.ts'
+import { damaged, oneByteText, plexIn } from './stream.ts'
 
 export interface TextPiece {
   readonly from: number
@@ -16,11 +16,11 @@ export interface OldText {
 }
 export function textIn(file: OldFile): OldText {
   const part = file.table('pieces'),
-    changes: Stream[] = []
+    changes: Settings[] = []
   let at = 0
   while (at < part.length && part.byte(at) === 1) {
     const size = part.word(at + 1)
-    changes.push(part.part(at + 3, size))
+    changes.push(file.room.settings(part.part(at + 3, size)))
     at += 3 + size
   }
   if (at >= part.length || part.byte(at) !== 2) damaged()
@@ -42,13 +42,12 @@ export function textIn(file: OldFile): OldText {
     end = to
     texts.push(narrow ? oneByteText(file.main.part(start, to - from).bytes) : file.main.text(start, to - from))
     if ((change & 1) === 0 && change !== 0) hasQuickLooks = true
-    const more = (change & 1) === 1 ? changes[change >> 1] : undefined
     pieces.push({
       from,
       to,
       at: start,
       width: narrow ? 1 : 2,
-      settings: more === undefined ? [] : [...settingsIn(more)],
+      settings: ((change & 1) === 1 ? changes[change >> 1] : undefined) ?? [],
     })
   }
   const told = Object.values(file.lengths).reduce((sum, letters) => sum + letters, 0)
