@@ -2,8 +2,8 @@ export const locked: ReadonlyMap<string, string> = new Map(
   Object.entries({
     'document-catalog-wording-revisions.json': 'efaa8668d88ec7b22af1705fb48b725886fc0504383a44dab0fa112ef39e54b7',
     'first-release-wording-revisions.json': 'e2bb55c10494b958f672ee433590b0245524df12ca25fb49b8694e2e2f1d6e2c',
-    'first-release-edit-revisions.json': '0cf3eea8fba6cac71ca082dd7301a6d6bfd918331332e357ce35a908184466c7',
-    'first-release-action-revisions.json': '9e6f752fb06542a6a7ea242e452b6f2883f303885e342cc2a90d2836af8c7427',
+    'first-release-edit-revisions.json': '33a6cf898ff692c6483ae6ee34816878bedbfaea500bfe09a09189548a7f0447',
+    'first-release-action-revisions.json': 'd875455728e27a6139a5fb2b6c1fe991599d7949b7e42cd6b19cc06e3cc7fd08',
     'document-presence-wording-revisions.json': '49429732357c859d9b7ae952fcc4a1afdbc79824b6cc11e7f16a2543a7ddde30',
     'document-presence-action-revisions.json': 'e26d629987beb9e63bc7d0bc193baeffd422bd12ac062a88c5680a35bdf96029',
     'saved-forms-wording-revisions.json': 'cde984895aa5bdd233a5791fb0c475e6a18b1492ba99e776257f4192f895d5eb',
