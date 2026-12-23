@@ -11,6 +11,7 @@ import { ChangedPackage, sameBytes } from './changed-package.ts'
 import { chartDataIn } from './chart-data-found.ts'
 import { withChartData } from './chart-data-sheet.ts'
 import { packageReview } from './package-review.ts'
+import { pivotsLeftAsValues } from './pivots-left-as-values.ts'
 import { cleanBook } from './clean-copy.ts'
 import { blankPackage, chartPage } from './empty-workbook.ts'
 import { contentTypes } from './part-kinds.data.ts'
@@ -72,6 +73,7 @@ export function writeWorkbook(given: WorkbookReader, how: HowToWrite): Written {
   const changed = writer.write(clean)
   const bytes = changed === undefined && original !== undefined ? original : (changed ?? source.save(1))
   const notes = [
+    ...(clean ? pivotsLeftAsValues(book) : []),
     ...replacedNotes(leaving.replaced, { sheets: book.sheets, others: [...names, ...rules] }),
     ...packageReview(book, base.file, bytes, clean),
   ]
