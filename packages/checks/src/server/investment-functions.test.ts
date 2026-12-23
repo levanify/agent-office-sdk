@@ -14,7 +14,7 @@ const examples = [
   ['PDURATION(0.025,2000,2200)', 3.85986616262265],
   ['FVSCHEDULE(1,{0.09,0.11,0.1})', 1.33089],
   ['TBILLEQ(43000,43090,0.05)', 0.0513361462728551],
-  ['ACCRINTM(43000,43180,0.07)', 34.8055555555556],
+  ['ACCRINTM(43000,43180,0.07,1000)', 34.8055555555556],
   ['PRICEDISC(43000,43180,0.1,100)', 95.0277777777778],
   ['YIELDDISC(43000,43180,95,100)', 0.105851220229344],
   ['INTRATE(43000,43180,95,100)', 0.105851220229344],
@@ -36,17 +36,31 @@ function success<T>(value: T | Refusal): T {
 }
 
 function verify(payload: unknown, first: number): void {
-  const { cells } = z.object({ cells: z.array(z.tuple([z.object({ value: z.number() })])).length(examples.length) }).parse(payload)
+  const { cells } = z
+    .object({ cells: z.array(z.tuple([z.object({ value: z.number() })])).length(examples.length) })
+    .parse(payload)
   expect(cells[0]?.[0].value).toBe(first)
-  for (const [index, [, value]] of examples.entries()) if (index !== 0) expect(cells[index]?.[0].value).toBeCloseTo(value, 8)
+  for (const [index, [, value]] of examples.entries())
+    if (index !== 0) expect(cells[index]?.[0].value).toBeCloseTo(value, 8)
 }
 
 it('N05 S10 keeps twenty financial formulas live across an SDK export, XLSX import, MCP edit and HTTP download', async () => {
-  const files = await openFiles(), { boss, acme, origin } = files
+  const files = await openFiles(),
+    { boss, acme, origin } = files
   try {
-    const auth = await agentOf(boss), http = overHttp(auth, origin).caller, mcp = overMcp(auth, origin)
+    const auth = await agentOf(boss),
+      http = overHttp(auth, origin).caller,
+      mcp = overMcp(auth, origin)
     let count = 0
-    const local = { context: () => ({ now: '2026-12-20T09:00:00.000Z', author: 'local', ids: { next: () => `quote${++count}` }, linked: () => undefined, upload: () => undefined }) }
+    const local = {
+      context: () => ({
+        now: '2026-12-20T09:00:00.000Z',
+        author: 'local',
+        ids: { next: () => `quote${++count}` },
+        linked: () => undefined,
+        upload: () => undefined,
+      }),
+    }
     const session = workbooks.create('Cash flows', local)
     const values = examples.map(([formula]) => [`=${formula}`])
     success(success(session.range(range)).set(values))
@@ -62,5 +76,7 @@ it('N05 S10 keeps twenty financial formulas live across an SDK export, XLSX impo
     verify(success(success(reopened.range(range)).read()), 1.3125)
     await http.do('undo', { of: [idIn(change, 'change')] })
     expect((await mcp.do('fetch', read))['cells']).toEqual(before['cells'])
-  } finally { await files.close() }
+  } finally {
+    await files.close()
+  }
 }, 120_000)
