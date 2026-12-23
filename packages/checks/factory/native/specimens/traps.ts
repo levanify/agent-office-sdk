@@ -4,7 +4,7 @@ import { changed } from './changed-part.ts'
 
 const total = (): Uint8Array => workbook([{ edit: 'setCells', at: 'Sheet1!A1', values: [[1], [2], ['=A1+A2']] }])
 const page = (): Uint8Array => document([{ edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Harbour' }] }])
-const slide = (): Uint8Array => deck([{ edit: 'addSlide', layout: 'Title Only', title: 'Harbour' }])
+const slide = (): Uint8Array => deck([{ edit: 'addSlide', where: 'end', layout: 'Title Only', title: 'Harbour' }])
 const damaged = (program: Program, make: () => Uint8Array): Specimen => ({
   name: 'damaged',
   program,

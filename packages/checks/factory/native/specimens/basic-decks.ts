@@ -6,7 +6,7 @@ export const basicDecks: readonly Specimen[] = [
     program: 'PowerPoint',
     make: () =>
       deck(
-        [{ edit: 'addSlide', layout: 'Title Only', title: 'Harbour review' }],
+        [{ edit: 'addSlide', where: 'end', layout: 'Title Only', title: 'Harbour review' }],
         [
           {
             edit: 'addShape',

@@ -10,7 +10,7 @@ const place = (x: number, y: number, width: number, height: number) => ({
   flipH: false,
   flipV: false,
 })
-const slide = (title: string): DeckEdit => ({ edit: 'addSlide', layout: 'Title Only', title })
+const slide = (title: string): DeckEdit => ({ edit: 'addSlide', where: 'end', layout: 'Title Only', title })
 
 export const moreDecks: readonly Specimen[] = [
   {
@@ -144,6 +144,10 @@ export const moreDecks: readonly Specimen[] = [
             edit: 'addTable',
             slide: 'Slide 1',
             position: { x: 60, y: 140, width: 480, height: 120 },
+            headingRow: true,
+            bandedRows: true,
+            totalRow: false,
+            firstColumn: false,
             content: [
               ['Berth', 'Fee'],
               ['North', '120'],

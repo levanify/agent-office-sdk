@@ -49,8 +49,20 @@ const report: readonly (readonly DocumentEdit[])[] = [
   [
     { edit: 'addFootnote', at: 'paragraph 3', behind: 'grew', text: 'Since last year' },
     { edit: 'addCaption', at: 'table 1', text: 'Ships at each quay' },
-    { edit: 'setHeaderFooter', kind: 'header', content: [{ paragraph: 'Harbour office' }] },
-    { edit: 'setHeaderFooter', kind: 'footer', content: [{ paragraph: [{ text: 'Leaf ' }, { field: 'page' }] }] },
+    {
+      edit: 'setHeaderFooter',
+      section: 'all',
+      kind: 'header',
+      pages: 'all',
+      content: [{ paragraph: 'Harbour office' }],
+    },
+    {
+      edit: 'setHeaderFooter',
+      section: 'all',
+      kind: 'footer',
+      pages: 'all',
+      content: [{ paragraph: [{ text: 'Leaf ' }, { field: 'page' }] }],
+    },
   ],
   [{ edit: 'addReference', at: 'paragraph 10', to: 'Details', show: 'page' }],
 ]
@@ -110,8 +122,7 @@ export const writerDocuments: readonly Specimen[] = [
   written({ name: 'report-for-ada', did: 'a report is filled in for one recipient', make: toAda }),
   written({
     name: 'report-locked',
-    cap: 'DO-65',
-    did: 'a report with a password. A wrong password is not tried in Word, and nothing is edited there',
+    did: 'a report with a password. It is not handed to Word, because nobody gives a password to Office',
     password: secret,
     make: () => locked,
   }),

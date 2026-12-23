@@ -21,7 +21,7 @@ export const moreDocuments: readonly Specimen[] = [
           at: 'paragraph 3',
           style: { align: 'centre', spaceAfter: 12, keepWithNext: true },
         },
-        { edit: 'replaceText', find: 'berth', replacement: 'quay' },
+        { edit: 'replaceText', find: 'berth', replacement: 'quay', matchCase: true, wholeWords: false },
       ],
     ],
     file: {

@@ -27,7 +27,6 @@ export interface Claim {
 export interface Tries {
   readonly locked: string
   readonly open: string
-  readonly password?: string
 }
 export interface Specimen {
   readonly name: string
@@ -153,11 +152,7 @@ export function reopened(program: Program, bytes: Uint8Array, ending?: OtherEndi
 const asked = / (?:shown|recalculated)$/
 export const shownIn = (specimen: Specimen): readonly string[] =>
   specimen.tries === undefined ? shownOn(specimen) : given(specimen.tries)
-const given = ({ locked, open, password }: Tries): readonly string[] => [
-  locked,
-  open,
-  ...(password === undefined ? [] : [password]),
-]
+const given = ({ locked, open }: Tries): readonly string[] => [locked, open]
 const shownOn = (specimen: Specimen): readonly string[] =>
   specimen.claims.flatMap((claim) =>
     Object.keys(claim.live ?? {}).flatMap((key) => (asked.test(key) ? [key.replace(asked, '')] : [])),

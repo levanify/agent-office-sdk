@@ -1,3 +1,4 @@
+import type { WorkbookEdit } from '@office/sheet'
 import { type Specimen, workbook } from '../specimen.ts'
 import { cells, white, yellow } from './cells.ts'
 
@@ -92,6 +93,8 @@ export const reviewWorkbooks: readonly Specimen[] = [
           'open cell takes a value': true,
           'locked cell takes a format': false,
           'workbook takes a new sheet': false,
+          'sheet is protected': true,
+          'workbook is protected': true,
         },
         file: {
           'structure protected': true,

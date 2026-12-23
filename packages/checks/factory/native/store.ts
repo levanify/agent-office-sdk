@@ -34,8 +34,8 @@ const writtenByOffice = (path: string): boolean => existsSync(path) && sha(readF
 const savedEnding = ({ program, ending, savesInPlace }: Specimen): string =>
   savesInPlace === true && ending !== undefined ? ending : programs[program].ending
 
-const scriptOf = ({ program, savesInPlace = false, tries }: Specimen): string =>
-  fingerprint(scriptFor(program, savesInPlace, tries !== undefined))
+const scriptOf = ({ program, savesInPlace, tries }: Specimen): string =>
+  fingerprint(scriptFor(program, savesInPlace === true, tries !== undefined))
 
 export class Altered extends Error {}
 export class Busy extends Error {

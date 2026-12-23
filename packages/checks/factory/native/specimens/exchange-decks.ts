@@ -11,7 +11,7 @@ const place = (x: number, y: number, width: number, height: number) => ({
   flipH: false,
   flipV: false,
 })
-const slide = (title: string): DeckEdit => ({ edit: 'addSlide', layout: 'Title Only', title })
+const slide = (title: string): DeckEdit => ({ edit: 'addSlide', where: 'end', layout: 'Title Only', title })
 const shape = (name: string, x: number, text = name): DeckEdit => ({
   edit: 'addShape',
   slide: 'Slide 1',
