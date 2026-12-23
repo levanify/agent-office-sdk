@@ -10,7 +10,7 @@ Four ports must be free: 4200 for the Office server, 4310 for the page, 4311 for
 
 ## Get the packages
 
-If you downloaded the archives with a release, make an empty folder, put them into it as `archives`, and go on with `package.json` below.
+If you downloaded the archives with a release, make an empty folder with a folder `archives` in it, put the twelve `.tgz` files there, and go on with `package.json` below.
 
 If you have the source, build them from the root of the repository:
 
@@ -150,7 +150,7 @@ bun run office-signing-key http://localhost:4200 ./office-key.json "Customer app
 
 With the container, the same command is in the folder of the bundle: `bun tools/signing-key.mjs http://localhost:4100 ./office-key.json "Customer app"`. Copy `office-key.json` into this folder then.
 
-`office-key.json` can sign in as anybody in the organisation. Keep it on your server. Keep it, `.env`, `files` and `files-record` out of your repository.
+`office-key.json` can sign in as anybody in the organisation. Keep it on your server. Keep it, `.env`, `files`, `files-record`, `node_modules` and `dist` out of your repository.
 
 Your server signs a short message about the person who is signed in to your app, and gets a token for it. Save this as `office-token.ts`:
 
@@ -316,7 +316,7 @@ import { defineConfig } from 'vite'
 export default defineConfig({ server: { port: 4310, strictPort: true, proxy: { '/office-token': 'http://127.0.0.1:4311' } } })
 ```
 
-See that the types fit:
+See that the types fit. It ends with "No type errors":
 
 ```sh
 bun --no-env-file --no-install check --no-script --all --no-pretty
@@ -330,7 +330,7 @@ bun --bun run vite
 
 Now open the address that `first-file.ts` has printed. Until a file is open, the workspace shows the files of the person. Click the card "Budget". The spreadsheet opens beside the chat, and you can type in it. **Ask about the selection** writes the chosen place to the console of the browser, where your own chat would get it. **Files** goes back to the files.
 
-- `signIn` is called when there is no token yet and when the old one has ended. You can also give a first `token`. Without `token` the browser notes one refused request at the start. That is normal.
+- `signIn` is called when there is no token yet and when the old one has ended. The workspace then works as the person it names, even if somebody else is signed in to the Office server in the same browser. You can also give a first `token`. Without `token` the browser notes one refused request at the start. That is normal.
 - The workspace fills the element around it. Give that element a height.
 - `files={false}` leaves out the list of files at the side. Files open as tabs. `office.show({ at: 'files' })` shows the files in the workspace itself.
 - `ArtifactCard` opens a file when it is clicked. `kind` is `spreadsheet`, `deck` or `document`, or one of the [previews](#boards-contact-tables-and-pdf-editing), and `place` goes to a range, a slide or a heading.
@@ -393,6 +393,8 @@ It gives `done`, `needs_review` when somebody has worked on the same places sinc
 To talk about what the person has selected, send `now.selection()` with the message. The agent reads it with `fetch`, the same `place` and the same `revision`, and finds the right cells even when somebody has added a row above them. For a chart, ask for `"what": "outline"`.
 
 ## See all of it work
+
+This part needs the source. The archives do not have it.
 
 `app/src/web/chat` is a small chat beside the workspace, and `app/src/server/example-agent.ts` is a script that plays its agent, so it needs no model. An administrator makes a key in Settings, under "Keys for your own application", and saves it as `office-key.json`. Start the server with `OFFICE_OTHER_ADDRESSES=http://localhost:4300`, then:
 
