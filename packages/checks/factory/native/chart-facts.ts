@@ -1,0 +1,79 @@
+import type { PlainElement } from '../../src/engines/plain-xml.ts'
+import { attribute, child, children, colourOf, elements, every, local, type Noted, numberOf, type Package, setting, words } from './parts.ts'
+
+const pointsIn = (cache: PlainElement | undefined): string =>
+  children(cache, 'pt')
+    .map((one) => (attribute(one, 'idx') ?? '') + '=' + words(child(one, 'v')))
+    .join('; ')
+const sourceIn = (element: PlainElement | undefined): PlainElement | undefined => elements(element)[0]
+const cacheIn = (source: PlainElement | undefined): PlainElement | undefined =>
+  elements(source).find((one) => /Cache$/.test(local(one.name))) ??
+  (/Lit$/.test(local(source?.name ?? '')) ? source : undefined)
+const value = (element: PlainElement | undefined, ...path: readonly string[]): string | undefined =>
+  attribute(child(element, ...path), 'val')
+
+function series(noted: Noted, place: string, one: PlainElement): void {
+  const name = child(one, 'tx'),
+    reference = child(name, 'strRef')
+  noted.say(place + ' name', words(child(reference, 'strCache', 'pt', 'v')) || words(child(name, 'v')))
+  noted.say(place + ' name from', words(child(reference, 'f')) || undefined)
+  for (const [part, says] of [
+    ['cat', 'labels'],
+    ['val', 'values'],
+    ['xVal', 'x'],
+    ['yVal', 'y'],
+    ['bubbleSize', 'sizes'],
+  ] as const) {
+    const source = sourceIn(child(one, part))
+    if (source === undefined) continue
+    noted.say(place + ' ' + says + ' from', words(child(source, 'f')) || undefined)
+    noted.say(place + ' ' + says, pointsIn(cacheIn(source)))
+  }
+  const look = child(one, 'spPr')
+  noted.say(place + ' fill', colourOf(child(look, 'solidFill')) ?? (child(look, 'noFill') ? 'none' : undefined))
+  noted.say(place + ' line', colourOf(child(look, 'ln', 'solidFill')))
+  for (const point of children(one, 'dPt'))
+    noted.say(place + ' point ' + value(point, 'idx') + ' fill', colourOf(child(point, 'spPr', 'solidFill')))
+  for (const label of children(child(one, 'dLbls'), 'dLbl'))
+    noted.say(place + ' label ' + value(label, 'idx'), every(label, 't').map(words).join('') || 'shown')
+  noted.say(place + ' labels show value', child(one, 'dLbls', 'showVal') && setting(child(one, 'dLbls', 'showVal')))
+  noted.say(place + ' trend', value(one, 'trendline', 'trendlineType'))
+}
+function axis(noted: Noted, place: string, one: PlainElement): void {
+  noted.say(place + ' kind', local(one.name))
+  noted.say(place + ' position', value(one, 'axPos'))
+  noted.say(place + ' deleted', setting(child(one, 'delete')))
+  noted.say(place + ' least', numberOf(value(one, 'scaling', 'min')))
+  noted.say(place + ' most', numberOf(value(one, 'scaling', 'max')))
+  noted.say(place + ' log', numberOf(value(one, 'scaling', 'logBase')))
+  noted.say(place + ' order', value(one, 'scaling', 'orientation'))
+  noted.say(place + ' format', attribute(child(one, 'numFmt'), 'formatCode'))
+  noted.say(place + ' crosses', value(one, 'crosses') ?? value(one, 'crossesAt'))
+  noted.say(place + ' units', value(one, 'dispUnits', 'builtInUnit'))
+  noted.say(place + ' title', every(child(one, 'title'), 't').map(words).join('') || undefined)
+}
+export function chartFacts(noted: Noted, file: Package, path: string, place: string): void {
+  const chart = child(file.xml(path), 'chart'),
+    area = child(chart, 'plotArea'),
+    groups = elements(area).filter((one) => /Chart$/.test(local(one.name))),
+    axes = elements(area).filter((one) => /^(cat|val|date|ser)Ax$/.test(local(one.name)))
+  noted.say(place + ' kinds', groups.map((one) => local(one.name)).join(' '))
+  noted.say(place + ' title', every(child(chart, 'title'), 't').map(words).join('') || (child(chart, 'title') === undefined ? 'none' : 'automatic'))
+  noted.say(place + ' title from', words(child(chart, 'title', 'tx', 'strRef', 'f')) || undefined)
+  noted.say(place + ' no title', setting(child(chart, 'autoTitleDeleted')))
+  noted.say(place + ' legend', value(chart, 'legend', 'legendPos') ?? 'none')
+  noted.say(place + ' table', child(area, 'dTable') !== undefined)
+  noted.say(place + ' axes', axes.length)
+  const all = groups.flatMap((group) => children(group, 'ser').map((one) => ({ group, one })))
+  noted.say(place + ' series', all.length)
+  const inOrder = all.toSorted((a, b) => Number(value(a.one, 'order')) - Number(value(b.one, 'order')))
+  for (const [n, { group, one }] of inOrder.entries()) {
+    const its = place + ' series ' + (n + 1)
+    noted.say(its + ' kind', local(group.name))
+    noted.say(its + ' direction', value(group, 'barDir'))
+    noted.say(its + ' grouping', value(group, 'grouping'))
+    noted.say(its + ' axis', children(group, 'axId').map((id) => axes.findIndex((ax) => value(ax, 'axId') === attribute(id, 'val')) + 1).join(' '))
+    series(noted, its, one)
+  }
+  for (const [n, one] of axes.entries()) axis(noted, place + ' axis ' + (n + 1), one)
+}
