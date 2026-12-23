@@ -56,8 +56,8 @@ it('W01 fills template slots in the document editor, reads them again after relo
     await page.getByRole('toolbar', { name: 'Editing' }).getByRole('button', { name: /^Undo/ }).click()
     await until(() => textsOf(boss, id), ['Dear Ada,', ...next.slice(1)])
     const stale = await openData(page)
-    await boss.edit(id, [{ edit: 'setText', at: 'paragraph 3', text: 'Changed' }])
     await stale.field('client').fill('Zed')
+    await boss.edit(id, [{ edit: 'setText', at: 'paragraph 1', text: 'Changed' }])
     await until(() => stale.button('Fill').isDisabled(), true)
     await stale.button('Cancel').click()
   } finally {

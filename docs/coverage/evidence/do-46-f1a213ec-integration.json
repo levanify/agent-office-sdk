@@ -1,0 +1,14 @@
+{
+  "id": "DO-46",
+  "kind": "integration",
+  "build": "f1a213eca7a28870559a4ae5b27cdb3e29f80975",
+  "run": "Bun test run of bookmark-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/bookmark-clients.test.ts",
+  "scope": "15 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "45 matched",
+  "actual": "45 matched",
+  "path": "docs/coverage/evidence/do-46-f1a213ec-integration-results.json",
+  "digest": "93e0b68c3b31af6d8226572a76f44d7ab2cb709810183d467fc82cfd82add59d"
+}

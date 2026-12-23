@@ -21,6 +21,7 @@
     "speed": "bun --no-env-file --no-install packages/checks/run/speed.mjs",
     "contract": "bun --no-env-file --no-install packages/checks/run/contract.mjs",
     "report": "bun --no-env-file --no-install packages/checks/factory/report.ts",
+    "pace": "bun --no-env-file --no-install packages/checks/factory/pace.ts",
     "repair": "bun --no-env-file --no-install packages/checks/factory/repair.ts",
     "second-look": "bun --no-env-file --no-install packages/checks/factory/second-look.ts",
     "fails-first": "bun --no-env-file --no-install packages/checks/factory/fails-first.ts",

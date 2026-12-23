@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-FORM",
+  "kind": "red",
+  "build": "6019619b049eaab8fdf205e3290f6d6c4b0343c7",
+  "run": "bun run test --workers=1 packages/checks/src/beside-chat/document-dialogs-beside-a-colleague.test.ts",
+  "fixture": "An invented document in a browser. The dialog Protected form was open with new words in it when a colleague changed another paragraph. The colleague's answer in the other field did not appear in the open form. On the commit before the repair.",
+  "expected": "Expected: \"ok\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\nExpected: \"ok\"\nReceived: \"new\"",
+  "file": "packages/checks/src/beside-chat/document-dialogs-beside-a-colleague.test.ts",
+  "title": "P10 saves an answer in a form after a colleague filled in another field, and refuses when the same field changed [cap:DO-54] [cap:CMD-DOCUMENT-FORM]"
+}

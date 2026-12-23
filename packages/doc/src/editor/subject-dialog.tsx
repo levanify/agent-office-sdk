@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from 'react'
-import { Press, Question, useRead, usePart } from '@office/draw/editor'
+import { Press, Question } from '@office/draw/editor'
 import type { DocReader } from '../model/doc.ts'
 import { subjectInfo, subjectLevels, type SortLanguage } from '../model/index-marks.ts'
+import { useCanEdit, useDocumentNow } from './answers-to-fields.ts'
+import { caretParagraph, isStillThere } from './caret-behind.ts'
 import { Chosen, Entry, type Open } from './panel-fields.tsx'
 import { setSubjectIndex } from './raw-edits.ts'
 
@@ -20,30 +22,35 @@ function subjects(doc: DocReader) {
   return { locale, marks }
 }
 export function SubjectDialog({ view, close }: Open & { readonly close: () => void }): ReactNode {
-  const revision = useRead(view.host, (file) => file.revision)
-  const [original] = useState(() => ({ revision, at: view.over.to.block, ...subjects(view.doc) }))
+  const [at] = useState(() => caretParagraph(view)),
+    now = useDocumentNow(view, (doc) => ({ ...subjects(doc), here: isStillThere(view, at) })),
+    [seen] = useState(now)
   const [subject, setSubject] = useState(''),
     [sub, setSub] = useState(''),
     [third, setThird] = useState('')
-  const [collation, setCollation] = useState<SortLanguage>(original.locale ?? 'en')
-  const [mark, select] = useState(original.marks[0]?.name ?? '')
+  const [collation, setCollation] = useState<SortLanguage>(seen.locale ?? 'en')
+  const [mark, select] = useState(seen.marks[0]?.name ?? '')
   const [confirm, setConfirm] = useState(false)
-  const selected = original.marks.find((item) => item.name === mark)
-  const canEdit = usePart(view.followers, 'state', () => view.canEdit)
-  const stale = original.revision !== revision || !canEdit
+  const marked = now.marks.find((item) => item.name === mark),
+    selected = marked ?? seen.marks.find((item) => item.name === mark),
+    canEdit = useCanEdit(view),
+    resorted = !canEdit || now.locale !== seen.locale,
+    unmarkable = resorted || !now.here,
+    markGone = !canEdit || (selected !== undefined && marked === undefined)
   const checked = subjectLevels.safeParse([
     subject,
     ...(sub.trim() === '' && third.trim() === '' ? [] : [sub]),
     ...(third.trim() === '' ? [] : [third]),
   ])
   const submit = (fields: Parameters<typeof setSubjectIndex>[0], says: string): void => {
-    if (!view.canEdit || original.revision !== view.host.view().revision) return
+    if (!canEdit) return
     close()
     view.edit([setSubjectIndex(fields)], says)
   }
   const title = 'Subject index'
   const cancel = <Press says="Cancel" look="plain" onPress={close} />
-  const warning = stale ? <p>The document changed. Reopen the index to review the current marks.</p> : null
+  const warning =
+    unmarkable || markGone ? <p>The document changed. Reopen the index to review the current marks.</p> : null
   if (confirm)
     return (
       <Question
@@ -55,15 +62,13 @@ export function SubjectDialog({ view, close }: Open & { readonly close: () => vo
             <Press
               says="Remove index and marks"
               look="main"
-              off={stale}
+              off={!canEdit}
               onPress={() => submit({ remove: true }, 'Remove subject index')}
             />
           </>
         }
       >
-        <p>
-          Remove the generated subject index and all {original.marks.length} marks? The marked paragraphs will stay.
-        </p>
+        <p>Remove the generated subject index and all {now.marks.length} marks? The marked paragraphs will stay.</p>
         {warning}
       </Question>
     )
@@ -77,9 +82,9 @@ export function SubjectDialog({ view, close }: Open & { readonly close: () => vo
           <Press
             says="Mark subject"
             look="main"
-            off={stale || !checked.success}
+            off={unmarkable || !checked.success}
             onPress={() => {
-              if (checked.success) submit({ at: original.at, levels: checked.data, collation }, 'Mark subject')
+              if (checked.success) submit({ at, levels: checked.data, collation }, 'Mark subject')
             }}
           />
         </>
@@ -107,14 +112,17 @@ export function SubjectDialog({ view, close }: Open & { readonly close: () => vo
             <Chosen
               says="Marked subject"
               value={mark}
-              options={original.marks.map((item) => ({ value: item.name, says: item.says }))}
+              options={(marked === undefined ? [selected, ...now.marks] : now.marks).map((item) => ({
+                value: item.name,
+                says: item.says,
+              }))}
               onChoose={select}
             />
             <div className="ao-panel-buttons">
               <Press
                 says="Go to paragraph"
                 look="plain"
-                off={stale}
+                off={markGone}
                 onPress={() => {
                   close()
                   view.goToPlace(selected.at)
@@ -123,7 +131,7 @@ export function SubjectDialog({ view, close }: Open & { readonly close: () => vo
               <Press
                 says="Remove mark"
                 look="plain"
-                off={stale}
+                off={markGone}
                 onPress={() =>
                   submit({ at: selected.at, levels: selected.levels, remove: true }, 'Remove subject mark')
                 }
@@ -131,15 +139,15 @@ export function SubjectDialog({ view, close }: Open & { readonly close: () => vo
             </div>
           </>
         )}
-        {original.locale === undefined && selected === undefined ? null : (
+        {now.locale === undefined && selected === undefined ? null : (
           <div className="ao-panel-buttons">
             <Press
               says="Refresh index"
               look="plain"
-              off={stale}
+              off={resorted}
               onPress={() => submit({ collation }, 'Refresh subject index')}
             />
-            <Press says="Remove index" look="plain" off={stale} onPress={() => setConfirm(true)} />
+            <Press says="Remove index" look="plain" off={!canEdit} onPress={() => setConfirm(true)} />
           </div>
         )}
         {warning}

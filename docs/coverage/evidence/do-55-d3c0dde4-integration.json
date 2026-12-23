@@ -1,0 +1,14 @@
+{
+  "id": "DO-55",
+  "kind": "integration",
+  "build": "d3c0dde419ccdd49f86d762162fea0c0116e4103",
+  "run": "Bun test run of recipient-merge-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/recipient-merge-clients.test.ts",
+  "scope": "11 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "33 matched",
+  "actual": "33 matched",
+  "path": "docs/coverage/evidence/do-55-d3c0dde4-integration-results.json",
+  "digest": "3b2ba3cce6641614558a358c3d04a48dac3aedf3a1cac17d3d9fe9cd14b9f0c3"
+}
