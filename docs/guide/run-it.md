@@ -120,7 +120,7 @@ Without a limit for the container, the server uses at most about 60% of the comp
 
 ### Settings for previews
 
-Boards, Contact tables and PDF editing are previews. Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet. The [known limits](../release-1.md#preview) of each are in the draft for version 1.
+Boards, Contact tables and PDF editing are previews. Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet. The [known limits](../release-1.md#preview) of each are in the list for version 1.
 
 They are off unless you turn them on:
 
