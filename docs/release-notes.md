@@ -15,6 +15,7 @@ A beta means: use it for real trials, keep the original of every file you upload
 ### What is included
 
 - **Sheets, Documents and Decks:** open, edit and save Excel, Word and PowerPoint files, and export them to PDF.
+- **Other formats:** opens XLS, XLSB, ODS, CSV and TSV, DOC and ODT, and PPT. Saves copies as XLS, XLSB, ODS, CSV and TSV, and as DOC, ODT, RTF and HTML. A copy in another format can lose things, and the download says what.
 - **New since the first public source:** a form for workbook reports, a comparison of two documents, decks saved as MP4 films, and Office files with a password. 43 more edits are announced to agents and apps.
 - **Working together:** several people in one file, comments, history, undo, and drafts that are merged later.
 - **Agents:** the same actions over MCP and HTTP. Sharing and deleting wait for a person.
@@ -27,7 +28,11 @@ Boards, Contact tables, PDF editing and the Excel and PowerPoint add-ins are pre
 
 ### Security
 
-A file that came back from the bin could show people who had been given access in the meantime a value from another file that they may not open. The person who brought it back was not asked first, as they are when they share a file. This can concern everybody who runs the source that was public before this release, if several people use the same server. Nobody outside the organisation could see anything through this. Update to this release: the server now asks before such a file comes back, and shows nothing until the answer. The update does not look for files that came back earlier. If that matters to you, check who can open files that were in the bin and that take values from another file.
+Two faults of the source that was public before this release are repaired. Update if you run it.
+
+**Files from the bin.** A file that came back from the bin could show people who had been given access in the meantime a value from another file that they may not open. The person who brought it back was not asked first, as they are when they share a file. This can concern everybody who runs the source that was public before this release, if several people use the same server. Nobody outside the organisation could see anything through this. The server now asks before such a file comes back, and shows nothing until the answer. The update does not look for files that came back earlier. If that matters to you, check who can open files that were in the bin and that take values from another file.
+
+**The wrong person in your own app.** This concerns you if your page names its person with `signIn` and gives no first `token`. If somebody was also signed in to the Office server itself in the same browser, your page worked as that account and did not say so. It showed that account's files, and changes were saved in its name. Now the page works only as the person whom your app names.
 
 ### Known limits
 
