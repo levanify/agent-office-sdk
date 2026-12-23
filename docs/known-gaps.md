@@ -232,6 +232,7 @@ What stays open:
 - When more bytes arrive in an upload than were announced, the refusal rounds the announced size up to whole megabytes. For a tiny file it says "This is larger than 1 MB", although the file is far smaller. The app announces the right size, so this concerns programs that upload.
 - Somebody who may edit a file that was shared with them from another person's "My files" cannot rename it. The title looks as if they could, and the refusal says "There is nothing with this ID, or you may not open it", although they have the file open. The owner can rename it.
 - An agent can see the fields for joining and splitting PDFs and for the views of Contact tables even when the server has those previews turned off. Their descriptions say "Preview, may change". Such a request is refused with a message.
+- Some rare ordinary formulas in XLS and XLSB files from Excel give another result here once they are calculated again, because we take the whole range where Excel takes one cell. Of 179 formulas that we tried, 5 differ: `SUM(ROW(B2:B9))`, `SUM(+B2:B9)`, `SUMPRODUCT(IF(A1:A6="x",B1:B6,0))`, `SUMPRODUCT(INDEX(B1:B6,ROW(B1:B3)))` and `SUMPRODUCT(VLOOKUP(E2:E3,E1:F4,2,FALSE))`. Right after opening they show the number that Excel saved.
 
 ## Typing that meets another change
 
