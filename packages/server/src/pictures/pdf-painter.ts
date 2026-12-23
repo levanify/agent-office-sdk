@@ -2,6 +2,7 @@ import { isRefusal, refuse, type Refusal } from '@office/core'
 import { coveredOf, mayOpen, type Cut, type FontBook, type Frame, type Instruction, type Paint } from '@office/draw'
 import type PDFDocument from 'pdfkit'
 import type { PdfColour, PdfImage } from 'pdfkit'
+import { faultOfPng } from './broken-png.ts'
 import { inPdfKind, type ReadyPicture, type ReadyPictures } from './drawn-pictures.ts'
 import { innerName } from './pdf-places.ts'
 
@@ -161,9 +162,13 @@ export class PdfPainter {
   }
   #image(picture: ReadyPicture): PdfImage | undefined {
     if (this.#opened.has(picture)) return this.#opened.get(picture)
-    const made = this.#embedded(inPdfKind(picture) ?? this.#cut(picture, whole))
+    const made = this.#embedded(inPdfKind(picture) ?? this.#redrawn(picture))
     this.#opened.set(picture, made)
     return made
+  }
+  #redrawn(picture: ReadyPicture): Uint8Array | undefined {
+    const { bytes } = picture
+    return bytes !== undefined && isRefusal(faultOfPng(bytes)) ? undefined : this.#cut(picture, whole)
   }
   #embedded(bytes: Uint8Array | undefined): PdfImage | undefined {
     const made = bytes === undefined ? refuse('invalid', damaged) : this.#readByPdfkit(bytes)

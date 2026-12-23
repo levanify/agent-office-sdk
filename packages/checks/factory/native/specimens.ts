@@ -1,6 +1,7 @@
 import { analysisCharts } from './specimens/analysis-charts.ts'
 import { basicDecks } from './specimens/basic-decks.ts'
 import { basicDocuments } from './specimens/basic-documents.ts'
+import { calculationWorkbooks } from './specimens/calculation-workbooks.ts'
 import { cellWorkbooks } from './specimens/cell-workbooks.ts'
 import { chartWorkbooks } from './specimens/chart-workbooks.ts'
 import { dataWorkbooks } from './specimens/data-workbooks.ts'
@@ -31,6 +32,7 @@ export const specimens: readonly Specimen[] = [
   ...conditionWorkbooks,
   ...formulaWorkbooks,
   ...functionWorkbooks,
+  ...calculationWorkbooks,
   ...structureWorkbooks,
   ...dataWorkbooks,
   ...writerDocuments,
