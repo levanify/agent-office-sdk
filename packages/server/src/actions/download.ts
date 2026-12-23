@@ -1,3 +1,4 @@
+import { asUploaded, forTheAddIn, noSignatureHere, ofADraft, signatureEnded } from './download-notes.ts'
 import { doubtOf, pageOf, type Inspection } from './download-warnings.ts'
 import { mergeDownload } from './merge-exports.ts'
 import { pdfExport, validJob } from './pdf-exports.ts'
@@ -36,14 +37,6 @@ interface Made {
   readonly revision: number
   readonly notExact?: readonly string[]
 }
-const noSignatureHere = 'The file is digitally signed, but this copy is not',
-  signatureEnded = 'The digital signature that this file came with has ended. This copy is not signed'
-const ofADraft =
-  'This is a copy of a draft. If somebody changes it and uploads it, it becomes a new file, and no change of this one. To go on in Office, merge the draft first, and then download the file'
-const asUploaded = 'This is the file as it was uploaded, without what was changed here since',
-  resultsAsSaved = 'Excel and other programs show its results as they were saved'
-const forTheAddIn =
-  'This copy keeps all formulas. Refresh it in Excel with the add-in. On a computer without the add-in, a number in it can be wrong without looking wrong'
 const mostNotes = 200,
   mostWarnings = 100_000
 const documentCopies: ReadonlySet<Input['format']> = new Set(['doc', 'odt', 'rtf', 'html'])
@@ -364,7 +357,7 @@ export const download = (inspections = new Shelf<Inspection>({ entries: 100, wei
         copy === 'refresh'
           ? [forTheAddIn]
           : input.format === 'original'
-            ? [opened.row.type === 'spreadsheet' ? `${asUploaded}. ${resultsAsSaved}` : asUploaded]
+            ? [asUploaded(opened.row.type)]
             : input.format === 'office' && branch !== 'main' && opened.type.cameBack !== undefined
               ? [ofADraft]
               : []
